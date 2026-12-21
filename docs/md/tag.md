@@ -31,13 +31,14 @@ export function TagUsage() {
 
 ### 外观
 
-dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）。sm 18（默认）用在行内，md 20 用在表格与详情。
+dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底和气泡同色看不出，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 18（默认）用在行内，md 20 用在表格与详情。
 
-手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed 的用法同桌面。
+手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed、surface 的用法同桌面。
 
 ```tsx
-import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Text, View } from 'nsh'
+import { Tag, TEXT_SIZE } from 'nacre'
+import { ChatBubble, chatTextClass } from 'nacre/chat'
 
 export function TagVariants() {
   return (
@@ -57,6 +58,25 @@ export function TagVariants() {
         <Tag variant="text" tone="destructive" size="md" label="重大" />
         <Tag variant="soft" tone="neutral" size="md" label="未登录" />
         <Tag variant="soft" tone="destructive" size="md" label="已超时" />
+      </View>
+      <View class="flex-row items-start gap-3">
+        <ChatBubble side="incoming" first last variant="attachment" time="10:42">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>服务很及时</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag testID="demo-surface-a" variant="surface" label="回复快" />
+              <Tag variant="surface" label="态度好" />
+            </View>
+          </View>
+        </ChatBubble>
+        <ChatBubble side="outgoing" first last variant="attachment" time="10:43">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>已为您处理</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag variant="surface" label="已解决" />
+            </View>
+          </View>
+        </ChatBubble>
       </View>
     </View>
   )

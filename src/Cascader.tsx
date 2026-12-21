@@ -44,6 +44,8 @@ export type CascaderProps = {
   invalid?: boolean
   disabled?: boolean
   clearable?: boolean
+  /** `ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值） */
+  variant?: 'field' | 'ghost'
 }
 
 const SEARCH_LIMIT = 50
@@ -209,15 +211,15 @@ export function Cascader(props: CascaderProps) {
   const trigger = (
     <SelectTrigger
       testID={props.testID}
-      variant="field"
-      block
+      variant={props.variant ?? 'field'}
+      block={props.variant !== 'ghost'}
       value={selectedLabels().length ? selectedLabels().join(' / ') : null}
       placeholder={props.placeholder ?? props.label}
       accessibilityLabel={props.label}
       expanded={open()}
       invalid={props.invalid}
       disabled={props.disabled}
-      trailing={clearable() ? <View class="w-3 h-3" /> : undefined}
+      trailing={clearable() ? <View class="w-3 h-3" /> : props.variant === 'ghost' ? <Icon name={open() ? 'chevron-up' : 'chevron-down'} size={12} color={open() ? 'foreground' : 'muted-foreground'} /> : undefined}
       viewRef={(node) => (triggerRef = node)}
     />
   )

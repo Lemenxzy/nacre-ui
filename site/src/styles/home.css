@@ -154,6 +154,258 @@
 .shell-stage button:hover { background: var(--surface); color: var(--ink); }
 [data-shader=live] .play, [data-shader=still] .pause { display: none; }
 
+/* 点珍珠看宣传片：命中区盖在珍珠上，本身不画东西，悬停时着色器的光跟着指针 */
+/* 珍珠入口与片层的颜色：只用组件库 token，加两个中性基准；珠光的粉、蓝、绿、黄由品牌色和状态色调出 */
+.pearl-play, .film-layer {
+  --shade: #000; --hi: #fff;
+  --pearl-pink: color-mix(in srgb, color-mix(in srgb, var(--n-brand) 55%, var(--n-destructive)) 70%, var(--hi));
+  --pearl-blush: color-mix(in srgb, var(--pearl-pink) 60%, var(--hi));
+  --pearl-sky: color-mix(in srgb, var(--n-info) 45%, var(--hi));
+  --pearl-mint: color-mix(in srgb, var(--n-success) 40%, var(--hi));
+  --pearl-butter: color-mix(in srgb, var(--n-warning) 40%, var(--hi));
+  --pearl-rose: color-mix(in srgb, var(--n-brand) 30%, color-mix(in srgb, var(--n-destructive) 30%, var(--hi)));
+}
+.shell-stage > button { grid-area: 1 / 1; }
+.shell-stage .pearl-play {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: 22%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.shell-stage .pearl-play:hover { background: transparent; color: var(--ink); }
+.shell-stage .pearl-play:focus-visible { outline: 2px solid var(--n-ring); outline-offset: 4px; }
+.shell-stage .pearl-play[hidden] { display: none; }
+/* 珍珠外圈一道细环：进页面先扩散三次引导视线，之后静着；悬停时提亮 */
+.pearl-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--hi) 70%, var(--n-brand));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--n-brand) 35%, transparent);
+  opacity: .45;
+  transition: opacity 200ms ease-out, transform 240ms cubic-bezier(.2, .8, .2, 1);
+}
+.pearl-play:hover .pearl-ring, .pearl-play:focus-visible .pearl-ring { opacity: 1; transform: scale(1.06); }
+/* 说明：指针设备悬停或键盘聚焦到珍珠时浮出；触屏没有悬停，常驻显示。标上时长 */
+.pearl-label {
+  position: absolute;
+  top: calc(100% + .6rem);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .75rem .3rem .55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: var(--type-control);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-.25rem);
+  transition: opacity 160ms ease-out, transform 200ms cubic-bezier(.2, .8, .2, 1), background-color 180ms ease-out;
+}
+.pearl-play:hover .pearl-label, .pearl-play:focus-visible .pearl-label { opacity: 1; transform: none; }
+@media (hover: none) { .pearl-label { opacity: 1; transform: none; } }
+.pearl-label > [aria-hidden] { display: grid; flex: none; }
+.pearl-label svg { width: .85em; height: .85em; }
+.pearl-length { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pearl-play:hover .pearl-label { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+/* 右下角的播放徽标：一眼看出这是能播的东西 */
+@property --orbit { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --shine { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.pearl-badge {
+  position: absolute;
+  left: 85.4%;
+  top: 85.4%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(1.6rem, 18%, 2.1rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--hi) 35%, var(--n-brand)), var(--n-brand) 60%, color-mix(in srgb, var(--shade) 20%, var(--n-brand)));
+  color: var(--hi);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hi) 50%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--n-brand) 80%, var(--shade));
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+}
+.pearl-badge svg { position: relative; width: 48%; height: 48%; translate: 8% 0; fill: currentColor; }
+/* 悬停：徽标外一圈虹彩慢慢转 */
+.pearl-badge::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from var(--shine), var(--pearl-rose), var(--pearl-sky), var(--pearl-mint), var(--pearl-butter), var(--pearl-rose));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+/* 光弧到达时从徽标扩出的一圈光波 */
+.pearl-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--hi) 70%, var(--n-brand));
+  opacity: 0;
+}
+.pearl-play:hover .pearl-badge, .pearl-play:focus-visible .pearl-badge { transform: scale(1.14); }
+.pearl-play:hover .pearl-badge::before, .pearl-play:focus-visible .pearl-badge::before { opacity: 1; }
+/* 呼唤：一道虹彩光弧绕珍珠扫一圈，带拖尾，停在徽标上；▶ 跟着光弧闪（film.ts 打 data-call） */
+.pearl-orbit {
+  position: absolute;
+  inset: -3%;
+  border-radius: 50%;
+  /* 弧头在 358°，徽标在 135°：转一整圈后弧头正好落在徽标上 */
+  background: conic-gradient(from var(--orbit), transparent 0deg 200deg,
+    color-mix(in srgb, var(--n-brand) 70%, transparent) 260deg, var(--pearl-sky) 310deg, var(--pearl-mint) 340deg, var(--hi) 357deg, transparent 359deg);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px), #000 calc(100% - .5px), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.pearl-orbit-glow { inset: -6%; filter: blur(9px); mix-blend-mode: plus-lighter;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 10px), #000 calc(100% - 2px), transparent); }
+.pearl-badge { z-index: 1; }
+/* 光到达后从珍珠涌出三圈霓虹环：外沿一道亮线，内侧一层柔光，紫到粉 */
+.pearl-loop {
+  --loop: var(--n-brand);
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--hi) 55%, var(--loop));
+  background: radial-gradient(closest-side, transparent 62%, color-mix(in srgb, var(--loop) 38%, transparent) 92%, transparent);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--loop) 65%, transparent), inset 0 0 10px color-mix(in srgb, var(--loop) 45%, transparent);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  pointer-events: none;
+}
+.pearl-loop:nth-of-type(2) { --loop: color-mix(in srgb, var(--n-brand) 50%, var(--pearl-pink)); }
+.pearl-loop:nth-of-type(3) { --loop: var(--pearl-blush); }
+:root[data-theme=light] .pearl-loop { mix-blend-mode: normal; }
+.pearl-play::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hi) 85%, var(--n-brand)), transparent);
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pearl-play:hover .pearl-badge::before { animation: pearl-shine 3s linear infinite; }
+  .pearl-play[data-call] .pearl-orbit { animation: pearl-orbit 1.05s linear both; }
+  .pearl-play[data-call] .pearl-orbit-glow { animation-name: pearl-orbit-glow; }
+  .pearl-play[data-call]::before { animation: pearl-bloom .7s ease-out .8s both; }
+  .pearl-play[data-call] .pearl-badge { animation: pearl-ignite .6s cubic-bezier(.2, .8, .3, 1) .82s both; }
+  .pearl-play[data-call] .pearl-badge::after { animation: pearl-burst .8s cubic-bezier(.15, .6, .3, 1) .85s both; }
+  .pearl-play[data-call] .pearl-badge svg { animation: pearl-flash 1.85s linear both; }
+  .pearl-play[data-call] .pearl-loop { animation: pearl-loop 1.2s cubic-bezier(.2, .6, .35, 1) .92s both; }
+  .pearl-play[data-call] .pearl-loop:nth-of-type(2) { animation-delay: 1.17s; }
+  .pearl-play[data-call] .pearl-loop:nth-of-type(3) { animation-delay: 1.42s; }
+  @keyframes pearl-loop {
+    0% { transform: scale(.82); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  /* 1.05 s：前 0.84 s 扫一整圈、弧头最亮时落在徽标上，后 0.2 s 拖尾消散 */
+  @keyframes pearl-orbit {
+    0% { --orbit: -583deg; opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .25, 1); }
+    10% { opacity: 1; }
+    80% { --orbit: -223deg; opacity: 1; }
+    100% { --orbit: -223deg; opacity: 0; }
+  }
+  @keyframes pearl-orbit-glow {
+    0% { --orbit: -583deg; opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .25, 1); }
+    10% { opacity: 1; }
+    80% { --orbit: -223deg; opacity: 1; }
+    100% { --orbit: -223deg; opacity: 0; }
+  }
+  @keyframes pearl-bloom {
+    0%, 100% { opacity: 0; }
+    30% { opacity: .28; }
+  }
+  @keyframes pearl-ignite {
+    0% { transform: none; }
+    30% { transform: scale(1.28); box-shadow: 0 0 0 2px var(--hi), 0 0 26px 6px color-mix(in srgb, var(--pearl-mint) 55%, var(--n-brand)); }
+    100% { transform: none; }
+  }
+  @keyframes pearl-burst {
+    0% { transform: scale(1); opacity: .9; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+  /* ▶：光弧靠近时暗下去蓄势；0.85 s 光到达点亮，随后每涌出一圈霓虹环（0.92 / 1.17 / 1.42 s）闪一次 */
+  @keyframes pearl-flash {
+    0% { opacity: 1; filter: none; }
+    38% { opacity: .5; filter: none; }
+    46% { opacity: 1; filter: drop-shadow(0 0 3px var(--hi)) drop-shadow(0 0 9px var(--pearl-blush)) brightness(1.7); }
+    52% { opacity: .55; filter: none; }
+    63% { opacity: 1; filter: drop-shadow(0 0 3px var(--hi)) drop-shadow(0 0 9px var(--pearl-pink)) brightness(1.7); }
+    70% { opacity: .55; filter: none; }
+    77% { opacity: 1; filter: drop-shadow(0 0 4px var(--hi)) drop-shadow(0 0 12px var(--pearl-blush)) brightness(1.9); }
+    88% { opacity: 1; filter: drop-shadow(0 0 2px var(--hi)); }
+    100% { opacity: 1; filter: none; }
+  }
+  @keyframes pearl-shine { to { --shine: 360deg; } }
+}
+
+.film-layer { position: fixed; inset: 0; z-index: 2147483000; visibility: hidden; pointer-events: none; }
+.film-layer[data-state=open] { visibility: visible; pointer-events: auto; }
+.film-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--n-info) 14%, var(--shade)); opacity: 0; }
+/* 片子贴在舞台上时左右柔边淡进着色器（录屏两侧是延展出来的天空，接缝处略有色差），展开时退开 */
+@property --film-edge { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --film-feather { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.film-layer video {
+  position: absolute;
+  display: block;
+  transform-origin: 0 0;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent var(--film-edge), #000 calc(var(--film-edge) + var(--film-feather)),
+    #000 calc(100% - var(--film-edge) - var(--film-feather)), transparent calc(100% - var(--film-edge)));
+}
+.film-zoom { position: fixed; display: block; opacity: 0; }
+.film-bar {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  display: flex;
+  gap: .5rem;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.film-layer[data-expanded] .film-bar, .film-bar:has(:focus-visible) { opacity: 1; }
+.film-bar button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--hi) 24%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--shade) 45%, transparent);
+  color: var(--hi);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.film-bar button:hover { background: color-mix(in srgb, var(--shade) 65%, transparent); }
+.film-bar button:focus-visible { outline: 2px solid var(--n-ring); outline-offset: 2px; }
+.film-bar svg { width: 1.2rem; height: 1.2rem; }
+.film-sound[aria-pressed=false] svg { opacity: .55; }
+
 .nacre-home .home-section-head {
   display: flex;
   align-items: center;

@@ -644,15 +644,19 @@ test('starting the page preview keeps its footer height, so the text below does 
   expect(await foot()).toBe(running)
 })
 
-test('the introduction embeds the promo video on the site only, in every language', async ({ page, request }) => {
-  for (const [path, title] of [['/guides/intro/', 'Nacre 30-second tour'], ['/zh-cn/guides/intro/', 'Nacre 30 秒介绍视频']]) {
+test('the introduction embeds the tour and the film on the site only, in every language', async ({ page, request }) => {
+  for (const [path, titles] of [['/guides/intro/', ['Nacre 30-second tour', 'Nacre film']], ['/zh-cn/guides/intro/', ['Nacre 30 秒介绍视频', 'Nacre 宣传片']]]) {
     await page.goto(path)
-    const video = page.locator('.sl-markdown-content .promo-embed iframe')
-    await expect(video).toHaveCount(1)
-    await expect(video).toHaveAttribute('title', title)
-    await expect(video).toHaveAttribute('src', /^https:\/\/www\.youtube\.com\/embed\/PMmUAB5CSRU$/)
-    const box = await video.boundingBox()
-    expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02)
+    const videos = page.locator('.sl-markdown-content .promo-embed iframe')
+    await expect(videos).toHaveCount(2)
+    for (const [index, id] of ['PMmUAB5CSRU', 'D2VXMJIqcu4'].entries()) {
+      const video = videos.nth(index)
+      await expect(video).toHaveAttribute('title', titles[index])
+      await expect(video).toHaveAttribute('src', new RegExp('^https://www\\.youtube\\.com/embed/' + id + '$'))
+      const box = await video.boundingBox()
+      expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02)
+    }
+    await expect(page.locator('.sl-markdown-content .promo-embed figcaption')).toHaveCount(2)
   }
   for (const file of ['/llms-full.txt', '/md/intro.md', '/md/en/intro.md']) {
     const body = await (await request.get(file)).text()

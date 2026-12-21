@@ -195,6 +195,7 @@ export function CascaderSearchText() {
 | `invalid` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
 | `clearable` | `boolean` | — |  |
+| `variant` | `'field' \| 'ghost'` | — | `ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值） |
 
 \* 必填
 
@@ -213,6 +214,7 @@ export function CascaderSearchText() {
 | `invalid` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
 | `clearable` | `boolean` | — |  |
+| `variant` | `'field' \| 'ghost'` | — | `ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值） |
 
 \* 必填
 
@@ -231,6 +233,7 @@ export function CascaderSearchText() {
 | `invalid` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
 | `clearable` | `boolean` | — |  |
+| `variant` | `'field' \| 'ghost'` | — | `ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值） |
 | `open` * | `boolean` | — |  |
 | `onClose` * | `() => void` | — |  |
 

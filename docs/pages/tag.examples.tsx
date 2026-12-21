@@ -1,6 +1,7 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
+import { ChatBubble, chatTextClass } from 'nacre/chat'
 import { tx } from '../i18n'
 
 export function TagUsage() {
@@ -31,6 +32,25 @@ export function TagVariants() {
         <Tag variant="text" tone="destructive" size="md" label={tx('重大', 'Major', '重大', '重大')} />
         <Tag variant="soft" tone="neutral" size="md" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
         <Tag variant="soft" tone="destructive" size="md" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
+      </View>
+      <View class="flex-row items-start gap-3">
+        <ChatBubble side="incoming" first last variant="attachment" time="10:42">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('服务很及时', 'Quick service', '対応が早かった', '服務很及時')}</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag testID="demo-surface-a" variant="surface" label={tx('回复快', 'Fast reply', '返信が早い', '回覆快')} />
+              <Tag variant="surface" label={tx('态度好', 'Friendly', '丁寧', '態度好')} />
+            </View>
+          </View>
+        </ChatBubble>
+        <ChatBubble side="outgoing" first last variant="attachment" time="10:43">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('已为您处理', 'Handled for you', '対応しました', '已為您處理')}</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag variant="surface" label={tx('已解决', 'Resolved', '解決済み', '已解決')} />
+            </View>
+          </View>
+        </ChatBubble>
       </View>
     </View>
   )

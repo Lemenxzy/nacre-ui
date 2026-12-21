@@ -91,11 +91,13 @@ function liveExamples(body, page, { lang, en, t }) {
   return out.join('\n')
 }
 
-const PROMO_VIDEO = 'PMmUAB5CSRU'
-function promoEmbed(title) {
+// 介绍页的两支视频：30 秒组件导览、宣传片（片中 HUD 由 Nacre 组件录制）
+const PROMO_VIDEOS = { tour: 'PMmUAB5CSRU', film: 'D2VXMJIqcu4' }
+function promoEmbed(id, title, caption) {
   // 用 YouTube 官方嵌入代码的域名和权限：youtube-nocookie 不带登录状态，走代理的访客会被要求登录确认不是机器人。
-  return '<figure class="promo-embed"><iframe src="https://www.youtube.com/embed/' + PROMO_VIDEO + '" title="' + title
-    + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></figure>'
+  return '<figure class="promo-embed"><div class="promo-frame"><iframe src="https://www.youtube.com/embed/' + id + '" title="' + attr(title)
+    + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+    + '<figcaption>' + attr(caption) + '</figcaption></figure>'
 }
 
 if (mode !== '--runtime-only') {
@@ -140,8 +142,13 @@ if (mode !== '--runtime-only') {
       const reference = en && /[\u3400-\u9fff]/.test(related.split('## API\n')[1]?.split('\n## ')[0] ?? '')
         ? related.replace('## API\n', '## API\n\nProperty descriptions follow the Chinese source comments.\n')
         : related
-      // 介绍页在网页里多一段 30 秒宣传片；llms.txt 和应用内文档共用的正文不放 iframe。
-      const promo = page.key === 'intro' ? promoEmbed(t('Nacre 30 秒介绍视频', 'Nacre 30-second tour', 'Nacre 30 秒紹介動画', 'Nacre 30 秒介紹影片')) + '\n\n' : ''
+      // 介绍页在网页里多两支视频；llms.txt 和应用内文档共用的正文不放 iframe。
+      const promo = page.key === 'intro' ? [
+        promoEmbed(PROMO_VIDEOS.tour, t('Nacre 30 秒介绍视频', 'Nacre 30-second tour', 'Nacre 30 秒紹介動画', 'Nacre 30 秒介紹影片'),
+          t('30 秒导览：同一套组件在 macOS 与手机上的样子。', 'The 30-second tour: the same components on macOS and on a phone.', '30 秒ツアー：同じコンポーネントを macOS とスマートフォンで。', '30 秒導覽：同一套元件在 macOS 與手機上的樣子。')),
+        promoEmbed(PROMO_VIDEOS.film, t('Nacre 宣传片', 'Nacre film', 'Nacre 紹介映像', 'Nacre 宣傳片'),
+          t('宣传片：片中的 HUD 界面由 Nacre 组件实时录制。', 'The film: its HUD panels were recorded from live Nacre components.', '紹介映像：劇中の HUD は Nacre コンポーネントをそのまま録画したものです。', '宣傳片：片中的 HUD 介面由 Nacre 元件即時錄製。')),
+      ].join('\n\n') + '\n\n' : ''
       write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + promo + liveExamples(reference, page, locale))
     }
     const hubs = [

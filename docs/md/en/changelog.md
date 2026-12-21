@@ -4,6 +4,14 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.3.5 (2026-12-21)
+
+Additions only; code written for 0.3.4 needs no changes. Verified on the official NSH release 0.10.1.
+
+### Added
+
+- `Cascader` adds `variant`: `ghost` shows only the text and ⌄, gets a fill on hover and shrinks to its content, for editing a value in place inside a description list; the default `field` is unchanged.
+
 ## 0.3.4 (2026-12-18)
 
 Additions and fixes only; code written for 0.3.3 needs no changes.

@@ -639,6 +639,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "clearable",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "variant",
+      "type": "'field' | 'ghost'",
+      "required": false,
+      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
     }
   ],
   "ChartLegend": [
@@ -8645,6 +8651,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "clearable",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "variant",
+      "type": "'field' | 'ghost'",
+      "required": false,
+      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
     }
   ],
   "TouchCascaderSheet": [
@@ -8706,6 +8718,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "clearable",
       "type": "boolean",
       "required": false
+    },
+    {
+      "name": "variant",
+      "type": "'field' | 'ghost'",
+      "required": false,
+      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
     },
     {
       "name": "open",

@@ -8,6 +8,14 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.3.5（2026-12-21）
+
+只有新增，0.3.4 的代码不用改。已在 NSH 正式版 0.10.1 上验证。
+
+### 新增
+
+- \`Cascader\` 新增 \`variant\`：\`ghost\` 只有字和 ⌄，悬停才有底，按内容收缩，用在描述列表里就地改值；默认 \`field\`，行为不变。
+
 ## 0.3.4（2026-12-18）
 
 只有新增与修复，0.3.3 的代码不用改。
@@ -135,6 +143,14 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.3.5 (2026-12-21)
+
+Additions only; code written for 0.3.4 needs no changes. Verified on the official NSH release 0.10.1.
+
+### Added
+
+- \`Cascader\` adds \`variant\`: \`ghost\` shows only the text and ⌄, gets a fill on hover and shrinks to its content, for editing a value in place inside a description list; the default \`field\` is unchanged.
 
 ## 0.3.4 (2026-12-18)
 

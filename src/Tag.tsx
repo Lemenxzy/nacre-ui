@@ -22,8 +22,9 @@ export type TagTone = 'neutral' | 'quiet' | 'success' | 'warning' | 'destructive
  * - `soft`：需要整块着色才分得清的（通知类型、配置检查结果）。状态色 10% 底 + 同色字；`neutral` 是灰底正文色字，给分类、属性
  * - `outline`：标签行里的小操作（「+N / 收起」）；也用于灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）。1pt 描边、无底、次要色字
  * - `dashed`：往标签组里加一个（「+ 添加标签」）。虚线描边、无底、次要色字
+ * - `surface`：放在聊天气泡等有色面上（soft 的灰底和气泡底几乎同色，outline 描边太淡）。页面底色块 + 正文色字，无描边，盒子左边对齐内容边；不分色调
  */
-export type TagVariant = 'dot' | 'text' | 'soft' | 'outline' | 'dashed'
+export type TagVariant = 'dot' | 'text' | 'soft' | 'outline' | 'dashed' | 'surface'
 
 export type TagProps = {
   label: string
@@ -120,13 +121,14 @@ export function Tag(props: TagProps) {
     // 选中要比悬停深：有底的标签悬停是 secondary-hover，选中用再深一档的 secondary-pressed；描边类悬停 hover-tint，选中 selected-tint（2026-11-26 组件交互评审：原先悬停比选中还深）
     if (selected()) return lined() ? 'bg-selected-tint' : 'bg-secondary-pressed'
     if (lined()) return LINED[look()] ?? ''
+    if (look() === 'surface') return 'bg-background'
     return look() === 'soft' ? SOFT[tone()] : ''
   }
   const filled = () => fill() !== ''
   const textColor = () => {
     if (selected()) return 'text-foreground'
     if (lined()) return 'text-muted-foreground'
-    if (plain() || props.icon) return 'text-foreground'
+    if (plain() || props.icon || look() === 'surface') return 'text-foreground'
     return look() === 'soft' && tone() === 'neutral' ? 'text-foreground' : TEXT[tone()]
   }
   const hover = () => {

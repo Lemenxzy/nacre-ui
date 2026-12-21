@@ -34,6 +34,8 @@ const sections = Object.entries(groups).map(([group, title]) => ({
 })).filter((section) => section.items.length)
 const examples = componentPages.reduce((count, page) => count + page.examples.length, 0)
 const index = en ? '/llms.en.txt' : '/llms.txt'
+// 宣传片是官网发布版原片（每支约 66 MB），超过 Workers 静态资源单文件 25 MiB 上限，放在 R2；本地开发读 public/film/，可用 PUBLIC_NACRE_FILM_BASE 覆盖
+const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV ? '/film' : 'https://media.chuzilaoxu.uk/film')
 ---
 <div class="nacre-hub nacre-home">
   <section class="nacre-hero" aria-labelledby="_top" data-shader="pending">
@@ -66,12 +68,41 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
 
     <div class="shell-stage">
       <canvas aria-hidden="true"></canvas>
+      <button type="button" class="pearl-play" hidden title={t('看宣传片', 'Watch the film', '映像を見る', '看宣傳片')}>
+        <span class="pearl-ring" aria-hidden="true"></span>
+        <span class="pearl-orbit" aria-hidden="true"></span>
+        <span class="pearl-orbit pearl-orbit-glow" aria-hidden="true"></span>
+        <span class="pearl-loop" aria-hidden="true"></span>
+        <span class="pearl-loop" aria-hidden="true"></span>
+        <span class="pearl-loop" aria-hidden="true"></span>
+        <span class="pearl-badge" aria-hidden="true" set:html={svg['../../../assets/icons/play.svg']} />
+        <span class="pearl-label">
+          <span aria-hidden="true" set:html={svg['../../../assets/icons/play.svg']} />
+          {t('看宣传片', 'Watch film', '映像を見る', '看宣傳片')}
+          <span class="pearl-length" aria-label={t('32 秒', '32 seconds', '32 秒', '32 秒')}>0:32</span>
+        </span>
+      </button>
       <button type="button" data-motion hidden data-play={t('播放动画', 'Play animation', '再生', '播放動畫')} data-pause={t('暂停动画', 'Pause animation', '一時停止', '暫停動畫')}>
         <span aria-hidden="true" class="pause" set:html={svg['../../../assets/icons/pause.svg']} />
         <span aria-hidden="true" class="play" set:html={svg['../../../assets/icons/play.svg']} />
       </button>
     </div>
   </section>
+
+  {/^https?:/.test(filmBase) && <link rel="preconnect" href={new URL(filmBase).origin} />}
+<div class="film-layer" data-state="idle" data-base={filmBase} data-cut={lang.startsWith('zh') ? 'zh' : 'en'} role="dialog" aria-modal="true" aria-label={t('Nacre 宣传片', 'Nacre film', 'Nacre 紹介映像', 'Nacre 宣傳片')}>
+    <div class="film-veil"></div>
+    <canvas class="film-zoom" aria-hidden="true"></canvas>
+    <video playsinline preload="none" width="1920" height="1080"></video>
+    <div class="film-bar">
+      <button type="button" class="film-sound" data-on={t('打开声音', 'Turn sound on', '音声をオン', '開啟聲音')} data-off={t('关闭声音', 'Turn sound off', '音声をオフ', '關閉聲音')}>
+        <span aria-hidden="true" set:html={svg['../../../assets/icons/volume.svg']} />
+      </button>
+      <button type="button" class="film-close" aria-label={t('关闭', 'Close', '閉じる', '關閉')} title={t('关闭（Esc）', 'Close (Esc)', '閉じる（Esc）', '關閉（Esc）')}>
+        <span aria-hidden="true" set:html={svg['../../../assets/icons/close.svg']} />
+      </button>
+    </div>
+  </div>
 
   <Featured />
 
@@ -234,7 +265,7 @@ const index = en ? '/llms.en.txt' : '/llms.txt'
     }, { rootMargin: '200px 0px' }).observe(video)
     load()
   }
-  import '../art/pearl'
+  import '../art/film'
   for (const disclosure of document.querySelectorAll<HTMLButtonElement>('.lab-imports')) {
     disclosure.hidden = false
     disclosure.addEventListener('click', () => {

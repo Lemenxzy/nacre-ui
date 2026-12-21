@@ -31,13 +31,14 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (text’s light gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks). sm 18 (default) goes inline, md 20 in tables and details.
+dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (text’s light gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill matches the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm 18 (default) goes inline, md 20 in tables and details.
 
-Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline and dashed are used as on desktop.
+Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline, dashed and surface are used as on desktop.
 
 ```tsx
-import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Text, View } from 'nsh'
+import { Tag, TEXT_SIZE } from 'nacre'
+import { ChatBubble, chatTextClass } from 'nacre/chat'
 
 export function TagVariants() {
   return (
@@ -57,6 +58,25 @@ export function TagVariants() {
         <Tag variant="text" tone="destructive" size="md" label="Major" />
         <Tag variant="soft" tone="neutral" size="md" label="Not logged in" />
         <Tag variant="soft" tone="destructive" size="md" label="Timed out" />
+      </View>
+      <View class="flex-row items-start gap-3">
+        <ChatBubble side="incoming" first last variant="attachment" time="10:42">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>Quick service</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag testID="demo-surface-a" variant="surface" label="Fast reply" />
+              <Tag variant="surface" label="Friendly" />
+            </View>
+          </View>
+        </ChatBubble>
+        <ChatBubble side="outgoing" first last variant="attachment" time="10:43">
+          <View class="w-50 gap-2">
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Handled for you</Text>
+            <View class="flex-row flex-wrap gap-1.5">
+              <Tag variant="surface" label="Resolved" />
+            </View>
+          </View>
+        </ChatBubble>
       </View>
     </View>
   )
