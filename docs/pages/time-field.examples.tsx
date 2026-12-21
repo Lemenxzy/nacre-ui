@@ -1,5 +1,5 @@
 import { signal } from 'nsh'
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TimeFieldUsage() {

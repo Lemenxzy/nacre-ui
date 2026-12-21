@@ -15,5 +15,5 @@ export function assertTheme(): void {
       if (token(key as keyof Tokens) === undefined) missing.push('cssVars.' + group + '.' + key)
     }
   }
-  if (missing.length) throw new Error('Nacre theme (' + mode + '): ' + missing.join(', '))
+  if (missing.length) throw new Error('Nacre UI theme (' + mode + '): ' + missing.join(', '))
 }

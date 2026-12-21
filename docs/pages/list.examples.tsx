@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, joinText } from 'nacre'
+import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function ListUsage() {

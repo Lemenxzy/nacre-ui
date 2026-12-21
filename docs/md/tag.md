@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Tag, ToneDot } from 'nacre'
+import { Tag, ToneDot } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagUsage() {
   return (
@@ -37,8 +37,8 @@ dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function TagVariants() {
   return (
@@ -89,7 +89,7 @@ neutral / success / warning / destructive / info / brand 六种色调，quiet �
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagTones() {
   return (
@@ -127,7 +127,7 @@ export function TagTones() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function TagPressable() {
   const located = signal(0)
@@ -150,7 +150,7 @@ export function TagPressable() {
 ```tsx
 import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TagSelectable() {
   const words = signal(['需回电', '已转二线', '资料待补', 'VIP', '投诉倾向'])

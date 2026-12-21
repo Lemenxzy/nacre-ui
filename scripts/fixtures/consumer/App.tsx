@@ -1,9 +1,9 @@
 import { Text, View, mount } from 'nsh'
-import { Button, ICONS, Icon, getIconStyle, setIconStyle } from 'nacre'
-import { ChatBubble } from 'nacre/chat'
-import { CallPanelHeader } from 'nacre/call'
-import theme from 'nacre/theme.json'
-import preset from 'nacre/tailwind.json'
+import { Button, ICONS, Icon, getIconStyle, setIconStyle } from 'nacre-ui'
+import { ChatBubble } from 'nacre-ui/chat'
+import { CallPanelHeader } from 'nacre-ui/call'
+import theme from 'nacre-ui/theme.json'
+import preset from 'nacre-ui/tailwind.json'
 
 mount(() => (
   <View class="flex-1 bg-background">

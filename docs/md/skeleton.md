@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Skeleton, SkeletonRows } from 'nacre'
+import { Skeleton, SkeletonRows } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Skeleton, SkeletonRows } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton } from 'nacre'
+import { Skeleton } from 'nacre-ui'
 
 export function SkeletonUsage() {
   return (
@@ -37,7 +37,7 @@ export function SkeletonUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton, TOUCH } from 'nacre'
+import { Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonListRow() {
   return (
@@ -62,7 +62,7 @@ export function SkeletonListRow() {
 
 ```tsx
 import { View } from 'nsh'
-import { Card, Skeleton, TOUCH } from 'nacre'
+import { Card, Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonCard() {
   return (
@@ -87,7 +87,7 @@ export function SkeletonCard() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, SkeletonRows } from 'nacre'
+import { Button, SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsBlock() {
   const round = signal(0)
@@ -113,7 +113,7 @@ shape="media"：通知是方形图标，会话列表是圆形头像并给固定�
 
 ```tsx
 import { View } from 'nsh'
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsMedia() {
   return (
@@ -133,7 +133,7 @@ export function SkeletonRowsMedia() {
 shape="lines"：知识库条目这类标题、一行短说明、一行正文。
 
 ```tsx
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsLines() {
   return <SkeletonRows testID="demo-rows-lines" shape="lines" count={3} class="w-80 max-w-full" />
@@ -146,7 +146,7 @@ export function SkeletonRowsLines() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function SkeletonLoading() {
   const loading = signal(true)

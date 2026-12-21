@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre-ui'
 ```
 
 ## 记录页筛选
@@ -16,8 +16,8 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -62,8 +62,8 @@ export function FilterBarCollapsed() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -117,8 +117,8 @@ export function FilterBarUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -175,8 +175,8 @@ export function FilterChipEditors() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 function Chip(props: { field: FilterField; initial: string }) {
   const value = signal(props.initial)
@@ -215,7 +215,7 @@ size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
+import { FilterChip } from 'nacre-ui'
 
 export function FilterChipCompact() {
   const channel = signal('app')
@@ -273,8 +273,8 @@ export function FilterChipCompact() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
@@ -298,8 +298,8 @@ export function KeywordSearchUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })

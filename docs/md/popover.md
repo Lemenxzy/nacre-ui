@@ -9,7 +9,7 @@
 ## 引入
 
 ```tsx
-import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 ```
 
 ## 用法
@@ -18,7 +18,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -68,7 +68,7 @@ export function PopoverUsage() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function FloatingAnchor() {
   const visible = signal(false)
@@ -102,7 +102,7 @@ export function FloatingAnchor() {
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, HoverPreview, TEXT_SIZE } from 'nacre'
+import { Button, HoverPreview, TEXT_SIZE } from 'nacre-ui'
 
 export function HoverPreviewUsage() {
   const label = '查看预览'
@@ -126,7 +126,7 @@ export function HoverPreviewUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
 
 export function ConfirmPopoverDelete() {
   const deleted = signal(0)
@@ -151,7 +151,7 @@ obscured 暂时隐藏整张面，保留内容与定位；子菜单关闭后恢�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Popover, TextField } from 'nacre'
+import { Button, Popover, TextField } from 'nacre-ui'
 
 export function PopoverObscured() {
   const open = signal(false)
@@ -172,7 +172,7 @@ surface="menu"：一列可选的行，菜单档动效（ADR 0020：直接出现�
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, Popover, SelectTrigger } from 'nacre'
+import { Combobox, Popover, SelectTrigger } from 'nacre-ui'
 
 export function PopoverMenu() {
   const open = signal(false)
@@ -222,7 +222,7 @@ export function PopoverMenu() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -261,7 +261,7 @@ export function PopoverCard() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -323,7 +323,7 @@ onOpen 在内容渲染后回调，在这里 focus 第一项：指针点开时焦
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverFocusInside() {
   const open = signal(false)

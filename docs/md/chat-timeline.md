@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre-ui/chat'
 ```
 
 ## 日期与未读分界
@@ -16,8 +16,8 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatTimelineUsage() {
   const customer = () => '陈智源'
@@ -56,8 +56,8 @@ export function ChatTimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatTimelineSkeleton } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
@@ -79,7 +79,7 @@ ChatSystemPill 随文字换行，适合通话转写中的工单记录。需要�
 
 ```tsx
 import { View } from 'nsh'
-import { ChatSystemPill } from 'nacre/chat'
+import { ChatSystemPill } from 'nacre-ui/chat'
 
 export function ChatTimelineNotice() {
   return (
@@ -97,8 +97,8 @@ export function ChatTimelineNotice() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatJumpToLatestButton } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)

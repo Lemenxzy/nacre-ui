@@ -1,7 +1,7 @@
 import { Clipboard, Scroll, Text, View, cleanup, keymap, signal, windowSize } from 'nsh'
 import type { JSX, ScrollRef, ViewRef } from 'nsh'
 import { TextView } from 'nsh/base'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast, SeparatorDot, joinText } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast, SeparatorDot, joinText } from 'nacre-ui'
 import manifest from '../../exports.json'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n'

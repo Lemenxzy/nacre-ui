@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, Combobox, FilterChip } from 'nacre'
-import type { FilterField, FilterRenderProps } from 'nacre'
+import { Button, Combobox, FilterChip } from 'nacre-ui'
+import type { FilterField, FilterRenderProps } from 'nacre-ui'
 import { FilterCapsule } from '../../../src/filters/FilterPicker'
 
 const STATUSES = [

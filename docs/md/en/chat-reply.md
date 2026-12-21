@@ -7,7 +7,7 @@ Status: experimental, Components: ChatReplyReference
 ## Import
 
 ```tsx
-import { ChatReplyReference } from 'nacre/chat'
+import { ChatReplyReference } from 'nacre-ui/chat'
 ```
 
 ## A reference inside a bubble
@@ -16,8 +16,8 @@ Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the or
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)
@@ -74,8 +74,8 @@ Use leading for a thumbnail or type icon and preview for the filename or excerpt
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatReplyKinds() {
   const customer = () => 'Chen Zhiyuan'
@@ -114,8 +114,8 @@ Phone: On touch devices the author and excerpt have their own lines and the pres
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)

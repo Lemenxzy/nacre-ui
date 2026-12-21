@@ -1,7 +1,7 @@
 // covers: GrowMenu, GrowMenuFooter, MenuMark
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent, shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre-ui/testing'
 
 test('账号与通话的菜单末项和收起行，Tab 和方向键都能到达并执行', async () => {
   const app = await open('./fixtures/grow-menu-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 440, height: 340 })

@@ -7,7 +7,7 @@ Status: stable, Components: HelpTip, TooltipLabel
 ## Import
 
 ```tsx
-import { HelpTip, TooltipLabel } from 'nacre'
+import { HelpTip, TooltipLabel } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Without tooltip, an IconButton uses its label as the tooltip; a Button’s toolt
 
 ```tsx
 import { View } from 'nsh'
-import { Button, IconButton } from 'nacre'
+import { Button, IconButton } from 'nacre-ui'
 
 export function TooltipUsage() {
   return (
@@ -37,7 +37,7 @@ export function TooltipUsage() {
 Pass label and shortcut pairs to tooltip. Each action gets a row and the button keeps its accessible name.
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function TooltipShortcuts() {
   return (
@@ -56,7 +56,7 @@ Give truncatable user data, like customer and company names, a full-text tooltip
 
 ```tsx
 import { Text, View } from 'nsh'
-import { textTooltip, TEXT_SIZE } from 'nacre'
+import { textTooltip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipTruncated() {
   const company = 'Acme Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
@@ -77,7 +77,7 @@ Definitions of metrics and fields: ⓘ opens on a 500ms hover, keyboard focus or
 
 ```tsx
 import { Text, View } from 'nsh'
-import { HelpTip, TEXT_SIZE } from 'nacre'
+import { HelpTip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipHelpTip() {
   return (
@@ -96,7 +96,7 @@ TooltipLabel anchors the hint and keyboard focus ring to a padded frame. Standar
 ```tsx
 import { View, cleanup, keymap } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { TooltipLabel } from 'nacre'
+import { TooltipLabel } from 'nacre-ui'
 
 export function TooltipPlacement() {
   const synced = 'Last synced: today 14:05'

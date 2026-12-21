@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { TouchGroup, TouchRow, touchSeparator } from 'nacre'
+import { TouchGroup, TouchRow, touchSeparator } from 'nacre-ui'
 
 // TouchRow 的 content：插槽建几次、只读行的读屏名、外层画线时的缩进
 const made = signal<Record<string, number>>({})

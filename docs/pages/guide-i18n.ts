@@ -12,7 +12,7 @@ export const doc: GuideDoc = {
 应用启动时把自己的语言交给组件库，之后切语言库内文案跟着变：
 
 \`\`\`tsx
-import { setUiLocale, setUiText } from 'nacre'
+import { setUiLocale, setUiText } from 'nacre-ui'
 import { locale, t } from '../i18n'
 
 setUiLocale(locale)                     // 传 signal / getter：随它切换
@@ -42,7 +42,7 @@ Fixed text inside components (“Clear”, “More”, “10 / page”, “No re
 At startup the app hands its language to the library, which then follows it:
 
 \`\`\`tsx
-import { setUiLocale, setUiText } from 'nacre'
+import { setUiLocale, setUiText } from 'nacre-ui'
 import { locale, t } from '../i18n'
 
 setUiLocale(locale)                     // a signal / getter: follows it

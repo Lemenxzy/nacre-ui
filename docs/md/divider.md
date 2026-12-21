@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Divider } from 'nacre'
+import { Divider } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Divider } from 'nacre'
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerUsage() {
   return (
@@ -37,7 +37,7 @@ vertical：工具条里把两组操作隔开，不给 length 时高度跟随父�
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerVertical() {
   return (
@@ -57,7 +57,7 @@ export function DividerVertical() {
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerFixed() {
   return (
@@ -77,7 +77,7 @@ export function DividerFixed() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, Icon, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
@@ -107,7 +107,7 @@ export function DividerMeta() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DividerInCard() {
   return (

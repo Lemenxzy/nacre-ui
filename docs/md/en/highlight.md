@@ -7,14 +7,14 @@ Status: stable, Components: Highlight
 ## Import
 
 ```tsx
-import { Highlight } from 'nacre'
+import { Highlight } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightUsage() {
   return (
@@ -39,7 +39,7 @@ keyword takes the search field’s value directly, so results highlight as you t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Highlight, SearchField, TEXT_SIZE } from 'nacre'
+import { Highlight, SearchField, TEXT_SIZE } from 'nacre-ui'
 
 const faq = () => [
   'Opening an HK stock account requires an ID card and proof of address',
@@ -69,7 +69,7 @@ Every match in the line is highlighted, case-insensitively, and the original cas
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightMatches() {
   return (

@@ -1,7 +1,7 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
 export function TagUsage() {

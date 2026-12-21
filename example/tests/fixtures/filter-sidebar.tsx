@@ -1,6 +1,6 @@
 import { View, mount, signal } from 'nsh'
-import { FilterBar, SortMenu } from 'nacre'
-import type { FilterValues, QuerySort } from 'nacre'
+import { FilterBar, SortMenu } from 'nacre-ui'
+import type { FilterValues, QuerySort } from 'nacre-ui'
 
 mount(() => {
   const values = signal<FilterValues>({ visibility: 'public' })

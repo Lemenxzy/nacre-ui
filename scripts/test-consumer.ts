@@ -16,7 +16,7 @@ try {
   cpSync(join(scripts, 'fixtures/consumer'), consumer, { recursive: true })
   renameSync(join(consumer, 'verify.tsx'), join(consumer, 'install.test.tsx'))
   writeFileSync(join(consumer, 'nsh.json'), JSON.stringify({
-    name: 'Nacre consumer', id: 'dev.nacre.consumer', version: '0.1.0', theme: 'theme.json',
+    name: 'Nacre UI consumer', id: 'dev.nacre.consumer', version: '0.1.0', theme: 'theme.json',
   }, null, 2))
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ extends: './.nsh/tsconfig.json' }))
   mkdirSync(join(consumer, '.nsh/shots'), { recursive: true })

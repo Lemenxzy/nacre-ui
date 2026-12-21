@@ -1,6 +1,6 @@
-import { Button, assertTheme } from 'nacre'
+import { Button, assertTheme } from 'nacre-ui'
 import { Text, View, mount, setTheme, signal } from 'nsh'
-import theme from 'nacre/theme.json'
+import theme from 'nacre-ui/theme.json'
 
 mount(() => {
   const result = signal('')

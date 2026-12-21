@@ -1,6 +1,6 @@
 // covers: Skeleton, EmptyState, PanelLoading, RetryRow, LoadMore
 import { expect, test } from 'nsh/test'
-import { realPlatform } from 'nacre/testing'
+import { realPlatform } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 

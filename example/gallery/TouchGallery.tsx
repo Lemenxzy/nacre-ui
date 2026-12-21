@@ -1,6 +1,6 @@
 import { Image, Text, View, safeArea, signal } from 'nsh'
 import { createNavStack, NavPage, NavStack } from 'nsh/base'
-import { touchPageValue, touchTextStyle, Icon, ToastHost, TouchAction, TouchNavigationBar, TouchTabBar } from 'nacre'
+import { touchPageValue, touchTextStyle, Icon, ToastHost, TouchAction, TouchNavigationBar, TouchTabBar } from 'nacre-ui'
 import { brandLogo } from './brandArt'
 import { tx } from '../../docs/i18n'
 import { g } from './lang'
@@ -27,7 +27,7 @@ export function TouchGallery(props: { initialPage?: string; onNavigate?: (key: s
   const browse = () => select('catalog')
   const appearance = signal(false)
   const home = () => tab() === 'overview'
-  const title = () => home() ? 'Nacre' : tab() === 'catalog' ? g('组件画廊') : g('文档')
+  const title = () => home() ? 'Nacre UI' : tab() === 'catalog' ? g('组件画廊') : g('文档')
   return <View testID="touch-gallery" class="flex-1 bg-plane" style={{ paddingTop: safeArea().top }}>
     <NavStack state={stack} class="flex-1" onChange={({ routes }) => {
       const route = routes[routes.length - 1]!

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { HelpTip, TooltipLabel } from 'nacre'
+import { HelpTip, TooltipLabel } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ IconButton 不给 tooltip 时用 label 当提示；Button 的 tooltip 与 shortc
 
 ```tsx
 import { View } from 'nsh'
-import { Button, IconButton } from 'nacre'
+import { Button, IconButton } from 'nacre-ui'
 
 export function TooltipUsage() {
   return (
@@ -37,7 +37,7 @@ export function TooltipUsage() {
 tooltip 可接收标签和快捷键的数组，每个动作独占一行；按钮本身的读屏名保留。
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function TooltipShortcuts() {
   return (
@@ -56,7 +56,7 @@ export function TooltipShortcuts() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { textTooltip, TEXT_SIZE } from 'nacre'
+import { textTooltip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipTruncated() {
   const company = 'Acme 证券（香港）有限公司机构客户服务部大中华区高净值客户专属服务通道二级子账户'
@@ -77,7 +77,7 @@ export function TooltipTruncated() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { HelpTip, TEXT_SIZE } from 'nacre'
+import { HelpTip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipHelpTip() {
   return (
@@ -96,7 +96,7 @@ export function TooltipHelpTip() {
 ```tsx
 import { View, cleanup, keymap } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { TooltipLabel } from 'nacre'
+import { TooltipLabel } from 'nacre-ui'
 
 export function TooltipPlacement() {
   const synced = '最后同步：今天 14:05'

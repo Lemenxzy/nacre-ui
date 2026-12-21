@@ -7,7 +7,7 @@ Status: experimental, Components: DescriptionList, DescriptionItem, CopyButton, 
 ## Import
 
 ```tsx
-import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre'
+import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` 
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListUsage() {
   return (
@@ -40,7 +40,7 @@ Pass the permitted display value and masked state. Loading disables the toggle, 
 
 ```tsx
 import { signal } from 'nsh'
-import { RevealableValue } from 'nacre'
+import { RevealableValue } from 'nacre-ui'
 
 export function RevealableContact() {
   const masked = signal(true)
@@ -62,7 +62,7 @@ Put tags, links and the like in children, laid out in a wrapping row; long text 
 
 ```tsx
 import { View } from 'nsh'
-import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
+import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre-ui'
 
 export function DescriptionListRich() {
   return (
@@ -98,7 +98,7 @@ density="compact" uses 18pt rows 2pt apart (the default uses 20pt rows 6pt apart
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListDensity() {
   return (
@@ -127,7 +127,7 @@ For a few facts people scan, such as the top of a side panel: two columns of lig
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListTiles() {
   return (
@@ -148,7 +148,7 @@ Metadata inside a section (source, times, device): an icon and a muted label on 
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListSpread() {
   return (
@@ -169,7 +169,7 @@ IDs and values in fields or cells: the whole text is a button, so clicking the t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { CopyText, TEXT_SIZE } from 'nacre'
+import { CopyText, TEXT_SIZE } from 'nacre-ui'
 
 export function CopyTextUsage() {
   return (
@@ -193,7 +193,7 @@ Phone: On phones the copy button beside IDs and cells is always visible; tap to 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, CopyButton, Tag } from 'nacre'
+import { Button, CopyButton, Tag } from 'nacre-ui'
 
 export function CopyButtonUsage() {
   const chatId = signal('C202611050001')

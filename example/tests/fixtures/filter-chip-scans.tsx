@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 import { readableWidthScans } from '../../../src/dropdownFit'
 
 /** 字段 getter 每次新建选项数组（知识库分类按树展开的写法），100 项：开合一次扫选项估宽的次数要是常数 */

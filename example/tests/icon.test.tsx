@@ -1,6 +1,6 @@
 // covers: Icon, IconBadge
 import { expect, test } from 'nsh/test'
-import { filledIcon } from 'nacre'
+import { filledIcon } from 'nacre-ui'
 import { openPage } from './gallery'
 
 test('Icon：图标全集每个名字都画出一格；常用图标在列', async () => {

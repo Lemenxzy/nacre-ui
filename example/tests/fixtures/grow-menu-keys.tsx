@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger } from 'nacre'
+import { Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger } from 'nacre-ui'
 
 mount(() => {
   const variant = signal<'account' | 'call' | null>(null)

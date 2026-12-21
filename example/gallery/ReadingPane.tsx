@@ -1,6 +1,6 @@
 import { View, cleanup, keymap } from 'nsh'
 import type { Bounds, JSX, ScrollEvent, ScrollRef, ViewRef } from 'nsh'
-import { FocusRegion } from 'nacre'
+import { FocusRegion } from 'nacre-ui'
 
 export type ReadingNav = {
   paneReady: (node: ViewRef) => void

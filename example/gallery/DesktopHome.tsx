@@ -1,5 +1,5 @@
 import { Image, Text, View, colorScheme, signal } from 'nsh'
-import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer, joinText } from 'nacre'
+import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer, joinText } from 'nacre-ui'
 import { createDashboard, hours, pearlLight, series } from './homeData'
 import { tx } from '../../docs/i18n'
 import { brandShell } from './brandArt'
@@ -24,7 +24,7 @@ function Hero(props: HomeProps & { width: number }) {
     <View class="relative flex-row items-center rounded-2xl overflow-hidden" style={{ backgroundImage: pearlLight() }}>
       <View class="flex-1 gap-4" classList={{ 'p-9': wide(), 'p-5': !wide() }}>
         <View class="gap-1.5">
-          <Text class="font-bold text-foreground" style={{ fontSize: wide() ? 62 : 40, letterSpacing: wide() ? -3 : -2 }}>Nacre</Text>
+          <Text class="font-bold text-foreground" style={{ fontSize: wide() ? 62 : 40, letterSpacing: wide() ? -3 : -2 }}>Nacre UI</Text>
           <Text class="font-semibold text-foreground" classList={{ 'text-heading': wide(), 'text-title': !wide() }}>
             {tx('用 TSX 写组件，Rust 驱动原生体验', 'Write components in TSX. Native UI powered by Rust.', 'TSX で書くコンポーネント。Rust が支えるネイティブ体験。', '用 TSX 寫元件，Rust 驅動原生體驗')}
           </Text>

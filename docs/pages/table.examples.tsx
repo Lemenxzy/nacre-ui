@@ -1,6 +1,6 @@
 import { Text, View, computed, signal, token } from 'nsh'
-import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState, SeparatedText } from 'nacre'
-import type { ColumnSettings, FilterField, FilterValues, QueryColumn, TableDensityValue } from 'nacre'
+import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState, SeparatedText } from 'nacre-ui'
+import type { ColumnSettings, FilterField, FilterValues, QueryColumn, TableDensityValue } from 'nacre-ui'
 import { tx } from '../i18n'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }

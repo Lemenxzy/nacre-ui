@@ -9,7 +9,7 @@ Status: experimental, Components: Tabs, TabPanel
 ## Import
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel } from 'nacre-ui'
 ```
 
 ## Usage
@@ -18,8 +18,8 @@ Place the bar at the top of the area. The bottom divider spans its width. Each l
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -64,8 +64,8 @@ Phone: On phones nothing moves into “More”: the bar scrolls horizontally and
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -107,8 +107,8 @@ Use variant="pill" on the first row of a content area for second-level views. Th
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -147,8 +147,8 @@ Give each tab that should remember its state a TabPanel with the same name. The 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { IconTabItem, TabItem } from 'nacre'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -222,8 +222,8 @@ Use variant="rail" on the edge of an inspector. Each 52 × 46 pt tab shows its i
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Swap, Tabs, TEXT_SIZE } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -274,8 +274,8 @@ The rail is vertical by default. Use orientation="horizontal" and size="sm" in a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Tabs } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Tabs } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -322,7 +322,7 @@ Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
 
 export function TabsDocuments() {
   const current = signal('first')

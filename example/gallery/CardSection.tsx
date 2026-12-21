@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader } from 'nacre'
+import { Button, Card, SectionHeader } from 'nacre-ui'
 import { Section } from './Section'
 
 function Body() {

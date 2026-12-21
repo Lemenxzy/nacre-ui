@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, DropdownMenu, LongPressMenu, PresenceDot } from 'nacre'
+import { Button, DropdownMenu, LongPressMenu, PresenceDot } from 'nacre-ui'
 
 // 触控菜单夹具：DropdownMenu 触控端（点按锚在按钮旁）与 LongPressMenu（长按锚在内容旁）；platform: 'ios' 打开
 const log = signal<string[]>([])

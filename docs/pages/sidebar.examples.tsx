@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, TEXT_SIZE, animateLayout } from 'nacre'
+import { Avatar, Badge, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, TEXT_SIZE, animateLayout } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const pages = () => [

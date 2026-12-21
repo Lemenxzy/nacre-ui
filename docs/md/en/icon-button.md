@@ -7,14 +7,14 @@ Status: stable, Components: IconButton
 ## Import
 
 ```tsx
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonUsage() {
   const copied = signal(false)
@@ -35,7 +35,7 @@ ghost has no fill (the default), for toolbars and rows; primary is a solid brand
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonVariants() {
   return (
@@ -55,7 +55,7 @@ Toggles use pressed to show they’re on, and also pass expanded when they open 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -76,7 +76,7 @@ xs 24 / sm 28 (default) / md 32 / lg 36, width equal to height, following the co
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
@@ -96,7 +96,7 @@ surface says which layer it sits on (ghost only): inverse goes on a solid primar
 
 ```tsx
 import { Text, View } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonSurfaces() {
   return (
@@ -120,8 +120,8 @@ icon can also be a render function: the button hands it the size and color to us
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
-import type { ColorToken } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
 
 export function IconButtonCustomIcon() {
   const open = signal(false)
@@ -156,7 +156,7 @@ Phone: Phones show no shortcut; label is the screen reader name.
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonShortcut() {
   return (

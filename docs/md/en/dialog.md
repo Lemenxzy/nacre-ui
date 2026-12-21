@@ -7,7 +7,7 @@ Status: stable, Components: Dialog, DialogPanel
 ## Import
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre-ui'
 ```
 
 ## Confirmation
@@ -17,7 +17,7 @@ For actions that cannot be undone (ending, deleting): alertdialog with a warning
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog } from 'nacre'
+import { Button, Dialog } from 'nacre-ui'
 
 export function DialogConfirm() {
   const open = signal(false)
@@ -63,7 +63,7 @@ Phone: The first field takes focus and raises the keyboard; submit stays disable
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, Field, TextField, toast } from 'nacre'
+import { Button, Dialog, Field, TextField, toast } from 'nacre-ui'
 
 export function DialogForm() {
   const open = signal(false)
@@ -119,7 +119,7 @@ When the caller mounts it with its own Presence, use DialogPanel: the value it s
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, DialogPanel, Presence } from 'nacre'
+import { Button, DialogPanel, Presence } from 'nacre-ui'
 
 export function DialogWithPresence() {
   const doomed = signal<string | null>(null)

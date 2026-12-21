@@ -7,7 +7,7 @@ Status: experimental, Components: ChatMessage, ChatBubble, ChatDeliveryIndicator
 ## Import
 
 ```tsx
-import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
+import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre-ui/chat'
 ```
 
 ## Grouped messages and actions
@@ -16,8 +16,8 @@ Incoming messages appear on the left and outgoing messages on the right. Pass ma
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
@@ -91,8 +91,8 @@ Set animate only on the newly mounted ChatMessage. Set last to false on the prev
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageArrival() {
   const sent = signal(false)
@@ -135,8 +135,8 @@ Phone: Tap to select the current line. The compact bubble keeps a 1pt border.
 
 ```tsx
 import { Text, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
   const current = signal(false)
@@ -158,8 +158,8 @@ Phone: On touch devices a single line has a 44pt bubble with an 18pt radius. Adj
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
@@ -180,8 +180,8 @@ The expand button appears when the laid-out content exceeds maxHeight. The defau
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageCollapsible() {
   const open = signal(false)
@@ -212,9 +212,9 @@ Sending shows a loader, sent a single check, delivered two gray checks and read 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatDeliveryIndicator } from 'nacre/chat'
-import type { ChatDeliveryStatus } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatDeliveryIndicator } from 'nacre-ui/chat'
+import type { ChatDeliveryStatus } from 'nacre-ui/chat'
 
 export function ChatMessageDelivery() {
   const retried = signal(0)

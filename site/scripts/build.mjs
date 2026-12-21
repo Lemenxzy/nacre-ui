@@ -28,9 +28,9 @@ if (mode !== '--docs-only') {
     manifest.web = { host: 'host.js', history: false }
     manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc', 'nacre.size'] }
     manifest.theme = relative(app, join(ui, 'theme.json'))
-    manifest.dependencies.nacre.path = relative(app, ui)
+    manifest.dependencies['nacre-ui'].path = relative(app, ui)
     const lock = JSON.parse(readFileSync(join(example, 'nsh.lock'), 'utf8'))
-    lock.packages.find((item) => item.name === 'nacre').path = relative(app, ui)
+    lock.packages.find((item) => item.name === 'nacre-ui').path = relative(app, ui)
     writeFileSync(join(app, 'nsh.json'), JSON.stringify(manifest))
     writeFileSync(join(app, 'nsh.lock'), JSON.stringify(lock))
     // NSH 只打包应用目录内的图片。保留 player、example 和库源码的相对位置，
@@ -91,7 +91,7 @@ function liveExamples(body, page, { lang, en, t }) {
   return out.join('\n')
 }
 
-// 介绍页的两支视频：30 秒组件导览、宣传片（片中 HUD 由 Nacre 组件录制）
+// 介绍页的两支视频：30 秒组件导览、宣传片（片中 HUD 由 Nacre UI 组件录制）
 const PROMO_VIDEOS = { tour: 'PMmUAB5CSRU', film: 'D2VXMJIqcu4' }
 function promoEmbed(id, title, caption) {
   // 用 YouTube 官方嵌入代码的域名和权限：youtube-nocookie 不带登录状态，走代理的访客会被要求登录确认不是机器人。
@@ -144,23 +144,23 @@ if (mode !== '--runtime-only') {
         : related
       // 介绍页在网页里多两支视频；llms.txt 和应用内文档共用的正文不放 iframe。
       const promo = page.key === 'intro' ? [
-        promoEmbed(PROMO_VIDEOS.tour, t('Nacre 30 秒介绍视频', 'Nacre 30-second tour', 'Nacre 30 秒紹介動画', 'Nacre 30 秒介紹影片'),
+        promoEmbed(PROMO_VIDEOS.tour, t('Nacre UI 30 秒介绍视频', 'Nacre UI 30-second tour', 'Nacre UI 30 秒紹介動画', 'Nacre UI 30 秒介紹影片'),
           t('30 秒导览：同一套组件在 macOS 与手机上的样子。', 'The 30-second tour: the same components on macOS and on a phone.', '30 秒ツアー：同じコンポーネントを macOS とスマートフォンで。', '30 秒導覽：同一套元件在 macOS 與手機上的樣子。')),
-        promoEmbed(PROMO_VIDEOS.film, t('Nacre 宣传片', 'Nacre film', 'Nacre 紹介映像', 'Nacre 宣傳片'),
-          t('宣传片：片中的 HUD 界面由 Nacre 组件实时录制。', 'The film: its HUD panels were recorded from live Nacre components.', '紹介映像：劇中の HUD は Nacre コンポーネントをそのまま録画したものです。', '宣傳片：片中的 HUD 介面由 Nacre 元件即時錄製。')),
+        promoEmbed(PROMO_VIDEOS.film, t('Nacre UI 宣传片', 'Nacre UI film', 'Nacre UI 紹介映像', 'Nacre UI 宣傳片'),
+          t('宣传片：片中的 HUD 界面由 Nacre UI 组件实时录制。', 'The film: its HUD panels were recorded from live Nacre UI components.', '紹介映像：劇中の HUD は Nacre UI コンポーネントをそのまま録画したものです。', '宣傳片：片中的 HUD 介面由 Nacre UI 元件即時錄製。')),
       ].join('\n\n') + '\n\n' : ''
       write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + promo + liveExamples(reference, page, locale))
     }
     const hubs = [
-      ['index', 'Home', t('Nacre 组件库', 'Nacre components', 'Nacre コンポーネント', 'Nacre 元件庫'),
-        t('Nacre 是用 TSX 编写的 NSH 组件库。NSH 的 Rust 引擎为桌面与触控界面提供原生体验。',
-          'Nacre components are written in TSX. NSH’s Rust engine powers native interfaces for desktop and touch.',
-          'Nacre は TSX で書かれた NSH コンポーネント集です。Rust 製の NSH がデスクトップとタッチ端末でネイティブな操作感を実現します。',
-          'Nacre 是以 TSX 編寫的 NSH 元件庫。NSH 的 Rust 引擎為桌面與觸控介面提供原生體驗。')],
+      ['index', 'Home', t('Nacre UI 组件库', 'Nacre UI components', 'Nacre UI コンポーネント', 'Nacre UI 元件庫'),
+        t('Nacre UI 是用 TSX 编写的 NSH 组件库。NSH 的 Rust 引擎为桌面与触控界面提供原生体验。',
+          'Nacre UI components are written in TSX. NSH’s Rust engine powers native interfaces for desktop and touch.',
+          'Nacre UI は TSX で書かれた NSH コンポーネント集です。Rust 製の NSH がデスクトップとタッチ端末でネイティブな操作感を実現します。',
+          'Nacre UI 是以 TSX 編寫的 NSH 元件庫。NSH 的 Rust 引擎為桌面與觸控介面提供原生體驗。')],
       ['components/index', 'Catalog', t('组件目录', 'Components', 'コンポーネント一覧', '元件目錄'),
         t('按用途浏览组件、示例和 API。', 'Browse components, examples and API references by purpose.', '用途別にコンポーネント、使用例、API を探せます。', '按用途瀏覽元件、範例和 API。')],
       ['playground/index', 'Playground', t('交互画廊', 'Playground', 'ギャラリー', '互動畫廊'),
-        t('在浏览器中运行 Nacre 的桌面与触控画廊。', 'Run the Nacre desktop and touch galleries in your browser.', 'ブラウザーで Nacre のデスクトップとタッチの操作を試せます。', '在瀏覽器中試用 Nacre 的桌面與觸控畫廊。')],
+        t('在浏览器中运行 Nacre UI 的桌面与触控画廊。', 'Run the Nacre UI desktop and touch galleries in your browser.', 'ブラウザーで Nacre UI のデスクトップとタッチの操作を試せます。', '在瀏覽器中試用 Nacre UI 的桌面與觸控畫廊。')],
     ]
     for (const [route, component, title, summary] of hubs) {
       write(prefix + route + '.mdx', title, summary,

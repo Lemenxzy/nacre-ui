@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { ContextMenuHost, confirmAt, openContextMenu } from 'nacre'
+import { ContextMenuHost, confirmAt, openContextMenu } from 'nacre-ui'
 
 /** 右键菜单：库菜单锚在指针处；「删除」在原处弹气泡确认 */
 const last = signal('')

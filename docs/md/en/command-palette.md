@@ -7,7 +7,7 @@ Status: experimental, Components: CommandPalette, CommandTrigger
 ## Import
 
 ```tsx
-import { CommandPalette, CommandTrigger } from 'nacre'
+import { CommandPalette, CommandTrigger } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17,8 +17,8 @@ Put CommandTrigger in the middle of the title bar; pressing it opens the palette
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
@@ -66,8 +66,8 @@ The list is capped at 360pt and scrolls inside the palette; while it scrolls, ro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 export function CommandPaletteLong() {
   const open = signal(false)
@@ -102,8 +102,8 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },

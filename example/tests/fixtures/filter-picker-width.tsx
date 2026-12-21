@@ -1,6 +1,6 @@
 import { View, mount, signal } from 'nsh'
 import { FilterPicker } from '../../../src/filters/FilterPicker'
-import type { FilterField, FilterValues } from 'nacre'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const FIELDS: FilterField[] = [
   { key: 'valid', label: '是否有效', type: 'select', options: [{ value: 'true', label: '是' }, { value: 'false', label: '否' }] },

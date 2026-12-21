@@ -7,7 +7,7 @@ Status: experimental, Components: ChatDatePill, ChatSystemPill, ChatUnreadDivide
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre-ui/chat'
 ```
 
 ## Dates and unread boundaries
@@ -16,8 +16,8 @@ On desktop, ChatDatePill places the date between two rules when the day changes.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatTimelineUsage() {
   const customer = () => 'Chen Zhiyuan'
@@ -56,8 +56,8 @@ Show the three alternating placeholders from ChatTimelineSkeleton while the empt
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatTimelineSkeleton } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
@@ -79,7 +79,7 @@ ChatSystemPill wraps text such as a ticket notice in a call transcript. The work
 
 ```tsx
 import { View } from 'nsh'
-import { ChatSystemPill } from 'nacre/chat'
+import { ChatSystemPill } from 'nacre-ui/chat'
 
 export function ChatTimelineNotice() {
   return (
@@ -97,8 +97,8 @@ ChatJumpToLatestButton counts incoming messages while the reader is in history. 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatJumpToLatestButton } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)

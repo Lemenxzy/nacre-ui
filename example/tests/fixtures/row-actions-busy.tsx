@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, RowActionsCell } from 'nacre'
-import type { RowAction } from 'nacre'
+import { Button, RowActionsCell } from 'nacre-ui'
+import type { RowAction } from 'nacre-ui'
 
 /** 行操作的执行中状态：收进「…」的异步操作在 Promise 结束前不可再点，菜单重开、移到内联后同样 */
 mount(() => {

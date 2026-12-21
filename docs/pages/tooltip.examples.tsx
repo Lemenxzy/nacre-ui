@@ -1,6 +1,6 @@
 import { Text, View, cleanup, keymap } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, HelpTip, IconButton, ToolbarButton, TooltipLabel, textTooltip, TEXT_SIZE } from 'nacre'
+import { Button, HelpTip, IconButton, ToolbarButton, TooltipLabel, textTooltip, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TooltipUsage() {

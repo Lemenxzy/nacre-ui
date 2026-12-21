@@ -1,5 +1,5 @@
 import { View, Text, mount, signal } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 const src = signal('https://example.com/old.png')
 const failed = signal('')

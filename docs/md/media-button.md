@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { MediaButton } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -60,7 +60,7 @@ overlay 放两行提示，label 为重试；整张图可点。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonRetry() {
   const retried = signal(false)
@@ -82,7 +82,7 @@ export function MediaButtonRetry() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 
 const SWATCHES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
@@ -118,7 +118,7 @@ framed 给浅色图片加 1pt 描边，图不会被挤小；disabled 不响应�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonStates() {
   return (

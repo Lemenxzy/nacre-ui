@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Button, Icon } from 'nacre'
+import { Button, Icon } from 'nacre-ui'
 
 function ButtonLoadingFixture() {
   const busy = signal(false)

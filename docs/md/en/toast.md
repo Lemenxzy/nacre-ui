@@ -9,7 +9,7 @@ Status: stable, Components: ToastHost
 ## Import
 
 ```tsx
-import { ToastHost } from 'nacre'
+import { ToastHost } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ import { ToastHost } from 'nacre'
 toast.show shows one toast; tone defaults to info (the old kind parameter still works, with error meaning destructive). Mount ToastHost once at the app root (the app this page runs in already has it).
 
 ```tsx
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastUsage() {
   return (
@@ -36,7 +36,7 @@ info / success / warning / destructive, told apart by icon and color: error is a
 
 ```tsx
 import { View } from 'nsh'
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastTones() {
   return (
@@ -56,7 +56,7 @@ action adds a button (“Retry”) that runs and dismisses the toast; toasts wit
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, toast, TEXT_SIZE } from 'nacre'
+import { Button, toast, TEXT_SIZE } from 'nacre-ui'
 
 export function ToastRetry() {
   const attempts = signal(0)
@@ -78,7 +78,7 @@ export function ToastRetry() {
 description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; duration changes how long it stays.
 
 ```tsx
-import { Button, toast } from 'nacre'
+import { Button, toast } from 'nacre-ui'
 
 export function ToastKeyed() {
   return (

@@ -4796,7 +4796,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "anchorRadius",
       "type": "number | CornerRadii",
       "required": false,
-      "doc": "留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii）"
+      "doc": "留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii）"
     },
     {
       "name": "anchorDecor",

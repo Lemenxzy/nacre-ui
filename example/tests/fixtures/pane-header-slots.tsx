@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { PaneHeader } from 'nacre'
+import { PaneHeader } from 'nacre-ui'
 
 // 每个插槽只建一次：插槽是 getter，判空和渲染各读一次就会建两份（订阅、effect 翻倍）
 const made = signal<Record<string, number>>({})

@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { RevealableValue } from 'nacre'
+import { RevealableValue } from 'nacre-ui'
 
 mount(() => {
   const masked = signal(true)

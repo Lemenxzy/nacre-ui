@@ -23,7 +23,7 @@ void main() {
   float c = cos(.42), s = sin(.42);
   uv = mat2(c, -s, s, c) * uv / 1.25 + (pointer.xy - .5) * .16;
 
-  // Original Nacre cover fold, adapted from React Bits Iridescence (MIT).
+  // Original Nacre UI cover fold, adapted from React Bits Iridescence (MIT).
   // https://reactbits.dev/backgrounds/iridescence
   float t = 8. + .26 * time;
   float d = -t * .5, a = 0.;

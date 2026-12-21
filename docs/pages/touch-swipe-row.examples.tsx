@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SwipeRowUsage() {

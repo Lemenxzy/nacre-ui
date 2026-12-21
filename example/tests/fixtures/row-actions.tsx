@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { ConfirmPopover, ListRow, Tabs } from 'nacre'
+import { ConfirmPopover, ListRow, Tabs } from 'nacre-ui'
 
 /** 行尾操作三件：悬停才显现的操作不占宽、删除钮上的气泡确认、图标页签的滑动选中底 */
 const deleted = signal(0)

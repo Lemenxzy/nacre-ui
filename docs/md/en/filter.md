@@ -7,7 +7,7 @@ Status: stable, Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, T
 ## Import
 
 ```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre-ui'
 ```
 
 ## Filter a records page
@@ -16,8 +16,8 @@ Place mode="collapsed" with inset above the results. The tool row holds the keyw
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -62,8 +62,8 @@ The default inline mode puts text and integer fields into KeywordSearch and show
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -117,8 +117,8 @@ Phone: On phones chips are 32 pills with a 44 tap area; long values truncate (op
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -175,8 +175,8 @@ Phone: Empty chips are outlined; with a value they fill and always show a clear 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 function Chip(props: { field: FilterField; initial: string }) {
   const value = signal(props.initial)
@@ -215,7 +215,7 @@ Phone: On phones xs is a 28 pill with 12 pt text; clearOnReselect and the value 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
+import { FilterChip } from 'nacre-ui'
 
 export function FilterChipCompact() {
   const channel = signal('app')
@@ -273,8 +273,8 @@ Phone: Several text fields share one search box, with a switcher on the left; it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
@@ -298,8 +298,8 @@ Chips stay on one row by default, and the ones that don’t fit go into “More 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -39,7 +39,7 @@ export function DisclosureUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -68,7 +68,7 @@ variant="subtle" + chevron="end"：前置图标、常规字重的次要色标题
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureSubtle() {
   const reasoning = signal(false)
@@ -120,7 +120,7 @@ variant="section" + chevron="end"：图标、标题、紧跟标题的条数（co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -151,7 +151,7 @@ variant="group" + size="sm"：列表的分组头（size 给定高与左右内边
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Disclosure } from 'nacre'
+import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
@@ -197,7 +197,7 @@ size 给定桌面标题行的高与左右内边距：高度取同名控件高度
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure } from 'nacre'
+import { Disclosure } from 'nacre-ui'
 
 export function DisclosureSizes() {
   const open = signal<string | null>('md')
@@ -225,7 +225,7 @@ DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
@@ -273,7 +273,7 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function DisclosureLongTitle() {
   const open = signal(false)

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Icon, IconBadge } from 'nacre'
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconUsage() {
   return (
@@ -36,7 +36,7 @@ export function IconUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 
 export function IconBadges() {
   return (
@@ -55,7 +55,7 @@ export function IconBadges() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconSizes() {
   return (
@@ -77,7 +77,7 @@ color 传 theme.json 的颜色 token 名（SVG 用 tintColor 着色，text-* 类
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconColors() {
   return (
@@ -111,8 +111,8 @@ ICONS 里所有可用的名字；悬停看全名。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre'
-import type { IconName } from 'nacre'
+import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]

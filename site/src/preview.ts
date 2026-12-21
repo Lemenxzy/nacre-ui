@@ -146,7 +146,7 @@ class NacrePreview extends HTMLElement {
       frame = document.createElement('iframe')
       frame.title = sample || doc
         ? t(name.textContent + ' 交互示例', 'Interactive ' + name.textContent, name.textContent + ' デモ', name.textContent + ' 互動範例')
-        : t('Nacre 组件画廊', 'Nacre gallery', 'Nacre ギャラリー', 'Nacre 元件畫廊')
+        : t('Nacre UI 组件画廊', 'Nacre UI gallery', 'Nacre UI ギャラリー', 'Nacre UI 元件畫廊')
       frame.allow = 'clipboard-write'
       frame.src = url.href
       const pending = frame

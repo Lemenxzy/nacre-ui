@@ -7,7 +7,7 @@ Status: experimental, Components: Drawer, DrawerHeader
 ## Import
 
 ```tsx
-import { Drawer, DrawerHeader } from 'nacre'
+import { Drawer, DrawerHeader } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ Put Drawer inside the area it covers; it is absolutely positioned on the right a
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -87,7 +87,7 @@ onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -156,7 +156,7 @@ Level 2 covers level 1 at the same width; Back returns to the previous level, Cl
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -223,7 +223,7 @@ When it doesn’t fit, the drawer narrows first, down to 480; narrower still, it
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -276,7 +276,7 @@ Dragging the left edge shows a guide line under the pointer; on release the widt
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)

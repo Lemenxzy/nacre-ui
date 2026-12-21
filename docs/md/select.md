@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { SelectTrigger, SelectMenu } from 'nacre'
+import { SelectTrigger, SelectMenu } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { SelectTrigger, SelectMenu } from 'nacre'
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -51,7 +51,7 @@ export function SelectUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { SelectTrigger } from 'nacre-ui'
 
 export function SelectStates() {
   return (
@@ -70,7 +70,7 @@ export function SelectStates() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const STATUSES = [
   { value: 'resolved', label: '已解决', tone: 'success' as const },
@@ -108,7 +108,7 @@ export function SelectTones() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { Icon, SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -153,7 +153,7 @@ export function SelectPrefix() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -206,7 +206,7 @@ export function SelectSizes() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },

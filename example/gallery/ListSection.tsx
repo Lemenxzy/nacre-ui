@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText, EMPTY_VALUE } from 'nacre'
+import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText, EMPTY_VALUE } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'

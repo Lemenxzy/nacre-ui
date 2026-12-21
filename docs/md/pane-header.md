@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre'
+import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17,7 +17,7 @@ import { PaneHeader, PageIntro, PaneStack } from 'nacre'
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, PaneHeader } from 'nacre'
+import { Badge, Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -60,7 +60,7 @@ size="panel"：标题 16 medium，同标题条的页面标题。close 给最右�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, PaneHeader } from 'nacre'
+import { Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -111,7 +111,7 @@ export function PaneHeaderPanel() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PaneHeader, Swap } from 'nacre'
+import { Button, PaneHeader, Swap } from 'nacre-ui'
 
 export function PaneHeaderBack() {
   const level = signal(2)
@@ -153,7 +153,7 @@ export function PaneHeaderBack() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre'
+import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre-ui'
 
 export function PaneStackUsage() {
   const items = ['系统维护通知', '节假日排班']
@@ -194,7 +194,7 @@ export function PaneStackUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function PageIntroUsage() {
   return (
@@ -233,7 +233,7 @@ export function PageIntroUsage() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { PaneHeader, SearchField } from 'nacre'
+import { PaneHeader, SearchField } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (

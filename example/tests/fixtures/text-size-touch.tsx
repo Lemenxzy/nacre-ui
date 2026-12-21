@@ -1,7 +1,7 @@
 // 触屏预览：先打开触屏开关再取 TEXT_SIZE（同 MobilePreview），macOS 窗口里也能量手机字阶
 import '../../gallery/enableTouchPreview'
 import { Text, View, mount } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { TEXT_SIZE } from 'nacre-ui'
 
 mount(() => (
   <View class="flex-1 items-start gap-4 p-4 bg-background">

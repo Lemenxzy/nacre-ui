@@ -222,7 +222,7 @@ function testAppTheme(): void {
     write(join(pkg, 'tailwind.json'), preset)
     mkdirSync(join(pkg, 'example'))
     write(join(pkg, 'example/nsh.json'), { name: 'gallery' })
-    write(join(pkg, 'nsh.json'), { name: 'nacre', version: '0.1.0' })
+    write(join(pkg, 'nsh.json'), { name: 'nacre-ui', version: '0.1.0' })
     write(join(app, 'nsh.json'), { name: 'workbench', build: 7 })
     write(join(pkg, 'theme/src/olo.source.json'), source())
     write(join(pkg, 'theme/src/violet.skin.json'), skin())
@@ -246,7 +246,7 @@ function testAppTheme(): void {
     assert.equal(violet.dark.wash, '#111111')
     assert.deepEqual(read(join(app, 'nsh.json')), { name: 'workbench', build: 7, tailwind: preset })
     assert.deepEqual(read(join(pkg, 'example/nsh.json')).tailwind, preset)
-    assert.deepEqual(read(join(pkg, 'nsh.json')), { name: 'nacre', version: '0.1.0' })
+    assert.deepEqual(read(join(pkg, 'nsh.json')), { name: 'nacre-ui', version: '0.1.0' })
 
     const configWithExtras = { name: 'workbench', build: 7, tailwind: { radius: { sm: 2, extra: 30 }, spacing: { row: 18 } } }
     write(join(app, 'nsh.json'), configWithExtras)

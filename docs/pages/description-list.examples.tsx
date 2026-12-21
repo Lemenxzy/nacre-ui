@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, CopyButton, CopyText, DescriptionItem, DescriptionList, RevealableValue, Tag, TEXT_SIZE } from 'nacre'
+import { Button, CopyButton, CopyText, DescriptionItem, DescriptionList, RevealableValue, Tag, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DescriptionListUsage() {

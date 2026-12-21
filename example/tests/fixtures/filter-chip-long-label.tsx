@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { FilterChip } from 'nacre'
+import { FilterChip } from 'nacre-ui'
 
 /** 字段名很长、值很短：值离芯片左沿几百点，菜单让出这一段后选项文字仍要读得全（宽不够时缩进夹小，文字不被挤成 0 宽） */
 const OPTIONS = [

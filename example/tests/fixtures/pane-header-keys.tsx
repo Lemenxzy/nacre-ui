@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Badge, Button, PaneHeader } from 'nacre'
+import { Badge, Button, PaneHeader } from 'nacre-ui'
 
 // PaneHeader 的键盘顺序与 detail 换类型：返回 → 动作 → 关闭，detail 在元素与文字间切换
 mount(() => {

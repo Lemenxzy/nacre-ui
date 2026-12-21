@@ -3,7 +3,7 @@ import { expect, test } from 'nsh/test'
 import { axisTop, monotoneControls, niceMax, segments } from '../../src/chartKit'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
-import { separatedTextContent } from 'nacre/testing'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('纵轴上限取 1 / 2 / 2.5 / 5 × 10ⁿ；全 0 时给 1，不除以 0', () => {
   expect(niceMax(31)).toBe(50)

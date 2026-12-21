@@ -1,8 +1,8 @@
 import { Text, View, signal } from 'nsh'
-import { Button, IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { Input } from 'nsh/base'
-import { ChatReplyReference, ComposerFrame } from 'nacre/chat'
-import type { ComposerChip } from 'nacre/chat'
+import { ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
+import type { ComposerChip } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
 export function ComposerUsage() {

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { CallPanelHeader } from 'nacre/call'
+import { CallPanelHeader } from 'nacre-ui/call'
 ```
 
 ## 来电与拨号表头
@@ -16,8 +16,8 @@ import { CallPanelHeader } from 'nacre/call'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
+import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
 
 export function CallPanelHeaderExample() {
   const hotline = '香港热线'
@@ -95,7 +95,7 @@ export function CallPanelHeaderExample() {
 ## 引入
 
 ```tsx
-import { SidebarStatusEntry } from 'nacre'
+import { SidebarStatusEntry } from 'nacre-ui'
 ```
 
 ## 用法
@@ -104,7 +104,7 @@ trailing 写状态（离线 / 香港热线，在线 / 出错原因），action �
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
@@ -148,7 +148,7 @@ export function SidebarStatusEntryUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)
@@ -247,7 +247,7 @@ export function SidebarStatusEntryCollapsed() {
 ## 引入
 
 ```tsx
-import { InlineAction, InlineLink } from 'nacre'
+import { InlineAction, InlineLink } from 'nacre-ui'
 ```
 
 ## 用法
@@ -256,7 +256,7 @@ import { InlineAction, InlineLink } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineAction, Icon, TEXT_SIZE } from 'nacre'
+import { InlineAction, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineActionUsage() {
   const count = signal(0)
@@ -282,7 +282,7 @@ export function InlineActionUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineLink, TEXT_SIZE } from 'nacre'
+import { InlineLink, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineLinkUsage() {
   const target = signal('')
@@ -356,7 +356,7 @@ export function InlineLinkUsage() {
 
 # 介绍
 
-> 用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
+> 用 TSX 写组件，Rust 驱动原生体验。Nacre UI 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
 
 应用里的界面只用这里的组件，颜色只用主题里的语义 token；缺的组件先补进组件库再用。
 
@@ -375,7 +375,7 @@ export function InlineLinkUsage() {
 
 ## 参与贡献
 
-欢迎在 <https://github.com/Lemenxzy/nacre> 提 issue 和 PR。公开仓库是单向镜像，组件库在上游应用仓库里开发：PR 在公开仓库评审，被接受的改动由维护者移植到上游，再随下一次同步回来，所以 PR 会标为「已移植」后关闭，而不是直接合并。
+欢迎在 <https://github.com/Lemenxzy/nacre-ui> 提 issue 和 PR。公开仓库是单向镜像，组件库在上游应用仓库里开发：PR 在公开仓库评审，被接受的改动由维护者移植到上游，再随下一次同步回来，所以 PR 会标为「已移植」后关闭，而不是直接合并。
 
 ## 状态
 
@@ -390,26 +390,26 @@ export function InlineLinkUsage() {
 
 ## 引入
 
-把 Nacre 仓库克隆到应用旁边，进入应用目录，将它加入依赖。组件按包名导入。
+把 Nacre UI 仓库克隆到应用旁边，进入应用目录，将它加入依赖。组件按包名导入。
 
 ```sh
-git clone https://github.com/Lemenxzy/nacre ../nacre
-nsh add --path ../nacre
+git clone https://github.com/Lemenxzy/nacre-ui ../nacre-ui
+nsh add --path ../nacre-ui
 ```
 
 ```tsx
-import { Button, Dialog, TextField } from 'nacre'
+import { Button, Dialog, TextField } from 'nacre-ui'
 ```
 
-会话和电话组件分别从 `nacre/chat` 和 `nacre/call` 导入。
+会话和电话组件分别从 `nacre-ui/chat` 和 `nacre-ui/call` 导入。
 
 ## 主题
 
 在应用的 `nsh.json` 中设置 `"theme": "theme.json"`，再从应用目录生成主题。
 
 ```sh
-node ../nacre/theme/theme-import.ts --app .
-node ../nacre/theme/theme-import.ts --app . --check
+node ../nacre-ui/theme/theme-import.ts --app .
+node ../nacre-ui/theme/theme-import.ts --app . --check
 ```
 
 颜色使用语义 token，例如 `bg-background` 和 `text-muted-foreground`。在应用的 `themes/app.json` 中可以覆盖品牌色。
@@ -418,7 +418,7 @@ node ../nacre/theme/theme-import.ts --app . --check
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Field, TextField } from 'nacre'
+import { Button, Field, TextField } from 'nacre-ui'
 
 export function RemarkForm() {
   const remark = signal('')
@@ -455,6 +455,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 > 每个版本改了什么，升级时要改哪里。
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
+
+## 0.4.0（2026-12-22）
+
+组件库改名 Nacre UI，包名从 `nacre` 改为 `nacre-ui`，组件和 API 没有变化。公开仓库改为 `Lemenxzy/nacre-ui`，旧地址自动跳转。
+
+### 升级
+
+- 先把依赖换到 0.4.0：本地克隆在克隆目录里 `git fetch --tags && git checkout v0.4.0`（目录可顺手改名为 `nacre-ui`，同时改 `nsh.json` 里的 `path`）；Git 依赖把 `tag` 改为 `v0.4.0`、地址改为 `Lemenxzy/nacre-ui`。0.3.x 只有 `nacre` 入口，不换版本只改名会找不到 `nacre-ui`。
+- 应用的 `nsh.json` 依赖键从 `"nacre"` 改为 `"nacre-ui"`，再运行 `nsh build` 刷新 `nsh.lock`。
+- 导入路径整体替换：`'nacre'` → `'nacre-ui'`，`'nacre/chat'`、`'nacre/call'`、`'nacre/testing'`、`'nacre/theme.json'`、`'nacre/tailwind.json'` 同样把前缀换成 `nacre-ui/`。
+- 主题校验的报错前缀从 `Nacre theme` 改为 `Nacre UI theme`，断言了报错原文的测试要跟着改。
+- MCP 资源地址仍是 `nacre://…`，不用改。
 
 ## 0.3.5（2026-12-21）
 
@@ -599,7 +611,7 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 ## 配置 MCP
 
-在本地检出 Nacre，使用 Node.js 22.18 或更新的版本。在支持 stdio 的客户端配置下列服务。启动目录为 Nacre 仓库根目录，其他目录请将脚本改为绝对路径。
+在本地检出 Nacre UI，使用 Node.js 22.18 或更新的版本。在支持 stdio 的客户端配置下列服务。启动目录为 Nacre UI 仓库根目录，其他目录请将脚本改为绝对路径。
 
 ```json
 {
@@ -656,7 +668,7 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 应用启动时把自己的语言交给组件库，之后切语言库内文案跟着变：
 
 ```tsx
-import { setUiLocale, setUiText } from 'nacre'
+import { setUiLocale, setUiText } from 'nacre-ui'
 import { locale, t } from '../i18n'
 
 setUiLocale(locale)                     // 传 signal / getter：随它切换
@@ -710,7 +722,7 @@ setUiText((key) => (key === 'ui.table.empty_filtered' ? t('records_filter_empty'
 
 ```tsx
 import { TextView } from 'nsh/base'
-import { proseClasses } from 'nacre'
+import { proseClasses } from 'nacre-ui'
 
 <TextView markdown={notice.content} links="open" classes={proseClasses('article')} />
 <TextView markdown={message.text} links="open" classes={proseClasses('message', 'text-bubble-self-foreground')} />
@@ -736,11 +748,11 @@ import { proseClasses } from 'nacre'
 
 # 移动端设计规范
 
-> 用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
+> 用 Nacre UI 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
 
 ## 先选组件
 
-手机界面用 `nacre` 的公开组件和语义颜色。跨端页面共享数据与操作，布局按设备安排。按钮、输入框、选项和弹层的状态反馈交给组件处理。
+手机界面用 `nacre-ui` 的公开组件和语义颜色。跨端页面共享数据与操作，布局按设备安排。按钮、输入框、选项和弹层的状态反馈交给组件处理。
 
 - 顶栏用 `TouchNavigationBar`，标题居中。一级目的地用 `TouchTabBar`，选中值和页内容共用状态。滚动内容底部用 `touchTabBarInset()` 留出安全区和浮栏空间。详情页保留返回入口。
 - 列表用 `TouchGroup` 包一组 `TouchRow`。说明放 `description`，行尾开关放 `trailing`，成对的标签和值用 `TouchValueRow`。进入下一级或选择时整行可点。
@@ -794,14 +806,14 @@ import { proseClasses } from 'nacre'
 ## 引入
 
 ```tsx
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonUsage() {
   const count = signal(0)
@@ -824,7 +836,7 @@ primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默�
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonVariants() {
   return (
@@ -848,7 +860,7 @@ tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小�
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonTones() {
   return (
@@ -867,7 +879,7 @@ xs / sm（默认）/ md / lg。数字是当前风格和平台下的实际高度�
 
 ```tsx
 import { View, token } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonSizes() {
   return (
@@ -886,7 +898,7 @@ icon 放文字前，trailingIcon 放文字后（展开类的 chevron）。图标
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonWithIcon() {
   return (
@@ -911,7 +923,7 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ButtonCustomIcon() {
   return (
@@ -945,7 +957,7 @@ loading 时文字前转 loader，期间不可再点；按钮宽度不变。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -974,7 +986,7 @@ export function ButtonLoading() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
@@ -997,8 +1009,8 @@ export function ButtonDisabled() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ReplyEditor() {
   const gap = () => Number(token('control-gap-sm'))
@@ -1130,14 +1142,14 @@ export function ReplyEditor() {
 ## 引入
 
 ```tsx
-import { CheckBox, CheckRow, CheckMark } from 'nacre'
+import { CheckBox, CheckRow, CheckMark } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
@@ -1153,7 +1165,7 @@ export function CheckboxUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre'
+import { CheckBox } from 'nacre-ui'
 
 export function CheckboxStates() {
   const on = signal(true)
@@ -1175,7 +1187,7 @@ export function CheckboxStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 const teams = () => ['香港团队', '新加坡团队', '高净值专线']
 
@@ -1204,7 +1216,7 @@ CheckRow 整行可点，文字就是读屏名；适合设置项与筛选列表�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxRows() {
   const sound = signal(true)
@@ -1299,7 +1311,7 @@ export function CheckboxRows() {
 ## 引入
 
 ```tsx
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 ```
 
 ## 用法
@@ -1308,7 +1320,7 @@ import { ChoiceChip } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ChoiceChip, TEXT_SIZE } from 'nacre'
+import { ChoiceChip, TEXT_SIZE } from 'nacre-ui'
 
 const reasons = () => [
   { value: 'inaccurate', label: '答案不准确' },
@@ -1351,7 +1363,7 @@ xs 24 放在表单里的一组原因，sm 28（默认）独立成行；未选是
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 
 export function ChoiceChipStates() {
   const on = signal(true)
@@ -1433,7 +1445,7 @@ export function ChoiceChipStates() {
 ## 引入
 
 ```tsx
-import { SelectTrigger, SelectMenu } from 'nacre'
+import { SelectTrigger, SelectMenu } from 'nacre-ui'
 ```
 
 ## 用法
@@ -1442,7 +1454,7 @@ import { SelectTrigger, SelectMenu } from 'nacre'
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1477,7 +1489,7 @@ export function SelectUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { SelectTrigger } from 'nacre-ui'
 
 export function SelectStates() {
   return (
@@ -1496,7 +1508,7 @@ export function SelectStates() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const STATUSES = [
   { value: 'resolved', label: '已解决', tone: 'success' as const },
@@ -1534,7 +1546,7 @@ export function SelectTones() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { Icon, SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1579,7 +1591,7 @@ export function SelectPrefix() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1632,7 +1644,7 @@ export function SelectSizes() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1818,7 +1830,7 @@ export function InviteCard() {
 ## 引入
 
 ```tsx
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 ```
 
 ## 用法
@@ -1827,7 +1839,7 @@ import { Icon, IconBadge } from 'nacre'
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconUsage() {
   return (
@@ -1847,7 +1859,7 @@ export function IconUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 
 export function IconBadges() {
   return (
@@ -1866,7 +1878,7 @@ export function IconBadges() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconSizes() {
   return (
@@ -1888,7 +1900,7 @@ color 传 theme.json 的颜色 token 名（SVG 用 tintColor 着色，text-* 类
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconColors() {
   return (
@@ -1922,8 +1934,8 @@ ICONS 里所有可用的名字；悬停看全名。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre'
-import type { IconName } from 'nacre'
+import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]
@@ -2008,7 +2020,7 @@ export function IconCatalog() {
 ## 引入
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
 ```
 
 ## 进场 Enter
@@ -2017,7 +2029,7 @@ import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre'
+import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionEnter() {
   const round = signal(1)
@@ -2047,8 +2059,8 @@ export function MotionEnter() {
 
 ```tsx
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre'
-import type { Leave } from 'nacre'
+import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre-ui'
+import type { Leave } from 'nacre-ui'
 
 function NoticeCard(props: { leave: Leave }) {
   const motion = createMotion({ enter: MOTION.popIn })
@@ -2084,7 +2096,7 @@ export function MotionPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionPopLayer() {
   const open = signal(false)
@@ -2114,7 +2126,7 @@ export function MotionPopLayer() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ContentSwap, Segmented, TEXT_SIZE } from 'nacre'
+import { ContentSwap, Segmented, TEXT_SIZE } from 'nacre-ui'
 
 const LEVELS = ['inbox', 'mine', 'done'] as const
 
@@ -2145,7 +2157,7 @@ effect="blur" 申请 4pt 内容模糊（实底上的小内容层才给；平台�
 
 ```tsx
 import { Text, View, effect, signal } from 'nsh'
-import { Button, ContentSwap, TEXT_SIZE } from 'nacre'
+import { Button, ContentSwap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionContentSwapBlur() {
   const page = signal(0)
@@ -2173,7 +2185,7 @@ export function MotionContentSwapBlur() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionSwap() {
   const tab = signal<'a' | 'b'>('a')
@@ -2202,7 +2214,7 @@ export function MotionSwap() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Reveal, TEXT_SIZE } from 'nacre'
+import { Button, Reveal, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionReveal() {
   const round = signal(0)
@@ -2239,7 +2251,7 @@ AI 生成中的等待态：一道品牌色光带循环扫过内容，不挡点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Shimmer, TEXT_SIZE } from 'nacre'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionShimmer() {
   const active = signal(true)
@@ -2268,7 +2280,7 @@ export function MotionShimmer() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre'
+import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MotionChevron() {
   const open = signal(false)
@@ -2423,14 +2435,14 @@ export function MotionChevron() {
 ## 引入
 
 ```tsx
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonUsage() {
   const copied = signal(false)
@@ -2451,7 +2463,7 @@ ghost 无底（默认），用在工具栏与行内；primary 主色实底只给
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonVariants() {
   return (
@@ -2471,7 +2483,7 @@ export function IconButtonVariants() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -2492,7 +2504,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36，宽 = 高，跟结构 token control-h
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
@@ -2512,7 +2524,7 @@ surface 说明它放在哪一层（只对 ghost 生效）：inverse 放在主色
 
 ```tsx
 import { Text, View } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonSurfaces() {
   return (
@@ -2536,8 +2548,8 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
-import type { ColorToken } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
 
 export function IconButtonCustomIcon() {
   const open = signal(false)
@@ -2572,7 +2584,7 @@ shortcut 排在悬停提示的文案右侧、淡一档；不要把快捷键拼�
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonShortcut() {
   return (
@@ -2664,14 +2676,14 @@ export function IconButtonShortcut() {
 ## 引入
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonUsage() {
   const translating = signal(false)
@@ -2695,7 +2707,7 @@ export function ToolbarButtonUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCompact() {
   const quoted = signal(true)
@@ -2716,7 +2728,7 @@ export function ToolbarButtonCompact() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonStates() {
   const open = signal(false)
@@ -2745,7 +2757,7 @@ icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, ToolbarButton } from 'nacre'
+import { Icon, ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCustomIcon() {
   return (
@@ -2770,7 +2782,7 @@ children 放表情这类文字图形，代替图标居中；配 display="icon"�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonEmoji() {
   const picked = signal('')
@@ -2795,7 +2807,7 @@ surface="inverse" 放在主色实底上：静止带一层淡底，按下态翻�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonInverse() {
   const muted = signal(false)
@@ -2816,7 +2828,7 @@ variant="control" 给必须一眼看清开关的状态（通话中的静音、�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonControl() {
   const muted = signal(true)
@@ -2838,7 +2850,7 @@ size="keypad" 是 40 高的拨号键：ghost，静止无底、按下才有底色
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonKeypad() {
   const typed = signal('')
@@ -2935,7 +2947,7 @@ export function ToolbarButtonKeypad() {
 ## 引入
 
 ```tsx
-import { CommandPalette, CommandTrigger } from 'nacre'
+import { CommandPalette, CommandTrigger } from 'nacre-ui'
 ```
 
 ## 用法
@@ -2945,8 +2957,8 @@ CommandTrigger 放在标题栏中间，按下打开；CommandPalette 受控（op
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: '会话', group: '跳页', shortcut: 'mod+1' },
@@ -2994,8 +3006,8 @@ export function CommandPaletteUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 export function CommandPaletteLong() {
   const open = signal(false)
@@ -3030,8 +3042,8 @@ export function CommandPaletteLong() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: '会话', group: '跳页', shortcut: 'mod+1' },
@@ -3168,14 +3180,14 @@ export function CommandPaletteQuery() {
 ## 引入
 
 ```tsx
-import { TextField, TouchComposer } from 'nacre'
+import { TextField, TouchComposer } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TOUCH } from 'nacre'
+import { TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldUsage() {
   const name = signal('')
@@ -3191,7 +3203,7 @@ export function TextFieldUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TouchGroup } from 'nacre'
+import { TextField, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchNote() {
   const note = signal('')
@@ -3207,7 +3219,7 @@ TouchComposer：列表页顶部的新增入口。收起是一行提示（有草�
 
 ```tsx
 import { signal } from 'nsh'
-import { TouchComposer, TouchGroup } from 'nacre'
+import { TouchComposer, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchComposer() {
   const note = signal('')
@@ -3241,7 +3253,7 @@ export function TextFieldTouchComposer() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldDial() {
   const number = signal('+852')
@@ -3255,7 +3267,7 @@ export function TextFieldDial() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
@@ -3275,7 +3287,7 @@ export function TextFieldStates() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldMultiline() {
   const note = signal('已核实身份')
@@ -3305,7 +3317,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36；对话框表单用 md，同一行的�
 
 ```tsx
 import { View } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldSizes() {
   return (
@@ -3324,7 +3336,7 @@ leading / trailing 放图标、单位或小按钮，焦点环包住整个框。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TEXT_SIZE } from 'nacre'
+import { Icon, TextField, TEXT_SIZE } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')
@@ -3464,14 +3476,14 @@ export function TextFieldAffixes() {
 ## 引入
 
 ```tsx
-import { SearchField } from 'nacre'
+import { SearchField } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const sessions = () => [
   '林嘉怡',
@@ -3503,7 +3515,7 @@ onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre-ui'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -3531,7 +3543,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36，与 TextField 同一套；独立成�
 
 ```tsx
 import { View } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldSizes() {
   return (
@@ -3550,7 +3562,7 @@ variant="filled" 是无描边的淡灰井，放在会话列表这类侧栏式列
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldFilled() {
   const keyword = signal('')
@@ -3570,8 +3582,8 @@ KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const fields = (): FilterField[] => [
   { key: 'customer', label: '客户 ID', type: 'text' },
@@ -3596,7 +3608,7 @@ onArrowDown 在焦点在框里按 ↓ 时调用，用来把焦点交给下面的
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE } from 'nacre'
+import { SearchField, TEXT_SIZE } from 'nacre-ui'
 
 export function SearchFieldArrow() {
   const value = signal('')
@@ -3677,14 +3689,14 @@ export function SearchFieldArrow() {
 ## 引入
 
 ```tsx
-import { Field, FormActions } from 'nacre'
+import { Field, FormActions } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { Field, TextField } from 'nacre'
+import { Field, TextField } from 'nacre-ui'
 
 export function FieldUsage() {
   const name = signal('')
@@ -3704,7 +3716,7 @@ export function FieldUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectTrigger, TextField } from 'nacre'
+import { Field, SelectTrigger, TextField } from 'nacre-ui'
 
 export function FieldVertical() {
   const reason = signal('')
@@ -3735,7 +3747,7 @@ export function FieldVertical() {
 action 放字段级操作（「AI 填写」），只在竖排显示；size="sm" 用在右栏与浮层（标签 11pt）。
 
 ```tsx
-import { Button, Field, SelectTrigger } from 'nacre'
+import { Button, Field, SelectTrigger } from 'nacre-ui'
 
 export function FieldAction() {
   return (
@@ -3760,7 +3772,7 @@ export function FieldAction() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre'
+import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre-ui'
 
 export function FormActionsExample() {
   const note = signal('')
@@ -3795,7 +3807,7 @@ export function FormActionsExample() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, FormActions, TextField } from 'nacre'
+import { Button, FormActions, TextField } from 'nacre-ui'
 
 export function FormActionsPlain() {
   const name = signal('')
@@ -3823,7 +3835,7 @@ labelWidth="flex" 时长标签换行，开关贴右。默认标签在左定宽�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TextField } from 'nacre'
+import { Field, Switch, TextField } from 'nacre-ui'
 
 export function FieldHorizontal() {
   const nickname = signal('Jiayi')
@@ -3927,14 +3939,14 @@ export function FieldHorizontal() {
 ## 引入
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedUsage() {
   const range = signal<'today' | 'week' | 'month'>('today')
@@ -3961,7 +3973,7 @@ count 跟在名称后，等宽数字；读屏名合成「待处理 3」。
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: '当前会话' },
@@ -3983,7 +3995,7 @@ xs 24（区块标题行里）/ sm 28（默认）/ md 32；没有 lg。同一行�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: '当前会话' },
@@ -4009,7 +4021,7 @@ export function SegmentedSizes() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedFill() {
   const filter = signal('all')
@@ -4038,7 +4050,7 @@ export function SegmentedFill() {
 整组不可点、降到 40% 不透明度。
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedDisabled() {
   return (
@@ -4062,7 +4074,7 @@ export function SegmentedDisabled() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const volume = {
   today: {
@@ -4194,7 +4206,7 @@ export function TrafficReport() {
 ## 引入
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel } from 'nacre-ui'
 ```
 
 ## 用法
@@ -4203,8 +4215,8 @@ import { Tabs, TabPanel } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4249,8 +4261,8 @@ export function TabsUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4292,8 +4304,8 @@ variant="pill" 用于内容区首行的二级视图：没有分隔线和下划�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4332,8 +4344,8 @@ export function TabsPill() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { IconTabItem, TabItem } from 'nacre'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4407,8 +4419,8 @@ const panels = (): IconTabItem<Panel>[] => [
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Swap, Tabs, TEXT_SIZE } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -4459,8 +4471,8 @@ export function TabsRail() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Tabs } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Tabs } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -4507,7 +4519,7 @@ variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel �
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
 
 export function TabsDocuments() {
   const current = signal('first')
@@ -4629,7 +4641,7 @@ export function TabsDocuments() {
 ## 引入
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 ```
 
 ## 切换一级页面
@@ -4638,7 +4650,7 @@ import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 
 export function TouchNavigationUsage() {
   const tabs = () => [
@@ -4723,7 +4735,7 @@ export function TouchNavigationUsage() {
 ## 引入
 
 ```tsx
-import { SwipeRow, closeSwipeRows } from 'nacre'
+import { SwipeRow, closeSwipeRows } from 'nacre-ui'
 ```
 
 ## 左滑露出动作
@@ -4732,7 +4744,7 @@ import { SwipeRow, closeSwipeRows } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre-ui'
 
 export function SwipeRowUsage() {
   const people = signal([
@@ -4820,7 +4832,7 @@ export function SwipeRowUsage() {
 ## 引入
 
 ```tsx
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 ```
 
 ## 用法
@@ -4829,7 +4841,7 @@ import { MediaButton } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -4873,7 +4885,7 @@ overlay 放两行提示，label 为重试；整张图可点。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonRetry() {
   const retried = signal(false)
@@ -4895,7 +4907,7 @@ export function MediaButtonRetry() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 
 const SWATCHES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
@@ -4931,7 +4943,7 @@ framed 给浅色图片加 1pt 描边，图不会被挤小；disabled 不响应�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonStates() {
   return (
@@ -5020,7 +5032,7 @@ export function MediaButtonStates() {
 ## 引入
 
 ```tsx
-import { MediaViewer } from 'nacre'
+import { MediaViewer } from 'nacre-ui'
 ```
 
 ## 用法
@@ -5029,8 +5041,8 @@ items 给整组媒体，index 为 null 时关着；点缩略图把 index 设成�
 
 ```tsx
 import { Image, Text, View, signal } from 'nsh'
-import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre'
-import type { MediaViewerItem } from 'nacre'
+import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { MediaViewerItem } from 'nacre-ui'
 
 function photo(width: number, height: number, from: string, to: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.72}" cy="${height * 0.3}" r="${Math.min(width, height) * 0.12}" fill="#fff" fill-opacity="0.85"/><path d="M0 ${height} L${width * 0.35} ${height * 0.55} L${width * 0.6} ${height * 0.8} L${width * 0.8} ${height * 0.62} L${width} ${height} Z" fill="#000" fill-opacity="0.25"/></svg>`
@@ -5131,14 +5143,14 @@ export function MediaViewerUsage() {
 ## 引入
 
 ```tsx
-import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre'
+import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -5186,7 +5198,7 @@ type Client = { id: string; name: string }
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre-ui'
 
 const chatLabels = () => [
   { value: 'new', tone: 'info', label: '新客户' },
@@ -5221,7 +5233,7 @@ export function ComboboxTouchLabels() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5255,7 +5267,7 @@ export function ComboboxTouchForm() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectTrigger, ComboboxPopover } from 'nacre'
+import { SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5285,7 +5297,7 @@ keywords 给选项补可搜的文本（英文名、拼音、旧称），搜索�
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5330,7 +5342,7 @@ export function ComboboxKeywords() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const pageSize = (n: string) => `${n} $条/页`
 
@@ -5357,7 +5369,7 @@ export function ComboboxNoSearch() {
 SelectMenu 传 disabled 不再弹出，触发器自己也传 disabled 画禁用样式。
 
 ```tsx
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -5401,7 +5413,7 @@ onSearch 让组合框不在本地过滤：每次输入回调，调用方防抖�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre-ui'
 
 type Client = { id: string; name: string }
 
@@ -5672,15 +5684,15 @@ export function ComboboxAsync() {
 ## 引入
 
 ```tsx
-import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre'
+import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: '账户', children: [{ value: 'open', label: '开户', children: [] }, { value: 'close', label: '销户', children: [] }] },
@@ -5705,7 +5717,7 @@ TouchCascader 自带触发器。已有入口的页面可用 TouchCascaderSheet �
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchCascader } from 'nacre'
+import { TouchCascader } from 'nacre-ui'
 
 export function CascaderTouchPicker() {
   const value = signal<string[]>([])
@@ -5726,8 +5738,8 @@ export function CascaderTouchPicker() {
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: '账户', children: [{ value: 'open', label: '开户', children: [] }, { value: 'close', label: '销户', children: [] }] },
@@ -5750,8 +5762,8 @@ export function CascaderStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trade = (): CascaderNode[] => [
   {
@@ -5781,8 +5793,8 @@ searchText 放三语名称（换行分隔），搜索命中任一语言的叶子
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trilingual = (): CascaderNode[] => [
   {
@@ -5921,14 +5933,14 @@ export function CascaderSearchText() {
 ## 引入
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { RadioGroup, RadioRow } from 'nacre'
+import { RadioGroup, RadioRow } from 'nacre-ui'
 
 export function RadioUsage() {
   const notify = signal<'yes' | 'no'>('yes')
@@ -5951,7 +5963,7 @@ export function RadioUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TOUCH } from 'nacre-ui'
 
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
@@ -5973,7 +5985,7 @@ children 换掉默认文字，放标题 + 一行说明；label 仍是读屏名�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
@@ -6000,7 +6012,7 @@ RadioMark 只画圆点，给自绘的选择卡片、表格行里用；交互和�
 
 ```tsx
 import { View } from 'nsh'
-import { RadioMark } from 'nacre'
+import { RadioMark } from 'nacre-ui'
 
 export function RadioMarkOnly() {
   return (
@@ -6018,8 +6030,8 @@ export function RadioMarkOnly() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ThemePicker } from 'nacre'
-import type { ThemeChoice } from 'nacre'
+import { ThemePicker } from 'nacre-ui'
+import type { ThemeChoice } from 'nacre-ui'
 
 export function ThemePickerExample() {
   const value = signal<ThemeChoice>('system')
@@ -6043,7 +6055,7 @@ export function ThemePickerExample() {
 
 ```tsx
 import { signal } from 'nsh'
-import { LanguagePicker } from 'nacre'
+import { LanguagePicker } from 'nacre-ui'
 
 export function LanguagePickerExample() {
   const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
@@ -6070,7 +6082,7 @@ export function LanguagePickerExample() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SwatchPicker } from 'nacre'
+import { SwatchPicker } from 'nacre-ui'
 
 export function SwatchPickerExample() {
   const value = signal<'teal' | 'violet' | 'ink'>('violet')
@@ -6210,14 +6222,14 @@ export function SwatchPickerExample() {
 ## 引入
 
 ```tsx
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE } from 'nacre'
+import { Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function SwitchUsage() {
   const sound = signal(true)
@@ -6238,7 +6250,7 @@ export function SwitchUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 
 export function SwitchStates() {
   const on = signal(true)
@@ -6260,7 +6272,7 @@ export function SwitchStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TOUCH, TouchRow } from 'nacre'
+import { Field, Switch, TOUCH, TouchRow } from 'nacre-ui'
 
 export function SwitchSettings() {
   const quiet = signal(false)
@@ -6289,7 +6301,7 @@ export function SwitchSettings() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SwitchInverse() {
   const online = signal(true)
@@ -6360,14 +6372,14 @@ export function SwitchInverse() {
 ## 引入
 
 ```tsx
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderUsage() {
   const progress = signal(40)
@@ -6390,7 +6402,7 @@ export function SliderUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 const DURATION = 185
 
@@ -6425,7 +6437,7 @@ min / max / step 定范围与步长，键盘每按一次走一个 step。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderStep() {
   const volume = signal(60)
@@ -6448,7 +6460,7 @@ export function SliderStep() {
 
 ```tsx
 import { View } from 'nsh'
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (
@@ -6520,14 +6532,14 @@ export function SliderDisabled() {
 ## 引入
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldUsage() {
   const time = signal('09:30')
@@ -6544,7 +6556,7 @@ export function TimeFieldUsage() {
 手机：保留当前时间，置灰不可编辑。
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldDisabled() {
   return <TimeField testID="demo-time-disabled" accessibilityLabel="结束时间" value="18:00" onChange={() => {}} disabled />
@@ -6602,14 +6614,14 @@ export function TimeFieldDisabled() {
 ## 引入
 
 ```tsx
-import { Tag, ToneDot } from 'nacre'
+import { Tag, ToneDot } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagUsage() {
   return (
@@ -6632,8 +6644,8 @@ dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function TagVariants() {
   return (
@@ -6684,7 +6696,7 @@ neutral / success / warning / destructive / info / brand 六种色调，quiet �
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagTones() {
   return (
@@ -6722,7 +6734,7 @@ export function TagTones() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function TagPressable() {
   const located = signal(0)
@@ -6745,7 +6757,7 @@ export function TagPressable() {
 ```tsx
 import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TagSelectable() {
   const words = signal(['需回电', '已转二线', '资料待补', 'VIP', '投诉倾向'])
@@ -6869,14 +6881,14 @@ export function TagSelectable() {
 ## 引入
 
 ```tsx
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Badge, Button, TEXT_SIZE } from 'nacre'
+import { Badge, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeUsage() {
   const unread = signal(3)
@@ -6903,7 +6915,7 @@ export function BadgeUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 
 export function BadgeCounts() {
   return (
@@ -6923,7 +6935,7 @@ ring 通常在图标右上角显示 8pt 圆点，配背景色描边。桌面 Sid
 
 ```tsx
 import { View } from 'nsh'
-import { Badge, Icon } from 'nacre'
+import { Badge, Icon } from 'nacre-ui'
 
 export function BadgeRing() {
   return (
@@ -6951,7 +6963,7 @@ label 给读屏念完整的一句（「3 条待处理留言」）；不给就只
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeLabel() {
   return (
@@ -6975,7 +6987,7 @@ dot：8pt 实心点，只说「这里有事」不说几件。tone brand（默认
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeDot() {
   return (
@@ -7053,14 +7065,14 @@ export function BadgeDot() {
 ## 引入
 
 ```tsx
-import { PresenceDot, Pill } from 'nacre'
+import { PresenceDot, Pill } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Pill, PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceUsage() {
   return (
@@ -7081,7 +7093,7 @@ online / break / offline / neutral / error 五种；离线是空心圈，不只�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { PresenceDot, TEXT_SIZE } from 'nacre'
+import { PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceDots() {
   return (
@@ -7117,7 +7129,7 @@ Pill 有 kind 时是状态圆点 + 文字；不给 kind 是纯文字胶囊，放
 
 ```tsx
 import { View } from 'nsh'
-import { Pill } from 'nacre'
+import { Pill } from 'nacre-ui'
 
 export function PresencePills() {
   return (
@@ -7143,7 +7155,7 @@ Pill 放在主色实底上时用 surface="inverse"，标签使用该表面的前
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, TEXT_SIZE } from 'nacre'
+import { Pill, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceInverse() {
   return (
@@ -7166,7 +7178,7 @@ ring 让圆点放大到 12 并加一圈底色描边，作为 Avatar 的 badge �
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function PresenceOnAvatar() {
   return (
@@ -7238,14 +7250,14 @@ export function PresenceOnAvatar() {
 ## 引入
 
 ```tsx
-import { Avatar, AvatarCropper } from 'nacre'
+import { Avatar, AvatarCropper } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarUsage() {
   return (
@@ -7267,7 +7279,7 @@ size 是边长，桌面默认 28，手机默认 40。会话列表用 36，行内
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, TOUCH } from 'nacre'
+import { Avatar, TOUCH } from 'nacre-ui'
 
 export function AvatarSizes() {
   return (
@@ -7289,7 +7301,7 @@ export function AvatarSizes() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
@@ -7313,7 +7325,7 @@ export function AvatarFallback() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function AvatarShapes() {
   return (
@@ -7333,7 +7345,7 @@ colorSeed 传人的稳定 id（客户 member_id，坐席 `agent:<agent_id>`）�
 
 ```tsx
 import { Text, View, token } from 'nsh'
-import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre'
+import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre-ui'
 
 export function AvatarColors() {
   const people = [
@@ -7369,7 +7381,7 @@ self 用主色底（「我的」），和其他坐席的中性灰区分开。
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarSelf() {
   return (
@@ -7387,7 +7399,7 @@ badge 放在右下角，topBadge 放在右上角：圆头像上角标的中心�
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, Badge, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre-ui'
 
 export function AvatarWithPresence() {
   return (
@@ -7412,7 +7424,7 @@ export function AvatarWithPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre-ui'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -7470,7 +7482,7 @@ export function AvatarCropperExample() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarPressable() {
   const open = signal(false)
@@ -7576,14 +7588,14 @@ export function AvatarPressable() {
 ## 引入
 
 ```tsx
-import { StatCard, StatCardGroup, StatStrip } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
@@ -7603,7 +7615,7 @@ help 在标题旁放问号说明；delta 的 label 由调用方格式化，trend
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardDetail() {
   return (
@@ -7640,7 +7652,7 @@ export function StatCardDetail() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardSelectable() {
   const metric = signal('sessions')
@@ -7659,7 +7671,7 @@ export function StatCardSelectable() {
 variant="tray"：外层 muted 托盘、里面凸起的卡放标题、数字与环比，副指标落在托盘上。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。
 
 ```tsx
-import { Sparkline, StatCard, StatCardGroup } from 'nacre'
+import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardTrayGroup() {
   return (
@@ -7696,7 +7708,7 @@ export function StatCardTrayGroup() {
 joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
 
 ```tsx
-import { StatCard, StatCardGroup } from 'nacre'
+import { StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardJoinedGroup() {
   return (
@@ -7732,7 +7744,7 @@ export function StatCardJoinedGroup() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button, StatStrip } from 'nacre'
+import { Button, StatStrip } from 'nacre-ui'
 
 export function StatStripUsage() {
   return (
@@ -7759,7 +7771,7 @@ export function StatStripUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripPressable() {
   const opened = signal('')
@@ -7788,7 +7800,7 @@ variant="inline"：不套卡，一行「标签 值」，两段同字号、按中
 
 ```tsx
 import { Text, View } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripInline() {
   return (
@@ -7816,7 +7828,7 @@ muted 把值降成占位色，note 写原因；value 不给时数值处是骨架
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardStates() {
   return (
@@ -7918,7 +7930,7 @@ export function StatCardStates() {
 ## 引入
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre'
+import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
 ```
 
 ## 柱图
@@ -7926,8 +7938,8 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { ColumnDatum } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
@@ -7974,7 +7986,7 @@ export function ColumnChartUsage() {
 格多了间距收窄、标签按 1 / 2 / 3 / 4 / 6 / 8 / 12 隔格标；emphasis="all" 时全部用品牌色（一个序列、没有「当前」时）。
 
 ```tsx
-import { ColumnChart } from 'nacre'
+import { ColumnChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -8003,7 +8015,7 @@ export function ColumnChartDaily() {
 看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -8041,7 +8053,7 @@ export function LineChartUsage() {
 和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0。
 
 ```tsx
-import { LineChart } from 'nacre'
+import { LineChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -8076,7 +8088,7 @@ export function LineChartCompare() {
 放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。
 
 ```tsx
-import { Sparkline, TEXT_SIZE } from 'nacre'
+import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
@@ -8106,7 +8118,7 @@ export function SparklineUsage() {
 几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。
 
 ```tsx
-import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre'
+import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function DonutUsage() {
@@ -8138,7 +8150,7 @@ export function DonutUsage() {
 一个比例（解决率、目标完成度）。换值时从原位置过渡 300ms；小环不放字，大环圆心写百分比。
 
 ```tsx
-import { Button, ProgressRing, TEXT_SIZE } from 'nacre'
+import { Button, ProgressRing, TEXT_SIZE } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
 export function ProgressRingUsage() {
@@ -8162,8 +8174,8 @@ export function ProgressRingUsage() {
 参照 Panelo dashboard-pages-16 的 Delivery。每行名称、底轨上的条、条末端的数值、行尾一列。数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了，条右侧留了放数值的位置，到 100% 也放得下。tone：要强调的那一档 brand，其余 neutral，不好的档 warning / destructive。
 
 ```tsx
-import { BarList } from 'nacre'
-import type { BarListItem } from 'nacre'
+import { BarList } from 'nacre-ui'
+import type { BarListItem } from 'nacre-ui'
 import { View } from 'nsh'
 
 const LEVELS = (): BarListItem[] => [
@@ -8323,7 +8335,7 @@ export function BarListUsage() {
 ## 引入
 
 ```tsx
-import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre'
+import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre-ui'
 ```
 
 ## 用法
@@ -8332,7 +8344,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListUsage() {
   return (
@@ -8356,7 +8368,7 @@ export function DescriptionListUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { RevealableValue } from 'nacre'
+import { RevealableValue } from 'nacre-ui'
 
 export function RevealableContact() {
   const masked = signal(true)
@@ -8378,7 +8390,7 @@ export function RevealableContact() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
+import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre-ui'
 
 export function DescriptionListRich() {
   return (
@@ -8414,7 +8426,7 @@ density="compact" 行高 18、行间 2（默认 default 行高 20、行间 6，�
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListDensity() {
   return (
@@ -8443,7 +8455,7 @@ export function DescriptionListDensity() {
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListTiles() {
   return (
@@ -8464,7 +8476,7 @@ export function DescriptionListTiles() {
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListSpread() {
   return (
@@ -8485,7 +8497,7 @@ export function DescriptionListSpread() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { CopyText, TEXT_SIZE } from 'nacre'
+import { CopyText, TEXT_SIZE } from 'nacre-ui'
 
 export function CopyTextUsage() {
   return (
@@ -8509,7 +8521,7 @@ export function CopyTextUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, CopyButton, Tag } from 'nacre'
+import { Button, CopyButton, Tag } from 'nacre-ui'
 
 export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
@@ -8657,7 +8669,7 @@ export function CopyButtonUsage() {
 ## 引入
 
 ```tsx
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 ```
 
 ## 用法
@@ -8666,7 +8678,7 @@ import { Timeline } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineUsage() {
   return (
@@ -8698,7 +8710,7 @@ export function TimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineCurrent() {
   return (
@@ -8734,7 +8746,7 @@ timePlacement="start"：时间放到圆点左侧一列（右对齐、等宽数�
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineTimeStart() {
   return (
@@ -8759,7 +8771,7 @@ collapseAfter={N}：超过 N 条只排前 N 条，下面一行「展开其余 M 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Timeline } from 'nacre'
+import { Button, Timeline } from 'nacre-ui'
 
 export function TimelineCollapse() {
   const steps = [
@@ -8794,7 +8806,7 @@ export function TimelineCollapse() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -8846,7 +8858,7 @@ orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function TimelineHorizontal() {
   return (
@@ -8924,7 +8936,7 @@ content 可以是多行与标签的组合；连线跟着正文拉长，圆点仍
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, Timeline, TEXT_SIZE } from 'nacre'
+import { Tag, Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineRich() {
   return (
@@ -9012,14 +9024,14 @@ export function TimelineRich() {
 ## 引入
 
 ```tsx
-import { Highlight } from 'nacre'
+import { Highlight } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightUsage() {
   return (
@@ -9044,7 +9056,7 @@ keyword 直接接搜索框的值，结果边输边高亮；关键字为空时整
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Highlight, SearchField, TEXT_SIZE } from 'nacre'
+import { Highlight, SearchField, TEXT_SIZE } from 'nacre-ui'
 
 const faq = () => [
   '港股开户需要准备身份证与地址证明',
@@ -9074,7 +9086,7 @@ export function HighlightSearch() {
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightMatches() {
   return (
@@ -9141,13 +9153,13 @@ export function HighlightMatches() {
 ## 引入
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdUsage() {
   return <Kbd>⌘K</Kbd>
@@ -9162,7 +9174,7 @@ export function KbdUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdKeys() {
   return (
@@ -9183,7 +9195,7 @@ export function KbdKeys() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Kbd, TEXT_SIZE } from 'nacre'
+import { Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdInline() {
   return (
@@ -9209,7 +9221,7 @@ export function KbdInline() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, Kbd, TEXT_SIZE } from 'nacre'
+import { Icon, Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdBare() {
   return (
@@ -9269,7 +9281,7 @@ export function KbdBare() {
 ## 引入
 
 ```tsx
-import { Card, SectionHeader } from 'nacre'
+import { Card, SectionHeader } from 'nacre-ui'
 ```
 
 ## 用法
@@ -9278,7 +9290,7 @@ import { Card, SectionHeader } from 'nacre'
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre-ui'
 
 export function CardUsage() {
   return (
@@ -9300,7 +9312,7 @@ xs 默认用 8 × 4 内边距和小圆角。outline 可按语气染底、在 sec
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, TEXT_SIZE } from 'nacre'
+import { Card, TEXT_SIZE } from 'nacre-ui'
 
 export function CardSurfaces() {
   return (
@@ -9322,7 +9334,7 @@ export function CardSurfaces() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardTile() {
   return (
@@ -9352,7 +9364,7 @@ md 内边 21，sm 内边 13（右栏、窄栏）；muted 是浅灰底的说明�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardSizes() {
   return (
@@ -9385,7 +9397,7 @@ export function CardSizes() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function CardFlush() {
   const open = signal(false)
@@ -9412,7 +9424,7 @@ SectionHeader 的 hint、extra（计数）、icon、action；卡片外的设置�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function CardSectionHeader() {
   const sound = signal(true)
@@ -9520,14 +9532,14 @@ export function CardSectionHeader() {
 ## 引入
 
 ```tsx
-import { FormGroup, FormRow } from 'nacre'
+import { FormGroup, FormRow } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -9570,7 +9582,7 @@ export function FormGroupUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre-ui'
 
 export function FormGroupLayout() {
   const a = signal(true)
@@ -9594,7 +9606,7 @@ content 替换标签列与控件列；给了 label 时标签与说明画在内�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre-ui'
 
 export function FormGroupContent() {
   const lit = signal(false)
@@ -9686,7 +9698,7 @@ export function FormGroupContent() {
 ## 引入
 
 ```tsx
-import { Divider } from 'nacre'
+import { Divider } from 'nacre-ui'
 ```
 
 ## 用法
@@ -9695,7 +9707,7 @@ import { Divider } from 'nacre'
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerUsage() {
   return (
@@ -9716,7 +9728,7 @@ vertical：工具条里把两组操作隔开，不给 length 时高度跟随父�
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerVertical() {
   return (
@@ -9736,7 +9748,7 @@ export function DividerVertical() {
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerFixed() {
   return (
@@ -9756,7 +9768,7 @@ export function DividerFixed() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, Icon, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
@@ -9786,7 +9798,7 @@ export function DividerMeta() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DividerInCard() {
   return (
@@ -9853,7 +9865,7 @@ export function DividerInCard() {
 ## 引入
 
 ```tsx
-import { SeparatedText, SeparatorDot } from 'nacre'
+import { SeparatedText, SeparatorDot } from 'nacre-ui'
 ```
 
 ## 用法
@@ -9862,7 +9874,7 @@ parts 传各段，空串、null、undefined、false 自动跳过。class 照抄�
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextUsage() {
   const agent = '林嘉怡'
@@ -9885,7 +9897,7 @@ export function SeparatedTextUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextSizes() {
   const parts = ['会话详情', '#9002', '陈智源']
@@ -9905,7 +9917,7 @@ truncate 时整串从末尾截断，和原来一个 Text 一样；截断的是�
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre-ui'
 
 export function SeparatedTextTruncate() {
   const parts = ['陈智源', '2026-12-16 10:23:45', '港股开户']
@@ -9931,7 +9943,7 @@ leading 在第一段前也画一个圆点，用于这行字接在徽记、可点
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, SeparatedText, TEXT_SIZE } from 'nacre'
+import { Pill, SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextLeading() {
   return (
@@ -9950,7 +9962,7 @@ export function SeparatedTextLeading() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre'
+import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SeparatedTextParts() {
   const group = '港股'
@@ -9979,7 +9991,7 @@ PaneHeader、DrawerHeader 的 title / detail，PageIntro 的 detail，MediaViewe
 
 ```tsx
 import { View } from 'nsh'
-import { PaneHeader } from 'nacre'
+import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
@@ -10008,7 +10020,7 @@ export function SeparatedTextProps() {
 - 元信息行、标题后的补充信息用 SeparatedText
 - 组件属性收 PartedText 时直接传数组
 - 纯文字场景用 joinText
-- 测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串
+- 测试里按文字断言用 nacre-ui/testing 的 separatedTextContent 拼整串
 
 **不该用**
 
@@ -10066,7 +10078,7 @@ export function SeparatedTextProps() {
 ## 引入
 
 ```tsx
-import { ScrollArea } from 'nacre'
+import { ScrollArea } from 'nacre-ui'
 ```
 
 ## 滚动与边缘提示
@@ -10075,7 +10087,7 @@ import { ScrollArea } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const topics = () => [
   '开户进度查询',
@@ -10122,7 +10134,7 @@ export function ScrollAreaUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const transcript = () => [
   '客户：你好，我上周五申请的出金到现在还没到账。',
@@ -10151,7 +10163,7 @@ horizontal + contentClass 排内容（横向默认 flex-row）；快捷回复、
 
 ```tsx
 import { View } from 'nsh'
-import { ScrollArea, Tag, TOUCH } from 'nacre'
+import { ScrollArea, Tag, TOUCH } from 'nacre-ui'
 
 const replies = () => [
   '您好，请问有什么可以帮您？',
@@ -10180,7 +10192,7 @@ export function ScrollAreaHorizontal() {
 ```tsx
 import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
+import { Button, ScrollArea, TEXT_SIZE } from 'nacre-ui'
 
 export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined
@@ -10263,7 +10275,7 @@ export function ScrollAreaOnScroll() {
 ## 引入
 
 ```tsx
-import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 ```
 
 ## 用法
@@ -10272,7 +10284,7 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -10295,7 +10307,7 @@ export function DisclosureUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -10324,7 +10336,7 @@ variant="subtle" + chevron="end"：前置图标、常规字重的次要色标题
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureSubtle() {
   const reasoning = signal(false)
@@ -10376,7 +10388,7 @@ variant="section" + chevron="end"：图标、标题、紧跟标题的条数（co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -10407,7 +10419,7 @@ variant="group" + size="sm"：列表的分组头（size 给定高与左右内边
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Disclosure } from 'nacre'
+import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
@@ -10453,7 +10465,7 @@ size 给定桌面标题行的高与左右内边距：高度取同名控件高度
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure } from 'nacre'
+import { Disclosure } from 'nacre-ui'
 
 export function DisclosureSizes() {
   const open = signal<string | null>('md')
@@ -10481,7 +10493,7 @@ DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
@@ -10529,7 +10541,7 @@ export function DisclosureRows() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -10644,7 +10656,7 @@ export function DisclosureLongTitle() {
 ## 引入
 
 ```tsx
-import { RecordDisclosure, joinRecordParts } from 'nacre'
+import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 ```
 
 ## 用法
@@ -10653,7 +10665,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre-ui'
 
 const calls = () => [
   {
@@ -10708,7 +10720,7 @@ pending：展开后详情还没到时保持收起，箭头换成加载图标，�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function RecordDisclosurePending() {
   const expanded = signal(false)
@@ -10805,7 +10817,7 @@ export function RecordDisclosurePending() {
 ## 引入
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre'
+import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## 用法
@@ -10815,7 +10827,7 @@ import { PaneHeader, PageIntro, PaneStack } from 'nacre'
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, PaneHeader } from 'nacre'
+import { Badge, Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -10858,7 +10870,7 @@ size="panel"：标题 16 medium，同标题条的页面标题。close 给最右�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, PaneHeader } from 'nacre'
+import { Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -10909,7 +10921,7 @@ export function PaneHeaderPanel() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PaneHeader, Swap } from 'nacre'
+import { Button, PaneHeader, Swap } from 'nacre-ui'
 
 export function PaneHeaderBack() {
   const level = signal(2)
@@ -10951,7 +10963,7 @@ export function PaneHeaderBack() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre'
+import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre-ui'
 
 export function PaneStackUsage() {
   const items = ['系统维护通知', '节假日排班']
@@ -10992,7 +11004,7 @@ export function PaneStackUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function PageIntroUsage() {
   return (
@@ -11031,7 +11043,7 @@ export function PageIntroUsage() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { PaneHeader, SearchField } from 'nacre'
+import { PaneHeader, SearchField } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -11148,7 +11160,7 @@ export function PaneHeaderCustom() {
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## 用法
@@ -11157,7 +11169,7 @@ ListBox 内缩 6、行间 2；ListRow 给 title，可点的行给 onPress。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListBox, ListRow, TOUCH } from 'nacre'
+import { ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListUsage() {
   const picked = signal('hk')
@@ -11186,7 +11198,7 @@ export function ListUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchActions() {
   const pinned = signal(false)
@@ -11212,7 +11224,7 @@ TouchRow 的 content 替换标题与说明那一列，放记录卡、小记、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre'
+import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchContent() {
   const opened = signal('')
@@ -11254,7 +11266,7 @@ export function ListTouchContent() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceList } from 'nacre'
+import { ChoiceList } from 'nacre-ui'
 
 export function InlineChoices() {
   const selected = signal<string[]>([])
@@ -11279,7 +11291,7 @@ export function InlineChoices() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre'
+import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
 
 const agents = () => [
   { id: 'a', name: '林嘉怡', busy: false },
@@ -11323,7 +11335,7 @@ ListActionRow：点行套用，行尾 IconButton 删除，两者互不触发；s
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ListActionRows() {
   const views = signal([
@@ -11369,7 +11381,7 @@ export function ListActionRows() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre-ui'
 
 export function ListTwoLine() {
   return (
@@ -11397,7 +11409,7 @@ content 显示标题和摘要，leading 贴顶。自适应高度的行可把标�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -11464,7 +11476,7 @@ selected 是持久选中（selection 底，读「已选中」）；current 是�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, ListBox, ListRow } from 'nacre'
+import { Icon, ListBox, ListRow } from 'nacre-ui'
 
 export function ListSelectedCurrent() {
   const items = ['您好，请问有什么可以帮您？', '请稍等，我帮您查询一下。', '感谢您的耐心等待。']
@@ -11494,7 +11506,7 @@ export function ListSelectedCurrent() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, ListBox, ListRow, TOUCH } from 'nacre'
+import { IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListManage() {
   const names = signal(['开户', '出入金', '交易'])
@@ -11539,7 +11551,7 @@ disabled 时整行 40% 透明，不可点，不进 Tab 序列。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListDisabledCompound() {
   return (
@@ -11564,7 +11576,7 @@ export function ListDisabledCompound() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFlush() {
   const rows = [
@@ -11611,7 +11623,7 @@ export function ListFlush() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFixedHeight() {
   const rows = [
@@ -11840,7 +11852,7 @@ export function ListFixedHeight() {
 ## 引入
 
 ```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre-ui'
 ```
 
 ## 记录页筛选
@@ -11849,8 +11861,8 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -11895,8 +11907,8 @@ export function FilterBarCollapsed() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -11950,8 +11962,8 @@ export function FilterBarUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: '开户' },
@@ -12008,8 +12020,8 @@ export function FilterChipEditors() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 function Chip(props: { field: FilterField; initial: string }) {
   const value = signal(props.initial)
@@ -12048,7 +12060,7 @@ size="xs" 高 20、字 caption，放在面板或卡片的一行小字里（右�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
+import { FilterChip } from 'nacre-ui'
 
 export function FilterChipCompact() {
   const channel = signal('app')
@@ -12106,8 +12118,8 @@ export function FilterChipCompact() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
@@ -12131,8 +12143,8 @@ export function KeywordSearchUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })
@@ -12385,7 +12397,7 @@ export function FilterBarOverflow() {
 ## 引入
 
 ```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre'
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre-ui'
 ```
 
 ## 用法
@@ -12394,8 +12406,8 @@ import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, 
 
 ```tsx
 import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12432,8 +12444,8 @@ rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余�
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12484,8 +12496,8 @@ export function TableRowActions() {
 
 ```tsx
 import { View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12548,8 +12560,8 @@ export function TablePaged() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ColumnSettingsButton, QueryTable } from 'nacre'
-import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton, QueryTable } from 'nacre-ui'
+import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12592,8 +12604,8 @@ footer 按列键给表尾一行的内容：排在最后一行数据之后，列�
 
 ```tsx
 import { View } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12638,8 +12650,8 @@ expanded 指定展开的行，renderExpanded 给它下方的内容（明细、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12694,8 +12706,8 @@ autoFit 的列按本列最宽的文字定宽；自带 render 的列用 fitText �
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { Avatar, QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12918,7 +12930,7 @@ export function TableAutoFit() {
 ## 引入
 
 ```tsx
-import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre-ui'
 ```
 
 ## 用法
@@ -12927,7 +12939,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -12965,7 +12977,7 @@ export function SidebarUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -13003,7 +13015,7 @@ collapsible 让组标题变成开合按钮；open / onOpenChange 受控，开合
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 export function SidebarGroups() {
   const current = signal('profile')
@@ -13037,7 +13049,7 @@ collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
 
 export function SidebarCollapsible() {
   const current = signal('profile')
@@ -13084,7 +13096,7 @@ SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre'
+import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
@@ -13127,7 +13139,7 @@ export function SidebarAccountMenu() {
 
 ```tsx
 import { Text } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (
@@ -13286,7 +13298,7 @@ export function SidebarResultLabel() {
 ## 引入
 
 ```tsx
-import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre-ui'
 ```
 
 ## 用法
@@ -13295,7 +13307,7 @@ import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -13324,7 +13336,7 @@ heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、di
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -13362,7 +13374,7 @@ submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuSubmenu() {
   const preview = signal(true)
@@ -13403,7 +13415,7 @@ items 每次打开时取值；按权限出现的项写成 `cond && { … }`，�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuConditional() {
   const canTransfer = signal(false)
@@ -13438,7 +13450,7 @@ LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -13469,7 +13481,7 @@ openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu �
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -13514,8 +13526,8 @@ selectLike：触发器显示当前值、选中写回（顶栏在线状态），�
 
 ```tsx
 import { signal } from 'nsh'
-import { Button, DropdownMenu, PresenceDot } from 'nacre'
-import type { PresenceKind } from 'nacre'
+import { Button, DropdownMenu, PresenceDot } from 'nacre-ui'
+import type { PresenceKind } from 'nacre-ui'
 
 const PRESENCES: readonly { value: string; kind: PresenceKind; label: () => string }[] = [
   { value: 'online', kind: 'online', label: () => '在线' },
@@ -13551,7 +13563,7 @@ openOnHover：指针停在触发器上 150ms 也展开，用在表格行尾这�
 手机：手机没有悬停：openOnHover 不起作用，点按触发器展开；菜单行 44 高，不显示快捷键。
 
 ```tsx
-import { DropdownMenu, IconButton } from 'nacre'
+import { DropdownMenu, IconButton } from 'nacre-ui'
 
 export function DropdownMenuHover() {
   return (
@@ -13574,7 +13586,7 @@ export function DropdownMenuHover() {
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -13618,7 +13630,7 @@ closeOnSelect={false}：选一项只换勾，菜单留着，可以连着试；Es
 
 ```tsx
 import { signal, token } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 const APPEARANCES = [
   { value: 'system', icon: 'monitor', label: () => '跟随系统' },
@@ -13664,7 +13676,7 @@ export function MenuContentCheckable() {
 
 ```tsx
 import { signal } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 export function MenuContentValue() {
   const open = signal(false)
@@ -13772,7 +13784,7 @@ export function MenuContentValue() {
 | `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
 | `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
 | `anchor` | `() => ViewRef \| undefined` | — | 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁 |
-| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii） |
+| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） |
 | `anchorDecor` | `() => JSX.Element \| undefined` | — | 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 |
 | `align` | `'start' \| 'end'` | `'start'` | 菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end |
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
@@ -13802,7 +13814,7 @@ export function MenuContentValue() {
 ## 引入
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 ```
 
 ## 用法
@@ -13812,7 +13824,7 @@ left / bottom / width 定面板在窗口里的位置与宽，底边对齐触发�
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuUsage() {
   const open = signal(false)
@@ -13875,7 +13887,7 @@ GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮�
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -13919,7 +13931,7 @@ export function GrowMenuTriggerUsage() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuCollapsed() {
   const open = signal(false)
@@ -14084,7 +14096,7 @@ export function GrowMenuCollapsed() {
 ## 引入
 
 ```tsx
-import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 ```
 
 ## 用法
@@ -14093,7 +14105,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -14143,7 +14155,7 @@ export function PopoverUsage() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function FloatingAnchor() {
   const visible = signal(false)
@@ -14177,7 +14189,7 @@ export function FloatingAnchor() {
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, HoverPreview, TEXT_SIZE } from 'nacre'
+import { Button, HoverPreview, TEXT_SIZE } from 'nacre-ui'
 
 export function HoverPreviewUsage() {
   const label = '查看预览'
@@ -14201,7 +14213,7 @@ export function HoverPreviewUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
 
 export function ConfirmPopoverDelete() {
   const deleted = signal(0)
@@ -14226,7 +14238,7 @@ obscured 暂时隐藏整张面，保留内容与定位；子菜单关闭后恢�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Popover, TextField } from 'nacre'
+import { Button, Popover, TextField } from 'nacre-ui'
 
 export function PopoverObscured() {
   const open = signal(false)
@@ -14247,7 +14259,7 @@ surface="menu"：一列可选的行，菜单档动效（ADR 0020：直接出现�
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, Popover, SelectTrigger } from 'nacre'
+import { Combobox, Popover, SelectTrigger } from 'nacre-ui'
 
 export function PopoverMenu() {
   const open = signal(false)
@@ -14297,7 +14309,7 @@ export function PopoverMenu() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -14336,7 +14348,7 @@ export function PopoverCard() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -14398,7 +14410,7 @@ onOpen 在内容渲染后回调，在这里 focus 第一项：指针点开时焦
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -14565,7 +14577,7 @@ export function PopoverFocusInside() {
 ## 引入
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre-ui'
 ```
 
 ## 确认型
@@ -14575,7 +14587,7 @@ import { Dialog, DialogPanel } from 'nacre'
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog } from 'nacre'
+import { Button, Dialog } from 'nacre-ui'
 
 export function DialogConfirm() {
   const open = signal(false)
@@ -14621,7 +14633,7 @@ export function DialogConfirm() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, Field, TextField, toast } from 'nacre'
+import { Button, Dialog, Field, TextField, toast } from 'nacre-ui'
 
 export function DialogForm() {
   const open = signal(false)
@@ -14677,7 +14689,7 @@ export function DialogForm() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, DialogPanel, Presence } from 'nacre'
+import { Button, DialogPanel, Presence } from 'nacre-ui'
 
 export function DialogWithPresence() {
   const doomed = signal<string | null>(null)
@@ -14812,7 +14824,7 @@ export function DialogWithPresence() {
 ## 引入
 
 ```tsx
-import { Drawer, DrawerHeader } from 'nacre'
+import { Drawer, DrawerHeader } from 'nacre-ui'
 ```
 
 ## 用法
@@ -14822,7 +14834,7 @@ Drawer 放在要被覆盖的区域里，靠右绝对定位，只占自己那一�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14892,7 +14904,7 @@ onDismiss(reason, at)：Esc 报 cancel，在抽屉外按下报 pressOutside 并�
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14961,7 +14973,7 @@ export function DrawerDismiss() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15028,7 +15040,7 @@ export function DrawerStack() {
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15081,7 +15093,7 @@ export function DrawerNarrow() {
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15206,7 +15218,7 @@ export function DrawerWidth() {
 ## 引入
 
 ```tsx
-import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre-ui'
 ```
 
 ## 搜索并选择
@@ -15215,7 +15227,7 @@ import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nac
 
 ```tsx
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 
 export function TouchSheetSearch() {
   const open = signal(false)
@@ -15339,7 +15351,7 @@ export function TouchSheetSearch() {
 ## 引入
 
 ```tsx
-import { ToastHost } from 'nacre'
+import { ToastHost } from 'nacre-ui'
 ```
 
 ## 用法
@@ -15347,7 +15359,7 @@ import { ToastHost } from 'nacre'
 toast.show 弹一条；tone 默认 info（旧参数 kind 仍可用，error 对应 destructive）。ToastHost 在应用根上挂一次（本页所在的应用已经挂好）。
 
 ```tsx
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastUsage() {
   return (
@@ -15366,7 +15378,7 @@ info / success / warning / destructive：图标与颜色区分，错误是圆圈
 
 ```tsx
 import { View } from 'nsh'
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastTones() {
   return (
@@ -15386,7 +15398,7 @@ action 给一个按钮（「重试」），点了执行并收起；带动作的�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, toast, TEXT_SIZE } from 'nacre'
+import { Button, toast, TEXT_SIZE } from 'nacre-ui'
 
 export function ToastRetry() {
   const attempts = signal(0)
@@ -15408,7 +15420,7 @@ export function ToastRetry() {
 description 是第二行说明（最多 3 行）；同 key 的提示还在时替换它而不是再叠一条，适合同类请求错误；duration 改停留时间。
 
 ```tsx
-import { Button, toast } from 'nacre'
+import { Button, toast } from 'nacre-ui'
 
 export function ToastKeyed() {
   return (
@@ -15478,7 +15490,7 @@ export function ToastKeyed() {
 ## 引入
 
 ```tsx
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 ```
 
 ## 用法
@@ -15487,7 +15499,7 @@ import { Alert } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertUsage() {
   return (
@@ -15507,7 +15519,7 @@ export function AlertUsage() {
 xs 沿用卡片的底色与内边距。主色卡上的图标、文字和关闭钮随 inverse 取前景色。
 
 ```tsx
-import { Alert, Card } from 'nacre'
+import { Alert, Card } from 'nacre-ui'
 
 export function AlertInverse() {
   return (
@@ -15526,7 +15538,7 @@ neutral 一般说明，info 提醒，success 已完成，warning 结果不完整
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertTones() {
   return (
@@ -15549,7 +15561,7 @@ actions 放库的 Button：没有标题时在右侧，按钮和 size 同档（md
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Alert, Button, TEXT_SIZE } from 'nacre'
+import { Alert, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function AlertRetry() {
   const failed = signal(true)
@@ -15592,7 +15604,7 @@ export function AlertRetry() {
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertTitled() {
   return (
@@ -15622,7 +15634,7 @@ variant="inline" 让手机上也保持一行：短文案在左、一个短按钮
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertInline() {
   return (
@@ -15650,7 +15662,7 @@ size="sm" 放在右栏、表单、对话框里；dismissible + onDismiss 给关�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertCompact() {
   const open = signal(true)
@@ -15739,7 +15751,7 @@ export function AlertCompact() {
 ## 引入
 
 ```tsx
-import { HelpTip, TooltipLabel } from 'nacre'
+import { HelpTip, TooltipLabel } from 'nacre-ui'
 ```
 
 ## 用法
@@ -15748,7 +15760,7 @@ IconButton 不给 tooltip 时用 label 当提示；Button 的 tooltip 与 shortc
 
 ```tsx
 import { View } from 'nsh'
-import { Button, IconButton } from 'nacre'
+import { Button, IconButton } from 'nacre-ui'
 
 export function TooltipUsage() {
   return (
@@ -15769,7 +15781,7 @@ export function TooltipUsage() {
 tooltip 可接收标签和快捷键的数组，每个动作独占一行；按钮本身的读屏名保留。
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function TooltipShortcuts() {
   return (
@@ -15788,7 +15800,7 @@ export function TooltipShortcuts() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { textTooltip, TEXT_SIZE } from 'nacre'
+import { textTooltip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipTruncated() {
   const company = 'Acme 证券（香港）有限公司机构客户服务部大中华区高净值客户专属服务通道二级子账户'
@@ -15809,7 +15821,7 @@ export function TooltipTruncated() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { HelpTip, TEXT_SIZE } from 'nacre'
+import { HelpTip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipHelpTip() {
   return (
@@ -15828,7 +15840,7 @@ export function TooltipHelpTip() {
 ```tsx
 import { View, cleanup, keymap } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { TooltipLabel } from 'nacre'
+import { TooltipLabel } from 'nacre-ui'
 
 export function TooltipPlacement() {
   const synced = '最后同步：今天 14:05'
@@ -15927,7 +15939,7 @@ export function TooltipPlacement() {
 ## 引入
 
 ```tsx
-import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
+import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre-ui/chat'
 ```
 
 ## 成组的消息与操作
@@ -15936,8 +15948,8 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageUsage() {
   const customer = () => '陈智源'
@@ -16011,8 +16023,8 @@ export function ChatMessageUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageArrival() {
   const sent = signal(false)
@@ -16055,8 +16067,8 @@ export function ChatMessageArrival() {
 
 ```tsx
 import { Text, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
   const current = signal(false)
@@ -16078,8 +16090,8 @@ filled 用中性底显示对方消息，用皮肤的回复色显示我方消息�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
@@ -16100,8 +16112,8 @@ export function ChatMessageBubbles() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageCollapsible() {
   const open = signal(false)
@@ -16132,9 +16144,9 @@ export function ChatMessageCollapsible() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatDeliveryIndicator } from 'nacre/chat'
-import type { ChatDeliveryStatus } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatDeliveryIndicator } from 'nacre-ui/chat'
+import type { ChatDeliveryStatus } from 'nacre-ui/chat'
 
 export function ChatMessageDelivery() {
   const retried = signal(0)
@@ -16306,7 +16318,7 @@ export function ChatMessageDelivery() {
 ## 引入
 
 ```tsx
-import { ChatReplyReference } from 'nacre/chat'
+import { ChatReplyReference } from 'nacre-ui/chat'
 ```
 
 ## 气泡内的引用
@@ -16315,8 +16327,8 @@ import { ChatReplyReference } from 'nacre/chat'
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)
@@ -16373,8 +16385,8 @@ export function ChatReplyUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatReplyKinds() {
   const customer = () => '陈智源'
@@ -16413,8 +16425,8 @@ variant="composer" 展示作者和单行摘要。点击摘要会定位并短暂�
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)
@@ -16523,7 +16535,7 @@ export function ChatReplyComposer() {
 ## 引入
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre-ui/chat'
 ```
 
 ## 日期与未读分界
@@ -16532,8 +16544,8 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatTimelineUsage() {
   const customer = () => '陈智源'
@@ -16572,8 +16584,8 @@ export function ChatTimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatTimelineSkeleton } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
@@ -16595,7 +16607,7 @@ ChatSystemPill 随文字换行，适合通话转写中的工单记录。需要�
 
 ```tsx
 import { View } from 'nsh'
-import { ChatSystemPill } from 'nacre/chat'
+import { ChatSystemPill } from 'nacre-ui/chat'
 
 export function ChatTimelineNotice() {
   return (
@@ -16613,8 +16625,8 @@ export function ChatTimelineNotice() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatJumpToLatestButton } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)
@@ -16749,7 +16761,7 @@ export function ChatTimelineJump() {
 ## 引入
 
 ```tsx
-import { ChatSystemLine } from 'nacre/chat'
+import { ChatSystemLine } from 'nacre-ui/chat'
 ```
 
 ## 系统消息与撤回提示
@@ -16758,8 +16770,8 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatSystemLineUsage() {
   const customer = () => '陈智源'
@@ -16851,7 +16863,7 @@ export function ChatSystemLineUsage() {
 ## 引入
 
 ```tsx
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 ```
 
 ## 自带编辑器
@@ -16860,9 +16872,9 @@ import { ComposerFrame } from 'nacre/chat'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { Input } from 'nsh/base'
-import { ChatReplyReference, ComposerFrame } from 'nacre/chat'
+import { ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerEditorUsage() {
   const focused = signal(false)
@@ -16932,9 +16944,9 @@ export function ComposerEditorUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
-import type { ComposerChip } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
+import type { ComposerChip } from 'nacre-ui/chat'
 
 export function ComposerUsage() {
   const text = signal('')
@@ -16975,7 +16987,7 @@ streaming 为 true 且提供 onStop 时，行尾显示停止按钮。点停止�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerStreaming() {
   const text = signal('')
@@ -17003,8 +17015,8 @@ disabled 禁用内置输入、引用删除与发送。应用放在 footer 里的
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
+import { Button } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)
@@ -17123,7 +17135,7 @@ export function ComposerDisabled() {
 ## 引入
 
 ```tsx
-import { Skeleton, SkeletonRows } from 'nacre'
+import { Skeleton, SkeletonRows } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17132,7 +17144,7 @@ import { Skeleton, SkeletonRows } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton } from 'nacre'
+import { Skeleton } from 'nacre-ui'
 
 export function SkeletonUsage() {
   return (
@@ -17153,7 +17165,7 @@ export function SkeletonUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton, TOUCH } from 'nacre'
+import { Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonListRow() {
   return (
@@ -17178,7 +17190,7 @@ export function SkeletonListRow() {
 
 ```tsx
 import { View } from 'nsh'
-import { Card, Skeleton, TOUCH } from 'nacre'
+import { Card, Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonCard() {
   return (
@@ -17203,7 +17215,7 @@ export function SkeletonCard() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, SkeletonRows } from 'nacre'
+import { Button, SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsBlock() {
   const round = signal(0)
@@ -17229,7 +17241,7 @@ shape="media"：通知是方形图标，会话列表是圆形头像并给固定�
 
 ```tsx
 import { View } from 'nsh'
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsMedia() {
   return (
@@ -17249,7 +17261,7 @@ export function SkeletonRowsMedia() {
 shape="lines"：知识库条目这类标题、一行短说明、一行正文。
 
 ```tsx
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsLines() {
   return <SkeletonRows testID="demo-rows-lines" shape="lines" count={3} class="w-80 max-w-full" />
@@ -17262,7 +17274,7 @@ export function SkeletonRowsLines() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function SkeletonLoading() {
   const loading = signal(true)
@@ -17367,7 +17379,7 @@ export function SkeletonLoading() {
 ## 引入
 
 ```tsx
-import { Progress, RatioBar, SegmentBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17376,7 +17388,7 @@ value / max 给进度（max 默认 100），label 写在做什么；横向撑满
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Progress, TEXT_SIZE } from 'nacre'
+import { Button, Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressUsage() {
   const done = signal(3)
@@ -17410,7 +17422,7 @@ export function ProgressUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { RatioBar, TEXT_SIZE } from 'nacre'
+import { RatioBar, TEXT_SIZE } from 'nacre-ui'
 
 export function RatioReading() {
   const label = '剩余额度'
@@ -17436,7 +17448,7 @@ export function RatioReading() {
 
 ```tsx
 import { View } from 'nsh'
-import { SegmentBar } from 'nacre'
+import { SegmentBar } from 'nacre-ui'
 
 export function SegmentComposition() {
   return (
@@ -17462,7 +17474,7 @@ sm 2pt（默认）放在对话框、卡片里一行文字下面；md 4pt 给单�
 
 ```tsx
 import { View } from 'nsh'
-import { Progress } from 'nacre'
+import { Progress } from 'nacre-ui'
 
 export function ProgressSizes() {
   return (
@@ -17480,7 +17492,7 @@ indeterminate：不知道总量（等服务端、排队）时整条缓慢呼吸�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Progress, TEXT_SIZE } from 'nacre'
+import { Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressIndeterminate() {
   return (
@@ -17573,7 +17585,7 @@ export function ProgressIndeterminate() {
 ## 引入
 
 ```tsx
-import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17582,7 +17594,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateUsage() {
   const refreshed = signal(false)
@@ -17609,7 +17621,7 @@ size="sm"：右栏分区、浮层里，不撑满、图标块小一档；一般�
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateSmall() {
   return (
@@ -17631,7 +17643,7 @@ export function EmptyStateSmall() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
   const filters = signal(['渠道：网页', '状态：未解决'])
@@ -17669,7 +17681,7 @@ export function EmptyStateFiltered() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
@@ -17701,7 +17713,7 @@ PanelLoading 是右栏分区、详情面板首次加载的骨架：不画转圈�
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre'
+import { Button, EmptyState, PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
@@ -17732,7 +17744,7 @@ shape 选最接近真实内容的一种：detail（缺省）是标签加值的�
 
 ```tsx
 import { View } from 'nsh'
-import { PanelLoading } from 'nacre'
+import { PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingShapes() {
   return (
@@ -17757,7 +17769,7 @@ RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRe
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre'
+import { RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
@@ -17785,7 +17797,7 @@ LoadMore 放在列表末尾：平时一个「加载更多」按钮，loading 时
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { LoadMore, TEXT_SIZE } from 'nacre'
+import { LoadMore, TEXT_SIZE } from 'nacre-ui'
 
 export function LoadMoreExample() {
   const count = signal(3)
@@ -17826,7 +17838,7 @@ art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateArt() {
   return (
@@ -17857,7 +17869,7 @@ illustration 代替图标徽记放在标题上方（会话区没选会话时的�
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 function Sketch() {
   return (

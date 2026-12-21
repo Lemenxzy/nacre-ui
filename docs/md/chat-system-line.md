@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ChatSystemLine } from 'nacre/chat'
+import { ChatSystemLine } from 'nacre-ui/chat'
 ```
 
 ## 系统消息与撤回提示
@@ -16,8 +16,8 @@ import { ChatSystemLine } from 'nacre/chat'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatSystemLineUsage() {
   const customer = () => '陈智源'

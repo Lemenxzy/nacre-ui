@@ -4,26 +4,26 @@
 
 ## 引入
 
-把 Nacre 仓库克隆到应用旁边，进入应用目录，将它加入依赖。组件按包名导入。
+把 Nacre UI 仓库克隆到应用旁边，进入应用目录，将它加入依赖。组件按包名导入。
 
 ```sh
-git clone https://github.com/Lemenxzy/nacre ../nacre
-nsh add --path ../nacre
+git clone https://github.com/Lemenxzy/nacre-ui ../nacre-ui
+nsh add --path ../nacre-ui
 ```
 
 ```tsx
-import { Button, Dialog, TextField } from 'nacre'
+import { Button, Dialog, TextField } from 'nacre-ui'
 ```
 
-会话和电话组件分别从 `nacre/chat` 和 `nacre/call` 导入。
+会话和电话组件分别从 `nacre-ui/chat` 和 `nacre-ui/call` 导入。
 
 ## 主题
 
 在应用的 `nsh.json` 中设置 `"theme": "theme.json"`，再从应用目录生成主题。
 
 ```sh
-node ../nacre/theme/theme-import.ts --app .
-node ../nacre/theme/theme-import.ts --app . --check
+node ../nacre-ui/theme/theme-import.ts --app .
+node ../nacre-ui/theme/theme-import.ts --app . --check
 ```
 
 颜色使用语义 token，例如 `bg-background` 和 `text-muted-foreground`。在应用的 `themes/app.json` 中可以覆盖品牌色。
@@ -32,7 +32,7 @@ node ../nacre/theme/theme-import.ts --app . --check
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Field, TextField } from 'nacre'
+import { Button, Field, TextField } from 'nacre-ui'
 
 export function RemarkForm() {
   const remark = signal('')

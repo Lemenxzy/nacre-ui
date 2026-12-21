@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Button, DropdownMenu, GrowMenu } from 'nacre'
+import { Button, DropdownMenu, GrowMenu } from 'nacre-ui'
 
 // 菜单项的 detail（行尾补充说明）：GrowMenu 与 DropdownMenu 各一份，macos、ios 都用它打开
 mount(() => {

@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { SearchField } from 'nacre'
+import { SearchField } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const sessions = () => [
   '林嘉怡',
@@ -46,7 +46,7 @@ onCommit 在回车、点清除、删空时触发，值已去掉首尾空格；�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre-ui'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -74,7 +74,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36，与 TextField 同一套；独立成�
 
 ```tsx
 import { View } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldSizes() {
   return (
@@ -93,7 +93,7 @@ variant="filled" 是无描边的淡灰井，放在会话列表这类侧栏式列
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldFilled() {
   const keyword = signal('')
@@ -113,8 +113,8 @@ KeywordSearch 把几个文本字段合成一个框，左侧切换搜哪个字段
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const fields = (): FilterField[] => [
   { key: 'customer', label: '客户 ID', type: 'text' },
@@ -139,7 +139,7 @@ onArrowDown 在焦点在框里按 ↓ 时调用，用来把焦点交给下面的
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE } from 'nacre'
+import { SearchField, TEXT_SIZE } from 'nacre-ui'
 
 export function SearchFieldArrow() {
   const value = signal('')

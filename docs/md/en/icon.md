@@ -7,7 +7,7 @@ Status: stable, Components: Icon, IconBadge
 ## Import
 
 ```tsx
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ An icon next to text is decorative: give it no accessibilityLabel, and screen re
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconUsage() {
   return (
@@ -36,7 +36,7 @@ Use 32pt badges for notifications, 24pt for transfer targets, and 36pt for quali
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 
 export function IconBadges() {
   return (
@@ -55,7 +55,7 @@ Use only 12 / 14 / 16 / 18 / 20. Use 14 inline with small text and 16 with body 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconSizes() {
   return (
@@ -77,7 +77,7 @@ color takes a color token name from theme.json (SVGs are colored with tintColor,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconColors() {
   return (
@@ -111,8 +111,8 @@ Phone: Every name available in ICONS, written under each icon.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre'
-import type { IconName } from 'nacre'
+import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]

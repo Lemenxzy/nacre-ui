@@ -1,7 +1,7 @@
 import { Text, View, mount, setTheme } from 'nsh'
 import type { Theme } from 'nsh'
-import { RecordDisclosure, TEXT_SIZE, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+import { RecordDisclosure, TEXT_SIZE, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 mount(() => {
   setTheme({ cssVars: { ...theme.cssVars, theme: { ...theme.cssVars.theme, ...touchStructureTokens() } } } as Theme)

@@ -1,4 +1,4 @@
-Nacre
+Nacre UI
 
 解压整个归档，然后在本目录运行以下命令。浏览器会打开文档站。
 Extract the whole archive and run the following command in this directory.

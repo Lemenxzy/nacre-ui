@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Alert, Button, Card, TEXT_SIZE, TOUCH } from 'nacre'
+import { Alert, Button, Card, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function AlertUsage() {

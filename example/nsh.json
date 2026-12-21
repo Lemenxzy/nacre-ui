@@ -1,5 +1,5 @@
 {
-  "name": "Nacre Gallery",
+  "name": "Nacre UI Gallery",
   "id": "dev.nacre.gallery",
   "version": "0.0.1",
   "build": 1,
@@ -135,7 +135,7 @@
     }
   },
   "dependencies": {
-    "nacre": {
+    "nacre-ui": {
       "path": ".."
     }
   }

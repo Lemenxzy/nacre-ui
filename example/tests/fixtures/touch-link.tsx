@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { CopyButton, DescriptionItem, DescriptionList, ListBox, ListRow } from 'nacre'
+import { CopyButton, DescriptionItem, DescriptionList, ListBox, ListRow } from 'nacre-ui'
 
 mount(() => {
   const opened = signal(0)

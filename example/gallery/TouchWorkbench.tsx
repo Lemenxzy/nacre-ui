@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed, signal, windowSize } from 'nsh'
-import { Button, IconButton, Segmented, Slider, floatStyle, touchPageValue } from 'nacre'
+import { Button, IconButton, Segmented, Slider, floatStyle, touchPageValue } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { focusedField } from '../../src/focusMemory'
 import { CodeBlock, copySource, exampleSource } from './DocPage'

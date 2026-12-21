@@ -1,7 +1,7 @@
 // covers: Alert
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('Alert：五种语气都渲染；destructive 默认 role=alert，其余不打断；有标题时标题与正文分开', async () => {
   const app = await openPage('alert')

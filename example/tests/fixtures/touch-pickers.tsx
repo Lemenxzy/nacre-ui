@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Cascader, ComboboxPopover, HelpTip, SelectMenu, SelectTrigger, TouchCascaderSheet, TouchGroup, TouchComposer, TouchValueRow, TextField } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader, ComboboxPopover, HelpTip, SelectMenu, SelectTrigger, TouchCascaderSheet, TouchGroup, TouchComposer, TouchValueRow, TextField } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 // 选择类控件的两端夹具：同一份代码，platform: 'ios' 打开走底部面板，'macos' 打开走贴边浮层
 const status = signal('')

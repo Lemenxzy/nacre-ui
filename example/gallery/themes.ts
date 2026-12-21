@@ -1,14 +1,14 @@
 import { appInfo, effect, setColorScheme, setTheme, signal } from 'nsh'
 import type { Theme } from 'nsh'
-import olo from 'nacre/theme.json'
+import olo from 'nacre-ui/theme.json'
 import amber from '../../theme/amber.json'
 import whale from '../../theme/whale.json'
 import neutral from '../../theme/neutral.json'
-import { assertTheme, TOUCH } from 'nacre'
-import { TOUCH_PAGE_TOKENS, DEFAULT_SEED, LIT_FIELD, structureTokens, touchStructureTokens } from 'nacre'
-import { setSurface } from 'nacre'
-import { STYLE_PRESETS, presetOf } from 'nacre'
-import type { DensitySeed, RadiusSeed, StylePreset, StyleSeed } from 'nacre'
+import { assertTheme, TOUCH } from 'nacre-ui'
+import { TOUCH_PAGE_TOKENS, DEFAULT_SEED, LIT_FIELD, structureTokens, touchStructureTokens } from 'nacre-ui'
+import { setSurface } from 'nacre-ui'
+import { STYLE_PRESETS, presetOf } from 'nacre-ui'
+import type { DensitySeed, RadiusSeed, StylePreset, StyleSeed } from 'nacre-ui'
 
 /**
  * 画廊的主题 = 品牌主题（颜色，theme/theme-import.ts 生成并校验）+ 风格种子（结构，src/style.ts 推导）。

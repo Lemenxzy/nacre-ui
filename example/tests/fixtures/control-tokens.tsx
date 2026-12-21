@@ -1,7 +1,7 @@
 import { View, mount, setTheme, signal } from 'nsh'
 import type { Theme } from 'nsh'
-import { Button, ChoiceChip, ComboboxPopover, Field, FormActions, IconBadge, IconButton, TimeField, SearchField, Segmented, SelectMenu, SelectTrigger, Switch, Tag, TextField, TOUCH, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+import { Button, ChoiceChip, ComboboxPopover, Field, FormActions, IconBadge, IconButton, TimeField, SearchField, Segmented, SelectMenu, SelectTrigger, Switch, Tag, TextField, TOUCH, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 function apply(height: number, inset: number, gap = 6) {
   setTheme({ cssVars: { ...theme.cssVars, theme: {

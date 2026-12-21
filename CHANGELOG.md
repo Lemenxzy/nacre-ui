@@ -4,6 +4,18 @@
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.4.0（2026-12-22）
+
+组件库改名 Nacre UI，包名从 `nacre` 改为 `nacre-ui`，组件和 API 没有变化。公开仓库改为 `Lemenxzy/nacre-ui`，旧地址自动跳转。
+
+### 升级
+
+- 先把依赖换到 0.4.0：本地克隆在克隆目录里 `git fetch --tags && git checkout v0.4.0`（目录可顺手改名为 `nacre-ui`，同时改 `nsh.json` 里的 `path`）；Git 依赖把 `tag` 改为 `v0.4.0`、地址改为 `Lemenxzy/nacre-ui`。0.3.x 只有 `nacre` 入口，不换版本只改名会找不到 `nacre-ui`。
+- 应用的 `nsh.json` 依赖键从 `"nacre"` 改为 `"nacre-ui"`，再运行 `nsh build` 刷新 `nsh.lock`。
+- 导入路径整体替换：`'nacre'` → `'nacre-ui'`，`'nacre/chat'`、`'nacre/call'`、`'nacre/testing'`、`'nacre/theme.json'`、`'nacre/tailwind.json'` 同样把前缀换成 `nacre-ui/`。
+- 主题校验的报错前缀从 `Nacre theme` 改为 `Nacre UI theme`，断言了报错原文的测试要跟着改。
+- MCP 资源地址仍是 `nacre://…`，不用改。
+
 ## 0.3.5（2026-12-21）
 
 只有新增，0.3.4 的代码不用改。已在 NSH 正式版 0.10.1 上验证。

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Field, FormActions, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre'
+import { Button, Field, FormActions, SelectTrigger, Switch, TEXT_SIZE, TextField } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function FieldUsage() {

@@ -1,6 +1,6 @@
 import { Text, View } from 'nsh'
-import { ICONS, Icon, IconBadge, textTooltip, TEXT_SIZE } from 'nacre'
-import type { IconName } from 'nacre'
+import { ICONS, Icon, IconBadge, textTooltip, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function IconUsage() {

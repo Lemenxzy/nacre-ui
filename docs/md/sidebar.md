@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -54,7 +54,7 @@ export function SidebarUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -92,7 +92,7 @@ collapsible 让组标题变成开合按钮；open / onOpenChange 受控，开合
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 export function SidebarGroups() {
   const current = signal('profile')
@@ -126,7 +126,7 @@ collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
 
 export function SidebarCollapsible() {
   const current = signal('profile')
@@ -173,7 +173,7 @@ SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre'
+import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
@@ -216,7 +216,7 @@ export function SidebarAccountMenu() {
 
 ```tsx
 import { Text } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (

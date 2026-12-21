@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Avatar, AvatarCropper } from 'nacre'
+import { Avatar, AvatarCropper } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarUsage() {
   return (
@@ -36,7 +36,7 @@ size 是边长，桌面默认 28，手机默认 40。会话列表用 36，行内
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, TOUCH } from 'nacre'
+import { Avatar, TOUCH } from 'nacre-ui'
 
 export function AvatarSizes() {
   return (
@@ -58,7 +58,7 @@ export function AvatarSizes() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
@@ -82,7 +82,7 @@ export function AvatarFallback() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function AvatarShapes() {
   return (
@@ -102,7 +102,7 @@ colorSeed 传人的稳定 id（客户 member_id，坐席 `agent:<agent_id>`）�
 
 ```tsx
 import { Text, View, token } from 'nsh'
-import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre'
+import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre-ui'
 
 export function AvatarColors() {
   const people = [
@@ -138,7 +138,7 @@ self 用主色底（「我的」），和其他坐席的中性灰区分开。
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarSelf() {
   return (
@@ -156,7 +156,7 @@ badge 放在右下角，topBadge 放在右上角：圆头像上角标的中心�
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, Badge, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre-ui'
 
 export function AvatarWithPresence() {
   return (
@@ -181,7 +181,7 @@ export function AvatarWithPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre-ui'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -239,7 +239,7 @@ export function AvatarCropperExample() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarPressable() {
   const open = signal(false)

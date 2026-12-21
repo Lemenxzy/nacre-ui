@@ -1,4 +1,4 @@
-/* Web counterparts of Nacre CopyButton, IconButton and Segmented.
+/* Web counterparts of Nacre UI CopyButton, IconButton and Segmented.
    The document shell works without starting an NSH runtime. */
 .nacre-copy:not([hidden]), .sl-markdown-content .expressive-code .copy button {
   position: relative;

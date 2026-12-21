@@ -1,6 +1,6 @@
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, DialogPanel, Field, Presence, TextField, toast } from 'nacre'
+import { Button, Dialog, DialogPanel, Field, Presence, TextField, toast } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DialogConfirm() {

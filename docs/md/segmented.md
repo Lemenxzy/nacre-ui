@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedUsage() {
   const range = signal<'today' | 'week' | 'month'>('today')
@@ -41,7 +41,7 @@ count 跟在名称后，等宽数字；读屏名合成「待处理 3」。
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: '当前会话' },
@@ -63,7 +63,7 @@ xs 24（区块标题行里）/ sm 28（默认）/ md 32；没有 lg。同一行�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: '当前会话' },
@@ -89,7 +89,7 @@ export function SegmentedSizes() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedFill() {
   const filter = signal('all')
@@ -118,7 +118,7 @@ export function SegmentedFill() {
 整组不可点、降到 40% 不透明度。
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedDisabled() {
   return (
@@ -142,7 +142,7 @@ export function SegmentedDisabled() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const volume = {
   today: {

@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Avatar, Pill, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Avatar, Pill, PresenceDot, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function PresenceUsage() {

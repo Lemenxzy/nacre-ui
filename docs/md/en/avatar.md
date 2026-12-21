@@ -7,14 +7,14 @@ Status: stable, Components: Avatar, AvatarCropper
 ## Import
 
 ```tsx
-import { Avatar, AvatarCropper } from 'nacre'
+import { Avatar, AvatarCropper } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarUsage() {
   return (
@@ -36,7 +36,7 @@ Phone: On phones an avatar without size is 40 (the list avatar size in Ionic and
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, TOUCH } from 'nacre'
+import { Avatar, TOUCH } from 'nacre-ui'
 
 export function AvatarSizes() {
   return (
@@ -58,7 +58,7 @@ With no image, while loading, or when loading fails, the fallback shows the init
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
@@ -82,7 +82,7 @@ Use the default circle in lists, messages and profile headers. Use shape="rounde
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function AvatarShapes() {
   return (
@@ -102,7 +102,7 @@ Pass the person’s stable id as colorSeed (a customer’s member_id, an agent�
 
 ```tsx
 import { Text, View, token } from 'nsh'
-import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre'
+import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre-ui'
 
 export function AvatarColors() {
   const people = [
@@ -138,7 +138,7 @@ self uses the primary color fill (“mine”), setting it apart from the neutral
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarSelf() {
   return (
@@ -156,7 +156,7 @@ Use badge at the bottom right and topBadge at the top right: on a circle a badge
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, Badge, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre-ui'
 
 export function AvatarWithPresence() {
   return (
@@ -181,7 +181,7 @@ A picked image opens in the cropper first: it fills a 280-point square by its sh
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre-ui'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -239,7 +239,7 @@ Use onPress to make an avatar a button that opens a profile. Desktop hover and p
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarPressable() {
   const open = signal(false)

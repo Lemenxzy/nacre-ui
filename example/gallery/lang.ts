@@ -1,5 +1,5 @@
 import { groupLabels } from '../../docs/groups'
-import { setUiLocale, uiLocale } from 'nacre'
+import { setUiLocale, uiLocale } from 'nacre-ui'
 import { DOCS } from '../../docs/pages'
 import { DEFAULT_GALLERY_LOCALE, DOC_LOCALES, type DocLocale } from '../../docs/locale'
 

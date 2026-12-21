@@ -7,7 +7,7 @@ Status: stable, Components: Skeleton, SkeletonRows
 ## Import
 
 ```tsx
-import { Skeleton, SkeletonRows } from 'nacre'
+import { Skeleton, SkeletonRows } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ One Skeleton is one block: give it the same height and width as the real text li
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton } from 'nacre'
+import { Skeleton } from 'nacre-ui'
 
 export function SkeletonUsage() {
   return (
@@ -37,7 +37,7 @@ The avatar uses rounded-full; the title and subtitle are one long, one short. Th
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton, TOUCH } from 'nacre'
+import { Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonListRow() {
   return (
@@ -62,7 +62,7 @@ The stat card’s title, value and change each get a block; the card frame is dr
 
 ```tsx
 import { View } from 'nsh'
-import { Card, Skeleton, TOUCH } from 'nacre'
+import { Card, Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonCard() {
   return (
@@ -87,7 +87,7 @@ Record cards, candidates or ticket cards still loading: shape="block", height ma
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, SkeletonRows } from 'nacre'
+import { Button, SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsBlock() {
   const round = signal(0)
@@ -113,7 +113,7 @@ shape="media": notifications use a square icon, the chat list uses a round avata
 
 ```tsx
 import { View } from 'nsh'
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsMedia() {
   return (
@@ -133,7 +133,7 @@ export function SkeletonRowsMedia() {
 shape="lines": a title, a short meta line and a line of body text, as in knowledge base entries.
 
 ```tsx
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsLines() {
   return <SkeletonRows testID="demo-rows-lines" shape="lines" count={3} class="w-80 max-w-full" />
@@ -146,7 +146,7 @@ The first load shows a skeleton, replaced by real content when data arrives; pla
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function SkeletonLoading() {
   const loading = signal(true)

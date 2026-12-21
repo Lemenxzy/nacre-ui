@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { ListRow } from 'nacre'
+import { ListRow } from 'nacre-ui'
 
 /** 触控端定高行：布局 32，点击区由 hitSlop 补到 44 */
 mount(() => {

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Badge, Button, Icon, TEXT_SIZE } from 'nacre'
+import { Badge, Button, Icon, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function BadgeUsage() {

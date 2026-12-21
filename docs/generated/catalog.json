@@ -91,8 +91,8 @@
       "groupEn": "Getting started",
       "title": "介绍",
       "en": "Introduction",
-      "summary": "用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。",
-      "summaryEn": "Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.",
+      "summary": "用 TSX 写组件，Rust 驱动原生体验。Nacre UI 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。",
+      "summaryEn": "Write components in TSX. Native UI powered by Rust. Nacre UI is the component library for NSH desktop and touch apps, with separate chat and call entry points.",
       "components": []
     },
     {
@@ -157,8 +157,8 @@
       "groupEn": "Getting started",
       "title": "移动端设计规范",
       "en": "Mobile design guidelines",
-      "summary": "用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。",
-      "summaryEn": "Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.",
+      "summary": "用 Nacre UI 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。",
+      "summaryEn": "Build phone layouts with Nacre UI components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.",
       "components": []
     },
     {

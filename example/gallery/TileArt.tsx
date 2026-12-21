@@ -1,5 +1,5 @@
 import { Image, Text, View, token } from 'nsh'
-import { Avatar, Badge, CheckMark, Icon, Kbd, ProgressRing, RadioMark, RatioBar, Tag, withAlpha } from 'nacre'
+import { Avatar, Badge, CheckMark, Icon, Kbd, ProgressRing, RadioMark, RatioBar, Tag, withAlpha } from 'nacre-ui'
 import gallery from '../../docs/gallery.json'
 import { tx } from '../../docs/i18n'
 import { brandShell } from './brandArt'
@@ -41,14 +41,14 @@ function Sample(props: { page: GalleryPage }) {
     <ProgressRing value={0.82} size={34} accessibilityLabel="82%" /><Text class="text-title font-semibold text-foreground">82%</Text>
   </View>
   if (page.key === 'chat-message' || page.key === 'chat-reply') return <View class="gap-1.5">
-    <View class="rounded-xl rounded-bl-sm bg-background px-3 py-1"><Text class="text-small text-foreground">{tx('你好，Nacre', 'Hello, Nacre', 'こんにちは、Nacre', '你好，Nacre')}</Text></View>
+    <View class="rounded-xl rounded-bl-sm bg-background px-3 py-1"><Text class="text-small text-foreground">{tx('你好，Nacre UI', 'Hello, Nacre UI', 'こんにちは、Nacre UI', '你好，Nacre UI')}</Text></View>
     <View class="self-end rounded-xl rounded-br-sm bg-brand px-3 py-1"><Icon name="check-check" color="brand-foreground" size={13} /></View>
   </View>
   if (page.key === 'skeleton') return <View class="w-28 gap-2">
     <View class="h-2.5 rounded-full bg-brand/35" /><View class="h-2.5 w-20 rounded-full bg-brand/15" />
   </View>
   if (page.key === 'tag' || page.key === 'choice-chip') return <View class="flex-row gap-2">
-    <Tag tone="brand" label="Nacre" /><Tag tone="success" label="TSX" />
+    <Tag tone="brand" label="Nacre UI" /><Tag tone="success" label="TSX" />
   </View>
   if (page.key === 'command-palette') return <View class="rounded-lg bg-card border border-border px-2.5 py-2 gap-2">
     <View class="flex-row gap-2 items-center">

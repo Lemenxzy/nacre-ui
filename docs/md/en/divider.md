@@ -7,7 +7,7 @@ Status: stable, Components: Divider
 ## Import
 
 ```tsx
-import { Divider } from 'nacre'
+import { Divider } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Horizontal: the parent sets the width and the line fills it; the spacing above a
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerUsage() {
   return (
@@ -37,7 +37,7 @@ vertical: separates two groups of actions in a toolbar; without length its heigh
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerVertical() {
   return (
@@ -57,7 +57,7 @@ When the parent row is taller than the line (a title bar, a toolbar), pass lengt
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerFixed() {
   return (
@@ -77,7 +77,7 @@ Vertical lines separate independent groups of metadata in one row (each with its
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, Icon, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
@@ -107,7 +107,7 @@ A single line separates two groups of fields in one card; don’t draw lines bet
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DividerInCard() {
   return (

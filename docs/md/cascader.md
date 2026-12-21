@@ -7,15 +7,15 @@
 ## 引入
 
 ```tsx
-import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre'
+import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: '账户', children: [{ value: 'open', label: '开户', children: [] }, { value: 'close', label: '销户', children: [] }] },
@@ -40,7 +40,7 @@ TouchCascader 自带触发器。已有入口的页面可用 TouchCascaderSheet �
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchCascader } from 'nacre'
+import { TouchCascader } from 'nacre-ui'
 
 export function CascaderTouchPicker() {
   const value = signal<string[]>([])
@@ -61,8 +61,8 @@ export function CascaderTouchPicker() {
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: '账户', children: [{ value: 'open', label: '开户', children: [] }, { value: 'close', label: '销户', children: [] }] },
@@ -85,8 +85,8 @@ export function CascaderStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trade = (): CascaderNode[] => [
   {
@@ -116,8 +116,8 @@ searchText 放三语名称（换行分隔），搜索命中任一语言的叶子
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trilingual = (): CascaderNode[] => [
   {

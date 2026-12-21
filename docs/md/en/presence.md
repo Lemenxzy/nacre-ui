@@ -7,14 +7,14 @@ Status: stable, Components: PresenceDot, Pill
 ## Import
 
 ```tsx
-import { PresenceDot, Pill } from 'nacre'
+import { PresenceDot, Pill } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Pill, PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceUsage() {
   return (
@@ -35,7 +35,7 @@ Five kinds: online / break / offline / neutral / error; offline is a hollow ring
 
 ```tsx
 import { Text, View } from 'nsh'
-import { PresenceDot, TEXT_SIZE } from 'nacre'
+import { PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceDots() {
   return (
@@ -71,7 +71,7 @@ With kind, a Pill is a status dot plus text; without kind, it’s a plain-text c
 
 ```tsx
 import { View } from 'nsh'
-import { Pill } from 'nacre'
+import { Pill } from 'nacre-ui'
 
 export function PresencePills() {
   return (
@@ -97,7 +97,7 @@ On a solid primary surface, use surface="inverse" to give the pill foreground te
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, TEXT_SIZE } from 'nacre'
+import { Pill, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceInverse() {
   return (
@@ -120,7 +120,7 @@ ring enlarges the dot to 12 and adds a background-colored outline, so it sits at
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function PresenceOnAvatar() {
   return (

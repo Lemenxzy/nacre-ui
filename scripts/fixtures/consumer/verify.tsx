@@ -1,7 +1,7 @@
 import { expect, open, test } from 'nsh/test'
-import { shot } from 'nacre/testing'
-import theme from 'nacre/theme.json'
-import preset from 'nacre/tailwind.json'
+import { shot } from 'nacre-ui/testing'
+import theme from 'nacre-ui/theme.json'
+import preset from 'nacre-ui/tailwind.json'
 
 test('path installation renders core, chat, call and both icon styles', async () => {
   const app = await open('./App.tsx', { platform: 'macos', width: 420, height: 450 })

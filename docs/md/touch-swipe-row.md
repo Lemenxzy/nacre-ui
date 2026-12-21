@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { SwipeRow, closeSwipeRows } from 'nacre'
+import { SwipeRow, closeSwipeRows } from 'nacre-ui'
 ```
 
 ## 左滑露出动作
@@ -16,7 +16,7 @@ import { SwipeRow, closeSwipeRows } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre-ui'
 
 export function SwipeRowUsage() {
   const people = signal([

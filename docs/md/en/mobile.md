@@ -1,10 +1,10 @@
 # Mobile design guidelines
 
-> Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
+> Build phone layouts with Nacre UI components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
 
 ## Choose components
 
-Use the public `nacre` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.
+Use the public `nacre-ui` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.
 
 - Use `TouchNavigationBar` for a centered title and `TouchTabBar` for root destinations. Keep selection and page content in sync. Reserve `touchTabBarInset()` at the bottom of scroll content. Keep Back available on detail pages.
 - Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.

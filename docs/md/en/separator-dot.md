@@ -7,7 +7,7 @@ Status: experimental, Components: SeparatedText, SeparatorDot
 ## Import
 
 ```tsx
-import { SeparatedText, SeparatorDot } from 'nacre'
+import { SeparatedText, SeparatorDot } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Pass the pieces as parts; empty strings, null, undefined and false are skipped. 
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextUsage() {
   const agent = 'Lin Jiayi'
@@ -39,7 +39,7 @@ Inside a Text the dot is inline and centered on the midline of digits and CJK ch
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextSizes() {
   const parts = ['Chat details', '#9002', 'Chen Zhiyuan']
@@ -59,7 +59,7 @@ With truncate the whole line is cut at the end, as a single Text would be; when 
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre-ui'
 
 export function SeparatedTextTruncate() {
   const parts = ['Chen Zhiyuan', '2026-12-16 10:23:45', 'HK account opening']
@@ -85,7 +85,7 @@ leading draws a dot before the first piece too, for text that follows a badge or
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, SeparatedText, TEXT_SIZE } from 'nacre'
+import { Pill, SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextLeading() {
   return (
@@ -104,7 +104,7 @@ A piece can be a nested Text span (another color) or an inline element; pass acc
 
 ```tsx
 import { Text, View } from 'nsh'
-import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre'
+import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SeparatedTextParts() {
   const group = 'HK stocks'
@@ -133,7 +133,7 @@ PaneHeader and DrawerHeader title / detail, PageIntro detail, MediaViewer subtit
 
 ```tsx
 import { View } from 'nsh'
-import { PaneHeader } from 'nacre'
+import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
@@ -162,7 +162,7 @@ export function SeparatedTextProps() {
 - Use SeparatedText for metadata lines and the details after a title
 - Pass an array to props that take PartedText
 - Use joinText for plain text
-- In tests, build the expected text with separatedTextContent from nacre/testing
+- In tests, build the expected text with separatedTextContent from nacre-ui/testing
 
 **Don’t**
 

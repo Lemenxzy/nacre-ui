@@ -3,7 +3,7 @@ import '../../gallery/enableTouchPreview'
 import { Text, View, mount, setTheme } from 'nsh'
 import type { Theme } from 'nsh'
 import theme from '../../../theme.json'
-import { TouchGroup, TouchRow, touchCell, touchSeparator } from 'nacre'
+import { TouchGroup, TouchRow, touchCell, touchSeparator } from 'nacre-ui'
 
 setTheme({ cssVars: { ...theme.cssVars, theme: { ...(theme.cssVars as any).theme, 'm-card-inset': '24px' } } } as Theme)
 

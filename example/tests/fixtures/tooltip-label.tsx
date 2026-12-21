@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { Button, TooltipLabel } from 'nacre'
+import { Button, TooltipLabel } from 'nacre-ui'
 
 mount(() => (
   <View class="flex-1 flex-row items-center justify-center gap-4 bg-background">

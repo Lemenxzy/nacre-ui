@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE } from 'nacre'
+import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const agents = () => {

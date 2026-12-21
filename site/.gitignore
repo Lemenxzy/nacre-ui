@@ -8,6 +8,6 @@
 /public/showcase/
 /test-results/
 /playwright-report/
-/nacre-site.tar.gz
+/nacre-ui-site.tar.gz
 # 首页宣传片放在 Cloudflare R2（media.chuzilaoxu.uk/film），本地开发时可放一份在这里
 /public/film/

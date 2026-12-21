@@ -7,14 +7,14 @@ Status: stable, Components: Field, FormActions
 ## Import
 
 ```tsx
-import { Field, FormActions } from 'nacre'
+import { Field, FormActions } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { Field, TextField } from 'nacre'
+import { Field, TextField } from 'nacre-ui'
 
 export function FieldUsage() {
   const name = signal('')
@@ -34,7 +34,7 @@ The label sits on top; description goes below the control and is replaced by a w
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectTrigger, TextField } from 'nacre'
+import { Field, SelectTrigger, TextField } from 'nacre-ui'
 
 export function FieldVertical() {
   const reason = signal('')
@@ -65,7 +65,7 @@ export function FieldVertical() {
 action holds a field-level action (“Fill with AI”) and only shows in the vertical layout; size="sm" is for the right panel and popovers (11pt label).
 
 ```tsx
-import { Button, Field, SelectTrigger } from 'nacre'
+import { Button, Field, SelectTrigger } from 'nacre-ui'
 
 export function FieldAction() {
   return (
@@ -90,7 +90,7 @@ Cancel and submit at the bottom of an inline form (right panel, popover, setting
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre'
+import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre-ui'
 
 export function FormActionsExample() {
   const note = signal('')
@@ -125,7 +125,7 @@ Without loading, the submit button reserves no room for a spinner and is as wide
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, FormActions, TextField } from 'nacre'
+import { Button, FormActions, TextField } from 'nacre-ui'
 
 export function FormActionsPlain() {
   const name = signal('')
@@ -153,7 +153,7 @@ Set labelWidth="flex" for a wrapping label and a trailing switch. Fixed-width la
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TextField } from 'nacre'
+import { Field, Switch, TextField } from 'nacre-ui'
 
 export function FieldHorizontal() {
   const nickname = signal('Jiayi')

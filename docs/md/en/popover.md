@@ -9,7 +9,7 @@ Status: experimental, Components: Popover, ConfirmPopover, HoverPreview, Floatin
 ## Import
 
 ```tsx
-import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 ```
 
 ## Usage
@@ -18,7 +18,7 @@ Controlled: open + onOpenChange(open, reason). Write the trigger as a function: 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -68,7 +68,7 @@ Like Floating UI virtual elements (https://floating-ui.com/docs/virtual-elements
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function FloatingAnchor() {
   const visible = signal(false)
@@ -102,7 +102,7 @@ Phone: Phones have no hover: the preview opens on tap and closes when you tap ou
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, HoverPreview, TEXT_SIZE } from 'nacre'
+import { Button, HoverPreview, TEXT_SIZE } from 'nacre-ui'
 
 export function HoverPreviewUsage() {
   const label = 'Preview'
@@ -126,7 +126,7 @@ Phone: ConfirmPopover: one question plus Cancel / Delete attached to the delete 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
 
 export function ConfirmPopoverDelete() {
   const deleted = signal(0)
@@ -151,7 +151,7 @@ obscured hides the surface while preserving content and position, avoiding stack
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Popover, TextField } from 'nacre'
+import { Button, Popover, TextField } from 'nacre-ui'
 
 export function PopoverObscured() {
   const open = signal(false)
@@ -172,7 +172,7 @@ surface="menu": a list of choosable rows, with the menu motion (ADR 0020: appear
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, Popover, SelectTrigger } from 'nacre'
+import { Combobox, Popover, SelectTrigger } from 'nacre-ui'
 
 export function PopoverMenu() {
   const open = signal(false)
@@ -222,7 +222,7 @@ A panel with a header and full-width dividers: flush lets the content lay out it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -261,7 +261,7 @@ Phone: Decide by reason whether to close: a half-written note stays open on an o
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -323,7 +323,7 @@ Phone: onOpen fires after the content renders; move focus to the first item ther
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverFocusInside() {
   const open = signal(false)

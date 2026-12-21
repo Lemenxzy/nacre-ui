@@ -7,14 +7,14 @@ Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, Langua
 ## Import
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { RadioGroup, RadioRow } from 'nacre'
+import { RadioGroup, RadioRow } from 'nacre-ui'
 
 export function RadioUsage() {
   const notify = signal<'yes' | 'no'>('yes')
@@ -37,7 +37,7 @@ Phone: With the default variant the whole row is tappable, for a vertical group 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TOUCH } from 'nacre-ui'
 
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
@@ -59,7 +59,7 @@ children replace the default text with a title plus a one-line description; labe
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
@@ -86,7 +86,7 @@ RadioMark draws only the dot, for custom selection cards and table rows; the out
 
 ```tsx
 import { View } from 'nsh'
-import { RadioMark } from 'nacre'
+import { RadioMark } from 'nacre-ui'
 
 export function RadioMarkOnly() {
   return (
@@ -104,8 +104,8 @@ Three cards side by side for light, dark and system: a small window preview on t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ThemePicker } from 'nacre'
-import type { ThemeChoice } from 'nacre'
+import { ThemePicker } from 'nacre-ui'
+import type { ThemeChoice } from 'nacre-ui'
 
 export function ThemePickerExample() {
   const value = signal<ThemeChoice>('system')
@@ -129,7 +129,7 @@ Radio cards for the interface language, behaving like ThemePicker: a small chat 
 
 ```tsx
 import { signal } from 'nsh'
-import { LanguagePicker } from 'nacre'
+import { LanguagePicker } from 'nacre-ui'
 
 export function LanguagePickerExample() {
   const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
@@ -156,7 +156,7 @@ A row of 20-point swatches; the selected one gets a ring in its own color and a 
 
 ```tsx
 import { signal } from 'nsh'
-import { SwatchPicker } from 'nacre'
+import { SwatchPicker } from 'nacre-ui'
 
 export function SwatchPickerExample() {
   const value = signal<'teal' | 'violet' | 'ink'>('violet')

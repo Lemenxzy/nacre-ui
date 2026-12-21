@@ -4,7 +4,7 @@
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
 // 差 1 个渲染像素就是缺陷（NSH Design Guides「Inputs and lists share padding」）。新增任何下拉、选择、组合框、级联、字段切换，都要在这里加一条。
 import { expect, open, test } from 'nsh/test'
-import { realPlatform, shot } from 'nacre/testing'
+import { realPlatform, shot } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 import type { GalleryApp } from './gallery'
 import { labelWidth, readableWidth } from '../../src/dropdownFit'

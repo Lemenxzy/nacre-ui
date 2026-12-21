@@ -18,7 +18,7 @@ try {
   mkdirSync(dirname(script))
   mkdirSync(join(pkg, 'src/chat'), { recursive: true })
   cpSync(fileURLToPath(new URL('./ui-exports.ts', import.meta.url)), script)
-  write('nsh.json', JSON.stringify({ exports: { nacre: 'index.ts', 'nacre/chat': 'chat.ts', 'nacre/call': 'call.ts' } }))
+  write('nsh.json', JSON.stringify({ exports: { 'nacre-ui': 'index.ts', 'nacre-ui/chat': 'chat.ts', 'nacre-ui/call': 'call.ts' } }))
   write('index.ts', "export * from './src/core'\n")
   write('src/core.ts', "import './helper'\nexport const core = 1\n")
   write('src/helper.ts', "// import './chat/message'\nexport const help = 1\n")
@@ -27,13 +27,13 @@ try {
   write('call.ts', 'export const call = 1\n')
   assert.equal(spawnSync(process.execPath, [script]).status, 0)
   check(true)
-  for (const code of ["import './chat/message'", "export * from '../chat'", "const load = () => import('nacre/call')"]) {
+  for (const code of ["import './chat/message'", "export * from '../chat'", "const load = () => import('nacre-ui/call')"]) {
     write('src/helper.ts', code)
     check(false, '核心引用扩展')
   }
   write('src/helper.ts', 'export const help = 1\n')
   const manifest = JSON.parse(readFileSync(join(pkg, 'exports.json'), 'utf8'))
-  manifest.exports.message.entry = 'nacre'
+  manifest.exports.message.entry = 'nacre-ui'
   write('exports.json', JSON.stringify(manifest))
   check(false, '符号来源已变')
   console.log('✓ 核心依赖边界和符号入口检查通过')

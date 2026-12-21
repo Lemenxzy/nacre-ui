@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Alert } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertUsage() {
   return (
@@ -36,7 +36,7 @@ export function AlertUsage() {
 xs 沿用卡片的底色与内边距。主色卡上的图标、文字和关闭钮随 inverse 取前景色。
 
 ```tsx
-import { Alert, Card } from 'nacre'
+import { Alert, Card } from 'nacre-ui'
 
 export function AlertInverse() {
   return (
@@ -55,7 +55,7 @@ neutral 一般说明，info 提醒，success 已完成，warning 结果不完整
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertTones() {
   return (
@@ -78,7 +78,7 @@ actions 放库的 Button：没有标题时在右侧，按钮和 size 同档（md
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Alert, Button, TEXT_SIZE } from 'nacre'
+import { Alert, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function AlertRetry() {
   const failed = signal(true)
@@ -121,7 +121,7 @@ export function AlertRetry() {
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertTitled() {
   return (
@@ -151,7 +151,7 @@ variant="inline" 让手机上也保持一行：短文案在左、一个短按钮
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertInline() {
   return (
@@ -179,7 +179,7 @@ size="sm" 放在右栏、表单、对话框里；dismissible + onDismiss 给关�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertCompact() {
   const open = signal(true)

@@ -42,7 +42,7 @@ const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV 
     <noscript><style>.nacre-hero canvas { background: url('/nacre-shell.webp') center / contain no-repeat; }</style></noscript>
     <div class="hero-intro">
       <h1 id="_top">
-        <span class="hero-word" lang="en">Nacre</span>
+        <span class="hero-word" lang="en">Nacre UI</span>
         <span class="hero-pitch">
           <span>{t('用 TSX 写组件，', 'Write components in TSX.', 'TSX で書くコンポーネント。', '用 TSX 寫元件，')}</span><span>{t('Rust 驱动原生体验', ' Native UI powered by Rust.', 'Rust が支えるネイティブ体験。', 'Rust 驅動原生體驗')}</span>
         </span>
@@ -90,7 +90,7 @@ const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV 
   </section>
 
   {/^https?:/.test(filmBase) && <link rel="preconnect" href={new URL(filmBase).origin} />}
-<div class="film-layer" data-state="idle" data-base={filmBase} data-cut={lang.startsWith('zh') ? 'zh' : 'en'} role="dialog" aria-modal="true" aria-label={t('Nacre 宣传片', 'Nacre film', 'Nacre 紹介映像', 'Nacre 宣傳片')}>
+<div class="film-layer" data-state="idle" data-base={filmBase} data-cut={lang.startsWith('zh') ? 'zh' : 'en'} role="dialog" aria-modal="true" aria-label={t('Nacre UI 宣传片', 'Nacre UI film', 'Nacre UI 紹介映像', 'Nacre UI 宣傳片')}>
     <div class="film-veil"></div>
     <canvas class="film-zoom" aria-hidden="true"></canvas>
     <video playsinline preload="none" width="1920" height="1080"></video>
@@ -167,7 +167,7 @@ const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV 
       <div class="promo-window">
         <video class="promo-video" data-lang={lang} muted loop playsinline preload="none" width="1440" height="810"
           poster={`/promo/nacre-${lang}-dark.webp`}
-          aria-label={t('Nacre 组件宣传片：同一套组件在 macOS 与手机画廊里的样子，改参数、换品牌色、明暗切换', 'Nacre promo: the same components in the macOS and phone galleries, with token edits, brand colors and light and dark modes', 'Nacre 紹介動画：macOS とスマートフォンのギャラリーで同じコンポーネントを使い、トークン・ブランドカラー・ライトとダークを切り替える様子', 'Nacre 元件宣傳片：同一套元件在 macOS 與手機畫廊中的樣子，改參數、換品牌色、明暗切換')}></video>
+          aria-label={t('Nacre UI 组件宣传片：同一套组件在 macOS 与手机画廊里的样子，改参数、换品牌色、明暗切换', 'Nacre UI promo: the same components in the macOS and phone galleries, with token edits, brand colors and light and dark modes', 'Nacre UI 紹介動画：macOS とスマートフォンのギャラリーで同じコンポーネントを使い、トークン・ブランドカラー・ライトとダークを切り替える様子', 'Nacre UI 元件宣傳片：同一套元件在 macOS 與手機畫廊中的樣子，改參數、換品牌色、明暗切換')}></video>
         <button class="promo-sound" type="button" hidden>
           <span aria-hidden="true" set:html={svg['../../../assets/icons/volume.svg']} />
           {t('有声播放', 'Play with sound', '音声付きで再生', '有聲播放')}

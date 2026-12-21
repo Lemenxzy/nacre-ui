@@ -2075,7 +2075,7 @@
         "元信息行、标题后的补充信息用 SeparatedText",
         "组件属性收 PartedText 时直接传数组",
         "纯文字场景用 joinText",
-        "测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串"
+        "测试里按文字断言用 nacre-ui/testing 的 separatedTextContent 拼整串"
       ],
       "donts": [
         "用中点字符（U+00B7）或其他点状字符拼分隔",
@@ -2093,7 +2093,7 @@
         "Use SeparatedText for metadata lines and the details after a title",
         "Pass an array to props that take PartedText",
         "Use joinText for plain text",
-        "In tests, build the expected text with separatedTextContent from nacre/testing"
+        "In tests, build the expected text with separatedTextContent from nacre-ui/testing"
       ],
       "donts": [
         "Join pieces with a middle-dot character (U+00B7) or another dot-like character",

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { RecordDisclosure, joinRecordParts } from 'nacre'
+import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre-ui'
 
 const calls = () => [
   {
@@ -71,7 +71,7 @@ pending：展开后详情还没到时保持收起，箭头换成加载图标，�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function RecordDisclosurePending() {
   const expanded = signal(false)

@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { SidebarItem } from 'nacre'
+import { SidebarItem } from 'nacre-ui'
 
 // 当前项：selected 是规范名；active 已弃用但仍生效（公开接口兼容）
 mount(() => (

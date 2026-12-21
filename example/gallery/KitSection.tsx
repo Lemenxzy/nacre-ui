@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, CheckRow, EmptyState, Field, Icon, RadioRow, SelectTrigger, Slider, Switch, Tag, TextField, RadioGroup } from 'nacre'
-import type { TagTone } from 'nacre'
+import { Avatar, Button, CheckRow, EmptyState, Field, Icon, RadioRow, SelectTrigger, Slider, Switch, Tag, TextField, RadioGroup } from 'nacre-ui'
+import type { TagTone } from 'nacre-ui'
 import { Section } from './Section'
 
 const TONES: TagTone[] = ['neutral', 'success', 'warning', 'destructive', 'info', 'brand']

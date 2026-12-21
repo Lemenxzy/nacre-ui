@@ -1,6 +1,6 @@
 # Introduction
 
-> Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
+> Write components in TSX. Native UI powered by Rust. Nacre UI is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 
 App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
@@ -19,7 +19,7 @@ App screens use only these components, and only the semantic color tokens of the
 
 ## Contributing
 
-Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
+Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre-ui>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
 
 ## Status
 

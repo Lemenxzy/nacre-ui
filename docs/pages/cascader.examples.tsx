@@ -1,6 +1,6 @@
 import { View, signal } from 'nsh'
-import { Cascader, TouchCascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader, TouchCascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const categories = (): CascaderNode[] => [

@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { RadioGroup, RadioRow } from 'nacre'
+import { RadioGroup, RadioRow } from 'nacre-ui'
 
 export function RadioUsage() {
   const notify = signal<'yes' | 'no'>('yes')
@@ -37,7 +37,7 @@ export function RadioUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TOUCH } from 'nacre-ui'
 
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
@@ -59,7 +59,7 @@ children 换掉默认文字，放标题 + 一行说明；label 仍是读屏名�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
@@ -86,7 +86,7 @@ RadioMark 只画圆点，给自绘的选择卡片、表格行里用；交互和�
 
 ```tsx
 import { View } from 'nsh'
-import { RadioMark } from 'nacre'
+import { RadioMark } from 'nacre-ui'
 
 export function RadioMarkOnly() {
   return (
@@ -104,8 +104,8 @@ export function RadioMarkOnly() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ThemePicker } from 'nacre'
-import type { ThemeChoice } from 'nacre'
+import { ThemePicker } from 'nacre-ui'
+import type { ThemeChoice } from 'nacre-ui'
 
 export function ThemePickerExample() {
   const value = signal<ThemeChoice>('system')
@@ -129,7 +129,7 @@ export function ThemePickerExample() {
 
 ```tsx
 import { signal } from 'nsh'
-import { LanguagePicker } from 'nacre'
+import { LanguagePicker } from 'nacre-ui'
 
 export function LanguagePickerExample() {
   const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
@@ -156,7 +156,7 @@ export function LanguagePickerExample() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SwatchPicker } from 'nacre'
+import { SwatchPicker } from 'nacre-ui'
 
 export function SwatchPickerExample() {
   const value = signal<'teal' | 'violet' | 'ink'>('violet')

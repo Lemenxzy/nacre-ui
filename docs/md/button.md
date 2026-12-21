@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonUsage() {
   const count = signal(0)
@@ -37,7 +37,7 @@ primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默�
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonVariants() {
   return (
@@ -61,7 +61,7 @@ tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小�
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonTones() {
   return (
@@ -80,7 +80,7 @@ xs / sm（默认）/ md / lg。数字是当前风格和平台下的实际高度�
 
 ```tsx
 import { View, token } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonSizes() {
   return (
@@ -99,7 +99,7 @@ icon 放文字前，trailingIcon 放文字后（展开类的 chevron）。图标
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonWithIcon() {
   return (
@@ -124,7 +124,7 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ButtonCustomIcon() {
   return (
@@ -158,7 +158,7 @@ loading 时文字前转 loader，期间不可再点；按钮宽度不变。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -187,7 +187,7 @@ export function ButtonLoading() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
@@ -210,8 +210,8 @@ export function ButtonDisabled() {
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ReplyEditor() {
   const gap = () => Number(token('control-gap-sm'))

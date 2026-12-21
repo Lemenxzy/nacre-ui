@@ -1,16 +1,16 @@
-# Nacre
+# Nacre UI
 
-> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。
+> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre-ui` 导入，会话和电话分别用 `nacre-ui/chat` 和 `nacre-ui/call`。配置 csp-ui MCP 请看「AI 接入」。
 
 ## 开始
 
-- [介绍](md/intro.md): 用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
+- [介绍](md/intro.md): 用 TSX 写组件，Rust 驱动原生体验。Nacre UI 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。
 - [快速开始](md/quick-start.md): 在应用里引入组件、套主题、写第一个界面；以及改组件库要遵守的规则。
 - [更新日志](md/changelog.md): 每个版本改了什么，升级时要改哪里。
 - [AI 接入](md/ai.md): 从画廊复制示例，或让编程助手通过 csp-ui MCP 查询组件、用法和主题。
 - [多语言](md/i18n.md): 组件库自带四语文案（简中、繁中、英文、日文），跟随应用的语言；文档有中英两份，示例数据随画廊语言切换。
 - [字阶与正文排版](md/typography.md): 字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。
-- [移动端设计规范](md/mobile.md): 用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
+- [移动端设计规范](md/mobile.md): 用 Nacre UI 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。
 
 ## 基础
 

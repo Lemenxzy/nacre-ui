@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre-ui'
 ```
 
 ## 确认型
@@ -17,7 +17,7 @@ import { Dialog, DialogPanel } from 'nacre'
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog } from 'nacre'
+import { Button, Dialog } from 'nacre-ui'
 
 export function DialogConfirm() {
   const open = signal(false)
@@ -63,7 +63,7 @@ export function DialogConfirm() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, Field, TextField, toast } from 'nacre'
+import { Button, Dialog, Field, TextField, toast } from 'nacre-ui'
 
 export function DialogForm() {
   const open = signal(false)
@@ -119,7 +119,7 @@ export function DialogForm() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, DialogPanel, Presence } from 'nacre'
+import { Button, DialogPanel, Presence } from 'nacre-ui'
 
 export function DialogWithPresence() {
   const doomed = signal<string | null>(null)

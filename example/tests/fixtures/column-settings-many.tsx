@@ -1,6 +1,6 @@
 import { View, mount, signal } from 'nsh'
-import { ColumnSettingsButton } from 'nacre'
-import type { ColumnSettings, TableDensity } from 'nacre'
+import { ColumnSettingsButton } from 'nacre-ui'
+import type { ColumnSettings, TableDensity } from 'nacre-ui'
 
 mount(() => {
   const settings = signal<ColumnSettings>({})

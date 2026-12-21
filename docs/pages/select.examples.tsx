@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const LANGS = [

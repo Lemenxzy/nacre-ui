@@ -1,6 +1,6 @@
 import { View, mount, signal } from 'nsh'
-import { Combobox, FilterChip, Pager } from 'nacre'
-import type { FilterField, FilterRenderProps } from 'nacre'
+import { Combobox, FilterChip, Pager } from 'nacre-ui'
+import type { FilterField, FilterRenderProps } from 'nacre-ui'
 import { FilterCapsule } from '../../../src/filters/FilterPicker'
 
 /**

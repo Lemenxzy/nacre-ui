@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Badge, Button, TEXT_SIZE } from 'nacre'
+import { Badge, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeUsage() {
   const unread = signal(3)
@@ -41,7 +41,7 @@ export function BadgeUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 
 export function BadgeCounts() {
   return (
@@ -61,7 +61,7 @@ ring 通常在图标右上角显示 8pt 圆点，配背景色描边。桌面 Sid
 
 ```tsx
 import { View } from 'nsh'
-import { Badge, Icon } from 'nacre'
+import { Badge, Icon } from 'nacre-ui'
 
 export function BadgeRing() {
   return (
@@ -89,7 +89,7 @@ label 给读屏念完整的一句（「3 条待处理留言」）；不给就只
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeLabel() {
   return (
@@ -113,7 +113,7 @@ dot：8pt 实心点，只说「这里有事」不说几件。tone brand（默认
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeDot() {
   return (

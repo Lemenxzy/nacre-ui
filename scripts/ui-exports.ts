@@ -68,7 +68,7 @@ for (const [entry, file] of Object.entries(entries)) {
 
 // 从核心入口追踪依赖，覆盖间接导入、类型引用、转出和副作用导入。
 const extensionFiles = new Set(
-  [...found.values()].filter((s) => s.entry === 'nacre/chat' || s.entry === 'nacre/call').map((s) => join(PKG, s.from)),
+  [...found.values()].filter((s) => s.entry === 'nacre-ui/chat' || s.entry === 'nacre-ui/call').map((s) => join(PKG, s.from)),
 )
 const seenCore = new Set<string>()
 function checkCore(file: string): void {
@@ -81,12 +81,12 @@ function checkCore(file: string): void {
     if (!spec || (!spec.startsWith('.') && !Object.hasOwn(entries, spec))) continue
     const target = spec.startsWith('.') ? resolveModule(file, spec) : join(PKG, entries[spec])
     if (extensionFiles.has(target) || target.startsWith(join(PKG, 'src/chat') + sep) ||
-        target === join(PKG, entries['nacre/chat']) || target === join(PKG, entries['nacre/call'])) {
+        target === join(PKG, entries['nacre-ui/chat']) || target === join(PKG, entries['nacre-ui/call'])) {
       boundaries.push(`核心引用扩展：${file.slice(PKG.length + 1)} → ${spec}`)
     } else checkCore(target)
   }
 }
-checkCore(join(PKG, entries.nacre))
+checkCore(join(PKG, entries['nacre-ui']))
 
 const check = process.argv.includes('--check')
 const manifest: Manifest = existsSync(MANIFEST)

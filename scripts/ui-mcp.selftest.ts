@@ -60,8 +60,8 @@ try {
   check('list_components 含分类与组件', all.includes('## 操作') && all.includes('`Button`') && all.includes('key `select`'))
 
   const byName = await call('get_component', { name: 'SelectMenu' })
-  check('get_component 按组件名取页（含示例与 API）', byName.startsWith('# 选择 Select') && byName.includes("from 'nacre'") && byName.includes('| 属性 |'))
-  for (const [name, entry] of [['ChatMessage', 'nacre/chat'], ['CallPanelHeader', 'nacre/call']]) {
+  check('get_component 按组件名取页（含示例与 API）', byName.startsWith('# 选择 Select') && byName.includes("from 'nacre-ui'") && byName.includes('| 属性 |'))
+  for (const [name, entry] of [['ChatMessage', 'nacre-ui/chat'], ['CallPanelHeader', 'nacre-ui/call']]) {
     const page = await call('get_component', { name })
     check(name + ' 文档列出扩展入口', page.includes("from '" + entry + "'"))
   }
@@ -70,7 +70,7 @@ try {
   const en = await call('get_component', { name: 'Button', locale: 'en' })
   check('get_component locale en 取英文页（示例代码是英文字面量）', en.startsWith('# Button') && en.includes('## Import') && en.includes('Save'))
   const enList = await call('list_components', { locale: 'en' })
-  check('list_components locale en', enList.startsWith('# Nacre components') && enList.includes('**Dialog**'))
+  check('list_components locale en', enList.startsWith('# Nacre UI components') && enList.includes('**Dialog**'))
   for (const [locale, listing] of [['zh-CN', all], ['en', enList]]) {
     for (const [oldKey, key] of pageAliases) {
       const canonical = await call('get_component', { name: key, locale })
@@ -80,7 +80,7 @@ try {
     }
   }
   for (const [locale, listing] of [['zh-CN', all], ['en', enList]]) {
-    const entries = ['nacre', 'nacre/chat', 'nacre/call']
+    const entries = ['nacre-ui', 'nacre-ui/chat', 'nacre-ui/call']
     check(`${locale} 的组件目录给出三个公开包入口`, entries.every((entry) => listing.includes(`\`${entry}\``)) && !listing.includes('../../packages/ui'))
   }
   for (const [locale, file] of [['zh-CN', 'llms.txt'], ['en', 'llms.en.txt']]) {
@@ -88,7 +88,7 @@ try {
     const missing: string[] = []
     for (const name of Object.keys(API)) {
       const page = await call('get_component', { name, locale })
-      if (!new RegExp(`\\b${name}\\b`).test(index) || !page.includes(`### ${name}\n`) || !page.includes("from 'nacre'")) missing.push(name)
+      if (!new RegExp(`\\b${name}\\b`).test(index) || !page.includes(`### ${name}\n`) || !page.includes("from 'nacre-ui'")) missing.push(name)
     }
     check(`${locale} 的目录与 MCP 能按每个公开组件名找到完整用法和 API`, missing.length === 0, missing.join(', '))
   }
@@ -123,7 +123,7 @@ try {
   check('规则与工具同源', (await read('nacre://rules')).text === rules)
   const version = (JSON.parse(readFileSync(join(ROOT, 'nsh.json'), 'utf8')) as { version: string }).version
   check('服务版本即组件库版本', init.result?.serverInfo?.version === version)
-  check('规则开头标出版本并指向更新日志', rules.startsWith(`> Nacre ${version}。`) && rules.includes('nacre://changelog'))
+  check('规则开头标出版本并指向更新日志', rules.startsWith(`> Nacre UI ${version}。`) && rules.includes('nacre://changelog'))
   const changelog = (await read('nacre://changelog')).text
   check('更新日志资源有当前版本一节', new RegExp(`^## ${version.replace(/\./g, '\\.')}（`, 'm').test(changelog))
   check('更新日志资源与包根目录 CHANGELOG.md 一致', changelog === readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'))
@@ -148,7 +148,7 @@ try {
   const data = (await request('tools/call', { name: 'get_component', arguments: { name: 'Field', format: 'json', locale: 'en' } })).result!
   const field = data.structuredContent
   check('JSON 工具、文本兼容层与资源一致', field?.key === 'field' && JSON.stringify(field) === data.content[0].text && data.content[0].text === (await read('nacre://components/en/field')).text)
-  check('组件 JSON 有引入、API 与选型依据', field.imports.includes("'nacre'") && field.api.Field.length && field.dos.length && field.donts.length && field.a11y.length)
+  check('组件 JSON 有引入、API 与选型依据', field.imports.includes("'nacre-ui'") && field.api.Field.length && field.dos.length && field.donts.length && field.a11y.length)
   const ex = field.examples.find((item: { fn: string }) => item.fn === 'FieldHorizontal')
   const source = await call('get_component', { name: 'field', locale: 'en', example: ex.fn })
   check('单例与整页 TSX 同源', source.includes('function FieldHorizontal') && source === ex.code && source === (await read(ex.uri)).text && (await read(field.uri)).text.includes(source.trim()))

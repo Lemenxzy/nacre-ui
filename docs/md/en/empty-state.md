@@ -9,7 +9,7 @@ Status: stable, Components: EmptyState, PanelLoading, RetryRow, LoadMore
 ## Import
 
 ```tsx
-import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 ```
 
 ## Usage
@@ -18,7 +18,7 @@ Full-page empty state (md, the default): fills its parent, which needs a height;
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateUsage() {
   const refreshed = signal(false)
@@ -45,7 +45,7 @@ Phone: size="sm": for sections, sheets and lists; it does not fill the area and 
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateSmall() {
   return (
@@ -67,7 +67,7 @@ Empty because of filters: the title says “No … match the filters”, and the
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
   const filters = signal(['Channel: Web', 'Status: Unresolved'])
@@ -105,7 +105,7 @@ Empty because of an error: say what went wrong and offer “Retry”; don’t wr
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
@@ -137,7 +137,7 @@ Phone: PanelLoading is the first-load hint for sections and sheets: a loader and
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre'
+import { Button, EmptyState, PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
@@ -168,7 +168,7 @@ Phone: Touch draws no skeleton; shape and count have no effect.
 
 ```tsx
 import { View } from 'nsh'
-import { PanelLoading } from 'nacre'
+import { PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingShapes() {
   return (
@@ -193,7 +193,7 @@ Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Se
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre'
+import { RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
@@ -221,7 +221,7 @@ Phone: On touch it is a full-width secondary button that’s easy to tap; a fail
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { LoadMore, TEXT_SIZE } from 'nacre'
+import { LoadMore, TEXT_SIZE } from 'nacre-ui'
 
 export function LoadMoreExample() {
   const count = signal(3)
@@ -262,7 +262,7 @@ Phone: Touch draws no illustration and ignores art; it is still one secondary-co
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateArt() {
   return (
@@ -293,7 +293,7 @@ illustration replaces the icon tile above the title (the welcome sketch shown wh
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 function Sketch() {
   return (

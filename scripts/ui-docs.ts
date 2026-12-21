@@ -279,9 +279,9 @@ const catalog = docs.map((d) => {
 })
 function indexOfDocs(en: boolean) {
   const lines = [
-    '# Nacre', '',
-    en ? '> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.'
-      : '> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre` 导入，会话和电话分别用 `nacre/chat` 和 `nacre/call`。配置 csp-ui MCP 请看「AI 接入」。',
+    '# Nacre UI', '',
+    en ? '> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre-ui`, `nacre-ui/chat` or `nacre-ui/call`. Start with AI integration for csp-ui MCP.'
+      : '> 用 TSX 写组件，Rust 驱动原生体验。NSH 桌面与触控应用的组件库。通用组件从 `nacre-ui` 导入，会话和电话分别用 `nacre-ui/chat` 和 `nacre-ui/call`。配置 csp-ui MCP 请看「AI 接入」。',
     '',
   ]
   for (const group of GROUPS) {

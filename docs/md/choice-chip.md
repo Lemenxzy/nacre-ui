@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { ChoiceChip } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ChoiceChip, TEXT_SIZE } from 'nacre'
+import { ChoiceChip, TEXT_SIZE } from 'nacre-ui'
 
 const reasons = () => [
   { value: 'inaccurate', label: '答案不准确' },
@@ -59,7 +59,7 @@ xs 24 放在表单里的一组原因，sm 28（默认）独立成行；未选是
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 
 export function ChoiceChipStates() {
   const on = signal(true)

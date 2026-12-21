@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { SeparatedText, FLOAT_CLASS, FLOAT_INSET, OVERLAY_CLASS, TILE_CLASS, floatStyle, overlayStyle, tileShadow } from 'nacre'
+import { SeparatedText, FLOAT_CLASS, FLOAT_INSET, OVERLAY_CLASS, TILE_CLASS, floatStyle, overlayStyle, tileShadow } from 'nacre-ui'
 import { Section } from './Section'
 
 function Label(props: { text: string }) {

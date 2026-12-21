@@ -1,6 +1,6 @@
 import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, CheckRow, ScrollArea, Tag, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, CheckRow, ScrollArea, Tag, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const topics = () => [

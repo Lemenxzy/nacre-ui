@@ -1,6 +1,6 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { Avatar, Button, Icon, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Icon, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
 function createReplyHighlight() {

@@ -7,7 +7,7 @@ Status: experimental, Components: CallPanelHeader
 ## Import
 
 ```tsx
-import { CallPanelHeader } from 'nacre/call'
+import { CallPanelHeader } from 'nacre-ui/call'
 ```
 
 ## Incoming and dialing headers
@@ -16,8 +16,8 @@ Show a title and hotline for incoming calls, or a caller ID and close action on 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
+import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
 
 export function CallPanelHeaderExample() {
   const hotline = 'Hong Kong hotline'
@@ -95,7 +95,7 @@ Status: experimental, Components: SidebarStatusEntry
 ## Import
 
 ```tsx
-import { SidebarStatusEntry } from 'nacre'
+import { SidebarStatusEntry } from 'nacre-ui'
 ```
 
 ## Usage
@@ -104,7 +104,7 @@ trailing shows the status (offline / HK line, Online / an error), action holds o
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
@@ -148,7 +148,7 @@ Only the icon remains, with the overlay status dot at its bottom-right (like the
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)
@@ -247,7 +247,7 @@ Status: experimental, Components: InlineAction, InlineLink
 ## Import
 
 ```tsx
-import { InlineAction, InlineLink } from 'nacre'
+import { InlineAction, InlineLink } from 'nacre-ui'
 ```
 
 ## Usage
@@ -256,7 +256,7 @@ Wrap inline content while preserving caller typography.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineAction, Icon, TEXT_SIZE } from 'nacre'
+import { InlineAction, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineActionUsage() {
   const count = signal(0)
@@ -282,7 +282,7 @@ Like Radix Themes Link (https://www.radix-ui.com/themes/docs/components/link), t
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineLink, TEXT_SIZE } from 'nacre'
+import { InlineLink, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineLinkUsage() {
   const target = signal('')
@@ -356,7 +356,7 @@ export function InlineLinkUsage() {
 
 # Introduction
 
-> Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
+> Write components in TSX. Native UI powered by Rust. Nacre UI is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 
 App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
@@ -375,7 +375,7 @@ App screens use only these components, and only the semantic color tokens of the
 
 ## Contributing
 
-Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
+Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre-ui>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
 
 ## Status
 
@@ -390,26 +390,26 @@ Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre>. The
 
 ## Import
 
-Clone the Nacre repository next to the application. From the application directory, add it as a local dependency and import components by package name.
+Clone the Nacre UI repository next to the application. From the application directory, add it as a local dependency and import components by package name.
 
 ```sh
-git clone https://github.com/Lemenxzy/nacre ../nacre
-nsh add --path ../nacre
+git clone https://github.com/Lemenxzy/nacre-ui ../nacre-ui
+nsh add --path ../nacre-ui
 ```
 
 ```tsx
-import { Button, Dialog, TextField } from 'nacre'
+import { Button, Dialog, TextField } from 'nacre-ui'
 ```
 
-Chat and call components are available from `nacre/chat` and `nacre/call`.
+Chat and call components are available from `nacre-ui/chat` and `nacre-ui/call`.
 
 ## Theme
 
 Set `"theme": "theme.json"` in the application’s `nsh.json`. From the application directory, generate the theme.
 
 ```sh
-node ../nacre/theme/theme-import.ts --app .
-node ../nacre/theme/theme-import.ts --app . --check
+node ../nacre-ui/theme/theme-import.ts --app .
+node ../nacre-ui/theme/theme-import.ts --app . --check
 ```
 
 Use semantic tokens such as `bg-background` and `text-muted-foreground`. Override brand colors in the application’s `themes/app.json`.
@@ -418,7 +418,7 @@ Use semantic tokens such as `bg-background` and `text-muted-foreground`. Overrid
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Field, TextField } from 'nacre'
+import { Button, Field, TextField } from 'nacre-ui'
 
 export function RemarkForm() {
   const remark = signal('')
@@ -455,6 +455,18 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 > What changed in each version and what to change when upgrading.
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
+
+## 0.4.0 (2026-12-22)
+
+The library is renamed Nacre UI and the package from `nacre` to `nacre-ui`. Components and APIs are unchanged. The public repository is now `Lemenxzy/nacre-ui`; the old address redirects.
+
+### Upgrading
+
+- First move the dependency to 0.4.0. For a local clone, run `git fetch --tags && git checkout v0.4.0` in the clone (you may rename the directory to `nacre-ui` and update `path` in `nsh.json`). For a Git dependency, set `tag` to `v0.4.0` and the address to `Lemenxzy/nacre-ui`. 0.3.x only exports `nacre`, so renaming without upgrading cannot resolve `nacre-ui`.
+- In the application's `nsh.json`, rename the dependency key `"nacre"` to `"nacre-ui"`, then run `nsh build` to refresh `nsh.lock`.
+- Replace import paths: `'nacre'` → `'nacre-ui'`; `'nacre/chat'`, `'nacre/call'`, `'nacre/testing'`, `'nacre/theme.json'` and `'nacre/tailwind.json'` take the `nacre-ui/` prefix.
+- Theme validation errors now start with `Nacre UI theme` instead of `Nacre theme`; update tests that assert the message.
+- MCP resource URIs stay `nacre://…`.
 
 ## 0.3.5 (2026-12-21)
 
@@ -599,7 +611,7 @@ Copy a runnable TSX example from its toolbar. Use Copy for AI at the top of a pa
 
 ## Configure MCP
 
-Check out Nacre locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre repository root or use an absolute path to the script.
+Check out Nacre UI locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre UI repository root or use an absolute path to the script.
 
 ```json
 {
@@ -656,7 +668,7 @@ Fixed text inside components (“Clear”, “More”, “10 / page”, “No re
 At startup the app hands its language to the library, which then follows it:
 
 ```tsx
-import { setUiLocale, setUiText } from 'nacre'
+import { setUiLocale, setUiText } from 'nacre-ui'
 import { locale, t } from '../i18n'
 
 setUiLocale(locale)                     // a signal / getter: follows it
@@ -710,7 +722,7 @@ The second argument adds classes to the root, `text-foreground` by default; insi
 
 ```tsx
 import { TextView } from 'nsh/base'
-import { proseClasses } from 'nacre'
+import { proseClasses } from 'nacre-ui'
 
 <TextView markdown={notice.content} links="open" classes={proseClasses('article')} />
 <TextView markdown={message.text} links="open" classes={proseClasses('message', 'text-bubble-self-foreground')} />
@@ -736,11 +748,11 @@ Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s parag
 
 # Mobile design guidelines
 
-> Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
+> Build phone layouts with Nacre UI components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
 
 ## Choose components
 
-Use the public `nacre` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.
+Use the public `nacre-ui` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.
 
 - Use `TouchNavigationBar` for a centered title and `TouchTabBar` for root destinations. Keep selection and page content in sync. Reserve `touchTabBarInset()` at the bottom of scroll content. Keep Back available on detail pages.
 - Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.
@@ -794,14 +806,14 @@ Status: stable, Components: Button
 ## Import
 
 ```tsx
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonUsage() {
   const count = signal(0)
@@ -824,7 +836,7 @@ primary is the only solid colored button, for key actions only; secondary is the
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonVariants() {
   return (
@@ -848,7 +860,7 @@ tone changes only the color meaning, not the shape: warning is dark yellow text 
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonTones() {
   return (
@@ -867,7 +879,7 @@ xs / sm (default) / md / lg. Each label shows its height for the active style an
 
 ```tsx
 import { View, token } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonSizes() {
   return (
@@ -886,7 +898,7 @@ icon goes before the text, trailingIcon after it (the chevron of a disclosure). 
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonWithIcon() {
   return (
@@ -911,7 +923,7 @@ icon can also be a render function: the button hands it the size and color to us
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ButtonCustomIcon() {
   return (
@@ -945,7 +957,7 @@ While loading, a loader replaces the leading icon and the button cannot be press
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -974,7 +986,7 @@ Phone: A disabled button drops to 40% and ignores taps; explain why next to it.
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
@@ -997,8 +1009,8 @@ Preview the message as the customer sees it. Save a local version, then undo edi
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ReplyEditor() {
   const gap = () => Number(token('control-gap-sm'))
@@ -1130,14 +1142,14 @@ Status: stable, Components: CheckBox, CheckRow, CheckMark
 ## Import
 
 ```tsx
-import { CheckBox, CheckRow, CheckMark } from 'nacre'
+import { CheckBox, CheckRow, CheckMark } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
@@ -1153,7 +1165,7 @@ Checked, unchecked, mixed and disabled. CheckBox is only the box; its label is f
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre'
+import { CheckBox } from 'nacre-ui'
 
 export function CheckboxStates() {
   const on = signal(true)
@@ -1175,7 +1187,7 @@ The parent follows its children: all checked, none checked, or some checked (mix
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 const teams = () => ['Hong Kong team', 'Singapore team', 'High-net-worth line']
 
@@ -1204,7 +1216,7 @@ The whole CheckRow is clickable, and its text is the screen reader name; good fo
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxRows() {
   const sound = signal(true)
@@ -1299,7 +1311,7 @@ Status: experimental, Components: ChoiceChip
 ## Import
 
 ```tsx
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 ```
 
 ## Usage
@@ -1308,7 +1320,7 @@ One chip per option, controlled with checked and onChange(checked), the same cal
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ChoiceChip, TEXT_SIZE } from 'nacre'
+import { ChoiceChip, TEXT_SIZE } from 'nacre-ui'
 
 const reasons = () => [
   { value: 'inaccurate', label: 'Inaccurate' },
@@ -1351,7 +1363,7 @@ Phone: On phones the default heights are 28 (xs) and 32 (sm). Corners follow the
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 
 export function ChoiceChipStates() {
   const on = signal(true)
@@ -1433,7 +1445,7 @@ Status: stable, Components: SelectTrigger, SelectMenu
 ## Import
 
 ```tsx
-import { SelectTrigger, SelectMenu } from 'nacre'
+import { SelectTrigger, SelectMenu } from 'nacre-ui'
 ```
 
 ## Usage
@@ -1442,7 +1454,7 @@ Pass SelectTrigger as the trigger to follow the menu’s open state. Use the fun
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1477,7 +1489,7 @@ Placeholder, invalid and disabled. Pair invalid with a Field that says what is w
 
 ```tsx
 import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { SelectTrigger } from 'nacre-ui'
 
 export function SelectStates() {
   return (
@@ -1496,7 +1508,7 @@ Give tone when the options are statuses (resolved, in progress, unresolved). A s
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const STATUSES = [
   { value: 'resolved', label: 'Resolved', tone: 'success' as const },
@@ -1534,7 +1546,7 @@ The trigger value can follow a prefix (“Hotline: ”) or a leading icon. Opene
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { Icon, SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1579,7 +1591,7 @@ The same size steps as TextField and Button; controls in one row share one step.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1632,7 +1644,7 @@ Search for a team, choose a role and enter an address. Review the recipient, tea
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -1818,7 +1830,7 @@ Status: stable, Components: Icon, IconBadge
 ## Import
 
 ```tsx
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 ```
 
 ## Usage
@@ -1827,7 +1839,7 @@ An icon next to text is decorative: give it no accessibilityLabel, and screen re
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconUsage() {
   return (
@@ -1847,7 +1859,7 @@ Use 32pt badges for notifications, 24pt for transfer targets, and 36pt for quali
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, IconBadge } from 'nacre'
+import { Icon, IconBadge } from 'nacre-ui'
 
 export function IconBadges() {
   return (
@@ -1866,7 +1878,7 @@ Use only 12 / 14 / 16 / 18 / 20. Use 14 inline with small text and 16 with body 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconSizes() {
   return (
@@ -1888,7 +1900,7 @@ color takes a color token name from theme.json (SVGs are colored with tintColor,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function IconColors() {
   return (
@@ -1922,8 +1934,8 @@ Phone: Every name available in ICONS, written under each icon.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre'
-import type { IconName } from 'nacre'
+import { ICONS, Icon, textTooltip, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]
@@ -2008,7 +2020,7 @@ Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, 
 ## Import
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
 ```
 
 ## Enter
@@ -2017,7 +2029,7 @@ Plays a spec once on mount (MOTION.popIn here); remount with a new key to replay
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre'
+import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionEnter() {
   const round = signal(1)
@@ -2047,8 +2059,8 @@ Like If, but when `when` turns empty the child plays its exit before unmounting:
 
 ```tsx
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre'
-import type { Leave } from 'nacre'
+import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre-ui'
+import type { Leave } from 'nacre-ui'
 
 function NoticeCard(props: { leave: Leave }) {
   const motion = createMotion({ enter: MOTION.popIn })
@@ -2084,7 +2096,7 @@ A small layer inside Presence (back-to-bottom pill, new-message hint): fades in 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionPopLayer() {
   const open = signal(false)
@@ -2114,7 +2126,7 @@ Changes what sits in one place (levels, segment content): the old fades out in 8
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ContentSwap, Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { ContentSwap, Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 const LEVELS = ['inbox', 'mine', 'done'] as const
 
@@ -2145,7 +2157,7 @@ effect="blur" asks for a 4pt content blur (only for small content on solid surfa
 
 ```tsx
 import { Text, View, effect, signal } from 'nsh'
-import { Button, ContentSwap, TEXT_SIZE } from 'nacre'
+import { Button, ContentSwap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionContentSwapBlur() {
   const page = signal(0)
@@ -2173,7 +2185,7 @@ Kept for compatibility (no callers left in the library or the app): fades the co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionSwap() {
   const tab = signal<'a' | 'b'>('a')
@@ -2202,7 +2214,7 @@ Blocks of a page appear one after another as it opens: each rises 8 and fades in
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Reveal, TEXT_SIZE } from 'nacre'
+import { Button, Reveal, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionReveal() {
   const round = signal(0)
@@ -2239,7 +2251,7 @@ The waiting state while AI writes: a brand-tinted band sweeps across the content
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Shimmer, TEXT_SIZE } from 'nacre'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionShimmer() {
   const active = signal(true)
@@ -2268,7 +2280,7 @@ A disclosure’s arrow: right when collapsed, springing 90° clockwise to point 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre'
+import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MotionChevron() {
   const open = signal(false)
@@ -2423,14 +2435,14 @@ Status: stable, Components: IconButton
 ## Import
 
 ```tsx
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonUsage() {
   const copied = signal(false)
@@ -2451,7 +2463,7 @@ ghost has no fill (the default), for toolbars and rows; primary is a solid brand
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonVariants() {
   return (
@@ -2471,7 +2483,7 @@ Toggles use pressed to show they’re on, and also pass expanded when they open 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -2492,7 +2504,7 @@ xs 24 / sm 28 (default) / md 32 / lg 36, width equal to height, following the co
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
@@ -2512,7 +2524,7 @@ surface says which layer it sits on (ghost only): inverse goes on a solid primar
 
 ```tsx
 import { Text, View } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonSurfaces() {
   return (
@@ -2536,8 +2548,8 @@ icon can also be a render function: the button hands it the size and color to us
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
-import type { ColorToken } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
 
 export function IconButtonCustomIcon() {
   const open = signal(false)
@@ -2572,7 +2584,7 @@ Phone: Phones show no shortcut; label is the screen reader name.
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonShortcut() {
   return (
@@ -2664,14 +2676,14 @@ Status: experimental, Components: ToolbarButton
 ## Import
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonUsage() {
   const translating = signal(false)
@@ -2695,7 +2707,7 @@ Phone: display="icon" shows only the icon and label becomes the screen reader na
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCompact() {
   const quoted = signal(true)
@@ -2716,7 +2728,7 @@ Toggles (auto-translate, bold) use pressed, read as pressed; triggers that open 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonStates() {
   const open = signal(false)
@@ -2745,7 +2757,7 @@ Besides a library icon name, icon can be a render function: the button hands it 
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, ToolbarButton } from 'nacre'
+import { Icon, ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCustomIcon() {
   return (
@@ -2770,7 +2782,7 @@ children holds a text glyph such as an emoji, centered in place of the icon; use
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonEmoji() {
   const picked = signal('')
@@ -2795,7 +2807,7 @@ surface="inverse" goes on a solid primary fill: at rest it has a faint fill, and
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonInverse() {
   const muted = signal(false)
@@ -2816,7 +2828,7 @@ variant="control" is for states that must read at a glance (mute and hold during
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonControl() {
   const muted = signal(true)
@@ -2838,7 +2850,7 @@ Phone: size="keypad" is a dial key: no fill at rest and a fill on press, digits 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonKeypad() {
   const typed = signal('')
@@ -2935,7 +2947,7 @@ Status: experimental, Components: CommandPalette, CommandTrigger
 ## Import
 
 ```tsx
-import { CommandPalette, CommandTrigger } from 'nacre'
+import { CommandPalette, CommandTrigger } from 'nacre-ui'
 ```
 
 ## Usage
@@ -2945,8 +2957,8 @@ Put CommandTrigger in the middle of the title bar; pressing it opens the palette
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
@@ -2994,8 +3006,8 @@ The list is capped at 360pt and scrolls inside the palette; while it scrolls, ro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 export function CommandPaletteLong() {
   const open = signal(false)
@@ -3030,8 +3042,8 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: 'Chats', group: 'Go to', shortcut: 'mod+1' },
@@ -3168,14 +3180,14 @@ Status: stable, Components: TextField, TouchComposer
 ## Import
 
 ```tsx
-import { TextField, TouchComposer } from 'nacre'
+import { TextField, TouchComposer } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TOUCH } from 'nacre'
+import { TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldUsage() {
   const name = signal('')
@@ -3191,7 +3203,7 @@ On touch, a multiline field is a borderless card with a live character count. ma
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TouchGroup } from 'nacre'
+import { TextField, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchNote() {
   const note = signal('')
@@ -3207,7 +3219,7 @@ TouchComposer is the add-new entry at the top of a list page. Collapsed it is on
 
 ```tsx
 import { signal } from 'nsh'
-import { TouchComposer, TouchGroup } from 'nacre'
+import { TouchComposer, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchComposer() {
   const note = signal('')
@@ -3241,7 +3253,7 @@ Phone: On phones the dial field is 44 tall, a step above ordinary inputs (36), w
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldDial() {
   const number = signal('+852')
@@ -3255,7 +3267,7 @@ Editable, error (invalid) and disabled. Disabled: 40% opacity, not editable, and
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
@@ -3275,7 +3287,7 @@ The counter and native maxLength both count Unicode code points, so 😀 counts 
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldMultiline() {
   const note = signal('Identity verified')
@@ -3305,7 +3317,7 @@ Phone: On phones: xs 28 / sm 36 (default) / md 44 / lg 50 with 16 pt text and th
 
 ```tsx
 import { View } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldSizes() {
   return (
@@ -3324,7 +3336,7 @@ leading / trailing hold an icon, a unit or a small button; the focus ring wraps 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TEXT_SIZE } from 'nacre'
+import { Icon, TextField, TEXT_SIZE } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')
@@ -3464,14 +3476,14 @@ Status: stable, Components: SearchField
 ## Import
 
 ```tsx
-import { SearchField } from 'nacre'
+import { SearchField } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const sessions = () => [
   'Lin Jiayi',
@@ -3503,7 +3515,7 @@ Phone: onCommit fires when you tap the keyboard’s search key, tap clear or del
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre-ui'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -3531,7 +3543,7 @@ Phone: Touch defaults are xs 28 / sm 36 / md 44 / lg 50. The radius and padding 
 
 ```tsx
 import { View } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldSizes() {
   return (
@@ -3550,7 +3562,7 @@ variant="filled" is a borderless light well for the top of a sidebar-like list c
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldFilled() {
   const keyword = signal('')
@@ -3570,8 +3582,8 @@ Phone: KeywordSearch merges several text fields into one box with a field switch
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const fields = (): FilterField[] => [
   { key: 'customer', label: 'Customer ID', type: 'text' },
@@ -3596,7 +3608,7 @@ onArrowDown runs when ↓ is pressed in the field, to move focus to the results 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE } from 'nacre'
+import { SearchField, TEXT_SIZE } from 'nacre-ui'
 
 export function SearchFieldArrow() {
   const value = signal('')
@@ -3677,14 +3689,14 @@ Status: stable, Components: Field, FormActions
 ## Import
 
 ```tsx
-import { Field, FormActions } from 'nacre'
+import { Field, FormActions } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { Field, TextField } from 'nacre'
+import { Field, TextField } from 'nacre-ui'
 
 export function FieldUsage() {
   const name = signal('')
@@ -3704,7 +3716,7 @@ The label sits on top; description goes below the control and is replaced by a w
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectTrigger, TextField } from 'nacre'
+import { Field, SelectTrigger, TextField } from 'nacre-ui'
 
 export function FieldVertical() {
   const reason = signal('')
@@ -3735,7 +3747,7 @@ export function FieldVertical() {
 action holds a field-level action (“Fill with AI”) and only shows in the vertical layout; size="sm" is for the right panel and popovers (11pt label).
 
 ```tsx
-import { Button, Field, SelectTrigger } from 'nacre'
+import { Button, Field, SelectTrigger } from 'nacre-ui'
 
 export function FieldAction() {
   return (
@@ -3760,7 +3772,7 @@ Cancel and submit at the bottom of an inline form (right panel, popover, setting
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre'
+import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre-ui'
 
 export function FormActionsExample() {
   const note = signal('')
@@ -3795,7 +3807,7 @@ Without loading, the submit button reserves no room for a spinner and is as wide
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, FormActions, TextField } from 'nacre'
+import { Button, FormActions, TextField } from 'nacre-ui'
 
 export function FormActionsPlain() {
   const name = signal('')
@@ -3823,7 +3835,7 @@ Set labelWidth="flex" for a wrapping label and a trailing switch. Fixed-width la
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TextField } from 'nacre'
+import { Field, Switch, TextField } from 'nacre-ui'
 
 export function FieldHorizontal() {
   const nickname = signal('Jiayi')
@@ -3927,14 +3939,14 @@ Status: stable, Components: Segmented
 ## Import
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedUsage() {
   const range = signal<'today' | 'week' | 'month'>('today')
@@ -3961,7 +3973,7 @@ count follows the name in tabular digits; the screen reader name combines them (
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: 'Current chats' },
@@ -3983,7 +3995,7 @@ Phone: On phones: xs 28 / sm 32 (default, the iOS segmented control) / md 40, wi
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: 'Current chats' },
@@ -4009,7 +4021,7 @@ Use fill to align a list filter with the search field above it. Each segment tak
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedFill() {
   const filter = signal('all')
@@ -4038,7 +4050,7 @@ export function SegmentedFill() {
 The whole group can’t be pressed and drops to 40% opacity.
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedDisabled() {
   return (
@@ -4062,7 +4074,7 @@ Filter by date range and channel to see total and peak volume. Point to a column
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const volume = {
   today: {
@@ -4194,7 +4206,7 @@ Status: experimental, Components: Tabs, TabPanel
 ## Import
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel } from 'nacre-ui'
 ```
 
 ## Usage
@@ -4203,8 +4215,8 @@ Place the bar at the top of the area. The bottom divider spans its width. Each l
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4249,8 +4261,8 @@ Phone: On phones nothing moves into “More”: the bar scrolls horizontally and
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4292,8 +4304,8 @@ Use variant="pill" on the first row of a content area for second-level views. Th
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4332,8 +4344,8 @@ Give each tab that should remember its state a TabPanel with the same name. The 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { IconTabItem, TabItem } from 'nacre'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -4407,8 +4419,8 @@ Use variant="rail" on the edge of an inspector. Each 52 × 46 pt tab shows its i
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Swap, Tabs, TEXT_SIZE } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -4459,8 +4471,8 @@ The rail is vertical by default. Use orientation="horizontal" and size="sm" in a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Tabs } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Tabs } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -4507,7 +4519,7 @@ Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
 
 export function TabsDocuments() {
   const current = signal('first')
@@ -4629,7 +4641,7 @@ Status: experimental, Components: TouchNavigationBar, TouchTabBar, TouchTabBarAc
 ## Import
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 ```
 
 ## Switch destinations
@@ -4638,7 +4650,7 @@ Tap Chats or Me in the bottom bar. The title and the selected tab both follow th
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 
 export function TouchNavigationUsage() {
   const tabs = () => [
@@ -4723,7 +4735,7 @@ Status: experimental, Components: SwipeRow, closeSwipeRows
 ## Import
 
 ```tsx
-import { SwipeRow, closeSwipeRows } from 'nacre'
+import { SwipeRow, closeSwipeRows } from 'nacre-ui'
 ```
 
 ## Swipe to reveal actions
@@ -4732,7 +4744,7 @@ Release past half of the total button width to open; otherwise the row springs b
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre-ui'
 
 export function SwipeRowUsage() {
   const people = signal([
@@ -4820,7 +4832,7 @@ Status: experimental, Components: MediaButton
 ## Import
 
 ```tsx
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 ```
 
 ## Usage
@@ -4829,7 +4841,7 @@ The media (Image / Video) fills the surface as children; the layout gives the si
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -4873,7 +4885,7 @@ Two lines in overlay; label names the retry action. The whole image is pressable
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonRetry() {
   const retried = signal(false)
@@ -4895,7 +4907,7 @@ Phone: Give selected to switch the current item in a strip: it gets a 2 pt foreg
 
 ```tsx
 import { View, signal } from 'nsh'
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 
 const SWATCHES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
@@ -4931,7 +4943,7 @@ Phone: framed adds a 1 pt outline for light images without shrinking them; disab
 
 ```tsx
 import { Text, View } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonStates() {
   return (
@@ -5020,7 +5032,7 @@ Status: experimental, Components: MediaViewer
 ## Import
 
 ```tsx
-import { MediaViewer } from 'nacre'
+import { MediaViewer } from 'nacre-ui'
 ```
 
 ## Usage
@@ -5029,8 +5041,8 @@ Pass the whole set as items; a null index keeps it closed. Pressing a thumbnail 
 
 ```tsx
 import { Image, Text, View, signal } from 'nsh'
-import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre'
-import type { MediaViewerItem } from 'nacre'
+import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { MediaViewerItem } from 'nacre-ui'
 
 function photo(width: number, height: number, from: string, to: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.72}" cy="${height * 0.3}" r="${Math.min(width, height) * 0.12}" fill="#fff" fill-opacity="0.85"/><path d="M0 ${height} L${width * 0.35} ${height * 0.55} L${width * 0.6} ${height * 0.8} L${width * 0.8} ${height * 0.62} L${width} ${height} Z" fill="#000" fill-opacity="0.25"/></svg>`
@@ -5131,14 +5143,14 @@ Status: experimental, Components: Combobox, SelectMenu, ComboboxPopover, TouchCo
 ## Import
 
 ```tsx
-import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre'
+import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -5186,7 +5198,7 @@ The value row sits in a group; the sheet has search and a leading dot for each l
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre-ui'
 
 const chatLabels = () => [
   { value: 'new', tone: 'info', label: 'New customer' },
@@ -5221,7 +5233,7 @@ Tap the value row to open the sheet. Apply commits the selection. Dismissing pre
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5255,7 +5267,7 @@ Use one trigger for a desktop popover and a bottom sheet on a phone. The selecte
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectTrigger, ComboboxPopover } from 'nacre'
+import { SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5285,7 +5297,7 @@ keywords adds searchable text to an option (English name, pinyin, former name), 
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -5330,7 +5342,7 @@ Phone: Purely numeric lists such as page size or hour pass searchable={false} ev
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const pageSize = (n: string) => `${n} $/ page`
 
@@ -5357,7 +5369,7 @@ export function ComboboxNoSearch() {
 SelectMenu with disabled no longer opens; the trigger also takes disabled to draw the disabled style.
 
 ```tsx
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -5401,7 +5413,7 @@ onSearch turns off local filtering: every keystroke calls back, the caller debou
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre-ui'
 
 type Client = { id: string; name: string }
 
@@ -5672,15 +5684,15 @@ Status: stable, Components: Cascader, TouchCascader, TouchCascaderSheet
 ## Import
 
 ```tsx
-import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre'
+import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: 'Account', children: [{ value: 'open', label: 'Account opening', children: [] }, { value: 'close', label: 'Account closure', children: [] }] },
@@ -5705,7 +5717,7 @@ TouchCascader provides a trigger. Use TouchCascaderSheet with open and onClose f
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchCascader } from 'nacre'
+import { TouchCascader } from 'nacre-ui'
 
 export function CascaderTouchPicker() {
   const value = signal<string[]>([])
@@ -5726,8 +5738,8 @@ Invalid and disabled; pair invalid with Field for the error text. When disabled 
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: 'Account', children: [{ value: 'open', label: 'Account opening', children: [] }, { value: 'close', label: 'Account closure', children: [] }] },
@@ -5750,8 +5762,8 @@ After drilling down, a breadcrumb “‹ Category / Trading / HK stocks” appea
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trade = (): CascaderNode[] => [
   {
@@ -5781,8 +5793,8 @@ searchText holds the names in three languages (newline-separated); search matche
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trilingual = (): CascaderNode[] => [
   {
@@ -5921,14 +5933,14 @@ Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, Langua
 ## Import
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { RadioGroup, RadioRow } from 'nacre'
+import { RadioGroup, RadioRow } from 'nacre-ui'
 
 export function RadioUsage() {
   const notify = signal<'yes' | 'no'>('yes')
@@ -5951,7 +5963,7 @@ Phone: With the default variant the whole row is tappable, for a vertical group 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TOUCH } from 'nacre-ui'
 
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
@@ -5973,7 +5985,7 @@ children replace the default text with a title plus a one-line description; labe
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { RadioGroup, RadioRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function RadioWithDescription() {
   const reply = signal<'now' | 'queue'>('now')
@@ -6000,7 +6012,7 @@ RadioMark draws only the dot, for custom selection cards and table rows; the out
 
 ```tsx
 import { View } from 'nsh'
-import { RadioMark } from 'nacre'
+import { RadioMark } from 'nacre-ui'
 
 export function RadioMarkOnly() {
   return (
@@ -6018,8 +6030,8 @@ Three cards side by side for light, dark and system: a small window preview on t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ThemePicker } from 'nacre'
-import type { ThemeChoice } from 'nacre'
+import { ThemePicker } from 'nacre-ui'
+import type { ThemeChoice } from 'nacre-ui'
 
 export function ThemePickerExample() {
   const value = signal<ThemeChoice>('system')
@@ -6043,7 +6055,7 @@ Radio cards for the interface language, behaving like ThemePicker: a small chat 
 
 ```tsx
 import { signal } from 'nsh'
-import { LanguagePicker } from 'nacre'
+import { LanguagePicker } from 'nacre-ui'
 
 export function LanguagePickerExample() {
   const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
@@ -6070,7 +6082,7 @@ A row of 20-point swatches; the selected one gets a ring in its own color and a 
 
 ```tsx
 import { signal } from 'nsh'
-import { SwatchPicker } from 'nacre'
+import { SwatchPicker } from 'nacre-ui'
 
 export function SwatchPickerExample() {
   const value = signal<'teal' | 'violet' | 'ink'>('violet')
@@ -6210,14 +6222,14 @@ Status: stable, Components: Switch
 ## Import
 
 ```tsx
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE } from 'nacre'
+import { Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function SwitchUsage() {
   const sound = signal(true)
@@ -6238,7 +6250,7 @@ On, off, disabled on, disabled off. A disabled switch can’t be pressed and is 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 
 export function SwitchStates() {
   const on = signal(true)
@@ -6260,7 +6272,7 @@ Use TouchRow on phones with a leading label and description and a trailing switc
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TOUCH, TouchRow } from 'nacre'
+import { Field, Switch, TOUCH, TouchRow } from 'nacre-ui'
 
 export function SwitchSettings() {
   const quiet = signal(false)
@@ -6289,7 +6301,7 @@ On a solid primary fill, use surface="inverse": a faint foreground track when of
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SwitchInverse() {
   const online = signal(true)
@@ -6360,14 +6372,14 @@ Status: stable, Components: Slider
 ## Import
 
 ```tsx
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderUsage() {
   const progress = signal(40)
@@ -6390,7 +6402,7 @@ Dragging only updates the displayed time; the playback position jumps on release
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 const DURATION = 185
 
@@ -6425,7 +6437,7 @@ Phone: min / max / step set the range and step; dragging snaps to each step.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderStep() {
   const volume = signal(60)
@@ -6448,7 +6460,7 @@ Phone: It ignores dragging and drops to 40% opacity.
 
 ```tsx
 import { View } from 'nsh'
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (
@@ -6520,14 +6532,14 @@ Status: experimental, Components: TimeField
 ## Import
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldUsage() {
   const time = signal('09:30')
@@ -6544,7 +6556,7 @@ Keeps the current value and skips keyboard focus.
 Phone: Keeps the current time, dimmed and not editable.
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldDisabled() {
   return <TimeField testID="demo-time-disabled" accessibilityLabel="End time" value="18:00" onChange={() => {}} disabled />
@@ -6602,14 +6614,14 @@ Status: stable, Components: Tag, ToneDot
 ## Import
 
 ```tsx
-import { Tag, ToneDot } from 'nacre'
+import { Tag, ToneDot } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagUsage() {
   return (
@@ -6632,8 +6644,8 @@ Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function TagVariants() {
   return (
@@ -6684,7 +6696,7 @@ Six tones: neutral / success / warning / destructive / info / brand. quiet is fo
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagTones() {
   return (
@@ -6722,7 +6734,7 @@ Phone: With onPress it is tappable (a QA tag jumps to its entry) and darkens on 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function TagPressable() {
   const located = signal(0)
@@ -6745,7 +6757,7 @@ Note tags: selected changes the fill and adds a checkmark at the end; unselected
 ```tsx
 import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TagSelectable() {
   const words = signal(['Call back', 'Escalated to tier 2', 'Docs pending', 'VIP', 'Complaint risk'])
@@ -6869,14 +6881,14 @@ Status: stable, Components: Badge
 ## Import
 
 ```tsx
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Badge, Button, TEXT_SIZE } from 'nacre'
+import { Badge, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeUsage() {
   const unread = signal(3)
@@ -6903,7 +6915,7 @@ Always a solid brand-strong fill, 18 high; 0 renders nothing at all, and over 99
 
 ```tsx
 import { View } from 'nsh'
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 
 export function BadgeCounts() {
   return (
@@ -6923,7 +6935,7 @@ With ring, a count appears as an 8pt dot with a cutout border. Desktop Sidebar r
 
 ```tsx
 import { View } from 'nsh'
-import { Badge, Icon } from 'nacre'
+import { Badge, Icon } from 'nacre-ui'
 
 export function BadgeRing() {
   return (
@@ -6951,7 +6963,7 @@ label gives screen readers a full phrase (“3 pending messages”); without it,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeLabel() {
   return (
@@ -6975,7 +6987,7 @@ dot: an 8pt solid dot that says “something is here” without saying how many.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeDot() {
   return (
@@ -7053,14 +7065,14 @@ Status: stable, Components: PresenceDot, Pill
 ## Import
 
 ```tsx
-import { PresenceDot, Pill } from 'nacre'
+import { PresenceDot, Pill } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Pill, PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceUsage() {
   return (
@@ -7081,7 +7093,7 @@ Five kinds: online / break / offline / neutral / error; offline is a hollow ring
 
 ```tsx
 import { Text, View } from 'nsh'
-import { PresenceDot, TEXT_SIZE } from 'nacre'
+import { PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceDots() {
   return (
@@ -7117,7 +7129,7 @@ With kind, a Pill is a status dot plus text; without kind, it’s a plain-text c
 
 ```tsx
 import { View } from 'nsh'
-import { Pill } from 'nacre'
+import { Pill } from 'nacre-ui'
 
 export function PresencePills() {
   return (
@@ -7143,7 +7155,7 @@ On a solid primary surface, use surface="inverse" to give the pill foreground te
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, TEXT_SIZE } from 'nacre'
+import { Pill, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceInverse() {
   return (
@@ -7166,7 +7178,7 @@ ring enlarges the dot to 12 and adds a background-colored outline, so it sits at
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function PresenceOnAvatar() {
   return (
@@ -7238,14 +7250,14 @@ Status: stable, Components: Avatar, AvatarCropper
 ## Import
 
 ```tsx
-import { Avatar, AvatarCropper } from 'nacre'
+import { Avatar, AvatarCropper } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarUsage() {
   return (
@@ -7267,7 +7279,7 @@ Phone: On phones an avatar without size is 40 (the list avatar size in Ionic and
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, TOUCH } from 'nacre'
+import { Avatar, TOUCH } from 'nacre-ui'
 
 export function AvatarSizes() {
   return (
@@ -7289,7 +7301,7 @@ With no image, while loading, or when loading fails, the fallback shows the init
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
@@ -7313,7 +7325,7 @@ Use the default circle in lists, messages and profile headers. Use shape="rounde
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function AvatarShapes() {
   return (
@@ -7333,7 +7345,7 @@ Pass the person’s stable id as colorSeed (a customer’s member_id, an agent�
 
 ```tsx
 import { Text, View, token } from 'nsh'
-import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre'
+import { Avatar, TEXT_SIZE, authorColor, toneIndex } from 'nacre-ui'
 
 export function AvatarColors() {
   const people = [
@@ -7369,7 +7381,7 @@ self uses the primary color fill (“mine”), setting it apart from the neutral
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar } from 'nacre'
+import { Avatar } from 'nacre-ui'
 
 export function AvatarSelf() {
   return (
@@ -7387,7 +7399,7 @@ Use badge at the bottom right and topBadge at the top right: on a circle a badge
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, Badge, PresenceDot } from 'nacre'
+import { Avatar, Badge, PresenceDot } from 'nacre-ui'
 
 export function AvatarWithPresence() {
   return (
@@ -7412,7 +7424,7 @@ A picked image opens in the cropper first: it fills a 280-point square by its sh
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Button, TEXT_SIZE, renderCrop, joinText } from 'nacre-ui'
 
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
@@ -7470,7 +7482,7 @@ Use onPress to make an avatar a button that opens a profile. Desktop hover and p
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
 
 export function AvatarPressable() {
   const open = signal(false)
@@ -7576,14 +7588,14 @@ Status: stable, Components: StatCard, StatCardGroup, StatStrip
 ## Import
 
 ```tsx
-import { StatCard, StatCardGroup, StatStrip } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
@@ -7603,7 +7615,7 @@ help puts a question-mark explanation next to the title; the caller formats delt
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardDetail() {
   return (
@@ -7640,7 +7652,7 @@ Phone: With onPress it is a button: the outline darkens on press (no scaling), a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardSelectable() {
   const metric = signal('sessions')
@@ -7659,7 +7671,7 @@ export function StatCardSelectable() {
 variant="tray": a muted tray holds a raised card with the title, value and change, and the secondary metrics sit on the tray. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.
 
 ```tsx
-import { Sparkline, StatCard, StatCardGroup } from 'nacre'
+import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardTrayGroup() {
   return (
@@ -7696,7 +7708,7 @@ export function StatCardTrayGroup() {
 joined: a row of cards merges into one flat panel (the stat strips in Tessel and Linear Insights) with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.
 
 ```tsx
-import { StatCard, StatCardGroup } from 'nacre'
+import { StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardJoinedGroup() {
   return (
@@ -7732,7 +7744,7 @@ After Panelo dashboard-pages-11’s “Today in numbers”: a few numbers of the
 
 ```tsx
 import { View } from 'nsh'
-import { Button, StatStrip } from 'nacre'
+import { Button, StatStrip } from 'nacre-ui'
 
 export function StatStripUsage() {
   return (
@@ -7759,7 +7771,7 @@ Give a figure onPress and it becomes a button that opens the work behind the num
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripPressable() {
   const opened = signal('')
@@ -7788,7 +7800,7 @@ variant="inline": no card, one line of “label value” at the same size, cente
 
 ```tsx
 import { Text, View } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripInline() {
   return (
@@ -7816,7 +7828,7 @@ muted dims the value to the placeholder color, and note gives the reason; withou
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardStates() {
   return (
@@ -7918,7 +7930,7 @@ Status: experimental, Components: ColumnChart, BarList, LineChart, Sparkline, Do
 ## Import
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre'
+import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
 ```
 
 ## Column chart
@@ -7926,8 +7938,8 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { ColumnDatum } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
@@ -7974,7 +7986,7 @@ export function ColumnChartUsage() {
 With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12; emphasis="all" puts every bar in the brand color (one series with no “current”).
 
 ```tsx
-import { ColumnChart } from 'nacre'
+import { ColumnChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -8003,7 +8015,7 @@ export function ColumnChartDaily() {
 For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -8041,7 +8053,7 @@ export function LineChartUsage() {
 Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0.
 
 ```tsx
-import { LineChart } from 'nacre'
+import { LineChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -8076,7 +8088,7 @@ export function LineChartCompare() {
 Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it.
 
 ```tsx
-import { Sparkline, TEXT_SIZE } from 'nacre'
+import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
@@ -8106,7 +8118,7 @@ export function SparklineUsage() {
 Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”.
 
 ```tsx
-import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre'
+import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function DonutUsage() {
@@ -8138,7 +8150,7 @@ export function DonutUsage() {
 One ratio (resolution rate, progress to a goal). A new value moves from where it was over 300ms; small rings carry no text, large ones the percentage in the middle.
 
 ```tsx
-import { Button, ProgressRing, TEXT_SIZE } from 'nacre'
+import { Button, ProgressRing, TEXT_SIZE } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
 export function ProgressRingUsage() {
@@ -8162,8 +8174,8 @@ export function ProgressRingUsage() {
 After Panelo dashboard-pages-16’s Delivery. Each row has a name, a bar on a track, its value at the bar’s end and a trailing column. The value always sits outside the bar in the foreground color: text inside the bar cannot keep its contrast on every skin’s brand color, so the track leaves room on the right and the value fits even at 100%. tone: brand for the one to emphasize, neutral for the rest, warning / destructive for the bad ones.
 
 ```tsx
-import { BarList } from 'nacre'
-import type { BarListItem } from 'nacre'
+import { BarList } from 'nacre-ui'
+import type { BarListItem } from 'nacre-ui'
 import { View } from 'nsh'
 
 const LEVELS = (): BarListItem[] => [
@@ -8323,7 +8335,7 @@ Status: experimental, Components: DescriptionList, DescriptionItem, CopyButton, 
 ## Import
 
 ```tsx
-import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre'
+import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre-ui'
 ```
 
 ## Usage
@@ -8332,7 +8344,7 @@ Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` 
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListUsage() {
   return (
@@ -8356,7 +8368,7 @@ Pass the permitted display value and masked state. Loading disables the toggle, 
 
 ```tsx
 import { signal } from 'nsh'
-import { RevealableValue } from 'nacre'
+import { RevealableValue } from 'nacre-ui'
 
 export function RevealableContact() {
   const masked = signal(true)
@@ -8378,7 +8390,7 @@ Put tags, links and the like in children, laid out in a wrapping row; long text 
 
 ```tsx
 import { View } from 'nsh'
-import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
+import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre-ui'
 
 export function DescriptionListRich() {
   return (
@@ -8414,7 +8426,7 @@ density="compact" uses 18pt rows 2pt apart (the default uses 20pt rows 6pt apart
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListDensity() {
   return (
@@ -8443,7 +8455,7 @@ For a few facts people scan, such as the top of a side panel: two columns of lig
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListTiles() {
   return (
@@ -8464,7 +8476,7 @@ Metadata inside a section (source, times, device): an icon and a muted label on 
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListSpread() {
   return (
@@ -8485,7 +8497,7 @@ IDs and values in fields or cells: the whole text is a button, so clicking the t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { CopyText, TEXT_SIZE } from 'nacre'
+import { CopyText, TEXT_SIZE } from 'nacre-ui'
 
 export function CopyTextUsage() {
   return (
@@ -8509,7 +8521,7 @@ Phone: On phones the copy button beside IDs and cells is always visible; tap to 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, CopyButton, Tag } from 'nacre'
+import { Button, CopyButton, Tag } from 'nacre-ui'
 
 export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
@@ -8657,7 +8669,7 @@ Status: experimental, Components: Timeline
 ## Import
 
 ```tsx
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 ```
 
 ## Usage
@@ -8666,7 +8678,7 @@ Give each item an id, a time (pre-formatted, on the line above the content) and 
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineUsage() {
   return (
@@ -8698,7 +8710,7 @@ Use marker’s status colors for stages that carry meaning, like a call’s; mar
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineCurrent() {
   return (
@@ -8734,7 +8746,7 @@ timePlacement="start" puts the time in a column left of the dot (right-aligned, 
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineTimeStart() {
   return (
@@ -8759,7 +8771,7 @@ collapseAfter={N}: beyond N items only the first N show, followed by a “Show M
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Timeline } from 'nacre'
+import { Button, Timeline } from 'nacre-ui'
 
 export function TimelineCollapse() {
   const steps = [
@@ -8794,7 +8806,7 @@ For ordered steps such as an approval flow: nodes already passed use marker="don
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -8846,7 +8858,7 @@ orientation="horizontal": progress from left to right (account opening stages, t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function TimelineHorizontal() {
   return (
@@ -8924,7 +8936,7 @@ content can combine several lines and tags; the connector stretches with it and 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, Timeline, TEXT_SIZE } from 'nacre'
+import { Tag, Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineRich() {
   return (
@@ -9012,14 +9024,14 @@ Status: stable, Components: Highlight
 ## Import
 
 ```tsx
-import { Highlight } from 'nacre'
+import { Highlight } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightUsage() {
   return (
@@ -9044,7 +9056,7 @@ keyword takes the search field’s value directly, so results highlight as you t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Highlight, SearchField, TEXT_SIZE } from 'nacre'
+import { Highlight, SearchField, TEXT_SIZE } from 'nacre-ui'
 
 const faq = () => [
   'Opening an HK stock account requires an ID card and proof of address',
@@ -9074,7 +9086,7 @@ Every match in the line is highlighted, case-insensitively, and the original cas
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightMatches() {
   return (
@@ -9141,13 +9153,13 @@ Status: stable, Components: Kbd
 ## Import
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdUsage() {
   return <Kbd>⌘K</Kbd>
@@ -9162,7 +9174,7 @@ One combination goes in one keycap, with modifiers first in macOS order ⌃⌥�
 
 ```tsx
 import { View } from 'nsh'
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdKeys() {
   return (
@@ -9183,7 +9195,7 @@ In help and empty-state sentences, the keycap sits on the same line as the text,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Kbd, TEXT_SIZE } from 'nacre'
+import { Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdInline() {
   return (
@@ -9209,7 +9221,7 @@ Use bare inside a control that already has a translucent fill (a search entry), 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, Kbd, TEXT_SIZE } from 'nacre'
+import { Icon, Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdBare() {
   return (
@@ -9269,7 +9281,7 @@ Status: stable, Components: Card, SectionHeader
 ## Import
 
 ```tsx
-import { Card, SectionHeader } from 'nacre'
+import { Card, SectionHeader } from 'nacre-ui'
 ```
 
 ## Usage
@@ -9278,7 +9290,7 @@ Defaults to outline, md: a group on a white background, with SectionHeader for t
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre-ui'
 
 export function CardUsage() {
   return (
@@ -9300,7 +9312,7 @@ Phone: On phones xs keeps 8 × 4 padding, and outline cards use the same 24 radi
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, TEXT_SIZE } from 'nacre'
+import { Card, TEXT_SIZE } from 'nacre-ui'
 
 export function CardSurfaces() {
   return (
@@ -9322,7 +9334,7 @@ Phone: On phones the page itself is the plane, so tiles sit directly on it with 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardTile() {
   return (
@@ -9352,7 +9364,7 @@ Phone: On phones md has 16 padding and sm 12; muted is a light gray note block w
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardSizes() {
   return (
@@ -9385,7 +9397,7 @@ Use flush when the content brings its own row padding (disclosure rows, list row
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function CardFlush() {
   const open = signal(false)
@@ -9412,7 +9424,7 @@ SectionHeader’s hint, extra (a count), icon and action; settings sections outs
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function CardSectionHeader() {
   const sound = signal(true)
@@ -9520,14 +9532,14 @@ Status: experimental, Components: FormGroup, FormRow
 ## Import
 
 ```tsx
-import { FormGroup, FormRow } from 'nacre'
+import { FormGroup, FormRow } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -9570,7 +9582,7 @@ Labels use regular weight and the description sits under the label. Long labels 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre-ui'
 
 export function FormGroupLayout() {
   const a = signal(true)
@@ -9594,7 +9606,7 @@ content replaces the label and control columns. With a label, the label and desc
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre-ui'
 
 export function FormGroupContent() {
   const lit = signal(false)
@@ -9686,7 +9698,7 @@ Status: stable, Components: Divider
 ## Import
 
 ```tsx
-import { Divider } from 'nacre'
+import { Divider } from 'nacre-ui'
 ```
 
 ## Usage
@@ -9695,7 +9707,7 @@ Horizontal: the parent sets the width and the line fills it; the spacing above a
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, TEXT_SIZE } from 'nacre'
+import { Divider, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerUsage() {
   return (
@@ -9716,7 +9728,7 @@ vertical: separates two groups of actions in a toolbar; without length its heigh
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerVertical() {
   return (
@@ -9736,7 +9748,7 @@ When the parent row is taller than the line (a title bar, a toolbar), pass lengt
 
 ```tsx
 import { View } from 'nsh'
-import { Divider, IconButton } from 'nacre'
+import { Divider, IconButton } from 'nacre-ui'
 
 export function DividerFixed() {
   return (
@@ -9756,7 +9768,7 @@ Vertical lines separate independent groups of metadata in one row (each with its
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Divider, Icon, TEXT_SIZE } from 'nacre'
+import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
@@ -9786,7 +9798,7 @@ A single line separates two groups of fields in one card; don’t draw lines bet
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DividerInCard() {
   return (
@@ -9853,7 +9865,7 @@ Status: experimental, Components: SeparatedText, SeparatorDot
 ## Import
 
 ```tsx
-import { SeparatedText, SeparatorDot } from 'nacre'
+import { SeparatedText, SeparatorDot } from 'nacre-ui'
 ```
 
 ## Usage
@@ -9862,7 +9874,7 @@ Pass the pieces as parts; empty strings, null, undefined and false are skipped. 
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextUsage() {
   const agent = 'Lin Jiayi'
@@ -9885,7 +9897,7 @@ Inside a Text the dot is inline and centered on the midline of digits and CJK ch
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextSizes() {
   const parts = ['Chat details', '#9002', 'Chen Zhiyuan']
@@ -9905,7 +9917,7 @@ With truncate the whole line is cut at the end, as a single Text would be; when 
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre-ui'
 
 export function SeparatedTextTruncate() {
   const parts = ['Chen Zhiyuan', '2026-12-16 10:23:45', 'HK account opening']
@@ -9931,7 +9943,7 @@ leading draws a dot before the first piece too, for text that follows a badge or
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, SeparatedText, TEXT_SIZE } from 'nacre'
+import { Pill, SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextLeading() {
   return (
@@ -9950,7 +9962,7 @@ A piece can be a nested Text span (another color) or an inline element; pass acc
 
 ```tsx
 import { Text, View } from 'nsh'
-import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre'
+import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SeparatedTextParts() {
   const group = 'HK stocks'
@@ -9979,7 +9991,7 @@ PaneHeader and DrawerHeader title / detail, PageIntro detail, MediaViewer subtit
 
 ```tsx
 import { View } from 'nsh'
-import { PaneHeader } from 'nacre'
+import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
@@ -10008,7 +10020,7 @@ export function SeparatedTextProps() {
 - Use SeparatedText for metadata lines and the details after a title
 - Pass an array to props that take PartedText
 - Use joinText for plain text
-- In tests, build the expected text with separatedTextContent from nacre/testing
+- In tests, build the expected text with separatedTextContent from nacre-ui/testing
 
 **Don’t**
 
@@ -10066,7 +10078,7 @@ Status: stable, Components: ScrollArea
 ## Import
 
 ```tsx
-import { ScrollArea } from 'nacre'
+import { ScrollArea } from 'nacre-ui'
 ```
 
 ## Scrolling and edge hints
@@ -10075,7 +10087,7 @@ Scroll halfway and toggle “Fade scrollable edges” to compare the same conten
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const topics = () => [
   'Account opening status',
@@ -10122,7 +10134,7 @@ Omit fade on full transcripts and scrolling pages to keep text clear right up to
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const transcript = () => [
   'Customer: Hi, the withdrawal I requested last Friday still hasn’t arrived.',
@@ -10151,7 +10163,7 @@ horizontal + contentClass lays out the content (flex-row by default when horizon
 
 ```tsx
 import { View } from 'nsh'
-import { ScrollArea, Tag, TOUCH } from 'nacre'
+import { ScrollArea, Tag, TOUCH } from 'nacre-ui'
 
 const replies = () => [
   'Hello, how can I help you?',
@@ -10180,7 +10192,7 @@ Scroll down to read the current offset. Back to top requests an animated scroll 
 ```tsx
 import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
+import { Button, ScrollArea, TEXT_SIZE } from 'nacre-ui'
 
 export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined
@@ -10263,7 +10275,7 @@ Status: stable, Components: Disclosure, DisclosureContent, DisclosureRow
 ## Import
 
 ```tsx
-import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 ```
 
 ## Usage
@@ -10272,7 +10284,7 @@ Controlled expanded + onPress; put the expanded content in DisclosureContent to 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -10295,7 +10307,7 @@ Each group opens and closes on its own; expand the most-used group by default, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -10324,7 +10336,7 @@ variant="subtle" + chevron="end": a leading icon, a regular-weight muted heading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureSubtle() {
   const reasoning = signal(false)
@@ -10376,7 +10388,7 @@ Phone: variant="section" + chevron="end": icon, title, count (count) and trailin
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -10407,7 +10419,7 @@ variant="group" + size="sm": a list’s group heading (size sets the fixed heigh
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Disclosure } from 'nacre'
+import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
@@ -10453,7 +10465,7 @@ Phone: Phones don’t size the row with size: the heading is as tall as its text
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure } from 'nacre'
+import { Disclosure } from 'nacre-ui'
 
 export function DisclosureSizes() {
   const open = signal<string | null>('md')
@@ -10481,7 +10493,7 @@ DisclosureRow sits in a card as the head of a call record: the caller lays out t
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: 'Today 14:05', direction: 'Inbound', status: 'Connected', summary: ['3 min 12 s', 'Lin Jiayi', 'Account opening / Additional documents'] },
@@ -10529,7 +10541,7 @@ Phone: The title truncates to one line and shows in full once expanded; it never
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
@@ -10644,7 +10656,7 @@ Status: experimental, Components: RecordDisclosure, joinRecordParts
 ## Import
 
 ```tsx
-import { RecordDisclosure, joinRecordParts } from 'nacre'
+import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 ```
 
 ## Usage
@@ -10653,7 +10665,7 @@ Pass the main line as an array of parts, which the component separates with sepa
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre-ui'
 
 const calls = () => [
   {
@@ -10708,7 +10720,7 @@ pending: while the details are on their way the item stays closed and the chevro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function RecordDisclosurePending() {
   const expanded = signal(false)
@@ -10805,7 +10817,7 @@ Status: experimental, Components: PaneHeader, PageIntro, PaneStack
 ## Import
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre'
+import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## Usage
@@ -10815,7 +10827,7 @@ A pane in the layout (the right panel, the call info pane) uses the default pane
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, PaneHeader } from 'nacre'
+import { Badge, Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -10858,7 +10870,7 @@ size="panel": a 16pt medium title, matching the page title in the title bar. clo
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, PaneHeader } from 'nacre'
+import { Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -10909,7 +10921,7 @@ In a stacked panel, Back shows the previous level’s title. When space runs out
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PaneHeader, Swap } from 'nacre'
+import { Button, PaneHeader, Swap } from 'nacre-ui'
 
 export function PaneHeaderBack() {
   const level = signal(2)
@@ -10951,7 +10963,7 @@ Use base for the list and value for the selected detail. The detail slides in fr
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre'
+import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre-ui'
 
 export function PaneStackUsage() {
   const items = ['Maintenance notice', 'Holiday rota']
@@ -10992,7 +11004,7 @@ For glance-first pages such as a dashboard: the first thing in the content is a 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function PageIntroUsage() {
   return (
@@ -11031,7 +11043,7 @@ Without title, children fill the title area: the search field of the conversatio
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { PaneHeader, SearchField } from 'nacre'
+import { PaneHeader, SearchField } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -11148,7 +11160,7 @@ Status: stable, Components: ListRow, ListBox, ListActionRow, ChoiceList, TouchAc
 ## Import
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## Usage
@@ -11157,7 +11169,7 @@ ListBox insets 6 with 2 between rows; give ListRow a title, and give pressable r
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListBox, ListRow, TOUCH } from 'nacre'
+import { ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListUsage() {
   const picked = signal('hk')
@@ -11186,7 +11198,7 @@ The trailing star toggles the pinned state in a read-only row. Archiving disable
 
 ```tsx
 import { signal } from 'nsh'
-import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchActions() {
   const pinned = signal(false)
@@ -11212,7 +11224,7 @@ TouchRow content replaces the title and description column with your own layout:
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre'
+import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchContent() {
   const opened = signal('')
@@ -11254,7 +11266,7 @@ Search filters the candidates while the form retains its selection. Use single o
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceList } from 'nacre'
+import { ChoiceList } from 'nacre-ui'
 
 export function InlineChoices() {
   const selected = signal<string[]>([])
@@ -11279,7 +11291,7 @@ Mark selection with selected (a fill plus a trailing check); the avatar goes in 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre'
+import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
 
 const agents = () => [
   { id: 'a', name: 'Lin Jiayi', busy: false },
@@ -11323,7 +11335,7 @@ ListActionRow: pressing the row applies it, the trailing IconButton deletes it, 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ListActionRows() {
   const views = signal([
@@ -11369,7 +11381,7 @@ Phone: With a subtitle the row has two lines (at least 64 on phones); title and 
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre-ui'
 
 export function ListTwoLine() {
   return (
@@ -11397,7 +11409,7 @@ Phone: content holds anything (title, time, two-line excerpt, tags) with leading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -11464,7 +11476,7 @@ Phone: selected is a persistent selection (selection fill, announced as selected
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, ListBox, ListRow } from 'nacre'
+import { Icon, ListBox, ListRow } from 'nacre-ui'
 
 export function ListSelectedCurrent() {
   const items = ['Hello, how can I help you?', 'One moment, let me check.', 'Thanks for waiting.']
@@ -11494,7 +11506,7 @@ Reorder, rename and delete go in actions, with revealActions="always" to keep th
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, ListBox, ListRow, TOUCH } from 'nacre'
+import { IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListManage() {
   const names = signal(['Account opening', 'Transfers', 'Trading'])
@@ -11539,7 +11551,7 @@ Phone: When disabled the row content drops to 40% and is not tappable.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListDisabledCompound() {
   return (
@@ -11564,7 +11576,7 @@ Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on ea
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFlush() {
   const rows = [
@@ -11611,7 +11623,7 @@ Phone: Give a height for equal-height rows in a virtual list: rows no longer gro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFixedHeight() {
   const rows = [
@@ -11840,7 +11852,7 @@ Status: stable, Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, T
 ## Import
 
 ```tsx
-import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre'
+import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre-ui'
 ```
 
 ## Filter a records page
@@ -11849,8 +11861,8 @@ Place mode="collapsed" with inset above the results. The tool row holds the keyw
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -11895,8 +11907,8 @@ The default inline mode puts text and integer fields into KeywordSearch and show
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -11950,8 +11962,8 @@ Phone: On phones chips are 32 pills with a 44 tap area; long values truncate (op
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 const issueTypes = () => [
   { value: 'open', label: 'Account opening' },
@@ -12008,8 +12020,8 @@ Phone: Empty chips are outlined; with a value they fill and always show a clear 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
-import type { FilterField } from 'nacre'
+import { FilterChip } from 'nacre-ui'
+import type { FilterField } from 'nacre-ui'
 
 function Chip(props: { field: FilterField; initial: string }) {
   const value = signal(props.initial)
@@ -12048,7 +12060,7 @@ Phone: On phones xs is a 28 pill with 12 pt text; clearOnReselect and the value 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterChip } from 'nacre'
+import { FilterChip } from 'nacre-ui'
 
 export function FilterChipCompact() {
   const channel = signal('app')
@@ -12106,8 +12118,8 @@ Phone: Several text fields share one search box, with a switcher on the left; it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function KeywordSearchUsage() {
   const fields: FilterField[] = [
@@ -12131,8 +12143,8 @@ Chips stay on one row by default, and the ones that don’t fit go into “More 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { FilterBar } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })
@@ -12385,7 +12397,7 @@ Status: stable, Components: QueryTable, Pager, ColumnSettingsButton, RowActionsC
 ## Import
 
 ```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre'
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre-ui'
 ```
 
 ## Usage
@@ -12394,8 +12406,8 @@ Minimal usage: column definitions plus row data. Numeric columns are right-align
 
 ```tsx
 import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12432,8 +12444,8 @@ Set rowActions for per-row commands. inlineActions controls how many are visible
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12484,8 +12496,8 @@ Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdraw
 
 ```tsx
 import { View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12548,8 +12560,8 @@ Put an icon-only ColumnSettingsButton (iconOnly) over the right end of the heade
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ColumnSettingsButton, QueryTable } from 'nacre'
-import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton, QueryTable } from 'nacre-ui'
+import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12592,8 +12604,8 @@ footer gives the content of a last row by column key: it comes after the last da
 
 ```tsx
 import { View } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12638,8 +12650,8 @@ expanded names the row and renderExpanded gives the content below it (details, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12694,8 +12706,8 @@ An autoFit column is as wide as its widest text; a column with its own render na
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { Avatar, QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -12918,7 +12930,7 @@ Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, 
 ## Import
 
 ```tsx
-import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre-ui'
 ```
 
 ## Usage
@@ -12927,7 +12939,7 @@ Mark the current page with selected (a neutral fill and weight 500; the icon sta
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -12965,7 +12977,7 @@ For desktop navigation, set rail on Sidebar and collapsed on its groups and item
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -13003,7 +13015,7 @@ collapsible turns the group title into a disclosure button; open / onOpenChange 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 export function SidebarGroups() {
   const current = signal('profile')
@@ -13037,7 +13049,7 @@ collapsed: the in-card sidebar shrinks to a 48-wide column of icons; group title
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
 
 export function SidebarCollapsible() {
   const current = signal('profile')
@@ -13084,7 +13096,7 @@ SidebarAccount goes at the very bottom of the sidebar card: the avatar carries t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre'
+import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
@@ -13127,7 +13139,7 @@ When a row ends with extra information (the page it belongs to), accessibilityLa
 
 ```tsx
 import { Text } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (
@@ -13286,7 +13298,7 @@ Status: stable, Components: DropdownMenu, MenuContent, LongPressMenu, ContextMen
 ## Import
 
 ```tsx
-import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre-ui'
 ```
 
 ## Usage
@@ -13295,7 +13307,7 @@ The most common case is the “More” at the end of a table row or the corner o
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -13324,7 +13336,7 @@ Phone: On phones rows are 44 tall and shortcut is hidden; icons, checks, disable
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -13362,7 +13374,7 @@ Phone: On phones a tap on the parent row replaces the panel's items with the sub
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuSubmenu() {
   const preview = signal(true)
@@ -13403,7 +13415,7 @@ items is evaluated each time the menu opens; write permission-gated items as `co
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuConditional() {
   const canTransfer = signal(false)
@@ -13438,7 +13450,7 @@ Phone: Long-press the card to open the menu; tap the scrim to close it. Taps sti
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -13469,7 +13481,7 @@ Phone: Phones have no right-click: use LongPressMenu for long presses.
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -13514,8 +13526,8 @@ Phone: selectLike only applies on desktop: on phones the touch menu anchors next
 
 ```tsx
 import { signal } from 'nsh'
-import { Button, DropdownMenu, PresenceDot } from 'nacre'
-import type { PresenceKind } from 'nacre'
+import { Button, DropdownMenu, PresenceDot } from 'nacre-ui'
+import type { PresenceKind } from 'nacre-ui'
 
 const PRESENCES: readonly { value: string; kind: PresenceKind; label: () => string }[] = [
   { value: 'online', kind: 'online', label: () => 'Online' },
@@ -13552,7 +13564,7 @@ Phone: Phones have no hover: openOnHover does nothing and a tap opens the menu; 
 
 ```tsx
 import { View } from 'nsh'
-import { DropdownMenu, IconButton } from 'nacre'
+import { DropdownMenu, IconButton } from 'nacre-ui'
 
 export function DropdownMenuHover() {
   return (
@@ -13575,7 +13587,7 @@ Put it in a Popover (flush: MenuContent has its own inset). onClose sets the Pop
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -13619,7 +13631,7 @@ Phone: closeOnSelect={false}: choosing an item only moves the check and the menu
 
 ```tsx
 import { signal, token } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 const APPEARANCES = [
   { value: 'system', icon: 'monitor', label: () => 'System' },
@@ -13665,7 +13677,7 @@ Give items a value and MenuContent a value (an array for several): matching item
 
 ```tsx
 import { signal } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 export function MenuContentValue() {
   const open = signal(false)
@@ -13773,7 +13785,7 @@ export function MenuContentValue() {
 | `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
 | `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
 | `anchor` | `() => ViewRef \| undefined` | — | 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁 |
-| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii） |
+| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） |
 | `anchorDecor` | `() => JSX.Element \| undefined` | — | 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 |
 | `align` | `'start' \| 'end'` | `'start'` | 菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end |
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
@@ -13803,7 +13815,7 @@ Status: experimental, Components: GrowMenu, GrowMenuFooter, GrowMenuTrigger, Men
 ## Import
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 ```
 
 ## Usage
@@ -13813,7 +13825,7 @@ left / bottom / width place and size the panel in the window, with its bottom ed
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuUsage() {
   const open = signal(false)
@@ -13876,7 +13888,7 @@ Give the trigger and footer the same content. The localized label names the butt
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -13920,7 +13932,7 @@ When the sidebar shows icons only, the panel keeps the menu width (it does not s
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuCollapsed() {
   const open = signal(false)
@@ -14085,7 +14097,7 @@ Status: experimental, Components: Popover, ConfirmPopover, HoverPreview, Floatin
 ## Import
 
 ```tsx
-import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre'
+import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 ```
 
 ## Usage
@@ -14094,7 +14106,7 @@ Controlled: open + onOpenChange(open, reason). Write the trigger as a function: 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverUsage() {
   const open = signal(false)
@@ -14144,7 +14156,7 @@ Like Floating UI virtual elements (https://floating-ui.com/docs/virtual-elements
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function FloatingAnchor() {
   const visible = signal(false)
@@ -14178,7 +14190,7 @@ Phone: Phones have no hover: the preview opens on tap and closes when you tap ou
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, HoverPreview, TEXT_SIZE } from 'nacre'
+import { Button, HoverPreview, TEXT_SIZE } from 'nacre-ui'
 
 export function HoverPreviewUsage() {
   const label = 'Preview'
@@ -14202,7 +14214,7 @@ Phone: ConfirmPopover: one question plus Cancel / Delete attached to the delete 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ConfirmPopover, TEXT_SIZE } from 'nacre'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
 
 export function ConfirmPopoverDelete() {
   const deleted = signal(0)
@@ -14227,7 +14239,7 @@ obscured hides the surface while preserving content and position, avoiding stack
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Popover, TextField } from 'nacre'
+import { Button, Popover, TextField } from 'nacre-ui'
 
 export function PopoverObscured() {
   const open = signal(false)
@@ -14248,7 +14260,7 @@ surface="menu": a list of choosable rows, with the menu motion (ADR 0020: appear
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, Popover, SelectTrigger } from 'nacre'
+import { Combobox, Popover, SelectTrigger } from 'nacre-ui'
 
 export function PopoverMenu() {
   const open = signal(false)
@@ -14298,7 +14310,7 @@ A panel with a header and full-width dividers: flush lets the content lay out it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre'
+import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -14337,7 +14349,7 @@ Phone: Decide by reason whether to close: a half-written note stays open on an o
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TextField, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverControlled() {
   const open = signal(false)
@@ -14399,7 +14411,7 @@ Phone: onOpen fires after the content renders; move focus to the first item ther
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function PopoverFocusInside() {
   const open = signal(false)
@@ -14566,7 +14578,7 @@ Status: stable, Components: Dialog, DialogPanel
 ## Import
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre'
+import { Dialog, DialogPanel } from 'nacre-ui'
 ```
 
 ## Confirmation
@@ -14576,7 +14588,7 @@ For actions that cannot be undone (ending, deleting): alertdialog with a warning
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog } from 'nacre'
+import { Button, Dialog } from 'nacre-ui'
 
 export function DialogConfirm() {
   const open = signal(false)
@@ -14622,7 +14634,7 @@ Phone: The first field takes focus and raises the keyboard; submit stays disable
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, Field, TextField, toast } from 'nacre'
+import { Button, Dialog, Field, TextField, toast } from 'nacre-ui'
 
 export function DialogForm() {
   const open = signal(false)
@@ -14678,7 +14690,7 @@ When the caller mounts it with its own Presence, use DialogPanel: the value it s
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, DialogPanel, Presence } from 'nacre'
+import { Button, DialogPanel, Presence } from 'nacre-ui'
 
 export function DialogWithPresence() {
   const doomed = signal<string | null>(null)
@@ -14813,7 +14825,7 @@ Status: experimental, Components: Drawer, DrawerHeader
 ## Import
 
 ```tsx
-import { Drawer, DrawerHeader } from 'nacre'
+import { Drawer, DrawerHeader } from 'nacre-ui'
 ```
 
 ## Usage
@@ -14823,7 +14835,7 @@ Put Drawer inside the area it covers; it is absolutely positioned on the right a
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14893,7 +14905,7 @@ onDismiss(reason, at): Escape reports cancel; a press outside the drawer reports
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -14962,7 +14974,7 @@ Level 2 covers level 1 at the same width; Back returns to the previous level, Cl
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15029,7 +15041,7 @@ When it doesn’t fit, the drawer narrows first, down to 480; narrower still, it
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15082,7 +15094,7 @@ Dragging the left edge shows a guide line under the pointer; on release the widt
 ```tsx
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Drawer, DrawerHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {
   const room = signal(0)
@@ -15207,7 +15219,7 @@ Status: experimental, Components: TouchSheet, TouchSheetFrame, TouchSearchField,
 ## Import
 
 ```tsx
-import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre-ui'
 ```
 
 ## Search and select
@@ -15216,7 +15228,7 @@ Tap the language field and type to filter the list. Choosing a result dismisses 
 
 ```tsx
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 
 export function TouchSheetSearch() {
   const open = signal(false)
@@ -15340,7 +15352,7 @@ Status: stable, Components: ToastHost
 ## Import
 
 ```tsx
-import { ToastHost } from 'nacre'
+import { ToastHost } from 'nacre-ui'
 ```
 
 ## Usage
@@ -15348,7 +15360,7 @@ import { ToastHost } from 'nacre'
 toast.show shows one toast; tone defaults to info (the old kind parameter still works, with error meaning destructive). Mount ToastHost once at the app root (the app this page runs in already has it).
 
 ```tsx
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastUsage() {
   return (
@@ -15367,7 +15379,7 @@ info / success / warning / destructive, told apart by icon and color: error is a
 
 ```tsx
 import { View } from 'nsh'
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastTones() {
   return (
@@ -15387,7 +15399,7 @@ action adds a button (“Retry”) that runs and dismisses the toast; toasts wit
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, toast, TEXT_SIZE } from 'nacre'
+import { Button, toast, TEXT_SIZE } from 'nacre-ui'
 
 export function ToastRetry() {
   const attempts = signal(0)
@@ -15409,7 +15421,7 @@ export function ToastRetry() {
 description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; duration changes how long it stays.
 
 ```tsx
-import { Button, toast } from 'nacre'
+import { Button, toast } from 'nacre-ui'
 
 export function ToastKeyed() {
   return (
@@ -15479,7 +15491,7 @@ Status: experimental, Components: Alert
 ## Import
 
 ```tsx
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 ```
 
 ## Usage
@@ -15488,7 +15500,7 @@ Write one sentence as the content and pick tone by severity; md (page level) is 
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertUsage() {
   return (
@@ -15508,7 +15520,7 @@ export function AlertUsage() {
 Use xs inside a card. On an inverse surface the icon, text and dismiss button use the primary foreground.
 
 ```tsx
-import { Alert, Card } from 'nacre'
+import { Alert, Card } from 'nacre-ui'
 
 export function AlertInverse() {
   return (
@@ -15527,7 +15539,7 @@ neutral for plain notes, info for reminders, success for done, warning for incom
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertTones() {
   return (
@@ -15550,7 +15562,7 @@ Phone: On phones the buttons sit below the text at the alert’s size; destructi
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Alert, Button, TEXT_SIZE } from 'nacre'
+import { Alert, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function AlertRetry() {
   const failed = signal(true)
@@ -15593,7 +15605,7 @@ With a title, the title takes the tone color, the body drops to the secondary co
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertTitled() {
   return (
@@ -15623,7 +15635,7 @@ Phone: On phones the button stays to the right of the text, vertically centered,
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertInline() {
   return (
@@ -15651,7 +15663,7 @@ size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertCompact() {
   const open = signal(true)
@@ -15740,7 +15752,7 @@ Status: stable, Components: HelpTip, TooltipLabel
 ## Import
 
 ```tsx
-import { HelpTip, TooltipLabel } from 'nacre'
+import { HelpTip, TooltipLabel } from 'nacre-ui'
 ```
 
 ## Usage
@@ -15749,7 +15761,7 @@ Without tooltip, an IconButton uses its label as the tooltip; a Button’s toolt
 
 ```tsx
 import { View } from 'nsh'
-import { Button, IconButton } from 'nacre'
+import { Button, IconButton } from 'nacre-ui'
 
 export function TooltipUsage() {
   return (
@@ -15770,7 +15782,7 @@ export function TooltipUsage() {
 Pass label and shortcut pairs to tooltip. Each action gets a row and the button keeps its accessible name.
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function TooltipShortcuts() {
   return (
@@ -15789,7 +15801,7 @@ Give truncatable user data, like customer and company names, a full-text tooltip
 
 ```tsx
 import { Text, View } from 'nsh'
-import { textTooltip, TEXT_SIZE } from 'nacre'
+import { textTooltip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipTruncated() {
   const company = 'Acme Securities (Hong Kong) Limited Institutional Client Services Greater China High-Net-Worth Client Dedicated Service Channel Secondary Sub-account'
@@ -15810,7 +15822,7 @@ Definitions of metrics and fields: ⓘ opens on a 500ms hover, keyboard focus or
 
 ```tsx
 import { Text, View } from 'nsh'
-import { HelpTip, TEXT_SIZE } from 'nacre'
+import { HelpTip, TEXT_SIZE } from 'nacre-ui'
 
 export function TooltipHelpTip() {
   return (
@@ -15829,7 +15841,7 @@ TooltipLabel anchors the hint and keyboard focus ring to a padded frame. Standar
 ```tsx
 import { View, cleanup, keymap } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { TooltipLabel } from 'nacre'
+import { TooltipLabel } from 'nacre-ui'
 
 export function TooltipPlacement() {
   const synced = 'Last synced: today 14:05'
@@ -15928,7 +15940,7 @@ Status: experimental, Components: ChatMessage, ChatBubble, ChatDeliveryIndicator
 ## Import
 
 ```tsx
-import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
+import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre-ui/chat'
 ```
 
 ## Grouped messages and actions
@@ -15937,8 +15949,8 @@ Incoming messages appear on the left and outgoing messages on the right. Pass ma
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageUsage() {
   const customer = () => 'Chen Zhiyuan'
@@ -16012,8 +16024,8 @@ Set animate only on the newly mounted ChatMessage. Set last to false on the prev
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageArrival() {
   const sent = signal(false)
@@ -16056,8 +16068,8 @@ Phone: Tap to select the current line. The compact bubble keeps a 1pt border.
 
 ```tsx
 import { Text, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
   const current = signal(false)
@@ -16079,8 +16091,8 @@ Phone: On touch devices a single line has a 44pt bubble with an 18pt radius. Adj
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
@@ -16101,8 +16113,8 @@ The expand button appears when the laid-out content exceeds maxHeight. The defau
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageCollapsible() {
   const open = signal(false)
@@ -16133,9 +16145,9 @@ Sending shows a loader, sent a single check, delivered two gray checks and read 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatDeliveryIndicator } from 'nacre/chat'
-import type { ChatDeliveryStatus } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatDeliveryIndicator } from 'nacre-ui/chat'
+import type { ChatDeliveryStatus } from 'nacre-ui/chat'
 
 export function ChatMessageDelivery() {
   const retried = signal(0)
@@ -16307,7 +16319,7 @@ Status: experimental, Components: ChatReplyReference
 ## Import
 
 ```tsx
-import { ChatReplyReference } from 'nacre/chat'
+import { ChatReplyReference } from 'nacre-ui/chat'
 ```
 
 ## A reference inside a bubble
@@ -16316,8 +16328,8 @@ Pass ChatReplyReference to the quote slot of ChatBubble. A 2pt line marks the or
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)
@@ -16374,8 +16386,8 @@ Use leading for a thumbnail or type icon and preview for the filename or excerpt
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Icon, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatReplyKinds() {
   const customer = () => 'Chen Zhiyuan'
@@ -16414,8 +16426,8 @@ Phone: On touch devices the author and excerpt have their own lines and the pres
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 function createReplyHighlight() {
   const highlighted = signal(false)
@@ -16524,7 +16536,7 @@ Status: experimental, Components: ChatDatePill, ChatSystemPill, ChatUnreadDivide
 ## Import
 
 ```tsx
-import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre/chat'
+import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton } from 'nacre-ui/chat'
 ```
 
 ## Dates and unread boundaries
@@ -16533,8 +16545,8 @@ On desktop, ChatDatePill places the date between two rules when the day changes.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre/chat'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatUnreadDivider, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatTimelineUsage() {
   const customer = () => 'Chen Zhiyuan'
@@ -16573,8 +16585,8 @@ Show the three alternating placeholders from ChatTimelineSkeleton while the empt
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatTimelineSkeleton } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
@@ -16596,7 +16608,7 @@ ChatSystemPill wraps text such as a ticket notice in a call transcript. The work
 
 ```tsx
 import { View } from 'nsh'
-import { ChatSystemPill } from 'nacre/chat'
+import { ChatSystemPill } from 'nacre-ui/chat'
 
 export function ChatTimelineNotice() {
   return (
@@ -16614,8 +16626,8 @@ ChatJumpToLatestButton counts incoming messages while the reader is in history. 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatJumpToLatestButton } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)
@@ -16750,7 +16762,7 @@ Status: experimental, Components: ChatSystemLine
 ## Import
 
 ```tsx
-import { ChatSystemLine } from 'nacre/chat'
+import { ChatSystemLine } from 'nacre-ui/chat'
 ```
 
 ## System messages and recall notices
@@ -16759,8 +16771,8 @@ Pass continued on subsequent events of the same kind to bring them closer while 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatSystemLineUsage() {
   const customer = () => 'Chen Zhiyuan'
@@ -16852,7 +16864,7 @@ Status: experimental, Components: ComposerFrame
 ## Import
 
 ```tsx
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 ```
 
 ## Custom editor
@@ -16861,9 +16873,9 @@ The example passes the editor’s focus state to focused and puts Quote and Send
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { Input } from 'nsh/base'
-import { ChatReplyReference, ComposerFrame } from 'nacre/chat'
+import { ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerEditorUsage() {
   const focused = signal(false)
@@ -16933,9 +16945,9 @@ Phone: Tap a chip’s remove button to dismiss the reference. Tap Send to submit
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
-import type { ComposerChip } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
+import type { ComposerChip } from 'nacre-ui/chat'
 
 export function ComposerUsage() {
   const text = signal('')
@@ -16976,7 +16988,7 @@ With streaming set to true and onStop supplied, a Stop button appears at the end
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerStreaming() {
   const text = signal('')
@@ -17004,8 +17016,8 @@ The disabled state disables the built-in input, chip removal and Send. The Start
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
+import { Button } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)
@@ -17124,7 +17136,7 @@ Status: stable, Components: Skeleton, SkeletonRows
 ## Import
 
 ```tsx
-import { Skeleton, SkeletonRows } from 'nacre'
+import { Skeleton, SkeletonRows } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17133,7 +17145,7 @@ One Skeleton is one block: give it the same height and width as the real text li
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton } from 'nacre'
+import { Skeleton } from 'nacre-ui'
 
 export function SkeletonUsage() {
   return (
@@ -17154,7 +17166,7 @@ The avatar uses rounded-full; the title and subtitle are one long, one short. Th
 
 ```tsx
 import { View } from 'nsh'
-import { Skeleton, TOUCH } from 'nacre'
+import { Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonListRow() {
   return (
@@ -17179,7 +17191,7 @@ The stat card’s title, value and change each get a block; the card frame is dr
 
 ```tsx
 import { View } from 'nsh'
-import { Card, Skeleton, TOUCH } from 'nacre'
+import { Card, Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonCard() {
   return (
@@ -17204,7 +17216,7 @@ Record cards, candidates or ticket cards still loading: shape="block", height ma
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, SkeletonRows } from 'nacre'
+import { Button, SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsBlock() {
   const round = signal(0)
@@ -17230,7 +17242,7 @@ shape="media": notifications use a square icon, the chat list uses a round avata
 
 ```tsx
 import { View } from 'nsh'
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsMedia() {
   return (
@@ -17250,7 +17262,7 @@ export function SkeletonRowsMedia() {
 shape="lines": a title, a short meta line and a line of body text, as in knowledge base entries.
 
 ```tsx
-import { SkeletonRows } from 'nacre'
+import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsLines() {
   return <SkeletonRows testID="demo-rows-lines" shape="lines" count={3} class="w-80 max-w-full" />
@@ -17263,7 +17275,7 @@ The first load shows a skeleton, replaced by real content when data arrives; pla
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Avatar, Button, Skeleton, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function SkeletonLoading() {
   const loading = signal(true)
@@ -17368,7 +17380,7 @@ Status: experimental, Components: Progress, RatioBar, SegmentBar
 ## Import
 
 ```tsx
-import { Progress, RatioBar, SegmentBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17377,7 +17389,7 @@ value / max give the progress (max is 100 by default), and label says what is ha
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Progress, TEXT_SIZE } from 'nacre'
+import { Button, Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressUsage() {
   const done = signal(3)
@@ -17411,7 +17423,7 @@ Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), thi
 
 ```tsx
 import { Text, View } from 'nsh'
-import { RatioBar, TEXT_SIZE } from 'nacre'
+import { RatioBar, TEXT_SIZE } from 'nacre-ui'
 
 export function RatioReading() {
   const label = 'Remaining credit'
@@ -17437,7 +17449,7 @@ export function RatioReading() {
 
 ```tsx
 import { View } from 'nsh'
-import { SegmentBar } from 'nacre'
+import { SegmentBar } from 'nacre-ui'
 
 export function SegmentComposition() {
   return (
@@ -17463,7 +17475,7 @@ Phone: On phones sm is 4 pt (default) and md 6 pt, like the iOS progress view, w
 
 ```tsx
 import { View } from 'nsh'
-import { Progress } from 'nacre'
+import { Progress } from 'nacre-ui'
 
 export function ProgressSizes() {
   return (
@@ -17481,7 +17493,7 @@ indeterminate: when the total is unknown (waiting on the server, in a queue), th
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Progress, TEXT_SIZE } from 'nacre'
+import { Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressIndeterminate() {
   return (
@@ -17574,7 +17586,7 @@ Status: stable, Components: EmptyState, PanelLoading, RetryRow, LoadMore
 ## Import
 
 ```tsx
-import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17583,7 +17595,7 @@ Full-page empty state (md, the default): fills its parent, which needs a height;
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateUsage() {
   const refreshed = signal(false)
@@ -17610,7 +17622,7 @@ Phone: size="sm": for sections, sheets and lists; it does not fill the area and 
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateSmall() {
   return (
@@ -17632,7 +17644,7 @@ Empty because of filters: the title says “No … match the filters”, and the
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
   const filters = signal(['Channel: Web', 'Status: Unresolved'])
@@ -17670,7 +17682,7 @@ Empty because of an error: say what went wrong and offer “Retry”; don’t wr
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
@@ -17702,7 +17714,7 @@ Phone: PanelLoading is the first-load hint for sections and sheets: a loader and
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre'
+import { Button, EmptyState, PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
@@ -17733,7 +17745,7 @@ Phone: Touch draws no skeleton; shape and count have no effect.
 
 ```tsx
 import { View } from 'nsh'
-import { PanelLoading } from 'nacre'
+import { PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingShapes() {
   return (
@@ -17758,7 +17770,7 @@ Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Se
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre'
+import { RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
@@ -17786,7 +17798,7 @@ Phone: On touch it is a full-width secondary button that’s easy to tap; a fail
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { LoadMore, TEXT_SIZE } from 'nacre'
+import { LoadMore, TEXT_SIZE } from 'nacre-ui'
 
 export function LoadMoreExample() {
   const count = signal(3)
@@ -17827,7 +17839,7 @@ Phone: Touch draws no illustration and ignores art; it is still one secondary-co
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateArt() {
   return (
@@ -17858,7 +17870,7 @@ illustration replaces the icon tile above the title (the welcome sketch shown wh
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 function Sketch() {
   return (

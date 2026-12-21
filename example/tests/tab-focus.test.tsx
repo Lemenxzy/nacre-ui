@@ -1,6 +1,6 @@
 // covers: Segmented, Tabs
 import { expect, open, test } from 'nsh/test'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('纯键盘正反向进出页签，横排页签只接左右键', async () => {
   const app = await open('./fixtures/tab-focus.tsx', { platform: 'macos' })

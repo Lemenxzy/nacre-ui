@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SidebarStatusEntryUsage() {

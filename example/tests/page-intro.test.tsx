@@ -2,7 +2,7 @@
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
-import { separatedTextContent } from 'nacre/testing'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('页面开头：标题、detail、aside 同一行，下面一行行内统计；不画栏头分隔线、不套卡', async () => {
   const app = await openPage('pane-header')

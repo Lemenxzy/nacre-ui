@@ -1,6 +1,6 @@
 import { View, mount } from 'nsh'
-import { Badge, Button, IconButton, ListActionRow, DescriptionItem, DescriptionList, FloatSurface, IconBadge, ListBox, ListRow, QueryTable, ToastHost, toast } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { Badge, Button, IconButton, ListActionRow, DescriptionItem, DescriptionList, FloatSurface, IconBadge, ListBox, ListRow, QueryTable, ToastHost, toast } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 /** 尺寸与语气改名（component-standard §1、§2）：新名与弃用旧名各摆一份，测试比两者的尺寸、颜色与行为一致 */
 type Row = { id: string; name: string; note: string }

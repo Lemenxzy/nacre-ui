@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ScrollArea } from 'nacre'
+import { ScrollArea } from 'nacre-ui'
 ```
 
 ## 滚动与边缘提示
@@ -16,7 +16,7 @@ import { ScrollArea } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const topics = () => [
   '开户进度查询',
@@ -63,7 +63,7 @@ export function ScrollAreaUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const transcript = () => [
   '客户：你好，我上周五申请的出金到现在还没到账。',
@@ -92,7 +92,7 @@ horizontal + contentClass 排内容（横向默认 flex-row）；快捷回复、
 
 ```tsx
 import { View } from 'nsh'
-import { ScrollArea, Tag, TOUCH } from 'nacre'
+import { ScrollArea, Tag, TOUCH } from 'nacre-ui'
 
 const replies = () => [
   '您好，请问有什么可以帮您？',
@@ -121,7 +121,7 @@ export function ScrollAreaHorizontal() {
 ```tsx
 import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
+import { Button, ScrollArea, TEXT_SIZE } from 'nacre-ui'
 
 export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined

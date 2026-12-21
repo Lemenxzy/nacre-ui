@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, Button, Divider, EmptyState, ICONS, Icon, IconButton, Pill, PresenceDot, SearchField, Segmented, Tag, toast } from 'nacre'
-import type { IconName } from 'nacre'
+import { Avatar, Badge, Button, Divider, EmptyState, ICONS, Icon, IconButton, Pill, PresenceDot, SearchField, Segmented, Tag, toast } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { StateEcho } from './StateEcho'
 

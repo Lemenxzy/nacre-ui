@@ -7,14 +7,14 @@ Status: experimental, Components: Combobox, SelectMenu, ComboboxPopover, TouchCo
 ## Import
 
 ```tsx
-import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre'
+import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -62,7 +62,7 @@ The value row sits in a group; the sheet has search and a leading dot for each l
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre-ui'
 
 const chatLabels = () => [
   { value: 'new', tone: 'info', label: 'New customer' },
@@ -97,7 +97,7 @@ Tap the value row to open the sheet. Apply commits the selection. Dismissing pre
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -131,7 +131,7 @@ Use one trigger for a desktop popover and a bottom sheet on a phone. The selecte
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectTrigger, ComboboxPopover } from 'nacre'
+import { SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -161,7 +161,7 @@ keywords adds searchable text to an option (English name, pinyin, former name), 
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -206,7 +206,7 @@ Phone: Purely numeric lists such as page size or hour pass searchable={false} ev
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const pageSize = (n: string) => `${n} $/ page`
 
@@ -233,7 +233,7 @@ export function ComboboxNoSearch() {
 SelectMenu with disabled no longer opens; the trigger also takes disabled to draw the disabled style.
 
 ```tsx
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -277,7 +277,7 @@ onSearch turns off local filtering: every keystroke calls back, the caller debou
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre-ui'
 
 type Client = { id: string; name: string }
 

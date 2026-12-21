@@ -7,7 +7,7 @@ Status: experimental, Components: MediaButton
 ## Import
 
 ```tsx
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ The media (Image / Video) fills the surface as children; the layout gives the si
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -60,7 +60,7 @@ Two lines in overlay; label names the retry action. The whole image is pressable
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonRetry() {
   const retried = signal(false)
@@ -82,7 +82,7 @@ Phone: Give selected to switch the current item in a strip: it gets a 2 pt foreg
 
 ```tsx
 import { View, signal } from 'nsh'
-import { MediaButton } from 'nacre'
+import { MediaButton } from 'nacre-ui'
 
 const SWATCHES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5']
 
@@ -118,7 +118,7 @@ Phone: framed adds a 1 pt outline for light images without shrinking them; disab
 
 ```tsx
 import { Text, View } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 
 export function MediaButtonStates() {
   return (

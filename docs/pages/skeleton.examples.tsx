@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, Card, Skeleton, SkeletonRows, TOUCH, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Avatar, Button, Card, Skeleton, SkeletonRows, TOUCH, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SkeletonUsage() {

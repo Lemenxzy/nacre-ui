@@ -7,14 +7,14 @@ Status: stable, Components: Tag, ToneDot
 ## Import
 
 ```tsx
-import { Tag, ToneDot } from 'nacre'
+import { Tag, ToneDot } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagUsage() {
   return (
@@ -37,8 +37,8 @@ Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function TagVariants() {
   return (
@@ -89,7 +89,7 @@ Six tones: neutral / success / warning / destructive / info / brand. quiet is fo
 
 ```tsx
 import { View } from 'nsh'
-import { Tag } from 'nacre'
+import { Tag } from 'nacre-ui'
 
 export function TagTones() {
   return (
@@ -127,7 +127,7 @@ Phone: With onPress it is tappable (a QA tag jumps to its entry) and darkens on 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tag, TEXT_SIZE } from 'nacre'
+import { Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function TagPressable() {
   const located = signal(0)
@@ -150,7 +150,7 @@ Note tags: selected changes the fill and adds a checkmark at the end; unselected
 ```tsx
 import { View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TagSelectable() {
   const words = signal(['Call back', 'Escalated to tier 2', 'Docs pending', 'VIP', 'Complaint risk'])

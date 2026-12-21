@@ -1,6 +1,6 @@
 // covers: Avatar
 import { expect, open, test } from 'nsh/test'
-import { AUTHOR_COLORS, authorColor, avatarInitials, toneIndex } from 'nacre'
+import { AUTHOR_COLORS, authorColor, avatarInitials, toneIndex } from 'nacre-ui'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 

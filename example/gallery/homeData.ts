@@ -1,5 +1,5 @@
 import { cleanup, effect, reduceMotion, signal, token } from 'nsh'
-import { withAlpha } from 'nacre'
+import { withAlpha } from 'nacre-ui'
 import gallery from '../../docs/gallery.json'
 
 export const { rates, series } = gallery

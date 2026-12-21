@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17,7 +17,7 @@ left / bottom / width 定面板在窗口里的位置与宽，底边对齐触发�
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuUsage() {
   const open = signal(false)
@@ -80,7 +80,7 @@ GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮�
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -124,7 +124,7 @@ export function GrowMenuTriggerUsage() {
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuCollapsed() {
   const open = signal(false)

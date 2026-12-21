@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { FormGroup, FormRow } from 'nacre'
+import { FormGroup, FormRow } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -57,7 +57,7 @@ export function FormGroupUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre-ui'
 
 export function FormGroupLayout() {
   const a = signal(true)
@@ -81,7 +81,7 @@ content 替换标签列与控件列；给了 label 时标签与说明画在内�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre-ui'
 
 export function FormGroupContent() {
   const lit = signal(false)

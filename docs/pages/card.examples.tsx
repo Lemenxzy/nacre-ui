@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function CardUsage() {

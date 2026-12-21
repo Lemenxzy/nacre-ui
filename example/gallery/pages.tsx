@@ -3,7 +3,7 @@ import * as callPanelHeaderExamples from '../../docs/pages/call-panel-header.exa
 import * as SidebarStatusEntryExamples from '../../docs/pages/sidebar-status-entry.examples'
 import * as InlineActionExamples from '../../docs/pages/inline-action.examples'
 import type { JSX } from 'nsh'
-import type { IconName } from 'nacre'
+import type { IconName } from 'nacre-ui'
 import { DOCS } from '../../docs/pages'
 import type { Doc } from '../../docs/types'
 import * as buttonExamples from '../../docs/pages/button.examples'

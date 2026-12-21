@@ -7,7 +7,7 @@ Status: experimental, Components: ColumnChart, BarList, LineChart, Sparkline, Do
 ## Import
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre'
+import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
 ```
 
 ## Column chart
@@ -15,8 +15,8 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { ColumnDatum } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
@@ -63,7 +63,7 @@ export function ColumnChartUsage() {
 With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12; emphasis="all" puts every bar in the brand color (one series with no “current”).
 
 ```tsx
-import { ColumnChart } from 'nacre'
+import { ColumnChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -92,7 +92,7 @@ export function ColumnChartDaily() {
 For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -130,7 +130,7 @@ export function LineChartUsage() {
 Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0.
 
 ```tsx
-import { LineChart } from 'nacre'
+import { LineChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -165,7 +165,7 @@ export function LineChartCompare() {
 Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it.
 
 ```tsx
-import { Sparkline, TEXT_SIZE } from 'nacre'
+import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
@@ -195,7 +195,7 @@ export function SparklineUsage() {
 Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”.
 
 ```tsx
-import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre'
+import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function DonutUsage() {
@@ -227,7 +227,7 @@ export function DonutUsage() {
 One ratio (resolution rate, progress to a goal). A new value moves from where it was over 300ms; small rings carry no text, large ones the percentage in the middle.
 
 ```tsx
-import { Button, ProgressRing, TEXT_SIZE } from 'nacre'
+import { Button, ProgressRing, TEXT_SIZE } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
 export function ProgressRingUsage() {
@@ -251,8 +251,8 @@ export function ProgressRingUsage() {
 After Panelo dashboard-pages-16’s Delivery. Each row has a name, a bar on a track, its value at the bar’s end and a trailing column. The value always sits outside the bar in the foreground color: text inside the bar cannot keep its contrast on every skin’s brand color, so the track leaves room on the right and the value fits even at 100%. tone: brand for the one to emphasize, neutral for the rest, warning / destructive for the bad ones.
 
 ```tsx
-import { BarList } from 'nacre'
-import type { BarListItem } from 'nacre'
+import { BarList } from 'nacre-ui'
+import type { BarListItem } from 'nacre-ui'
 import { View } from 'nsh'
 
 const LEVELS = (): BarListItem[] => [

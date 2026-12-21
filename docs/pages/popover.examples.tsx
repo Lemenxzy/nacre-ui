@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
+import { Button, Combobox, ConfirmPopover, FloatingLayer, HoverPreview, IconButton, Popover, Presence, SelectTrigger, TextField, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function FloatingAnchor() {

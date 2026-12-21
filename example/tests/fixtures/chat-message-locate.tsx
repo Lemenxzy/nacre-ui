@@ -1,5 +1,5 @@
 import { View, Text, mount, signal } from 'nsh'
-import { ChatBubble, ChatMessage } from 'nacre/chat'
+import { ChatBubble, ChatMessage } from 'nacre-ui/chat'
 
 const mode = signal<'flash' | 'hit' | null>(null)
 mount(() => (

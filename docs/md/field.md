@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Field, FormActions } from 'nacre'
+import { Field, FormActions } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { Field, TextField } from 'nacre'
+import { Field, TextField } from 'nacre-ui'
 
 export function FieldUsage() {
   const name = signal('')
@@ -34,7 +34,7 @@ export function FieldUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectTrigger, TextField } from 'nacre'
+import { Field, SelectTrigger, TextField } from 'nacre-ui'
 
 export function FieldVertical() {
   const reason = signal('')
@@ -65,7 +65,7 @@ export function FieldVertical() {
 action 放字段级操作（「AI 填写」），只在竖排显示；size="sm" 用在右栏与浮层（标签 11pt）。
 
 ```tsx
-import { Button, Field, SelectTrigger } from 'nacre'
+import { Button, Field, SelectTrigger } from 'nacre-ui'
 
 export function FieldAction() {
   return (
@@ -90,7 +90,7 @@ export function FieldAction() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre'
+import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre-ui'
 
 export function FormActionsExample() {
   const note = signal('')
@@ -125,7 +125,7 @@ export function FormActionsExample() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, FormActions, TextField } from 'nacre'
+import { Button, FormActions, TextField } from 'nacre-ui'
 
 export function FormActionsPlain() {
   const name = signal('')
@@ -153,7 +153,7 @@ labelWidth="flex" 时长标签换行，开关贴右。默认标签在左定宽�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TextField } from 'nacre'
+import { Field, Switch, TextField } from 'nacre-ui'
 
 export function FieldHorizontal() {
   const nickname = signal('Jiayi')

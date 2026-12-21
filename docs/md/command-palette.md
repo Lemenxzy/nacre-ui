@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { CommandPalette, CommandTrigger } from 'nacre'
+import { CommandPalette, CommandTrigger } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17,8 +17,8 @@ CommandTrigger 放在标题栏中间，按下打开；CommandPalette 受控（op
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: '会话', group: '跳页', shortcut: 'mod+1' },
@@ -66,8 +66,8 @@ export function CommandPaletteUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 export function CommandPaletteLong() {
   const open = signal(false)
@@ -102,8 +102,8 @@ export function CommandPaletteLong() {
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 const COMMANDS = (): CommandPaletteItem[] => [
   { id: 'go.chat', label: '会话', group: '跳页', shortcut: 'mod+1' },

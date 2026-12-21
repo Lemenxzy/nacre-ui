@@ -7,7 +7,7 @@ Status: stable, Components: ScrollArea
 ## Import
 
 ```tsx
-import { ScrollArea } from 'nacre'
+import { ScrollArea } from 'nacre-ui'
 ```
 
 ## Scrolling and edge hints
@@ -16,7 +16,7 @@ Scroll halfway and toggle “Fade scrollable edges” to compare the same conten
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { CheckRow, ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const topics = () => [
   'Account opening status',
@@ -63,7 +63,7 @@ Omit fade on full transcripts and scrolling pages to keep text clear right up to
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre'
+import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const transcript = () => [
   'Customer: Hi, the withdrawal I requested last Friday still hasn’t arrived.',
@@ -92,7 +92,7 @@ horizontal + contentClass lays out the content (flex-row by default when horizon
 
 ```tsx
 import { View } from 'nsh'
-import { ScrollArea, Tag, TOUCH } from 'nacre'
+import { ScrollArea, Tag, TOUCH } from 'nacre-ui'
 
 const replies = () => [
   'Hello, how can I help you?',
@@ -121,7 +121,7 @@ Scroll down to read the current offset. Back to top requests an animated scroll 
 ```tsx
 import { Text, View, reduceMotion, signal } from 'nsh'
 import type { ScrollRef } from 'nsh'
-import { Button, ScrollArea, TEXT_SIZE } from 'nacre'
+import { Button, ScrollArea, TEXT_SIZE } from 'nacre-ui'
 
 export function ScrollAreaOnScroll() {
   let scroll: ScrollRef | undefined

@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { CheckBox, CheckRow } from 'nacre'
+import { CheckBox, CheckRow } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function CheckboxUsage() {

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, Button, Kbd, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre'
+import { Avatar, Badge, Button, Kbd, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre-ui'
 import { Section } from './Section'
 
 const ITEMS = [

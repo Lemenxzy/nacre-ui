@@ -1,6 +1,6 @@
 import type { GuideDoc } from '../types'
 
-// 片段以 Nacre 仓库为工作目录。客户端从别处启动时换成脚本的绝对路径。
+// 片段以 Nacre UI 仓库为工作目录。客户端从别处启动时换成脚本的绝对路径。
 const config = JSON.stringify({
   mcpServers: { 'csp-ui': { command: 'node', args: ['--no-warnings', 'scripts/ui-mcp.ts'] } },
 }, null, 2)
@@ -16,7 +16,7 @@ export const doc: GuideDoc = {
     '## 在画廊里复制',
     '只需要一段能运行的 TSX 时，点示例右上角的复制按钮。需要选型依据、边界和属性说明时，用页首的「复制给 AI」获取整页 Markdown。支持读取资源的助手只需「复制 MCP 地址」得到的链接。正文有中文和英文两版。',
     '## 配置 MCP',
-    '在本地检出 Nacre，使用 Node.js 22.18 或更新的版本。在支持 stdio 的客户端配置下列服务。启动目录为 Nacre 仓库根目录，其他目录请将脚本改为绝对路径。',
+    '在本地检出 Nacre UI，使用 Node.js 22.18 或更新的版本。在支持 stdio 的客户端配置下列服务。启动目录为 Nacre UI 仓库根目录，其他目录请将脚本改为绝对路径。',
     block(config),
     '重新加载客户端，确认 csp-ui 列出了五个工具。服务只读本地文件，无需密钥。',
     '## 按任务取资料',
@@ -37,7 +37,7 @@ export const doc: GuideDoc = {
       '## Copy from the gallery',
       'Copy a runnable TSX example from its toolbar. Use Copy for AI at the top of a page for the complete Markdown, including props, guidance and accessibility notes. Use Copy MCP URI to share a reference with an assistant that can read MCP resources. Pages are available in Chinese and English.',
       '## Configure MCP',
-      'Check out Nacre locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre repository root or use an absolute path to the script.',
+      'Check out Nacre UI locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre UI repository root or use an absolute path to the script.',
       block(config),
       'Reload the client and verify that csp-ui lists five tools. It reads local files and needs no credentials.',
       '## Request only what you need',

@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { LanguagePicker, RadioGroup, RadioMark, RadioRow, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre'
-import type { ThemeChoice } from 'nacre'
+import { LanguagePicker, RadioGroup, RadioMark, RadioRow, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import type { ThemeChoice } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function RadioUsage() {

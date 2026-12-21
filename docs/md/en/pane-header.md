@@ -7,7 +7,7 @@ Status: experimental, Components: PaneHeader, PageIntro, PaneStack
 ## Import
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre'
+import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ A pane in the layout (the right panel, the call info pane) uses the default pane
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, PaneHeader } from 'nacre'
+import { Badge, Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -60,7 +60,7 @@ size="panel": a 16pt medium title, matching the page title in the title bar. clo
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, PaneHeader } from 'nacre'
+import { Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
@@ -111,7 +111,7 @@ In a stacked panel, Back shows the previous level’s title. When space runs out
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PaneHeader, Swap } from 'nacre'
+import { Button, PaneHeader, Swap } from 'nacre-ui'
 
 export function PaneHeaderBack() {
   const level = signal(2)
@@ -153,7 +153,7 @@ Use base for the list and value for the selected detail. The detail slides in fr
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre'
+import { ListRow, PaneHeader, PaneStack, TEXT_SIZE } from 'nacre-ui'
 
 export function PaneStackUsage() {
   const items = ['Maintenance notice', 'Holiday rota']
@@ -194,7 +194,7 @@ For glance-first pages such as a dashboard: the first thing in the content is a 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre'
+import { Button, PageIntro, StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function PageIntroUsage() {
   return (
@@ -233,7 +233,7 @@ Without title, children fill the title area: the search field of the conversatio
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { PaneHeader, SearchField } from 'nacre'
+import { PaneHeader, SearchField } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (

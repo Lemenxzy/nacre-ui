@@ -77,7 +77,7 @@ test('触屏文档导航可独立点按、连续切换配色并在横屏打开�
   await page.goto('/en/components/select/')
   const header = page.locator('.nacre-nav')
   await expect(header.getByRole('link', { name: 'AI & MCP', exact: true })).toBeVisible()
-  const brand = await header.getByRole('link', { name: 'Nacre' }).boundingBox()
+  const brand = await header.getByRole('link', { name: 'Nacre UI' }).boundingBox()
   const search = header.locator('button[data-open-modal]')
   expect(brand.x + brand.width).toBeLessThanOrEqual((await search.boundingBox()).x)
   const menu = page.getByRole('button', { name: 'Menu', exact: true })

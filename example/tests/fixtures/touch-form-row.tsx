@@ -1,7 +1,7 @@
 import { View, mount, setTheme } from 'nsh'
 import type { Theme } from 'nsh'
-import { FormGroup, FormRow, Switch, TextField, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+import { FormGroup, FormRow, Switch, TextField, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 mount(() => {
   setTheme({ cssVars: { ...theme.cssVars, theme: { ...theme.cssVars.theme, ...touchStructureTokens() } } } as Theme)

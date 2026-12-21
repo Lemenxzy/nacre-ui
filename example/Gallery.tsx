@@ -2,7 +2,7 @@ import { canonicalPageKey } from '../docs/page-aliases'
 // 组件库画廊：库测试与截图都开它，不开主应用。
 import { Scroll, Text, View, cleanup, computed, keymap, signal, windowSize } from 'nsh'
 import type { InputRef, ViewRef } from 'nsh'
-import { Button, Card, FocusRegion, IconButton, Kbd, ScrollArea, SearchField, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, animateLayout, scrollbarTheme, SeparatorDot } from 'nacre'
+import { Button, Card, FocusRegion, IconButton, Kbd, ScrollArea, SearchField, SelectMenu, SelectTrigger, Sidebar, SidebarGroup, SidebarItem, Tag, ToastHost, ContextMenuHost, animateLayout, scrollbarTheme, SeparatorDot } from 'nacre-ui'
 import { g, galleryLocale, pageLabel } from './gallery/lang'
 import { matchingPages } from './gallery/search'
 import type { DesktopShell } from './gallery/DesktopGallery'

@@ -1,7 +1,7 @@
 // covers: ToolbarButton
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('ToolbarButton：label 是读屏名与文字；pressed 切换时底色变；compact 只留图标、读屏名不变', async () => {
   const app = await openPage('toolbar-button')

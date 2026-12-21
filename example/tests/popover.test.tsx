@@ -1,7 +1,7 @@
 // covers: Popover, HoverPreview, FloatingLayer
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('独立锚点：浮层贴在按钮旁，Esc 关闭后键盘仍能操作原按钮', async () => {
   const app = await openPage('popover')

@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { InputRef } from 'nsh'
-import { Activity, Button, FocusRegion, QueryTable, SearchField, Tabs } from 'nacre'
+import { Activity, Button, FocusRegion, QueryTable, SearchField, Tabs } from 'nacre-ui'
 
 const page = signal<'a' | 'b'>('a')
 const tab = signal<'one' | 'two' | 'three'>('one')

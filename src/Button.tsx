@@ -196,7 +196,7 @@ export function Button(props: ButtonProps) {
   // 只支持 xs–lg、非 accent 的按钮：inline、accent 没有左内边距，开发期提示并退回 align
   const offeredAnchor = takeValueAnchor()
   const unsupportedAnchor = offeredAnchor !== undefined && (props.size === 'inline' || props.variant === 'accent')
-  if (unsupportedAnchor) console.warn('[nacre] DropdownMenu selectLike 只支持 xs–lg 尺寸、非 accent 的 Button 触发器；这枚按钮退回 align')
+  if (unsupportedAnchor) console.warn('[nacre-ui] DropdownMenu selectLike 只支持 xs–lg 尺寸、非 accent 的 Button 触发器；这枚按钮退回 align')
   const valueAnchor = unsupportedAnchor ? undefined : offeredAnchor
   // 在行尾槽位里（触控端卡片标题行尾、重试行尾）且贴着右缘：无底按钮静止时看到的边是文字，右内边距挂出去让文字对齐内容右缘
   const edgeHang = useEdgeHang()

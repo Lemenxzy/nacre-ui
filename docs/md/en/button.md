@@ -7,14 +7,14 @@ Status: stable, Components: Button
 ## Import
 
 ```tsx
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonUsage() {
   const count = signal(0)
@@ -37,7 +37,7 @@ primary is the only solid colored button, for key actions only; secondary is the
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonVariants() {
   return (
@@ -61,7 +61,7 @@ tone changes only the color meaning, not the shape: warning is dark yellow text 
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonTones() {
   return (
@@ -80,7 +80,7 @@ xs / sm (default) / md / lg. Each label shows its height for the active style an
 
 ```tsx
 import { View, token } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonSizes() {
   return (
@@ -99,7 +99,7 @@ icon goes before the text, trailingIcon after it (the chevron of a disclosure). 
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonWithIcon() {
   return (
@@ -124,7 +124,7 @@ icon can also be a render function: the button hands it the size and color to us
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Icon, TEXT_SIZE, joinText } from 'nacre'
+import { Button, Icon, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ButtonCustomIcon() {
   return (
@@ -158,7 +158,7 @@ While loading, a loader replaces the leading icon and the button cannot be press
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -187,7 +187,7 @@ Phone: A disabled button drops to 40% and ignores taps; explain why next to it.
 
 ```tsx
 import { View } from 'nsh'
-import { Button } from 'nacre'
+import { Button } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
@@ -210,8 +210,8 @@ Preview the message as the customer sees it. Save a local version, then undo edi
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Card, Field, SectionHeader, Tag, TEXT_SIZE, TextField } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ReplyEditor() {
   const gap = () => Number(token('control-gap-sm'))

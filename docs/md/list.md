@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ ListBox 内缩 6、行间 2；ListRow 给 title，可点的行给 onPress。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListBox, ListRow, TOUCH } from 'nacre'
+import { ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListUsage() {
   const picked = signal('hk')
@@ -45,7 +45,7 @@ export function ListUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchActions() {
   const pinned = signal(false)
@@ -71,7 +71,7 @@ TouchRow 的 content 替换标题与说明那一列，放记录卡、小记、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre'
+import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchContent() {
   const opened = signal('')
@@ -113,7 +113,7 @@ export function ListTouchContent() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceList } from 'nacre'
+import { ChoiceList } from 'nacre-ui'
 
 export function InlineChoices() {
   const selected = signal<string[]>([])
@@ -138,7 +138,7 @@ export function InlineChoices() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre'
+import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
 
 const agents = () => [
   { id: 'a', name: '林嘉怡', busy: false },
@@ -182,7 +182,7 @@ ListActionRow：点行套用，行尾 IconButton 删除，两者互不触发；s
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ListActionRows() {
   const views = signal([
@@ -228,7 +228,7 @@ export function ListActionRows() {
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre-ui'
 
 export function ListTwoLine() {
   return (
@@ -256,7 +256,7 @@ content 显示标题和摘要，leading 贴顶。自适应高度的行可把标�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -323,7 +323,7 @@ selected 是持久选中（selection 底，读「已选中」）；current 是�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, ListBox, ListRow } from 'nacre'
+import { Icon, ListBox, ListRow } from 'nacre-ui'
 
 export function ListSelectedCurrent() {
   const items = ['您好，请问有什么可以帮您？', '请稍等，我帮您查询一下。', '感谢您的耐心等待。']
@@ -353,7 +353,7 @@ export function ListSelectedCurrent() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, ListBox, ListRow, TOUCH } from 'nacre'
+import { IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListManage() {
   const names = signal(['开户', '出入金', '交易'])
@@ -398,7 +398,7 @@ disabled 时整行 40% 透明，不可点，不进 Tab 序列。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListDisabledCompound() {
   return (
@@ -423,7 +423,7 @@ export function ListDisabledCompound() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFlush() {
   const rows = [
@@ -470,7 +470,7 @@ export function ListFlush() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFixedHeight() {
   const rows = [

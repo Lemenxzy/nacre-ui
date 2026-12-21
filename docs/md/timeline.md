@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Timeline } from 'nacre'
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineUsage() {
   return (
@@ -48,7 +48,7 @@ export function TimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineCurrent() {
   return (
@@ -84,7 +84,7 @@ timePlacement="start"：时间放到圆点左侧一列（右对齐、等宽数�
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineTimeStart() {
   return (
@@ -109,7 +109,7 @@ collapseAfter={N}：超过 N 条只排前 N 条，下面一行「展开其余 M 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Timeline } from 'nacre'
+import { Button, Timeline } from 'nacre-ui'
 
 export function TimelineCollapse() {
   const steps = [
@@ -144,7 +144,7 @@ export function TimelineCollapse() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -196,7 +196,7 @@ orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function TimelineHorizontal() {
   return (
@@ -274,7 +274,7 @@ content 可以是多行与标签的组合；连线跟着正文拉长，圆点仍
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, Timeline, TEXT_SIZE } from 'nacre'
+import { Tag, Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineRich() {
   return (

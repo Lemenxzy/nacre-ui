@@ -7,14 +7,14 @@ Status: stable, Components: CheckBox, CheckRow, CheckMark
 ## Import
 
 ```tsx
-import { CheckBox, CheckRow, CheckMark } from 'nacre'
+import { CheckBox, CheckRow, CheckMark } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
@@ -30,7 +30,7 @@ Checked, unchecked, mixed and disabled. CheckBox is only the box; its label is f
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre'
+import { CheckBox } from 'nacre-ui'
 
 export function CheckboxStates() {
   const on = signal(true)
@@ -52,7 +52,7 @@ The parent follows its children: all checked, none checked, or some checked (mix
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 const teams = () => ['Hong Kong team', 'Singapore team', 'High-net-worth line']
 
@@ -81,7 +81,7 @@ The whole CheckRow is clickable, and its text is the screen reader name; good fo
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxRows() {
   const sound = signal(true)

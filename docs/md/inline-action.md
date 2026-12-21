@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { InlineAction, InlineLink } from 'nacre'
+import { InlineAction, InlineLink } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { InlineAction, InlineLink } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineAction, Icon, TEXT_SIZE } from 'nacre'
+import { InlineAction, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineActionUsage() {
   const count = signal(0)
@@ -42,7 +42,7 @@ export function InlineActionUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineLink, TEXT_SIZE } from 'nacre'
+import { InlineLink, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineLinkUsage() {
   const target = signal('')

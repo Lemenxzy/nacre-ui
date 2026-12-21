@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Dialog, TextField } from 'nacre'
+import { Dialog, TextField } from 'nacre-ui'
 const log = signal<string[]>([])
 const open = signal(false)
 const mark = (name: string) => () => log.update((l) => [...l, name])

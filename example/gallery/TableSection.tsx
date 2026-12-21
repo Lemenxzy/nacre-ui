@@ -1,6 +1,6 @@
 import { Text, View, computed, signal } from 'nsh'
-import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder, joinText, EMPTY_VALUE } from 'nacre'
-import type { ColumnSettings, FilterField, FilterValues, QueryColumn, QuerySort, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton, FilterBar, FilterChip, QueryTable, SortMenu, Switch, createTableState, orderColumns, weightsFromOrder, joinText, EMPTY_VALUE } from 'nacre-ui'
+import type { ColumnSettings, FilterField, FilterValues, QueryColumn, QuerySort, TableDensityValue } from 'nacre-ui'
 import { StateEcho, filtersText } from './StateEcho'
 import { Section } from './Section'
 

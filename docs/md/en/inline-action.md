@@ -7,7 +7,7 @@ Status: experimental, Components: InlineAction, InlineLink
 ## Import
 
 ```tsx
-import { InlineAction, InlineLink } from 'nacre'
+import { InlineAction, InlineLink } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Wrap inline content while preserving caller typography.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineAction, Icon, TEXT_SIZE } from 'nacre'
+import { InlineAction, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineActionUsage() {
   const count = signal(0)
@@ -42,7 +42,7 @@ Like Radix Themes Link (https://www.radix-ui.com/themes/docs/components/link), t
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { InlineLink, TEXT_SIZE } from 'nacre'
+import { InlineLink, TEXT_SIZE } from 'nacre-ui'
 
 export function InlineLinkUsage() {
   const target = signal('')

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre'
+import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { DropdownMenu, MenuContent, LongPressMenu, ContextMenuHost } from 'nacre
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { DropdownMenu, IconButton, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuUsage() {
   const last = signal('')
@@ -45,7 +45,7 @@ heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、di
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuEntries() {
   const last = signal('')
@@ -83,7 +83,7 @@ submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuSubmenu() {
   const preview = signal(true)
@@ -124,7 +124,7 @@ items 每次打开时取值；按权限出现的项写成 `cond && { … }`，�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre'
+import { Button, DropdownMenu, Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function DropdownMenuConditional() {
   const canTransfer = signal(false)
@@ -159,7 +159,7 @@ LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），�
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { LongPressMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function DropdownMenuLongPress() {
   const last = signal('')
@@ -190,7 +190,7 @@ openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu �
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { confirmAt, openContextMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function ContextMenuUsage() {
   const last = signal('')
@@ -235,8 +235,8 @@ selectLike：触发器显示当前值、选中写回（顶栏在线状态），�
 
 ```tsx
 import { signal } from 'nsh'
-import { Button, DropdownMenu, PresenceDot } from 'nacre'
-import type { PresenceKind } from 'nacre'
+import { Button, DropdownMenu, PresenceDot } from 'nacre-ui'
+import type { PresenceKind } from 'nacre-ui'
 
 const PRESENCES: readonly { value: string; kind: PresenceKind; label: () => string }[] = [
   { value: 'online', kind: 'online', label: () => '在线' },
@@ -272,7 +272,7 @@ openOnHover：指针停在触发器上 150ms 也展开，用在表格行尾这�
 手机：手机没有悬停：openOnHover 不起作用，点按触发器展开；菜单行 44 高，不显示快捷键。
 
 ```tsx
-import { DropdownMenu, IconButton } from 'nacre'
+import { DropdownMenu, IconButton } from 'nacre-ui'
 
 export function DropdownMenuHover() {
   return (
@@ -295,7 +295,7 @@ export function DropdownMenuHover() {
 
 ```tsx
 import { signal, Text, View } from 'nsh'
-import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { IconButton, MenuContent, Popover, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function MenuContentUsage() {
   const open = signal(false)
@@ -339,7 +339,7 @@ closeOnSelect={false}：选一项只换勾，菜单留着，可以连着试；Es
 
 ```tsx
 import { signal, token } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 const APPEARANCES = [
   { value: 'system', icon: 'monitor', label: () => '跟随系统' },
@@ -385,7 +385,7 @@ export function MenuContentCheckable() {
 
 ```tsx
 import { signal } from 'nsh'
-import { IconButton, MenuContent, Popover } from 'nacre'
+import { IconButton, MenuContent, Popover } from 'nacre-ui'
 
 export function MenuContentValue() {
   const open = signal(false)
@@ -493,7 +493,7 @@ export function MenuContentValue() {
 | `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
 | `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
 | `anchor` | `() => ViewRef \| undefined` | — | 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁 |
-| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii） |
+| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） |
 | `anchorDecor` | `() => JSX.Element \| undefined` | — | 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 |
 | `align` | `'start' \| 'end'` | `'start'` | 菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end |
 | `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |

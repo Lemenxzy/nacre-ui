@@ -1,6 +1,6 @@
 import { Text, View, token } from 'nsh'
 import type { JSX, Tokens } from 'nsh'
-import { Card, Tag } from 'nacre'
+import { Card, Tag } from 'nacre-ui'
 import { Section } from './Section'
 
 type Name = keyof Tokens

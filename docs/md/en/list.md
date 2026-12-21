@@ -7,7 +7,7 @@ Status: stable, Components: ListRow, ListBox, ListActionRow, ChoiceList, TouchAc
 ## Import
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ ListBox insets 6 with 2 between rows; give ListRow a title, and give pressable r
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListBox, ListRow, TOUCH } from 'nacre'
+import { ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListUsage() {
   const picked = signal('hk')
@@ -45,7 +45,7 @@ The trailing star toggles the pinned state in a read-only row. Archiving disable
 
 ```tsx
 import { signal } from 'nsh'
-import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre'
+import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchActions() {
   const pinned = signal(false)
@@ -71,7 +71,7 @@ TouchRow content replaces the title and description column with your own layout:
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre'
+import { TEXT_SIZE, TouchGroup, TouchRow } from 'nacre-ui'
 
 export function ListTouchContent() {
   const opened = signal('')
@@ -113,7 +113,7 @@ Search filters the candidates while the form retains its selection. Use single o
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceList } from 'nacre'
+import { ChoiceList } from 'nacre-ui'
 
 export function InlineChoices() {
   const selected = signal<string[]>([])
@@ -138,7 +138,7 @@ Mark selection with selected (a fill plus a trailing check); the avatar goes in 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre'
+import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
 
 const agents = () => [
   { id: 'a', name: 'Lin Jiayi', busy: false },
@@ -182,7 +182,7 @@ ListActionRow: pressing the row applies it, the trailing IconButton deletes it, 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre'
+import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function ListActionRows() {
   const views = signal([
@@ -228,7 +228,7 @@ Phone: With a subtitle the row has two lines (at least 64 on phones); title and 
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre-ui'
 
 export function ListTwoLine() {
   return (
@@ -256,7 +256,7 @@ Phone: content holds anything (title, time, two-line excerpt, tags) with leading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -323,7 +323,7 @@ Phone: selected is a persistent selection (selection fill, announced as selected
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, ListBox, ListRow } from 'nacre'
+import { Icon, ListBox, ListRow } from 'nacre-ui'
 
 export function ListSelectedCurrent() {
   const items = ['Hello, how can I help you?', 'One moment, let me check.', 'Thanks for waiting.']
@@ -353,7 +353,7 @@ Reorder, rename and delete go in actions, with revealActions="always" to keep th
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, ListBox, ListRow, TOUCH } from 'nacre'
+import { IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListManage() {
   const names = signal(['Account opening', 'Transfers', 'Trading'])
@@ -398,7 +398,7 @@ Phone: When disabled the row content drops to 40% and is not tappable.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListDisabledCompound() {
   return (
@@ -423,7 +423,7 @@ Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on ea
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFlush() {
   const rows = [
@@ -470,7 +470,7 @@ Phone: Give a height for equal-height rows in a virtual list: rows no longer gro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre'
+import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 export function ListFixedHeight() {
   const rows = [

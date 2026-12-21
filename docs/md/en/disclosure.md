@@ -7,7 +7,7 @@ Status: stable, Components: Disclosure, DisclosureContent, DisclosureRow
 ## Import
 
 ```tsx
-import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre'
+import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Controlled expanded + onPress; put the expanded content in DisclosureContent to 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureUsage() {
   const open = signal(true)
@@ -39,7 +39,7 @@ Each group opens and closes on its own; expand the most-used group by default, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureGroups() {
   const result = signal(true)
@@ -68,7 +68,7 @@ variant="subtle" + chevron="end": a leading icon, a regular-weight muted heading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureSubtle() {
   const reasoning = signal(false)
@@ -120,7 +120,7 @@ Phone: variant="section" + chevron="end": icon, title, count (count) and trailin
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
@@ -151,7 +151,7 @@ variant="group" + size="sm": a list’s group heading (size sets the fixed heigh
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Disclosure } from 'nacre'
+import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
@@ -197,7 +197,7 @@ Phone: Phones don’t size the row with size: the heading is as tall as its text
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Disclosure } from 'nacre'
+import { Disclosure } from 'nacre-ui'
 
 export function DisclosureSizes() {
   const open = signal<string | null>('md')
@@ -225,7 +225,7 @@ DisclosureRow sits in a card as the head of a call record: the caller lays out t
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: 'Today 14:05', direction: 'Inbound', status: 'Connected', summary: ['3 min 12 s', 'Lin Jiayi', 'Account opening / Additional documents'] },
@@ -273,7 +273,7 @@ Phone: The title truncates to one line and shows in full once expanded; it never
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre'
+import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function DisclosureLongTitle() {
   const open = signal(false)

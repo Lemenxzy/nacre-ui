@@ -9,7 +9,7 @@
 ## 引入
 
 ```tsx
-import { Tabs, TabPanel } from 'nacre'
+import { Tabs, TabPanel } from 'nacre-ui'
 ```
 
 ## 用法
@@ -18,8 +18,8 @@ import { Tabs, TabPanel } from 'nacre'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -64,8 +64,8 @@ export function TabsUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE, TOUCH } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -107,8 +107,8 @@ variant="pill" 用于内容区首行的二级视图：没有分隔线和下划�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
-import type { TabItem } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -147,8 +147,8 @@ export function TabsPill() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre'
-import type { IconTabItem, TabItem } from 'nacre'
+import { TabPanel, Tabs, TextField, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
 
@@ -222,8 +222,8 @@ const panels = (): IconTabItem<Panel>[] => [
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Swap, Tabs, TEXT_SIZE } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Swap, Tabs, TEXT_SIZE } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -274,8 +274,8 @@ export function TabsRail() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Tabs } from 'nacre'
-import type { IconTabItem } from 'nacre'
+import { Tabs } from 'nacre-ui'
+import type { IconTabItem } from 'nacre-ui'
 
 type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
 
@@ -322,7 +322,7 @@ variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel �
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Tabs, TEXT_SIZE } from 'nacre'
+import { Tabs, TEXT_SIZE } from 'nacre-ui'
 
 export function TabsDocuments() {
   const current = signal('first')

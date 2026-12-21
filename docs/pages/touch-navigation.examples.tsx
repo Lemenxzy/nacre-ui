@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TouchNavigationUsage() {

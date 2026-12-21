@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Icon, Kbd, TEXT_SIZE } from 'nacre'
+import { Icon, Kbd, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function KbdUsage() {

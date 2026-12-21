@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, SeparatedText, SeparatorDot, TEXT_SIZE } from 'nacre'
+import { Button, SeparatedText, SeparatorDot, TEXT_SIZE } from 'nacre-ui'
 
 import { WRAP_WIDTHS } from './separator-dot-widths'
 

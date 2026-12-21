@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre/chat'
+import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage } from 'nacre-ui/chat'
 ```
 
 ## 成组的消息与操作
@@ -16,8 +16,8 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
+import { Avatar, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageUsage() {
   const customer = () => '陈智源'
@@ -91,8 +91,8 @@ export function ChatMessageUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatMessage, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageArrival() {
   const sent = signal(false)
@@ -135,8 +135,8 @@ export function ChatMessageArrival() {
 
 ```tsx
 import { Text, signal } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
   const current = signal(false)
@@ -158,8 +158,8 @@ filled 用中性底显示对方消息，用皮肤的回复色显示我方消息�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
-import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
@@ -180,8 +180,8 @@ export function ChatMessageBubbles() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageCollapsible() {
   const open = signal(false)
@@ -212,9 +212,9 @@ export function ChatMessageCollapsible() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre'
-import { ChatDeliveryIndicator } from 'nacre/chat'
-import type { ChatDeliveryStatus } from 'nacre/chat'
+import { Button, TEXT_SIZE } from 'nacre-ui'
+import { ChatDeliveryIndicator } from 'nacre-ui/chat'
+import type { ChatDeliveryStatus } from 'nacre-ui/chat'
 
 export function ChatMessageDelivery() {
   const retried = signal(0)

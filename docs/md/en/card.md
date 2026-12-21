@@ -7,7 +7,7 @@ Status: stable, Components: Card, SectionHeader
 ## Import
 
 ```tsx
-import { Card, SectionHeader } from 'nacre'
+import { Card, SectionHeader } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Defaults to outline, md: a group on a white background, with SectionHeader for t
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre-ui'
 
 export function CardUsage() {
   return (
@@ -38,7 +38,7 @@ Phone: On phones xs keeps 8 × 4 padding, and outline cards use the same 24 radi
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, TEXT_SIZE } from 'nacre'
+import { Card, TEXT_SIZE } from 'nacre-ui'
 
 export function CardSurfaces() {
   return (
@@ -60,7 +60,7 @@ Phone: On phones the page itself is the plane, so tiles sit directly on it with 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardTile() {
   return (
@@ -90,7 +90,7 @@ Phone: On phones md has 16 padding and sm 12; muted is a light gray note block w
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardSizes() {
   return (
@@ -123,7 +123,7 @@ Use flush when the content brings its own row padding (disclosure rows, list row
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function CardFlush() {
   const open = signal(false)
@@ -150,7 +150,7 @@ SectionHeader’s hint, extra (a count), icon and action; settings sections outs
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function CardSectionHeader() {
   const sound = signal(true)

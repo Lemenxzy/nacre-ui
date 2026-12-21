@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { PaneHeader, Pill, SeparatedText, SeparatorDot, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+import { PaneHeader, Pill, SeparatedText, SeparatorDot, TEXT_SIZE, joinText, textTooltip } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SeparatedTextUsage() {

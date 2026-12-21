@@ -1,7 +1,7 @@
 // covers: SidebarAccount
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent } from 'nacre/testing'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('SidebarAccount：点入口弹出账号菜单，选「挂起」后状态文字变；关闭后菜单消失', async () => {
   const app = await openPage('sidebar')

@@ -1,6 +1,6 @@
 import { signal, Text, token, View } from 'nsh'
-import { Button, confirmAt, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, PresenceDot, Switch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { PresenceKind } from 'nacre'
+import { Button, confirmAt, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, PresenceDot, Switch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { PresenceKind } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DropdownMenuUsage() {

@@ -8,7 +8,7 @@ Copy a runnable TSX example from its toolbar. Use Copy for AI at the top of a pa
 
 ## Configure MCP
 
-Check out Nacre locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre repository root or use an absolute path to the script.
+Check out Nacre UI locally and use Node.js 22.18 or later. Add this server to a client that supports stdio. Start it in the Nacre UI repository root or use an absolute path to the script.
 
 ```json
 {

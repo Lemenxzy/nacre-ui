@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre'
+import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
 ```
 
 ## 柱图
@@ -15,8 +15,8 @@ import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, Pr
 调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { ColumnDatum } from 'nacre'
+import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOURS = [6, 14, 22, 9, 18, 27, 20, 12, 0, 0]
@@ -63,7 +63,7 @@ export function ColumnChartUsage() {
 格多了间距收窄、标签按 1 / 2 / 3 / 4 / 6 / 8 / 12 隔格标；emphasis="all" 时全部用品牌色（一个序列、没有「当前」时）。
 
 ```tsx
-import { ColumnChart } from 'nacre'
+import { ColumnChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -92,7 +92,7 @@ export function ColumnChartDaily() {
 看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre'
+import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -130,7 +130,7 @@ export function LineChartUsage() {
 和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0。
 
 ```tsx
-import { LineChart } from 'nacre'
+import { LineChart } from 'nacre-ui'
 import { View } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -165,7 +165,7 @@ export function LineChartCompare() {
 放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。
 
 ```tsx
-import { Sparkline, TEXT_SIZE } from 'nacre'
+import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
@@ -195,7 +195,7 @@ export function SparklineUsage() {
 几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。
 
 ```tsx
-import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre'
+import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function DonutUsage() {
@@ -227,7 +227,7 @@ export function DonutUsage() {
 一个比例（解决率、目标完成度）。换值时从原位置过渡 300ms；小环不放字，大环圆心写百分比。
 
 ```tsx
-import { Button, ProgressRing, TEXT_SIZE } from 'nacre'
+import { Button, ProgressRing, TEXT_SIZE } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
 export function ProgressRingUsage() {
@@ -251,8 +251,8 @@ export function ProgressRingUsage() {
 参照 Panelo dashboard-pages-16 的 Delivery。每行名称、底轨上的条、条末端的数值、行尾一列。数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了，条右侧留了放数值的位置，到 100% 也放得下。tone：要强调的那一档 brand，其余 neutral，不好的档 warning / destructive。
 
 ```tsx
-import { BarList } from 'nacre'
-import type { BarListItem } from 'nacre'
+import { BarList } from 'nacre-ui'
+import type { BarListItem } from 'nacre-ui'
 import { View } from 'nsh'
 
 const LEVELS = (): BarListItem[] => [

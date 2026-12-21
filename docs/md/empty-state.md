@@ -9,7 +9,7 @@
 ## 引入
 
 ```tsx
-import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
+import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 ```
 
 ## 用法
@@ -18,7 +18,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateUsage() {
   const refreshed = signal(false)
@@ -45,7 +45,7 @@ size="sm"：右栏分区、浮层里，不撑满、图标块小一档；一般�
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateSmall() {
   return (
@@ -67,7 +67,7 @@ export function EmptyStateSmall() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, EmptyState, TOUCH } from 'nacre'
+import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
   const filters = signal(['渠道：网页', '状态：未解决'])
@@ -105,7 +105,7 @@ export function EmptyStateFiltered() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
@@ -137,7 +137,7 @@ PanelLoading 是右栏分区、详情面板首次加载的骨架：不画转圈�
 
 ```tsx
 import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre'
+import { Button, EmptyState, PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
@@ -168,7 +168,7 @@ shape 选最接近真实内容的一种：detail（缺省）是标签加值的�
 
 ```tsx
 import { View } from 'nsh'
-import { PanelLoading } from 'nacre'
+import { PanelLoading } from 'nacre-ui'
 
 export function PanelLoadingShapes() {
   return (
@@ -193,7 +193,7 @@ RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRe
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre'
+import { RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
@@ -221,7 +221,7 @@ LoadMore 放在列表末尾：平时一个「加载更多」按钮，loading 时
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { LoadMore, TEXT_SIZE } from 'nacre'
+import { LoadMore, TEXT_SIZE } from 'nacre-ui'
 
 export function LoadMoreExample() {
   const count = signal(3)
@@ -262,7 +262,7 @@ art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateArt() {
   return (
@@ -293,7 +293,7 @@ illustration 代替图标徽记放在标题上方（会话区没选会话时的�
 
 ```tsx
 import { View } from 'nsh'
-import { EmptyState, TOUCH } from 'nacre'
+import { EmptyState, TOUCH } from 'nacre-ui'
 
 function Sketch() {
   return (

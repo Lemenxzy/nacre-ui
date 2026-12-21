@@ -7,7 +7,7 @@ Status: experimental, Components: SwipeRow, closeSwipeRows
 ## Import
 
 ```tsx
-import { SwipeRow, closeSwipeRows } from 'nacre'
+import { SwipeRow, closeSwipeRows } from 'nacre-ui'
 ```
 
 ## Swipe to reveal actions
@@ -16,7 +16,7 @@ Release past half of the total button width to open; otherwise the row springs b
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre'
+import { Avatar, SwipeRow, TEXT_SIZE, closeSwipeRows, SeparatedText } from 'nacre-ui'
 
 export function SwipeRowUsage() {
   const people = signal([

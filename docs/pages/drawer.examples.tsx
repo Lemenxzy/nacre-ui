@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
+import { Button, Dialog, Drawer, DrawerHeader, Presence, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 function Frame(props: { testID?: string; height?: number; children?: (room: () => number) => JSX.Element }) {

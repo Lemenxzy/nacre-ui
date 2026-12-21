@@ -8,6 +8,18 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.4.0（2026-12-22）
+
+组件库改名 Nacre UI，包名从 \`nacre\` 改为 \`nacre-ui\`，组件和 API 没有变化。公开仓库改为 \`Lemenxzy/nacre-ui\`，旧地址自动跳转。
+
+### 升级
+
+- 先把依赖换到 0.4.0：本地克隆在克隆目录里 \`git fetch --tags && git checkout v0.4.0\`（目录可顺手改名为 \`nacre-ui\`，同时改 \`nsh.json\` 里的 \`path\`）；Git 依赖把 \`tag\` 改为 \`v0.4.0\`、地址改为 \`Lemenxzy/nacre-ui\`。0.3.x 只有 \`nacre\` 入口，不换版本只改名会找不到 \`nacre-ui\`。
+- 应用的 \`nsh.json\` 依赖键从 \`"nacre"\` 改为 \`"nacre-ui"\`，再运行 \`nsh build\` 刷新 \`nsh.lock\`。
+- 导入路径整体替换：\`'nacre'\` → \`'nacre-ui'\`，\`'nacre/chat'\`、\`'nacre/call'\`、\`'nacre/testing'\`、\`'nacre/theme.json'\`、\`'nacre/tailwind.json'\` 同样把前缀换成 \`nacre-ui/\`。
+- 主题校验的报错前缀从 \`Nacre theme\` 改为 \`Nacre UI theme\`，断言了报错原文的测试要跟着改。
+- MCP 资源地址仍是 \`nacre://…\`，不用改。
+
 ## 0.3.5（2026-12-21）
 
 只有新增，0.3.4 的代码不用改。已在 NSH 正式版 0.10.1 上验证。
@@ -143,6 +155,18 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.4.0 (2026-12-22)
+
+The library is renamed Nacre UI and the package from \`nacre\` to \`nacre-ui\`. Components and APIs are unchanged. The public repository is now \`Lemenxzy/nacre-ui\`; the old address redirects.
+
+### Upgrading
+
+- First move the dependency to 0.4.0. For a local clone, run \`git fetch --tags && git checkout v0.4.0\` in the clone (you may rename the directory to \`nacre-ui\` and update \`path\` in \`nsh.json\`). For a Git dependency, set \`tag\` to \`v0.4.0\` and the address to \`Lemenxzy/nacre-ui\`. 0.3.x only exports \`nacre\`, so renaming without upgrading cannot resolve \`nacre-ui\`.
+- In the application's \`nsh.json\`, rename the dependency key \`"nacre"\` to \`"nacre-ui"\`, then run \`nsh build\` to refresh \`nsh.lock\`.
+- Replace import paths: \`'nacre'\` → \`'nacre-ui'\`; \`'nacre/chat'\`, \`'nacre/call'\`, \`'nacre/testing'\`, \`'nacre/theme.json'\` and \`'nacre/tailwind.json'\` take the \`nacre-ui/\` prefix.
+- Theme validation errors now start with \`Nacre UI theme\` instead of \`Nacre theme\`; update tests that assert the message.
+- MCP resource URIs stay \`nacre://…\`.
 
 ## 0.3.5 (2026-12-21)
 

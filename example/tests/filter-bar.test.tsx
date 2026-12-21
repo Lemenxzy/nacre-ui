@@ -1,7 +1,7 @@
 // covers: FilterBar
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 const SCOPE = 'id:filter-collapsed'
 

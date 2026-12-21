@@ -1,8 +1,8 @@
 // covers: Disclosure, DisclosureRow
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { CONTROL_SIZES, structureTokens } from 'nacre'
-import { realPlatform, separatedTextContent, shot } from 'nacre/testing'
+import { CONTROL_SIZES, structureTokens } from 'nacre-ui'
+import { realPlatform, separatedTextContent, shot } from 'nacre-ui/testing'
 
 test('Disclosure：点标题切换展开态与内容；禁用不可点', async () => {
   const app = await openPage('disclosure')

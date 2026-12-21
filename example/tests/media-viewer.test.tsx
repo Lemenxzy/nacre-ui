@@ -1,7 +1,7 @@
 // covers: MediaViewer
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent, shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre-ui/testing'
 
 async function openViewer(index = 0) {
   const app = await openPage('media-viewer')

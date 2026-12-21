@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { StatCard, StatCardGroup, StatStrip } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
@@ -34,7 +34,7 @@ help 在标题旁放问号说明；delta 的 label 由调用方格式化，trend
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardDetail() {
   return (
@@ -71,7 +71,7 @@ export function StatCardDetail() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardSelectable() {
   const metric = signal('sessions')
@@ -90,7 +90,7 @@ export function StatCardSelectable() {
 variant="tray"：外层 muted 托盘、里面凸起的卡放标题、数字与环比，副指标落在托盘上。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。
 
 ```tsx
-import { Sparkline, StatCard, StatCardGroup } from 'nacre'
+import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardTrayGroup() {
   return (
@@ -127,7 +127,7 @@ export function StatCardTrayGroup() {
 joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
 
 ```tsx
-import { StatCard, StatCardGroup } from 'nacre'
+import { StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardJoinedGroup() {
   return (
@@ -163,7 +163,7 @@ export function StatCardJoinedGroup() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button, StatStrip } from 'nacre'
+import { Button, StatStrip } from 'nacre-ui'
 
 export function StatStripUsage() {
   return (
@@ -190,7 +190,7 @@ export function StatStripUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripPressable() {
   const opened = signal('')
@@ -219,7 +219,7 @@ variant="inline"：不套卡，一行「标签 值」，两段同字号、按中
 
 ```tsx
 import { Text, View } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripInline() {
   return (
@@ -247,7 +247,7 @@ muted 把值降成占位色，note 写原因；value 不给时数值处是骨架
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardStates() {
   return (

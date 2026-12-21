@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldUsage() {
   const time = signal('09:30')
@@ -31,7 +31,7 @@ export function TimeFieldUsage() {
 手机：保留当前时间，置灰不可编辑。
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldDisabled() {
   return <TimeField testID="demo-time-disabled" accessibilityLabel="结束时间" value="18:00" onChange={() => {}} disabled />

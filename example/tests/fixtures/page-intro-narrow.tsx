@@ -1,5 +1,5 @@
 import { Text, View, mount } from 'nsh'
-import { PageIntro, Segmented } from 'nacre'
+import { PageIntro, Segmented } from 'nacre-ui'
 
 // 同一个页面开头放在两种宽里：宽的 aside 在标题行右端；窄的放不下，aside 落到标题下面一行
 const intro = (id: string) => (

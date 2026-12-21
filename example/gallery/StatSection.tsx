@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { StatCard } from 'nacre'
+import { StatCard } from 'nacre-ui'
 import { Section } from './Section'
 
 export function StatSection() {

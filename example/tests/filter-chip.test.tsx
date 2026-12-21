@@ -1,8 +1,8 @@
 // covers: FilterChip
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
-import theme from 'nacre/theme.json'
+import { shot } from 'nacre-ui/testing'
+import theme from 'nacre-ui/theme.json'
 
 const label = (app: Awaited<ReturnType<typeof openPage>>, id: string) => app.accessibility(`id:${id}`)?.label ?? ''
 

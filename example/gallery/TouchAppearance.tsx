@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Icon, TouchGroup, TouchRow, TouchSheet } from 'nacre'
+import { Icon, TouchGroup, TouchRow, TouchSheet } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { DOC_LOCALES, LOCALE_LABELS } from '../../docs/locale'
 import { g, galleryLocale, setGalleryLocale } from './lang'

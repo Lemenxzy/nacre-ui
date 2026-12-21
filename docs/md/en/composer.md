@@ -7,7 +7,7 @@ Status: experimental, Components: ComposerFrame
 ## Import
 
 ```tsx
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 ```
 
 ## Custom editor
@@ -16,9 +16,9 @@ The example passes the editor’s focus state to focused and puts Quote and Send
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { Input } from 'nsh/base'
-import { ChatReplyReference, ComposerFrame } from 'nacre/chat'
+import { ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerEditorUsage() {
   const focused = signal(false)
@@ -88,9 +88,9 @@ Phone: Tap a chip’s remove button to dismiss the reference. Tap Send to submit
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
-import type { ComposerChip } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
+import type { ComposerChip } from 'nacre-ui/chat'
 
 export function ComposerUsage() {
   const text = signal('')
@@ -131,7 +131,7 @@ With streaming set to true and onStop supplied, a Stop button appears at the end
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerStreaming() {
   const text = signal('')
@@ -159,8 +159,8 @@ The disabled state disables the built-in input, chip removal and Send. The Start
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
+import { Button } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)

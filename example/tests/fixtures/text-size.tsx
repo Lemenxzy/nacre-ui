@@ -1,5 +1,5 @@
 import { Text, View, mount } from 'nsh'
-import { TEXT_SIZE } from 'nacre'
+import { TEXT_SIZE } from 'nacre-ui'
 
 // 单行文字的高就是行高：small 与 smallLoose 各一行，按端比
 mount(() => (

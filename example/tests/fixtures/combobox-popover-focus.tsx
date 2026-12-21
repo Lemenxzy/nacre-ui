@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, ComboboxPopover, SelectTrigger } from 'nacre'
+import { Button, ComboboxPopover, SelectTrigger } from 'nacre-ui'
 
 const OPTIONS = [
   { value: 'a', label: '林嘉怡' },

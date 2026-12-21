@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { TextField, TouchComposer } from 'nacre'
+import { TextField, TouchComposer } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TOUCH } from 'nacre'
+import { TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldUsage() {
   const name = signal('')
@@ -30,7 +30,7 @@ export function TextFieldUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TouchGroup } from 'nacre'
+import { TextField, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchNote() {
   const note = signal('')
@@ -46,7 +46,7 @@ TouchComposer：列表页顶部的新增入口。收起是一行提示（有草�
 
 ```tsx
 import { signal } from 'nsh'
-import { TouchComposer, TouchGroup } from 'nacre'
+import { TouchComposer, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchComposer() {
   const note = signal('')
@@ -80,7 +80,7 @@ export function TextFieldTouchComposer() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldDial() {
   const number = signal('+852')
@@ -94,7 +94,7 @@ export function TextFieldDial() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
@@ -114,7 +114,7 @@ export function TextFieldStates() {
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldMultiline() {
   const note = signal('已核实身份')
@@ -144,7 +144,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36；对话框表单用 md，同一行的�
 
 ```tsx
 import { View } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldSizes() {
   return (
@@ -163,7 +163,7 @@ leading / trailing 放图标、单位或小按钮，焦点环包住整个框。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TEXT_SIZE } from 'nacre'
+import { Icon, TextField, TEXT_SIZE } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')

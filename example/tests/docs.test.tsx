@@ -21,7 +21,7 @@ test('复制给 AI：剪贴板里是本页的 Markdown', async () => {
   await app.press('id:doc-copy-ai')
   await app.waitUntil(() => app.clipboard() === PAGE_MARKDOWN.dialog)
   expect(app.clipboard()).toContain('## API')
-  expect(app.clipboard()).toContain("from 'nacre'")
+  expect(app.clipboard()).toContain("from 'nacre-ui'")
 })
 
 test('本页目录跳转并高亮；上一页 / 下一页按导航顺序', async () => {
@@ -42,9 +42,9 @@ test('指南页：介绍与快速开始，正文渲染 Markdown 与代码块', a
   await app.waitFor('id:gallery-page-intro')
 })
 
-test('生成的示例代码自给自足：带 import，使用 nacre 公开入口，用到的顶层常量一起带上', () => {
+test('生成的示例代码自给自足：带 import，使用 nacre-ui 公开入口，用到的顶层常量一起带上', () => {
   const usage = EXAMPLE_CODE['select/SelectUsage']!
-  expect(usage).toContain("import { SelectMenu, SelectTrigger } from 'nacre'")
+  expect(usage).toContain("import { SelectMenu, SelectTrigger } from 'nacre-ui'")
   expect(usage).toContain('const LANGS')
   expect(usage).not.toContain('../../index')
   for (const code of Object.values(EXAMPLE_CODE)) expect(code).toMatch(/^import /)

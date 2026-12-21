@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Sparkline, StatCard, StatCardGroup, StatStrip, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Sparkline, StatCard, StatCardGroup, StatStrip, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function StatCardUsage() {

@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, CommandPalette } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { Button, CommandPalette } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 
 mount(() => {
   const open = signal(true)

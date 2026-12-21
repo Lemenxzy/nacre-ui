@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, TOUCH, authorColor, renderCrop, toneIndex, joinText } from 'nacre'
+import { Avatar, AvatarCropper, Badge, Button, PresenceDot, TEXT_SIZE, TOUCH, authorColor, renderCrop, toneIndex, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function AvatarUsage() {

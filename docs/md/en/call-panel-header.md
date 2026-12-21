@@ -7,7 +7,7 @@ Status: experimental, Components: CallPanelHeader
 ## Import
 
 ```tsx
-import { CallPanelHeader } from 'nacre/call'
+import { CallPanelHeader } from 'nacre-ui/call'
 ```
 
 ## Incoming and dialing headers
@@ -16,8 +16,8 @@ Show a title and hotline for incoming calls, or a caller ID and close action on 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
+import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
 
 export function CallPanelHeaderExample() {
   const hotline = 'Hong Kong hotline'

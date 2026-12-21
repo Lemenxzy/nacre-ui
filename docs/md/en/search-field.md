@@ -7,14 +7,14 @@ Status: stable, Components: SearchField
 ## Import
 
 ```tsx
-import { SearchField } from 'nacre'
+import { SearchField } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 const sessions = () => [
   'Lin Jiayi',
@@ -46,7 +46,7 @@ Phone: onCommit fires when you tap the keyboard’s search key, tap clear or del
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
+import { SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre-ui'
 
 export function SearchFieldCommit() {
   const keyword = signal('')
@@ -74,7 +74,7 @@ Phone: Touch defaults are xs 28 / sm 36 / md 44 / lg 50. The radius and padding 
 
 ```tsx
 import { View } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldSizes() {
   return (
@@ -93,7 +93,7 @@ variant="filled" is a borderless light well for the top of a sidebar-like list c
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SearchField, TOUCH } from 'nacre'
+import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldFilled() {
   const keyword = signal('')
@@ -113,8 +113,8 @@ Phone: KeywordSearch merges several text fields into one box with a field switch
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 
 const fields = (): FilterField[] => [
   { key: 'customer', label: 'Customer ID', type: 'text' },
@@ -139,7 +139,7 @@ onArrowDown runs when ↓ is pressed in the field, to move focus to the results 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE } from 'nacre'
+import { SearchField, TEXT_SIZE } from 'nacre-ui'
 
 export function SearchFieldArrow() {
   const value = signal('')

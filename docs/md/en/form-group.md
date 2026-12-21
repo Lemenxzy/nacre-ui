@@ -7,14 +7,14 @@ Status: experimental, Components: FormGroup, FormRow
 ## Import
 
 ```tsx
-import { FormGroup, FormRow } from 'nacre'
+import { FormGroup, FormRow } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre'
+import { FormGroup, FormRow, SelectMenu, SelectTrigger, Switch } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh-CN', label: '简体中文' },
@@ -57,7 +57,7 @@ Labels use regular weight and the description sits under the label. Long labels 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { FormGroup, FormRow, Switch, TextField } from 'nacre'
+import { FormGroup, FormRow, Switch, TextField } from 'nacre-ui'
 
 export function FormGroupLayout() {
   const a = signal(true)
@@ -81,7 +81,7 @@ content replaces the label and control columns. With a label, the label and desc
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre'
+import { Button, FormGroup, FormRow, SwatchPicker } from 'nacre-ui'
 
 export function FormGroupContent() {
   const lit = signal(false)

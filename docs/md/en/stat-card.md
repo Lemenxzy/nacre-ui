@@ -7,14 +7,14 @@ Status: stable, Components: StatCard, StatCardGroup, StatStrip
 ## Import
 
 ```tsx
-import { StatCard, StatCardGroup, StatStrip } from 'nacre'
+import { StatCard, StatCardGroup, StatStrip } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
@@ -34,7 +34,7 @@ help puts a question-mark explanation next to the title; the caller formats delt
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardDetail() {
   return (
@@ -71,7 +71,7 @@ Phone: With onPress it is a button: the outline darkens on press (no scaling), a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardSelectable() {
   const metric = signal('sessions')
@@ -90,7 +90,7 @@ export function StatCardSelectable() {
 variant="tray": a muted tray holds a raised card with the title, value and change, and the secondary metrics sit on the tray. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.
 
 ```tsx
-import { Sparkline, StatCard, StatCardGroup } from 'nacre'
+import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardTrayGroup() {
   return (
@@ -127,7 +127,7 @@ export function StatCardTrayGroup() {
 joined: a row of cards merges into one flat panel (the stat strips in Tessel and Linear Insights) with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.
 
 ```tsx
-import { StatCard, StatCardGroup } from 'nacre'
+import { StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardJoinedGroup() {
   return (
@@ -163,7 +163,7 @@ After Panelo dashboard-pages-11’s “Today in numbers”: a few numbers of the
 
 ```tsx
 import { View } from 'nsh'
-import { Button, StatStrip } from 'nacre'
+import { Button, StatStrip } from 'nacre-ui'
 
 export function StatStripUsage() {
   return (
@@ -190,7 +190,7 @@ Give a figure onPress and it becomes a button that opens the work behind the num
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripPressable() {
   const opened = signal('')
@@ -219,7 +219,7 @@ variant="inline": no card, one line of “label value” at the same size, cente
 
 ```tsx
 import { Text, View } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre'
+import { StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripInline() {
   return (
@@ -247,7 +247,7 @@ muted dims the value to the placeholder color, and note gives the reason; withou
 
 ```tsx
 import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre'
+import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardStates() {
   return (

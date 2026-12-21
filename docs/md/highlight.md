@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Highlight } from 'nacre'
+import { Highlight } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightUsage() {
   return (
@@ -39,7 +39,7 @@ keyword 直接接搜索框的值，结果边输边高亮；关键字为空时整
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Highlight, SearchField, TEXT_SIZE } from 'nacre'
+import { Highlight, SearchField, TEXT_SIZE } from 'nacre-ui'
 
 const faq = () => [
   '港股开户需要准备身份证与地址证明',
@@ -69,7 +69,7 @@ export function HighlightSearch() {
 
 ```tsx
 import { View } from 'nsh'
-import { Highlight, TEXT_SIZE } from 'nacre'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
 
 export function HighlightMatches() {
   return (

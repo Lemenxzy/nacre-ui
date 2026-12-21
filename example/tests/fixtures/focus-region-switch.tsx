@@ -1,6 +1,6 @@
 import { View, mount, signal } from 'nsh'
 import type { InputRef } from 'nsh'
-import { Button, FocusRegion, SearchField } from 'nacre'
+import { Button, FocusRegion, SearchField } from 'nacre-ui'
 
 function SearchRegion(props: { id: string; order: number }) {
   let input: InputRef | undefined

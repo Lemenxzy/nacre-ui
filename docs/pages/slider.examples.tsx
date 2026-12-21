@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SliderUsage() {

@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed, signal } from 'nsh'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet, joinText } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchAction, TouchGroup, TouchRow, TouchSearchField, TouchSheet, joinText } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { chromeOf, localizeDoc } from '../../docs/locale'
 import { examplesForDevice, type ComponentDoc } from '../../docs/types'

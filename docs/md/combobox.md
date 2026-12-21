@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre'
+import { Combobox, SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -62,7 +62,7 @@ type Client = { id: string; name: string }
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre-ui'
 
 const chatLabels = () => [
   { value: 'new', tone: 'info', label: '新客户' },
@@ -97,7 +97,7 @@ export function ComboboxTouchLabels() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchValueRow, TouchComboboxSheet } from 'nacre'
+import { TouchValueRow, TouchComboboxSheet } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -131,7 +131,7 @@ export function ComboboxTouchForm() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectTrigger, ComboboxPopover } from 'nacre'
+import { SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -161,7 +161,7 @@ keywords 给选项补可搜的文本（英文名、拼音、旧称），搜索�
 
 ```tsx
 import { signal } from 'nsh'
-import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre'
+import { Combobox, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const channels = () => [
   { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
@@ -206,7 +206,7 @@ export function ComboboxKeywords() {
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const pageSize = (n: string) => `${n} $条/页`
 
@@ -233,7 +233,7 @@ export function ComboboxNoSearch() {
 SelectMenu 传 disabled 不再弹出，触发器自己也传 disabled 画禁用样式。
 
 ```tsx
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -277,7 +277,7 @@ onSearch 让组合框不在本地过滤：每次输入回调，调用方防抖�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre'
+import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SIZE } from 'nacre-ui'
 
 type Client = { id: string; name: string }
 

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre'
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,8 +16,8 @@ import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, 
 
 ```tsx
 import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -54,8 +54,8 @@ rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余�
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -106,8 +106,8 @@ export function TableRowActions() {
 
 ```tsx
 import { View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -170,8 +170,8 @@ export function TablePaged() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ColumnSettingsButton, QueryTable } from 'nacre'
-import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton, QueryTable } from 'nacre-ui'
+import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -214,8 +214,8 @@ footer 按列键给表尾一行的内容：排在最后一行数据之后，列�
 
 ```tsx
 import { View } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -260,8 +260,8 @@ expanded 指定展开的行，renderExpanded 给它下方的内容（明细、�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -316,8 +316,8 @@ autoFit 的列按本列最宽的文字定宽；自带 render 的列用 fitText �
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { Avatar, QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 

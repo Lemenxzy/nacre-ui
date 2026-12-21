@@ -1,6 +1,6 @@
 import { View, Text, mount } from 'nsh'
-import { Avatar } from 'nacre'
-import { ChatMessage } from 'nacre/chat'
+import { Avatar } from 'nacre-ui'
+import { ChatMessage } from 'nacre-ui/chat'
 
 // 单独一条（组首兼组尾）只给头像，不给作者与时间；头像只在组尾画
 mount(() => (

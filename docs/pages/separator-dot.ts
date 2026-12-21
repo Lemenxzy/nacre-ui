@@ -44,7 +44,7 @@ export const doc: ComponentDoc = {
     '元信息行、标题后的补充信息用 SeparatedText',
     '组件属性收 PartedText 时直接传数组',
     '纯文字场景用 joinText',
-    '测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串',
+    '测试里按文字断言用 nacre-ui/testing 的 separatedTextContent 拼整串',
   ],
   donts: [
     '用中点字符（U+00B7）或其他点状字符拼分隔',
@@ -84,7 +84,7 @@ export const doc: ComponentDoc = {
       'When every piece is text, the accessible name joins them with the locale’s list punctuation (Chinese “，”, English “, ”, Japanese “、”); pass accessibilityLabel when a piece is an element.',
       'Where a dot can’t be drawn (system notifications, native menus, window titles, tooltips, accessible names, copied or exported text), join with joinText instead of a middle-dot character.',
     ],
-    dos: ['Use SeparatedText for metadata lines and the details after a title', 'Pass an array to props that take PartedText', 'Use joinText for plain text', 'In tests, build the expected text with separatedTextContent from nacre/testing'],
+    dos: ['Use SeparatedText for metadata lines and the details after a title', 'Pass an array to props that take PartedText', 'Use joinText for plain text', 'In tests, build the expected text with separatedTextContent from nacre-ui/testing'],
     donts: [
       'Join pieces with a middle-dot character (U+00B7) or another dot-like character',
       'Put a SeparatorDot straight into a flex row, wrap it in your own Text or offset it with negative margins; put it inside a Text, or pass rowGap when it has to sit in a row',

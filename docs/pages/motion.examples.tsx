@@ -1,6 +1,6 @@
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, Chevron, ContentSwap, Enter, FOCUS_RING, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, Swap, TEXT_SIZE, TOUCH } from 'nacre'
-import type { Leave } from 'nacre'
+import { Button, Chevron, ContentSwap, Enter, FOCUS_RING, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, Swap, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { Leave } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function MotionEnter() {

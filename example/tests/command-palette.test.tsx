@@ -1,7 +1,7 @@
 // covers: CommandPalette, CommandTrigger
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent, shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre-ui/testing'
 
 test('CommandPalette：换词、关掉重开或另选会作废旧的异步回车', async () => {
   const app = await open('./fixtures/pending-command.tsx', { platform: 'macos', width: 1000, height: 700, clock: {} })

@@ -1,5 +1,5 @@
 import { Scroll, Text, View, signal } from 'nsh'
-import { Button, IconButton, Segmented, Slider } from 'nacre'
+import { Button, IconButton, Segmented, Slider } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { CodeBlock, copyForAi, copySource, exampleSource } from './DocPage'
 import { createTokenEditor, samples } from './workbenchData'

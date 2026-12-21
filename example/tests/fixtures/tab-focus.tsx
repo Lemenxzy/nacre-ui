@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Tabs, Segmented, TooltipLabel } from 'nacre'
+import { Tabs, Segmented, TooltipLabel } from 'nacre-ui'
 
 mount(() => {
   const view = signal<'preview' | 'code'>('preview')

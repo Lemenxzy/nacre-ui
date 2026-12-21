@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, DropdownMenu, GrowMenu } from 'nacre'
-import type { MenuEntry } from 'nacre'
+import { Button, DropdownMenu, GrowMenu } from 'nacre-ui'
+import type { MenuEntry } from 'nacre-ui'
 
 /** 菜单项统一判断：没有 onSelect 的叶子项在 GrowMenu 与 DropdownMenu 里都是禁用行；有子菜单的项不受影响 */
 mount(() => {

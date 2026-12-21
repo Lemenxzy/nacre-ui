@@ -1,7 +1,7 @@
 import { View, mount, setTheme, signal } from 'nsh'
 import type { Theme } from 'nsh'
-import { FilterChip, KeywordSearch, SelectMenu, SelectTrigger, TextField } from 'nacre'
-import theme from 'nacre/theme.json'
+import { FilterChip, KeywordSearch, SelectMenu, SelectTrigger, TextField } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 import { FilterCapsule } from '../../../src/filters/FilterPicker'
 import { structureTokens } from '../../../src/style'
 

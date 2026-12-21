@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Nacre 的 MCP 服务器（stdio）：让 AI 编程助手按需查组件库的文档、API、token 与使用规则。
+// Nacre UI 的 MCP 服务器（stdio）：让 AI 编程助手按需查组件库的文档、API、token 与使用规则。
 //
 // node --no-warnings scripts/ui-mcp.ts（Node ≥ 22.18，零依赖）。静态文档通过资源发现，工具用于检索和裁剪。
 
@@ -42,7 +42,7 @@ function invoke(tool: Tool, input: unknown) {
 const TOOLS: Tool[] = [
   {
     name: 'list_components',
-    description: '列出 Nacre（NSH 原生 TSX 组件库，packages/ui）的全部文档页与公开组件：分类、页 key、组件名、稳定性、一句话用途。写界面前先看有哪些组件可用。',
+    description: '列出 Nacre UI（NSH 原生 TSX 组件库，packages/ui）的全部文档页与公开组件：分类、页 key、组件名、稳定性、一句话用途。写界面前先看有哪些组件可用。',
     inputSchema: { type: 'object', properties: { locale: LOCALE_PROP, group: { type: 'string', description: '可选分类，例如 操作 或 Actions' } }, additionalProperties: false },
     run: (args) => listing(localeOf(args), args.group),
   },
@@ -76,7 +76,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'search_components',
-    description: '按关键词在 Nacre 文档里找组件（中英文都行：「下拉」「多选」「toast」「焦点」）：返回匹配的页、命中的段落片段。不确定该用哪个组件时用。',
+    description: '按关键词在 Nacre UI 文档里找组件（中英文都行：「下拉」「多选」「toast」「焦点」）：返回匹配的页、命中的段落片段。不确定该用哪个组件时用。',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, locale: LOCALE_PROP }, required: ['query'], additionalProperties: false },
     run: (args) => {
       const locale = localeOf(args)
@@ -94,7 +94,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_tokens',
-    description: '取 Nacre 的设计 token：语义颜色（浅 / 深，按主题：olo 青默认、whale 紫、amber 琥珀、neutral 中性）、结构 token（控件高 / 内边距 / 圆角，随风格种子变）、风格种子与预设。写样式只用这些 token 的类名（bg-background、text-muted-foreground、h-(--control-h-sm)），不写调色板类与魔法数。',
+    description: '取 Nacre UI 的设计 token：语义颜色（浅 / 深，按主题：olo 青默认、whale 紫、amber 琥珀、neutral 中性）、结构 token（控件高 / 内边距 / 圆角，随风格种子变）、风格种子与预设。写样式只用这些 token 的类名（bg-background、text-muted-foreground、h-(--control-h-sm)），不写调色板类与魔法数。',
     inputSchema: {
       type: 'object',
       properties: {
@@ -111,7 +111,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_rules',
-    description: '读取 Nacre 组件用法。手机和触控预览传 device=touch，返回移动端设计规范，支持中英文。省略设备或传 desktop 保留原有组件库规则。',
+    description: '读取 Nacre UI 组件用法。手机和触控预览传 device=touch，返回移动端设计规范，支持中英文。省略设备或传 desktop 保留原有组件库规则。',
     inputSchema: {
       type: 'object', additionalProperties: false,
       properties: {
@@ -124,7 +124,7 @@ const TOOLS: Tool[] = [
 ]
 
 /** 规则开头标出当前版本：升级或碰到 API 对不上时，先读更新日志 */
-const versionNote = () => `> Nacre ${VERSION}。升级或 API 对不上时先读更新日志：资源 \`nacre://changelog\`，或 \`get_component\` 传 \`changelog\`。\n\n`
+const versionNote = () => `> Nacre UI ${VERSION}。升级或 API 对不上时先读更新日志：资源 \`nacre://changelog\`，或 \`get_component\` 传 \`changelog\`。\n\n`
 
 function rules(args: Record<string, string> = {}) {
   if (args.device === 'touch') return markdownOf('mobile', localeOf(args))!
@@ -204,12 +204,12 @@ function searchHits(query: string, locale: Locale = 'zh-CN') {
 
 // 仅匹配登记的资源。URI 不参与文件路径拼接。
 const resources = [
-  { uri: 'nacre://rules', name: 'Nacre rules', mimeType: 'text/markdown', read: rules },
-  { uri: 'nacre://rules/touch', name: 'Nacre mobile guidelines', mimeType: 'text/markdown', read: () => rules({ device: 'touch' }) },
+  { uri: 'nacre://rules', name: 'Nacre UI rules', mimeType: 'text/markdown', read: rules },
+  { uri: 'nacre://rules/touch', name: 'Nacre UI mobile guidelines', mimeType: 'text/markdown', read: () => rules({ device: 'touch' }) },
   { uri: 'nacre://changelog', name: 'Changelog', mimeType: 'text/markdown', read: () => markdownOf('changelog', 'zh-CN')! },
   { uri: 'nacre://catalog', name: 'Component catalog', mimeType: 'application/json', read: () => readFileSync(join(PKG, 'docs/generated/catalog.json'), 'utf8') },
   ...['en', 'zh-CN'].map((locale) => ({
-    uri: `nacre://index/${locale}`, name: `Nacre index (${locale})`, mimeType: 'text/markdown',
+    uri: `nacre://index/${locale}`, name: `Nacre UI index (${locale})`, mimeType: 'text/markdown',
     read: () => readFileSync(join(PKG, 'docs', locale === 'en' ? 'llms.en.txt' : 'llms.txt'), 'utf8'),
   })),
   ...THEMES.map((theme) => ({
@@ -256,7 +256,7 @@ function handle(msg: Message): void {
         protocolVersion: PROTOCOL,
         capabilities: { tools: {}, resources: {} },
         serverInfo: { name: 'csp-ui', version: VERSION },
-        instructions: 'Nacre 是 NSH 原生 TSX 应用（桌面与触控）的组件库。用 get_rules 查规范，get_tokens 查主题。手机、移动端和触控预览给两者传 device=touch。用 search_components 选型，get_component 查看示例与 API。',
+        instructions: 'Nacre UI 是 NSH 原生 TSX 应用（桌面与触控）的组件库。用 get_rules 查规范，get_tokens 查主题。手机、移动端和触控预览给两者传 device=touch。用 search_components 选型，get_component 查看示例与 API。',
       })
     case 'ping':
       return reply(id, {})

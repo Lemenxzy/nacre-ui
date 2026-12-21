@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
 ```
 
 ## 进场 Enter
@@ -16,7 +16,7 @@ import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre'
+import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionEnter() {
   const round = signal(1)
@@ -46,8 +46,8 @@ export function MotionEnter() {
 
 ```tsx
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre'
-import type { Leave } from 'nacre'
+import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre-ui'
+import type { Leave } from 'nacre-ui'
 
 function NoticeCard(props: { leave: Leave }) {
   const motion = createMotion({ enter: MOTION.popIn })
@@ -83,7 +83,7 @@ export function MotionPresence() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionPopLayer() {
   const open = signal(false)
@@ -113,7 +113,7 @@ export function MotionPopLayer() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ContentSwap, Segmented, TEXT_SIZE } from 'nacre'
+import { ContentSwap, Segmented, TEXT_SIZE } from 'nacre-ui'
 
 const LEVELS = ['inbox', 'mine', 'done'] as const
 
@@ -144,7 +144,7 @@ effect="blur" 申请 4pt 内容模糊（实底上的小内容层才给；平台�
 
 ```tsx
 import { Text, View, effect, signal } from 'nsh'
-import { Button, ContentSwap, TEXT_SIZE } from 'nacre'
+import { Button, ContentSwap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionContentSwapBlur() {
   const page = signal(0)
@@ -172,7 +172,7 @@ export function MotionContentSwapBlur() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionSwap() {
   const tab = signal<'a' | 'b'>('a')
@@ -201,7 +201,7 @@ export function MotionSwap() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Reveal, TEXT_SIZE } from 'nacre'
+import { Button, Reveal, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionReveal() {
   const round = signal(0)
@@ -238,7 +238,7 @@ AI 生成中的等待态：一道品牌色光带循环扫过内容，不挡点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Shimmer, TEXT_SIZE } from 'nacre'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionShimmer() {
   const active = signal(true)
@@ -267,7 +267,7 @@ export function MotionShimmer() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre'
+import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MotionChevron() {
   const open = signal(false)

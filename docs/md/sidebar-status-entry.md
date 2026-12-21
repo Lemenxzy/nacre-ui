@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { SidebarStatusEntry } from 'nacre'
+import { SidebarStatusEntry } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ trailing 写状态（离线 / 香港热线，在线 / 出错原因），action �
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
@@ -60,7 +60,7 @@ export function SidebarStatusEntryUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)

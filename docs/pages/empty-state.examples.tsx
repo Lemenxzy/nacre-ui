@@ -1,5 +1,5 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, LoadMore, PanelLoading, RetryRow, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, EmptyState, LoadMore, PanelLoading, RetryRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function EmptyStateUsage() {

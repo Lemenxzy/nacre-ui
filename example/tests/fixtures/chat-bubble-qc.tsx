@@ -1,5 +1,5 @@
 import { View, Text, mount, signal } from 'nsh'
-import { ChatBubble } from 'nacre/chat'
+import { ChatBubble } from 'nacre-ui/chat'
 
 // 质检结果晚到：消息先按无描边排好，结果回来后才加描边
 const hit = signal(false)

@@ -7,7 +7,7 @@ Status: experimental, Components: Alert
 ## Import
 
 ```tsx
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Write one sentence as the content and pick tone by severity; md (page level) is 
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertUsage() {
   return (
@@ -36,7 +36,7 @@ export function AlertUsage() {
 Use xs inside a card. On an inverse surface the icon, text and dismiss button use the primary foreground.
 
 ```tsx
-import { Alert, Card } from 'nacre'
+import { Alert, Card } from 'nacre-ui'
 
 export function AlertInverse() {
   return (
@@ -55,7 +55,7 @@ neutral for plain notes, info for reminders, success for done, warning for incom
 
 ```tsx
 import { View } from 'nsh'
-import { Alert } from 'nacre'
+import { Alert } from 'nacre-ui'
 
 export function AlertTones() {
   return (
@@ -78,7 +78,7 @@ Phone: On phones the buttons sit below the text at the alert’s size; destructi
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Alert, Button, TEXT_SIZE } from 'nacre'
+import { Alert, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function AlertRetry() {
   const failed = signal(true)
@@ -121,7 +121,7 @@ With a title, the title takes the tone color, the body drops to the secondary co
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertTitled() {
   return (
@@ -151,7 +151,7 @@ Phone: On phones the button stays to the right of the text, vertically centered,
 
 ```tsx
 import { View } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertInline() {
   return (
@@ -179,7 +179,7 @@ size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Alert, Button, TOUCH } from 'nacre'
+import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertCompact() {
   const open = signal(true)

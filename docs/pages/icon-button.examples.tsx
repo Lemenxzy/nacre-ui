@@ -1,6 +1,6 @@
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
-import type { ColorToken } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function IconButtonUsage() {

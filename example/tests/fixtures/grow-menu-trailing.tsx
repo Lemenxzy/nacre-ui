@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { GrowMenu } from 'nacre'
+import { GrowMenu } from 'nacre-ui'
 
 mount(() => (
   <View class="flex-1 p-6 bg-background">

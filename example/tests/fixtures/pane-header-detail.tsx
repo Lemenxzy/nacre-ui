@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Badge, Button, PaneHeader, SearchField, SeparatedText } from 'nacre'
+import { Badge, Button, PaneHeader, SearchField, SeparatedText } from 'nacre-ui'
 
 // detail 的几种写法：长元素不挤掉标题与关闭、数字、条件渲染；children 条件不成立时回退标题
 mount(() => {

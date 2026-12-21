@@ -1,7 +1,7 @@
 import { Text, View, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, QueryTable } from 'nacre'
-import type { QuerySort } from 'nacre'
+import { Button, QueryTable } from 'nacre-ui'
+import type { QuerySort } from 'nacre-ui'
 
 function TableFocus() {
   const sort = signal<QuerySort | null>(null)

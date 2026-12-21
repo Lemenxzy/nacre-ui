@@ -7,7 +7,7 @@ Status: experimental, Components: RecordDisclosure, joinRecordParts
 ## Import
 
 ```tsx
-import { RecordDisclosure, joinRecordParts } from 'nacre'
+import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Pass the main line as an array of parts, which the component separates with sepa
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre-ui'
 
 const calls = () => [
   {
@@ -71,7 +71,7 @@ pending: while the details are on their way the item stays closed and the chevro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE } from 'nacre-ui'
 
 export function RecordDisclosurePending() {
   const expanded = signal(false)

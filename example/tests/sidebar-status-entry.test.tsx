@@ -1,7 +1,7 @@
 // covers: SidebarStatusEntry
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent, shot } from 'nacre/testing'
+import { separatedTextContent, shot } from 'nacre-ui/testing'
 
 const MENU = 'id:sidebar-status-menu'
 

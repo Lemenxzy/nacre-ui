@@ -17,7 +17,7 @@ files.extend((file, file.name) for file in sorted((root / "distribution").iterdi
 with args.output.open("wb") as output, gzip.GzipFile(filename="", mode="wb", fileobj=output, mtime=0) as stream:
     with tarfile.open(mode="w|", fileobj=stream) as archive:
         for path, name in files:
-            info = tarfile.TarInfo("nacre-site/" + name)
+            info = tarfile.TarInfo("nacre-ui-site/" + name)
             info.mode = 0o644
             info.size = path.stat().st_size
             with path.open("rb") as content:

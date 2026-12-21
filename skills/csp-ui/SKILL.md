@@ -1,11 +1,11 @@
 ---
 name: csp-ui
-description: 用 Nacre（NSH 原生 TSX 组件库）写界面代码时读：查有哪些组件、某个组件怎么用（示例、API、键盘与无障碍）、样式该用哪个 token、缺组件怎么补进库。适用于使用 Nacre 的桌面和移动端界面、文档、画廊及组件库本身。触发词：组件、控件、按钮、输入框、下拉、菜单、对话框、表格、列表、筛选、标签、徽标、toast、token、packages/ui、画廊、组件库。
+description: 用 Nacre UI（NSH 原生 TSX 组件库）写界面代码时读：查有哪些组件、某个组件怎么用（示例、API、键盘与无障碍）、样式该用哪个 token、缺组件怎么补进库。适用于使用 Nacre UI 的桌面和移动端界面、文档、画廊及组件库本身。触发词：组件、控件、按钮、输入框、下拉、菜单、对话框、表格、列表、筛选、标签、徽标、toast、token、packages/ui、画廊、组件库。
 ---
 
 # csp-ui
 
-Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组件设计与验收依据见 `docs/component-standard.md`。
+Nacre UI 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组件设计与验收依据见 `docs/component-standard.md`。
 
 ## 先选设备
 
@@ -25,13 +25,13 @@ Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组�
 顺序：
 
 1. 不确定用哪个组件：`search_components`（或读 llms.txt 的一句话用途）。看「该用 / 不该用」，别凭名字猜：选项多于 10 个用组合框不用选择，查询页筛选用 FilterBar 不自己拼。
-2. 用之前 `get_component` 看示例和 API。示例是可运行的真实代码，使用 `nacre`、`nacre/chat` 或 `nacre/call` 公开入口。
+2. 用之前 `get_component` 看示例和 API。示例是可运行的真实代码，使用 `nacre-ui`、`nacre-ui/chat` 或 `nacre-ui/call` 公开入口。
 3. 属性以 API 表为准，表里没有的属性不要传；类型签名拿不准时读 `src/<组件>.tsx`。
 
 ## 硬规则
 
 - **只用组件库**：app 里不手写按钮、输入框、菜单、对话框、列表行、徽标这类控件，也不从 `nsh` 直接拿 `Menu` / `Overlay` 拼浮层。缺了就先补进库（见下）。
-- **浮层用库的 `Popover`**：挂在触发器上的浮层（表单、日历、说明卡、面板）从 `nacre` 导入 `Popover`（`surface` 选 menu / card），不要直接用 `nsh/base` 的 `Popover` 拼 `FLOAT_CLASS`、`floatStyle()`、`popupMotion()` 和关闭、归焦逻辑。
+- **浮层用库的 `Popover`**：挂在触发器上的浮层（表单、日历、说明卡、面板）从 `nacre-ui` 导入 `Popover`（`surface` 选 menu / card），不要直接用 `nsh/base` 的 `Popover` 拼 `FLOAT_CLASS`、`floatStyle()`、`popupMotion()` 和关闭、归焦逻辑。
 - **颜色只用语义 token**：`bg-background`、`text-muted-foreground`、`border-border`、`bg-selection` 等（`get_tokens` 或 `theme.json`）。不写 `bg-zinc-100`、`text-[#666]`、`rgba(...)`；`nsh check` 不拦，靠自觉。
 - **品牌色四类位置**：品牌青（`primary` / `brand`）只用于「我的、当前的、要马上处理的、链接」。菜单族的指针和方向键共用一行 `menu-current` 淡底，不加内环，已选值保留勾。自绘菜单行复用 `MENU_CURRENT_ROW`，勾用 `menu-indicator`。
 - **桌面尺寸走结构 token**：优先直接传组件的 `size`；自己排版时用 `h-(--control-h-sm)`、`rounded-(--r-control-sm)`，内边距按钮类 `px-(--control-px-sm)`；输入类的值离外缘同样是 13：有 1pt 描边的（输入框、搜索框）`px-(--field-inset-sm)`（描边 1 + 12），没有描边的触发器 `pl-(--field-px-sm)`（13），不自写 `pl-*`。同一行的控件用同一尺寸档（xs / sm / md / lg = 24 / 28 / 32 / 36）。
@@ -42,7 +42,7 @@ Nacre 是 NSH 原生 TSX 组件库。以下源码路径相对包根目录。组�
 - **键盘**：页面分区域包 `FocusRegion`（F6 切换，给入口）；一级内容分区用 `Tabs`，检查器图标页签用 `Tabs variant="rail"`，需要保留草稿或分页时配 `TabPanel`；紧凑的二级页签用 `Segmented tabs`，值筛选用 `Segmented`；不全局绑方向键，焦点落在项上时才绑（ADR 0021）。
 - **动效只取配方**：先选语法（出现、变形、换内容、移动、反馈），再用 `motion.tsx` 的 `MOTION` / `SPRING` / `TRANSITION` / `motionRecipe` / `ContentSwap`；不写 `duration-*`、`transitionDuration`、新弹簧、模糊（CI 的 `ui-motion` 拦，ADR 0019）。
 - **细节规则（component-standard §15）**：复合控件当前项只用底色（D1）；焦点描边按面积减重、不在内容上叠框（D2）；进度 / 最新 / 未读这类状态用 brand 系 token，不用前景黑、不借 info 蓝（D3）；悬停底包住图形不铺满命中区（D4）；一处装饰一种深度手段（D5）；线只有 1pt 一种重量、不叠线（D6）；展开内容对齐标题、上下对称（D7）；面板开合、前进返回、开关图标都要过渡（D8，`animateLayout` / `Swap forward / back / toggle`）；开关图标开态换实心（D9，IconButton `pressedIcon`）；可操作的元素悬停是手形，组件库已带；自己拼可点元素时类名加 `POINTER`（不手写 `cursor-pointer`），能拖的视图给 `col-resize` / `grab`（D10，ADR 0023）；几段内容之间画分隔圆点，不写中点字符（D11）。`node scripts/ui-detail.ts` 拦能静态查的几条。
-- **分隔用圆点，不用字符**：一行里的几段内容（人、时间、状态）用 `SeparatedText`，`parts` 传各段，空段自动跳过，`class` 照抄原来那个 Text；收 `PartedText` 的属性（`PaneHeader` 的 `title` / `detail`、`DrawerHeader`、`PageIntro.detail`、`MediaViewerItem.subtitle`、`SidebarAccount.status`、`GrowMenuFooter.subtitle`、`RecordDisclosure.meta`、`TouchGroup.title`）直接传数组；读屏名、悬停提示、菜单项、通知这类纯文字用 `joinText`（按语言用逗号类标点）。测试按整串文字断言时用 `nacre/testing` 的 `separatedTextContent(parts)` 拼期望值。
+- **分隔用圆点，不用字符**：一行里的几段内容（人、时间、状态）用 `SeparatedText`，`parts` 传各段，空段自动跳过，`class` 照抄原来那个 Text；收 `PartedText` 的属性（`PaneHeader` 的 `title` / `detail`、`DrawerHeader`、`PageIntro.detail`、`MediaViewerItem.subtitle`、`SidebarAccount.status`、`GrowMenuFooter.subtitle`、`RecordDisclosure.meta`、`TouchGroup.title`）直接传数组；读屏名、悬停提示、菜单项、通知这类纯文字用 `joinText`（按语言用逗号类标点）。测试按整串文字断言时用 `nacre-ui/testing` 的 `separatedTextContent(parts)` 拼期望值。
 - **文案进 locales**：组件库自身的示例可写中文，app 里的文案一律 `t('key')`，四语同步。
 
 ## NSH 不是 React

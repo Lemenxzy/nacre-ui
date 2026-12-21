@@ -1,7 +1,7 @@
 // covers: CallPanelHeader
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('来电与拨号表头沿用弹框底色，拨号表头的关闭按钮能关掉面板', async () => {
   const app = await openPage('call-panel-header')

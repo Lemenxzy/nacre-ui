@@ -7,13 +7,13 @@
 ## 引入
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdUsage() {
   return <Kbd>⌘K</Kbd>
@@ -28,7 +28,7 @@ export function KbdUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdKeys() {
   return (
@@ -49,7 +49,7 @@ export function KbdKeys() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Kbd, TEXT_SIZE } from 'nacre'
+import { Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdInline() {
   return (
@@ -75,7 +75,7 @@ export function KbdInline() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, Kbd, TEXT_SIZE } from 'nacre'
+import { Icon, Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdBare() {
   return (

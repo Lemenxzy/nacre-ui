@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { ChoiceChip, TEXT_SIZE } from 'nacre'
+import { ChoiceChip, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const reasons = () => [

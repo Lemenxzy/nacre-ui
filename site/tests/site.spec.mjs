@@ -75,7 +75,7 @@ test('documentation and the component catalog are readable without JavaScript', 
   await page.locator('.catalog-layout a[href="/en/components/select/"]').click()
   await expect(page.getByRole('heading', { name: 'API', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'SelectMenu', exact: true })).toBeVisible()
-  expect(await page.locator('main').textContent()).toContain("from 'nacre'")
+  expect(await page.locator('main').textContent()).toContain("from 'nacre-ui'")
   await page.locator('.nacre-language').click()
   await page.locator('.nav-languages a[hreflang="zh-CN"]').click()
   await expect(page).toHaveURL(/\/components\/select\/$/)
@@ -124,7 +124,7 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
   await expect(copy).toHaveAttribute('title', 'Copy to clipboard')
   await copy.click()
   // 写剪贴板是异步的：等内容真的进去再读
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("import { SelectMenu, SelectTrigger } from 'nacre'")
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("import { SelectMenu, SelectTrigger } from 'nacre-ui'")
   const text = await page.evaluate(() => navigator.clipboard.readText())
   expect(text).toContain('export function SelectUsage()')
   mkdirSync('test-results', { recursive: true })
@@ -411,7 +411,7 @@ test('navigation links to the public GitHub repository in every language', async
   for (const [route, name] of [['/zh-cn/', 'GitHub 仓库'], ['/en/', 'GitHub repository'], ['/ja/', 'GitHub リポジトリ'], ['/zh-hk/', 'GitHub 儲存庫']]) {
     await page.goto(route)
     const link = page.locator('.nacre-nav').getByRole('link', { name, exact: true })
-    await expect(link).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre')
+    await expect(link).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre-ui')
     await expect(link).toBeVisible()
   }
 })
@@ -422,7 +422,7 @@ test('narrow pages with a sidebar move the GitHub link into the menu', async ({ 
   await page.goto('/en/components/select/')
   await expect(page.locator('.nacre-github')).toBeHidden()
   await page.locator('starlight-menu-button button').tap()
-  await expect(page.locator('.mobile-preferences').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre')
+  await expect(page.locator('.mobile-preferences').getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Lemenxzy/nacre-ui')
   await ctx.close()
 })
 
@@ -645,7 +645,7 @@ test('starting the page preview keeps its footer height, so the text below does 
 })
 
 test('the introduction embeds the tour and the film on the site only, in every language', async ({ page, request }) => {
-  for (const [path, titles] of [['/guides/intro/', ['Nacre 30-second tour', 'Nacre film']], ['/zh-cn/guides/intro/', ['Nacre 30 秒介绍视频', 'Nacre 宣传片']]]) {
+  for (const [path, titles] of [['/guides/intro/', ['Nacre UI 30-second tour', 'Nacre UI film']], ['/zh-cn/guides/intro/', ['Nacre UI 30 秒介绍视频', 'Nacre UI 宣传片']]]) {
     await page.goto(path)
     const videos = page.locator('.sl-markdown-content .promo-embed iframe')
     await expect(videos).toHaveCount(2)

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Tag, joinText } from 'nacre'
+import { Tag, joinText } from 'nacre-ui'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'
 

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Card, Slider } from 'nacre'
+import { Button, Card, Slider } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { examplesForDevice } from '../../docs/types'
 import { AvatarUsage } from '../../docs/pages/avatar.examples'

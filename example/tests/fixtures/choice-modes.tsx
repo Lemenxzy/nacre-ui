@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, ChoiceList } from 'nacre'
+import { Button, ChoiceList } from 'nacre-ui'
 
 mount(() => {
   const mode = signal<'single' | 'multiple' | 'tags'>('single')

@@ -1,6 +1,6 @@
 import { Image, Text, View, signal } from 'nsh'
-import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre'
-import type { MediaViewerItem } from 'nacre'
+import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { MediaViewerItem } from 'nacre-ui'
 import { tx } from '../i18n'
 
 /** 演示用的「照片」：画廊没有照片资源，用彩色 SVG 拼几张横竖不同的图 */

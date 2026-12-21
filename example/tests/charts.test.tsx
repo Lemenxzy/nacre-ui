@@ -1,9 +1,9 @@
 // covers: ColumnChart, BarList, StatStrip
 import { expect, test } from 'nsh/test'
-import { columnLabelStep } from 'nacre'
+import { columnLabelStep } from 'nacre-ui'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
-import { separatedTextContent } from 'nacre/testing'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('标签隔格：放得下全标，放不下按 2 / 3 / 4 / 6 / 8 / 12 隔格', () => {
   expect(columnLabelStep(10, 440)).toBe(1)

@@ -7,15 +7,15 @@ Status: stable, Components: Cascader, TouchCascader, TouchCascaderSheet
 ## Import
 
 ```tsx
-import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre'
+import { Cascader, TouchCascader, TouchCascaderSheet } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: 'Account', children: [{ value: 'open', label: 'Account opening', children: [] }, { value: 'close', label: 'Account closure', children: [] }] },
@@ -40,7 +40,7 @@ TouchCascader provides a trigger. Use TouchCascaderSheet with open and onClose f
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchCascader } from 'nacre'
+import { TouchCascader } from 'nacre-ui'
 
 export function CascaderTouchPicker() {
   const value = signal<string[]>([])
@@ -61,8 +61,8 @@ Invalid and disabled; pair invalid with Field for the error text. When disabled 
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
   { value: 'acct', label: 'Account', children: [{ value: 'open', label: 'Account opening', children: [] }, { value: 'close', label: 'Account closure', children: [] }] },
@@ -85,8 +85,8 @@ After drilling down, a breadcrumb “‹ Category / Trading / HK stocks” appea
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trade = (): CascaderNode[] => [
   {
@@ -116,8 +116,8 @@ searchText holds the names in three languages (newline-separated); search matche
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Cascader } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Cascader } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 
 const trilingual = (): CascaderNode[] => [
   {

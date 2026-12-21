@@ -1,6 +1,6 @@
 import type { InputRef, ViewRef } from 'nsh'
 import { signal, Text, View } from 'nsh'
-import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem, SeparatedText } from 'nacre'
+import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem, SeparatedText } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { g, pageLabel } from './lang'
 import { TileArt } from './TileArt'

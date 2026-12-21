@@ -1,10 +1,10 @@
 // covers: Badge, Button, Segmented, SearchField, ToastHost, QueryTable, Pager, SelectionBar, RowActionsCell, FilterBar, FilterChip, KeywordSearch, RangeEditor, Sidebar, SidebarGroup, SidebarItem, Kbd, ListRow, StatCard
 import { expect, open, test } from 'nsh/test'
-import { formatBadge, holdPopup, popupOpen, SKELETON_DELAY, setUiLocale, setUiText, uiText } from 'nacre'
-import { shot } from 'nacre/testing'
+import { formatBadge, holdPopup, popupOpen, SKELETON_DELAY, setUiLocale, setUiText, uiText } from 'nacre-ui'
+import { shot } from 'nacre-ui/testing'
 import { signal } from 'nsh'
 import neutral from '../theme/neutral.json'
-import type { UiLocale } from 'nacre'
+import type { UiLocale } from 'nacre-ui'
 
 test('uiText: defaults are zh-CN with placeholders; an app resolver overrides, undefined falls back', () => {
   expect(uiText('ui.table.total_items', { value: 3 })).toBe('总计 3 条')

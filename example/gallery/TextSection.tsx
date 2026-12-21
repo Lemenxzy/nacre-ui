@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Card, uiText, SeparatedText } from 'nacre'
+import { Card, uiText, SeparatedText } from 'nacre-ui'
 import { Section } from './Section'
 
 /** 字阶样张：nsh.json tailwind.fontSize 的桌面各档（字号 / 行高），配各自的典型用途；代码里经 TEXT_SIZE 取 */

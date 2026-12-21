@@ -1,7 +1,7 @@
 import { Text, View, computed, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
-import type { CommandPaletteItem } from 'nacre'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const COMMANDS = (): CommandPaletteItem[] => [

@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { PresenceDot, Pill } from 'nacre'
+import { PresenceDot, Pill } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, PresenceDot, TEXT_SIZE } from 'nacre'
+import { Pill, PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceUsage() {
   return (
@@ -35,7 +35,7 @@ online / break / offline / neutral / error 五种；离线是空心圈，不只�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { PresenceDot, TEXT_SIZE } from 'nacre'
+import { PresenceDot, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceDots() {
   return (
@@ -71,7 +71,7 @@ Pill 有 kind 时是状态圆点 + 文字；不给 kind 是纯文字胶囊，放
 
 ```tsx
 import { View } from 'nsh'
-import { Pill } from 'nacre'
+import { Pill } from 'nacre-ui'
 
 export function PresencePills() {
   return (
@@ -97,7 +97,7 @@ Pill 放在主色实底上时用 surface="inverse"，标签使用该表面的前
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, TEXT_SIZE } from 'nacre'
+import { Pill, TEXT_SIZE } from 'nacre-ui'
 
 export function PresenceInverse() {
   return (
@@ -120,7 +120,7 @@ ring 让圆点放大到 12 并加一圈底色描边，作为 Avatar 的 badge �
 
 ```tsx
 import { View } from 'nsh'
-import { Avatar, PresenceDot } from 'nacre'
+import { Avatar, PresenceDot } from 'nacre-ui'
 
 export function PresenceOnAvatar() {
   return (

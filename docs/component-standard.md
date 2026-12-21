@@ -1,6 +1,6 @@
 # 组件标准与基线
 
-Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色和风格参数见[设计 token](tokens.md)。本指南中的路径均相对组件包根目录。
+Nacre UI 的组件使用同一套 API、颜色、结构值和交互规则。颜色和风格参数见[设计 token](tokens.md)。本指南中的路径均相对组件包根目录。
 
 [移动端设计规范](md/mobile.md)适用于手机和触控预览。桌面与手机共用公开 API、语义色和组件状态，各端使用自己的尺寸和交互。触控示例与验收见[手机画廊](mobile.md)。
 
@@ -176,7 +176,7 @@ Nacre 的组件使用同一套 API、颜色、结构值和交互规则。颜色�
 
 - 一份源产出两种形态：`docs/pages/<key>.ts`（元数据，纯数据）+ `<key>.examples.tsx`（示例，一个示例一个导出函数）→ 画廊组件页（给人看）与 `docs/md/<key>.md`、`docs/llms.txt`、`docs/llms-full.txt`（给 AI 编程助手看）。新页在 `docs/pages/index.ts` 登记，`example/gallery/pages.tsx` 的页面挂上 `doc` 与 `examples`。
 - 组件页结构固定：标题区（状态、复制给 AI）→ 用法 → 引入 → 示例（预览 / 代码）→ 更多（画廊专有节）→ 键盘与无障碍 → 该用 / 不该用 → API → 相关；右侧本页目录，底部上一页 / 下一页。
-- 示例就是展示代码：写成用户会照抄的样子（受控值、真实文案），不引用画廊内部的辅助组件；用到的顶层常量与 import 由 `scripts/ui-docs.ts` 一起带上，生成的导入按符号使用 `nacre`、`nacre/chat` 或 `nacre/call`。
+- 示例就是展示代码：写成用户会照抄的样子（受控值、真实文案），不引用画廊内部的辅助组件；用到的顶层常量与 import 由 `scripts/ui-docs.ts` 一起带上，生成的导入按符号使用 `nacre-ui`、`nacre-ui/chat` 或 `nacre-ui/call`。
 - 改了 `docs/pages` 跑 `node scripts/ui-docs.ts`；CI `ui-check` 跑 `--check`。
 - 多语言（ADR 0018）：正文写中文，英文写在同一文件的 `en` 字段（标题、摘要、示例标题与说明、键盘行为、无障碍、该用 / 不该用），繁中读中文、日文读英文；示例里给人看的演示文字写成 `tx('中', 'En', '日'?, '繁'?)`，只在组件函数里调（模块顶层不跟语言）。生成物多出 `docs/md/en/`、`llms.en.txt`、`llms-full.en.txt`；`--check` 报英文缺几页。
 

@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Badge, Button, Sidebar, SidebarItem } from 'nacre'
+import { Badge, Button, Sidebar, SidebarItem } from 'nacre-ui'
 
 /** 侧栏收起 / 展开：同一个角标在行尾与图标角之间挪动，只建一次（之前收起、展开各建一份） */
 let made = 0

@@ -7,7 +7,7 @@ Status: experimental, Components: ChatSystemLine
 ## Import
 
 ```tsx
-import { ChatSystemLine } from 'nacre/chat'
+import { ChatSystemLine } from 'nacre-ui/chat'
 ```
 
 ## System messages and recall notices
@@ -16,8 +16,8 @@ Pass continued on subsequent events of the same kind to bring them closer while 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre'
-import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, LongPressMenu, TEXT_SIZE, TOUCH, openContextMenu } from 'nacre-ui'
+import { ChatBubble, ChatDatePill, ChatMessage, ChatSystemLine, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatSystemLineUsage() {
   const customer = () => 'Chen Zhiyuan'

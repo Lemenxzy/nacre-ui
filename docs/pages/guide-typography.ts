@@ -33,7 +33,7 @@ export const doc: GuideDoc = {
 
 \`\`\`tsx
 import { TextView } from 'nsh/base'
-import { proseClasses } from 'nacre'
+import { proseClasses } from 'nacre-ui'
 
 <TextView markdown={notice.content} links="open" classes={proseClasses('article')} />
 <TextView markdown={message.text} links="open" classes={proseClasses('message', 'text-bubble-self-foreground')} />
@@ -86,7 +86,7 @@ The second argument adds classes to the root, \`text-foreground\` by default; in
 
 \`\`\`tsx
 import { TextView } from 'nsh/base'
-import { proseClasses } from 'nacre'
+import { proseClasses } from 'nacre-ui'
 
 <TextView markdown={notice.content} links="open" classes={proseClasses('article')} />
 <TextView markdown={message.text} links="open" classes={proseClasses('message', 'text-bubble-self-foreground')} />

@@ -7,7 +7,7 @@ Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, 
 ## Import
 
 ```tsx
-import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Mark the current page with selected (a neutral fill and weight 500; the icon sta
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -54,7 +54,7 @@ For desktop navigation, set rail on Sidebar and collapsed on its groups and item
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -92,7 +92,7 @@ collapsible turns the group title into a disclosure button; open / onOpenChange 
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
 
 export function SidebarGroups() {
   const current = signal('profile')
@@ -126,7 +126,7 @@ collapsed: the in-card sidebar shrinks to a 48-wide column of icons; group title
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
 
 export function SidebarCollapsible() {
   const current = signal('profile')
@@ -173,7 +173,7 @@ SidebarAccount goes at the very bottom of the sidebar card: the avatar carries t
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre'
+import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
@@ -216,7 +216,7 @@ When a row ends with extra information (the page it belongs to), accessibilityLa
 
 ```tsx
 import { Text } from 'nsh'
-import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre'
+import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (

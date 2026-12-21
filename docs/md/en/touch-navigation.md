@@ -7,7 +7,7 @@ Status: experimental, Components: TouchNavigationBar, TouchTabBar, TouchTabBarAc
 ## Import
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 ```
 
 ## Switch destinations
@@ -16,7 +16,7 @@ Tap Chats or Me in the bottom bar. The title and the selected tab both follow th
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 
 export function TouchNavigationUsage() {
   const tabs = () => [

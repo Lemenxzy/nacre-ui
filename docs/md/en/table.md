@@ -7,7 +7,7 @@ Status: stable, Components: QueryTable, Pager, ColumnSettingsButton, RowActionsC
 ## Import
 
 ```tsx
-import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre'
+import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ Minimal usage: column definitions plus row data. Numeric columns are right-align
 
 ```tsx
 import { View, token } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -54,8 +54,8 @@ Set rowActions for per-row commands. inlineActions controls how many are visible
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -106,8 +106,8 @@ Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdraw
 
 ```tsx
 import { View, computed, signal } from 'nsh'
-import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { FilterField, FilterValues, QueryColumn } from 'nacre'
+import { FilterBar, QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { FilterField, FilterValues, QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -170,8 +170,8 @@ Put an icon-only ColumnSettingsButton (iconOnly) over the right end of the heade
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ColumnSettingsButton, QueryTable } from 'nacre'
-import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton, QueryTable } from 'nacre-ui'
+import type { ColumnSettings, QueryColumn, TableDensityValue } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -214,8 +214,8 @@ footer gives the content of a last row by column key: it comes after the last da
 
 ```tsx
 import { View } from 'nsh'
-import { QueryTable } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -260,8 +260,8 @@ expanded names the row and renderExpanded gives the content below it (details, a
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { QueryTable, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 
@@ -316,8 +316,8 @@ An autoFit column is as wide as its widest text; a column with its own render na
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Avatar, QueryTable, TEXT_SIZE } from 'nacre'
-import type { QueryColumn } from 'nacre'
+import { Avatar, QueryTable, TEXT_SIZE } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
 

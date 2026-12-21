@@ -7,7 +7,7 @@ Status: experimental, Components: Timeline
 ## Import
 
 ```tsx
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Give each item an id, a time (pre-formatted, on the line above the content) and 
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineUsage() {
   return (
@@ -48,7 +48,7 @@ Use marker’s status colors for stages that carry meaning, like a call’s; mar
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE } from 'nacre'
+import { Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineCurrent() {
   return (
@@ -84,7 +84,7 @@ timePlacement="start" puts the time in a column left of the dot (right-aligned, 
 
 ```tsx
 import { View } from 'nsh'
-import { Timeline } from 'nacre'
+import { Timeline } from 'nacre-ui'
 
 export function TimelineTimeStart() {
   return (
@@ -109,7 +109,7 @@ collapseAfter={N}: beyond N items only the first N show, followed by a “Show M
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Timeline } from 'nacre'
+import { Button, Timeline } from 'nacre-ui'
 
 export function TimelineCollapse() {
   const steps = [
@@ -144,7 +144,7 @@ For ordered steps such as an approval flow: nodes already passed use marker="don
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Timeline, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
@@ -196,7 +196,7 @@ orientation="horizontal": progress from left to right (account opening stages, t
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre'
+import { Timeline, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 
 export function TimelineHorizontal() {
   return (
@@ -274,7 +274,7 @@ content can combine several lines and tags; the connector stretches with it and 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Tag, Timeline, TEXT_SIZE } from 'nacre'
+import { Tag, Timeline, TEXT_SIZE } from 'nacre-ui'
 
 export function TimelineRich() {
   return (

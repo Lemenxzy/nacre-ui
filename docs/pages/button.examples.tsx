@@ -1,6 +1,6 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre'
-import { ChatBubble, chatTextClass } from 'nacre/chat'
+import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
+import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
 export function ButtonUsage() {

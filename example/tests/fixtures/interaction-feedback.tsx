@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, CopyButton, Segmented } from 'nacre'
+import { Button, CopyButton, Segmented } from 'nacre-ui'
 
 mount(() => {
   const selection = signal<'all' | 'mine'>('all')

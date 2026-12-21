@@ -1,5 +1,5 @@
 import { Storage, computed, signal } from 'nsh'
-import { toast } from 'nacre'
+import { toast } from 'nacre-ui'
 import gallery from '../../docs/gallery.json'
 import { tx } from '../../docs/i18n'
 import { examplesForDevice, type PreviewDevice } from '../../docs/types'

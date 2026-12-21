@@ -1,7 +1,7 @@
 // covers: RecordDisclosure
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { separatedTextContent } from 'nacre/testing'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('RecordDisclosure：点头部展开收起，内容第一次展开才挂载，收起后留着；一次只展开一条', async () => {
   const app = await openPage('record-disclosure')

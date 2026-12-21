@@ -2,17 +2,17 @@
 // 「总览」仍铺旧的 *Section（基线测试与评分用），这里的 testID 一律带 `demo-` 前缀，和总览不重名。
 import { Image, Text, View, createMotion, effect, signal, token } from 'nsh'
 import type { JSX, Tokens, ViewRef } from 'nsh'
-import { CONTROL_SIZES, controlTokenNames, SeparatedText, EMPTY_VALUE } from 'nacre'
+import { CONTROL_SIZES, controlTokenNames, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import { ICONS_VARIABLE } from '../../src/icons.generated'
 
 const COMPARE: IconName[] = ['check', 'bell', 'chat', 'search', 'send', 'trash', 'sparkles', 'loader', 'phone', 'arrow-right', 'pencil', 'mail']
-import type { ControlSize, TokenFamily } from 'nacre'
+import type { ControlSize, TokenFamily } from 'nacre-ui'
 import {
   Avatar, Badge, Button, CheckBox, CheckRow, Divider, DropdownMenu, EmptyState, HelpTip, Highlight, ICONS, Icon, IconButton, Kbd, Pill,
   PresenceDot, RadioGroup, RadioRow, SearchField, Segmented, SelectMenu, SelectTrigger, Skeleton, Slider, Switch, TextField,
   Disclosure, DisclosureRow, TooltipLabel, textTooltip, toast, Cascader, GrowMenu, GrowMenuFooter, Field, MOTION, Presence, ContentSwap, Dialog, DialogPanel, Card, Enter, PopLayer, Chevron,
-} from 'nacre'
-import type { ButtonVariant, IconName, Leave } from 'nacre'
+} from 'nacre-ui'
+import type { ButtonVariant, IconName, Leave } from 'nacre-ui'
 import { AGENTS, TREE } from './MenuSection'
 import { tx } from '../../docs/i18n'
 import { Section } from './Section'

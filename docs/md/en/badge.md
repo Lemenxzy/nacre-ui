@@ -7,14 +7,14 @@ Status: stable, Components: Badge
 ## Import
 
 ```tsx
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Badge, Button, TEXT_SIZE } from 'nacre'
+import { Badge, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeUsage() {
   const unread = signal(3)
@@ -41,7 +41,7 @@ Always a solid brand-strong fill, 18 high; 0 renders nothing at all, and over 99
 
 ```tsx
 import { View } from 'nsh'
-import { Badge } from 'nacre'
+import { Badge } from 'nacre-ui'
 
 export function BadgeCounts() {
   return (
@@ -61,7 +61,7 @@ With ring, a count appears as an 8pt dot with a cutout border. Desktop Sidebar r
 
 ```tsx
 import { View } from 'nsh'
-import { Badge, Icon } from 'nacre'
+import { Badge, Icon } from 'nacre-ui'
 
 export function BadgeRing() {
   return (
@@ -89,7 +89,7 @@ label gives screen readers a full phrase (“3 pending messages”); without it,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeLabel() {
   return (
@@ -113,7 +113,7 @@ dot: an 8pt solid dot that says “something is here” without saying how many.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Badge, TEXT_SIZE } from 'nacre'
+import { Badge, TEXT_SIZE } from 'nacre-ui'
 
 export function BadgeDot() {
   return (

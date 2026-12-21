@@ -7,13 +7,13 @@ Status: stable, Components: Kbd
 ## Import
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdUsage() {
   return <Kbd>⌘K</Kbd>
@@ -28,7 +28,7 @@ One combination goes in one keycap, with modifiers first in macOS order ⌃⌥�
 
 ```tsx
 import { View } from 'nsh'
-import { Kbd } from 'nacre'
+import { Kbd } from 'nacre-ui'
 
 export function KbdKeys() {
   return (
@@ -49,7 +49,7 @@ In help and empty-state sentences, the keycap sits on the same line as the text,
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Kbd, TEXT_SIZE } from 'nacre'
+import { Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdInline() {
   return (
@@ -75,7 +75,7 @@ Use bare inside a control that already has a translucent fill (a search entry), 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Icon, Kbd, TEXT_SIZE } from 'nacre'
+import { Icon, Kbd, TEXT_SIZE } from 'nacre-ui'
 
 export function KbdBare() {
   return (

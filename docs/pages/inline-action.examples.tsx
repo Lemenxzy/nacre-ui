@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { InlineAction, InlineLink, Icon, TEXT_SIZE } from 'nacre'
+import { InlineAction, InlineLink, Icon, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 export function InlineActionUsage() {
   const count = signal(0)

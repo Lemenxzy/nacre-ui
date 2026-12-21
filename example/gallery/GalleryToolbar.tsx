@@ -1,6 +1,6 @@
 import type { JSX } from 'nsh'
 import { Text, View, signal, windowSize } from 'nsh'
-import { Button, FocusRegion, IconButton, Segmented, SelectMenu, SelectTrigger, getIconStyle, setIconStyle } from 'nacre'
+import { Button, FocusRegion, IconButton, Segmented, SelectMenu, SelectTrigger, getIconStyle, setIconStyle } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { DOC_LOCALES, LOCALE_LABELS, type DocLocale } from '../../docs/locale'
 import { g, galleryLocale, setGalleryLocale } from './lang'

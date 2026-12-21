@@ -7,14 +7,14 @@ Status: experimental, Components: TimeField
 ## Import
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldUsage() {
   const time = signal('09:30')
@@ -31,7 +31,7 @@ Keeps the current value and skips keyboard focus.
 Phone: Keeps the current time, dimmed and not editable.
 
 ```tsx
-import { TimeField } from 'nacre'
+import { TimeField } from 'nacre-ui'
 
 export function TimeFieldDisabled() {
   return <TimeField testID="demo-time-disabled" accessibilityLabel="End time" value="18:00" onChange={() => {}} disabled />

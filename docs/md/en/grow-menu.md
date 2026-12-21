@@ -7,7 +7,7 @@ Status: experimental, Components: GrowMenu, GrowMenuFooter, GrowMenuTrigger, Men
 ## Import
 
 ```tsx
-import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre'
+import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ left / bottom / width place and size the panel in the window, with its bottom ed
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuUsage() {
   const open = signal(false)
@@ -80,7 +80,7 @@ Give the trigger and footer the same content. The localized label names the butt
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
+import { GrowMenu, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function GrowMenuTriggerUsage() {
   const open = signal(false)
@@ -124,7 +124,7 @@ When the sidebar shows icons only, the panel keeps the menu width (it does not s
 ```tsx
 import { signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter } from 'nacre-ui'
 
 export function GrowMenuCollapsed() {
   const open = signal(false)

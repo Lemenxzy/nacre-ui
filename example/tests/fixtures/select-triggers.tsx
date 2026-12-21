@@ -1,5 +1,5 @@
 import { Text, View, mount } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const options = [{ value: 'a', label: 'A' }]
 

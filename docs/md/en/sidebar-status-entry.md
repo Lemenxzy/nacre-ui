@@ -7,7 +7,7 @@ Status: experimental, Components: SidebarStatusEntry
 ## Import
 
 ```tsx
-import { SidebarStatusEntry } from 'nacre'
+import { SidebarStatusEntry } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ trailing shows the status (offline / HK line, Online / an error), action holds o
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { IconButton, PresenceDot, SidebarStatusEntry, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryUsage() {
   const open = signal(false)
@@ -60,7 +60,7 @@ Only the icon remains, with the overlay status dot at its bottom-right (like the
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre'
+import { PresenceDot, SidebarStatusEntry, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SidebarStatusEntryCollapsed() {
   const open = signal(false)

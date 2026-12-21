@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre'
+import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TimelineUsage() {

@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre'
+import { MediaButton, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 /** 演示用的「图片」：画廊里没有照片资源，用色块代替 */

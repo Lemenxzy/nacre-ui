@@ -1,5 +1,5 @@
 import { cleanup, computed, effect, signal, untracked } from 'nsh'
-import { TOUCH, TOUCH_PAGE_TOKENS } from 'nacre'
+import { TOUCH, TOUCH_PAGE_TOKENS } from 'nacre-ui'
 import { controlCompanions } from '../../src/style'
 import { tx } from '../../docs/i18n'
 import { InviteCard } from '../../docs/pages/select.examples'

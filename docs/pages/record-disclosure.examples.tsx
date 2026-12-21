@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre'
+import { RecordDisclosure, Tag, TEXT_SIZE, joinRecordParts } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const calls = () => [

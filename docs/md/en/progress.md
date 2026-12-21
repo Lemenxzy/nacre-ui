@@ -7,7 +7,7 @@ Status: experimental, Components: Progress, RatioBar, SegmentBar
 ## Import
 
 ```tsx
-import { Progress, RatioBar, SegmentBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ value / max give the progress (max is 100 by default), and label says what is ha
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Progress, TEXT_SIZE } from 'nacre'
+import { Button, Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressUsage() {
   const done = signal(3)
@@ -50,7 +50,7 @@ Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), thi
 
 ```tsx
 import { Text, View } from 'nsh'
-import { RatioBar, TEXT_SIZE } from 'nacre'
+import { RatioBar, TEXT_SIZE } from 'nacre-ui'
 
 export function RatioReading() {
   const label = 'Remaining credit'
@@ -76,7 +76,7 @@ export function RatioReading() {
 
 ```tsx
 import { View } from 'nsh'
-import { SegmentBar } from 'nacre'
+import { SegmentBar } from 'nacre-ui'
 
 export function SegmentComposition() {
   return (
@@ -102,7 +102,7 @@ Phone: On phones sm is 4 pt (default) and md 6 pt, like the iOS progress view, w
 
 ```tsx
 import { View } from 'nsh'
-import { Progress } from 'nacre'
+import { Progress } from 'nacre-ui'
 
 export function ProgressSizes() {
   return (
@@ -120,7 +120,7 @@ indeterminate: when the total is unknown (waiting on the server, in a queue), th
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Progress, TEXT_SIZE } from 'nacre'
+import { Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressIndeterminate() {
   return (

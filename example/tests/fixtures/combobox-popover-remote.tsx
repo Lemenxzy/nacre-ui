@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, ComboboxPopover, MENU_CURRENT_TEXT, TEXT_SIZE } from 'nacre'
-import type { ComboboxOption } from 'nacre'
+import { Button, ComboboxPopover, MENU_CURRENT_TEXT, TEXT_SIZE } from 'nacre-ui'
+import type { ComboboxOption } from 'nacre-ui'
 
 /** 模拟的服务端答复时间（测试用手动时钟推进）：结果在浮层开着时回来，不靠点浮层外面的按钮（点外面会关掉浮层） */
 const LATENCY = 1000

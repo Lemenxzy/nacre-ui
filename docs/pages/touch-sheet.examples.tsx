@@ -1,5 +1,5 @@
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TouchSheetSearch() {

@@ -7,9 +7,9 @@ import {
   Alert, Avatar, Button, Card, ColumnChart, DescriptionItem, DescriptionList, Disclosure, DisclosureContent, Field, HelpTip,
   IconButton, InlineAction, LineChart, ListRow, PaneHeader, RadioGroup, RadioRow, RecordDisclosure, RetryRow, SectionHeader, SelectTrigger, Sparkline,
   StatCard, StatCardGroup, StatStrip, Tag, TextField, Timeline, TouchGroup, TouchRow, TouchSheet, TEXT_SIZE, EMPTY_VALUE,
-} from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
-import { CallPanelHeader } from 'nacre/call'
+} from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
+import { CallPanelHeader } from 'nacre-ui/call'
 
 const HOURS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00']
 const CHATS = [4, 8, 13, 19, 16, 22, 30, 25, 17, 12, 10, 7, 5]

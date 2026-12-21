@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 /** 没有选项的下拉：「暂无选项」在浮层里上下左右居中 */
 const value = signal<string | null>(null)

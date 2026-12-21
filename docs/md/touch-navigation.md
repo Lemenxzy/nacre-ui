@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 ```
 
 ## 切换一级页面
@@ -16,7 +16,7 @@ import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre'
+import { TouchNavigationBar, TouchTabBar, TouchTabBarAction } from 'nacre-ui'
 
 export function TouchNavigationUsage() {
   const tabs = () => [

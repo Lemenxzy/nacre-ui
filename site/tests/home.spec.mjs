@@ -268,7 +268,7 @@ for (const en of [false, true]) {
       await lab.getByRole('radio', { name, exact: true }).check()
       const md = readFileSync(`../docs/md${en ? '/en' : ''}/${key}.md`, 'utf8')
       const source = await lab.locator('pre:visible').textContent()
-      expect(source).toContain("from 'nacre'")
+      expect(source).toContain("from 'nacre-ui'")
       expect(md).toContain(source)
       const code = lab.getByRole('button', { name: en ? 'Copy code' : '复制代码' })
       await code.click()

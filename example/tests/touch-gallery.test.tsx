@@ -146,7 +146,7 @@ test('手机排版仅在启用数据页主题后调整行高和投影，分组�
 test('手机排版和投影调节反映到预览与复制的主题，收起调节区保留样例和设置', async () => {
   const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'ios', width: 390, height: 844, clock: {} })
   await app.waitFor('id:home-count')
-  expect(app.spanStyle('text:289').fontSize).toBeGreaterThan(app.spanStyle('text:Nacre >> nth=0').fontSize)
+  expect(app.spanStyle('text:289').fontSize).toBeGreaterThan(app.spanStyle('text:Nacre UI >> nth=0').fontSize)
   expect(app.layout('id:touch-hero-title')!.x).toBe(app.layout('id:home-count')!.x)
   await app.press('id:touch-lab')
   const title = () => app.spanStyle('text:邀请成员').fontSize

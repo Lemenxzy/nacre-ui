@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, FormGroup, FormRow, SelectMenu, SelectTrigger, SwatchPicker, Switch, TextField } from 'nacre'
+import { Button, FormGroup, FormRow, SelectMenu, SelectTrigger, SwatchPicker, Switch, TextField } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const LANGS = [

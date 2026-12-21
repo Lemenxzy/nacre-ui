@@ -1,7 +1,7 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { splitActions } from 'nacre'
-import { separatedTextContent } from 'nacre/testing'
+import { splitActions } from 'nacre-ui'
+import { separatedTextContent } from 'nacre-ui/testing'
 
 test('自带 render 的格子读本行其他字段：翻页后换成新一页的行（FINDINGS 136）', async () => {
   const app = await openPage('table')

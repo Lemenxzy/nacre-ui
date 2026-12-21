@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TouchComposer, TouchGroup, TEXT_SIZE, TOUCH } from 'nacre'
+import { Icon, TextField, TouchComposer, TouchGroup, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TextFieldDial() {

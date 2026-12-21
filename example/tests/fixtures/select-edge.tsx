@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Icon, PaneHeader, SelectMenu, SelectTrigger } from 'nacre'
+import { Icon, PaneHeader, SelectMenu, SelectTrigger } from 'nacre-ui'
 
 /** 带图标、定宽 96（fitTrigger={false}）的触发器贴着窗口右缘：内容要的宽放不下，浮层改成右沿对齐 */
 const LANGS = [

@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Button, Card, Divider, Icon, IconButton, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Button, Card, Divider, Icon, IconButton, SectionHeader, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DividerUsage() {

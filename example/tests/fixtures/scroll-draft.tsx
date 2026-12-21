@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, ScrollArea, TextField } from 'nacre'
+import { Button, ScrollArea, TextField } from 'nacre-ui'
 
 mount(() => {
   const fade = signal(false)

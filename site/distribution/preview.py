@@ -1,4 +1,4 @@
-"""Open a prebuilt Nacre documentation site on the loopback interface."""
+"""Open a prebuilt Nacre UI documentation site on the loopback interface."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -35,7 +35,7 @@ if __name__ == "__main__":
     handler = partial(PreviewHandler, directory=str(directory))
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"Nacre  {url}", flush=True)
+        print(f"Nacre UI  {url}", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         try:

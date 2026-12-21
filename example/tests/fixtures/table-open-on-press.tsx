@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { QueryTable } from 'nacre'
+import { QueryTable } from 'nacre-ui'
 
 function TableOpenOnPress() {
   const opened = signal<string[]>([])

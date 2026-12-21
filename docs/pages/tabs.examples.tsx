@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre'
-import type { IconTabItem, TabItem } from 'nacre'
+import { Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
 import { tx } from '../i18n'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'

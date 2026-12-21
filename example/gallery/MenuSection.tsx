@@ -1,7 +1,7 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, Cascader, DropdownMenu, GrowMenu, GrowMenuFooter, Highlight, IconButton, Segmented, SelectMenu, SelectTrigger, EMPTY_VALUE } from 'nacre'
-import type { CascaderNode } from 'nacre'
+import { Avatar, Button, Cascader, DropdownMenu, GrowMenu, GrowMenuFooter, Highlight, IconButton, Segmented, SelectMenu, SelectTrigger, EMPTY_VALUE } from 'nacre-ui'
+import type { CascaderNode } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { Section } from './Section'
 

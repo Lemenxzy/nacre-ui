@@ -1,7 +1,7 @@
 // covers: MediaButton
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('MediaButton：读作按钮、读屏名是 label，点了调 onPress', async () => {
   const app = await openPage('media-button')

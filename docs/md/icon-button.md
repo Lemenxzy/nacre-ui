@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonUsage() {
   const copied = signal(false)
@@ -35,7 +35,7 @@ ghost 无底（默认），用在工具栏与行内；primary 主色实底只给
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonVariants() {
   return (
@@ -55,7 +55,7 @@ export function IconButtonVariants() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -76,7 +76,7 @@ xs 24 / sm 28（默认）/ md 32 / lg 36，宽 = 高，跟结构 token control-h
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
@@ -96,7 +96,7 @@ surface 说明它放在哪一层（只对 ghost 生效）：inverse 放在主色
 
 ```tsx
 import { Text, View } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
 
 export function IconButtonSurfaces() {
   return (
@@ -120,8 +120,8 @@ icon 也可以是渲染函数：按钮把该用的 size 与 color（跟尺寸档
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre'
-import type { ColorToken } from 'nacre'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
 
 export function IconButtonCustomIcon() {
   const open = signal(false)
@@ -156,7 +156,7 @@ shortcut 排在悬停提示的文案右侧、淡一档；不要把快捷键拼�
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre'
+import { IconButton } from 'nacre-ui'
 
 export function IconButtonShortcut() {
   return (

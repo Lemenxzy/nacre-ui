@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { CallPanelHeader } from 'nacre/call'
+import { CallPanelHeader } from 'nacre-ui/call'
 ```
 
 ## 来电与拨号表头
@@ -16,8 +16,8 @@ import { CallPanelHeader } from 'nacre/call'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
+import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
 
 export function CallPanelHeaderExample() {
   const hotline = '香港热线'

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Progress, RatioBar, SegmentBar } from 'nacre'
+import { Progress, RatioBar, SegmentBar } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ value / max 给进度（max 默认 100），label 写在做什么；横向撑满
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Progress, TEXT_SIZE } from 'nacre'
+import { Button, Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressUsage() {
   const done = signal(3)
@@ -50,7 +50,7 @@ export function ProgressUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { RatioBar, TEXT_SIZE } from 'nacre'
+import { RatioBar, TEXT_SIZE } from 'nacre-ui'
 
 export function RatioReading() {
   const label = '剩余额度'
@@ -76,7 +76,7 @@ export function RatioReading() {
 
 ```tsx
 import { View } from 'nsh'
-import { SegmentBar } from 'nacre'
+import { SegmentBar } from 'nacre-ui'
 
 export function SegmentComposition() {
   return (
@@ -102,7 +102,7 @@ sm 2pt（默认）放在对话框、卡片里一行文字下面；md 4pt 给单�
 
 ```tsx
 import { View } from 'nsh'
-import { Progress } from 'nacre'
+import { Progress } from 'nacre-ui'
 
 export function ProgressSizes() {
   return (
@@ -120,7 +120,7 @@ indeterminate：不知道总量（等服务端、排队）时整条缓慢呼吸�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Progress, TEXT_SIZE } from 'nacre'
+import { Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressIndeterminate() {
   return (

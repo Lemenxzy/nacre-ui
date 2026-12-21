@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { joinText, EMPTY_VALUE } from 'nacre'
+import { joinText, EMPTY_VALUE } from 'nacre-ui'
 
 /**
  * 示例的状态回显：一行弱化的「示例状态 值」。值给测试读（testID 在值上），也让看画廊的人看出操作生效了；

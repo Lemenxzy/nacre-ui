@@ -1,7 +1,7 @@
 // covers: MenuContent
 import { expect, test } from 'nsh/test'
 import { checkedOf, openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('MenuContent：组标题、项、禁用、危险项都在；选一项回调 onSelect 并收起，焦点回到触发器', async () => {
   const app = await openPage('dropdown-menu')

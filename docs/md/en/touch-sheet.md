@@ -7,7 +7,7 @@ Status: experimental, Components: TouchSheet, TouchSheetFrame, TouchSearchField,
 ## Import
 
 ```tsx
-import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre-ui'
 ```
 
 ## Search and select
@@ -16,7 +16,7 @@ Tap the language field and type to filter the list. Choosing a result dismisses 
 
 ```tsx
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 
 export function TouchSheetSearch() {
   const open = signal(false)

@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { SeparatedText, SeparatorDot } from 'nacre'
+import { SeparatedText, SeparatorDot } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ parts 传各段，空串、null、undefined、false 自动跳过。class 照抄�
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextUsage() {
   const agent = '林嘉怡'
@@ -39,7 +39,7 @@ export function SeparatedTextUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE } from 'nacre'
+import { SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextSizes() {
   const parts = ['会话详情', '#9002', '陈智源']
@@ -59,7 +59,7 @@ truncate 时整串从末尾截断，和原来一个 Text 一样；截断的是�
 
 ```tsx
 import { View } from 'nsh'
-import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre'
+import { SeparatedText, TEXT_SIZE, joinText, textTooltip } from 'nacre-ui'
 
 export function SeparatedTextTruncate() {
   const parts = ['陈智源', '2026-12-16 10:23:45', '港股开户']
@@ -85,7 +85,7 @@ leading 在第一段前也画一个圆点，用于这行字接在徽记、可点
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Pill, SeparatedText, TEXT_SIZE } from 'nacre'
+import { Pill, SeparatedText, TEXT_SIZE } from 'nacre-ui'
 
 export function SeparatedTextLeading() {
   return (
@@ -104,7 +104,7 @@ export function SeparatedTextLeading() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre'
+import { SeparatedText, SeparatorDot, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function SeparatedTextParts() {
   const group = '港股'
@@ -133,7 +133,7 @@ PaneHeader、DrawerHeader 的 title / detail，PageIntro 的 detail，MediaViewe
 
 ```tsx
 import { View } from 'nsh'
-import { PaneHeader } from 'nacre'
+import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
@@ -162,7 +162,7 @@ export function SeparatedTextProps() {
 - 元信息行、标题后的补充信息用 SeparatedText
 - 组件属性收 PartedText 时直接传数组
 - 纯文字场景用 joinText
-- 测试里按文字断言用 nacre/testing 的 separatedTextContent 拼整串
+- 测试里按文字断言用 nacre-ui/testing 的 separatedTextContent 拼整串
 
 **不该用**
 

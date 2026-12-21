@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { ColumnSettingsButton } from 'nacre'
-import type { ColumnSettings, TableDensity, TableDensityValue } from 'nacre'
+import { ColumnSettingsButton } from 'nacre-ui'
+import type { ColumnSettings, TableDensity, TableDensityValue } from 'nacre-ui'
 
 /** 行高切换的持久化链路：density 从旧版本存下的 'dense' 读入，切换时记下 onDensity 收到的值 */
 mount(() => {

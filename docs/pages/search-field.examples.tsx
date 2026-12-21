@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre'
-import type { FilterField, FilterValues } from 'nacre'
+import { KeywordSearch, SearchField, TEXT_SIZE, TOUCH, EMPTY_VALUE } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const sessions = () => [

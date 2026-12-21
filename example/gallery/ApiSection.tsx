@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { Button, Card, SearchField, Tag, EMPTY_VALUE } from 'nacre'
+import { Button, Card, SearchField, Tag, EMPTY_VALUE } from 'nacre-ui'
 import { API, UNRESOLVED } from './api.generated'
 import { tx } from '../../docs/i18n'
 import { propertyText } from '../../docs/property-text'

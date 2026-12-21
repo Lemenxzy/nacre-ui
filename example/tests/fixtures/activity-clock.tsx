@@ -1,5 +1,5 @@
 import { Text, View, effect, mount, signal } from 'nsh'
-import { Activity, useClock } from 'nacre'
+import { Activity, useClock } from 'nacre-ui'
 
 const active = signal(true)
 /** 时钟的值抄到 Activity 外面（失活时里面的字不画、读不到） */

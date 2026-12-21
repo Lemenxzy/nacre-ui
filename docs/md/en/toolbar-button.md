@@ -9,14 +9,14 @@ Status: experimental, Components: ToolbarButton
 ## Import
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonUsage() {
   const translating = signal(false)
@@ -40,7 +40,7 @@ Phone: display="icon" shows only the icon and label becomes the screen reader na
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCompact() {
   const quoted = signal(true)
@@ -61,7 +61,7 @@ Toggles (auto-translate, bold) use pressed, read as pressed; triggers that open 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonStates() {
   const open = signal(false)
@@ -90,7 +90,7 @@ Besides a library icon name, icon can be a render function: the button hands it 
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, ToolbarButton } from 'nacre'
+import { Icon, ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCustomIcon() {
   return (
@@ -115,7 +115,7 @@ children holds a text glyph such as an emoji, centered in place of the icon; use
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonEmoji() {
   const picked = signal('')
@@ -140,7 +140,7 @@ surface="inverse" goes on a solid primary fill: at rest it has a faint fill, and
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonInverse() {
   const muted = signal(false)
@@ -161,7 +161,7 @@ variant="control" is for states that must read at a glance (mute and hold during
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonControl() {
   const muted = signal(true)
@@ -183,7 +183,7 @@ Phone: size="keypad" is a dial key: no fill at rest and a fill on press, digits 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonKeypad() {
   const typed = signal('')

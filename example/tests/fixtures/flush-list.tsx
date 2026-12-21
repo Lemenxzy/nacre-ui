@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { ListRow, Segmented, TEXT_SIZE } from 'nacre'
+import { ListRow, Segmented, TEXT_SIZE } from 'nacre-ui'
 
 /** 列表栏的两件：贴边行（选中淡底）、铺满的分段（230 宽的栏里四段不截断） */
 const picked = signal('a')

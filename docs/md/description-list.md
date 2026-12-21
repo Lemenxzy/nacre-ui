@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre'
+import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListUsage() {
   return (
@@ -40,7 +40,7 @@ export function DescriptionListUsage() {
 
 ```tsx
 import { signal } from 'nsh'
-import { RevealableValue } from 'nacre'
+import { RevealableValue } from 'nacre-ui'
 
 export function RevealableContact() {
   const masked = signal(true)
@@ -62,7 +62,7 @@ export function RevealableContact() {
 
 ```tsx
 import { View } from 'nsh'
-import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre'
+import { Button, DescriptionItem, DescriptionList, Tag } from 'nacre-ui'
 
 export function DescriptionListRich() {
   return (
@@ -98,7 +98,7 @@ density="compact" 行高 18、行间 2（默认 default 行高 20、行间 6，�
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListDensity() {
   return (
@@ -127,7 +127,7 @@ export function DescriptionListDensity() {
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListTiles() {
   return (
@@ -148,7 +148,7 @@ export function DescriptionListTiles() {
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre'
+import { DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListSpread() {
   return (
@@ -169,7 +169,7 @@ export function DescriptionListSpread() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { CopyText, TEXT_SIZE } from 'nacre'
+import { CopyText, TEXT_SIZE } from 'nacre-ui'
 
 export function CopyTextUsage() {
   return (
@@ -193,7 +193,7 @@ export function CopyTextUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, CopyButton, Tag } from 'nacre'
+import { Button, CopyButton, Tag } from 'nacre-ui'
 
 export function CopyButtonUsage() {
   const chatId = signal('C202611050001')

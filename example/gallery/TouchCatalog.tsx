@@ -1,5 +1,5 @@
 import { Scroll, Text, View, computed } from 'nsh'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchGroup, TouchRow, TouchSearchField, touchTabBarInset } from 'nacre'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Icon, Segmented, TouchGroup, TouchRow, TouchSearchField, touchTabBarInset } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { g } from './lang'
 import type { CatalogState } from './catalogData'

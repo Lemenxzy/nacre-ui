@@ -2,9 +2,9 @@ import { Text, View, mount, signal } from 'nsh'
 import {
   Alert, Avatar, Badge, Button, Disclosure, EmptyState, ListRow, MediaButton, Pager, SectionHeader, SelectTrigger, Sidebar, SidebarItem, SidebarStatusEntry,
   StatCard, StatStrip, Tabs, TextField, ToolbarButton,
-} from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
-import { ComposerFrame } from 'nacre/chat'
+} from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 /** 每个插槽放一个探针：组件函数跑一次记一次。插槽内容只该建一次（`<If when={props.x}>{props.x}</If>` 会读两次、建两份） */
 const counts = signal<Record<string, number>>({})

@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { CheckBox, CheckRow, CheckMark } from 'nacre'
+import { CheckBox, CheckRow, CheckMark } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
@@ -30,7 +30,7 @@ export function CheckboxUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre'
+import { CheckBox } from 'nacre-ui'
 
 export function CheckboxStates() {
   const on = signal(true)
@@ -52,7 +52,7 @@ export function CheckboxStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 const teams = () => ['香港团队', '新加坡团队', '高净值专线']
 
@@ -81,7 +81,7 @@ CheckRow 整行可点，文字就是读屏名；适合设置项与筛选列表�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { CheckRow } from 'nacre'
+import { CheckRow } from 'nacre-ui'
 
 export function CheckboxRows() {
   const sound = signal(true)

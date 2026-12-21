@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { Card, SectionHeader } from 'nacre'
+import { Card, SectionHeader } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16,7 +16,7 @@ import { Card, SectionHeader } from 'nacre'
 
 ```tsx
 import { Text } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE } from 'nacre-ui'
 
 export function CardUsage() {
   return (
@@ -38,7 +38,7 @@ xs 默认用 8 × 4 内边距和小圆角。outline 可按语气染底、在 sec
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, TEXT_SIZE } from 'nacre'
+import { Card, TEXT_SIZE } from 'nacre-ui'
 
 export function CardSurfaces() {
   return (
@@ -60,7 +60,7 @@ export function CardSurfaces() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Button, Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardTile() {
   return (
@@ -90,7 +90,7 @@ md 内边 21，sm 内边 13（右栏、窄栏）；muted 是浅灰底的说明�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre'
+import { Card, SectionHeader, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 
 export function CardSizes() {
   return (
@@ -123,7 +123,7 @@ export function CardSizes() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre'
+import { Card, DisclosureRow, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function CardFlush() {
   const open = signal(false)
@@ -150,7 +150,7 @@ SectionHeader 的 hint、extra（计数）、icon、action；卡片外的设置�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Button, Card, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function CardSectionHeader() {
   const sound = signal(true)

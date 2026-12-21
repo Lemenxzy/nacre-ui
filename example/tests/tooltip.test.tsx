@@ -1,6 +1,6 @@
 // covers: HelpTip, TooltipLabel
 import { expect, open, test } from 'nsh/test'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 
 test('HelpTip：读屏名就是提示文字；悬停出提示', async () => {

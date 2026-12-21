@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { SegmentBar } from 'nacre'
+import { SegmentBar } from 'nacre-ui'
 
 mount(() => (
   <View class="flex-1 p-4 gap-6 bg-background">

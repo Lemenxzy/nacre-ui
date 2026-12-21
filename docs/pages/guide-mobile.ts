@@ -25,10 +25,10 @@ export function doc(style: Pick<typeof Style, 'CONTROL_SIZES' | 'touchStructureT
     kind: 'guide',
     key: 'mobile',
     title: '移动端设计规范',
-    summary: '用 Nacre 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。',
+    summary: '用 Nacre UI 组件搭建手机界面，统一触控尺寸、排版、间距、投影和交互。适用于 iOS、Android 和触控预览。',
     markdown: [
       '## 先选组件',
-      '手机界面用 `nacre` 的公开组件和语义颜色。跨端页面共享数据与操作，布局按设备安排。按钮、输入框、选项和弹层的状态反馈交给组件处理。',
+      '手机界面用 `nacre-ui` 的公开组件和语义颜色。跨端页面共享数据与操作，布局按设备安排。按钮、输入框、选项和弹层的状态反馈交给组件处理。',
       '- 顶栏用 `TouchNavigationBar`，标题居中。一级目的地用 `TouchTabBar`，选中值和页内容共用状态。滚动内容底部用 `touchTabBarInset()` 留出安全区和浮栏空间。详情页保留返回入口。\n- 列表用 `TouchGroup` 包一组 `TouchRow`。说明放 `description`，行尾开关放 `trailing`，成对的标签和值用 `TouchValueRow`。进入下一级或选择时整行可点。\n- 选择用 `SelectMenu`、`ComboboxPopover`、`Cascader`。手机上用底部面板。单选点行提交，多选确认后提交，取消或下滑关闭时丢弃草稿。级联逐级返回。\n- 自定义面板用 `TouchSheet`。取消和返回共用标题栏起始侧，固定的确认操作留在底部。工具图标用 `TouchAction`，提供可读名称和展开状态。\n- 列表行的尾部动作（标记、删除、更多）用 `SwipeRow` 左滑露出，同一动作在详情或长按菜单里也要能到；滚动时调 `closeSwipeRows()`。',
       '## 尺寸与形状',
       '将 ' + presets + ' 合入主题的 `cssVars.theme`。标准预设下，`' + sizes + '` 按钮、单行输入框与选择框的可见高度依次为 ' + heights + ' pt。常规操作用 `sm`，主要操作用 `md`。分段、搜索和芯片有自己的可见高度。',
@@ -48,10 +48,10 @@ export function doc(style: Pick<typeof Style, 'CONTROL_SIZES' | 'touchStructureT
     ].join('\n\n'),
     en: {
       title: 'Mobile design guidelines',
-      summary: 'Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.',
+      summary: 'Build phone layouts with Nacre UI components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.',
       markdown: [
         '## Choose components',
-        'Use the public `nacre` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.',
+        'Use the public `nacre-ui` components and semantic colors. Share data and actions across platforms. Let each device determine layout and let components handle state feedback.',
         '- Use `TouchNavigationBar` for a centered title and `TouchTabBar` for root destinations. Keep selection and page content in sync. Reserve `touchTabBarInset()` at the bottom of scroll content. Keep Back available on detail pages.\n- Group `TouchRow` items in `TouchGroup`. Use `description` for supporting text, `trailing` for a switch and `TouchValueRow` for a label and value. Make the full row actionable for navigation and selection.\n- Use `SelectMenu`, `ComboboxPopover` or `Cascader`. On phones these open a bottom sheet. Single selection commits on tap. Multiple selection commits on confirmation. Cancel or swipe down to discard drafts. Go back one level at a time in a cascade.\n- Use `TouchSheet` for custom panels. Cancel and Back share the leading slot. Keep confirmation at the bottom. Give each `TouchAction` an accessible label and expose its expanded state when applicable.\n- Reveal a row’s trailing actions (flag, delete, more) with `SwipeRow`; the same actions must also be reachable from the detail or a long press menu. Call `closeSwipeRows()` when the list scrolls.',
         '## Sizes and shapes',
         'Merge ' + presets + ' into `cssVars.theme`. For the standard preset, `' + sizes + '` buttons, single-line fields and select triggers are ' + heights + ' pt tall. Use `sm` for regular actions and `md` for primary actions. Segments, search fields and chips have their own visible heights.',

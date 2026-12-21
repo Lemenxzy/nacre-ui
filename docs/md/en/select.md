@@ -7,7 +7,7 @@ Status: stable, Components: SelectTrigger, SelectMenu
 ## Import
 
 ```tsx
-import { SelectTrigger, SelectMenu } from 'nacre'
+import { SelectTrigger, SelectMenu } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ Pass SelectTrigger as the trigger to follow the menu’s open state. Use the fun
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -51,7 +51,7 @@ Placeholder, invalid and disabled. Pair invalid with a Field that says what is w
 
 ```tsx
 import { View } from 'nsh'
-import { SelectTrigger } from 'nacre'
+import { SelectTrigger } from 'nacre-ui'
 
 export function SelectStates() {
   return (
@@ -70,7 +70,7 @@ Give tone when the options are statuses (resolved, in progress, unresolved). A s
 
 ```tsx
 import { signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const STATUSES = [
   { value: 'resolved', label: 'Resolved', tone: 'success' as const },
@@ -108,7 +108,7 @@ The trigger value can follow a prefix (“Hotline: ”) or a leading icon. Opene
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, SelectMenu, SelectTrigger } from 'nacre'
+import { Icon, SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -153,7 +153,7 @@ The same size steps as TextField and Button; controls in one row share one step.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { SelectMenu, SelectTrigger } from 'nacre'
+import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },
@@ -206,7 +206,7 @@ Search for a team, choose a role and enter an address. Review the recipient, tea
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre'
+import { Card, Field, FormActions, Icon, SectionHeader, Segmented, SelectMenu, SelectTrigger, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 
 const LANGS = [
   { value: 'zh', label: '简体中文' },

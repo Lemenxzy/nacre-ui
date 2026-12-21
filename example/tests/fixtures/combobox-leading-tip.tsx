@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { Combobox } from 'nacre'
+import { Combobox } from 'nacre-ui'
 
 /** 按层级缩进的分类菜单（知识库分类的写法）：宽 240，行区 216，文字可用 192 − 行首宽 */
 const OPTIONS = [

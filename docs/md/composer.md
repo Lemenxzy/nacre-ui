@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 ```
 
 ## 自带编辑器
@@ -16,9 +16,9 @@ import { ComposerFrame } from 'nacre/chat'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, TEXT_SIZE, TOUCH } from 'nacre'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { Input } from 'nsh/base'
-import { ChatReplyReference, ComposerFrame } from 'nacre/chat'
+import { ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerEditorUsage() {
   const focused = signal(false)
@@ -88,9 +88,9 @@ export function ComposerEditorUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
-import type { ComposerChip } from 'nacre/chat'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
+import type { ComposerChip } from 'nacre-ui/chat'
 
 export function ComposerUsage() {
   const text = signal('')
@@ -131,7 +131,7 @@ streaming 为 true 且提供 onStop 时，行尾显示停止按钮。点停止�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ComposerFrame } from 'nacre/chat'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerStreaming() {
   const text = signal('')
@@ -159,8 +159,8 @@ disabled 禁用内置输入、引用删除与发送。应用放在 footer 里的
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ComposerFrame } from 'nacre/chat'
+import { Button } from 'nacre-ui'
+import { ComposerFrame } from 'nacre-ui/chat'
 
 export function ComposerDisabled() {
   const started = signal(false)

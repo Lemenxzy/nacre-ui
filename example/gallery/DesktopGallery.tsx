@@ -1,6 +1,6 @@
 import { Image, Text, View, windowSize } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, FOCUS_RING, IconButton } from 'nacre'
+import { Button, FOCUS_RING, IconButton } from 'nacre-ui'
 import { brandLogo } from './brandArt'
 import { tx } from '../../docs/i18n'
 import { Gallery } from '../Gallery'
@@ -29,7 +29,7 @@ export type DesktopShell = {
 const pages = DESKTOP_PAGES.filter(page => page.key !== 'ai').flatMap((page): GalleryPage[] => page.key === 'overview' ? [
   DESKTOP_PAGES.find(item => item.key === 'ai')!,
   { ...page, key: 'catalog', label: '组件画廊', icon: 'columns', summary: '', sections: [] },
-  { ...page, label: '首页', summary: 'Nacre', sections: [] },
+  { ...page, label: '首页', summary: 'Nacre UI', sections: [] },
   { ...page, key: 'baseline', icon: 'clipboard-check', label: '组件基线', get summary() { return page.summary } },
 ] : [page])
 
@@ -50,7 +50,7 @@ function NavigationBar(props: Navigation) {
         class={`flex-row items-center gap-2 rounded-lg pr-2 ${FOCUS_RING}`}>
         <Image src={brandLogo()} accessible={false} class="w-7 h-7" />
         <If when={windowSize().width >= 620 && (windowSize().width < 1100 || windowSize().width >= 1180)}>
-          <Text class="text-heading font-bold text-foreground">Nacre</Text>
+          <Text class="text-heading font-bold text-foreground">Nacre UI</Text>
         </If>
       </View>
       <If when={windowSize().width >= 880}>

@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { Sparkline, StatCard, StatCardGroup } from 'nacre'
+import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 
 // 一排托盘式指标卡：第一张两项副指标、后两张三项。宽的一排横排，窄的一排（放不下最长标签）整排竖排
 const cards = (prefix: string) => (

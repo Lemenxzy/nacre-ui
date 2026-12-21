@@ -9,14 +9,14 @@
 ## 引入
 
 ```tsx
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonUsage() {
   const translating = signal(false)
@@ -40,7 +40,7 @@ export function ToolbarButtonUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCompact() {
   const quoted = signal(true)
@@ -61,7 +61,7 @@ export function ToolbarButtonCompact() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonStates() {
   const open = signal(false)
@@ -90,7 +90,7 @@ icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与
 
 ```tsx
 import { View } from 'nsh'
-import { Icon, ToolbarButton } from 'nacre'
+import { Icon, ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonCustomIcon() {
   return (
@@ -115,7 +115,7 @@ children 放表情这类文字图形，代替图标居中；配 display="icon"�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonEmoji() {
   const picked = signal('')
@@ -140,7 +140,7 @@ surface="inverse" 放在主色实底上：静止带一层淡底，按下态翻�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonInverse() {
   const muted = signal(false)
@@ -161,7 +161,7 @@ variant="control" 给必须一眼看清开关的状态（通话中的静音、�
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ToolbarButton } from 'nacre'
+import { ToolbarButton } from 'nacre-ui'
 
 export function ToolbarButtonControl() {
   const muted = signal(true)
@@ -183,7 +183,7 @@ size="keypad" 是 40 高的拨号键：ghost，静止无底、按下才有底色
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ToolbarButton, TEXT_SIZE } from 'nacre'
+import { ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 
 export function ToolbarButtonKeypad() {
   const typed = signal('')

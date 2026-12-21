@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderUsage() {
   const progress = signal(40)
@@ -37,7 +37,7 @@ export function SliderUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 const DURATION = 185
 
@@ -72,7 +72,7 @@ min / max / step 定范围与步长，键盘每按一次走一个 step。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderStep() {
   const volume = signal(60)
@@ -95,7 +95,7 @@ export function SliderStep() {
 
 ```tsx
 import { View } from 'nsh'
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (

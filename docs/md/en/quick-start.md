@@ -4,26 +4,26 @@
 
 ## Import
 
-Clone the Nacre repository next to the application. From the application directory, add it as a local dependency and import components by package name.
+Clone the Nacre UI repository next to the application. From the application directory, add it as a local dependency and import components by package name.
 
 ```sh
-git clone https://github.com/Lemenxzy/nacre ../nacre
-nsh add --path ../nacre
+git clone https://github.com/Lemenxzy/nacre-ui ../nacre-ui
+nsh add --path ../nacre-ui
 ```
 
 ```tsx
-import { Button, Dialog, TextField } from 'nacre'
+import { Button, Dialog, TextField } from 'nacre-ui'
 ```
 
-Chat and call components are available from `nacre/chat` and `nacre/call`.
+Chat and call components are available from `nacre-ui/chat` and `nacre-ui/call`.
 
 ## Theme
 
 Set `"theme": "theme.json"` in the application’s `nsh.json`. From the application directory, generate the theme.
 
 ```sh
-node ../nacre/theme/theme-import.ts --app .
-node ../nacre/theme/theme-import.ts --app . --check
+node ../nacre-ui/theme/theme-import.ts --app .
+node ../nacre-ui/theme/theme-import.ts --app . --check
 ```
 
 Use semantic tokens such as `bg-background` and `text-muted-foreground`. Override brand colors in the application’s `themes/app.json`.
@@ -32,7 +32,7 @@ Use semantic tokens such as `bg-background` and `text-muted-foreground`. Overrid
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, Field, TextField } from 'nacre'
+import { Button, Field, TextField } from 'nacre-ui'
 
 export function RemarkForm() {
   const remark = signal('')

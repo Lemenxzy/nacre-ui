@@ -1,5 +1,5 @@
 import { Image, Scroll, Text, View, reduceMotion, safeArea, windowSize } from 'nsh'
-import { FOCUS_RING_INSET, touchContentInset, touchPageValue, touchTextStyle, Avatar, Button, Icon, IconButton, LineChart, ProgressRing, TouchAction, TouchGroup, TouchRow, touchTabBarInset, joinText } from 'nacre'
+import { FOCUS_RING_INSET, touchContentInset, touchPageValue, touchTextStyle, Avatar, Button, Icon, IconButton, LineChart, ProgressRing, TouchAction, TouchGroup, TouchRow, touchTabBarInset, joinText } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import gallery from '../../docs/gallery.json'
 import { brandShell } from './brandArt'

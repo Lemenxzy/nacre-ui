@@ -1,16 +1,16 @@
-# Nacre
+# Nacre UI
 
-> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre`, `nacre/chat` or `nacre/call`. Start with AI integration for csp-ui MCP.
+> Write components in TSX. Native UI powered by Rust. The component library for NSH desktop and touch apps. Import from `nacre-ui`, `nacre-ui/chat` or `nacre-ui/call`. Start with AI integration for csp-ui MCP.
 
 ## Getting started
 
-- [Introduction](md/en/intro.md): Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.
+- [Introduction](md/en/intro.md): Write components in TSX. Native UI powered by Rust. Nacre UI is the component library for NSH desktop and touch apps, with separate chat and call entry points.
 - [Quick start](md/en/quick-start.md): Import components into the app, apply a theme, build a first screen; and the rules for changing the library.
 - [Changelog](md/en/changelog.md): What changed in each version and what to change when upgrading.
 - [AI integration](md/en/ai.md): Copy examples from the gallery or let your coding assistant look up components and themes with csp-ui MCP.
 - [Internationalization](md/en/i18n.md): The library ships its own text in four languages (Simplified Chinese, Traditional Chinese, English, Japanese) and follows the app’s language; the docs exist in Chinese and English, and example data switches with the gallery’s language.
 - [Type scale and prose](md/en/typography.md): Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.
-- [Mobile design guidelines](md/en/mobile.md): Build phone layouts with Nacre components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
+- [Mobile design guidelines](md/en/mobile.md): Build phone layouts with Nacre UI components. Use the same touch sizes, typography, spacing, shadows and interactions on iOS, Android and in touch previews.
 
 ## Foundations
 

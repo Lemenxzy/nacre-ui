@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Button, Tabs } from 'nacre'
+import { Button, Tabs } from 'nacre-ui'
 
 const items = [
   { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user', count: '2' },

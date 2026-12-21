@@ -1,8 +1,8 @@
 // covers: ChoiceChip
 import { expect, test } from 'nsh/test'
 import { checkedOf, openPage } from './gallery'
-import { shot } from 'nacre/testing'
-import theme from 'nacre/theme.json'
+import { shot } from 'nacre-ui/testing'
+import theme from 'nacre-ui/theme.json'
 
 test('ChoiceChip：读作 checkbox、读屏名是 label，点了切换 checked', async () => {
   const app = await openPage('choice-chip')

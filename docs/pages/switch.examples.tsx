@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Field, Switch, TEXT_SIZE, TOUCH, TouchRow } from 'nacre'
+import { Field, Switch, TEXT_SIZE, TOUCH, TouchRow } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function SwitchUsage() {

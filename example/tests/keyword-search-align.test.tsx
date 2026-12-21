@@ -1,7 +1,7 @@
 // 关键词搜索左侧的字段切换：字段名与展开后的选项文字在同一条竖线上（设计四原则的对齐；NSH Design Guides「Inputs and lists share padding」）
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
-import { shot } from 'nacre/testing'
+import { shot } from 'nacre-ui/testing'
 
 test('KeywordSearch 字段切换：字段名与选项文字左缘对齐，弹层左缘贴着搜索框左缘，选项不截断（浅深）', async () => {
   const app = await openPage('filter', { colorScheme: 'light' })

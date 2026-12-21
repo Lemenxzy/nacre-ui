@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, ListRow, PageIntro, PaneHeader, PaneStack, SearchField, StatStrip, Swap, TEXT_SIZE } from 'nacre'
+import { Badge, Button, ListRow, PageIntro, PaneHeader, PaneStack, SearchField, StatStrip, Swap, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {

@@ -1,7 +1,7 @@
 import { Text, View, signal, token } from 'nsh'
 import type { Tokens } from 'nsh'
-import { Button, IconButton, SearchField, Segmented, SelectTrigger, TextField, ScrollArea } from 'nacre'
-import type { ButtonVariant } from 'nacre'
+import { Button, IconButton, SearchField, Segmented, SelectTrigger, TextField, ScrollArea } from 'nacre-ui'
+import type { ButtonVariant } from 'nacre-ui'
 import { Section } from './Section'
 import { tx } from '../../docs/i18n'
 

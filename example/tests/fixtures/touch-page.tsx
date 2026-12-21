@@ -1,7 +1,7 @@
 import { Text, View, mount, setTheme } from 'nsh'
 import type { Theme } from 'nsh'
-import { Button, Card, TOUCH_PAGE_TOKENS, TouchGroup, TouchRow, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+import { Button, Card, TOUCH_PAGE_TOKENS, TouchGroup, TouchRow, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 function apply(page: Record<string, string>) {
   const vars = { ...theme.cssVars.theme, ...touchStructureTokens(), ...page }

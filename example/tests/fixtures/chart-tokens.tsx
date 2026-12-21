@@ -1,8 +1,8 @@
 import { Text, View, mount, setTheme, signal } from 'nsh'
 import type { Theme } from 'nsh'
 import { BarList, Button, ChartLegend, ColumnChart, DonutChart, LineChart, Progress, ProgressRing,
-  RatioBar, SegmentBar, Sparkline, StatCard, StatStrip, TOUCH, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+  RatioBar, SegmentBar, Sparkline, StatCard, StatStrip, TOUCH, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 const data = [0, 42, 67, 100].map((value, i) => ({ key: String(i), label: String(i + 1), value, current: i === 2 }))
 const rows = data.map(d => ({ ...d, ratio: d.value / 100, value: String(d.value), testID: 'row-' + d.key }))

@@ -5,4039 +5,4039 @@
       "status": "internal",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "actionsWidth": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "actionTooltip": {
       "status": "internal",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Activity": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ActivityContext": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Alert": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Alert.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AlertAnnounce": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Alert.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AlertProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Alert.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AlertTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Alert.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "animateLayout": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "assertTheme": {
       "status": "stable",
       "kind": "value",
       "from": "src/assertTheme.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AUTHOR_COLORS": {
       "status": "internal",
       "kind": "value",
       "from": "src/avatarTone.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "authorColor": {
       "status": "internal",
       "kind": "value",
       "from": "src/avatarTone.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Avatar": {
       "status": "stable",
       "kind": "value",
       "from": "src/Avatar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AVATAR_TONES": {
       "status": "internal",
       "kind": "value",
       "from": "src/avatarTone.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AvatarCropper": {
       "status": "experimental",
       "kind": "value",
       "from": "src/AvatarCropper.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AvatarCropperProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/AvatarCropper.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "avatarInitials": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Avatar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "AvatarProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Avatar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "avatarToneAt": {
       "status": "internal",
       "kind": "value",
       "from": "src/avatarTone.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Badge": {
       "status": "stable",
       "kind": "value",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BadgeDotTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BadgeOverlay": {
       "status": "internal",
       "kind": "value",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BadgeProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BadgeTone": {
       "status": "internal",
       "kind": "type",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BadgeVariant": {
       "status": "internal",
       "kind": "type",
       "from": "src/Badge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BarList": {
       "status": "experimental",
       "kind": "value",
       "from": "src/BarList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BarListItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/BarList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BarListProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/BarList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BarTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/BarList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "BLUR": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "bubbleRadii": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "BubbleShape": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "Button": {
       "status": "stable",
       "kind": "value",
       "from": "src/Button.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ButtonProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Button.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ButtonSize": {
       "status": "stable",
       "kind": "type",
       "from": "src/Button.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ButtonTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Button.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ButtonVariant": {
       "status": "stable",
       "kind": "type",
       "from": "src/Button.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CalendarSkinProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CallPanelHeader": {
       "status": "experimental",
       "kind": "value",
       "from": "src/CallPanelHeader.tsx",
-      "entry": "nacre/call"
+      "entry": "nacre-ui/call"
     },
     "CallPanelHeaderProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/CallPanelHeader.tsx",
-      "entry": "nacre/call"
+      "entry": "nacre-ui/call"
     },
     "Card": {
       "status": "stable",
       "kind": "value",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CardProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CardSize": {
       "status": "stable",
       "kind": "type",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CardSurface": {
       "status": "internal",
       "kind": "value",
       "from": "src/cardSurface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CardVariant": {
       "status": "stable",
       "kind": "type",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Cascader": {
       "status": "stable",
       "kind": "value",
       "from": "src/Cascader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CascaderNode": {
       "status": "stable",
       "kind": "type",
       "from": "src/cascaderTree.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CascaderProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Cascader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "charLength": {
       "status": "internal",
       "kind": "value",
       "from": "src/format.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChartLegend": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ChartLegend.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChartLegendItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ChartLegend.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChartLegendProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ChartLegend.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChartTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chartKit.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "chatAccent": {
       "status": "internal",
       "kind": "value",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatBubble": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatBubbleProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatCollapsibleMessage": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatCollapsibleMessage.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatCollapsibleMessageProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatCollapsibleMessage.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatDatePill": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatDeliveryIndicator": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatDeliveryIndicator.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatDeliveryIndicatorProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatDeliveryIndicator.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatDeliveryStatus": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatDeliveryIndicator.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatJumpToLatestButton": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatJumpToLatestButtonProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatMessage": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatMessage.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatMessageProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatMessage.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatReplyReference": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatReplyReference.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatReplyReferenceProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatReplyReference.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatSide": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatMessage.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatSystemLine": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatSystemLine.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatSystemLineProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatSystemLine.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatSystemPill": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "chatTextClass": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatTimelineSkeleton": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatTimelineSkeletonProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "chatTint": {
       "status": "internal",
       "kind": "value",
       "from": "src/chat/ChatBubble.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ChatUnreadDivider": {
       "status": "experimental",
       "kind": "value",
       "from": "src/chat/ChatTimeline.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "CheckBox": {
       "status": "stable",
       "kind": "value",
       "from": "src/Checkbox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CheckBoxProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Checkbox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CheckMark": {
       "status": "stable",
       "kind": "value",
       "from": "src/Checkbox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CheckRow": {
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CheckState": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "checkStates": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Chevron": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChoiceChip": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ChoiceChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChoiceChipProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ChoiceChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChoiceList": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ChoiceList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChoiceListOption": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ChoiceList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ChoiceListProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ChoiceList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "chooseContextMenuItem": {
       "status": "internal",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "closeContextMenu": {
       "status": "internal",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "closeSwipeRows": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "colonOf": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColorToken": {
       "status": "stable",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnChart": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ColumnChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnChartProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ColumnChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnDatum": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ColumnChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnInfo": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/columnOrder.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "columnLabelStep": {
       "status": "internal",
       "kind": "value",
       "from": "src/ColumnChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnSetting": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/columnOrder.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnSettings": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/columnOrder.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnSettingsButton": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/ColumnSettings.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ColumnSettingsButtonProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/ColumnSettings.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Combobox": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "COMBOBOX_POPUP_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "COMBOBOX_SEARCH_THRESHOLD": {
       "status": "internal",
       "kind": "value",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxOption": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxOptionState": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxPopover": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ComboboxPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxPopoverProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ComboboxPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComboboxStatus": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CommandPalette": {
       "status": "experimental",
       "kind": "value",
       "from": "src/CommandPalette.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CommandPaletteItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/CommandPalette.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CommandPaletteProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/CommandPalette.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CommandTrigger": {
       "status": "experimental",
       "kind": "value",
       "from": "src/CommandPalette.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CommandTriggerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/CommandPalette.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ComposerChip": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ComposerFrame.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ComposerFrame": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ComposerFrame.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "ComposerFrameProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ComposerFrame.tsx",
-      "entry": "nacre/chat"
+      "entry": "nacre-ui/chat"
     },
     "confirmAt": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ConfirmPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ConfirmAtOptions": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ConfirmPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "confirmDialog": {
       "status": "experimental",
       "kind": "value",
       "from": "src/confirmDialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ConfirmDialogOptions": {
       "status": "experimental",
       "kind": "type",
       "from": "src/confirmDialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "confirmNear": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ConfirmPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ConfirmPopover": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ConfirmPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ConfirmPopoverProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ConfirmPopover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CONTENT_BLUR": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ContentSwap": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "contextMenuEntries": {
       "status": "internal",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "ContextMenuEntry": {
       "status": "internal",
       "kind": "type",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "ContextMenuHost": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ContextMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CONTROL_SIZES": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ControlSize": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "controlTokenNames": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CopyButton": {
       "status": "experimental",
       "kind": "value",
       "from": "src/CopyButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CopyButtonProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/CopyButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CopyText": {
       "status": "experimental",
       "kind": "value",
       "from": "src/CopyText.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CopyTextProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/CopyText.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CornerRadii": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Menu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "createSplitDrag": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "createTableState": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/state.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "CropRect": {
       "status": "experimental",
       "kind": "type",
       "from": "src/AvatarCropper.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DatePreset": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DateRangeEditor": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DateRangeEditorProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DEFAULT_SEED": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "delayed": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Skeleton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DensitySeed": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DescriptionItem": {
       "status": "experimental",
       "kind": "value",
       "from": "src/DescriptionList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DescriptionItemProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/DescriptionList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DescriptionList": {
       "status": "experimental",
       "kind": "value",
       "from": "src/DescriptionList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DescriptionListProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/DescriptionList.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Dialog": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Dialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DialogCloseReason": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Dialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DialogPanel": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Dialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DialogPanelProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Dialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DialogProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Dialog.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Disclosure": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureContent": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureContentProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureSize": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DisclosureVariant": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Disclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DISTANCE": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Divider": {
       "status": "stable",
       "kind": "value",
       "from": "src/Divider.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DividerProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Divider.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DonutChart": {
       "status": "experimental",
       "kind": "value",
       "from": "src/DonutChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DonutChartProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/DonutChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DonutSegment": {
       "status": "experimental",
       "kind": "type",
       "from": "src/DonutChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DRAG_CONTRACT": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DragHandle": {
       "status": "internal",
       "kind": "value",
       "from": "src/DragHandle.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DragHandleProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/DragHandle.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DragPoint": {
       "status": "internal",
       "kind": "type",
       "from": "src/DragHandle.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DRAW_IN": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Drawer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DRAWER_MIN": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DrawerHeader": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DrawerHeaderProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DrawerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "drawerSlide": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DrawerStepper": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Drawer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DropdownEntry": {
       "status": "stable",
       "kind": "type",
       "from": "src/DropdownMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DropdownMenu": {
       "status": "stable",
       "kind": "value",
       "from": "src/DropdownMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DropdownMenuProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/DropdownMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "DURATION": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EASE": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "easeCss": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EditorProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EMPTY_VALUE": {
       "status": "stable",
       "kind": "value",
       "from": "src/format.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EmptyArt": {
       "status": "internal",
       "kind": "type",
       "from": "src/EmptyState.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EmptyState": {
       "status": "stable",
       "kind": "value",
       "from": "src/EmptyState.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "EmptyStateProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/EmptyState.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Enter": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "estimateTextWidth": {
       "status": "internal",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Field": {
       "status": "stable",
       "kind": "value",
       "from": "src/Field.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_BOX": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_BOX_BASE": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_BOX_BASE_SHAPE": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_IDLE_BORDER": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_INPUT": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FIELD_INPUT_BASE": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FieldBox": {
       "status": "internal",
       "kind": "value",
       "from": "src/FieldBox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FieldBoxProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/FieldBox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FieldEditor": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FieldEditorProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "fieldEditorSurface": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FieldProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Field.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "filledIcon": {
       "status": "internal",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterBar": {
       "status": "stable",
       "kind": "value",
       "from": "src/filters/FilterBar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterBarProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/FilterBar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterChip": {
       "status": "stable",
       "kind": "value",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterChipProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterField": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterOption": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterRender": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterRenderProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterType": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FilterValues": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "flattenTree": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FLOAT_CLASS": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FLOAT_CONTROL_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FLOAT_INSET": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FLOAT_RING_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatingLayer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FloatingLayer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatingLayerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FloatingLayer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatingPosition": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FloatingLayer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "floatShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "floatStyle": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatSurface": {
       "status": "internal",
       "kind": "value",
       "from": "src/FloatSurface.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatSurfaceProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/FloatSurface.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FloatSurfaceVariant": {
       "status": "internal",
       "kind": "type",
       "from": "src/FloatSurface.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FOCUS_RING": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FOCUS_RING_COMPACT": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FOCUS_RING_INSET": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FOCUS_RING_INVERSE": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FocusEntry": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FocusRegion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "focusRegion": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FocusRegion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FocusRegion": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FocusRegion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FocusRegionProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FocusRegion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "focusShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormActions": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FormActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormActionsProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FormActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "formatBadge": {
       "status": "stable",
       "kind": "value",
       "from": "src/format.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "formatCount": {
       "status": "stable",
       "kind": "value",
       "from": "src/format.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormGroup": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FormGroup.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormGroupProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FormGroup.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/FormGroup.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "FormRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/FormGroup.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "getIconStyle": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "getSurface": {
       "status": "experimental",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "glassBarStyle": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "glassControlStyle": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "glassLensStyle": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenu": {
       "status": "experimental",
       "kind": "value",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuEntry": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuFooter": {
       "status": "experimental",
       "kind": "value",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuFooterProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuMark": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuTrigger": {
       "status": "experimental",
       "kind": "value",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "GrowMenuTriggerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/GrowMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "hairline": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "hairlineBottom": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "hairlineTop": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HelpTip": {
       "status": "stable",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HelpTipProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Highlight": {
       "status": "stable",
       "kind": "value",
       "from": "src/Highlight.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HIGHLIGHT_TINT_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "holdPopup": {
       "status": "internal",
       "kind": "value",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HOVER_REVEAL": {
       "status": "internal",
       "kind": "value",
       "from": "src/textSize.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HoverPreview": {
       "status": "experimental",
       "kind": "value",
       "from": "src/HoverPreview.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HoverPreviewProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/HoverPreview.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "HoverPreviewTrigger": {
       "status": "experimental",
       "kind": "type",
       "from": "src/HoverPreview.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Icon": {
       "status": "stable",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconBadge": {
       "status": "experimental",
       "kind": "value",
       "from": "src/IconBadge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconBadgeProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/IconBadge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconBadgeTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/IconBadge.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconButton": {
       "status": "stable",
       "kind": "value",
       "from": "src/IconButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconButtonProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/IconButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconName": {
       "status": "stable",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconRender": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ICONS": {
       "status": "stable",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "iconSize": {
       "status": "internal",
       "kind": "value",
       "from": "src/textSize.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconStyle": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconTabItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/RailTabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconWarmup": {
       "status": "internal",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "IconWarmupItem": {
       "status": "internal",
       "kind": "type",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "InlineAction": {
       "status": "experimental",
       "kind": "value",
       "from": "src/InlineAction.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "InlineActionProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/InlineAction.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "InlineLink": {
       "status": "experimental",
       "kind": "value",
       "from": "src/InlineAction.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "InlineLinkProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/InlineAction.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "INVALID_HALO_ALPHA": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "joinRecordParts": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RecordDisclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "joinText": {
       "status": "experimental",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Kbd": {
       "status": "stable",
       "kind": "value",
       "from": "src/Kbd.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "KeywordSearch": {
       "status": "stable",
       "kind": "value",
       "from": "src/filters/KeywordSearch.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "KeywordSearchProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/KeywordSearch.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LanguageOption": {
       "status": "experimental",
       "kind": "type",
       "from": "src/LanguagePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LanguagePicker": {
       "status": "experimental",
       "kind": "value",
       "from": "src/LanguagePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LanguagePickerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/LanguagePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Leave": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LineChart": {
       "status": "experimental",
       "kind": "value",
       "from": "src/LineChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LineChartProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/LineChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LineSeries": {
       "status": "experimental",
       "kind": "type",
       "from": "src/LineChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LINK_POINTER": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ListActionRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ListRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ListActionRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ListRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ListBox": {
       "status": "stable",
       "kind": "value",
       "from": "src/ListRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ListRow": {
       "status": "stable",
       "kind": "value",
       "from": "src/ListRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ListRowProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/ListRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LIT_FIELD": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LoadMore": {
       "status": "experimental",
       "kind": "value",
       "from": "src/LoadMore.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LoadMoreBar": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/LoadMoreBar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LoadMoreProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/LoadMore.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LOCATE_MS": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LongPressMenu": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Menu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "LongPressMenuProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Menu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "marketColors": {
       "status": "experimental",
       "kind": "value",
       "from": "src/marketColors.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MarketColors": {
       "status": "experimental",
       "kind": "type",
       "from": "src/marketColors.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MAX_SELECTED": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaButton": {
       "status": "experimental",
       "kind": "value",
       "from": "src/MediaButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaButtonProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MediaButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaButtonRadius": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MediaButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaViewer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/MediaViewer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaViewerAction": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MediaViewer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaViewerItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MediaViewer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MediaViewerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MediaViewer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MENU_CURRENT_ROW": {
       "status": "experimental",
       "kind": "value",
       "from": "src/menuRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MENU_CURRENT_TEXT": {
       "status": "experimental",
       "kind": "value",
       "from": "src/menuRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MENU_POPUP": {
       "status": "internal",
       "kind": "value",
       "from": "src/DropdownMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuContent": {
       "status": "experimental",
       "kind": "value",
       "from": "src/MenuContent.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuContentEntry": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MenuContent.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuContentItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MenuContent.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuContentProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/MenuContent.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuEntries": {
       "status": "internal",
       "kind": "value",
       "from": "src/DropdownMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuEntry": {
       "status": "stable",
       "kind": "type",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuEntryType": {
       "status": "stable",
       "kind": "type",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "menuItemDisabled": {
       "status": "internal",
       "kind": "value",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "menuItemLabel": {
       "status": "internal",
       "kind": "value",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuMark": {
       "status": "experimental",
       "kind": "value",
       "from": "src/menuRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MenuPoint": {
       "status": "stable",
       "kind": "type",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "mixHex": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "monthsThatFit": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "monthTitle": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MOTION": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MotionGrammar": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MotionPlatform": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "motionRecipe": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MotionRecipeName": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MotionSurface": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "MultiEditor": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "onRealTarget": {
       "status": "stable",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "openContextMenu": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ContextMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "orderColumns": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/columnOrder.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "outlineCardStyle": {
       "status": "experimental",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "OVERLAY_CLASS": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "overlayStyle": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PageIntro": {
       "status": "experimental",
       "kind": "value",
       "from": "src/PageIntro.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PageIntroProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PageIntro.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Pager": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/Pager.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PagerProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/Pager.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneHeader": {
       "status": "experimental",
       "kind": "value",
       "from": "src/PaneHeader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneHeaderBack": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneHeader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneHeaderCopy": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneHeader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneHeaderProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneHeader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneHeaderSize": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneHeader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PanelLoading": {
       "status": "stable",
       "kind": "value",
       "from": "src/PanelLoading.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PanelLoadingProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/PanelLoading.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PanelLoadingShape": {
       "status": "internal",
       "kind": "type",
       "from": "src/PanelLoading.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneStack": {
       "status": "experimental",
       "kind": "value",
       "from": "src/PaneStack.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PaneStackProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/PaneStack.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PartedText": {
       "status": "experimental",
       "kind": "type",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Pill": {
       "status": "stable",
       "kind": "value",
       "from": "src/Pill.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PillProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Pill.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "playFrom": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "POINTER": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PopLayer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Popover": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Popover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PopoverPlacement": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Popover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PopoverPosition": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Popover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PopoverProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Popover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PopoverTriggerState": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Popover.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "popupMotion": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "popupOpen": {
       "status": "internal",
       "kind": "value",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Presence": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PresenceDot": {
       "status": "stable",
       "kind": "value",
       "from": "src/Pill.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PresenceDotProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Pill.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PresenceKind": {
       "status": "stable",
       "kind": "type",
       "from": "src/Pill.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "presenceList": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "presetOf": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PRESS": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PRESS_ICON": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "pressedShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "primaryShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Progress": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProgressProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProgressRing": {
       "status": "experimental",
       "kind": "value",
       "from": "src/DonutChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProgressRingProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/DonutChart.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProgressSize": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "PROSE_EDITOR": {
       "status": "experimental",
       "kind": "value",
       "from": "src/prose.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "proseClasses": {
       "status": "experimental",
       "kind": "value",
       "from": "src/prose.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProseClasses": {
       "status": "experimental",
       "kind": "type",
       "from": "src/prose.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ProseKind": {
       "status": "experimental",
       "kind": "type",
       "from": "src/prose.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "QueryColumn": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/QueryTable.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "QuerySort": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/QueryTable.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "QueryTable": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/QueryTable.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "QueryTableProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/QueryTable.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "QueryTableState": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/state.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RadioGroup": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RadioMark": {
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RadioRow": {
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RadiusSeed": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RAIL_TAB_HEIGHT": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RailTabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RAIL_TAB_WIDTH": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RailTabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RAISED_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RAISED_HOVER_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "raisedShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RangeEditor": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RatioBar": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RatioBarProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RatioTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "realPlatform": {
       "status": "stable",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "RecordDisclosure": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RecordDisclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RecordDisclosureProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/RecordDisclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RecordPart": {
       "status": "experimental",
       "kind": "type",
       "from": "src/RecordDisclosure.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "renderCrop": {
       "status": "experimental",
       "kind": "value",
       "from": "src/AvatarCropper.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ResolvedMotion": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RetryRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RetryRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RetryRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/RetryRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Reveal": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Reveal.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "REVEAL": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Reveal.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "REVEAL_DISTANCE": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "REVEAL_STAGGER": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Reveal.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RevealableValue": {
       "status": "experimental",
       "kind": "value",
       "from": "src/RevealableValue.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RevealableValueProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/RevealableValue.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RevealProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Reveal.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "rightClickMenu": {
       "status": "internal",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "RowAction": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "RowActionsCell": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SCALE_FROM": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ScrollArea": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ScrollArea.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ScrollAreaProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ScrollArea.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "scrollbarTheme": {
       "status": "stable",
       "kind": "value",
       "from": "src/scrollbar.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "scrollEdgeStyle": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SearchField": {
       "status": "stable",
       "kind": "value",
       "from": "src/SearchField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SearchFieldProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/SearchField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SectionHeader": {
       "status": "stable",
       "kind": "value",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SectionHeaderProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Card.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SegmentBar": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SegmentBarItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SegmentBarProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Progress.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Segmented": {
       "status": "stable",
       "kind": "value",
       "from": "src/Segmented.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SegmentedOption": {
       "status": "stable",
       "kind": "type",
       "from": "src/Segmented.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SegmentedProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Segmented.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "segmentedShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectionBar": {
       "status": "stable",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectMenu": {
       "status": "stable",
       "kind": "value",
       "from": "src/SelectMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectMenuProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/SelectMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectOption": {
       "status": "stable",
       "kind": "type",
       "from": "src/SelectMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectTrigger": {
       "status": "stable",
       "kind": "value",
       "from": "src/SelectTrigger.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SelectTriggerProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/SelectTrigger.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SeparatedPart": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SeparatedText": {
       "status": "experimental",
       "kind": "value",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "separatedTextContent": {
       "status": "experimental",
       "kind": "value",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "SeparatedTextProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SeparatorDot": {
       "status": "experimental",
       "kind": "value",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SeparatorDotProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "setIconStyle": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Icon.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "setMarketColors": {
       "status": "experimental",
       "kind": "value",
       "from": "src/marketColors.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "setSurface": {
       "status": "experimental",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "setUiLocale": {
       "status": "stable",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "setUiText": {
       "status": "stable",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Shimmer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Shimmer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ShimmerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Shimmer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "shot": {
       "status": "stable",
       "kind": "value",
       "from": "testing.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "Sidebar": {
       "status": "stable",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SIDEBAR_ACCOUNT_MENU_MIN_WIDTH": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SIDEBAR_COLLAPSED_WIDTH": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SIDEBAR_RAIL_WIDTH": {
       "status": "internal",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SIDEBAR_WIDTH": {
       "status": "stable",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarAccount": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarAccountProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarGroup": {
       "status": "stable",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarGroupProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarItem": {
       "status": "stable",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarItemProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarSeparator": {
       "status": "internal",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarSeparatorProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarStatusEntry": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarStatusEntryMenu": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SidebarStatusEntryProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Sidebar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Skeleton": {
       "status": "stable",
       "kind": "value",
       "from": "src/Skeleton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SKELETON_DELAY": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Skeleton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SkeletonProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Skeleton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SkeletonRows": {
       "status": "stable",
       "kind": "value",
       "from": "src/SkeletonRows.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SkeletonRowsProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/SkeletonRows.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SkeletonRowsShape": {
       "status": "stable",
       "kind": "type",
       "from": "src/SkeletonRows.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SkinnedCalendar": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/calendar.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Slider": {
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SortMenu": {
       "status": "experimental",
       "kind": "value",
       "from": "src/table/SortMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SortMenuColumn": {
       "status": "internal",
       "kind": "type",
       "from": "src/table/SortMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SortMenuProps": {
       "status": "internal",
       "kind": "type",
       "from": "src/table/SortMenu.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Sparkline": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Sparkline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SparklineProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Sparkline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SPLIT_HANDLE_CLASS": {
       "status": "experimental",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "splitActions": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "splitByKeyword": {
       "status": "internal",
       "kind": "value",
       "from": "src/Highlight.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "splitGripClass": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "splitThumbClass": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "splitValues": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SPRING": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "springEase": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "springMotion": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SpringName": {
       "status": "stable",
       "kind": "type",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "springTo": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "STAGGER": {
       "status": "stable",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "STAGGER_MAX_ITEMS": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "staggerDelay": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatCard": {
       "status": "stable",
       "kind": "value",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatCardGroup": {
       "status": "experimental",
       "kind": "value",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatCardGroupProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatCardProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatDelta": {
       "status": "stable",
       "kind": "type",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatExtra": {
       "status": "stable",
       "kind": "type",
       "from": "src/StatCard.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatFigure": {
       "status": "experimental",
       "kind": "type",
       "from": "src/StatStrip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatStrip": {
       "status": "experimental",
       "kind": "value",
       "from": "src/StatStrip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StatStripProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/StatStrip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "STATUS_DOT": {
       "status": "internal",
       "kind": "value",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "structureTokens": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "STYLE_PRESETS": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StylePreset": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "StyleSeed": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "summarize": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/FilterChip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SurfaceSeed": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SurfaceTone": {
       "status": "internal",
       "kind": "type",
       "from": "src/cardSurface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SurfaceToneContext": {
       "status": "internal",
       "kind": "value",
       "from": "src/cardSurface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Swap": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwapMotion": {
       "status": "experimental",
       "kind": "type",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwatchOption": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SwatchPicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwatchPicker": {
       "status": "experimental",
       "kind": "value",
       "from": "src/SwatchPicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwatchPickerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SwatchPicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwipeRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwipeRowAction": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwipeRowButton": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwipeRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "SwipeRowTone": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/SwipeRow.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Switch": {
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TabItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TableDensity": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/ColumnSettings.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TableDensityValue": {
       "status": "stable",
       "kind": "type",
       "from": "src/table/ColumnSettings.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TabPanel": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TabPanelProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Tabs": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TabsProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Tag": {
       "status": "stable",
       "kind": "value",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TagProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TagTone": {
       "status": "stable",
       "kind": "type",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TagVariant": {
       "status": "stable",
       "kind": "type",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TEXT_SIZE": {
       "status": "stable",
       "kind": "value",
       "from": "src/textSize.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TextEditor": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TextField": {
       "status": "stable",
       "kind": "value",
       "from": "src/TextField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TextFieldProps": {
       "status": "stable",
       "kind": "type",
       "from": "src/TextField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TextPart": {
       "status": "experimental",
       "kind": "type",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "textParts": {
       "status": "experimental",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TextSizeName": {
       "status": "experimental",
       "kind": "type",
       "from": "src/SeparatorDot.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "textTooltip": {
       "status": "stable",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ThemeChoice": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ThemePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ThemePicker": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ThemePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ThemePickerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ThemePicker.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TILE_CLASS": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TILE_SURFACE": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "tileShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "tileStyle": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimeField": {
       "status": "experimental",
       "kind": "value",
       "from": "src/TimeField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimeFieldProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/TimeField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "Timeline": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Timeline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimelineItem": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Timeline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimelineMarker": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Timeline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimelineProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Timeline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TimelineTag": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Timeline.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "tipStyle": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "toast": {
       "status": "stable",
       "kind": "value",
       "from": "src/toastStore.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToastAction": {
       "status": "stable",
       "kind": "type",
       "from": "src/toastStore.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToastHost": {
       "status": "stable",
       "kind": "value",
       "from": "src/Toast.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToastInput": {
       "status": "stable",
       "kind": "type",
       "from": "src/toastStore.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "toastItems": {
       "status": "internal",
       "kind": "value",
       "from": "src/toastStore.ts",
-      "entry": "nacre/testing"
+      "entry": "nacre-ui/testing"
     },
     "ToastKind": {
       "status": "stable",
       "kind": "type",
       "from": "src/toastStore.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToastLayer": {
       "status": "internal",
       "kind": "value",
       "from": "src/touch/Toast.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToastTone": {
       "status": "stable",
       "kind": "type",
       "from": "src/toastStore.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "toggleNode": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TokenFamily": {
       "status": "experimental",
       "kind": "type",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToneDot": {
       "status": "experimental",
       "kind": "value",
       "from": "src/Tag.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "toneIndex": {
       "status": "internal",
       "kind": "value",
       "from": "src/avatarTone.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToolbarButton": {
       "status": "experimental",
       "kind": "value",
       "from": "src/ToolbarButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToolbarButtonProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ToolbarButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "ToolbarIconRender": {
       "status": "experimental",
       "kind": "type",
       "from": "src/ToolbarButton.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TOOLTIP_CLASS": {
       "status": "stable",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TOOLTIP_TEXT_CLASS": {
       "status": "internal",
       "kind": "value",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TooltipContent": {
       "status": "experimental",
       "kind": "type",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TooltipLabel": {
       "status": "experimental",
       "kind": "value",
       "from": "src/TooltipLabel.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TooltipLabelProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/TooltipLabel.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TooltipPlacement": {
       "status": "internal",
       "kind": "type",
       "from": "src/HelpTip.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TOUCH": {
       "status": "internal",
       "kind": "value",
       "from": "src/textSize.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TOUCH_PAGE_TOKENS": {
       "status": "experimental",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchAction": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchActionProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchCascader": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Cascader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchCascaderSheet": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Cascader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchCascaderSheetProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Cascader.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchCell": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchComboboxSheet": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchComboboxSheetProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Combobox.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchComposer": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Form.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchComposerProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Form.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchContentInset": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/page.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchGroup": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchHitSlop": {
       "status": "internal",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchNavigationAction": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchNavigationBar": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchPageValue": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/page.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSearchField": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/SearchField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSearchFieldProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/SearchField.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchSeparator": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/list.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSheet": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSheetAction": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSheetFrame": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSheetFrameProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchSheetProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchSlopForHeight": {
       "status": "internal",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchStructureTokens": {
       "status": "internal",
       "kind": "value",
       "from": "src/style.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchTab": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchTabBar": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchTabBarAction": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchTabBarInset": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "touchTextStyle": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/page.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchTrigger": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Sheet.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchValueRow": {
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Form.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TouchValueRowProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Form.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "trackPopup": {
       "status": "internal",
       "kind": "value",
       "from": "src/menu.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TRANSITION": {
       "status": "experimental",
       "kind": "value",
       "from": "src/motionTokens.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "trayShadow": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TREE_WIDTH": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/menuFit.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TreeEditor": {
       "status": "experimental",
       "kind": "value",
       "from": "src/filters/editors.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "treeIndex": {
       "status": "internal",
       "kind": "value",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TreeIndex": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "TreeOption": {
       "status": "stable",
       "kind": "type",
       "from": "src/filters/options.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "truncateChars": {
       "status": "internal",
       "kind": "value",
       "from": "src/format.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "uiLocale": {
       "status": "stable",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "UiLocale": {
       "status": "stable",
       "kind": "type",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "uiText": {
       "status": "stable",
       "kind": "value",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "UiTextArgs": {
       "status": "stable",
       "kind": "type",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "UiTextKey": {
       "status": "stable",
       "kind": "type",
       "from": "text.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "underlayFade": {
       "status": "internal",
       "kind": "value",
       "from": "src/motion.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "UnderlineTabsProps": {
       "status": "experimental",
       "kind": "type",
       "from": "src/Tabs.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "useActive": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "useCellFit": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/cellRoom.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "useClock": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "useWindowKeymap": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "videoSrc": {
       "status": "internal",
       "kind": "value",
       "from": "src/MediaViewer.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "weightsFromOrder": {
       "status": "internal",
       "kind": "value",
       "from": "src/table/columnOrder.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "whenActive": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "WindowFocusContext": {
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "WindowKeymap": {
       "status": "internal",
       "kind": "type",
       "from": "src/Activity.tsx",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     },
     "withAlpha": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
-      "entry": "nacre"
+      "entry": "nacre-ui"
     }
   }
 }

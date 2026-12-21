@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { Alert, Button, PaneHeader, Pager, RadioGroup, RadioRow, Tabs, ToolbarButton } from 'nacre'
+import { Alert, Button, PaneHeader, Pager, RadioGroup, RadioRow, Tabs, ToolbarButton } from 'nacre-ui'
 
 // 显示形态与尺寸的新参数（variant / size / display）和已弃用的布尔参数：每个组件三份——
 // new 只给新参数，legacy 只给旧布尔，both 两个都给且互相矛盾（新参数为准）

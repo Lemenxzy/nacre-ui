@@ -7,7 +7,7 @@
 ## 引入
 
 ```tsx
-import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre'
+import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre-ui'
 ```
 
 ## 搜索并选择
@@ -16,7 +16,7 @@ import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nac
 
 ```tsx
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre'
+import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 
 export function TouchSheetSearch() {
   const open = signal(false)

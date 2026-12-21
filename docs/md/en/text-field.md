@@ -7,14 +7,14 @@ Status: stable, Components: TextField, TouchComposer
 ## Import
 
 ```tsx
-import { TextField, TouchComposer } from 'nacre'
+import { TextField, TouchComposer } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TOUCH } from 'nacre'
+import { TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldUsage() {
   const name = signal('')
@@ -30,7 +30,7 @@ On touch, a multiline field is a borderless card with a live character count. ma
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField, TouchGroup } from 'nacre'
+import { TextField, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchNote() {
   const note = signal('')
@@ -46,7 +46,7 @@ TouchComposer is the add-new entry at the top of a list page. Collapsed it is on
 
 ```tsx
 import { signal } from 'nsh'
-import { TouchComposer, TouchGroup } from 'nacre'
+import { TouchComposer, TouchGroup } from 'nacre-ui'
 
 export function TextFieldTouchComposer() {
   const note = signal('')
@@ -80,7 +80,7 @@ Phone: On phones the dial field is 44 tall, a step above ordinary inputs (36), w
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldDial() {
   const number = signal('+852')
@@ -94,7 +94,7 @@ Editable, error (invalid) and disabled. Disabled: 40% opacity, not editable, and
 
 ```tsx
 import { View, signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
@@ -114,7 +114,7 @@ The counter and native maxLength both count Unicode code points, so 😀 counts 
 
 ```tsx
 import { signal } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldMultiline() {
   const note = signal('Identity verified')
@@ -144,7 +144,7 @@ Phone: On phones: xs 28 / sm 36 (default) / md 44 / lg 50 with 16 pt text and th
 
 ```tsx
 import { View } from 'nsh'
-import { TextField } from 'nacre'
+import { TextField } from 'nacre-ui'
 
 export function TextFieldSizes() {
   return (
@@ -163,7 +163,7 @@ leading / trailing hold an icon, a unit or a small button; the focus ring wraps 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, TextField, TEXT_SIZE } from 'nacre'
+import { Icon, TextField, TEXT_SIZE } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')

@@ -1,7 +1,7 @@
 import { View, mount, setTheme } from 'nsh'
 import type { Theme } from 'nsh'
-import { Button, ChoiceChip, ColumnChart, CommandTrigger, DEFAULT_SEED, FilterChip, IconButton, LineChart, SearchField, Segmented, Switch, Tag, TextField, TOUCH, structureTokens, touchStructureTokens } from 'nacre'
-import theme from 'nacre/theme.json'
+import { Button, ChoiceChip, ColumnChart, CommandTrigger, DEFAULT_SEED, FilterChip, IconButton, LineChart, SearchField, Segmented, Switch, Tag, TextField, TOUCH, structureTokens, touchStructureTokens } from 'nacre-ui'
+import theme from 'nacre-ui/theme.json'
 
 function apply(square: boolean) {
   const seed = square ? { ...DEFAULT_SEED, radius: 'none' as const } : DEFAULT_SEED

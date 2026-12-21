@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, ComboboxPopover, QueryTable, Tag } from 'nacre'
-import type { QuerySort } from 'nacre'
+import { Button, ComboboxPopover, QueryTable, Tag } from 'nacre-ui'
+import type { QuerySort } from 'nacre-ui'
 
 type Row = { id: string; name: string; meta: { tag: string } }
 

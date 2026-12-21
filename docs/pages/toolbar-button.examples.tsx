@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Icon, ToolbarButton, TEXT_SIZE } from 'nacre'
+import { Icon, ToolbarButton, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function ToolbarButtonUsage() {

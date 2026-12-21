@@ -1,7 +1,7 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Button, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre'
-import { ChatBubble, ChatCollapsibleMessage, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre/chat'
-import type { ChatDeliveryStatus } from 'nacre/chat'
+import { Avatar, Button, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ChatBubble, ChatCollapsibleMessage, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
+import type { ChatDeliveryStatus } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
 export function ChatMessageUsage() {

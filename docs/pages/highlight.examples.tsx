@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Highlight, SearchField, TEXT_SIZE } from 'nacre'
+import { Highlight, SearchField, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function HighlightUsage() {

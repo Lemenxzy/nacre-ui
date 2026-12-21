@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, PaneStack } from 'nacre'
+import { Button, PaneStack } from 'nacre-ui'
 
 mount(() => {
   const item = signal<string | null>(null)

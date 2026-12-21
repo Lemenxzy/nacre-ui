@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { RatioBar } from 'nacre'
+import { RatioBar } from 'nacre-ui'
 
 mount(() => (
   <View class="w-[200px]">

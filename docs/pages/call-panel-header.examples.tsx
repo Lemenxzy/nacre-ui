@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre'
-import { CallPanelHeader } from 'nacre/call'
+import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
 import { tx } from '../i18n'
 
 export function CallPanelHeaderExample() {

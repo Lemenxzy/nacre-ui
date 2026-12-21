@@ -11,7 +11,7 @@ import { FLOAT_CLASS, FLOAT_INSET, floatStyle, glassControlStyle } from '../surf
 import { TEXT_SIZE } from '../textSize'
 import { hairline } from './list'
 
-/** 四个角的圆角（点），键名同 style 的 borderXxxRadius；LongPressMenu 的 anchorRadius 给四角不一的锚点用（如 nacre/chat 的 bubbleRadii） */
+/** 四个角的圆角（点），键名同 style 的 borderXxxRadius；LongPressMenu 的 anchorRadius 给四角不一的锚点用（如 nacre-ui/chat 的 bubbleRadii） */
 export type CornerRadii = { borderTopLeftRadius: number; borderTopRightRadius: number; borderBottomLeftRadius: number; borderBottomRightRadius: number }
 
 /** 触控菜单的面宽：放得下「清理已关闭」这类四五个字加图标，长文案截断 */
@@ -164,7 +164,7 @@ export type LongPressMenuProps = {
    * 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁
    */
   anchor?: () => ViewRef | undefined
-  /** 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre/chat 的 bubbleRadii） */
+  /** 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） */
   anchorRadius?: number | CornerRadii
   /** 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 */
   anchorDecor?: () => JSX.Element | undefined

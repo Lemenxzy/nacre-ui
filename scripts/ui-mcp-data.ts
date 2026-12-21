@@ -22,7 +22,7 @@ export const pageOf = (name: string) => pages.find((p) => p.key === name)
 
 export function listing(locale: Locale, filter = '') {
   const en = locale === 'en'
-  const lines = [en ? '# Nacre components' : '# Nacre 组件', '', en ? '`nacre`, `nacre/chat`, `nacre/call`' : '`nacre`，`nacre/chat`，`nacre/call`', '']
+  const lines = [en ? '# Nacre UI components' : '# Nacre UI 组件', '', en ? '`nacre-ui`, `nacre-ui/chat`, `nacre-ui/call`' : '`nacre-ui`，`nacre-ui/chat`，`nacre-ui/call`', '']
   let group = ''
   for (const p of pages) {
     if (filter && ![p.group, p.groupEn].some((g) => g.toLowerCase() === filter.toLowerCase())) continue

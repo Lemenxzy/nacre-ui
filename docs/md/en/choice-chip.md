@@ -7,7 +7,7 @@ Status: experimental, Components: ChoiceChip
 ## Import
 
 ```tsx
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,7 +16,7 @@ One chip per option, controlled with checked and onChange(checked), the same cal
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ChoiceChip, TEXT_SIZE } from 'nacre'
+import { ChoiceChip, TEXT_SIZE } from 'nacre-ui'
 
 const reasons = () => [
   { value: 'inaccurate', label: 'Inaccurate' },
@@ -59,7 +59,7 @@ Phone: On phones the default heights are 28 (xs) and 32 (sm). Corners follow the
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ChoiceChip } from 'nacre'
+import { ChoiceChip } from 'nacre-ui'
 
 export function ChoiceChipStates() {
   const on = signal(true)

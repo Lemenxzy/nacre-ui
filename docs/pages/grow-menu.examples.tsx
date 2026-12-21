@@ -1,6 +1,6 @@
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre'
+import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function GrowMenuUsage() {

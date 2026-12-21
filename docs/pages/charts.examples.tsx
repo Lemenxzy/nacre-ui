@@ -1,5 +1,5 @@
-import { Button, BarList, ChartLegend, ColumnChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, SeparatedText } from 'nacre'
-import type { BarListItem, ColumnDatum } from 'nacre'
+import { Button, BarList, ChartLegend, ColumnChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import type { BarListItem, ColumnDatum } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 import { tx } from '../i18n'
 

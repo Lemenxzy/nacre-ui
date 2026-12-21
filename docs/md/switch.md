@@ -7,14 +7,14 @@
 ## 引入
 
 ```tsx
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 ```
 
 ## 用法
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE } from 'nacre'
+import { Switch, TEXT_SIZE } from 'nacre-ui'
 
 export function SwitchUsage() {
   const sound = signal(true)
@@ -35,7 +35,7 @@ export function SwitchUsage() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Switch } from 'nacre'
+import { Switch } from 'nacre-ui'
 
 export function SwitchStates() {
   const on = signal(true)
@@ -57,7 +57,7 @@ export function SwitchStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TOUCH, TouchRow } from 'nacre'
+import { Field, Switch, TOUCH, TouchRow } from 'nacre-ui'
 
 export function SwitchSettings() {
   const quiet = signal(false)
@@ -86,7 +86,7 @@ export function SwitchSettings() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE, TOUCH } from 'nacre'
+import { Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SwitchInverse() {
   const online = signal(true)

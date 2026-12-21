@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { SwipeRow, closeSwipeRows } from 'nacre'
+import { SwipeRow, closeSwipeRows } from 'nacre-ui'
 
 mount(() => {
   const log = signal<string[]>([])

@@ -1,5 +1,5 @@
 import { host, mount } from 'nsh'
-import { TOUCH } from 'nacre'
+import { TOUCH } from 'nacre-ui'
 import { DesktopGallery } from './gallery/DesktopGallery'
 import { TouchGallery } from './gallery/TouchGallery'
 import { applyInitialLocale } from './gallery/lang'

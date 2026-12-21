@@ -1,5 +1,5 @@
 import { View, mount, signal } from 'nsh'
-import { Tabs } from 'nacre'
+import { Tabs } from 'nacre-ui'
 
 const tools = ['user', 'sparkles', 'search', 'pencil', 'zap', 'mail', 'bell'] as const
 

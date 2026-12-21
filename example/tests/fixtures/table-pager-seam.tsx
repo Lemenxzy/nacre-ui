@@ -1,5 +1,5 @@
 import { View, mount } from 'nsh'
-import { QueryTable } from 'nacre'
+import { QueryTable } from 'nacre-ui'
 
 const many = Array.from({ length: 40 }, (_, i) => ({ customer: `客户 ${i + 1}` }))
 const wide = Array.from({ length: 12 }, (_, i) => ({ key: `c${i}`, title: `列${i}`, width: 160 }))

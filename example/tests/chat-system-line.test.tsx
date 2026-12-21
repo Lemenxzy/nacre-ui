@@ -1,6 +1,6 @@
 // covers: ChatSystemLine
 import { expect, test } from 'nsh/test'
-import { chooseContextMenuItem, rightClickMenu } from 'nacre/testing'
+import { chooseContextMenuItem, rightClickMenu } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 
 test('ChatSystemLine：在消息流里居中；定位时文字外画描边、整行不铺底，右键打开应用给的菜单', async () => {

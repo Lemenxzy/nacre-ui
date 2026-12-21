@@ -7,14 +7,14 @@ Status: stable, Components: Segmented
 ## Import
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedUsage() {
   const range = signal<'today' | 'week' | 'month'>('today')
@@ -41,7 +41,7 @@ count follows the name in tabular digits; the screen reader name combines them (
 
 ```tsx
 import { signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: 'Current chats' },
@@ -63,7 +63,7 @@ Phone: On phones: xs 28 / sm 32 (default, the iOS segmented control) / md 40, wi
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 const sessionTabs = () => [
   { value: 'current' as const, label: 'Current chats' },
@@ -89,7 +89,7 @@ Use fill to align a list filter with the search field above it. Each segment tak
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedFill() {
   const filter = signal('all')
@@ -118,7 +118,7 @@ export function SegmentedFill() {
 The whole group can’t be pressed and drops to 40% opacity.
 
 ```tsx
-import { Segmented } from 'nacre'
+import { Segmented } from 'nacre-ui'
 
 export function SegmentedDisabled() {
   return (
@@ -142,7 +142,7 @@ Filter by date range and channel to see total and peak volume. Point to a column
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const volume = {
   today: {

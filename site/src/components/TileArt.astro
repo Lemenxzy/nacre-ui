@@ -39,7 +39,7 @@ const panelIcon = panels[name] ?? notices[name]
     {(name === 'chat-message' || name === 'chat-reply') && <span class="bubbles">
       <span class="row sample">
         {name === 'chat-reply' && <span set:html={icon('reply')} />}
-        {t('你好，Nacre', 'Hello, Nacre', 'こんにちは、Nacre', '你好，Nacre')}
+        {t('你好，Nacre UI', 'Hello, Nacre UI', 'こんにちは、Nacre UI', '你好，Nacre UI')}
       </span>
       <span class="row solid" set:html={icon('check-check')} />
     </span>}
@@ -84,7 +84,7 @@ const panelIcon = panels[name] ?? notices[name]
     </span>}
     {name === 'badge' && <span class="row badges"><span class="solid">3</span><span>12</span><span>99+</span></span>}
     {(name === 'tag' || name === 'choice-chip') && <>
-      <span class="label selected">{name === 'choice-chip' && <span set:html={icon('check')} />}Nacre</span>
+      <span class="label selected">{name === 'choice-chip' && <span set:html={icon('check')} />}Nacre UI</span>
       <span class="label">TSX</span>
     </>}
     {name === 'checkbox' && <><span class="mark" /><span class="mark solid" set:html={icon('minus')} /><span class="mark solid" set:html={icon('check')} /></>}
@@ -102,7 +102,7 @@ const panelIcon = panels[name] ?? notices[name]
     {name === 'inline-action' && <span class="row action">{t('查看详情', 'Details', '詳細', '查看詳情')}<span set:html={icon('external-link')} /></span>}
     {name === 'chat-system-line' && <span class="label">{t('你撤回了一条消息', 'You unsent a message', 'メッセージを取消', '你撤回了一條訊息')}</span>}
     {name === 'composer' && <span class="sample row"><span set:html={icon('plus')} /><span class="stroke" /><span class="mark solid" set:html={icon('send')} /></span>}
-    {name === 'highlight' && <span>Nacre <span class="selected">TSX</span></span>}
+    {name === 'highlight' && <span>Nacre UI <span class="selected">TSX</span></span>}
     {name === 'icon' && <span class="sample action" set:html={icon('star')} />}
 
     {fieldIcon && <span class="stack">

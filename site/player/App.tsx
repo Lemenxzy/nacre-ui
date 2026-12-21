@@ -1,7 +1,7 @@
 import { proseIsEnglish } from '../../docs/locale'
 import { canonicalPageKey } from '../../docs/page-aliases'
 import { Scroll, Text, View, effect, host, mount, safeArea } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { examplesForDevice } from '../../docs/types'
 import type { DocExample } from '../../docs/types'
 import { InviteCard } from '../../docs/pages/select.examples'

@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button } from 'nacre'
-import { ChatBubble } from 'nacre/chat'
+import { Button } from 'nacre-ui'
+import { ChatBubble } from 'nacre-ui/chat'
 
 mount(() => {
   const seekable = signal(false)

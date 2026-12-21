@@ -1,6 +1,6 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, DropdownMenu, PresenceDot, TEXT_SIZE } from 'nacre'
-import type { PresenceKind } from 'nacre'
+import { Button, DropdownMenu, PresenceDot, TEXT_SIZE } from 'nacre-ui'
+import type { PresenceKind } from 'nacre-ui'
 
 /**
  * DropdownMenu selectLike：触发器显示当前值（状态点 + 状态名），菜单里选中写回。窗口 600 × 600，几处位置：

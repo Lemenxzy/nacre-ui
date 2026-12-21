@@ -7,14 +7,14 @@ Status: stable, Components: Slider
 ## Import
 
 ```tsx
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 ```
 
 ## Usage
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderUsage() {
   const progress = signal(40)
@@ -37,7 +37,7 @@ Dragging only updates the displayed time; the playback position jumps on release
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 const DURATION = 185
 
@@ -72,7 +72,7 @@ Phone: min / max / step set the range and step; dragging snaps to each step.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderStep() {
   const volume = signal(60)
@@ -95,7 +95,7 @@ Phone: It ignores dragging and drops to 40% opacity.
 
 ```tsx
 import { View } from 'nsh'
-import { Slider } from 'nacre'
+import { Slider } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (

@@ -9,7 +9,7 @@
 ## 引入
 
 ```tsx
-import { ToastHost } from 'nacre'
+import { ToastHost } from 'nacre-ui'
 ```
 
 ## 用法
@@ -17,7 +17,7 @@ import { ToastHost } from 'nacre'
 toast.show 弹一条；tone 默认 info（旧参数 kind 仍可用，error 对应 destructive）。ToastHost 在应用根上挂一次（本页所在的应用已经挂好）。
 
 ```tsx
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastUsage() {
   return (
@@ -36,7 +36,7 @@ info / success / warning / destructive：图标与颜色区分，错误是圆圈
 
 ```tsx
 import { View } from 'nsh'
-import { Button, toast, TOUCH } from 'nacre'
+import { Button, toast, TOUCH } from 'nacre-ui'
 
 export function ToastTones() {
   return (
@@ -56,7 +56,7 @@ action 给一个按钮（「重试」），点了执行并收起；带动作的�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, toast, TEXT_SIZE } from 'nacre'
+import { Button, toast, TEXT_SIZE } from 'nacre-ui'
 
 export function ToastRetry() {
   const attempts = signal(0)
@@ -78,7 +78,7 @@ export function ToastRetry() {
 description 是第二行说明（最多 3 行）；同 key 的提示还在时替换它而不是再叠一条，适合同类请求错误；duration 改停留时间。
 
 ```tsx
-import { Button, toast } from 'nacre'
+import { Button, toast } from 'nacre-ui'
 
 export function ToastKeyed() {
   return (

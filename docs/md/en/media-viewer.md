@@ -7,7 +7,7 @@ Status: experimental, Components: MediaViewer
 ## Import
 
 ```tsx
-import { MediaViewer } from 'nacre'
+import { MediaViewer } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ Pass the whole set as items; a null index keeps it closed. Pressing a thumbnail 
 
 ```tsx
 import { Image, Text, View, signal } from 'nsh'
-import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre'
-import type { MediaViewerItem } from 'nacre'
+import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { MediaViewerItem } from 'nacre-ui'
 
 function photo(width: number, height: number, from: string, to: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${width}" height="${height}" fill="url(#g)"/><circle cx="${width * 0.72}" cy="${height * 0.3}" r="${Math.min(width, height) * 0.12}" fill="#fff" fill-opacity="0.85"/><path d="M0 ${height} L${width * 0.35} ${height * 0.55} L${width * 0.6} ${height * 0.8} L${width * 0.8} ${height * 0.62} L${width} ${height} Z" fill="#000" fill-opacity="0.25"/></svg>`

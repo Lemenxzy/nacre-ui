@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Disclosure, DisclosureContent, DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre'
+import { Button, Disclosure, DisclosureContent, DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DisclosureUsage() {

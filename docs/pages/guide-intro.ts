@@ -4,7 +4,7 @@ export const doc: GuideDoc = {
   kind: 'guide',
   key: 'intro',
   title: '介绍',
-  summary: '用 TSX 写组件，Rust 驱动原生体验。Nacre 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。',
+  summary: '用 TSX 写组件，Rust 驱动原生体验。Nacre UI 是 NSH 桌面与触控应用的组件库，另有可单独导入的会话和电话组件。',
   markdown: `应用里的界面只用这里的组件，颜色只用主题里的语义 token；缺的组件先补进组件库再用。
 
 ## 设计原则
@@ -22,7 +22,7 @@ export const doc: GuideDoc = {
 
 ## 参与贡献
 
-欢迎在 <https://github.com/Lemenxzy/nacre> 提 issue 和 PR。公开仓库是单向镜像，组件库在上游应用仓库里开发：PR 在公开仓库评审，被接受的改动由维护者移植到上游，再随下一次同步回来，所以 PR 会标为「已移植」后关闭，而不是直接合并。
+欢迎在 <https://github.com/Lemenxzy/nacre-ui> 提 issue 和 PR。公开仓库是单向镜像，组件库在上游应用仓库里开发：PR 在公开仓库评审，被接受的改动由维护者移植到上游，再随下一次同步回来，所以 PR 会标为「已移植」后关闭，而不是直接合并。
 
 ## 状态
 
@@ -31,7 +31,7 @@ export const doc: GuideDoc = {
 `,
   en: {
     title: 'Introduction',
-    summary: 'Write components in TSX. Native UI powered by Rust. Nacre is the component library for NSH desktop and touch apps, with separate chat and call entry points.',
+    summary: 'Write components in TSX. Native UI powered by Rust. Nacre UI is the component library for NSH desktop and touch apps, with separate chat and call entry points.',
     markdown: `App screens use only these components, and only the semantic color tokens of the theme; a missing component goes into the library first.
 
 ## Principles
@@ -49,7 +49,7 @@ export const doc: GuideDoc = {
 
 ## Contributing
 
-Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
+Issues and pull requests are welcome at <https://github.com/Lemenxzy/nacre-ui>. The public repository is a one-way mirror of an upstream app repository: pull requests are reviewed there, an accepted change is ported upstream by a maintainer and comes back with the next sync, so the PR is closed as "ported" rather than merged directly.
 
 ## Status
 

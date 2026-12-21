@@ -7,7 +7,7 @@ Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, 
 ## Import
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
 ```
 
 ## Enter
@@ -16,7 +16,7 @@ Plays a spec once on mount (MOTION.popIn here); remount with a new key to replay
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre'
+import { Button, Enter, MOTION, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionEnter() {
   const round = signal(1)
@@ -46,8 +46,8 @@ Like If, but when `when` turns empty the child plays its exit before unmounting:
 
 ```tsx
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre'
-import type { Leave } from 'nacre'
+import { Button, MOTION, Presence, TEXT_SIZE } from 'nacre-ui'
+import type { Leave } from 'nacre-ui'
 
 function NoticeCard(props: { leave: Leave }) {
   const motion = createMotion({ enter: MOTION.popIn })
@@ -83,7 +83,7 @@ A small layer inside Presence (back-to-bottom pill, new-message hint): fades in 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre'
+import { Button, PopLayer, Presence, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionPopLayer() {
   const open = signal(false)
@@ -113,7 +113,7 @@ Changes what sits in one place (levels, segment content): the old fades out in 8
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { ContentSwap, Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { ContentSwap, Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 const LEVELS = ['inbox', 'mine', 'done'] as const
 
@@ -144,7 +144,7 @@ effect="blur" asks for a 4pt content blur (only for small content on solid surfa
 
 ```tsx
 import { Text, View, effect, signal } from 'nsh'
-import { Button, ContentSwap, TEXT_SIZE } from 'nacre'
+import { Button, ContentSwap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionContentSwapBlur() {
   const page = signal(0)
@@ -172,7 +172,7 @@ Kept for compatibility (no callers left in the library or the app): fades the co
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Segmented, Swap, TEXT_SIZE } from 'nacre'
+import { Segmented, Swap, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionSwap() {
   const tab = signal<'a' | 'b'>('a')
@@ -201,7 +201,7 @@ Blocks of a page appear one after another as it opens: each rises 8 and fades in
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Reveal, TEXT_SIZE } from 'nacre'
+import { Button, Reveal, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionReveal() {
   const round = signal(0)
@@ -238,7 +238,7 @@ The waiting state while AI writes: a brand-tinted band sweeps across the content
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Shimmer, TEXT_SIZE } from 'nacre'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
 
 export function MotionShimmer() {
   const active = signal(true)
@@ -267,7 +267,7 @@ A disclosure’s arrow: right when collapsed, springing 90° clockwise to point 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre'
+import { Chevron, FOCUS_RING, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MotionChevron() {
   const open = signal(false)

@@ -1,7 +1,7 @@
 // covers: ContextMenuHost
 // 右键菜单换成库菜单（ADR 0033）：锚在指针处、项与 DropdownMenu 同一套；右键里的删除在原处弹气泡确认
 import { expect, open, test } from 'nsh/test'
-import { chooseContextMenuItem, closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre/testing'
+import { chooseContextMenuItem, closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre-ui/testing'
 
 const fixture = () => open('./fixtures/context-menu.tsx', { platform: 'macos', width: 600, height: 400 })
 
