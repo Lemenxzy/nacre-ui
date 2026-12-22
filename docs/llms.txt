@@ -66,12 +66,12 @@
 - [滚动区 ScrollArea](md/scroll-area.md): 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 - [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 - [记录条 RecordDisclosure (joinRecordParts)](md/record-disclosure.md): 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
-- [栏头 PaneHeader (PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
+- [栏头 PaneHeader (TitleSelect, PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
 ## 列表与查询
 
 - [左滑行 SwipeRow (closeSwipeRows)](md/touch-swipe-row.md): 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
-- [列表 List (ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
+- [列表 List (ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 - [筛选栏与条件 FilterBar / FilterChip (KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 - [查询表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu)](md/table.md): 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 

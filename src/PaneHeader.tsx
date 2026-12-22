@@ -9,6 +9,8 @@ import { TEXT_SIZE } from './textSize'
 import { present, slot } from './slot'
 import { SeparatedText, isTextParts } from './SeparatorDot'
 import type { PartedText } from '../text'
+import { TitleSelect } from './TitleSelect'
+import type { TitleSelectProps } from './TitleSelect'
 
 /**
  * 栏头的两档（layout.md「栏头」：高 48，左右 13，底部 1pt `border`）：
@@ -54,9 +56,14 @@ export type PaneHeaderProps = {
   divider?: boolean
   /** 读屏标题层级：页面 1、栏 2、区块 3 */
   level?: number
+  /**
+   * 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。
+   * 只有一项可选时别给，用 title
+   */
+  titleSelect?: TitleSelectProps<string>
   /** 自定义标题区，替换 title 与 detail */
   children?: JSX.Element
-  /** 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` */
+  /** 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading` */
   testID?: string
 }
 
@@ -86,7 +93,7 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
 }
 
 /** 标题区：title + detail。detail 只在这里建，children 替换掉标题区时它不存在，不会在看不见的地方订阅数据 */
-function TitleArea(props: { title?: PartedText; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined }) {
+function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string>; size?: PaneHeaderSize; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined }) {
   const detail = slot(() => props.detail)
   const detailText = (): PartedText | undefined => {
     const v = detail()
@@ -103,12 +110,26 @@ function TitleArea(props: { title?: PartedText; detail?: PaneHeaderProps['detail
   )
   return (
     // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
-    <View class="grow shrink basis-auto min-w-0 flex-row items-baseline gap-2">
-      <If when={props.copy} else={title()}>
-        {(copy) => (
-          <CopyText value={copy().value} label={copy().label} copiedLabel={copy().copiedLabel} testID={props.id('copy')} class="shrink min-w-0">
-            {title()}
-          </CopyText>
+    // 纯文字标题按基线对齐计数；标题切换是按钮（有内边距），整行按中线对齐，计数与按钮里的文字同高
+    // 按钮右侧已有内边距，计数只再隔 2，看上去与纯文字标题和计数的间距相近
+    <View class="grow shrink basis-auto min-w-0 flex-row" classList={{ 'items-baseline gap-2': !props.select, 'items-center gap-0.5': !!props.select }}>
+      <If
+        when={props.select}
+        else={
+          <If when={props.copy} else={title()}>
+            {(copy) => (
+              <CopyText value={copy().value} label={copy().label} copiedLabel={copy().copiedLabel} testID={props.id('copy')} class="shrink min-w-0">
+                {title()}
+              </CopyText>
+            )}
+          </If>
+        }
+      >
+        {/* 换成按钮后仍是这一栏的读屏标题：读屏按标题导航照样落在这里 */}
+        {(select) => (
+          <View testID={props.id('heading')} role="header" accessibilityLevel={props.level} class="shrink min-w-0">
+            <TitleSelect {...select()} size={props.size === 'panel' ? 'panel' : 'pane'} testID={select().testID ?? props.id('title')} />
+          </View>
         )}
       </If>
       <If when={present(detail())}>
@@ -141,7 +162,7 @@ export function PaneHeader(props: PaneHeaderProps) {
         when={!present(children())}
         else={<View class="flex-1 min-w-0 flex-row items-center gap-2">{children() as JSX.Element}</View>}
       >
-        <TitleArea title={props.title} detail={props.detail} copy={props.copy} titleClass={titleClass()} level={props.level ?? 2} id={id} />
+        <TitleArea title={props.title} select={props.titleSelect} size={props.size} detail={props.detail} copy={props.copy} titleClass={titleClass()} level={props.level ?? 2} id={id} />
       </If>
       {/* 条件动作都没渲染、又没有关闭钮时不留空的动作区，免得多出一个 gap 让标题提前截断 */}
       <If when={present(actions()) || props.close}>

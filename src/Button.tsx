@@ -183,7 +183,9 @@ const textual = (props: ButtonProps) => props.variant === 'link' || props.varian
 /** accent 去掉水平内边距、图文间距收到 2：尺寸档只留高度与字号 */
 const sizeClass = (props: ButtonProps) => (props.variant === 'accent' && props.size !== 'inline' && !TOUCH ? `${SIZES[props.size ?? 'sm'].replace(/\bpx-\S+|\bgap-\S+/g, '')} gap-0.5` : SIZES[props.size ?? 'sm'])
 /** accent 的行尾箭头小一档，跟着文字走，不和字等大 */
-const trailingSize = (props: ButtonProps, size: number) => (props.variant === 'accent' ? Math.max(10, size - 2) : size)
+/** 文字后的图标：下拉箭头全库 12（component-standard.md §2）；accent 比按钮图标小一档 */
+const trailingSize = (props: ButtonProps, size: number) =>
+  props.trailingIcon === 'chevron-down' ? Math.min(12, size) : props.variant === 'accent' ? Math.max(10, size - 2) : size
 /** 手机 inline 的可见高：caption 一行（12 / 16） */
 const INLINE_TOUCH_LINE = 16
 /** 静止没有底色的变体：放在内容边缘的槽位里时把贴边一侧的内边距挂出去（edgeSlot.ts） */

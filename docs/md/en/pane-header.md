@@ -2,12 +2,12 @@
 
 > The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
 
-Status: experimental, Components: PaneHeader, PageIntro, PaneStack
+Status: experimental, Components: PaneHeader, TitleSelect, PageIntro, PaneStack
 
 ## Import
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
+import { PaneHeader, TitleSelect, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## Usage
@@ -52,6 +52,49 @@ export function PaneHeaderUsage() {
 ```
 
 ## Examples
+
+### Title as a switch (TitleSelect)
+
+When a pane can show a whole different data set (online messages or voicemails, one hotline or another), titleSelect turns the title itself into the switch: "Online messages ⌄" opens a single-choice menu with the current item checked, and the count still follows. It still looks like a title, with a faint fill only on hover, and the text lines up with the header inset. Filters within one data set (pending, done) use Segmented instead; with only one option use a plain title. A table view can put TitleSelect alone at the left of its filter bar.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderTitleSelect() {
+  const source = signal('online')
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-source"
+        titleSelect={{
+          testID: 'demo-source-title',
+          accessibilityLabel: 'Message source',
+          value: source(),
+          options: [
+            { value: 'online', label: 'Online messages' },
+            { value: 'call', label: 'Voicemails' },
+          ],
+          onChange: (value) => source.set(value),
+        }}
+        detail={formatCount(source() === 'online' ? 1160 : 86)}
+        actions={<IconButton icon="refresh" label="Refresh" />}
+      />
+    </Frame>
+  )
+}
+```
 
 ### Popover panel
 
@@ -261,11 +304,13 @@ export function PaneHeaderCustom() {
 
 | Key | Action |
 |---|---|
-| Tab | Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped. |
+| Tab | Tab moves through Back, leading controls, the title switch (titleSelect), actions and Close. Plain text titles are skipped. |
+| Space / Enter | Space or Enter on the title switch opens its menu; ↑ ↓ move, Enter chooses, Esc closes and returns focus to the title. |
 | Esc | If the pane handles Esc, pass it as close.shortcut to show it in the tooltip. The header leaves key bindings to the pane. |
 
 ## Accessibility
 
+- The title switch is a pop-up button named "what is chosen: current value" (Message source: Online messages) and reports whether it is expanded; menu items report the selected one.
 - Back and Close are buttons with screen reader names; an icon-only Back (variant: "icon") reads its label.
 - The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3.
 
@@ -273,6 +318,7 @@ export function PaneHeaderCustom() {
 
 **Do**
 
+- Put a switch between whole data sets in the title (titleSelect) rather than a separate segmented bar above the pane
 - Use it at the top of every pane, popover panel and drawer so height, insets and the line stay consistent
 - Use pane in the layout, panel in popovers and drawers
 - Put Close in close, not in actions
@@ -280,6 +326,7 @@ export function PaneHeaderCustom() {
 
 **Don’t**
 
+- Stack a data source switch and a filter within that data as two segmented controls
 - Hand-write an h-12 px-(--space-panel) border-b title row
 - Mix 13pt and 16pt titles across panes of the same level
 - Put more than one primary button in actions (move the rest into a More menu)
@@ -301,8 +348,23 @@ export function PaneHeaderCustom() {
 | `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
+| `titleSelect` | `TitleSelectProps<string>` | — | 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
-| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading` |
+
+\* required
+
+### TitleSelect
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` * | `T` | — | 当前看的那一份数据 |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 |
+| `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
+| `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
+| `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
+| `testID` | `string` | — | 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
+| `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
 
 \* required
 

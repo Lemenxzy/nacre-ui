@@ -8,6 +8,32 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.5.0（2026-12-23）
+
+新增三个列表组件（都是 experimental），另有几处细节调整。0.4.0 的代码不用改；断言了下面几项外观的测试要跟着看一下。
+
+### 新增
+
+- \`SectionList\`：分组长列表（按天、按状态插组头），基于 \`List\` 虚拟滚动。
+  - 组头：滚过时吸顶，吸住时才带投影；底色跟随所在的面，放在抽屉、浮层里不会露出窗口底色。
+  - 键盘：↑↓ 换打开的那条，回车打开。\`keyScope\` 决定按键在什么范围响应：默认只在列表有焦点时，也可以整页。已打开一条时，右键别的行不移动键盘光标。
+  - 加载：\`onLoadMore\` 滚到底追加；\`footer\` 放加载更多、骨架、失败重试；\`onMovePastEnd\` 在 ↓ 走过最后一条时取下一页。
+  - 状态：\`hidden\` 在列表收起时从打开的那条起算；\`active\` 是受控光标。
+  - 行：由 \`renderRow\` 给出内容、\`testID\`、\`tooltip\` 和读屏名。
+- \`ListPreview\`：收件箱式列表行的内容。标题与时间、主题与状态、摘要、信息行从上到下依次减重。放在 \`ListRow\` 或 \`SectionList\` 的行里，字号、颜色、行高由组件定。
+- \`TitleSelect\`：标题本身就是切换（「在线留言 ⌄」），切换的是整份数据。\`PaneHeader\` 新增 \`titleSelect\`，给了就代替 \`title\`，读屏标题仍在原处。
+- \`stuckShadow()\`：组头、表头吸住时的下投影，浅深两套。
+
+### 调整
+
+- \`Segmented\` 的计数与名称同字号、常规字重：选中时次要色，未选中与名称同色；名称与计数的间距加大一档。
+- \`Button\` 的 \`trailingIcon="chevron-down"\` 全库统一为 12。
+- \`Highlight\` 的命中段只加重不减重：放在 semibold 标题里时，命中段仍是 semibold。
+
+### 修复
+
+- 开发热重载下，竖排 \`Timeline\` 不再报「not a function」。
+
 ## 0.4.0（2026-12-22）
 
 组件库改名 Nacre UI，包名从 \`nacre\` 改为 \`nacre-ui\`，组件和 API 没有变化。公开仓库改为 \`Lemenxzy/nacre-ui\`，旧地址自动跳转。
@@ -155,6 +181,32 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.5.0 (2026-12-23)
+
+Three new list components (all experimental) and a few detail changes. Code written for 0.4.0 needs no changes; tests that assert the looks below may need a look.
+
+### Added
+
+- \`SectionList\`: a long list in groups (rows under day or status headers), virtualized on \`List\`.
+  - Headers: stick to the top once scrolled past and cast a shadow only while stuck. Their background follows the surface they sit on, so inside a drawer or popover they no longer show the window background.
+  - Keyboard: ↑↓ move the opened row and Enter opens it. \`keyScope\` sets whether keys answer only while the list has focus (default) or across the page. While a row is open, right-clicking another row leaves the keyboard cursor where it was.
+  - Loading: \`onLoadMore\` appends near the end; \`footer\` holds load more, skeletons and retry; \`onMovePastEnd\` fetches the next page when ↓ passes the last row.
+  - State: \`hidden\` starts from the opened row while the list is collapsed; \`active\` is a controlled cursor.
+  - Rows: \`renderRow\` gives each row its content, \`testID\`, \`tooltip\` and accessible name.
+- \`ListPreview\`: the content of an inbox-style row. Title and time, subject and status, excerpt and detail lines step down in weight from top to bottom. It goes inside a \`ListRow\` or \`SectionList\` row; the component sets type size, color and line height.
+- \`TitleSelect\`: a title that is itself a switch ("Online messages ⌄") and swaps the whole data set. \`PaneHeader\` gains \`titleSelect\`, which replaces \`title\` when given; the accessible heading stays in place.
+- \`stuckShadow()\`: the drop shadow for a stuck header (group or table header), in light and dark.
+
+### Changed
+
+- \`Segmented\` counts use the label's size at regular weight: secondary color when selected, the label's color otherwise. The gap between label and count is one step wider.
+- \`Button\` with \`trailingIcon="chevron-down"\` uses a 12 icon across the library.
+- \`Highlight\` hits only add weight: inside a semibold title they stay semibold.
+
+### Fixed
+
+- Under development hot reload, a vertical \`Timeline\` no longer throws "not a function".
 
 ## 0.4.0 (2026-12-22)
 

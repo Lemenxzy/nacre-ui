@@ -2,12 +2,12 @@
 
 > 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
-状态：experimental，组件：PaneHeader、PageIntro、PaneStack
+状态：experimental，组件：PaneHeader、TitleSelect、PageIntro、PaneStack
 
 ## 引入
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
+import { PaneHeader, TitleSelect, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## 用法
@@ -52,6 +52,49 @@ export function PaneHeaderUsage() {
 ```
 
 ## 示例
+
+### 标题即切换 TitleSelect
+
+一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderTitleSelect() {
+  const source = signal('online')
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-source"
+        titleSelect={{
+          testID: 'demo-source-title',
+          accessibilityLabel: '留言来源',
+          value: source(),
+          options: [
+            { value: 'online', label: '在线留言' },
+            { value: 'call', label: '呼叫留言' },
+          ],
+          onChange: (value) => source.set(value),
+        }}
+        detail={formatCount(source() === 'online' ? 1160 : 86)}
+        actions={<IconButton icon="refresh" label="刷新" />}
+      />
+    </Frame>
+  )
+}
+```
 
 ### 浮层面板
 
@@ -261,11 +304,13 @@ export function PaneHeaderCustom() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。 |
+| Tab | 依次访问返回、标题前的 leading 控件、标题切换（titleSelect）、右侧动作和关闭。跳过纯文字标题。 |
+| Space / Enter | 焦点在标题切换上时打开菜单；↑ ↓ 移动，Enter 选中，Esc 收起并把焦点还给标题。 |
 | Esc | 面板已绑定关闭键时可传 close.shortcut，在悬停提示里显示该键。栏头本身不注册快捷键。 |
 
 ## 无障碍
 
+- 标题切换是弹出按钮，读屏名是「选的是什么：当前值」（留言来源：在线留言），读出展开态；菜单项报选中。
 - 返回与关闭都是带读屏名的按钮，只显示箭头的返回（variant: "icon"）读屏名就是 label。
 - 标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。
 
@@ -273,6 +318,7 @@ export function PaneHeaderCustom() {
 
 **该用**
 
+- 整份数据的切换放进标题（titleSelect），不在栏上方另起一条分段
 - 一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致
 - 布局里的栏用 pane，浮层与抽屉用 panel
 - 关闭用 close，不放进 actions
@@ -280,6 +326,7 @@ export function PaneHeaderCustom() {
 
 **不该用**
 
+- 把换数据源和同一份数据里的筛选做成上下两条分段
 - 自己写 h-12 px-(--space-panel) border-b 的标题行
 - 同一层级的栏一处 13 号、一处 16 号
 - 在 actions 里放两个以上的主要按钮（收进更多菜单）
@@ -301,8 +348,23 @@ export function PaneHeaderCustom() {
 | `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
+| `titleSelect` | `TitleSelectProps<string>` | — | 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
-| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading` |
+
+\* 必填
+
+### TitleSelect
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` * | `T` | — | 当前看的那一份数据 |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 |
+| `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
+| `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
+| `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
+| `testID` | `string` | — | 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
+| `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
 
 \* 必填
 

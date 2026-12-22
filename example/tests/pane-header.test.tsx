@@ -1,4 +1,4 @@
-// covers: PaneHeader, PaneStack
+// covers: PaneHeader, PaneStack, TitleSelect
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
@@ -179,4 +179,32 @@ test('PaneStack：上层推入后铺满整块，返回后卸载、底层原样�
   expect(app.shows('id:demo-stack-row-0')).toBe(true)
   await app.press('id:demo-stack-row-1')
   await app.waitFor('text:节假日排班')
+})
+
+test('TitleSelect：标题即切换，文字对齐栏头内边，选另一项换数据、计数跟着变，Esc 收起不换', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:demo-source-title')
+  const bar = app.layout('id:demo-source-bar')!
+  const title = app.layout('id:demo-source-title >> text:在线留言')!
+  // 按钮内边距让到左边去：标题文字离栏头左沿的距离同普通标题（栏头内边 --space-panel）
+  const plain = app.layout('id:demo-pane-title')!.x - app.layout('id:demo-pane-bar')!.x
+  expect(title.x - bar.x).toBe(plain)
+  // 计数与标题文字同一中线，不因按钮按基线排而浮高
+  const count = app.layout('id:demo-source-detail')!
+  expect(Math.abs(count.y + count.height / 2 - (title.y + title.height / 2))).toBeLessThanOrEqual(1)
+  expect(app.texts()).toContain('1,160')
+  // 换成按钮后仍是栏的读屏标题（level 2），按钮读「选的是什么：当前值」并报展开态
+  expect(app.accessibility('id:demo-source-heading')?.role).toBe('header')
+  expect(app.accessibility('id:demo-source-heading')?.level).toBe(2)
+  expect(app.accessibility('id:demo-source-title')?.label).toBe('留言来源：在线留言')
+  await app.press('id:demo-source-title')
+  await app.waitFor('id:demo-source-title-menu-list')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-source-title-menu-list', { state: 'gone' })
+  expect(app.texts()).toContain('在线留言')
+  await app.press('id:demo-source-title')
+  await app.press('id:demo-source-title-menu-item-1')
+  await app.waitFor('id:demo-source-title >> text:呼叫留言')
+  expect(app.texts()).toContain('86')
+  expect(app.texts()).not.toContain('1,160')
 })

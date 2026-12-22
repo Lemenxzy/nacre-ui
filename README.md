@@ -42,14 +42,14 @@ Nacre UI 是 NSH 桌面与触控应用的组件库，有 160 多个组件、330 
 - **装之前先试**：在线画廊在浏览器里运行真组件，每个示例都能复制成可运行的 TSX。
 - **给 AI 用的入口齐全**：MCP 服务、`llms.txt`、组件 JSON 目录，每个组件页都能「复制给 AI」，编程助手能找对组件和 API。
 
-0.4.0 已在 NSH 正式版 0.10.1 上验证，也兼容 0.9。各版本的变化与升级要改的地方见[更新日志](CHANGELOG.md)。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
+0.5.0 已在 NSH 正式版 0.10.1 上验证，也兼容 0.9。各版本的变化与升级要改的地方见[更新日志](CHANGELOG.md)。主题生成工具需要 Node.js 22.6 或更高版本。Node.js 22.6–22.17 需设置 `NODE_OPTIONS=--experimental-strip-types`。
 
 ## 接入
 
 把组件库克隆到应用旁边，在应用根目录执行以下命令。
 
 ```sh
-git clone --branch v0.4.0 https://github.com/Lemenxzy/nacre-ui ../nacre-ui
+git clone --branch v0.5.0 https://github.com/Lemenxzy/nacre-ui ../nacre-ui
 nsh add --path ../nacre-ui
 node ../nacre-ui/theme/theme-import.ts --app .
 nsh check

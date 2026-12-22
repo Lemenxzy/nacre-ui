@@ -127,6 +127,26 @@ function linkWithoutPointer(clean: string): number[] {
   return lines
 }
 
+/** 大写开头、收两个及以上参数的函数声明的行号：热重载把它当组件包一层、只传 props（§15 D12） */
+function multiArgComponents(clean: string): number[] {
+  const lines: number[] = []
+  for (const m of clean.matchAll(/\bfunction\s+[A-Z]\w*\s*(?:<[^>(]*>)?\s*\(/g)) {
+    let depth = 0
+    let params = 1
+    let empty = true
+    for (let k = (m.index ?? 0) + m[0].length; k < clean.length; k++) {
+      const c = clean[k]
+      if (c === '(' || c === '{' || c === '[' || c === '<') depth++
+      else if ((c === ')' || c === '}' || c === ']' || (c === '>' && clean[k - 1] !== '=')) && depth > 0) depth--
+      else if (c === ')') break
+      else if (c === ',' && depth === 0) params++
+      else if (!/\s/.test(c)) empty = false
+    }
+    if (!empty && params > 1) lines.push(lineAt(clean, m.index ?? 0))
+  }
+  return lines
+}
+
 export const SOURCE_RULES: SourceRule[] = [
   {
     rule: {
@@ -172,6 +192,16 @@ export const SOURCE_RULES: SourceRule[] = [
         .map((m) => lineAt(clean, m.index ?? 0))
         .filter((line) => !lines.slice(Math.max(0, line - 9), line + 8).some((l) => /\bcursor\b/.test(l)))
     },
+  },
+  {
+    rule: {
+      id: 'component-arity',
+      ref: 'D12',
+      why: '大写开头的函数是组件，只收一个 props：开发热重载把它包一层、只传 props，第二个参数变成 undefined；要多收参数的帮手函数用小写开头',
+      scope: 'all',
+      test: () => false,
+    },
+    find: (clean) => multiArgComponents(clean),
   },
 ]
 
@@ -232,6 +262,8 @@ function selfTest(): void {
     { rule: 'busy-cursor', bad: '"cursor-wait opacity-70"', good: '"opacity-70"' },
     { rule: 'middle-dot', bad: "`${a} \u00B7 ${b}` // \u00B7", good: "joinText([a, b])" },
     { rule: 'middle-dot', bad: "const dot = '\\u00b7' + '\u2022'", good: "const dot = SHAPES.dot" },
+    { rule: 'component-arity', bad: 'null\nfunction Vertical(props: P, expanded: Signal<boolean>) {}', good: 'null\nfunction vertical(props: P, expanded: Signal<boolean>) {}\nfunction Row(props: { onPress: (a: string, b: number) => void; x: Map<string, number> }) {}', file: 'app/x/X.tsx' },
+    { rule: 'component-arity', bad: 'null\nexport function Pick<T,>(props: { items: T[] }, ref: Ref) {}', good: 'null\nexport function Pick<T,>(props: { items: T[] }) {}' },
     { rule: 'drag-cursor', bad: '<View\n  class="w-2"\n  pan={{ x: dx }}\n/>', good: "<View\n  style={{ cursor: 'col-resize' }}\n  pan={{ x: dx }}\n/>" },
   ]
   let failed = 0

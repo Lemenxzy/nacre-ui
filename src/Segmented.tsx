@@ -9,7 +9,7 @@ import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { FOCUS_RING_COMPACT, POINTER } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
-/** count：跟在名称后的计数（状态分段「待处理 3」），等宽数字；选中项的计数比名称低一档 */
+/** count：跟在名称后的计数（状态分段「待处理 3」），等宽数字，与名称同字号、常规字重；选中时次要色，未选中与名称同色 */
 export type SegmentedOption<T extends string> = { value: T; label: string; count?: string }
 
 export type SegmentedProps<T extends string> = {
@@ -81,7 +81,7 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   }
   const itemSpace = () => ({
     paddingHorizontal: controlPadding(size(), itemPadding()),
-    gap: controlGap(size(), size() === 'md' ? 6 : 4),
+    gap: controlGap(size(), size() === 'md' ? 8 : 6),
   })
   const select = (value: T) => {
     if (platform.desktop) radios.get(value)?.focus()
@@ -141,7 +141,9 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
                 </Text>
                 <If when={option().count}>
                   {(count) => (
-                    <Text class="tabular-nums" classList={{ [TEXT_SIZE.small]: size() === 'md', [TEXT_SIZE.caption]: size() !== 'md', 'text-text-secondary': selected(), 'text-muted-foreground': !selected() }}>
+                    // 与名称同字号、同基线，常规字重（名称是中等字重）。选中时次要色，比名称淡一档；未选中时与名称同色，靠字重区分。
+                    // 有信息量的计数不用 text-tertiary；选中底上 muted-foreground 深色只有 4.37:1，选中用 text-secondary（组件标准第 4 节）
+                    <Text class="shrink-0 tabular-nums" classList={{ [TEXT_SIZE.body]: size() === 'md', [TEXT_SIZE.small]: size() !== 'md', 'text-text-secondary': selected(), 'text-muted-foreground': !selected() }}>
                       {count()}
                     </Text>
                   )}

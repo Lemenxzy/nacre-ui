@@ -1,13 +1,13 @@
 # List
 
-> Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox.
+> Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListPreview is the standard content of a record list compound row (title and time, subject and status, excerpt, detail lines), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox; SectionList is a long virtualized list with sticky section headers, keyboard browsing and load-more.
 
-Status: stable, Components: ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
+Status: stable, Components: ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
 
 ## Import
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## Usage
@@ -256,7 +256,7 @@ Phone: content holds anything (title, time, two-line excerpt, tags) with leading
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+import { Icon, IconButton, ListBox, ListPreview, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -294,15 +294,7 @@ export function ListCompound() {
                   <Icon name="bell" size={16} color="muted-foreground" />
                 </View>
               }
-              content={
-                <View class="gap-0.5">
-                  <View class="flex-row items-center gap-2 h-5">
-                    <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
-                    <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
-                  </View>
-                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                </View>
-              }
+              content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
               footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$Delete: ${notice.title}`)} />}
             />
@@ -310,6 +302,142 @@ export function ListCompound() {
         </ListBox>
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() || (TOUCH ? 'Try the buttons at the end of a row' : 'Hover for actions, or right-click')}</Text>
+    </View>
+  )
+}
+```
+
+### Preview row content
+
+Put ListPreview in ListRow content. It lays out title and time, subject and status, an excerpt and detail lines, each lighter than the one above: a 14pt 600-weight title, a 13pt 500-weight subject, and a 12pt muted excerpt and details. The component sets size, color and line height; pages only fill in fields. Marks follow the title, and hovering the time shows the full date. keyword highlights matches in the title, subject and excerpt. A detail given as text or parts becomes one line with separator dots; it can also be your own element. Each single line is at least 20 high with 4 between lines; use it in lists whose rows size to their content.
+
+```tsx
+import { View, signal } from 'nsh'
+import { ListBox, ListPreview, ListRow, Tag, joinText } from 'nacre-ui'
+
+const tickets = () => [
+  {
+    id: 't1',
+    customer: 'Jiayi Lin',
+    major: true,
+    time: '15:41',
+    full: '2026-12-17 15:41:08',
+    subject: 'Deposits / Withdrawal issue / Wire transfer',
+    status: { label: 'In progress', tone: 'warning' as const },
+    excerpt: 'The withdrawal has not arrived after three days and the bank has no record of it. The customer wants a firm arrival time today or will escalate to the regulator.',
+    details: ['T1224', 'Zhiyuan Chen'],
+  },
+  {
+    id: 't2',
+    customer: 'Kexin Zhou',
+    major: false,
+    time: '12:19',
+    full: '2026-12-17 12:19:44',
+    subject: 'Account closure',
+    status: { label: 'Unassigned', tone: 'destructive' as const },
+    excerpt: 'Asks to close the account after the withdrawal.',
+    details: ['T1225'],
+  },
+]
+
+export function ListPreviewInbox() {
+  const TICKETS = tickets()
+  const opened = signal('t1')
+  const keyword = 'withdrawal'
+  return (
+    <View class="w-90 max-w-full rounded-xl border border-border">
+      <ListBox>
+        {TICKETS.map((ticket) => (
+          <ListRow
+            testID={`preview-${ticket.id}`}
+            accessibilityLabel={joinText([ticket.customer, ticket.major ? 'Major' : '', ticket.time, ticket.subject, ticket.status.label, ticket.excerpt])}
+            selected={opened() === ticket.id}
+            onPress={() => opened.set(ticket.id)}
+            content={
+              <ListPreview
+                testID={`preview-body-${ticket.id}`}
+                title={ticket.customer}
+                marks={ticket.major ? <Tag size="md" tone="destructive" label="Major" /> : undefined}
+                time={ticket.time}
+                timeTooltip={ticket.full}
+                subject={ticket.subject}
+                status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+                excerpt={ticket.excerpt}
+                details={[ticket.details]}
+                keyword={keyword}
+              />
+            }
+          />
+        ))}
+      </ListBox>
+    </View>
+  )
+}
+```
+
+### Grouped long list
+
+Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, neighbours in a group get a separator (none next to the selected row), and each group ends with 12 extra so a header sits closer to its own group. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
+
+```tsx
+import { View, signal } from 'nsh'
+import { ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
+
+const sectionMessages = () => {
+  const days = ['Today', 'Yesterday', 'Fri, Dec 18', 'Thu, Dec 17']
+  const names = ['Jiayi Lin', 'Zhiyuan Chen', 'Kexin Zhou']
+  const subjects = ['Withdrawal not arrived after three days', 'Wants US options trading', 'Change the linked phone number']
+  return days.flatMap((day, d) =>
+    Array.from({ length: 6 }, (_, i) => ({
+      id: `m${d * 6 + i}`,
+      day,
+      name: names[(d + i) % 3],
+      time: `${String(17 - i).padStart(2, '0')}:${String((i * 13) % 60).padStart(2, '0')}`,
+      subject: subjects[i % 3],
+    })),
+  )
+}
+
+export function ListSections() {
+  const ALL = sectionMessages()
+  // 先给前三天，第四天留给「加载更多」：footer 里的按钮，或 ↓ 走过最后一条时取
+  const shown = signal(18)
+  const MESSAGES = () => ALL.slice(0, shown())
+  const opened = signal<number | null>(0)
+  const more = () => {
+    if (shown() >= ALL.length) return false
+    shown.set(ALL.length)
+    return true
+  }
+  return (
+    <View class="w-90 max-w-full h-100 rounded-xl border border-border overflow-hidden">
+      <SectionList
+        testID="sections"
+        items={MESSAGES()}
+        section={(m) => m.day}
+        layout="preview"
+        opened={opened()}
+        onOpen={(_, index) => opened.set(index)}
+        onMovePastEnd={() => {
+          const next = shown()
+          if (more()) opened.set(next)
+        }}
+        selectOnPress
+        onContextMenu={(m, _, at) => void openContextMenu([{ label: 'Mark as unread', icon: 'mail', onSelect: () => {} }], at)}
+        renderRow={(m) => ({
+          testID: `sections-${m.id}`,
+          tooltip: m.time,
+          accessibilityLabel: joinText([m.name, m.time, m.subject]),
+          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+        })}
+        footer={
+          <If when={shown() < ALL.length}>
+            <View class="py-2 items-center">
+              <LoadMore testID="sections-more" label="Load more" onLoad={() => more()} />
+            </View>
+          </If>
+        }
+      />
     </View>
   )
 }
@@ -518,6 +646,8 @@ export function ListFixedHeight() {
 | Tab | Move between pressable rows (and trailing actions) |
 | Space / Return | Press the current row |
 | Shift+F10 | Open the context menu on the focused row (onContextMenu) |
+| ↑ / ↓ | SectionList: move the cursor; with an opened row, open the next one directly |
+| Return | SectionList: open the row under the cursor |
 
 ## Accessibility
 
@@ -527,12 +657,15 @@ export function ListFixedHeight() {
 - Disabled rows are not in the Tab order and show at 40% opacity.
 - selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone="strong", the menu-current brand-tinted fill, which selected doesn’t hide).
 - Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.
+- SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item.
 
 ## Do / Don’t
 
 **Do**
 
 - Use ListBox for inset rows and leave space around each cell in virtual lists
+- Use SectionList for long day-grouped record lists instead of building headers, sticking and keys in the page
+- Lay out record list compound rows with ListPreview instead of writing the title line and time by hand
 - Truncate long titles and show them in full on hover
 - Use a fixed trailingWidth for trailing status
 - Put edit and delete in actions, not in content
@@ -589,6 +722,53 @@ export function ListFixedHeight() {
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
+
+\* required
+
+### ListPreview
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` * | `string` | — | 首行标题（客户、发件人、工单标题）：大一号正文 600，单行截断，截断时悬停看全文 |
+| `marks` | `JSX.Element` | — | 标题后的标记（重大、无效、未读）：一般是 `Tag`，紧跟标题、不被挤掉 |
+| `time` | `string` | — | 首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分） |
+| `timeTooltip` | `string` | — | 时间的悬停提示：完整日期时间 |
+| `subject` | `string` | — | 第二行主题（分类、邮件主题）：正文字号 500、前景色，单行截断，截断时悬停看全文 |
+| `status` | `JSX.Element` | — | 主题行行尾的状态：一般是 `Tag variant="dot"`；没有 subject 时自成一行，靠右 |
+| `excerpt` | `string` | — | 摘要（诉求、留言正文）：小号宽松行高、说明色，最多 excerptLines 行，截断时悬停看全文 |
+| `excerptLines` | `1 \| 2` | `2` | 摘要最多几行 |
+| `details` | `readonly ListPreviewDetail[]` | — | 末尾的信息行，一项一行：文字或分段数组画成圆点分隔的一行小字（说明色、等宽数字，悬停看全文）；元素原样放进一行 |
+| `keyword` | `string` | — | 搜索关键词：标题、主题、摘要里命中的部分加亮 |
+| `testID` | `string` | — | 子部件：`-title` `-time` `-subject` `-excerpt` `-detail-<i>`（从 0 起；文字信息行的文字是 `-detail-<i>-text`，圆点同 SeparatedText） |
+| `class` | `string` | — | 根节点的布局逃生口（宽、外边距、flex），不改颜色 |
+
+\* required
+
+### SectionList
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly T[]` | — |  |
+| `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
+| `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
+| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 |
+| `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
+| `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
+| `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
+| `checked` | `(item: T, index: number) => boolean` | — | 勾选模式：给了就用它决定 selected，不再看 opened，右键菜单也不出 |
+| `onOpen` | `(item: T, index: number, enter: boolean) => void` | — | 单击、⏎（enter 为 true），以及 opened 非空时 ↑↓ 换行 |
+| `onContextMenu` | `(item: T, index: number, at: { x: number; y: number }) => void` | — |  |
+| `onLoadMore` | `() => void` | — | 滚到底附近，或键盘光标、打开的行走到离末尾 20 行以内时（hasMore 为 true）调用 |
+| `hasMore` | `boolean` | — |  |
+| `onMovePastEnd` | `() => void` | — | ↓ 已在最后一行还往下按：不自动追加、靠「加载更多」翻页的列表在这里取下一页，回来后把 opened 换到新页第一条 |
+| `footer` | `JSX.Element` | — | 列表末尾跟着滚动的内容：「加载更多」、加载下一页的骨架、失败重试 |
+| `hidden` | `boolean` | — | 列表收起看不见：不跟着 opened 滚动；展开时滚到打开的那条 |
+| `keyboard` | `boolean` | — | false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接 |
+| `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
+| `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
+| `handle` | `(handle: SectionListHandle) => void` | — |  |
+| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` |
+| `class` | `string` | — |  |
 
 \* required
 

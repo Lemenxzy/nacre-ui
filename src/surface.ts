@@ -178,6 +178,18 @@ export function scrollEdgeStyle(solidUntil = 0.5): Record<string, string> {
   }
 }
 
+// 下沿一条 0.5pt 分界 + 向下 6 的软影，只往下投（负扩散收掉两侧）；深色同形加深
+const STUCK_LIGHT = '0 0.5px 0 rgba(0,0,0,0.06), 0 6px 8px -6px rgba(0,0,0,0.12)'
+const STUCK_DARK = '0 0.5px 0 rgba(255,255,255,0.06), 0 6px 8px -6px rgba(0,0,0,0.50)'
+
+/**
+ * 吸顶组头（列表里按天分组的日期头）钉在顶部、内容从它下面滚过时的投影：交代「这层浮在内容上」，不和第一行合在一起。
+ * 只在吸住时给，组头停在原位时不画（不然每组之间都多一道影）。配组头自身的不透明底
+ */
+export function stuckShadow(): string {
+  return colorScheme() === 'dark' ? STUCK_DARK : STUCK_LIGHT
+}
+
 const TRAY_LIGHT = '0 -0.5px 0 rgba(0,0,0,0.06), 0 -12px 32px -12px rgba(0,0,0,0.16)'
 const TRAY_DARK = '0 -0.5px 0 rgba(255,255,255,0.08), 0 -12px 32px -12px rgba(0,0,0,0.60)'
 

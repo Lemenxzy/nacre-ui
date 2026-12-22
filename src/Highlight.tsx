@@ -37,6 +37,8 @@ export function Highlight(props: {
 }) {
   const laidOut = signal<string | null>(null)
   const truncated = () => laidOut() !== null && laidOut() !== props.text
+  // 命中段只加重不减重：600 的标题里命中段仍是 600
+  const hitWeight = () => (/\bfont-(semibold|bold)\b/.test(props.class ?? '') ? 'font-semibold' : 'font-medium')
   return (
     <Text
       testID={props.testID}
@@ -45,7 +47,7 @@ export function Highlight(props: {
       tooltip={props.showFullText && truncated() ? textTooltip(props.text) : undefined}
     >
       <Each of={splitByKeyword(props.text, props.keyword ?? '')} key="index">
-        {(part) => <Text class={part().hit ? `font-medium text-brand-text ${MENU_CURRENT_TEXT}` : undefined}>{part().text}</Text>}
+        {(part) => <Text class={part().hit ? `${hitWeight()} text-brand-text ${MENU_CURRENT_TEXT}` : undefined}>{part().text}</Text>}
       </Each>
     </Text>
   )

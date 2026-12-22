@@ -4,6 +4,32 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.0 (2026-12-23)
+
+Three new list components (all experimental) and a few detail changes. Code written for 0.4.0 needs no changes; tests that assert the looks below may need a look.
+
+### Added
+
+- `SectionList`: a long list in groups (rows under day or status headers), virtualized on `List`.
+  - Headers: stick to the top once scrolled past and cast a shadow only while stuck. Their background follows the surface they sit on, so inside a drawer or popover they no longer show the window background.
+  - Keyboard: ↑↓ move the opened row and Enter opens it. `keyScope` sets whether keys answer only while the list has focus (default) or across the page. While a row is open, right-clicking another row leaves the keyboard cursor where it was.
+  - Loading: `onLoadMore` appends near the end; `footer` holds load more, skeletons and retry; `onMovePastEnd` fetches the next page when ↓ passes the last row.
+  - State: `hidden` starts from the opened row while the list is collapsed; `active` is a controlled cursor.
+  - Rows: `renderRow` gives each row its content, `testID`, `tooltip` and accessible name.
+- `ListPreview`: the content of an inbox-style row. Title and time, subject and status, excerpt and detail lines step down in weight from top to bottom. It goes inside a `ListRow` or `SectionList` row; the component sets type size, color and line height.
+- `TitleSelect`: a title that is itself a switch ("Online messages ⌄") and swaps the whole data set. `PaneHeader` gains `titleSelect`, which replaces `title` when given; the accessible heading stays in place.
+- `stuckShadow()`: the drop shadow for a stuck header (group or table header), in light and dark.
+
+### Changed
+
+- `Segmented` counts use the label's size at regular weight: secondary color when selected, the label's color otherwise. The gap between label and count is one step wider.
+- `Button` with `trailingIcon="chevron-down"` uses a 12 icon across the library.
+- `Highlight` hits only add weight: inside a semibold title they stay semibold.
+
+### Fixed
+
+- Under development hot reload, a vertical `Timeline` no longer throws "not a function".
+
 ## 0.4.0 (2026-12-22)
 
 The library is renamed Nacre UI and the package from `nacre` to `nacre-ui`. Components and APIs are unchanged. The public repository is now `Lemenxzy/nacre-ui`; the old address redirects.

@@ -2184,6 +2184,7 @@
       "summaryEn": "The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).",
       "components": [
         "PaneHeader",
+        "TitleSelect",
         "PageIntro",
         "PaneStack"
       ],
@@ -2198,6 +2199,11 @@
           "fn": "PaneHeaderUsage",
           "title": "用法",
           "en": "Usage"
+        },
+        {
+          "fn": "PaneHeaderTitleSelect",
+          "title": "标题即切换 TitleSelect",
+          "en": "Title as a switch (TitleSelect)"
         },
         {
           "fn": "PaneHeaderPanel",
@@ -2233,11 +2239,13 @@
       "groupEn": "Lists and queries",
       "title": "列表 List",
       "en": "List",
-      "summary": "选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。",
-      "summaryEn": "Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox.",
+      "summary": "选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。",
+      "summaryEn": "Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListPreview is the standard content of a record list compound row (title and time, subject and status, excerpt, detail lines), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox; SectionList is a long virtualized list with sticky section headers, keyboard browsing and load-more.",
       "components": [
         "ListRow",
         "ListBox",
+        "ListPreview",
+        "SectionList",
         "ListActionRow",
         "ChoiceList",
         "TouchAction",
@@ -2293,6 +2301,16 @@
           "fn": "ListCompound",
           "title": "复合行",
           "en": "Compound rows"
+        },
+        {
+          "fn": "ListPreviewInbox",
+          "title": "预览行内容",
+          "en": "Preview row content"
+        },
+        {
+          "fn": "ListSections",
+          "title": "分组长列表",
+          "en": "Grouped long list"
         },
         {
           "fn": "ListSelectedCurrent",
@@ -3345,5 +3363,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 167
+  "componentCount": 170
 }

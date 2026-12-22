@@ -456,6 +456,32 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.5.0（2026-12-23）
+
+新增三个列表组件（都是 experimental），另有几处细节调整。0.4.0 的代码不用改；断言了下面几项外观的测试要跟着看一下。
+
+### 新增
+
+- `SectionList`：分组长列表（按天、按状态插组头），基于 `List` 虚拟滚动。
+  - 组头：滚过时吸顶，吸住时才带投影；底色跟随所在的面，放在抽屉、浮层里不会露出窗口底色。
+  - 键盘：↑↓ 换打开的那条，回车打开。`keyScope` 决定按键在什么范围响应：默认只在列表有焦点时，也可以整页。已打开一条时，右键别的行不移动键盘光标。
+  - 加载：`onLoadMore` 滚到底追加；`footer` 放加载更多、骨架、失败重试；`onMovePastEnd` 在 ↓ 走过最后一条时取下一页。
+  - 状态：`hidden` 在列表收起时从打开的那条起算；`active` 是受控光标。
+  - 行：由 `renderRow` 给出内容、`testID`、`tooltip` 和读屏名。
+- `ListPreview`：收件箱式列表行的内容。标题与时间、主题与状态、摘要、信息行从上到下依次减重。放在 `ListRow` 或 `SectionList` 的行里，字号、颜色、行高由组件定。
+- `TitleSelect`：标题本身就是切换（「在线留言 ⌄」），切换的是整份数据。`PaneHeader` 新增 `titleSelect`，给了就代替 `title`，读屏标题仍在原处。
+- `stuckShadow()`：组头、表头吸住时的下投影，浅深两套。
+
+### 调整
+
+- `Segmented` 的计数与名称同字号、常规字重：选中时次要色，未选中与名称同色；名称与计数的间距加大一档。
+- `Button` 的 `trailingIcon="chevron-down"` 全库统一为 12。
+- `Highlight` 的命中段只加重不减重：放在 semibold 标题里时，命中段仍是 semibold。
+
+### 修复
+
+- 开发热重载下，竖排 `Timeline` 不再报「not a function」。
+
 ## 0.4.0（2026-12-22）
 
 组件库改名 Nacre UI，包名从 `nacre` 改为 `nacre-ui`，组件和 API 没有变化。公开仓库改为 `Lemenxzy/nacre-ui`，旧地址自动跳转。
@@ -10812,12 +10838,12 @@ export function RecordDisclosurePending() {
 
 > 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
-状态：experimental，组件：PaneHeader、PageIntro、PaneStack
+状态：experimental，组件：PaneHeader、TitleSelect、PageIntro、PaneStack
 
 ## 引入
 
 ```tsx
-import { PaneHeader, PageIntro, PaneStack } from 'nacre-ui'
+import { PaneHeader, TitleSelect, PageIntro, PaneStack } from 'nacre-ui'
 ```
 
 ## 用法
@@ -10862,6 +10888,49 @@ export function PaneHeaderUsage() {
 ```
 
 ## 示例
+
+### 标题即切换 TitleSelect
+
+一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
+
+function Frame(props: { width?: number; children?: JSX.Element }) {
+  return (
+    // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
+    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+      {props.children}
+      <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
+    </View>
+  )
+}
+
+export function PaneHeaderTitleSelect() {
+  const source = signal('online')
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-source"
+        titleSelect={{
+          testID: 'demo-source-title',
+          accessibilityLabel: '留言来源',
+          value: source(),
+          options: [
+            { value: 'online', label: '在线留言' },
+            { value: 'call', label: '呼叫留言' },
+          ],
+          onChange: (value) => source.set(value),
+        }}
+        detail={formatCount(source() === 'online' ? 1160 : 86)}
+        actions={<IconButton icon="refresh" label="刷新" />}
+      />
+    </Frame>
+  )
+}
+```
 
 ### 浮层面板
 
@@ -11071,11 +11140,13 @@ export function PaneHeaderCustom() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。 |
+| Tab | 依次访问返回、标题前的 leading 控件、标题切换（titleSelect）、右侧动作和关闭。跳过纯文字标题。 |
+| Space / Enter | 焦点在标题切换上时打开菜单；↑ ↓ 移动，Enter 选中，Esc 收起并把焦点还给标题。 |
 | Esc | 面板已绑定关闭键时可传 close.shortcut，在悬停提示里显示该键。栏头本身不注册快捷键。 |
 
 ## 无障碍
 
+- 标题切换是弹出按钮，读屏名是「选的是什么：当前值」（留言来源：在线留言），读出展开态；菜单项报选中。
 - 返回与关闭都是带读屏名的按钮，只显示箭头的返回（variant: "icon"）读屏名就是 label。
 - 标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。
 
@@ -11083,6 +11154,7 @@ export function PaneHeaderCustom() {
 
 **该用**
 
+- 整份数据的切换放进标题（titleSelect），不在栏上方另起一条分段
 - 一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致
 - 布局里的栏用 pane，浮层与抽屉用 panel
 - 关闭用 close，不放进 actions
@@ -11090,6 +11162,7 @@ export function PaneHeaderCustom() {
 
 **不该用**
 
+- 把换数据源和同一份数据里的筛选做成上下两条分段
 - 自己写 h-12 px-(--space-panel) border-b 的标题行
 - 同一层级的栏一处 13 号、一处 16 号
 - 在 actions 里放两个以上的主要按钮（收进更多菜单）
@@ -11111,8 +11184,23 @@ export function PaneHeaderCustom() {
 | `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
+| `titleSelect` | `TitleSelectProps<string>` | — | 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title |
 | `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
-| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close` |
+| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading` |
+
+\* 必填
+
+### TitleSelect
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` * | `T` | — | 当前看的那一份数据 |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 |
+| `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
+| `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
+| `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
+| `testID` | `string` | — | 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
+| `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
 
 \* 必填
 
@@ -11153,14 +11241,14 @@ export function PaneHeaderCustom() {
 
 # 列表 List
 
-> 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里。
+> 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 
-状态：stable，组件：ListRow、ListBox、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
+状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
 
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
 ```
 
 ## 用法
@@ -11409,7 +11497,7 @@ content 显示标题和摘要，leading 贴顶。自适应高度的行可把标�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+import { Icon, IconButton, ListBox, ListPreview, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
 
 const notices = () => [
   {
@@ -11447,15 +11535,7 @@ export function ListCompound() {
                   <Icon name="bell" size={16} color="muted-foreground" />
                 </View>
               }
-              content={
-                <View class="gap-0.5">
-                  <View class="flex-row items-center gap-2 h-5">
-                    <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
-                    <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
-                  </View>
-                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                </View>
-              }
+              content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
               footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label="删除" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$删除：${notice.title}`)} />}
             />
@@ -11463,6 +11543,142 @@ export function ListCompound() {
         </ListBox>
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() || (TOUCH ? '点行尾按钮试试' : '悬停看操作，右键试试')}</Text>
+    </View>
+  )
+}
+```
+
+### 预览行内容
+
+ListPreview 放在 ListRow 的 content 里，按标题与时间、主题与状态、摘要、信息行排好，从上到下依次减重：标题 14 号 600，主题 13 号 500，摘要和信息行 12 号说明色。字号、颜色、行高由组件定，页面只填字段。标记紧跟标题，时间悬停看完整时间；keyword 加亮标题、主题、摘要里的命中；信息行给文字或分段数组时画成圆点分隔的一行，也可放自己排的元素。每个单行至少 20 高、行间 4，配按内容撑高的列表。
+
+```tsx
+import { View, signal } from 'nsh'
+import { ListBox, ListPreview, ListRow, Tag, joinText } from 'nacre-ui'
+
+const tickets = () => [
+  {
+    id: 't1',
+    customer: '林嘉怡',
+    major: true,
+    time: '15:41',
+    full: '2026-12-17 15:41:08',
+    subject: '出入金 / 出金异常 / 网银转账或电汇',
+    status: { label: '处理中', tone: 'warning' as const },
+    excerpt: '出金三天还没到账，银行说没有收到汇款，客户要求今天给出明确的到账时间，否则要投诉到监管。',
+    details: ['T1224', '陈智源'],
+  },
+  {
+    id: 't2',
+    customer: '周可欣',
+    major: false,
+    time: '12:19',
+    full: '2026-12-17 12:19:44',
+    subject: '销户',
+    status: { label: '未分配', tone: 'destructive' as const },
+    excerpt: '出金后申请销户。',
+    details: ['T1225'],
+  },
+]
+
+export function ListPreviewInbox() {
+  const TICKETS = tickets()
+  const opened = signal('t1')
+  const keyword = '出金'
+  return (
+    <View class="w-90 max-w-full rounded-xl border border-border">
+      <ListBox>
+        {TICKETS.map((ticket) => (
+          <ListRow
+            testID={`preview-${ticket.id}`}
+            accessibilityLabel={joinText([ticket.customer, ticket.major ? '重大' : '', ticket.time, ticket.subject, ticket.status.label, ticket.excerpt])}
+            selected={opened() === ticket.id}
+            onPress={() => opened.set(ticket.id)}
+            content={
+              <ListPreview
+                testID={`preview-body-${ticket.id}`}
+                title={ticket.customer}
+                marks={ticket.major ? <Tag size="md" tone="destructive" label="重大" /> : undefined}
+                time={ticket.time}
+                timeTooltip={ticket.full}
+                subject={ticket.subject}
+                status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+                excerpt={ticket.excerpt}
+                details={[ticket.details]}
+                keyword={keyword}
+              />
+            }
+          />
+        ))}
+      </ListBox>
+    </View>
+  )
+}
+```
+
+### 分组长列表
+
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
+
+```tsx
+import { View, signal } from 'nsh'
+import { ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
+
+const sectionMessages = () => {
+  const days = ['今天', '昨天', '12 月 18 日 周五', '12 月 17 日 周四']
+  const names = ['林嘉怡', '陈智源', '周可欣']
+  const subjects = ['出金三天还没到账', '想开通美股期权权限', '修改绑定手机号']
+  return days.flatMap((day, d) =>
+    Array.from({ length: 6 }, (_, i) => ({
+      id: `m${d * 6 + i}`,
+      day,
+      name: names[(d + i) % 3],
+      time: `${String(17 - i).padStart(2, '0')}:${String((i * 13) % 60).padStart(2, '0')}`,
+      subject: subjects[i % 3],
+    })),
+  )
+}
+
+export function ListSections() {
+  const ALL = sectionMessages()
+  // 先给前三天，第四天留给「加载更多」：footer 里的按钮，或 ↓ 走过最后一条时取
+  const shown = signal(18)
+  const MESSAGES = () => ALL.slice(0, shown())
+  const opened = signal<number | null>(0)
+  const more = () => {
+    if (shown() >= ALL.length) return false
+    shown.set(ALL.length)
+    return true
+  }
+  return (
+    <View class="w-90 max-w-full h-100 rounded-xl border border-border overflow-hidden">
+      <SectionList
+        testID="sections"
+        items={MESSAGES()}
+        section={(m) => m.day}
+        layout="preview"
+        opened={opened()}
+        onOpen={(_, index) => opened.set(index)}
+        onMovePastEnd={() => {
+          const next = shown()
+          if (more()) opened.set(next)
+        }}
+        selectOnPress
+        onContextMenu={(m, _, at) => void openContextMenu([{ label: '标为未读', icon: 'mail', onSelect: () => {} }], at)}
+        renderRow={(m) => ({
+          testID: `sections-${m.id}`,
+          tooltip: m.time,
+          accessibilityLabel: joinText([m.name, m.time, m.subject]),
+          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+        })}
+        footer={
+          <If when={shown() < ALL.length}>
+            <View class="py-2 items-center">
+              <LoadMore testID="sections-more" label="加载更多" onLoad={() => more()} />
+            </View>
+          </If>
+        }
+      />
     </View>
   )
 }
@@ -11671,6 +11887,8 @@ export function ListFixedHeight() {
 | Tab | 在可点的行（以及行尾操作）之间移动 |
 | Space / Return | 按下当前行 |
 | Shift+F10 | 在聚焦的行上打开右键菜单（onContextMenu） |
+| ↑ / ↓ | SectionList：移动光标（默认焦点在行上时；keyScope="page" 时整页）；有打开的行时直接换打开的那条 |
+| Return | SectionList：打开光标所在的行 |
 
 ## 无障碍
 
@@ -11680,12 +11898,15 @@ export function ListFixedHeight() {
 - 禁用行不进 Tab 序列，40% 透明。
 - selected 读作「已选中」，current 读作「当前项」（aria-current），两者外观也不同：selection 底 / highlight 底（currentTone="strong" 时 menu-current 淡品牌底，不被 selected 盖住）。
 - 行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。
+- SectionList 的组头是三级标题（header），读屏可按标题跳组；打开的行读作已选中，键盘光标所在的行读作当前项。
 
 ## 该用 / 不该用
 
 **该用**
 
 - 普通内缩行放在 ListBox 里，虚拟列表由单元格留出行外间距
+- 按天分组、可能很长的记录列表用 SectionList，不在页面里自己拼组头、吸顶和键盘
+- 记录列表的复合行用 ListPreview 排内容，不在页面里手写标题行和时间
 - 长标题截断并悬停看全文
 - 行尾状态用固定的 trailingWidth
 - 行内的编辑、删除放 actions，不塞进 content
@@ -11742,6 +11963,53 @@ export function ListFixedHeight() {
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
+
+\* 必填
+
+### ListPreview
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `title` * | `string` | — | 首行标题（客户、发件人、工单标题）：大一号正文 600，单行截断，截断时悬停看全文 |
+| `marks` | `JSX.Element` | — | 标题后的标记（重大、无效、未读）：一般是 `Tag`，紧跟标题、不被挤掉 |
+| `time` | `string` | — | 首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分） |
+| `timeTooltip` | `string` | — | 时间的悬停提示：完整日期时间 |
+| `subject` | `string` | — | 第二行主题（分类、邮件主题）：正文字号 500、前景色，单行截断，截断时悬停看全文 |
+| `status` | `JSX.Element` | — | 主题行行尾的状态：一般是 `Tag variant="dot"`；没有 subject 时自成一行，靠右 |
+| `excerpt` | `string` | — | 摘要（诉求、留言正文）：小号宽松行高、说明色，最多 excerptLines 行，截断时悬停看全文 |
+| `excerptLines` | `1 \| 2` | `2` | 摘要最多几行 |
+| `details` | `readonly ListPreviewDetail[]` | — | 末尾的信息行，一项一行：文字或分段数组画成圆点分隔的一行小字（说明色、等宽数字，悬停看全文）；元素原样放进一行 |
+| `keyword` | `string` | — | 搜索关键词：标题、主题、摘要里命中的部分加亮 |
+| `testID` | `string` | — | 子部件：`-title` `-time` `-subject` `-excerpt` `-detail-<i>`（从 0 起；文字信息行的文字是 `-detail-<i>-text`，圆点同 SeparatedText） |
+| `class` | `string` | — | 根节点的布局逃生口（宽、外边距、flex），不改颜色 |
+
+\* 必填
+
+### SectionList
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `items` * | `readonly T[]` | — |  |
+| `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
+| `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
+| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 |
+| `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
+| `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
+| `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
+| `checked` | `(item: T, index: number) => boolean` | — | 勾选模式：给了就用它决定 selected，不再看 opened，右键菜单也不出 |
+| `onOpen` | `(item: T, index: number, enter: boolean) => void` | — | 单击、⏎（enter 为 true），以及 opened 非空时 ↑↓ 换行 |
+| `onContextMenu` | `(item: T, index: number, at: { x: number; y: number }) => void` | — |  |
+| `onLoadMore` | `() => void` | — | 滚到底附近，或键盘光标、打开的行走到离末尾 20 行以内时（hasMore 为 true）调用 |
+| `hasMore` | `boolean` | — |  |
+| `onMovePastEnd` | `() => void` | — | ↓ 已在最后一行还往下按：不自动追加、靠「加载更多」翻页的列表在这里取下一页，回来后把 opened 换到新页第一条 |
+| `footer` | `JSX.Element` | — | 列表末尾跟着滚动的内容：「加载更多」、加载下一页的骨架、失败重试 |
+| `hidden` | `boolean` | — | 列表收起看不见：不跟着 opened 滚动；展开时滚到打开的那条 |
+| `keyboard` | `boolean` | — | false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接 |
+| `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
+| `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
+| `handle` | `(handle: SectionListHandle) => void` | — |  |
+| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` |
+| `class` | `string` | — |  |
 
 \* 必填
 

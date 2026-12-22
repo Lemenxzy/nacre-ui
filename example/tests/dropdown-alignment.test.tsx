@@ -1,4 +1,4 @@
-// covers: ToneDot, SortMenu, DropdownMenu, ComboboxPopover
+// covers: ToneDot, SortMenu, DropdownMenu, ComboboxPopover, TitleSelect
 // 铁规（2026-12-02 定，2026-12-09 改，xuzhiyuan）：凡是「触发器 + 展开的列表」，选项一律从菜单左边排——选项文字（或行首的状态点、图标）离浮层左缘 13
 // （边 1 + 行区内缩 4 + 行内边距 8），勾在行尾；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐；字段式触发器的行尾勾对着上下箭头。
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
@@ -1952,4 +1952,19 @@ test('DropdownMenu 子菜单：在父菜单旁弹出，第一行比父行低一�
   expect(Math.round(list.x - 1 + list.width + 2 - (check.x + check.width / 2))).toBe(CHECK_CENTER_FROM_RIGHT)
   await app.keyboard.press('escape')
   await app.keyboard.press('escape')
+})
+
+test('TitleSelect（栏头标题即切换）：浮层左沿贴触发器左沿，选项从菜单左边排，当前项的勾在行尾', async () => {
+  const app = await openPage('pane-header')
+  await reveal(app, 'id:demo-source-title')
+  const trigger = app.layout('id:demo-source-title')!
+  await app.press('id:demo-source-title')
+  await app.waitFor('id:demo-source-title-menu-list')
+  const list = app.layout('id:demo-source-title-menu-list')!
+  // 行区 = 浮层左沿 + 边 1
+  expect(list.x).toBe(trigger.x + 1)
+  expect(app.layout('id:demo-source-title-menu-item-0 >> text:在线留言')!.x).toBe(trigger.x + 13)
+  expect(app.layout('id:demo-source-title-menu-item-1 >> text:呼叫留言')!.x).toBe(trigger.x + 13)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-source-title-menu-list', { state: 'gone' })
 })

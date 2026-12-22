@@ -273,14 +273,15 @@ function HorizontalTimeline(props: TimelineProps) {
 export function Timeline(props: TimelineProps) {
   // 方向可在挂载后改（按窗口宽度在横排、竖排间切）：两种排法各是一棵树，换方向时整棵换；展开状态放在这一层，切走再切回不丢
   const expanded = signal(untracked(() => props.defaultExpanded === true))
+  // 竖排的帮手收第二个参数，不能写成大写开头：开发热重载把大写开头的函数当组件包一层，只传 props（§15 D12）
   return (
-    <If when={props.orientation === 'horizontal'} else={VerticalTimeline(props, expanded)}>
+    <If when={props.orientation === 'horizontal'} else={verticalTimeline(props, expanded)}>
       {HorizontalTimeline(props)}
     </If>
   )
 }
 
-function VerticalTimeline(props: TimelineProps, expanded: Signal<boolean>) {
+function verticalTimeline(props: TimelineProps, expanded: Signal<boolean>) {
   const md = () => props.size === 'md'
   const start = () => props.timePlacement === 'start'
   const widths = signal<Record<string, number>>({})

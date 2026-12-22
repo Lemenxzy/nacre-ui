@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListRow, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, joinText } from 'nacre-ui'
+import { Avatar, ChoiceList, Icon, IconButton, ListActionRow, ListBox, ListPreview, ListRow, LoadMore, SectionList, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, joinText, openContextMenu } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function ListUsage() {
@@ -143,15 +143,7 @@ export function ListCompound() {
                   <Icon name="bell" size={16} color="muted-foreground" />
                 </View>
               }
-              content={
-                <View class="gap-0.5">
-                  <View class="flex-row items-center gap-2 h-5">
-                    <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{notice.title}</Text>
-                    <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{notice.at}</Text>
-                  </View>
-                  <Text testID={`compound-body-${notice.id}`} class={`${TEXT_SIZE.smallLoose} text-muted-foreground line-clamp-2`}>{notice.body}</Text>
-                </View>
-              }
+              content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
               footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
               actions={<IconButton icon="trash" size="xs" label={tx('删除', 'Delete', '削除', '刪除')} testID={`compound-delete-${notice.id}`} onPress={() => last.set(`${tx('删除：', 'Delete: ', '削除：', '刪除：')}${notice.title}`)} />}
             />
@@ -159,6 +151,65 @@ export function ListCompound() {
         </ListBox>
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() || (TOUCH ? tx('点行尾按钮试试', 'Try the buttons at the end of a row', '行末のボタンを試してください', '點行尾按鈕試試') : tx('悬停看操作，右键试试', 'Hover for actions, or right-click', 'ホバーで操作、右クリックも可', '懸停看操作，右鍵試試'))}</Text>
+    </View>
+  )
+}
+
+const tickets = () => [
+  {
+    id: 't1',
+    customer: tx('林嘉怡', 'Jiayi Lin', 'リン・ジアイー', '林嘉怡'),
+    major: true,
+    time: '15:41',
+    full: '2026-12-17 15:41:08',
+    subject: tx('出入金 / 出金异常 / 网银转账或电汇', 'Deposits / Withdrawal issue / Wire transfer', '入出金 / 出金異常 / 銀行振込', '出入金 / 出金異常 / 網銀轉賬或電匯'),
+    status: { label: tx('处理中', 'In progress', '対応中', '處理中'), tone: 'warning' as const },
+    excerpt: tx('出金三天还没到账，银行说没有收到汇款，客户要求今天给出明确的到账时间，否则要投诉到监管。', 'The withdrawal has not arrived after three days and the bank has no record of it. The customer wants a firm arrival time today or will escalate to the regulator.', '出金から 3 日経っても着金せず、銀行にも記録がありません。本日中に着金時刻を示すよう求めており、応じなければ監督機関に申し立てるとのことです。', '出金三天還沒到賬，銀行說沒有收到匯款，客戶要求今天給出明確的到賬時間，否則要投訴到監管。'),
+    details: ['T1224', tx('陈智源', 'Zhiyuan Chen', 'チェン・ジーユエン', '陳智源')],
+  },
+  {
+    id: 't2',
+    customer: tx('周可欣', 'Kexin Zhou', 'チョウ・カーシン', '周可欣'),
+    major: false,
+    time: '12:19',
+    full: '2026-12-17 12:19:44',
+    subject: tx('销户', 'Account closure', '口座解約', '銷戶'),
+    status: { label: tx('未分配', 'Unassigned', '未割り当て', '未分配'), tone: 'destructive' as const },
+    excerpt: tx('出金后申请销户。', 'Asks to close the account after the withdrawal.', '出金後に口座解約を申請。', '出金後申請銷戶。'),
+    details: ['T1225'],
+  },
+]
+
+export function ListPreviewInbox() {
+  const TICKETS = tickets()
+  const opened = signal('t1')
+  const keyword = tx('出金', 'withdrawal', '出金', '出金')
+  return (
+    <View class="w-90 max-w-full rounded-xl border border-border">
+      <ListBox>
+        {TICKETS.map((ticket) => (
+          <ListRow
+            testID={`preview-${ticket.id}`}
+            accessibilityLabel={joinText([ticket.customer, ticket.major ? tx('重大', 'Major', '重大', '重大') : '', ticket.time, ticket.subject, ticket.status.label, ticket.excerpt])}
+            selected={opened() === ticket.id}
+            onPress={() => opened.set(ticket.id)}
+            content={
+              <ListPreview
+                testID={`preview-body-${ticket.id}`}
+                title={ticket.customer}
+                marks={ticket.major ? <Tag size="md" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} /> : undefined}
+                time={ticket.time}
+                timeTooltip={ticket.full}
+                subject={ticket.subject}
+                status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+                excerpt={ticket.excerpt}
+                details={[ticket.details]}
+                keyword={keyword}
+              />
+            }
+          />
+        ))}
+      </ListBox>
     </View>
   )
 }
@@ -373,4 +424,64 @@ export function ListTouchActions() {
       <Icon name="star" size={22} color="muted-foreground" />
     </TouchAction>} />
   </TouchGroup>
+}
+
+/** 四天、每天六条：够长，能滚出吸顶组头 */
+const sectionMessages = () => {
+  const days = [tx('今天', 'Today', '今日', '今天'), tx('昨天', 'Yesterday', '昨日', '昨天'), tx('12 月 18 日 周五', 'Fri, Dec 18', '12月18日（金）', '12 月 18 日 週五'), tx('12 月 17 日 周四', 'Thu, Dec 17', '12月17日（木）', '12 月 17 日 週四')]
+  const names = [tx('林嘉怡', 'Jiayi Lin', 'リン・ジアイー', '林嘉怡'), tx('陈智源', 'Zhiyuan Chen', 'チェン・ジーユエン', '陳智源'), tx('周可欣', 'Kexin Zhou', 'チョウ・コーシン', '周可欣')]
+  const subjects = [tx('出金三天还没到账', 'Withdrawal not arrived after three days', '出金が 3 日経っても未着', '出金三天還沒到賬'), tx('想开通美股期权权限', 'Wants US options trading', '米国株オプションの開設希望', '想開通美股期權權限'), tx('修改绑定手机号', 'Change the linked phone number', '登録電話番号の変更', '修改綁定手機號')]
+  return days.flatMap((day, d) =>
+    Array.from({ length: 6 }, (_, i) => ({
+      id: `m${d * 6 + i}`,
+      day,
+      name: names[(d + i) % 3],
+      time: `${String(17 - i).padStart(2, '0')}:${String((i * 13) % 60).padStart(2, '0')}`,
+      subject: subjects[i % 3],
+    })),
+  )
+}
+
+export function ListSections() {
+  const ALL = sectionMessages()
+  // 先给前三天，第四天留给「加载更多」：footer 里的按钮，或 ↓ 走过最后一条时取
+  const shown = signal(18)
+  const MESSAGES = () => ALL.slice(0, shown())
+  const opened = signal<number | null>(0)
+  const more = () => {
+    if (shown() >= ALL.length) return false
+    shown.set(ALL.length)
+    return true
+  }
+  return (
+    <View class="w-90 max-w-full h-100 rounded-xl border border-border overflow-hidden">
+      <SectionList
+        testID="sections"
+        items={MESSAGES()}
+        section={(m) => m.day}
+        layout="preview"
+        opened={opened()}
+        onOpen={(_, index) => opened.set(index)}
+        onMovePastEnd={() => {
+          const next = shown()
+          if (more()) opened.set(next)
+        }}
+        selectOnPress
+        onContextMenu={(m, _, at) => void openContextMenu([{ label: tx('标为未读', 'Mark as unread', '未読にする', '標為未讀'), icon: 'mail', onSelect: () => {} }], at)}
+        renderRow={(m) => ({
+          testID: `sections-${m.id}`,
+          tooltip: m.time,
+          accessibilityLabel: joinText([m.name, m.time, m.subject]),
+          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+        })}
+        footer={
+          <If when={shown() < ALL.length}>
+            <View class="py-2 items-center">
+              <LoadMore testID="sections-more" label={tx('加载更多', 'Load more', 'さらに読み込む', '載入更多')} onLoad={() => more()} />
+            </View>
+          </If>
+        }
+      />
+    </View>
+  )
 }

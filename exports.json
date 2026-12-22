@@ -1885,6 +1885,24 @@
       "from": "src/ListRow.tsx",
       "entry": "nacre-ui"
     },
+    "ListPreview": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ListPreview.tsx",
+      "entry": "nacre-ui"
+    },
+    "ListPreviewDetail": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ListPreview.tsx",
+      "entry": "nacre-ui"
+    },
+    "ListPreviewProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ListPreview.tsx",
+      "entry": "nacre-ui"
+    },
     "ListRow": {
       "status": "stable",
       "kind": "value",
@@ -2725,6 +2743,30 @@
       "from": "src/Card.tsx",
       "entry": "nacre-ui"
     },
+    "SectionList": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/SectionList.tsx",
+      "entry": "nacre-ui"
+    },
+    "SectionListHandle": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SectionList.tsx",
+      "entry": "nacre-ui"
+    },
+    "SectionListProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SectionList.tsx",
+      "entry": "nacre-ui"
+    },
+    "SectionListRow": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/SectionList.tsx",
+      "entry": "nacre-ui"
+    },
     "SegmentBar": {
       "status": "experimental",
       "kind": "value",
@@ -3217,6 +3259,12 @@
       "from": "src/style.ts",
       "entry": "nacre-ui"
     },
+    "stuckShadow": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre-ui"
+    },
     "STYLE_PRESETS": {
       "status": "experimental",
       "kind": "value",
@@ -3527,6 +3575,24 @@
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
+      "entry": "nacre-ui"
+    },
+    "TitleSelect": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/TitleSelect.tsx",
+      "entry": "nacre-ui"
+    },
+    "TitleSelectOption": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/TitleSelect.tsx",
+      "entry": "nacre-ui"
+    },
+    "TitleSelectProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/TitleSelect.tsx",
       "entry": "nacre-ui"
     },
     "toast": {

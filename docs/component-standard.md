@@ -198,6 +198,7 @@ Nacre UI 的组件使用同一套 API、颜色、结构值和交互规则。颜�
 | D10 | **可操作即手形，其余按语义分工。** 手形：按钮、图标钮、菜单与下拉的行及触发器、页签、分段、勾选 / 单选 / 开关 / 滑条、可点的卡片与标签、可点开的行、分页、日历格子、链接，统一经 `POINTER`（`cursor-pointer disabled:cursor-not-allowed`），只在可点时才给的写成条件；箭头：遮罩、只读内容；I 形：输入与可选文字（自带）；禁止符号：禁用的控件与输入框（同 Ant Design，悬停就知道点不了）；`col-resize` / `row-resize`：改尺寸的拖动条；`grab` / `grabbing`：挪位置的浮动面板；不用 `wait` / `progress` | 坐席同时用网页版（Ant Design），可操作的东西两边都是手形才一致；手形只经一个常量给，禁用自动换禁止符号、不可点的不会误给（ADR 0023，取代 11-24 的「控件一律箭头」）。能拖却没给光标，用户发现不了（抽屉宽度拖动条曾漏） | `ui-detail` 的 `pressable-pointer`（带 onPress 的元素没 POINTER）、`raw-pointer`、`busy-cursor`、`drag-cursor`；真窗口 `cliclick` 移鼠标 + `screencapture -C` 截光标 |
 
 | D11 | **分隔画圆点，不写字符。** 一行里的几段内容用 `SeparatedText`（行内圆点，整段仍是一个 Text），属性收 `PartedText`；纯文字用 `joinText`；组件库源码连注释都不写中点字符 | 中点的位置和宽度跟着字体与语言变，混排时忽高忽低，空格还让它折到行首；读屏会念出符号或连成一串没有停顿。注释里的写法会被复制回代码 | `ui-detail` 的 `middle-dot`；真窗口截 12 / 13 / 16 号字 |
+| D12 | **组件只收一个 props。** 大写开头的函数一律当组件：只收一个 `props` 参数，别的值放进 props；要多收参数的帮手函数用小写开头 | 开发时的热重载把大写开头的函数包成组件，只传 props，第二个参数变成 undefined；测试和正式包不包这一层，只有 `nsh run` 里才崩（时间轴的展开状态曾因此在客诉工单报「not a function」） | `ui-detail` 的 `component-arity` |
 
 新增审查发现时：能归到上面某条就补「为什么」里的例子；归不进去的新开一条（D10…），同时判断能不能进 `ui-detail.ts`。
 

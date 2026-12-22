@@ -2254,12 +2254,14 @@
   "pane-header": {
     "zh-CN": {
       "dos": [
+        "整份数据的切换放进标题（titleSelect），不在栏上方另起一条分段",
         "一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致",
         "布局里的栏用 pane，浮层与抽屉用 panel",
         "关闭用 close，不放进 actions",
         "testID 给前缀，部件是 -bar（整行）、-return、-title、-detail、-close"
       ],
       "donts": [
+        "把换数据源和同一份数据里的筛选做成上下两条分段",
         "自己写 h-12 px-(--space-panel) border-b 的标题行",
         "同一层级的栏一处 13 号、一处 16 号",
         "在 actions 里放两个以上的主要按钮（收进更多菜单）",
@@ -2268,7 +2270,11 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "依次访问返回、标题前的 leading 控件、右侧动作和关闭。跳过纯文字标题。"
+          "action": "依次访问返回、标题前的 leading 控件、标题切换（titleSelect）、右侧动作和关闭。跳过纯文字标题。"
+        },
+        {
+          "keys": "Space / Enter",
+          "action": "焦点在标题切换上时打开菜单；↑ ↓ 移动，Enter 选中，Esc 收起并把焦点还给标题。"
         },
         {
           "keys": "Esc",
@@ -2276,18 +2282,21 @@
         }
       ],
       "a11y": [
+        "标题切换是弹出按钮，读屏名是「选的是什么：当前值」（留言来源：在线留言），读出展开态；菜单项报选中。",
         "返回与关闭都是带读屏名的按钮，只显示箭头的返回（variant: \"icon\"）读屏名就是 label。",
         "标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。"
       ]
     },
     "en": {
       "dos": [
+        "Put a switch between whole data sets in the title (titleSelect) rather than a separate segmented bar above the pane",
         "Use it at the top of every pane, popover panel and drawer so height, insets and the line stay consistent",
         "Use pane in the layout, panel in popovers and drawers",
         "Put Close in close, not in actions",
         "Give testID as a prefix; parts are -bar (the row), -return, -title, -detail, -close"
       ],
       "donts": [
+        "Stack a data source switch and a filter within that data as two segmented controls",
         "Hand-write an h-12 px-(--space-panel) border-b title row",
         "Mix 13pt and 16pt titles across panes of the same level",
         "Put more than one primary button in actions (move the rest into a More menu)",
@@ -2296,7 +2305,11 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "Tab moves through Back, leading controls, actions and Close. Plain text titles are skipped."
+          "action": "Tab moves through Back, leading controls, the title switch (titleSelect), actions and Close. Plain text titles are skipped."
+        },
+        {
+          "keys": "Space / Enter",
+          "action": "Space or Enter on the title switch opens its menu; ↑ ↓ move, Enter chooses, Esc closes and returns focus to the title."
         },
         {
           "keys": "Esc",
@@ -2304,6 +2317,7 @@
         }
       ],
       "a11y": [
+        "The title switch is a pop-up button named \"what is chosen: current value\" (Message source: Online messages) and reports whether it is expanded; menu items report the selected one.",
         "Back and Close are buttons with screen reader names; an icon-only Back (variant: \"icon\") reads its label.",
         "The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3."
       ]
@@ -2313,6 +2327,8 @@
     "zh-CN": {
       "dos": [
         "普通内缩行放在 ListBox 里，虚拟列表由单元格留出行外间距",
+        "按天分组、可能很长的记录列表用 SectionList，不在页面里自己拼组头、吸顶和键盘",
+        "记录列表的复合行用 ListPreview 排内容，不在页面里手写标题行和时间",
         "长标题截断并悬停看全文",
         "行尾状态用固定的 trailingWidth",
         "行内的编辑、删除放 actions，不塞进 content"
@@ -2336,6 +2352,14 @@
         {
           "keys": "Shift+F10",
           "action": "在聚焦的行上打开右键菜单（onContextMenu）"
+        },
+        {
+          "keys": "↑ / ↓",
+          "action": "SectionList：移动光标（默认焦点在行上时；keyScope=\"page\" 时整页）；有打开的行时直接换打开的那条"
+        },
+        {
+          "keys": "Return",
+          "action": "SectionList：打开光标所在的行"
         }
       ],
       "a11y": [
@@ -2344,12 +2368,15 @@
         "ListActionRow 的行尾操作是独立的按钮，要有自己的 label（「删除」）。",
         "禁用行不进 Tab 序列，40% 透明。",
         "selected 读作「已选中」，current 读作「当前项」（aria-current），两者外观也不同：selection 底 / highlight 底（currentTone=\"strong\" 时 menu-current 淡品牌底，不被 selected 盖住）。",
-        "行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。"
+        "行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。",
+        "SectionList 的组头是三级标题（header），读屏可按标题跳组；打开的行读作已选中，键盘光标所在的行读作当前项。"
       ]
     },
     "en": {
       "dos": [
         "Use ListBox for inset rows and leave space around each cell in virtual lists",
+        "Use SectionList for long day-grouped record lists instead of building headers, sticking and keys in the page",
+        "Lay out record list compound rows with ListPreview instead of writing the title line and time by hand",
         "Truncate long titles and show them in full on hover",
         "Use a fixed trailingWidth for trailing status",
         "Put edit and delete in actions, not in content"
@@ -2373,6 +2400,14 @@
         {
           "keys": "Shift+F10",
           "action": "Open the context menu on the focused row (onContextMenu)"
+        },
+        {
+          "keys": "↑ / ↓",
+          "action": "SectionList: move the cursor; with an opened row, open the next one directly"
+        },
+        {
+          "keys": "Return",
+          "action": "SectionList: open the row under the cursor"
         }
       ],
       "a11y": [
@@ -2381,7 +2416,8 @@
         "A ListActionRow’s trailing action is a separate button and needs its own label (“Delete”).",
         "Disabled rows are not in the Tab order and show at 40% opacity.",
         "selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone=\"strong\", the menu-current brand-tinted fill, which selected doesn’t hide).",
-        "Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name."
+        "Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.",
+        "SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item."
       ]
     }
   },

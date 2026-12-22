@@ -4541,6 +4541,81 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "ListPreview": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": "首行标题（客户、发件人、工单标题）：大一号正文 600，单行截断，截断时悬停看全文"
+    },
+    {
+      "name": "marks",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "标题后的标记（重大、无效、未读）：一般是 `Tag`，紧跟标题、不被挤掉"
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "required": false,
+      "doc": "首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分）"
+    },
+    {
+      "name": "timeTooltip",
+      "type": "string",
+      "required": false,
+      "doc": "时间的悬停提示：完整日期时间"
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "required": false,
+      "doc": "第二行主题（分类、邮件主题）：正文字号 500、前景色，单行截断，截断时悬停看全文"
+    },
+    {
+      "name": "status",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "主题行行尾的状态：一般是 `Tag variant=\"dot\"`；没有 subject 时自成一行，靠右"
+    },
+    {
+      "name": "excerpt",
+      "type": "string",
+      "required": false,
+      "doc": "摘要（诉求、留言正文）：小号宽松行高、说明色，最多 excerptLines 行，截断时悬停看全文"
+    },
+    {
+      "name": "excerptLines",
+      "type": "1 | 2",
+      "required": false,
+      "default": "2",
+      "doc": "摘要最多几行"
+    },
+    {
+      "name": "details",
+      "type": "readonly ListPreviewDetail[]",
+      "required": false,
+      "doc": "末尾的信息行，一项一行：文字或分段数组画成圆点分隔的一行小字（说明色、等宽数字，悬停看全文）；元素原样放进一行"
+    },
+    {
+      "name": "keyword",
+      "type": "string",
+      "required": false,
+      "doc": "搜索关键词：标题、主题、摘要里命中的部分加亮"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "子部件：`-title` `-time` `-subject` `-excerpt` `-detail-<i>`（从 0 起；文字信息行的文字是 `-detail-<i>-text`，圆点同 SeparatedText）"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局逃生口（宽、外边距、flex），不改颜色"
+    }
+  ],
   "ListRow": [
     {
       "name": "title",
@@ -5216,6 +5291,12 @@ export const API: Record<string, ApiProp[]> = {
       "default": "2"
     },
     {
+      "name": "titleSelect",
+      "type": "TitleSelectProps<string>",
+      "required": false,
+      "doc": "标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title"
+    },
+    {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
@@ -5225,7 +5306,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`"
+      "doc": "前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading`"
     }
   ],
   "PanelLoading": [
@@ -6439,6 +6520,128 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "SectionList": [
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "required": true
+    },
+    {
+      "name": "renderRow",
+      "type": "(item: T, index: number) => SectionListRow",
+      "required": true
+    },
+    {
+      "name": "section",
+      "type": "(item: T) => string | undefined",
+      "required": false,
+      "doc": "相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组"
+    },
+    {
+      "name": "layout",
+      "type": "'fixed' | 'preview'",
+      "required": false,
+      "doc": "fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线"
+    },
+    {
+      "name": "rowHeight",
+      "type": "number",
+      "required": false,
+      "doc": "行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置"
+    },
+    {
+      "name": "active",
+      "type": "Signal<number | null>",
+      "required": false,
+      "doc": "键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去"
+    },
+    {
+      "name": "opened",
+      "type": "number | null",
+      "required": false,
+      "doc": "正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条"
+    },
+    {
+      "name": "checked",
+      "type": "(item: T, index: number) => boolean",
+      "required": false,
+      "doc": "勾选模式：给了就用它决定 selected，不再看 opened，右键菜单也不出"
+    },
+    {
+      "name": "onOpen",
+      "type": "(item: T, index: number, enter: boolean) => void",
+      "required": false,
+      "doc": "单击、⏎（enter 为 true），以及 opened 非空时 ↑↓ 换行"
+    },
+    {
+      "name": "onContextMenu",
+      "type": "(item: T, index: number, at: { x: number; y: number }) => void",
+      "required": false
+    },
+    {
+      "name": "onLoadMore",
+      "type": "() => void",
+      "required": false,
+      "doc": "滚到底附近，或键盘光标、打开的行走到离末尾 20 行以内时（hasMore 为 true）调用"
+    },
+    {
+      "name": "hasMore",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "onMovePastEnd",
+      "type": "() => void",
+      "required": false,
+      "doc": "↓ 已在最后一行还往下按：不自动追加、靠「加载更多」翻页的列表在这里取下一页，回来后把 opened 换到新页第一条"
+    },
+    {
+      "name": "footer",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "列表末尾跟着滚动的内容：「加载更多」、加载下一页的骨架、失败重试"
+    },
+    {
+      "name": "hidden",
+      "type": "boolean",
+      "required": false,
+      "doc": "列表收起看不见：不跟着 opened 滚动；展开时滚到打开的那条"
+    },
+    {
+      "name": "keyboard",
+      "type": "boolean",
+      "required": false,
+      "doc": "false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接"
+    },
+    {
+      "name": "keyScope",
+      "type": "'focus' | 'page'",
+      "required": false,
+      "doc": "↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件）"
+    },
+    {
+      "name": "selectOnPress",
+      "type": "boolean",
+      "required": false,
+      "doc": "点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress）"
+    },
+    {
+      "name": "handle",
+      "type": "(handle: SectionListHandle) => void",
+      "required": false
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll`"
+    },
+    {
+      "name": "class",
       "type": "string",
       "required": false
     }
@@ -8379,6 +8582,51 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false
+    }
+  ],
+  "TitleSelect": [
+    {
+      "name": "value",
+      "type": "T",
+      "required": true,
+      "doc": "当前看的那一份数据"
+    },
+    {
+      "name": "options",
+      "type": "readonly TitleSelectOption<T>[]",
+      "required": true,
+      "doc": "可切换的数据源，至少两项；只有一项时调用方改用纯文字标题"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "doc": "选了另一项才调；选当前项只收起菜单"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true,
+      "doc": "选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」"
+    },
+    {
+      "name": "size",
+      "type": "'pane' | 'panel'",
+      "required": false,
+      "default": "'pane'",
+      "doc": "标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局逃生口（外边距、伸缩），不改颜色和字号"
     }
   ],
   "ToastHost": [],

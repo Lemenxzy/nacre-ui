@@ -1,4 +1,4 @@
-// covers: ListBox, ListActionRow, ListRow, ChoiceList
+// covers: ListBox, ListActionRow, ListRow, ListPreview, ChoiceList
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
@@ -144,3 +144,43 @@ test('ListRow 复合行悬停：行尾操作浮在内容上，正文宽、时间
   expect(app.layout('id:compound-n2 >> text:昨天')!.x).toBe(time.x)
 })
 
+
+test('ListPreview：标题、标记、时间、主题、状态、摘要、信息行各就各位，单行至少 20 高、行间 4；时间悬停看完整时间', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:example-ListPreviewInbox')
+  const at = (part: string) => app.layout(`id:preview-body-t1-${part}`)!
+  const root = app.layout('id:preview-body-t1')!
+  const title = at('title')
+  const time = at('time')
+  const subject = at('subject')
+  const excerpt = at('excerpt')
+  const detail = at('detail-0')
+  // 首行：标记紧跟标题，时间靠右贴着内容右缘
+  const mark = app.layout('id:preview-body-t1 >> text:重大')!
+  expect(mark.x).toBeGreaterThan(title.x + title.width)
+  expect(mark.x - (title.x + title.width)).toBeLessThanOrEqual(12)
+  expect(Math.round(time.x + time.width)).toBe(Math.round(root.x + root.width))
+  // 主题行：状态在行尾，与时间右缘对齐
+  const status = app.layout('id:preview-body-t1 >> text:处理中')!
+  expect(Math.round(status.x + status.width)).toBe(Math.round(root.x + root.width))
+  expect(subject.y).toBeGreaterThanOrEqual(title.y + 20)
+  // 从上到下依次排开：摘要最多两行（宽松行高 18），信息行在最后
+  expect(excerpt.y).toBeGreaterThan(subject.y)
+  expect(excerpt.height).toBeLessThanOrEqual(36)
+  expect(detail.y).toBeGreaterThanOrEqual(excerpt.y + excerpt.height)
+  expect(Math.round(detail.height)).toBeGreaterThanOrEqual(20)
+  expect(Math.round(root.y + root.height)).toBe(Math.round(detail.y + detail.height))
+  // 分段数组画成圆点分隔的一行
+  expect(app.layout('id:preview-body-t1-detail-0-text-dot-1')).toBeTruthy()
+  // 读屏名由行给，包含标题、标记、时间、主题、状态
+  const name = app.accessibility('id:preview-t1')!.name
+  for (const text of ['林嘉怡', '重大', '15:41', '出入金', '处理中']) expect(name).toContain(text)
+  // 时间悬停看完整时间
+  await app.hover('id:preview-body-t1-time')
+  await app.waitUntil(() => app.texts().includes('2026-12-17 15:41:08'))
+  // 没有标记与信息行的行照样对齐：时间右缘一致
+  const other = app.layout('id:preview-body-t2-time')!
+  expect(Math.round(other.x + other.width)).toBe(Math.round(time.x + time.width))
+  await app.press('id:preview-t2')
+  expect(app.accessibility('id:preview-t2')?.selected).toBe(true)
+})

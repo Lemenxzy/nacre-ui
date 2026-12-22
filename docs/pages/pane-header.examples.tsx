@@ -1,6 +1,6 @@
 import { Text, View, signal } from 'nsh'
 import type { JSX } from 'nsh'
-import { Badge, Button, ListRow, PageIntro, PaneHeader, PaneStack, SearchField, StatStrip, Swap, TEXT_SIZE } from 'nacre-ui'
+import { Badge, Button, IconButton, ListRow, PageIntro, PaneHeader, PaneStack, SearchField, StatStrip, Swap, TEXT_SIZE, formatCount } from 'nacre-ui'
 import { tx } from '../i18n'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
@@ -168,5 +168,28 @@ export function PaneStackUsage() {
         )}
       </PaneStack>
     </View>
+  )
+}
+
+export function PaneHeaderTitleSelect() {
+  const source = signal('online')
+  return (
+    <Frame>
+      <PaneHeader
+        testID="demo-source"
+        titleSelect={{
+          testID: 'demo-source-title',
+          accessibilityLabel: tx('留言来源', 'Message source', 'メッセージの種類', '留言來源'),
+          value: source(),
+          options: [
+            { value: 'online', label: tx('在线留言', 'Online messages', 'オンラインメッセージ', '在線留言') },
+            { value: 'call', label: tx('呼叫留言', 'Voicemails', '留守番電話', '呼叫留言') },
+          ],
+          onChange: (value) => source.set(value),
+        }}
+        detail={formatCount(source() === 'online' ? 1160 : 86)}
+        actions={<IconButton icon="refresh" label={tx('刷新', 'Refresh', '更新', '重新整理')} />}
+      />
+    </Frame>
   )
 }
