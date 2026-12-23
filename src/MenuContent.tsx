@@ -25,6 +25,8 @@ export type MenuContentItem = GrowMenuMark & {
   /** 行尾快捷键的显示（`keymap.label(...)` 的结果），只显示、不绑定 */
   shortcut?: string
   onSelect?: () => void
+  /** 这一行的 testID：写了就用它，不写是 `${菜单 testID}-item-${序号}` */
+  testID?: string
 }
 /** 条件项写成 `cond && { … }`，假值跳过（与 DropdownMenu、GrowMenu 一致） */
 export type MenuContentEntry = MenuContentItem | null | undefined | false
@@ -45,7 +47,7 @@ export type MenuContentProps = {
   value?: string | readonly string[]
   /** 宽度（pt）；不给时随外面的面 */
   width?: number
-  /** 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） */
+  /** 菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） */
   testID?: string
   /** 读屏对这个菜单的称呼 */
   accessibilityLabel?: string
@@ -110,7 +112,7 @@ export function MenuContent(props: MenuContentProps) {
     return (
       <View
         role={checked() === undefined ? 'menuitem' : 'menuitemcheckbox'}
-        testID={props.testID ? `${props.testID}-item-${p.index}` : undefined}
+        testID={p.item.testID ?? (props.testID ? `${props.testID}-item-${p.index}` : undefined)}
         ref={(view: ViewRef) => {
           ref = view
           offerInitialFocus(view, untracked(checked) === true, untracked(disabled))

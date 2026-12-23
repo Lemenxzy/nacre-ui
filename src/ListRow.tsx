@@ -1,5 +1,6 @@
 import { Text, View, colorScheme, signal, token } from 'nsh'
 import { SurfaceToneContext } from './cardSurface'
+import { RowSelectedContext } from './rowState'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, LINK_POINTER, POINTER } from './motion'
 import { estimateTextWidth, textTooltip } from './HelpTip'
@@ -13,7 +14,11 @@ export type ListRowProps = {
   title?: string
   /** 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 */
   subtitle?: string
-  /** 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 */
+  /**
+   * 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管。
+   * 直接写在属性里（`content={<ListPreview … />}`）：内容在行里建，读得到行的选中态（Highlight 的命中段在选中底上换色）；
+   * 先存进变量再传进来的元素已经建好，读不到
+   */
   content?: JSX.Element
   /** 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 */
   footer?: JSX.Element
@@ -21,6 +26,10 @@ export type ListRowProps = {
   leading?: JSX.Element
   /** 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 */
   trailing?: JSX.Element
+  /**
+   * trailing 那条 lane 的宽
+   * @default 16
+   */
   trailingWidth?: number
   /**
    * 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress，
@@ -57,7 +66,10 @@ export type ListRowProps = {
   disabled?: boolean
   /** 没有 onPress 也要进 Tab 序列时给 true；给了 onPress 默认就是停靠点 */
   focusable?: boolean
-  /** button（默认，有 onPress 时）/ link（打开外部页面） */
+  /**
+   * button（默认，有 onPress 时）/ link（打开外部页面）
+   * @default 'button'
+   */
   role?: 'button' | 'link'
   onPress?: () => void
   /**
@@ -104,6 +116,15 @@ const FADE = 16
  * 焦点用内描；按下只加深底色、不缩放（同菜单行，component-standard.md §3、ADR 0020）
  */
 export function ListRow(props: ListRowProps) {
+  // 选中态往下传给行内文字（Highlight 的命中段换选中底上的字色）。插槽在 RowBody 里取，取的时候才在 Provider 之下
+  return (
+    <RowSelectedContext.Provider value={() => props.selected === true}>
+      <RowBody {...props} />
+    </RowSelectedContext.Provider>
+  )
+}
+
+function RowBody(props: ListRowProps) {
   const content = slot(() => props.content)
   const leading = slot(() => props.leading)
   const trailing = slot(() => props.trailing)

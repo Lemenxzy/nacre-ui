@@ -289,5 +289,6 @@ export function TextFieldAffixes() {
 ## 相关
 
 - 表单字段 Field（field）
+- 固定文字 FixedTextField（fixed-text-field）
 - 搜索框 SearchField（search-field）
 - 选择 Select（select）

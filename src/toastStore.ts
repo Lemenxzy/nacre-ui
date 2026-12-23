@@ -1,4 +1,6 @@
 import { signal } from 'nsh'
+import { mainOverlayWindow, onOverlayWindowClose, overlayTarget } from './overlayWindow'
+import type { OverlayTarget, OverlayWindow } from './overlayWindow'
 import { TOUCH } from './textSize'
 
 /** 提示的数据与调用入口，不含视图：逻辑模块（.ts）从这里引，测试打包不会把组件带进来 */
@@ -28,9 +30,13 @@ export type ToastInput = {
   essential?: boolean
   /** 同 key 的提示还在时替换它而不是叠一条（网页版 notification 的 key） */
   key?: string
+  /** 显示在哪个窗口（多窗口应用）：默认最近聚焦、挂了 ToastHost 的窗口；指定的窗口已关时显示在主窗口 */
+  window?: OverlayTarget
 }
 export type ToastItem = {
   id: number
+  /** 画它的窗口；窗口关闭时移到主窗口 */
+  window: OverlayWindow
   tone: ToastTone
   message: string
   description?: string
@@ -117,14 +123,25 @@ export function resumeToast(id: number, hold: ToastHold = 'hover'): void {
   startTimer(id, Math.max(1000, timer.remaining), timer.holds)
 }
 
-/** 超过上限时先挤掉没人在操作的旧提示：正被悬停或聚焦的那条不被新来的挤走 */
-function evict(list: ToastItem[]): ToastItem[] {
-  const out = [...list]
-  while (out.length > MAX_TOASTS) {
-    const at = out.findIndex((item) => (timers.get(item.id)?.holds.size ?? 0) === 0)
-    out.splice(at >= 0 ? at : 0, 1)
+/** 一个窗口超过上限时先挤掉没人在操作的旧提示：正被悬停或聚焦的那条不被新来的挤走 */
+function evict(list: ToastItem[], window: OverlayWindow): ToastItem[] {
+  let out = list
+  for (let own = out.filter((item) => item.window === window); own.length > MAX_TOASTS; own = out.filter((item) => item.window === window)) {
+    const drop = own.find((item) => (timers.get(item.id)?.holds.size ?? 0) === 0) ?? own[0]
+    out = out.filter((item) => item !== drop)
   }
   return out
+}
+
+const followed = new Set<OverlayWindow>()
+/** 窗口关闭时把它没收起的提示移到主窗口：「转接成功」后窗口随即关闭，结果仍看得到 */
+function followClose(window: OverlayWindow): void {
+  if (window.main || followed.has(window)) return
+  followed.add(window)
+  onOverlayWindowClose(window, () => {
+    followed.delete(window)
+    toastItems.update((list) => evict(list.map((item) => (item.window === window ? { ...item, window: mainOverlayWindow } : item)), mainOverlayWindow))
+  })
 }
 
 /** tone 优先；只给了旧的 kind 时按 error → destructive 换过来 */
@@ -138,10 +155,12 @@ export const toast = {
     const tone = toastTone(input)
     // 手机端：能不弹就不弹，成功只弹界面上看不出结果的；失败不自动消失，免得坐席没看到就错过
     if (TOUCH && tone === 'success' && !input.essential) return
+    const window = overlayTarget(input.window, 'toast') ?? mainOverlayWindow
+    followClose(window)
     const sticky = TOUCH && (tone === 'destructive' || tone === 'warning') && input.duration === undefined
     // 同样的话还在屏上就不再叠一条（并发请求各自报同一个 403 / IP 受限，手机端失败提示常驻，会堆成几张一样的卡片）：留原卡片，计时从头算。
     // 不比类型：同一次 403 全局报一张警告、调用方又报一张错误，文案相同就是同一件事，卡片升到更严重的那种
-    const same = input.key === undefined ? toastItems().find((old) => !old.leaving && old.message === input.message && old.description === input.description) : undefined
+    const same = input.key === undefined ? toastItems().find((old) => !old.leaving && old.window === window && old.message === input.message && old.description === input.description) : undefined
     if (same) {
       const upgrade = SEVERITY[tone] > SEVERITY[same.tone]
       if (upgrade) toastItems.update((list) => list.map((old) => (old.id === same.id ? { ...old, tone, sticky: old.sticky || sticky, action: input.action ?? old.action } : old)))
@@ -154,14 +173,14 @@ export const toast = {
       restartTimer(same.id, input.duration ?? (tone === 'destructive' || input.action ? LONG_DURATION_MS : DURATION_MS))
       return
     }
-    const item: ToastItem = { id: nextId++, tone, message: input.message, description: input.description, action: input.action, key: input.key, sticky }
+    const item: ToastItem = { id: nextId++, window, tone, message: input.message, description: input.description, action: input.action, key: input.key, sticky }
     const replaced = toastItems().filter((old) => input.key !== undefined && old.key === input.key)
     for (const old of replaced) {
       const timer = timers.get(old.id)
       if (timer?.handle) clearTimeout(timer.handle)
       timers.delete(old.id)
     }
-    toastItems.update((list) => evict([...list.filter((old) => !replaced.includes(old)), item]))
+    toastItems.update((list) => evict([...list.filter((old) => !replaced.includes(old)), item], window))
     if (!sticky) startTimer(item.id, input.duration ?? (tone === 'destructive' || input.action ? LONG_DURATION_MS : DURATION_MS))
   },
   dismiss,

@@ -30,24 +30,26 @@ test('ChatJumpToLatestButton：带计数，点了收起；再离开底部又出�
   await app.waitUntil(() => app.texts().includes('1 条新消息'))
 })
 
-test('ChatTimelineSkeleton：同气泡消息流，对方在左带头像、我方在右；加载更早记录只占一条', async () => {
+test('ChatTimelineSkeleton：同气泡消息流，对方在左、我方在右，两侧都带头像；加载更早记录只占一条', async () => {
   const app = await openPage('chat-timeline')
   await app.waitFor('id:demo-timeline-loading')
   const box = app.layout('id:demo-timeline-loading')!
   const first = app.layout('id:demo-timeline-loading-first')!
   const outgoing = app.layout('id:demo-timeline-loading-outgoing')!
   const last = app.layout('id:demo-timeline-loading-last')!
-  // 数据到了不换版式：对方两条靠左、头像同一列，我方那条贴右
+  // 数据到了不换版式：对方两条靠左、头像同一列，我方那条靠右、头像在最外侧
   expect(last.x).toBe(first.x)
   expect(outgoing.x + outgoing.width).toBeGreaterThan(first.x + first.width)
-  expect(box.x + box.width - (outgoing.x + outgoing.width)).toBeLessThan(first.x - box.x)
+  expect(box.x + box.width - (outgoing.x + outgoing.width)).toBe(first.x - box.x)
   const avatars = ['first', 'last'].map((part) => app.layout(`id:demo-timeline-loading-${part}-avatar`)!)
   for (const avatar of avatars) {
     expect([avatar.width, avatar.height]).toEqual([32, 32])
     expect(avatar.x).toBe(avatars[0]!.x)
     expect(avatar.x + avatar.width).toBeLessThan(first.x)
   }
-  expect(app.shows('id:demo-timeline-loading-outgoing-avatar')).toBe(false)
+  const ownAvatar = app.layout('id:demo-timeline-loading-outgoing-avatar')!
+  expect([ownAvatar.width, ownAvatar.height]).toEqual([32, 32])
+  expect(ownAvatar.x).toBeGreaterThan(outgoing.x + outgoing.width)
   expect(outgoing.y).toBeGreaterThan(first.y + first.height)
   expect(last.y).toBeGreaterThan(outgoing.y + outgoing.height)
   const earlier = app.layout('id:demo-timeline-earlier-first')!

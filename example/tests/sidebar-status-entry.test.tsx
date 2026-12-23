@@ -59,6 +59,7 @@ test('电话菜单覆盖原入口和拨号按钮，右下角只显示菜单底�
   const footer = app.layout(close)!
   expect(footer.hidden).toBe(false)
   expect([footer.x, footer.y, footer.height]).toEqual([trigger.x, trigger.y, trigger.height])
+  // 保留坐标：测的是菜单盖住拨号入口后，点在拨号位置落到页脚收起按钮上
   await app.press(close, { position: { x: dial.x + dial.width / 2 - footer.x, y: dial.y + dial.height / 2 - footer.y } })
   await app.waitFor(MENU, { state: 'gone' })
   expect(app.layout(action)?.hidden).toBe(false)

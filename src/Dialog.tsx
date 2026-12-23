@@ -1,6 +1,6 @@
 import { cleanup, createMotion, effect, signal, Text, View } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { useWindowKeymap, whenActive } from './Activity'
+import { EscapeClose, WindowFocusContext, useWindowKeymap, whenActive } from './Activity'
 import { Dialog as ModalLayer } from 'nsh/base'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
@@ -96,7 +96,11 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
   whenActive(holdPopup)
   // 焦点在输入框里时 Esc 归输入框，到不了模态层的取消：开着期间自己接 Esc（随组件卸载解绑，所在页面隐藏时也解绑）
   const keys = useWindowKeymap()
-  whenActive(() => keys.bind('escape', () => close('escape'), { when: 'always' }))
+  // 别的窗口聚焦时要解绑：后绑的键会吃掉 Esc，先弹在另一个窗口的对话框就收不到
+  const windowFocused = WindowFocusContext()
+  whenActive(() => effect(() => {
+    if (windowFocused()) return keys.bind('escape', () => close('escape'), { when: 'always' })
+  }))
   // 宽度是上限：窄屏（手机 390）里留出两侧 16 的边距后收窄
   // 手机：确认 / 警示类（sm 或 alertdialog）是 300 宽的居中提示框（iOS UIAlertController 270、antd-mobile / Vant 300–320），
   // 标题说明居中、按钮整宽竖排（主操作在上）；表单类仍按宽度上限铺到屏宽减两侧 16
@@ -110,6 +114,8 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
       role={p.role ?? 'dialog'}
       accessibilityLabel={p.title}
       accessibilityDescription={p.description}
+      // 模态层也会收到别的窗口聚焦时按的 Esc
+      closeOnEscape={windowFocused()}
       onOpenChange={(e) => close(e.reason === 'cancel' ? 'escape' : 'backdrop')}
       class="absolute inset-0 px-4 items-center justify-center"
     >
@@ -133,59 +139,62 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         // 手机上的简短确认（alert）照 iOS 26 是玻璃；表单类对话框要长时间读写，仍是不透明面
         style={{ ...(alert() ? glassControlStyle() : overlayStyle()), width: width(), ...card.style }}
       >
-        <If
-          when={p.header}
-          else={
-            <View class={`${PX} gap-1`} classList={{ 'items-center': alert() }}>
-              <View class="gap-2" classList={{ 'flex-row items-center': !alert(), 'items-center': alert() }}>
-                {/* 手机提示框不放图标（iOS 提示框同样没有）：危险由主按钮的红色交代，居中的大图标只是装饰 */}
-                <If when={alert() ? undefined : p.icon}>{(name) => <Icon name={name()} size={16} color={iconColor()} />}</If>
-                <Text testID={p.testID ? `${p.testID}-title` : undefined}
-                  class={`${TEXT_SIZE.title} font-semibold text-popover-foreground`}
-                  classList={{ 'flex-1': !alert(), 'text-center': alert() }}>
-                  {p.title}
-                </Text>
+        {/* 标题、正文、按钮行里都可能放富文本输入框：Esc 都收这一层 */}
+        <EscapeClose.Provider value={() => close('escape')}>
+          <If
+            when={p.header}
+            else={
+              <View class={`${PX} gap-1`} classList={{ 'items-center': alert() }}>
+                <View class="gap-2" classList={{ 'flex-row items-center': !alert(), 'items-center': alert() }}>
+                  {/* 手机提示框不放图标（iOS 提示框同样没有）：危险由主按钮的红色交代，居中的大图标只是装饰 */}
+                  <If when={alert() ? undefined : p.icon}>{(name) => <Icon name={name()} size={16} color={iconColor()} />}</If>
+                  <Text testID={p.testID ? `${p.testID}-title` : undefined}
+                    class={`${TEXT_SIZE.title} font-semibold text-popover-foreground`}
+                    classList={{ 'flex-1': !alert(), 'text-center': alert() }}>
+                    {p.title}
+                  </Text>
+                </View>
+                <If when={p.description}>{(text) => <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-muted-foreground`} classList={{ 'text-center': alert() }}>{text()}</Text>}</If>
               </View>
-              <If when={p.description}>{(text) => <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-muted-foreground`} classList={{ 'text-center': alert() }}>{text()}</Text>}</If>
+            }
+          >
+            {(header) => <View class={PX}>{header()}</View>}
+          </If>
+          {/* 正文给空（条件内容不成立时传 null）就不画正文区，标题与按钮行之间不留空 */}
+          <If when={p.children}>
+            {(body) => (
+              <If when={p.bodyScroll === false} else={
+                // 给滚动区内贴边控件的焦点环留出 4pt，上下外边距抵消额外的留白。
+                <ScrollArea fade class="min-h-0 shrink -my-1">
+                  <View class={`${PX} py-1 gap-3`}>{body()}</View>
+                </ScrollArea>
+              }>
+                <View class={`${PX} min-h-0 shrink gap-3`}>{body()}</View>
+              </If>
+            )}
+          </If>
+          <If when={p.footer && TOUCH}>
+            {/* 手机按钮行：整宽竖排、主操作在上（footer 按「取消、确认」的顺序写，倒排后确认在上）；原因提示在按钮上方 */}
+            <View class={`${PX} pt-1 gap-2`}>
+              <If when={p.footerHint}>
+                {(hint) => <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'text-center': alert() }}>{hint()}</Text>}
+              </If>
+              <View class="flex-col-reverse items-stretch gap-2">{p.footer}</View>
             </View>
-          }
-        >
-          {(header) => <View class={PX}>{header()}</View>}
-        </If>
-        {/* 正文给空（条件内容不成立时传 null）就不画正文区，标题与按钮行之间不留空 */}
-        <If when={p.children}>
-          {(body) => (
-            <If when={p.bodyScroll === false} else={
-              // 给滚动区内贴边控件的焦点环留出 4pt，上下外边距抵消额外的留白。
-              <ScrollArea fade class="min-h-0 shrink -my-1">
-                <View class={`${PX} py-1 gap-3`}>{body()}</View>
-              </ScrollArea>
-            }>
-              <View class={`${PX} min-h-0 shrink gap-3`}>{body()}</View>
-            </If>
-          )}
-        </If>
-        <If when={p.footer && TOUCH}>
-          {/* 手机按钮行：整宽竖排、主操作在上（footer 按「取消、确认」的顺序写，倒排后确认在上）；原因提示在按钮上方 */}
-          <View class={`${PX} pt-1 gap-2`}>
-            <If when={p.footerHint}>
-              {(hint) => <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'text-center': alert() }}>{hint()}</Text>}
-            </If>
-            <View class="flex-col-reverse items-stretch gap-2">{p.footer}</View>
-          </View>
-        </If>
-        <If when={p.footer && !TOUCH}>
-          <View class={`${PX} pt-1 flex-row items-center justify-end gap-2`}>
-            <If when={p.footerHint}>
-              {(hint) => (
-                <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground`}>
-                  {hint()}
-                </Text>
-              )}
-            </If>
-            {p.footer}
-          </View>
-        </If>
+          </If>
+          <If when={p.footer && !TOUCH}>
+            <View class={`${PX} pt-1 flex-row items-center justify-end gap-2`}>
+              <If when={p.footerHint}>
+                {(hint) => (
+                  <Text testID={p.testID ? `${p.testID}-hint` : undefined} class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground`}>
+                    {hint()}
+                  </Text>
+                )}
+              </If>
+              {p.footer}
+            </View>
+          </If>
+        </EscapeClose.Provider>
       </View>
     </ModalLayer>
   )

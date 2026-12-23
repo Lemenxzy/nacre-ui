@@ -1,7 +1,9 @@
-import { Text } from 'nsh'
 import { Button } from './Button'
 import { DropdownMenu } from './DropdownMenu'
 import { TEXT_SIZE } from './textSize'
+
+/** 桌面标题的字号（与 TEXT_SIZE.body / title 同值），给菜单按它估最长选项的宽：换成长短不同的数据源时箭头和计数不挪（留宽只在桌面做，同 selectLike） */
+const titleFontSize = (size: TitleSelectProps<string>['size']) => (size === 'panel' ? 16 : 13)
 
 export type TitleSelectOption<T extends string> = {
   value: T
@@ -11,7 +13,10 @@ export type TitleSelectOption<T extends string> = {
 export type TitleSelectProps<T extends string> = {
   /** 当前看的那一份数据 */
   value: T
-  /** 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 */
+  /**
+   * 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题。
+   * 桌面按最长的一项给标题留宽（换值时箭头和计数不挪），所以名字要短到栏头放得下：留出的宽不会再收缩，太长会把计数和右侧按钮挤出栏外
+   */
   options: readonly TitleSelectOption<T>[]
   /** 选了另一项才调；选当前项只收起菜单 */
   onChange: (value: T) => void
@@ -22,7 +27,7 @@ export type TitleSelectProps<T extends string> = {
    * @default 'pane'
    */
   size?: 'pane' | 'panel'
-  /** 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` */
+  /** 触发器；标题文字是 `${testID}-label`，菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` */
   testID?: string
   /** 布局逃生口（外边距、伸缩），不改颜色和字号 */
   class?: string
@@ -40,6 +45,7 @@ export function TitleSelect<T extends string>(props: TitleSelectProps<T>) {
     <DropdownMenu
       testID={props.testID ? `${props.testID}-menu` : undefined}
       selectLike
+      valueFontSize={titleFontSize(props.size)}
       items={() =>
         props.options.map((option) => ({
           label: option.label,
@@ -52,6 +58,7 @@ export function TitleSelect<T extends string>(props: TitleSelectProps<T>) {
       trigger={(open) => (
         <Button
           testID={props.testID}
+          labelTestID={props.testID ? `${props.testID}-label` : undefined}
           variant="ghost"
           size="sm"
           pressed={open()}
@@ -59,8 +66,11 @@ export function TitleSelect<T extends string>(props: TitleSelectProps<T>) {
           accessibilityLabel={`${props.accessibilityLabel}：${current()}`}
           trailingIcon="chevron-down"
           class={`-ml-(--control-px-sm) shrink min-w-0 ${props.class ?? ''}`}
+          // 字号放在按钮自己的文字上：套一层 16 号的 Text 会被按钮 12 号字的行高（16）夹住，下伸部被裁
+          labelClass={`${props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body} text-foreground`}
         >
-          <Text class={`truncate ${props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body} font-medium text-foreground`}>{current()}</Text>
+          {/* 当前值暂时不在选项里（选项还在加载）时给不换行空格：文字节点不消失，最长选项的留宽还在、计数不往左挪 */}
+          {current() || '\u00a0'}
         </Button>
       )}
     />

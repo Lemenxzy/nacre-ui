@@ -1,7 +1,9 @@
-import { createAnimatedValue, reduceMotion, token } from 'nsh'
+import { OffscreenCanvas, createAnimatedValue, reduceMotion, token } from 'nsh'
 import type { AnimatedValue, Tokens } from 'nsh'
 import { controlGap, densityStep } from './controlMetrics'
+import { estimateTextWidth } from './HelpTip'
 import { DRAW_IN } from './motion'
+import { withAlpha } from './surface'
 
 /**
  * 图表的颜色只走主题 token：要强调的那条（那一段）用品牌色，其余中性；多条并列时按 chart-1…5 排，
@@ -37,15 +39,36 @@ export const chartColor = (tone: ChartTone | undefined): string => {
 /** brand-soft：同方向次一级（五分制的「满意」），品牌色 40%，和 BarList 的 soft 同一档 */
 const SOFT_ALPHA = 0.4
 
-function withAlpha(color: string, alpha: number): string {
-  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1]
-  if (!hex) return color
-  const n = Number.parseInt(hex, 16)
-  // scale-allow: 由主题 token 的十六进制值换算出带透明度的同一色，不是自写颜色
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
-}
+/** 线下淡底的浓度 */
+export const CHART_WASH = 0.12
+
 /** 网格线、底轨等图上的中性色 */
 export const chartInk = (name: keyof Tokens): string => token(name) as string
+/** 网格线：和底轨同一档。`border` 在深色卡片上只有 1.06:1，看不见 */
+export const chartGrid = (): string => chartInk('chart-track')
+
+let ruler: ReturnType<OffscreenCanvas['getContext']> | null = null
+const widths = new Map<string, number>()
+/** 图上小字（caption，等宽数字）的实际宽度；量不到时按字数估 */
+export function chartTextWidth(text: string): number {
+  // 等宽数字：每一位按 0 的宽度量
+  const digits = text.replace(/\d/g, '0')
+  const known = widths.get(digits)
+  if (known !== undefined) return known
+  let width = 0
+  try {
+    ruler ??= new OffscreenCanvas(4, 4).getContext('2d')
+    ruler.font = `${CAPTION}px system-ui`
+    width = ruler.measureText(digits).width
+  } catch {
+    // 量不到：下面按字数估
+  }
+  if (!(width > 0)) width = estimateTextWidth(digits, CAPTION * 1.1)
+  widths.set(digits, width)
+  return width
+}
+/** caption 字号，两端都是 12 */
+const CAPTION = 12
 
 /** 图例、读数前的小圆点用的 Tailwind 底色类 */
 export const CHART_DOT: Record<ChartTone, string> = {
@@ -142,21 +165,6 @@ export function monotoneControls(points: readonly Point[]): { c1: Point; c2: Poi
     const third = dx[i] / 3
     return { c1: { x: p.x + third, y: p.y + m[i] * third }, c2: { x: q.x - third, y: q.y - m[i + 1] * third } }
   })
-}
-
-/** 把连续的点连成一条线（平滑或直线）；null 断开成几段 */
-export function linePath(
-  cx: { moveTo: (x: number, y: number) => void; lineTo: (x: number, y: number) => void; bezierCurveTo: (a: number, b: number, c: number, d: number, e: number, f: number) => void },
-  points: readonly Point[],
-  smooth: boolean,
-): void {
-  if (points.length === 0) return
-  cx.moveTo(points[0].x, points[0].y)
-  if (!smooth || points.length < 3) {
-    for (const p of points.slice(1)) cx.lineTo(p.x, p.y)
-    return
-  }
-  monotoneControls(points).forEach((c, i) => cx.bezierCurveTo(c.c1.x, c.c1.y, c.c2.x, c.c2.y, points[i + 1].x, points[i + 1].y))
 }
 
 /** 把一列可能为空的值切成连续的段（缺数据处断开，不连成 0） */

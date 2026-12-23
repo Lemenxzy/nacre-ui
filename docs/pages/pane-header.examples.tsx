@@ -173,7 +173,9 @@ export function PaneStackUsage() {
 
 export function PaneHeaderTitleSelect() {
   const source = signal('online')
+  const hotline = signal('hk')
   return (
+    <View class="w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -191,5 +193,24 @@ export function PaneHeaderTitleSelect() {
         actions={<IconButton icon="refresh" label={tx('刷新', 'Refresh', '更新', '重新整理')} />}
       />
     </Frame>
+    {/* 浮层与抽屉的 panel 档：标题 16 号，按钮按最长的选项留宽，换成短的箭头和计数不挪 */}
+    <Frame>
+      <PaneHeader
+        testID="demo-hotline"
+        size="panel"
+        titleSelect={{
+          testID: 'demo-hotline-title',
+          accessibilityLabel: tx('热线', 'Hotline', 'ホットライン', '熱線'),
+          value: hotline(),
+          options: [
+            { value: 'hk', label: tx('香港热线', 'Hong Kong', '香港', '香港熱線') },
+            { value: 'sg', label: tx('新加坡', 'Singapore', 'シンガポール', '新加坡') },
+          ],
+          onChange: (value) => hotline.set(value),
+        }}
+        detail={formatCount(hotline() === 'hk' ? 312 : 48)}
+      />
+    </Frame>
+    </View>
   )
 }

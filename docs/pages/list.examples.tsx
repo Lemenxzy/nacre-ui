@@ -472,7 +472,8 @@ export function ListSections() {
           testID: `sections-${m.id}`,
           tooltip: m.time,
           accessibilityLabel: joinText([m.name, m.time, m.subject]),
-          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+          leading: <Avatar testID={`sections-avatar-${m.id}`} name={m.name} size={32} />,
+          content: <ListPreview testID={`sections-body-${m.id}`} title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
         })}
         footer={
           <If when={shown() < ALL.length}>

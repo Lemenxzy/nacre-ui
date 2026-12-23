@@ -71,6 +71,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
+          { label: tx('分组方式', 'Group by', 'グループ化', '分組方式'), disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('排序：', 'Sort: ', '並べ替え：', '排序：')}${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -83,21 +84,22 @@ export function DropdownMenuConditional() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <DropdownMenu
+        testID="demo-conditional-menu"
         align="start"
         trigger={(open) => (
-          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+          <Button testID="demo-conditional-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
             {tx('会话操作', 'Chat actions', 'チャットの操作', '會話操作')}
           </Button>
         )}
         items={() => [
-          { label: tx('标记为待跟进', 'Mark for follow-up', 'フォローアップに設定', '標記為待跟進'), icon: 'star', onSelect: () => {} },
-          canTransfer() && { label: tx('转接给其他坐席', 'Transfer to another agent', '他のエージェントに転送', '轉接給其他坐席'), icon: 'reply', onSelect: () => {} },
+          { testID: 'demo-conditional-follow', label: tx('标记为待跟进', 'Mark for follow-up', 'フォローアップに設定', '標記為待跟進'), icon: 'star', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: tx('转接给其他坐席', 'Transfer to another agent', '他のエージェントに転送', '轉接給其他坐席'), icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
-          { label: tx('结束会话', 'End chat', 'チャットを終了', '結束會話'), icon: 'close', destructive: true, onSelect: () => {} },
+          { testID: 'demo-conditional-end', label: tx('结束会话', 'End chat', 'チャットを終了', '結束會話'), icon: 'close', destructive: true, onSelect: () => {} },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('有转接权限', 'Can transfer', '転送権限あり', '有轉接權限')}</Text>
-      <Switch checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel={tx('有转接权限', 'Can transfer', '転送権限あり', '有轉接權限')} />
+      <Switch testID="demo-conditional-switch" checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel={tx('有转接权限', 'Can transfer', '転送権限あり', '有轉接權限')} />
     </View>
   )
 }
@@ -226,7 +228,7 @@ export function MenuContentUsage() {
             { label: tx('转接', 'Transfer', '転送', '轉接'), icon: 'reply' },
             { label: tx('导出记录', 'Export history', '履歴をエクスポート', '匯出記錄'), icon: 'download', disabled: true },
             { type: 'separator' },
-            { label: tx('结束会话', 'End chat', 'チャットを終了', '結束會話'), icon: 'close', destructive: true },
+            { testID: 'demo-menuc-end', label: tx('结束会话', 'End chat', 'チャットを終了', '結束會話'), icon: 'close', destructive: true },
           ]}
         />
       </Popover>

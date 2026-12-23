@@ -67,6 +67,7 @@ export const zhHK: Record<UiTextKey, string> = {
   'ui.calendar.range_days': '共 {0} 天',
   'ui.table.actions': '操作',
   'ui.field.required': '必填',
+  'ui.fixedText.label': '固定文字「{text}」，不可修改',
   'ui.calendar.choose_end': '開始 {0}，請選擇結束日期',
   'ui.calendar.range_selected': '開始 {0}，結束 {1}',
   'ui.table.select_row': '選擇',

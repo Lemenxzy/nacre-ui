@@ -89,7 +89,7 @@ export function ColumnChartDaily() {
 
 ### 折线 / 面积图
 
-看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
+看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
 
 ```tsx
 import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
@@ -127,7 +127,7 @@ export function LineChartUsage() {
 
 ### 两条线对比
 
-和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0。
+和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0；中间缺一段时线断开，断口两端各画一个小点。
 
 ```tsx
 import { LineChart } from 'nacre-ui'
@@ -162,7 +162,7 @@ export function LineChartCompare() {
 
 ### 迷你趋势线
 
-放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。
+放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。换数据直接重画，不变形。
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -192,7 +192,7 @@ export function SparklineUsage() {
 
 ### 环形图
 
-几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。
+几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。换数据时每段按 key 从原来的角度走到新角度（300ms）：删掉的段在原处收到 0，换了顺序的段在旧位置收掉、同时在新位置长出来，途中始终是完整的一圈。
 
 ```tsx
 import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
@@ -278,7 +278,9 @@ export function BarListUsage() {
 - 指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。
 - 柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。
 - LineChart、DonutChart 同样整张图一个读屏元素（describe 说每一格 / 每一段）；Sparkline、ProgressRing 只读 accessibilityLabel，数值要写进去。
-- 折线描出、圆环长出用原生动画值驱动 Canvas，描线时 JS 不重画；减少动态效果时直接画完。
+- 折线和环形的描出、变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。
+- 换数据后格数变了，折线和柱图改指指针下面的那一格；横条在指针下面没有行了就取消指向，读数回到默认。
+- 折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。
 
 ## 该用 / 不该用
 
@@ -292,6 +294,7 @@ export function BarListUsage() {
 
 - 柱图上叠第二根纵轴的折线（读的人要来回对两根轴，换成读数行里的数）
 - 用品牌色画所有类别（品牌色只给要强调的那一档）
+- 用 brand-soft 画要单独读的线：细线和浅色卡片只有约 1.5 : 1，看不清；第二条线用 chart-2…5，brand-soft 留给横条和环这种粗的图形
 - 自己用 View 拼底轨或进度条当图
 
 ## API
@@ -316,7 +319,7 @@ export function BarListUsage() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `items` * | `readonly BarListItem[]` | — |  |
-| `labelWidth` | `number` | `96` | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |

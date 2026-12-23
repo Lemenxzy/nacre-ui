@@ -61,6 +61,18 @@
         "from": "background"
       }
     },
+    "grouped": {
+      "note": "手机分组列表（iOS inset grouped）的页面底：浅色取 iOS systemGroupedBackground #F2F2F7；深色沿用 plane，已与 iOS 弹层里的分组底 #1C1C1E 同档。桌面看板仍用 plane",
+      "light": "#f2f2f7",
+      "dark": {
+        "from": "plane"
+      }
+    },
+    "disclosure": {
+      "note": "手机分组行尾的进入下一级箭头：iOS tertiaryLabel（浅色 rgba(60,60,67,0.3)、深色 rgba(235,235,245,0.3)）",
+      "light": "rgba(60,60,67,0.3)",
+      "dark": "rgba(235,235,245,0.3)"
+    },
     "surface": {
       "note": "见 docs/design/2026-11-workbench/tokens.md §8",
       "light": "#f7f8f9",
@@ -120,6 +132,11 @@
       "note": "白底上的品牌字：同色相 180 压暗到 5.17:1（derived）；深色 = 品牌设计系统的 primary（13.4:1）",
       "light": "#007a7a",
       "dark": "#00b8b8"
+    },
+    "brand-text-selected": {
+      "note": "选中行（selected-tint / row-selected 底）上的品牌字：搜索命中（Highlight）在选中行里用它。brand-text 叠在选中底上只有 4.1–4.3:1，同色相压暗（深色提亮）到选中行可能落的每种底上都 ≥ 4.5:1：窗口底、浮层、卡片、次级面（Card muted）和 fill-subtle 淡底，最差的是 fill-subtle 上 4.6:1。皮肤各自给值，theme-import 逐个校验",
+      "light": "#006c6c",
+      "dark": "#00caca"
     },
     "brand-text-chrome": {
       "note": "窗口材质上的品牌字（侧栏当前项）：同色相压暗到真窗口选中底 #ccd3d8 上 4.81:1（derived），见 tokens.md §1.3",

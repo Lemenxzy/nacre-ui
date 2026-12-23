@@ -122,6 +122,30 @@ export function AvatarPressable() {
   )
 }
 
+export function AvatarRing() {
+  return (
+    <View class="flex-row items-center gap-6 p-2">
+      <Avatar
+        testID="avatar-ring"
+        name={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陳智源')}
+        size={36}
+        colorSeed="mid-101"
+        label={tx('查看客户详情：陈智源', 'View customer details: Chen Zhiyuan', '顧客詳細を表示：Chen Zhiyuan', '查看客戶詳情：陳智源')}
+        ring
+        onPress={() => {}}
+      />
+      <Avatar
+        testID="avatar-no-ring"
+        name={tx('黄诗涵', 'Huang Shihan', 'Huang Shihan', '黃詩涵')}
+        size={36}
+        colorSeed="mid-102"
+        label={tx('查看客户详情：黄诗涵', 'View customer details: Huang Shihan', '顧客詳細を表示：Huang Shihan', '查看客戶詳情：黃詩涵')}
+        onPress={() => {}}
+      />
+    </View>
+  )
+}
+
 /** 演示用的「照片」：画廊没有照片资源，用彩色 SVG 拼一张横图 */
 const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',

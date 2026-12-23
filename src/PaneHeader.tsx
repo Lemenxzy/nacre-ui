@@ -111,7 +111,7 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
   return (
     // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
     // 纯文字标题按基线对齐计数；标题切换是按钮（有内边距），整行按中线对齐，计数与按钮里的文字同高
-    // 按钮右侧已有内边距，计数只再隔 2，看上去与纯文字标题和计数的间距相近
+    // 按钮右侧内边距收到 6、计数再隔 2：箭头到计数 8，与纯文字标题到计数的 8 相同
     <View class="grow shrink basis-auto min-w-0 flex-row" classList={{ 'items-baseline gap-2': !props.select, 'items-center gap-0.5': !!props.select }}>
       <If
         when={props.select}
@@ -128,7 +128,7 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
         {/* 换成按钮后仍是这一栏的读屏标题：读屏按标题导航照样落在这里 */}
         {(select) => (
           <View testID={props.id('heading')} role="header" accessibilityLevel={props.level} class="shrink min-w-0">
-            <TitleSelect {...select()} size={props.size === 'panel' ? 'panel' : 'pane'} testID={select().testID ?? props.id('title')} />
+            <TitleSelect {...select()} size={props.size === 'panel' ? 'panel' : 'pane'} testID={select().testID ?? props.id('title')} class={`pr-1.5 ${select().class ?? ''}`} />
           </View>
         )}
       </If>

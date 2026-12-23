@@ -377,11 +377,11 @@ export function ListPreviewInbox() {
 
 ### 分组长列表
 
-SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
+import { Avatar, ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
 
 const sectionMessages = () => {
   const days = ['今天', '昨天', '12 月 18 日 周五', '12 月 17 日 周四']
@@ -428,7 +428,8 @@ export function ListSections() {
           testID: `sections-${m.id}`,
           tooltip: m.time,
           accessibilityLabel: joinText([m.name, m.time, m.subject]),
-          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+          leading: <Avatar testID={`sections-avatar-${m.id}`} name={m.name} size={32} />,
+          content: <ListPreview testID={`sections-body-${m.id}`} title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
         })}
         footer={
           <If when={shown() < ALL.length}>
@@ -686,11 +687,11 @@ export function ListFixedHeight() {
 |---|---|---|---|
 | `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
 | `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
-| `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 |
+| `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管。 直接写在属性里（`content={<ListPreview … />}`）：内容在行里建，读得到行的选中态（Highlight 的命中段在选中底上换色）； 先存进变量再传进来的元素已经建好，读不到 |
 | `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
-| `trailingWidth` | `number` | `16` |  |
+| `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |

@@ -80,3 +80,27 @@ test('SectionList：已打开一条时右键别的行、取消菜单，↓ 仍�
   await app.keyboard.press('down')
   expect(app.accessibility('id:sections-m1')?.selected).toBe(true)
 })
+
+test('SectionList 预览行：头像左缘与组头文字对齐，头像到正文 12；单行摘要也有 20 高；吸住的组头只有一层投影、不叠分界线', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:sections-m0')
+  const header = app.layout('id:sections-section-今天')!
+  const label = app.layout('id:sections-section-今天 >> text:今天')!
+  const avatar = app.layout('id:sections-avatar-m0')!
+  const body = app.layout('id:sections-body-m0')!
+  expect(Math.round(label.x - header.x)).toBe(24)
+  expect(Math.round(avatar.x)).toBe(Math.round(label.x))
+  expect(Math.round(body.x - (avatar.x + avatar.width))).toBe(12)
+  // 标题 20 + 行间 4 + 单行摘要 20
+  expect(Math.round(body.height)).toBe(44)
+  const excerpt = app.layout('id:sections-body-m0-excerpt')!
+  const title = app.layout('id:sections-body-m0-title')!
+  expect(Math.round(excerpt.y + excerpt.height / 2 - (title.y + 24 + 10))).toBe(0)
+
+  await app.scroll('id:sections-scroll', 300)
+  await app.waitFor('id:sections-pinned-section')
+  const shadow = app.viewStyle('id:sections-pinned-section')?.boxShadow ?? []
+  expect(shadow.length).toBe(1)
+  expect(shadow[0].y).toBeGreaterThan(0)
+  expect(shadow[0].inset).toBe(false)
+})

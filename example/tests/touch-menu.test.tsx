@@ -44,6 +44,25 @@ test('触控端 DropdownMenu 的 testID：行区是 `${testID}-list`、可选的
   await app.waitUntil(() => app.texts().includes('break'))
 })
 
+test('触控端 DropdownMenu 的项 testID：写了就用它，别的项增减时不变；没写的仍按序号', async () => {
+  const app = await openIos()
+  await app.press('id:stable-trigger')
+  await app.waitFor('id:stable-list')
+  expect(app.shows('id:stable-first >> text:第一项')).toBe(true)
+  expect(app.shows('id:stable-extra >> text:附加项')).toBe(true)
+  expect(app.shows('id:stable-item-2 >> text:最后一项')).toBe(true)
+  await app.press('id:stable-first')
+  await app.waitFor('id:stable-list', { state: 'gone' })
+  await app.press('id:stable-toggle')
+  await app.press('id:stable-trigger')
+  await app.waitFor('id:stable-list')
+  expect(app.shows('id:stable-first >> text:第一项')).toBe(true)
+  expect(app.shows('id:stable-extra')).toBe(false)
+  expect(app.shows('id:stable-item-1 >> text:最后一项')).toBe(true)
+  await app.press('id:stable-first')
+  await app.waitFor('id:stable-list', { state: 'gone' })
+})
+
 test('触控端 DropdownMenu 子菜单：点父行原地换成子项、不收起，返回行回到上一级，选子项写回并收起', async () => {
   const app = await openIos()
   await app.press('id:nested-trigger')

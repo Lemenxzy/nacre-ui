@@ -67,6 +67,7 @@ export const en: Record<UiTextKey, string> = {
   'ui.calendar.range_days': '{0} days',
   'ui.table.actions': 'Actions',
   'ui.field.required': 'Required',
+  'ui.fixedText.label': 'Fixed text “{text}”, can’t be edited',
   'ui.calendar.choose_end': 'Start {0}. Choose an end date.',
   'ui.calendar.range_selected': 'Start {0}, end {1}.',
   'ui.table.select_row': 'Select',

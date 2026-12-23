@@ -10,6 +10,8 @@ import { present, slot } from './slot'
 import { avatarBadgeInset, avatarRadius } from './avatarShape'
 import { avatarToneAt, toneIndex } from './avatarTone'
 
+const RING_OUTSET = 4
+
 export type AvatarProps = {
   /** 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 */
   name: string
@@ -47,6 +49,10 @@ export type AvatarProps = {
   onPress?: () => void
   /** 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 */
   label?: string
+  /** 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` */
+  ring?: boolean
+  /** 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` */
+  ringed?: boolean
   /** 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 */
   expanded?: boolean
   testID?: string
@@ -123,6 +129,7 @@ export function Avatar(props: AvatarProps) {
     props.tone ?? (props.colorIndex !== undefined ? avatarToneAt(props.colorIndex) : props.colorSeed ? avatarToneAt(toneIndex(props.colorSeed)) : undefined)
   const fg = (): ColorToken => tone()?.[1] ?? (props.self === true ? (TOUCH ? 'primary-solid-foreground' : 'primary-foreground') : 'avatar-foreground')
   const pressable = () => props.onPress !== undefined
+  const hasRing = () => pressable() && !TOUCH && (props.ring === true || props.ringed !== undefined)
   // 角标只建一份；可点与否、形状换了外壳时重建一份，不把同一棵子树挪到新外壳里
   const badge = slot(() => (pressable(), shape(), props.badge))
   const topBadge = slot(() => (pressable(), shape(), props.topBadge))
@@ -178,6 +185,17 @@ export function Avatar(props: AvatarProps) {
       </If>
       {/* 圆头像的角标不按外框角放：零尺寸锚点钉在圆周 45° 处，角标居中在它上面（一半在圆里、一半在外，贴着圆边，不悬空、不压脸）。
           形状画在图片与兜底上、不裁头像，角标在边上才完整（官方 Avatar 的做法） */}
+      <If when={hasRing()}>
+        <View
+          class={`absolute -inset-1 ${radius()} border-2 border-brand ${TRANSITION.fade}`}
+          classList={{
+            'opacity-100': props.ringed === true,
+            'opacity-0': props.ringed !== true,
+            'group-hover:opacity-100': props.ringed === undefined,
+          }}
+          style={{ pointerEvents: 'none' }}
+        />
+      </If>
       <If when={present(topBadge())}>
         <If when={shape() === 'circle'} else={<View class="absolute right-0 top-0">{topBadge() as JSX.Element}</View>}>
           <View class="absolute items-center justify-center" style={{ right: inset(), top: inset(), width: 0, height: 0 }}>{topBadge() as JSX.Element}</View>
@@ -209,7 +227,7 @@ export function Avatar(props: AvatarProps) {
       <BaseButton
         testID={props.testID}
         accessibilityLabel={props.label ?? props.name}
-        tooltip={TOUCH ? undefined : textTooltip(props.label, 'top')}
+        tooltip={TOUCH ? undefined : textTooltip(props.label, 'top', undefined, hasRing() ? RING_OUTSET : 0)}
         accessibilityState={props.expanded !== undefined ? { expanded: props.expanded } : undefined}
         hitSlop={TOUCH ? Math.max(0, Math.ceil((44 - size()) / 2)) : undefined}
         onPress={() => props.onPress?.()}

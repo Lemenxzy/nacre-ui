@@ -67,6 +67,7 @@ export const jaJP: Record<UiTextKey, string> = {
   'ui.calendar.range_days': '{0} 日間',
   'ui.table.actions': '操作',
   'ui.field.required': '必須',
+  'ui.fixedText.label': '固定テキスト「{text}」、編集できません',
   'ui.calendar.choose_end': '開始日 {0}。終了日を選んでください。',
   'ui.calendar.range_selected': '開始日 {0}、終了日 {1}。',
   'ui.table.select_row': '選択',

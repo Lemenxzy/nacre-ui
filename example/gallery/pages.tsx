@@ -16,6 +16,7 @@ import * as drawerExamples from '../../docs/pages/drawer.examples'
 import * as paneHeaderExamples from '../../docs/pages/pane-header.examples'
 import * as tableExamples from '../../docs/pages/table.examples'
 import * as textFieldExamples from '../../docs/pages/text-field.examples'
+import * as fixedTextFieldExamples from '../../docs/pages/fixed-text-field.examples'
 import * as searchFieldExamples from '../../docs/pages/search-field.examples'
 import * as fieldExamples from '../../docs/pages/field.examples'
 import * as segmentedExamples from '../../docs/pages/segmented.examples'
@@ -51,6 +52,7 @@ import * as touchNavigationExamples from '../../docs/pages/touch-navigation.exam
 import * as touchSwipeRowExamples from '../../docs/pages/touch-swipe-row.examples'
 import * as mediaButtonExamples from '../../docs/pages/media-button.examples'
 import * as mediaViewerExamples from '../../docs/pages/media-viewer.examples'
+import * as dockExamples from '../../docs/pages/dock.examples'
 import * as skeletonExamples from '../../docs/pages/skeleton.examples'
 import * as emptyStateExamples from '../../docs/pages/empty-state.examples'
 import * as progressExamples from '../../docs/pages/progress.examples'
@@ -145,6 +147,7 @@ export const PAGES: readonly GalleryPage[] = [
 
   // 输入与选择
   page({ key: 'text-field', group: '输入与选择', icon: 'pencil', label: '输入框 TextField', summary: '单行与多行文本；出错红边 + 聚焦红环，禁用不进 Tab 序列。', components: ['TextField'], dos: ['配 Field 给标签与错误文字', '没有可见标签时给 accessibilityLabel'], donts: ['占位符代替标签', '只用颜色表示出错'], sections: [TextFieldTokens], doc: DOCS['text-field'], examples: textFieldExamples }),
+  page({ key: 'fixed-text-field', group: '输入与选择', icon: 'pencil', label: '固定文字 FixedTextField', summary: DOCS['fixed-text-field'].summary, components: ['FixedTextField'], dos: [], donts: [], sections: [], doc: DOCS['fixed-text-field'], examples: fixedTextFieldExamples }),
   page({ key: 'search-field', group: '输入与选择', icon: 'search', label: '搜索框 SearchField', summary: '放大镜 + 输入 + 清除；回车提交。', components: ['SearchField'], dos: ['列表顶部的即时过滤', '服务端搜索用回车提交（onCommit）'], donts: ['在搜索框里放筛选条件（用筛选芯片）'], sections: [SearchFieldTokens], doc: DOCS['search-field'], examples: searchFieldExamples }),
   page({ key: 'field', group: '输入与选择', icon: 'clipboard-list', label: '表单字段 Field', summary: '标签、必填星号、说明、错误文字的统一容器；竖排与横排。', components: ['Field'], dos: ['错误文字写怎么改', '必填用星号，不写「（必填）」'], donts: ['把说明写进占位符'], sections: [], doc: DOCS['field'], examples: fieldExamples }),
   page({ key: 'segmented', group: '输入与选择', icon: 'columns', label: '分段 Segmented', summary: '在 2–5 个互斥值里选一个；受控 value + onChange。', components: ['Segmented'], dos: ['项数少且都要一眼看到', '可带计数（「待处理 3」）'], donts: ['超过 5 项（用选择框）', '当导航用'], sections: [SegmentedTokens], doc: DOCS['segmented'], examples: segmentedExamples }),
@@ -179,6 +182,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'form-group', group: '布局与容器', icon: 'sliders-horizontal', label: '分组设置 FormGroup', summary: '设置页的分组卡与一行一项的设置行。', components: ['FormGroup', 'FormRow'], dos: ['一组只放同一件事'], donts: ['卡里再套卡'], sections: [], doc: DOCS['form-group'], examples: formGroupExamples }),
   page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、13 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
+  page({ key: 'dock', group: '布局与容器', icon: 'columns', label: '面板组 Dock', summary: DOCS['dock']!.summary, components: ['Dock', 'DockTabs', 'DockIconTab', 'DockDragPreview', 'DockDropIndicator'], dos: [], donts: [], sections: [], doc: DOCS['dock'], examples: dockExamples }),
   page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: DOCS['scroll-area']!.summary, components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),
   page({ key: 'disclosure', group: '布局与容器', icon: 'chevron-down', label: '展开收起 Disclosure', summary: '可收起的分组标题与整行。', components: ['Disclosure', 'DisclosureRow'], dos: ['默认展开最常用的一组'], donts: ['把唯一的内容收起来'], sections: [], doc: DOCS['disclosure'], examples: disclosureExamples }),
   page({ key: 'record-disclosure', group: '布局与容器', icon: 'history', label: '记录条 RecordDisclosure', summary: DOCS['record-disclosure']!.summary, components: ['RecordDisclosure'], dos: ['一次只展开一条'], donts: ['再套一层卡片'], sections: [], doc: DOCS['record-disclosure'], examples: recordDisclosureExamples }),

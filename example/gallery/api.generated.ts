@@ -172,6 +172,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "可点头像的读屏名和桌面提示。不给时读 name，不出提示。"
     },
     {
+      "name": "ring",
+      "type": "boolean",
+      "required": false,
+      "doc": "可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed`"
+    },
+    {
+      "name": "ringed",
+      "type": "boolean",
+      "required": false,
+      "doc": "由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring`"
+    },
+    {
       "name": "expanded",
       "type": "boolean",
       "required": false,
@@ -312,8 +324,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "labelWidth",
       "type": "number",
       "required": false,
-      "doc": "名称列的宽（pt），默认 96；名称放不下截断，悬停看全名",
-      "default": "96"
+      "doc": "名称列的宽（pt），默认 96；名称放不下截断，悬停看全名"
     },
     {
       "name": "onActiveChange",
@@ -388,6 +399,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "文字自己的 testID（测试读按钮上的动态文字）"
+    },
+    {
+      "name": "labelClass",
+      "type": "string",
+      "required": false,
+      "doc": "文字自己的字号与颜色类（字号带行高），给标题式按钮（TitleSelect）用：字号要落在文字这一层， 子元素再套一层大字号的 Text 会被外层的行高夹住、下伸部（g、y）被裁掉"
     },
     {
       "name": "accessibilityLabel",
@@ -959,7 +976,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "avatar",
       "type": "JSX.Element",
       "required": false,
-      "doc": "头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。两侧都画，自己的就是自己的头像；手机我方不画头像"
+      "doc": "头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。桌面和手机两侧都画，自己的就是自己的头像"
     },
     {
       "name": "avatarSize",
@@ -2992,6 +3009,237 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "Dock": [
+    {
+      "name": "layout",
+      "type": "DockAreaProps['layout']",
+      "required": false,
+      "doc": "受控布局：`onLayoutChange` 报回的整份布局原样传回来，id 也要留着"
+    },
+    {
+      "name": "defaultLayout",
+      "type": "DockAreaProps['defaultLayout']",
+      "required": false,
+      "doc": "不受控时的初始布局"
+    },
+    {
+      "name": "onLayoutChange",
+      "type": "DockAreaProps['onLayoutChange']",
+      "required": false,
+      "doc": "拖拽、点页签、拖分隔条或调 ref 方法后报出整份新布局"
+    },
+    {
+      "name": "panels",
+      "type": "DockAreaProps['panels']",
+      "required": false,
+      "doc": "每个面板能否关闭、缩放、显示，按面板 id；`visible: false` 的面板隐藏页签、保留位置"
+    },
+    {
+      "name": "renderPanel",
+      "type": "DockAreaProps['renderPanel']",
+      "required": false,
+      "doc": "面板内容，按面板 id 画；面板在组之间移动时保留状态"
+    },
+    {
+      "name": "renderTab",
+      "type": "DockAreaProps['renderTab']",
+      "required": false,
+      "doc": "页签内容，放 `DockIconTab`"
+    },
+    {
+      "name": "renderToolbar",
+      "type": "DockAreaProps['renderToolbar']",
+      "required": false,
+      "doc": "页签栏末尾的工具栏，贴页签栏右端，不跟着页签走"
+    },
+    {
+      "name": "renderTabBarPrefix",
+      "type": "DockAreaProps['renderTabBarPrefix']",
+      "required": false,
+      "doc": "页签栏开头、页签之前的内容，不随页签滚动"
+    },
+    {
+      "name": "renderDragPreview",
+      "type": "DockAreaProps['renderDragPreview']",
+      "required": false,
+      "doc": "拖动页签时跟着指针的预览，放 `DockDragPreview`"
+    },
+    {
+      "name": "renderEmpty",
+      "type": "DockAreaProps['renderEmpty']",
+      "required": false,
+      "doc": "中心区域空了时显示的内容"
+    },
+    {
+      "name": "compact",
+      "type": "DockAreaProps['compact']",
+      "required": false,
+      "doc": "true 时只显示一个组；默认宽度不足 600 时自动进入。工作台传 false"
+    },
+    {
+      "name": "locked",
+      "type": "boolean",
+      "required": false,
+      "doc": "不能拖动、放置和关闭"
+    },
+    {
+      "name": "handleAccessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "分隔条的读屏名：写拖它调整的是什么"
+    },
+    {
+      "name": "onDropTarget",
+      "type": "(target: DockDropTarget | null) => void",
+      "required": false,
+      "doc": "拖动中放置提示换了落点时报给调用方（拆到哪个组的哪一侧）；页签栏上的插入线不报"
+    },
+    {
+      "name": "onPanelActiveChange",
+      "type": "DockAreaProps['onPanelActiveChange']",
+      "required": false,
+      "doc": "某个面板成为或不再是所在组的当前面板"
+    },
+    {
+      "name": "onPanelDropOutside",
+      "type": "DockAreaProps['onPanelDropOutside']",
+      "required": false,
+      "doc": "页签被拖出窗口后松手；布局不变"
+    },
+    {
+      "name": "ref",
+      "type": "DockAreaProps['ref']",
+      "required": false,
+      "doc": "`DockArea` 的 ref：`splitAt`、`movePanel`、`selectPanel`、`groupOf`、`layout` 等方法"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "DockDragPreview": [
+    {
+      "name": "icon",
+      "type": "IconName | ImageAsset",
+      "required": true,
+      "doc": "面板图标：图标名或应用自己的 SVG 资源"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "doc": "面板全称"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "default": "'dock-drag-preview'"
+    }
+  ],
+  "DockDropIndicator": [
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "default": "'dock-drop-indicator'"
+    }
+  ],
+  "DockIconTab": [
+    {
+      "name": "icon",
+      "type": "IconName | ImageAsset",
+      "required": true,
+      "doc": "图标名或应用自己的 SVG 资源（按 token 着色）"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "doc": "面板全称：读屏名与悬停提示"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": true,
+      "doc": "所在组正在显示它（`DockTab.active`）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "onContextMenu",
+      "type": "(event: ContextMenuEvent) => void",
+      "required": false,
+      "doc": "页签的右键菜单"
+    }
+  ],
+  "DockTabs": [
+    {
+      "name": "entries",
+      "type": "readonly (readonly DockTabItem<T>[])[]",
+      "required": true,
+      "doc": "每个条目自上而下的面板；一个是独立页签，多个是连体条目"
+    },
+    {
+      "name": "value",
+      "type": "T | null",
+      "required": true,
+      "doc": "当前条目里的任一面板；null 没有当前条目"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "doc": "点条目或 ←→ 走到条目，报条目第一个面板"
+    },
+    {
+      "name": "onDetach",
+      "type": "(value: T, before: T | null) => void",
+      "required": true,
+      "doc": "面板拖到页签栏上：before 是要插到其前的面板，null 放末尾"
+    },
+    {
+      "name": "onItemContextMenu",
+      "type": "(value: T, event: ContextMenuEvent) => void",
+      "required": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "itemTestID",
+      "type": "(value: T) => string",
+      "required": false
+    },
+    {
+      "name": "groupTestID",
+      "type": "(first: T) => string",
+      "required": false,
+      "doc": "连体条目的 testID，参数是第一个面板"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局用，已含 flex-1 min-w-0"
+    }
+  ],
   "DonutChart": [
     {
       "name": "segments",
@@ -3191,6 +3439,13 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44"
+    },
+    {
+      "name": "valueFontSize",
+      "type": "number",
+      "required": false,
+      "default": "13",
+      "doc": "触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16）"
     },
     {
       "name": "testID",
@@ -3513,6 +3768,114 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options`"
+    }
+  ],
+  "FixedTextField": [
+    {
+      "name": "fixedText",
+      "type": "string",
+      "required": true,
+      "doc": "夹在中间、用户改不了也删不掉的字"
+    },
+    {
+      "name": "value",
+      "type": "FixedTextValue",
+      "required": false,
+      "doc": "固定文字前后的两段字；不受控时用 defaultValue"
+    },
+    {
+      "name": "defaultValue",
+      "type": "FixedTextValue",
+      "required": false
+    },
+    {
+      "name": "onChange",
+      "type": "(value: FixedTextValue) => void",
+      "required": false
+    },
+    {
+      "name": "onSubmit",
+      "type": "(value: FixedTextValue) => void",
+      "required": false,
+      "doc": "按回车"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "doc": "两段都空时跟在固定文字后面的提示"
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "required": false,
+      "doc": "前后两段合计的字数上限，不含固定文字；打字和粘贴只收得下的部分"
+    },
+    {
+      "name": "counter",
+      "type": "boolean",
+      "required": false,
+      "doc": "行尾显示「已输入 / 上限」（配 maxLength）"
+    },
+    {
+      "name": "counterWarnAt",
+      "type": "number",
+      "required": false,
+      "doc": "计数达到此字数时换警示色，不影响输入与校验"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "不可编辑，仍可选中和复制整句"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "size",
+      "type": "'xs' | 'sm' | 'md' | 'lg'",
+      "required": false,
+      "doc": "同 TextField：xs 24 / sm 28（默认）/ md 32 / lg 36；写满一行后换行、框跟着长高",
+      "default": "'sm'"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "框的宽度、外边距等"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "onFocus",
+      "type": "() => void",
+      "required": false
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "required": false
     }
   ],
   "FloatingLayer": [
@@ -4633,7 +4996,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "content",
       "type": "JSX.Element",
       "required": false,
-      "doc": "复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管"
+      "doc": "复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管。 直接写在属性里（`content={<ListPreview … />}`）：内容在行里建，读得到行的选中态（Highlight 的命中段在选中底上换色）； 先存进变量再传进来的元素已经建好，读不到"
     },
     {
       "name": "footer",
@@ -4657,7 +5020,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailingWidth",
       "type": "number",
       "required": false,
-      "default": "16"
+      "default": "16",
+      "doc": "trailing 那条 lane 的宽"
     },
     {
       "name": "actions",
@@ -4723,8 +5087,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "role",
       "type": "'button' | 'link'",
       "required": false,
-      "doc": "button（默认，有 onPress 时）/ link（打开外部页面）",
-      "default": "'button'"
+      "default": "'button'",
+      "doc": "button（默认，有 onPress 时）/ link（打开外部页面）"
     },
     {
       "name": "onPress",
@@ -5055,7 +5419,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号）"
+      "doc": "菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号）"
     },
     {
       "name": "accessibilityLabel",
@@ -5108,6 +5472,43 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear`"
+    }
+  ],
+  "OverlayScope": [
+    {
+      "name": "main",
+      "type": "boolean",
+      "required": false,
+      "doc": "主窗口的根用它，默认 false。主窗口的宿主一直在，只是登记指针进出"
+    },
+    {
+      "name": "focused",
+      "type": "() => boolean",
+      "required": false,
+      "doc": "本窗口是否有键盘焦点（`() => win.state()?.focused !== false`），确认框和提示据此选窗口；不传时沿用外层已提供的"
+    },
+    {
+      "name": "onFocusRequest",
+      "type": "() => void",
+      "required": false,
+      "doc": "右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "default": "'flex-1'"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost`"
     }
   ],
   "PageIntro": [
@@ -5763,7 +6164,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "inlineActions",
       "type": "number",
       "required": false,
-      "doc": "直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3"
+      "doc": "直接显示几个操作，其余收进「…」；只多出一个时怎么放看 actionsOverflow。默认 3"
+    },
+    {
+      "name": "actionsOverflow",
+      "type": "ActionsOverflow",
+      "required": false,
+      "default": "'absorb'",
+      "doc": "只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」。各行操作个数不同、又要行尾一致时用 strict"
     },
     {
       "name": "expanded",
@@ -6278,6 +6686,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "inline",
       "type": "number",
       "required": false
+    },
+    {
+      "name": "overflow",
+      "type": "ActionsOverflow",
+      "required": false,
+      "default": "'absorb'",
+      "doc": "只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」，各行直接显示的个数一致"
     },
     {
       "name": "row",
@@ -8595,7 +9010,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "options",
       "type": "readonly TitleSelectOption<T>[]",
       "required": true,
-      "doc": "可切换的数据源，至少两项；只有一项时调用方改用纯文字标题"
+      "doc": "可切换的数据源，至少两项；只有一项时调用方改用纯文字标题。 桌面按最长的一项给标题留宽（换值时箭头和计数不挪），所以名字要短到栏头放得下：留出的宽不会再收缩，太长会把计数和右侧按钮挤出栏外"
     },
     {
       "name": "onChange",
@@ -8620,7 +9035,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>`"
+      "doc": "触发器；标题文字是 `${testID}-label`，菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>`"
     },
     {
       "name": "class",
@@ -9283,6 +9698,109 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
+      "required": false
+    }
+  ],
+  "TouchPageSheet": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": "根页顶栏标题，也是弹层的读屏名称"
+    },
+    {
+      "name": "left",
+      "type": "TouchNavigationAction",
+      "required": false,
+      "doc": "根页左上操作。iOS 画成系统的关闭钮（玻璃圆钮 ✕），读屏名称是 label"
+    },
+    {
+      "name": "right",
+      "type": "TouchNavigationAction",
+      "required": false,
+      "doc": "根页右上操作。primary 在 iOS 画成系统的完成钮（主题色 ✓），否则是文字钮"
+    },
+    {
+      "name": "rootHeader",
+      "type": "boolean",
+      "required": false,
+      "doc": "根页不要顶栏（根页自己画标题区，如客户资料的身份区与分段）；推入页照常有顶栏"
+    },
+    {
+      "name": "pages",
+      "type": "readonly TouchSheetPage[]",
+      "required": false,
+      "doc": "压在根页上的推入页，从下到上，要配合 detents（按内容定高的弹层不推页）。用户返回（左上返回、右滑）时调 onPop，由调用方去掉最上面一页"
+    },
+    {
+      "name": "onPop",
+      "type": "() => void",
+      "required": false
+    },
+    {
+      "name": "back",
+      "type": "{ label: string; testID?: string }",
+      "required": false,
+      "doc": "推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称）"
+    },
+    {
+      "name": "detents",
+      "type": "SheetDetent[]",
+      "required": false,
+      "doc": "停靠档位；省略时按内容定高"
+    },
+    {
+      "name": "detent",
+      "type": "SheetDetent",
+      "required": false
+    },
+    {
+      "name": "onDetentChange",
+      "type": "(detent: SheetDetent) => void",
+      "required": false
+    },
+    {
+      "name": "insetGroups",
+      "type": "boolean",
+      "required": false,
+      "doc": "内容是页面式的圆角分组（iOS inset grouped，如客户资料）：组件库的列表、搜索框、输入框按页面画，不平铺在弹层材质上。 默认 false：选择面板、表单弹层里的列表与输入框平铺在弹层材质上（同 TouchSheet）"
+    },
+    {
+      "name": "surfaceClass",
+      "type": "string",
+      "required": false,
+      "doc": "内容区与顶栏的底色（两端一致），默认 bg-card"
+    },
+    {
+      "name": "dismissible",
+      "type": "boolean",
+      "required": false,
+      "doc": "false 时下滑、点遮罩、返回键都不关弹层（如提交进行中），默认 true"
+    },
+    {
+      "name": "overlay",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "盖在所有页之上的层（提示条、图片查看器）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
       "required": false
     }
   ],

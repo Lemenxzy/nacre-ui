@@ -456,6 +456,93 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
 
+## 0.5.8（2026-12-23）
+
+图表换数据时连续变形，另修正几处颜色和截断。代码不用改；用 `brand-soft` 画的段和线会比原来浅，有截图比对的要更新。
+
+### 改进
+
+- `LineChart`、`DonutChart`：换数据时从原来的形状变到新形状，不再整张重画；折线格数变了也接得上，连着换几次不跳。环形图删段、换顺序时始终是完整的一圈。`ColumnChart`、`BarList` 第一次出现时从 0 长出。
+- `LineChart`：光标线和圆点随指针滑到下一格，圆点贴着线走，换数据时也不离开线；中间缺数据时断口两端各画一个小点，看得出是缺数据。
+
+### 修复
+
+- 图表：`brand-soft` 在画布上画成了实色，和 `brand` 分不出来，也和图例的点对不上。改正后，用 `brand-soft` 的段和线会比原来浅。
+- 图表：网格线在深色下几乎看不见，改用 `chart-track`。
+- `LineChart`：纵轴的「100%」被截成「100…」；换成更短的数据后，光标仍指着已经没有的格。`ColumnChart`、`BarList` 指着的那一格没了之后，其余的一直淡着。现在折线和柱图改指指针下面的那一格，横条在指针下面没有行了就取消指向。
+
+## 0.5.7（2026-12-23）
+
+只有新增，0.5.6 的代码不用改。
+
+### 新增
+
+- 新增 `FixedTextField`（experimental）：一句话里夹一段改不了、删不掉的文字，前后随便写；外框、聚焦、出错和字数同 `TextField`，写满一行后换行、框跟着长高。
+
+## 0.5.6（2026-12-23）
+
+只有新增，0.5.5 的代码不用改。
+
+### 新增
+
+- `QueryTable` 新增 `actionsOverflow`，`RowActionsCell` 新增 `overflow`，`splitActions`、`actionsWidth` 新增第三个参数：默认 `absorb`，只多出一个操作时仍直接显示；`strict` 照样收进「…」，各行直接显示的个数一致。
+- `SectionList` 的行新增 `revealActions`：给 `always` 时行尾操作一直显示，内容给它让出宽度；不给仍是悬停或行内有焦点时显现。
+
+## 0.5.5（2026-12-23）
+
+只有修复，0.5.4 的代码不用改。
+
+### 修复
+
+- `TitleSelect`：标题字号与行高放在按钮自己的文字上（`Button` 新增 `labelClass`），panel 档 16 号标题不再被按钮 12 号字的行高夹住、英文的 g、y 下伸部被裁；pane 档的文字也按 13 号的行高 20 排。标题文字的 testID 是 `${testID}-label`。当前值暂时不在 `options` 里（选项还在加载）时，按最长选项留的宽度不再丢失，计数不往左挪。
+
+## 0.5.4（2026-12-23）
+
+新增面板组 `Dock`、`DockTabs`，另按设计复审调整 0.5.0 的三个列表组件：间距、对齐、吸顶投影和搜索命中的对比度。代码不用改；断言了下面几项尺寸或颜色的测试要跟着看一下。
+
+### 升级
+
+- 新增颜色 token `brand-text-selected`：用 `theme-import.ts` 生成主题的接入方，升级后重跑一次（`node <组件库>/theme/theme-import.ts --app .`），否则 `assertTheme()` 会报缺这个 token。自己写皮肤的，在浅深两套里各给一个值（选中底上对比度 ≥ 4.5:1）。
+
+### 新增
+
+- 新增 `Dock`（experimental）：NSH `DockArea` 套上工作台皮肤的面板组，页签栏 48 高、组之间只有 1pt 分隔线，拖页签可拆组、并组、调顺序；配套 `DockIconTab`（28 见方图标页签）、`DockDragPreview`（拖动预览）、`DockDropIndicator`（放置提示），`onDropTarget` 报出拖动中的落点。
+- 新增 `DockTabs`（experimental）：多个可切换组合的页签栏，独立面板是一枚图标页签，组合是连体页签；图标可拖出、可插到别的条目前后，由 `onDetach` 报出。`dockDragValue` 从拖放值里取出面板 id，给内容区的放置目标用。
+- `Avatar` 新增 `ring` 与 `ringed`：可点头像桌面悬停画一圈品牌色环，悬停提示随之外移，和环之间保持普通提示的间距；头像和名字共用悬停态时用 `ringed` 由调用方控制。`textTooltip` 新增第四个参数 `gap`。
+
+### 修复
+
+- `Pill`：外层变窄时文字截断，不再从胶囊里溢出。
+- `MediaViewer`：放大后可以拖动平移，点图片以外的空白处关闭，底色改为半透明。
+- `DropdownMenu`、右键菜单：带子菜单的项给了 `disabled` 时，父行像普通禁用行一样淡出，读屏报 disabled，箭头照样显示。
+- `Highlight`：选中行里的命中段换 `brand-text-selected`（新 token），青、紫、琥珀三套浅色皮肤在选中底上也到 4.5:1；本来是 500 / 600 的文字（`ListPreview` 的标题、主题），命中段另加 1pt 点状下划线。
+- `ListPreview`：单行摘要也至少 20 高；标题与时间之间只隔一次 8，没有时间时不留空。
+- `SectionList`：预览行带头像（leading）时，头像左缘与组头文字对齐，头像到正文 12。
+- `stuckShadow()`：去掉叠在投影上的 0.5pt 分界线，改为单层向下的软影（浅色同 Whale 的吸顶投影）。
+- `TitleSelect`：在栏头里箭头到计数 8，与纯文字标题到计数相同；panel 档按 16 号字给触发器留宽，换成短的数据源时箭头和计数不挪。`DropdownMenu` 新增 `valueFontSize`。
+
+## 0.5.3（2026-12-23）
+
+只有新增，0.5.2 的代码不用改。
+
+### 新增
+
+- 菜单项新增可选字段 `testID`（`DropdownMenu` 的 `MenuEntry`、`MenuContent` 的项，触控菜单同样生效）：写了就用它做这一行的 id，不写仍是 `${菜单 testID}-item-${序号}`。按权限、状态增减的菜单在每一项上写它，其余项的 id 就不随增减变化。子菜单的行 id 前缀改为父行自己的 id。
+
+## 0.5.2（2026-12-23）
+
+多窗口应用里，确认框、右键菜单和提示显示在触发它的窗口。单窗口应用和手机不用改，行为不变。
+
+### 新增
+
+- `OverlayScope`（experimental）：包在每个窗口的根，里面再各放一个 `ContextMenuHost` 和 `ToastHost`。`focused` 报本窗口是否聚焦，主窗口另传 `main`。窗口关闭时，没回答的确认 resolve false，没收起的提示移到主窗口。
+- `confirmDialog`、`confirmAt`、`confirmNear`、`openContextMenu`、`toast.show` 新增可选的 `window`。不传时用最近聚焦的窗口，右键菜单用指针所在的窗口；传 `'main'` 固定在主窗口。
+- `useOverlayWindow()`、`activeOverlayWindow()`（experimental）：在组件体里、在事件处理函数里拿到窗口，等完请求再弹确认时传给 `window`，用户中途切了窗口也弹在发起的窗口。
+
+### 修复
+
+- `Dialog`：两个窗口各开着一个对话框时，Esc 关的是聚焦窗口里的那个。
+
 ## 0.5.0（2026-12-23）
 
 新增三个列表组件（都是 experimental），另有几处细节调整。0.4.0 的代码不用改；断言了下面几项外观的测试要跟着看一下。
@@ -1136,6 +1223,7 @@ export function ReplyEditor() {
 | `round` | `boolean` | — | 胶囊（全圆角） |
 | `testID` | `string` | — | 按钮根节点的测试标识。 |
 | `labelTestID` | `string` | — | 文字自己的 testID（测试读按钮上的动态文字） |
+| `labelClass` | `string` | — | 文字自己的字号与颜色类（字号带行高），给标题式按钮（TitleSelect）用：字号要落在文字这一层， 子元素再套一层大字号的 Text 会被外层的行高夹住、下伸部（g、y）被裁掉 |
 | `accessibilityLabel` | `string` | — | 辅助技术读出的动作名称。 |
 | `class` | `string` | — | 补充宽度、伸缩等布局类。 |
 | `align` | `'center' \| 'start'` | — | 内容怎么排：center（默认）；start 靠左，给被 class 撑宽（flex-1）、文字是一句话的按钮（话后小记倒计时），居中会让文字随长度左右漂 |
@@ -3488,8 +3576,216 @@ export function TextFieldAffixes() {
 ## 相关
 
 - 表单字段 Field（field）
+- 固定文字 FixedTextField（fixed-text-field）
 - 搜索框 SearchField（search-field）
 - 选择 Select（select）
+
+---
+
+# 固定文字 FixedTextField
+
+> 一句话里夹一段用户改不了、也删不掉的文字，前后随便写，比如「您可以点击 转人工 联系客服」。外框、聚焦、出错、字数和 TextField 同一套。
+
+状态：experimental，组件：FixedTextField
+
+## 引入
+
+```tsx
+import { FixedTextField } from 'nacre-ui'
+```
+
+## 用法
+
+没有直接参照的上游组件，来自一类业务需求：在后台改一句提示语，句中的按钮名要和界面上一致，不能改。固定文字是编辑器里的一个原子节点（参照 ProseMirror 的 NodeSpec.atom：https://prosemirror.net/docs/ref/#model.NodeSpec.atom），光标整段越过；区别是退格、剪切也删不掉它。外框和各种状态沿用 TextField。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, FixedTextField, TOUCH } from 'nacre-ui'
+import type { FixedTextValue } from 'nacre-ui'
+
+const agent = () => '转人工'
+
+const label = () => '转人工引导语'
+
+const width = TOUCH ? 'w-full' : 'w-80 max-w-full'
+
+export function FixedTextFieldUsage() {
+  const text = signal<FixedTextValue>({
+    before: '您可以点击 ',
+    after: ' 联系客服',
+  })
+  return (
+    <View class={width}>
+      <Field label={label()}>
+        <FixedTextField testID="example-fixed" size="md" fixedText={agent()} value={text()} onChange={(value) => text.set(value)} maxLength={40} counter counterWarnAt={36} />
+      </Field>
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 状态
+
+还没写、只读、出错、禁用。两段都空时占位跟在固定文字后面；只读去掉底色，仍可选中和复制整句；禁用不进 Tab 序列。
+
+```tsx
+import { View } from 'nsh'
+import { Field, FixedTextField, TOUCH } from 'nacre-ui'
+
+const agent = () => '转人工'
+
+const label = () => '转人工引导语'
+
+const width = TOUCH ? 'w-full' : 'w-80 max-w-full'
+
+export function FixedTextFieldStates() {
+  const sample = () => ({ before: '点击 ', after: ' 联系客服' })
+  return (
+    <View class={`${width} gap-3`}>
+      <Field label="还没写">
+        <FixedTextField testID="example-fixed-empty" size="md" fixedText={agent()} placeholder="在前后写引导语" />
+      </Field>
+      <Field label="只读">
+        <FixedTextField testID="example-fixed-readonly" size="md" readOnly fixedText={agent()} defaultValue={sample()} />
+      </Field>
+      <Field label="出错" error="请填写引导语">
+        <FixedTextField testID="example-fixed-error" size="md" invalid fixedText={agent()} />
+      </Field>
+      <Field label="禁用">
+        <FixedTextField testID="example-fixed-disabled" size="md" disabled fixedText={agent()} defaultValue={sample()} />
+      </Field>
+    </View>
+  )
+}
+```
+
+### 写满一行
+
+写到第二行时框往下长，字数留在右下角。maxLength 只数前后两段，不含固定文字；外部填进来的超长内容照常显示，字数变红。
+
+```tsx
+import { View } from 'nsh'
+import { Field, FixedTextField, TOUCH } from 'nacre-ui'
+
+const agent = () => '转人工'
+
+const label = () => '转人工引导语'
+
+const width = TOUCH ? 'w-full' : 'w-80 max-w-full'
+
+export function FixedTextFieldLong() {
+  return (
+    <View class={width}>
+      <Field label={label()}>
+        <FixedTextField
+          testID="example-fixed-long"
+          size="md"
+          fixedText={agent()}
+          maxLength={40}
+          counter
+          defaultValue={{
+            before: '如果上面的回答没有解决您的问题，可以随时点击 ',
+            after: ' 由真人客服继续为您服务，工作时间 9:00–18:00',
+          }}
+        />
+      </Field>
+    </View>
+  )
+}
+```
+
+### 尺寸
+
+xs 24 / sm 28（默认）/ md 32 / lg 36，和同一行的 TextField、按钮等高。
+
+手机：手机档 xs 28 / sm 36（默认）/ md 44 / lg 50，字 16。
+
+```tsx
+import { View } from 'nsh'
+import { FixedTextField, TOUCH } from 'nacre-ui'
+
+const agent = () => '转人工'
+
+const label = () => '转人工引导语'
+
+const width = TOUCH ? 'w-full' : 'w-80 max-w-full'
+
+export function FixedTextFieldSizes() {
+  return (
+    <View class={`${width} gap-2`}>
+      {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <FixedTextField testID={`example-fixed-${size}`} size={size} fixedText={agent()} placeholder="在前后写引导语" accessibilityLabel={`${label()} ${size}`} />
+      ))}
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab | 聚焦到输入框，光标在句末（禁用的跳过） |
+| ← / → | 逐字移动，固定文字整段越过 |
+| Backspace / Delete | 光标贴着固定文字时越过它，继续按删另一边的字 |
+| ⌘A 后删除、剪切或打字 | 只清空或替换前后两段，固定文字留着 |
+| Return | 提交（onSubmit），不换行 |
+| Esc | 收起所在的对话框、抽屉或气泡；不在其中时交出焦点 |
+
+## 无障碍
+
+- 没有可见标签时 accessibilityLabel 必填；放在 Field 里时自动用它的标签、说明和错误。
+- 读屏读到的值是整句，固定文字包含在内。
+- 出错不只靠红边：配 Field 的 error 给警示图标 + 文字。
+
+## 该用 / 不该用
+
+**该用**
+
+- 固定文字用界面上真实出现的字，比如按钮名
+- 保存时按 before、after 两段存，展示时再拼上固定文字
+- 有长度上限时开计数
+
+**不该用**
+
+- 用它让用户自由插入多个变量
+- 把整句说明塞进固定文字
+- 用占位符代替标签
+
+## API
+
+### FixedTextField
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `fixedText` * | `string` | — | 夹在中间、用户改不了也删不掉的字 |
+| `value` | `FixedTextValue` | — | 固定文字前后的两段字；不受控时用 defaultValue |
+| `defaultValue` | `FixedTextValue` | — |  |
+| `onChange` | `(value: FixedTextValue) => void` | — |  |
+| `onSubmit` | `(value: FixedTextValue) => void` | — | 按回车 |
+| `placeholder` | `string` | — | 两段都空时跟在固定文字后面的提示 |
+| `maxLength` | `number` | — | 前后两段合计的字数上限，不含固定文字；打字和粘贴只收得下的部分 |
+| `counter` | `boolean` | — | 行尾显示「已输入 / 上限」（配 maxLength） |
+| `counterWarnAt` | `number` | — | 计数达到此字数时换警示色，不影响输入与校验 |
+| `readOnly` | `boolean` | — | 不可编辑，仍可选中和复制整句 |
+| `disabled` | `boolean` | — |  |
+| `invalid` | `boolean` | — |  |
+| `autoFocus` | `boolean` | — |  |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 同 TextField：xs 24 / sm 28（默认）/ md 32 / lg 36；写满一行后换行、框跟着长高 |
+| `class` | `string` | — | 框的宽度、外边距等 |
+| `testID` | `string` | — |  |
+| `accessibilityLabel` | `string` | — |  |
+| `onFocus` | `() => void` | — |  |
+| `onBlur` | `() => void` | — |  |
+
+\* 必填
+
+## 相关
+
+- 输入框 TextField（text-field）
+- 表单字段 Field（field）
 
 ---
 
@@ -5117,12 +5413,13 @@ export function MediaViewerUsage() {
 | ← / → | 上一项 / 下一项 |
 | ⌘= / ⌘- / ⌘0 | 放大 / 缩小 / 适合窗口（图片） |
 | Esc / Space | 关闭 |
+| 鼠标拖动 | 放大后平移图片（桌面）；点图片以外的空白关闭 |
 
 ## 无障碍
 
 - 查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。
 - 桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。
-- 底色固定：桌面跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
+- 底色固定：桌面顶栏是跟随浅深色的不透明 background，图片舞台与缩略图条是它的半透明遮罩，能隐约看到后面的窗口；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
 
 ## 该用 / 不该用
 
@@ -7531,6 +7828,39 @@ export function AvatarPressable() {
 }
 ```
 
+### 悬停环
+
+可点头像给 ring：桌面悬停时头像外画一圈品牌色环（外扩 4 点，淡入淡出），悬停提示随之外移 4 点，和环之间仍是普通提示的 4 点间距；触屏不画。头像旁的名字也能打开同一处时，两边共用一个悬停态，改给 ringed 由调用方控制：给了 ringed 就不再跟头像自身的悬停，名字被悬停时头像的环也亮。
+
+```tsx
+import { View } from 'nsh'
+import { Avatar } from 'nacre-ui'
+
+export function AvatarRing() {
+  return (
+    <View class="flex-row items-center gap-6 p-2">
+      <Avatar
+        testID="avatar-ring"
+        name="陈智源"
+        size={36}
+        colorSeed="mid-101"
+        label="查看客户详情：陈智源"
+        ring
+        onPress={() => {}}
+      />
+      <Avatar
+        testID="avatar-no-ring"
+        name="黄诗涵"
+        size={36}
+        colorSeed="mid-102"
+        label="查看客户详情：黄诗涵"
+        onPress={() => {}}
+      />
+    </View>
+  )
+}
+```
+
 ## 无障碍
 
 - 头像本身不是读屏节点：名字要在旁边以文字出现。
@@ -7573,6 +7903,8 @@ export function AvatarPressable() {
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
+| `ring` | `boolean` | — | 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` |
+| `ringed` | `boolean` | — | 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |
@@ -8038,7 +8370,7 @@ export function ColumnChartDaily() {
 
 ### 折线 / 面积图
 
-看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms），之后换数据直接重画。
+看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
 
 ```tsx
 import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
@@ -8076,7 +8408,7 @@ export function LineChartUsage() {
 
 ### 两条线对比
 
-和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0。
+和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。还没到的格给 null，线在那里停住，不画成 0；中间缺一段时线断开，断口两端各画一个小点。
 
 ```tsx
 import { LineChart } from 'nacre-ui'
@@ -8111,7 +8443,7 @@ export function LineChartCompare() {
 
 ### 迷你趋势线
 
-放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。
+放在数字旁边看走势：没有坐标轴，纵向按数据撑满，末尾一个点是最新值。跌了要提醒时 tone="warning"，只是陪衬时 neutral。读屏只读 accessibilityLabel，把数和走势写进去。换数据直接重画，不变形。
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -8141,7 +8473,7 @@ export function SparklineUsage() {
 
 ### 环形图
 
-几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。
+几类的占比（渠道分布）。圆心放总数，旁边用 ChartLegend 一类一行列色点、名称、占比、个数；要强调的那段品牌色，同方向次一级 brand-soft，其余 chart-2…5 或中性。超过 5 段读不清，小的合成「其他」。换数据时每段按 key 从原来的角度走到新角度（300ms）：删掉的段在原处收到 0，换了顺序的段在旧位置收掉、同时在新位置长出来，途中始终是完整的一圈。
 
 ```tsx
 import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
@@ -8227,7 +8559,9 @@ export function BarListUsage() {
 - 指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。
 - 柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。
 - LineChart、DonutChart 同样整张图一个读屏元素（describe 说每一格 / 每一段）；Sparkline、ProgressRing 只读 accessibilityLabel，数值要写进去。
-- 折线描出、圆环长出用原生动画值驱动 Canvas，描线时 JS 不重画；减少动态效果时直接画完。
+- 折线和环形的描出、变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。
+- 换数据后格数变了，折线和柱图改指指针下面的那一格；横条在指针下面没有行了就取消指向，读数回到默认。
+- 折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。
 
 ## 该用 / 不该用
 
@@ -8241,6 +8575,7 @@ export function BarListUsage() {
 
 - 柱图上叠第二根纵轴的折线（读的人要来回对两根轴，换成读数行里的数）
 - 用品牌色画所有类别（品牌色只给要强调的那一档）
+- 用 brand-soft 画要单独读的线：细线和浅色卡片只有约 1.5 : 1，看不清；第二条线用 chart-2…5，brand-soft 留给横条和环这种粗的图形
 - 自己用 View 拼底轨或进度条当图
 
 ## API
@@ -8265,7 +8600,7 @@ export function BarListUsage() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `items` * | `readonly BarListItem[]` | — |  |
-| `labelWidth` | `number` | `96` | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
@@ -9882,6 +10217,302 @@ export function DividerInCard() {
 
 ---
 
+# 面板组 Dock
+
+> 可拖动组合的面板区：左右、上下分栏里嵌套页签组，拖页签可以拆组、并组、调顺序，分隔条可拖。是 NSH DockArea 套上工作台皮肤：页签栏 48 高、底部 1pt 线，组之间只有分隔条的发丝线。参照 GPUI 的 dock 与 VS Code 的编辑器组；面板不关闭、不缩放时给 panels 写 closable: false、zoomable: false。
+
+状态：experimental，组件：Dock、DockTabs、DockIconTab、DockDragPreview、DockDropIndicator
+
+## 引入
+
+```tsx
+import { Dock, DockTabs, DockIconTab, DockDragPreview, DockDropIndicator } from 'nacre-ui'
+```
+
+## 用法
+
+布局受控：layout 传进去，onLayoutChange 报回的整份布局原样存回（id 也要留着）。renderTab 里放 DockIconTab，renderDragPreview 放 DockDragPreview，renderPanel 按面板 id 画内容，面板在组之间移动时保留状态。拖到组的边缘拆出新组，拖到中部并入该组，拖到页签栏插到那一格；onDropTarget 报出拖动中的落点。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { DockAreaLayout } from 'nsh/base'
+import { Dock, DockDragPreview, DockIconTab, DropdownMenu, IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { DockDropTarget, IconName } from 'nacre-ui'
+
+type Panel = 'member' | 'copilot' | 'knowledge' | 'note' | 'quickReply'
+
+const ICONS: Record<Panel, IconName> = { member: 'user', copilot: 'sparkles', knowledge: 'search', note: 'pencil', quickReply: 'zap' }
+
+const labelOf = (panel: Panel) =>
+  ({
+    member: '客户资料',
+    copilot: 'AI 助手',
+    knowledge: '知识库',
+    note: '小记',
+    quickReply: '快捷语',
+  })[panel]
+
+export function DockUsage() {
+  const layout = signal<DockAreaLayout>({
+    center: {
+      type: 'split',
+      axis: 'horizontal',
+      children: [
+        { type: 'split', axis: 'vertical', children: [{ type: 'tabs', panels: ['member', 'copilot', 'knowledge'] }, { type: 'tabs', panels: ['note'] }] },
+        { type: 'tabs', panels: ['quickReply'] },
+      ],
+    },
+  })
+  const changes = signal(0)
+  const target = signal<DockDropTarget | null>(null)
+  return (
+    <View class="gap-2">
+      <View class="h-100 rounded-lg border border-border overflow-hidden">
+        <Dock
+          testID="dock-demo"
+          class="flex-1"
+          compact={false}
+          layout={layout()}
+          onLayoutChange={(e) => {
+            layout.set(e.layout)
+            changes.update((n) => n + 1)
+          }}
+          onDropTarget={(t) => target.set(t)}
+          handleAccessibilityLabel="调整面板大小"
+          panels={(['member', 'copilot', 'knowledge', 'note', 'quickReply'] as Panel[]).map((id) => ({ id, closable: false, zoomable: false }))}
+          renderTab={(tab) => (
+            <DockIconTab
+              testID={`dock-demo-tab-${tab.panel}`}
+              icon={ICONS[tab.panel as Panel]}
+              label={labelOf(tab.panel as Panel)}
+              selected={tab.active}
+            />
+          )}
+          renderToolbar={(tab) => (
+            <DropdownMenu
+              align="end"
+              items={() => [{ label: labelOf(tab.panel as Panel), checked: true, onSelect: () => {} }]}
+              trigger={(open) => (
+                <IconButton testID={`dock-demo-more-${tab.panel}`} icon="more" size="sm" label="更多工具" expanded={open()} />
+              )}
+            />
+          )}
+          renderDragPreview={(tab) => <DockDragPreview icon={ICONS[tab.panel as Panel]} label={labelOf(tab.panel as Panel)} />}
+          renderPanel={(panel) => (
+            <View testID={`dock-demo-panel-${panel.id}`} class="flex-1 p-(--space-panel)">
+              <Text class={`${TEXT_SIZE.body} text-foreground`}>{labelOf(panel.id as Panel)}</Text>
+            </View>
+          )}
+        />
+      </View>
+      <Text testID="dock-demo-changes" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+        {`$布局变化 ${changes()}`}
+      </Text>
+      <Text testID="dock-demo-target" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+        {`$落点 ${target() ? target()!.side ?? 'center' : '-'}`}
+      </Text>
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 组成部分
+
+DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。
+
+```tsx
+import { View } from 'nsh'
+import { DockDragPreview, DockDropIndicator, DockIconTab } from 'nacre-ui'
+
+export function DockParts() {
+  return (
+    <View class="flex-row items-center gap-4">
+      <View class="flex-row items-center gap-1">
+        <DockIconTab icon="user" label="客户资料" selected />
+        <DockIconTab icon="sparkles" label="AI 助手" selected={false} />
+        <DockIconTab icon="pencil" label="小记" selected={false} />
+      </View>
+      <DockDragPreview testID="dock-parts-preview" icon="pencil" label="小记" />
+      <View class="w-40 h-24 rounded-lg border border-border">
+        <DockDropIndicator testID="dock-parts-indicator" />
+      </View>
+    </View>
+  )
+}
+```
+
+### 页签栏 DockTabs
+
+只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { DockTabs, TEXT_SIZE } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
+
+type Panel = 'member' | 'copilot' | 'knowledge' | 'note' | 'quickReply'
+
+const ICONS: Record<Panel, IconName> = { member: 'user', copilot: 'sparkles', knowledge: 'search', note: 'pencil', quickReply: 'zap' }
+
+const labelOf = (panel: Panel) =>
+  ({
+    member: '客户资料',
+    copilot: 'AI 助手',
+    knowledge: '知识库',
+    note: '小记',
+    quickReply: '快捷语',
+  })[panel]
+
+type Entry = Panel[]
+
+export function DockTabsDemo() {
+  const entries = signal<Entry[]>([['member'], ['copilot', 'note'], ['knowledge']])
+  const value = signal<Panel | null>('member')
+  const detached = signal('-')
+  const item = (panel: Panel) => ({ value: panel, label: labelOf(panel), icon: ICONS[panel] })
+  return (
+    <View class="gap-2">
+      <View class="h-12 flex-row items-center px-2 rounded-lg border border-border">
+        <DockTabs
+          testID="dock-tabs-demo"
+          accessibilityLabel="工具"
+          entries={entries().map((entry) => entry.map(item))}
+          value={value()}
+          onChange={(panel) => value.set(panel)}
+          onDetach={(panel, before) => {
+            const rest = entries()
+              .map((entry) => entry.filter((p) => p !== panel))
+              .filter((entry) => entry.length > 0)
+            const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+            entries.set([...rest.slice(0, at), [panel], ...rest.slice(at)])
+            detached.set(`${panel} ${before ?? '-'}`)
+          }}
+          itemTestID={(panel) => `dock-tabs-demo-${panel}`}
+          groupTestID={(first) => `dock-tabs-demo-combo-${first}`}
+        />
+      </View>
+      <Text testID="dock-tabs-demo-detached" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+        {`$拖出 ${detached()}`}
+      </Text>
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| ← → / Home / End | DockTabs：在条目之间移动，Home、End 到首尾条目。 |
+| Tab / Shift+Tab | 焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。拆组、移组没有快捷键，从调用方给的菜单走。 |
+
+## 无障碍
+
+- 每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。
+- 分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。
+- DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。
+- 拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。
+
+## 该用 / 不该用
+
+**该用**
+
+- 多个可切换的面板组合用 DockTabs，自由分栏用 Dock
+- 布局受控，onLayoutChange 报回的布局原样存回
+- 面板集合固定时给 closable: false、zoomable: false，用不到的面板 visible: false 隐藏页签
+- 每个拖拽动作都给一个菜单入口
+
+**不该用**
+
+- 用 DockTabs 做分栏（它只有一行页签栏，分栏用 Dock）
+- 自己改 tabBarClass、handleClass 这些皮肤属性（Dock 固定了）
+- 只切换内容、不需要组合时用它（用 Tabs）
+- 比较布局时比 id：组 id 每次启动不同
+
+## API
+
+### Dock
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `layout` | `DockAreaProps['layout']` | — | 受控布局：`onLayoutChange` 报回的整份布局原样传回来，id 也要留着 |
+| `defaultLayout` | `DockAreaProps['defaultLayout']` | — | 不受控时的初始布局 |
+| `onLayoutChange` | `DockAreaProps['onLayoutChange']` | — | 拖拽、点页签、拖分隔条或调 ref 方法后报出整份新布局 |
+| `panels` | `DockAreaProps['panels']` | — | 每个面板能否关闭、缩放、显示，按面板 id；`visible: false` 的面板隐藏页签、保留位置 |
+| `renderPanel` | `DockAreaProps['renderPanel']` | — | 面板内容，按面板 id 画；面板在组之间移动时保留状态 |
+| `renderTab` | `DockAreaProps['renderTab']` | — | 页签内容，放 `DockIconTab` |
+| `renderToolbar` | `DockAreaProps['renderToolbar']` | — | 页签栏末尾的工具栏，贴页签栏右端，不跟着页签走 |
+| `renderTabBarPrefix` | `DockAreaProps['renderTabBarPrefix']` | — | 页签栏开头、页签之前的内容，不随页签滚动 |
+| `renderDragPreview` | `DockAreaProps['renderDragPreview']` | — | 拖动页签时跟着指针的预览，放 `DockDragPreview` |
+| `renderEmpty` | `DockAreaProps['renderEmpty']` | — | 中心区域空了时显示的内容 |
+| `compact` | `DockAreaProps['compact']` | — | true 时只显示一个组；默认宽度不足 600 时自动进入。工作台传 false |
+| `locked` | `boolean` | — | 不能拖动、放置和关闭 |
+| `handleAccessibilityLabel` | `string` | — | 分隔条的读屏名：写拖它调整的是什么 |
+| `onDropTarget` | `(target: DockDropTarget \| null) => void` | — | 拖动中放置提示换了落点时报给调用方（拆到哪个组的哪一侧）；页签栏上的插入线不报 |
+| `onPanelActiveChange` | `DockAreaProps['onPanelActiveChange']` | — | 某个面板成为或不再是所在组的当前面板 |
+| `onPanelDropOutside` | `DockAreaProps['onPanelDropOutside']` | — | 页签被拖出窗口后松手；布局不变 |
+| `ref` | `DockAreaProps['ref']` | — | `DockArea` 的 ref：`splitAt`、`movePanel`、`selectPanel`、`groupOf`、`layout` 等方法 |
+| `class` | `string` | — |  |
+| `testID` | `string` | — |  |
+
+\* 必填
+
+### DockTabs
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `entries` * | `readonly (readonly DockTabItem<T>[])[]` | — | 每个条目自上而下的面板；一个是独立页签，多个是连体条目 |
+| `value` * | `T \| null` | — | 当前条目里的任一面板；null 没有当前条目 |
+| `onChange` * | `(value: T) => void` | — | 点条目或 ←→ 走到条目，报条目第一个面板 |
+| `onDetach` * | `(value: T, before: T \| null) => void` | — | 面板拖到页签栏上：before 是要插到其前的面板，null 放末尾 |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — |  |
+| `accessibilityLabel` * | `string` | — |  |
+| `testID` | `string` | — |  |
+| `itemTestID` | `(value: T) => string` | — |  |
+| `groupTestID` | `(first: T) => string` | — | 连体条目的 testID，参数是第一个面板 |
+| `class` | `string` | — | 布局用，已含 flex-1 min-w-0 |
+
+\* 必填
+
+### DockIconTab
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `icon` * | `IconName \| ImageAsset` | — | 图标名或应用自己的 SVG 资源（按 token 着色） |
+| `label` * | `string` | — | 面板全称：读屏名与悬停提示 |
+| `selected` * | `boolean` | — | 所在组正在显示它（`DockTab.active`） |
+| `testID` | `string` | — |  |
+| `onContextMenu` | `(event: ContextMenuEvent) => void` | — | 页签的右键菜单 |
+
+\* 必填
+
+### DockDragPreview
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `icon` * | `IconName \| ImageAsset` | — | 面板图标：图标名或应用自己的 SVG 资源 |
+| `label` * | `string` | — | 面板全称 |
+| `testID` | `string` | `'dock-drag-preview'` |  |
+
+\* 必填
+
+### DockDropIndicator
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `testID` | `string` | `'dock-drop-indicator'` |  |
+
+\* 必填
+
+## 相关
+
+- 页签 Tabs（tabs）
+- 栏头 PaneHeader（pane-header）
+
+---
+
 # 分隔圆点 SeparatedText
 
 > 把几段文字（人、时间、状态）连成一行，段与段之间画一个实心小圆点。圆点是组件库绘制的矢量图形，不用中点字符：字符的高低、粗细、两侧留白随字体和语言变，圆点在每种语言里都一样。
@@ -10891,7 +11522,7 @@ export function PaneHeaderUsage() {
 
 ### 标题即切换 TitleSelect
 
-一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。
+一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。浮层与抽屉的栏头（size="panel"）里标题是 16 号，按钮按最长的选项留宽，换成短的时箭头和计数不挪。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -10910,7 +11541,9 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
 
 export function PaneHeaderTitleSelect() {
   const source = signal('online')
+  const hotline = signal('hk')
   return (
+    <View class="w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -10928,6 +11561,25 @@ export function PaneHeaderTitleSelect() {
         actions={<IconButton icon="refresh" label="刷新" />}
       />
     </Frame>
+    {/* 浮层与抽屉的 panel 档：标题 16 号，按钮按最长的选项留宽，换成短的箭头和计数不挪 */}
+    <Frame>
+      <PaneHeader
+        testID="demo-hotline"
+        size="panel"
+        titleSelect={{
+          testID: 'demo-hotline-title',
+          accessibilityLabel: '热线',
+          value: hotline(),
+          options: [
+            { value: 'hk', label: '香港热线' },
+            { value: 'sg', label: '新加坡' },
+          ],
+          onChange: (value) => hotline.set(value),
+        }}
+        detail={formatCount(hotline() === 'hk' ? 312 : 48)}
+      />
+    </Frame>
+    </View>
   )
 }
 ```
@@ -11195,11 +11847,11 @@ export function PaneHeaderCustom() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `value` * | `T` | — | 当前看的那一份数据 |
-| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题。 桌面按最长的一项给标题留宽（换值时箭头和计数不挪），所以名字要短到栏头放得下：留出的宽不会再收缩，太长会把计数和右侧按钮挤出栏外 |
 | `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
 | `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
 | `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
-| `testID` | `string` | — | 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
+| `testID` | `string` | — | 触发器；标题文字是 `${testID}-label`，菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
 | `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
 
 \* 必填
@@ -11618,11 +12270,11 @@ export function ListPreviewInbox() {
 
 ### 分组长列表
 
-SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
+import { Avatar, ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
 
 const sectionMessages = () => {
   const days = ['今天', '昨天', '12 月 18 日 周五', '12 月 17 日 周四']
@@ -11669,7 +12321,8 @@ export function ListSections() {
           testID: `sections-${m.id}`,
           tooltip: m.time,
           accessibilityLabel: joinText([m.name, m.time, m.subject]),
-          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+          leading: <Avatar testID={`sections-avatar-${m.id}`} name={m.name} size={32} />,
+          content: <ListPreview testID={`sections-body-${m.id}`} title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
         })}
         footer={
           <If when={shown() < ALL.length}>
@@ -11927,11 +12580,11 @@ export function ListFixedHeight() {
 |---|---|---|---|
 | `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
 | `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
-| `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管 |
+| `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管。 直接写在属性里（`content={<ListPreview … />}`）：内容在行里建，读得到行的选中态（Highlight 的命中段在选中底上换色）； 先存进变量再传进来的元素已经建好，读不到 |
 | `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
 | `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
 | `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
-| `trailingWidth` | `number` | `16` |  |
+| `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下 |
 | `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
@@ -12708,7 +13361,7 @@ export function TableUsage() {
 
 ### 行操作与批量操作
 
-rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」；只多出一个时不收，全部直接显示（只有一项的菜单不省地方）。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。
+rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」；只多出一个时不收，全部直接显示（只有一项的菜单不省地方）；各行操作个数不同时给 actionsOverflow="strict"，多出一个也收，行尾个数一致。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
@@ -13088,7 +13741,8 @@ export function TableAutoFit() {
 | `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，双击或回车才打开；默认 true |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
 | `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
-| `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3 |
+| `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时怎么放看 actionsOverflow。默认 3 |
+| `actionsOverflow` | `ActionsOverflow` | `'absorb'` | 只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」。各行操作个数不同、又要行尾一致时用 strict |
 | `expanded` | `number \| null` | `-1` | 行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度按内容取整到行高的倍数。 只在 `sizing="content"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上 |
 | `renderExpanded` | `(row: Row, index: number) => JSX.Element` | — |  |
 | `footer` | `(key: string) => JSX.Element \| string \| undefined` | — | 表尾合计行：排在最后一行数据之后，按列键给内容（字符串按列的对齐排成 500 字重；不给的列留空）。 列与表体对齐、随表横向滚动；不可选、不进勾选与行操作，悬停不变色。没有数据时不画 |
@@ -13153,6 +13807,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `actions` * | `RowAction[]` | — |  |
 | `inline` | `number` | — |  |
+| `overflow` | `ActionsOverflow` | `'absorb'` | 只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」，各行直接显示的个数一致 |
 | `row` | `unknown` | — | 这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记 |
 | `testID` * | `string` | — |  |
 
@@ -13636,7 +14291,7 @@ export function DropdownMenuEntries() {
 
 ### 子菜单
 
-submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。只嵌一级，再深改用对话框或独立页面。
+submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。暂时没有可选项时给 disabled，父行淡出、保留箭头、不展开。只嵌一级，再深改用对话框或独立页面。
 
 手机：手机上点父行在原面板里换成子菜单的项。
 
@@ -13669,6 +14324,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
+          { label: '分组方式', disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -13679,7 +14335,7 @@ export function DropdownMenuSubmenu() {
 
 ### 条件项
 
-items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。
+items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。给了菜单 `testID` 时，项的 id 默认是 `${testID}-item-${序号}`，中间少一项，后面的序号都会变；会增减的菜单在每一项上写 `testID`，别的项增减时它不变（MenuContent 同样）。
 
 ```tsx
 import { signal, Text, View } from 'nsh'
@@ -13690,21 +14346,22 @@ export function DropdownMenuConditional() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <DropdownMenu
+        testID="demo-conditional-menu"
         align="start"
         trigger={(open) => (
-          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+          <Button testID="demo-conditional-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
             会话操作
           </Button>
         )}
         items={() => [
-          { label: '标记为待跟进', icon: 'star', onSelect: () => {} },
-          canTransfer() && { label: '转接给其他坐席', icon: 'reply', onSelect: () => {} },
+          { testID: 'demo-conditional-follow', label: '标记为待跟进', icon: 'star', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: '转接给其他坐席', icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
-          { label: '结束会话', icon: 'close', destructive: true, onSelect: () => {} },
+          { testID: 'demo-conditional-end', label: '结束会话', icon: 'close', destructive: true, onSelect: () => {} },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>有转接权限</Text>
-      <Switch checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="有转接权限" />
+      <Switch testID="demo-conditional-switch" checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="有转接权限" />
     </View>
   )
 }
@@ -13743,7 +14400,7 @@ export function DropdownMenuLongPress() {
 
 ### 右键菜单
 
-openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
+openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）；多窗口应用在每个窗口的 OverlayScope 里各挂一次，菜单弹在指针所在的窗口。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
 
 手机：手机没有右键：长按用 LongPressMenu。
 
@@ -13880,7 +14537,7 @@ export function MenuContentUsage() {
             { label: '转接', icon: 'reply' },
             { label: '导出记录', icon: 'download', disabled: true },
             { type: 'separator' },
-            { label: '结束会话', icon: 'close', destructive: true },
+            { testID: 'demo-menuc-end', label: '结束会话', icon: 'close', destructive: true },
           ]}
         />
       </Popover>
@@ -14022,6 +14679,7 @@ export function MenuContentValue() {
 | `offset` | `number` | — |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
 | `selectLike` | `boolean` | — | 触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44 |
+| `valueFontSize` | `number` | `13` | 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16） |
 | `testID` | `string` | — | 菜单行是 `${testID}-item-${n}`（只数可选的行），行区是 `${testID}-list`；触控端同名 |
 
 \* 必填
@@ -14036,7 +14694,7 @@ export function MenuContentValue() {
 | `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
 | `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
 | `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
-| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
 | `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
 
 \* 必填
@@ -14840,12 +15498,12 @@ export function PopoverFocusInside() {
 
 > 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 
-状态：stable，组件：Dialog、DialogPanel
+状态：stable，组件：Dialog、DialogPanel、OverlayScope
 
 ## 引入
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre-ui'
+import { Dialog, DialogPanel, OverlayScope } from 'nacre-ui'
 ```
 
 ## 确认型
@@ -15019,6 +15677,7 @@ export function DialogWithPresence() {
 - 长表单给 width="lg"，正文自己滚
 - 正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。
 - 只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。
+- 多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。
 
 **不该用**
 
@@ -15071,6 +15730,19 @@ export function DialogWithPresence() {
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
+
+\* 必填
+
+### OverlayScope
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `main` | `boolean` | — | 主窗口的根用它，默认 false。主窗口的宿主一直在，只是登记指针进出 |
+| `focused` | `() => boolean` | — | 本窗口是否有键盘焦点（`() => win.state()?.focused !== false`），确认框和提示据此选窗口；不传时沿用外层已提供的 |
+| `onFocusRequest` | `() => void` | — | 右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘 |
+| `class` | `string` | `'flex-1'` |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost` |
 
 \* 必填
 
@@ -15481,12 +16153,12 @@ export function DrawerWidth() {
 
 > 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
-状态：experimental，组件：TouchSheet、TouchSheetFrame、TouchSearchField、TouchTrigger
+状态：experimental，组件：TouchSheet、TouchSheetFrame、TouchPageSheet、TouchSearchField、TouchTrigger
 
 ## 引入
 
 ```tsx
-import { TouchSheet, TouchSheetFrame, TouchSearchField, TouchTrigger } from 'nacre-ui'
+import { TouchSheet, TouchSheetFrame, TouchPageSheet, TouchSearchField, TouchTrigger } from 'nacre-ui'
 ```
 
 ## 搜索并选择
@@ -15517,10 +16189,38 @@ export function TouchSheetSearch() {
 }
 ```
 
+## 示例
+
+### 带顶栏的表单弹层
+
+点按「写备注」打开弹层，左上取消、右上完成。iOS 是系统弹层，抓手、圆角、下滑关闭和键盘避让由系统处理，顶栏是系统导航栏的关闭钮与完成钮；Android 是组件库绘制的面板。没填内容时完成不可点。
+
+```tsx
+import { signal, View } from 'nsh'
+import { Button, TextField, TouchPageSheet } from 'nacre-ui'
+
+export function TouchPageSheetForm() {
+  const open = signal(false)
+  const note = signal('')
+  const saved = signal('')
+  return <View class="gap-2">
+    <Button onPress={() => { note.set(saved()); open.set(true) }}>写备注</Button>
+    <TouchPageSheet testID="demo-touch-page-sheet" open={open()} onOpenChange={(next) => open.set(next)} title="备注"
+      left={{ label: '取消', onPress: () => open.set(false) }}
+      right={{ label: '完成', primary: true, disabled: note().trim() === '', onPress: () => { saved.set(note()); open.set(false) } }}>
+      <View class="pt-2 px-4">
+        <TextField multiline size="lg" height={96} autoFocus accessibilityLabel="备注" value={note()} onChange={(v) => note.set(v)} />
+      </View>
+    </TouchPageSheet>
+  </View>
+}
+```
+
 ## 无障碍
 
 - TouchTrigger 的 label 提供字段名和当前值，expanded 跟随面板开合。
 - TouchSheet 的 title 是面板的读屏名称。
+- TouchPageSheet 的 left、right 用 label 作读屏名称；iOS 的系统关闭钮与完成钮也读这个名字。
 
 ## 该用 / 不该用
 
@@ -15529,6 +16229,8 @@ export function TouchSheetSearch() {
 - 把搜索框传给 top，让列表滚动时仍能输入
 - 在 onClose 中更新打开状态
 - 需要停靠档位、自定义顶栏或多步确认时用 TouchSheetFrame，并按档位安排滚动视口
+- 「取消 / 标题 / 确认」式的表单弹层用 TouchPageSheet，iOS 自动换成系统弹层与系统顶栏
+- 弹层里要推入下一页（列表 → 详情）时给 TouchPageSheet 传 detents 与 pages，在 onPop 里去掉最上面一页；iOS 走系统导航栈，有系统返回钮与右滑返回，Android 返回键先退页再关弹层
 
 **不该用**
 
@@ -15565,6 +16267,31 @@ export function TouchSheetSearch() {
 | `detent` | `SheetDetent` | — |  |
 | `onDetentChange` | `(detent: SheetDetent) => void` | — |  |
 | `grabber` | `boolean` | — |  |
+| `children` | `JSX.Element` | — |  |
+
+\* 必填
+
+### TouchPageSheet
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `open` * | `boolean` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `title` * | `string` | — | 根页顶栏标题，也是弹层的读屏名称 |
+| `left` | `TouchNavigationAction` | — | 根页左上操作。iOS 画成系统的关闭钮（玻璃圆钮 ✕），读屏名称是 label |
+| `right` | `TouchNavigationAction` | — | 根页右上操作。primary 在 iOS 画成系统的完成钮（主题色 ✓），否则是文字钮 |
+| `rootHeader` | `boolean` | — | 根页不要顶栏（根页自己画标题区，如客户资料的身份区与分段）；推入页照常有顶栏 |
+| `pages` | `readonly TouchSheetPage[]` | — | 压在根页上的推入页，从下到上，要配合 detents（按内容定高的弹层不推页）。用户返回（左上返回、右滑）时调 onPop，由调用方去掉最上面一页 |
+| `onPop` | `() => void` | — |  |
+| `back` | `{ label: string; testID?: string }` | — | 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称） |
+| `detents` | `SheetDetent[]` | — | 停靠档位；省略时按内容定高 |
+| `detent` | `SheetDetent` | — |  |
+| `onDetentChange` | `(detent: SheetDetent) => void` | — |  |
+| `insetGroups` | `boolean` | — | 内容是页面式的圆角分组（iOS inset grouped，如客户资料）：组件库的列表、搜索框、输入框按页面画，不平铺在弹层材质上。 默认 false：选择面板、表单弹层里的列表与输入框平铺在弹层材质上（同 TouchSheet） |
+| `surfaceClass` | `string` | — | 内容区与顶栏的底色（两端一致），默认 bg-card |
+| `dismissible` | `boolean` | — | false 时下滑、点遮罩、返回键都不关弹层（如提交进行中），默认 true |
+| `overlay` | `JSX.Element` | — | 盖在所有页之上的层（提示条、图片查看器） |
+| `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
 \* 必填
@@ -15726,7 +16453,7 @@ export function ToastKeyed() {
 - 错误给重试动作
 - 同类请求错误用 key 去重
 - 文案写结果（「已转接给陈智源」），不写「操作成功」
-- ToastHost 只在应用根上挂一次
+- ToastHost 只在应用根上挂一次；多窗口应用在每个窗口的 OverlayScope 里各挂一次，提示显示在最近聚焦的窗口，窗口关闭时移到主窗口
 
 **不该用**
 
@@ -16485,7 +17212,7 @@ export function ChatMessageDelivery() {
 | `first` | `boolean` | — | 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 |
 | `last` | `boolean` | — | 一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角 |
 | `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
-| `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。两侧都画，自己的就是自己的头像；手机我方不画头像 |
+| `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。桌面和手机两侧都画，自己的就是自己的头像 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
 | `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
 | `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |

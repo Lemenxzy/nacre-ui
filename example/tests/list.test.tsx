@@ -184,3 +184,25 @@ test('ListPreview：标题、标记、时间、主题、状态、摘要、信息
   await app.press('id:preview-t2')
   expect(app.accessibility('id:preview-t2')?.selected).toBe(true)
 })
+
+test('ListPreview 搜索命中：选中行里换一档字色（选中底上仍 ≥ 4.5:1）；本来就加粗的标题、主题，命中段加下划线', async () => {
+  const app = await openPage('list')
+  // 中性皮肤的品牌字本来就够深，选中与否同色；换到青色皮肤才看得出差别
+  await app.press('id:gallery-preset-olo')
+  await app.waitFor('id:example-ListPreviewInbox')
+  expect(app.accessibility('id:preview-t1')?.selected).toBe(true)
+  // 两条摘要都命中「出金」：选中行（t1）与未选中行（t2）的命中色不同，换选中后跟着换
+  const hit = (id: string, part: string) => app.spanStyle(`id:preview-body-${id}-${part} >> text:出金`)
+  const selectedColor = hit('t1', 'excerpt').color
+  const plainColor = hit('t2', 'excerpt').color
+  expect(plainColor).toBe('#007a7aff')
+  expect(selectedColor).toBe('#006c6cff')
+  await app.press('id:preview-t2')
+  expect(hit('t2', 'excerpt').color).toBe(selectedColor)
+  expect(hit('t1', 'excerpt').color).toBe(plainColor)
+  // 摘要是常规字重，命中段加重就够了，不加下划线；主题本来是 500，命中段靠下划线跳出来
+  expect(hit('t1', 'excerpt').underline).toBe(false)
+  expect(hit('t1', 'excerpt').fontWeight).toBe(500)
+  expect(hit('t1', 'subject').underline).toBe(true)
+  expect(app.spanStyle('id:preview-body-t1-subject >> text:出入金').underline).toBe(false)
+})

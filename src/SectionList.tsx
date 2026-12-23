@@ -4,19 +4,25 @@ import { useActive, useWindowKeymap } from './Activity'
 import { SurfaceToneContext } from './cardSurface'
 import { Divider } from './Divider'
 import { ListRow } from './ListRow'
+import { RowSelectedContext } from './rowState'
 import { popupOpen } from './menu'
 import { scrollbarTheme } from './scrollbar'
 import { stuckShadow } from './surface'
-import { TEXT_SIZE } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
+import { present, slot } from './slot'
 
 /** 一行要显示的东西；height 不给就用列表的 rowHeight（preview 布局按内容撑高） */
 export type SectionListRow = {
   accessibilityLabel?: string
+  /** 行首头像、方向徽记；可以是条件渲染，没渲染出东西时不占位 */
   leading?: JSX.Element
+  /** 行内容：在 renderRow 里现建（不要复用建好的元素），Highlight 才读得到这一行的选中态 */
   content: JSX.Element
   height?: number
-  /** 行尾的独立操作（ListRow actions）：悬停或行内有焦点时浮在内容上 */
+  /** 行尾的独立操作（ListRow actions）：默认悬停或行内有焦点时浮在内容上 */
   actions?: JSX.Element
+  /** 行尾操作何时显现，同 ListRow：hover（默认）/ always 一直显示，内容给它让出宽度 */
+  revealActions?: 'hover' | 'always'
   /** 悬停整行时的提示（ListRow tooltip），如完整时间 */
   tooltip?: string
   /** 行的 testID；不给就是 `${列表 testID}-row-${index}` */
@@ -82,6 +88,10 @@ const DEFAULT_ROW_HEIGHT = 72
 const ROW_GAP = 4
 // 40 高的组头文字中心落在顶边下 20，与右栏首行、详情信息行对齐
 const SECTION_HEIGHT = 40
+// 预览行补到组头文字那条线（24）：行外 12 + ListRow 复合行横向内边（桌面 8、触控 10）+ 这一段
+const PREVIEW_PAD = TOUCH ? 2 : 4
+// 有头像时正文左补：ListRow 头像与正文间距 10，补 2 到 12
+const LEAD_GAP_PAD = 2
 /** 离最后一行还剩几行就追加，同表格 */
 const LOAD_MORE_THRESHOLD = 20
 
@@ -259,7 +269,8 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     }
   })
 
-  // 日期、正文从同一条线开始：预览行外留 12（避开滚动条），ListRow 自适应时自带横向 8、纵向 10，补到四边 12
+  // 日期、正文从同一条线开始：预览行外留 12（避开滚动条），ListRow 自适应时自带横向 8、纵向 10，补到四边 12。
+  // 有 leading（头像、方向徽记）时补的那段给头像：头像左缘同组头文字在 24，头像到正文 12（PREVIEW_PAD、LEAD_GAP_PAD）
   const textInset = () => (preview() ? 'px-6' : 'px-4')
   const sectionView = (item: SectionItem, position: () => number) => {
     const stuck = () => pinned() === position()
@@ -275,6 +286,9 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     row?.kind === 'row' && (props.checked ? props.checked(row.item, row.index) : props.opened === row.index)
   const rowView = (row: RowItem<T>, position: () => number) => {
     const view = props.renderRow(row.item, row.index)
+    // leading 可能是条件渲染（<If> 返回取值函数，本身恒为真）：取到底再判断有没有，判断与渲染用同一份
+    const lead = slot(() => view.leading)
+    const hasLead = () => present(lead())
     // 只分隔同组相邻的预览；选中底色已经划出边界。线放在行间隙里，不改变滚动位置
     const divided = () => {
       if (!preview() || selected(row)) return false
@@ -331,9 +345,10 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
             if (focusedRow === node) focusedRow = null
             rowFocused.set(false)
           }}
-          leading={view.leading}
+          leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
           actions={view.actions}
-          content={preview() ? <View class="px-1 py-0.5">{view.content}</View> : view.content}
+          revealActions={view.revealActions}
+          content={preview() ? <View class="py-0.5" style={{ paddingLeft: hasLead() ? LEAD_GAP_PAD : PREVIEW_PAD, paddingRight: PREVIEW_PAD }}>{view.content}</View> : view.content}
         />
       </View>
     )
@@ -371,7 +386,10 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
             {(current) => (
               <>
                 <If when={current().kind === 'section' ? (current() as SectionItem) : undefined}>{(section) => sectionView(section(), position)}</If>
-                <If when={current().kind === 'row' ? (current() as RowItem<T>) : undefined}>{(row) => rowView(row(), position)}</If>
+                <If when={current().kind === 'row' ? (current() as RowItem<T>) : undefined}>{(row) => (
+                  // renderRow 在 rowView 里调，行内容在 ListRow 之外就建好了：选中态从这里往下传
+                  <RowSelectedContext.Provider value={() => selected(row())}>{rowView(row(), position)}</RowSelectedContext.Provider>
+                )}</If>
               </>
             )}
           </Each>

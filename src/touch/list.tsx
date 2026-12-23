@@ -1,4 +1,4 @@
-import { Text, View, pixelRatio, signal } from 'nsh'
+import { Image, Text, View, pixelRatio, signal, token } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from '../Icon'
 import { CheckMark } from '../Checkbox'
@@ -13,24 +13,43 @@ import { joinText, textParts, type PartedText } from '../../text'
 /** 发丝线粗细：一个物理像素（3x 屏 0.33pt），随屏幕密度变 */
 export const hairline = (): number => 1 / pixelRatio()
 
+/** 分组行的最小高度：iOS 26 设置页的单行行高 */
+export const TOUCH_ROW_MIN_H = 52
+
 /**
- * 分组里一行的外层：左缩一个组内边距（`m-card-inset`，默认 16）的发丝分隔线（iOS inset grouped，线从文字起点画到右边），最后一行不画。
+ * iOS 分组行尾「进入下一级」的箭头：照 SF Symbols `chevron.forward`（设置页那只）的比例画，约 8×14、2pt 圆头线、tertiaryLabel 色。
+ * 视图里画不了系统符号（NSH 只在顶栏、菜单、TabBar 收 SF Symbol 名），这里用一张同形的 SVG
+ */
+const CHEVRON = {
+  url: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>'),
+  size: { width: 8, height: 14 },
+}
+
+export function TouchChevron() {
+  return <Image src={CHEVRON} accessible={false} style={{ width: 8, height: 14, tintColor: token('disclosure') }} />
+}
+
+/**
+ * 分组里一行的外层：左右各缩一个组内边距（`m-card-inset`，默认 16）的发丝分隔线（iOS 26 设置页：线从文字起点画到离右边一个组内边距处），最后一行不画。
  * 线不用 border 画：iOS 上带左外边距的视图加底边框，会在组顶多描一道不受圆角裁切的细线（FINDINGS 102）；
  * 改成外层铺分隔线色、底部留一个物理像素的内边距露出来，里层 `touchCell()` 铺卡片底盖住其余部分。
  * 外层吃掉了左边距，里层伸回去，按下高亮仍铺满整宽、文字和自画线的行（TouchRow）从同一个组内边距起。
  */
-export const touchSeparator = (): string => `ml-[${touchPageValue('m-card-inset')}px] bg-separator pb-[${hairline()}px] last:pb-0`
-/** 配 `touchSeparator` 的里层：伸回外层吃掉的组内边距，自己带同样的左右内边距和卡片底 */
+export const touchSeparator = (): string => {
+  const inset = touchPageValue('m-card-inset')
+  return `ml-[${inset}px] mr-[${inset}px] bg-separator pb-[${hairline()}px] last:pb-0`
+}
+/** 配 `touchSeparator` 的里层：伸回外层吃掉的左右组内边距，自己带同样的左右内边距和卡片底 */
 export const touchCell = (): string => {
   const inset = touchPageValue('m-card-inset')
-  return `-ml-[${inset}px] px-[${inset}px] bg-card`
+  return `-ml-[${inset}px] -mr-[${inset}px] px-[${inset}px] bg-card`
 }
 /** 通栏发丝线（导航栏下沿、tab 栏上沿、输入区上沿） */
 export const hairlineTop = (): string => `border-t-[${hairline()}px] border-separator`
 export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-separator`
 
 /**
- * 手机的分组列表（iOS inset grouped）：页面底用 `bg-plane`，组是无描边的 `bg-card` 圆角块，行间左缩的发丝分隔（`touchSeparator`）。
+ * 手机的分组列表（iOS inset grouped）：页面底用 `bg-grouped`（iOS systemGroupedBackground），组是无描边的 `bg-card` 圆角块，行间左缩的发丝分隔（`touchSeparator`）。
  * 在 TouchSheet 里，默认平铺在面板材质上；其他容器可传 plain 使用通栏布局。
  * 「我的」、转接弹层、触控选择面板共用；只在手机路径上出现，桌面不用。
  */
@@ -96,7 +115,7 @@ export type TouchRowProps = {
   separatorByParent?: boolean
 }
 
-/** 分组行最少 48pt，长标题和说明换行；分隔线只出现在相邻两行之间。 */
+/** 分组行最少 52pt（iOS 26 设置页），长标题和说明换行；分隔线只出现在相邻两行之间，两端各缩一个组内边距。 */
 export function TouchRow(props: TouchRowProps) {
   // content 是 getter，条件渲染给的又是取值函数：缓存取到底的值，判断、渲染、读屏名用同一份，子树只建一次
   const sheet = TouchSheetSurface()
@@ -112,13 +131,14 @@ export function TouchRow(props: TouchRowProps) {
   // 分隔线从文字起点画起（iOS 设置页：有行首图标时线让过图标）。量文字列在行里的 x，外层左缩这么多、里层伸回来；
   // 分隔线交给外层（touchSeparator 左缩一个组内边距）时按同一个值伸回
   const contentInset = () => touchPageValue('m-card-inset')
-  const rowInset = () => touchPageValue('m-row-inset-y', hasContent() ? 12 : 10)
+  // 上下各 14：行尾值、content 正文（行高 24）正好 52；只有标题（行高 22）时由最小高度 52 撑开、居中
+  const rowInset = () => touchPageValue('m-row-inset-y', 14)
   const textOffset = signal(0)
   const selfLine = () => !props.pressedByParent && !props.separatorByParent
   const inset = () => selfLine() ? contentInset() + (props.leading ? textOffset() : 0) : contentInset()
   const cell = (
       <View
-        style={{ paddingHorizontal: contentInset(), marginLeft: sheet && selfLine() ? 0 : -inset() }}
+        style={{ paddingHorizontal: contentInset(), marginLeft: sheet && selfLine() ? 0 : -inset(), marginRight: sheet && selfLine() ? 0 : -contentInset(), minHeight: TOUCH_ROW_MIN_H }}
         role={props.checked !== undefined ? props.checkRole ?? 'radio' : pressable() ? 'button' : undefined}
         testID={props.testID}
         // 调用方给的读屏名总是生效（只读的小记卡也要念状态与分类）；标题 + 说明拼出来的读屏名只给有角色、且显示着标题列的行，
@@ -131,7 +151,7 @@ export function TouchRow(props: TouchRowProps) {
         disabled={props.disabled}
         onPress={props.onPress}
         onLongPress={props.onLongPress}
-        class={`relative min-h-12 flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        class={`relative flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{
           'bg-card': !sheet,
           group: touchPressOverlay() && !props.pressedByParent && active(),
@@ -181,7 +201,7 @@ export function TouchRow(props: TouchRowProps) {
             </View>
           </If>
           <If when={props.chevron}>
-            <Icon name="chevron-right" size={14} color="text-tertiary" />
+            <TouchChevron />
           </If>
         </View>
       </View>
@@ -189,9 +209,9 @@ export function TouchRow(props: TouchRowProps) {
   // 外层画线（LongPressMenu 带 touchSeparator()）或按下由外层接时直接交出这一行：外层就是长按与按下的触发框，
   // 再套一层会让触发框从左缩 16 处起算，长按最左 16 不响应、上浮预览被裁掉一条
   if (sheet && selfLine()) {
-    return <>{cell}<View accessible={false} class="shrink-0 bg-separator last:hidden" style={{ marginLeft: inset(), height: hairline() }} /></>
+    return <>{cell}<View accessible={false} class="shrink-0 bg-separator last:hidden" style={{ marginLeft: inset(), marginRight: contentInset(), height: hairline() }} /></>
   }
   return selfLine()
-    ? <View class={`bg-separator pb-[${hairline()}px] last:pb-0`} style={{ marginLeft: inset() }}>{cell}</View>
+    ? <View class={`bg-separator pb-[${hairline()}px] last:pb-0`} style={{ marginLeft: inset(), marginRight: contentInset() }}>{cell}</View>
     : cell
 }

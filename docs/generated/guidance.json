@@ -717,6 +717,94 @@
       ]
     }
   },
+  "fixed-text-field": {
+    "zh-CN": {
+      "dos": [
+        "固定文字用界面上真实出现的字，比如按钮名",
+        "保存时按 before、after 两段存，展示时再拼上固定文字",
+        "有长度上限时开计数"
+      ],
+      "donts": [
+        "用它让用户自由插入多个变量",
+        "把整句说明塞进固定文字",
+        "用占位符代替标签"
+      ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "聚焦到输入框，光标在句末（禁用的跳过）"
+        },
+        {
+          "keys": "← / →",
+          "action": "逐字移动，固定文字整段越过"
+        },
+        {
+          "keys": "Backspace / Delete",
+          "action": "光标贴着固定文字时越过它，继续按删另一边的字"
+        },
+        {
+          "keys": "⌘A 后删除、剪切或打字",
+          "action": "只清空或替换前后两段，固定文字留着"
+        },
+        {
+          "keys": "Return",
+          "action": "提交（onSubmit），不换行"
+        },
+        {
+          "keys": "Esc",
+          "action": "收起所在的对话框、抽屉或气泡；不在其中时交出焦点"
+        }
+      ],
+      "a11y": [
+        "没有可见标签时 accessibilityLabel 必填；放在 Field 里时自动用它的标签、说明和错误。",
+        "读屏读到的值是整句，固定文字包含在内。",
+        "出错不只靠红边：配 Field 的 error 给警示图标 + 文字。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Use words that really appear in the interface, such as a button name",
+        "Save before and after separately and add the fixed text when showing the sentence",
+        "Turn on the count when there is a length limit"
+      ],
+      "donts": [
+        "Use it to let people insert several variables",
+        "Put a whole explanation into the fixed text",
+        "Use a placeholder instead of a label"
+      ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "Focus the field with the caret at the end (disabled fields are skipped)"
+        },
+        {
+          "keys": "← / →",
+          "action": "Move by character, stepping over the fixed text as one piece"
+        },
+        {
+          "keys": "Backspace / Delete",
+          "action": "Next to the fixed text the caret steps over it; press again to delete on the other side"
+        },
+        {
+          "keys": "⌘A 后删除、剪切或打字",
+          "action": "Clear or replace both sides only; the fixed text stays"
+        },
+        {
+          "keys": "Return",
+          "action": "Submit (onSubmit) without a new line"
+        },
+        {
+          "keys": "Esc",
+          "action": "Close the surrounding dialog, drawer or popover; outside one, give up the focus"
+        }
+      ],
+      "a11y": [
+        "accessibilityLabel is required when there is no visible label; inside a Field it takes the label, description and error from the Field.",
+        "Screen readers read the whole sentence as the value, fixed text included.",
+        "Don’t rely on a red border alone for errors: use Field’s error for a warning icon plus text."
+      ]
+    }
+  },
   "search-field": {
     "zh-CN": {
       "dos": [
@@ -1119,12 +1207,16 @@
         {
           "keys": "Esc / Space",
           "action": "关闭"
+        },
+        {
+          "keys": "鼠标拖动",
+          "action": "放大后平移图片（桌面）；点图片以外的空白关闭"
         }
       ],
       "a11y": [
         "查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。",
         "桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。",
-        "底色固定：桌面跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
+        "底色固定：桌面顶栏是跟随浅深色的不透明 background，图片舞台与缩略图条是它的半透明遮罩，能隐约看到后面的窗口；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
       ]
     },
     "en": {
@@ -1150,12 +1242,16 @@
         {
           "keys": "Esc / Space",
           "action": "Close"
+        },
+        {
+          "keys": "鼠标拖动",
+          "action": "Pan a zoomed image (desktop); click the empty area around the image to close"
         }
       ],
       "a11y": [
         "The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.",
         "On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.",
-        "The backdrop is fixed: desktop follows the light or dark background; phones use media-backdrop (black in both) with media-foreground text on it."
+        "The backdrop is fixed: on desktop the top bar is opaque background (light or dark) and the stage and filmstrip sit on a translucent veil of it so the window behind shows faintly; phones use media-backdrop (black in both) with media-foreground text on it."
       ]
     }
   },
@@ -1783,6 +1879,7 @@
       "donts": [
         "柱图上叠第二根纵轴的折线（读的人要来回对两根轴，换成读数行里的数）",
         "用品牌色画所有类别（品牌色只给要强调的那一档）",
+        "用 brand-soft 画要单独读的线：细线和浅色卡片只有约 1.5 : 1，看不清；第二条线用 chart-2…5，brand-soft 留给横条和环这种粗的图形",
         "自己用 View 拼底轨或进度条当图"
       ],
       "a11y": [
@@ -1790,7 +1887,9 @@
         "指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。",
         "柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。",
         "LineChart、DonutChart 同样整张图一个读屏元素（describe 说每一格 / 每一段）；Sparkline、ProgressRing 只读 accessibilityLabel，数值要写进去。",
-        "折线描出、圆环长出用原生动画值驱动 Canvas，描线时 JS 不重画；减少动态效果时直接画完。"
+        "折线和环形的描出、变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。",
+        "换数据后格数变了，折线和柱图改指指针下面的那一格；横条在指针下面没有行了就取消指向，读数回到默认。",
+        "折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。"
       ]
     },
     "en": {
@@ -1802,6 +1901,7 @@
       "donts": [
         "Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)",
         "Paint every category in the brand color (it is for the one to emphasize)",
+        "Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings",
         "Build tracks or bars out of Views yourself"
       ],
       "a11y": [
@@ -1809,7 +1909,9 @@
         "Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.",
         "Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.",
         "LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.",
-        "Lines draw in and rings grow through a native animated value the Canvas reads, so JS does not redraw while they move; with reduced motion they appear complete."
+        "Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.",
+        "When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.",
+        "The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line."
       ]
     }
   },
@@ -2066,6 +2168,68 @@
       ],
       "a11y": [
         "Purely decorative and not in the screen reader tree; convey what a group means with a heading or text."
+      ]
+    }
+  },
+  "dock": {
+    "zh-CN": {
+      "dos": [
+        "多个可切换的面板组合用 DockTabs，自由分栏用 Dock",
+        "布局受控，onLayoutChange 报回的布局原样存回",
+        "面板集合固定时给 closable: false、zoomable: false，用不到的面板 visible: false 隐藏页签",
+        "每个拖拽动作都给一个菜单入口"
+      ],
+      "donts": [
+        "用 DockTabs 做分栏（它只有一行页签栏，分栏用 Dock）",
+        "自己改 tabBarClass、handleClass 这些皮肤属性（Dock 固定了）",
+        "只切换内容、不需要组合时用它（用 Tabs）",
+        "比较布局时比 id：组 id 每次启动不同"
+      ],
+      "keyboard": [
+        {
+          "keys": "← → / Home / End",
+          "action": "DockTabs：在条目之间移动，Home、End 到首尾条目。"
+        },
+        {
+          "keys": "Tab / Shift+Tab",
+          "action": "焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。拆组、移组没有快捷键，从调用方给的菜单走。"
+        }
+      ],
+      "a11y": [
+        "每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。",
+        "分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。",
+        "DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。",
+        "拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Use DockTabs for switchable panel combinations and Dock for free splitting",
+        "Keep the layout controlled and store what onLayoutChange reports as is",
+        "With a fixed set of panels give closable: false and zoomable: false, and hide unused ones with visible: false",
+        "Give every drag a menu path"
+      ],
+      "donts": [
+        "Use DockTabs to split (it is one row of tabs; use Dock for splits)",
+        "Restyle tabBarClass, handleClass and the other skin props (Dock fixes them)",
+        "Use it where tabs only switch content and never combine (use Tabs)",
+        "Compare layouts by id: group ids change every launch"
+      ],
+      "keyboard": [
+        {
+          "keys": "← → / Home / End",
+          "action": "DockTabs: ← → move between entries, Home and End go to the first and last."
+        },
+        {
+          "keys": "Tab / Shift+Tab",
+          "action": "Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Splitting and moving have no shortcuts; they go through the caller’s menus."
+        }
+      ],
+      "a11y": [
+        "Each tab bar is a tablist and each tab a tab named by DockIconTab’s label, the selected one marked selected; panel content is a tabpanel.",
+        "A DockTabs bar is a tablist and each entry a tab named by its panels’ full names joined with \" + \", the current one marked selected; each icon in it keeps its own name and tooltip.",
+        "Split handles are adjustable elements named by handleAccessibilityLabel: say what they resize.",
+        "Give every drag a menu path: put split and move actions in the tab context menu or a toolbar menu and run them with the ref’s splitAt and movePanel."
       ]
     }
   },
@@ -2920,7 +3084,8 @@
         "危险动作用 destructive 主按钮",
         "长表单给 width=\"lg\"，正文自己滚",
         "正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。",
-        "只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。"
+        "只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。",
+        "多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。"
       ],
       "donts": [
         "用对话框显示纯信息（用 toast 或页内提示）",
@@ -2950,7 +3115,8 @@
         "Use a destructive primary button for dangerous actions",
         "Give long forms width=\"lg\" and let the body scroll",
         "Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.",
-        "For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover."
+        "For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.",
+        "In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session."
       ],
       "donts": [
         "Use a dialog for plain information (use a toast or an inline note)",
@@ -3038,7 +3204,9 @@
       "dos": [
         "把搜索框传给 top，让列表滚动时仍能输入",
         "在 onClose 中更新打开状态",
-        "需要停靠档位、自定义顶栏或多步确认时用 TouchSheetFrame，并按档位安排滚动视口"
+        "需要停靠档位、自定义顶栏或多步确认时用 TouchSheetFrame，并按档位安排滚动视口",
+        "「取消 / 标题 / 确认」式的表单弹层用 TouchPageSheet，iOS 自动换成系统弹层与系统顶栏",
+        "弹层里要推入下一页（列表 → 详情）时给 TouchPageSheet 传 detents 与 pages，在 onPop 里去掉最上面一页；iOS 走系统导航栈，有系统返回钮与右滑返回，Android 返回键先退页再关弹层"
       ],
       "donts": [
         "用底部面板代替桌面的确认对话框",
@@ -3046,14 +3214,17 @@
       ],
       "a11y": [
         "TouchTrigger 的 label 提供字段名和当前值，expanded 跟随面板开合。",
-        "TouchSheet 的 title 是面板的读屏名称。"
+        "TouchSheet 的 title 是面板的读屏名称。",
+        "TouchPageSheet 的 left、right 用 label 作读屏名称；iOS 的系统关闭钮与完成钮也读这个名字。"
       ]
     },
     "en": {
       "dos": [
         "Pass the search field to top so it stays visible while the list scrolls",
         "Update the open state in onClose",
-        "Use TouchSheetFrame for detents, a custom header, or multi-step confirmation, and size the scrolling viewport for the active detent"
+        "Use TouchSheetFrame for detents, a custom header, or multi-step confirmation, and size the scrolling viewport for the active detent",
+        "Use TouchPageSheet for a Cancel / title / Done form sheet; on iOS it becomes the system sheet with the system header",
+        "To push a page inside the sheet (list → detail), give TouchPageSheet detents and pages, and drop the top page in onPop. On iOS it uses the system navigation stack with the system back button and swipe back; on Android the back button pops the page before it closes the sheet"
       ],
       "donts": [
         "Use a bottom sheet for desktop confirmation dialogs",
@@ -3061,7 +3232,8 @@
       ],
       "a11y": [
         "Give TouchTrigger a label with the field name and current value, and keep expanded in sync with the sheet.",
-        "TouchSheet uses its title as the accessible name."
+        "TouchSheet uses its title as the accessible name.",
+        "TouchPageSheet uses the label of left and right as their accessible names, including the system close and done buttons on iOS."
       ]
     }
   },
@@ -3073,7 +3245,7 @@
         "错误给重试动作",
         "同类请求错误用 key 去重",
         "文案写结果（「已转接给陈智源」），不写「操作成功」",
-        "ToastHost 只在应用根上挂一次"
+        "ToastHost 只在应用根上挂一次；多窗口应用在每个窗口的 OverlayScope 里各挂一次，提示显示在最近聚焦的窗口，窗口关闭时移到主窗口"
       ],
       "donts": [
         "为已经看得到的结果再弹一条「操作成功」",
@@ -3096,7 +3268,7 @@
         "Give errors a retry action",
         "Deduplicate repeated request errors with key",
         "Write the result (“Transferred to Chen Zhiyuan”), not “Success”",
-        "Mount ToastHost only once, at the app root"
+        "Mount ToastHost only once, at the app root; in an app with several windows, mount one inside each window’s OverlayScope: toasts show in the most recently focused window and move to the main window when it closes"
       ],
       "donts": [
         "Add a “Success” toast for a result already visible",

@@ -311,6 +311,7 @@ export function ReplyEditor() {
 | `round` | `boolean` | — | 胶囊（全圆角） |
 | `testID` | `string` | — | 按钮根节点的测试标识。 |
 | `labelTestID` | `string` | — | 文字自己的 testID（测试读按钮上的动态文字） |
+| `labelClass` | `string` | — | 文字自己的字号与颜色类（字号带行高），给标题式按钮（TitleSelect）用：字号要落在文字这一层， 子元素再套一层大字号的 Text 会被外层的行高夹住、下伸部（g、y）被裁掉 |
 | `accessibilityLabel` | `string` | — | 辅助技术读出的动作名称。 |
 | `class` | `string` | — | 补充宽度、伸缩等布局类。 |
 | `align` | `'center' \| 'start'` | — | 内容怎么排：center（默认）；start 靠左，给被 class 撑宽（flex-1）、文字是一句话的按钮（话后小记倒计时），居中会让文字随长度左右漂 |

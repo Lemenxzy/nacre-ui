@@ -289,5 +289,6 @@ export function TextFieldAffixes() {
 ## Related
 
 - Field (field)
+- FixedTextField (fixed-text-field)
 - SearchField (search-field)
 - Select (select)

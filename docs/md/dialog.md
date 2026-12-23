@@ -2,12 +2,12 @@
 
 > 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 
-状态：stable，组件：Dialog、DialogPanel
+状态：stable，组件：Dialog、DialogPanel、OverlayScope
 
 ## 引入
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre-ui'
+import { Dialog, DialogPanel, OverlayScope } from 'nacre-ui'
 ```
 
 ## 确认型
@@ -181,6 +181,7 @@ export function DialogWithPresence() {
 - 长表单给 width="lg"，正文自己滚
 - 正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。
 - 只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。
+- 多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。
 
 **不该用**
 
@@ -233,6 +234,19 @@ export function DialogWithPresence() {
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
+
+\* 必填
+
+### OverlayScope
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `main` | `boolean` | — | 主窗口的根用它，默认 false。主窗口的宿主一直在，只是登记指针进出 |
+| `focused` | `() => boolean` | — | 本窗口是否有键盘焦点（`() => win.state()?.focused !== false`），确认框和提示据此选窗口；不传时沿用外层已提供的 |
+| `onFocusRequest` | `() => void` | — | 右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘 |
+| `class` | `string` | `'flex-1'` |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost` |
 
 \* 必填
 

@@ -65,6 +65,7 @@ export const zhCN = {
   'ui.calendar.pick_date': '选择日期',
   'ui.calendar.range_days': '共 {0} 天',
   'ui.field.required': '必填',
+  'ui.fixedText.label': '固定文字「{text}」，不可修改',
   'ui.calendar.choose_end': '开始 {0}，请选择结束日期',
   'ui.calendar.range_selected': '开始 {0}，结束 {1}',
   'ui.table.actions': '操作',

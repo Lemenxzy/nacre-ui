@@ -17,7 +17,10 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
 
     // 刻度中心与折线点使用同一纵坐标。零值线下沿贴底，最大值上方留 6pt。
     const plot = box('line-plot')
-    const y = (label: string) => box('line >> text:' + label).y + 7 - plot.y
+    const y = (label: string) => {
+      const text = box('line >> text:' + label)
+      return text.y + text.height / 2 - plot.y
+    }
     expect(y('0件')).toBe(plot.height - 1)
     expect(y('10件')).toBe(6)
 

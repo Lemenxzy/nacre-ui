@@ -1,7 +1,7 @@
 import { Text, View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
 import { controlHeight } from './controlMetrics'
-import { chartGap } from './chartKit'
+import { DRAW_IN, chartGap } from './chartKit'
 import { textTooltip } from './HelpTip'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
@@ -57,7 +57,7 @@ function Row(props: {
   const value = createMotion({ initial: { opacity: 0 } })
   // 尾列可选，同一组里每行留给图形的空间可能不同。
   const trackWidth = signal(0)
-  let placed = false
+  let placed = 0
   effect(() => {
     const full = trackWidth()
     if (full <= 0) return
@@ -67,16 +67,23 @@ function Row(props: {
     // 有量就至少露出 4pt，免得 1 个和 0 个看起来一样
     const shown = ratio > 0 ? Math.min(width, Math.max(ratio * width, 4)) : 0
     untracked(() => {
-      const animate = placed && !reduceMotion()
-      if (animate) {
-        void bar.translateX.timing(shown - full, GROW)
-        void value.translateX.timing(shown + gap, GROW)
-      } else {
+      const first = placed === 0
+      const resized = !first && placed !== full
+      placed = full
+      value.opacity.set(1)
+      if (reduceMotion() || resized) {
         bar.translateX.set(shown - full)
         value.translateX.set(shown + gap)
-        value.opacity.set(1)
+        return
       }
-      placed = true
+      // 第一次出现从 0 长出来（同 ColumnChart），数值跟着条的末端走
+      if (first) {
+        bar.translateX.set(-full)
+        value.translateX.set(gap)
+      }
+      const timing = first ? DRAW_IN : GROW
+      void bar.translateX.timing(shown - full, timing)
+      void value.translateX.timing(shown + gap, timing)
     })
   })
   const accessibility = () => [props.item().label, props.item().value, props.item().trailing].filter(Boolean).join(' ')
@@ -99,7 +106,7 @@ function Row(props: {
           class="absolute inset-0 rounded-(--r-detail-md) overflow-hidden bg-chart-track"
           onLayout={(e) => trackWidth.set(e.bounds.size.width)}
         >
-          <View class={`absolute inset-0 rounded-(--r-detail-md) ${BAR_FILL[props.item().tone ?? 'neutral']}`} style={bar.style} />
+          <View class={`absolute inset-0 rounded-(--r-detail-md) ${TRANSITION.color} ${BAR_FILL[props.item().tone ?? 'neutral']}`} style={bar.style} />
         </View>
         <View class="absolute inset-y-0 left-0 justify-center" style={{ ...value.style, pointerEvents: 'none' }}>
           <Text class={`${TEXT_SIZE.small} font-semibold tabular-nums text-foreground`}>{props.item().value}</Text>
@@ -124,6 +131,12 @@ export function BarList(props: BarListProps) {
     active.set(index)
     props.onActiveChange?.(index)
   }
+  // 换数据后行数变少：指着的行没了就取消指向，不会剩下整列都淡着
+  effect(() => {
+    const count = props.items.length
+    const i = untracked(active)
+    if (i !== null && i >= count) untracked(() => setActive(null))
+  })
   return (
     <View testID={props.testID} style={{ gap: chartGap() + 6 }} class={props.class} onMouseLeave={() => setActive(null)}>
       <Each of={props.items} key={(item) => item.key}>

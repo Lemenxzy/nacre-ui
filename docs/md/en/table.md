@@ -50,7 +50,7 @@ export function TableUsage() {
 
 ### Row and batch actions
 
-Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). Pass selection to enable checkboxes. Batch actions receive only the checked records.
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). When rows have different numbers of actions, set actionsOverflow="strict" to collapse even one extra action and keep every row the same. Pass selection to enable checkboxes. Batch actions receive only the checked records.
 
 ```tsx
 import { Text, View, signal, token } from 'nsh'
@@ -430,7 +430,8 @@ export function TableAutoFit() {
 | `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，双击或回车才打开；默认 true |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情 |
 | `rowActions` | `(row: Row, index: number) => RowAction[]` | — | 「操作」列，固定在最右 |
-| `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3 |
+| `inlineActions` | `number` | — | 直接显示几个操作，其余收进「…」；只多出一个时怎么放看 actionsOverflow。默认 3 |
+| `actionsOverflow` | `ActionsOverflow` | `'absorb'` | What happens when only one action is left over. absorb also shows it inline; strict moves it into More. Use strict when rows have different numbers of actions and every row should show the same number. |
 | `expanded` | `number \| null` | `-1` | 行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度按内容取整到行高的倍数。 只在 `sizing="content"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上 |
 | `renderExpanded` | `(row: Row, index: number) => JSX.Element` | — |  |
 | `footer` | `(key: string) => JSX.Element \| string \| undefined` | — | 表尾合计行：排在最后一行数据之后，按列键给内容（字符串按列的对齐排成 500 字重；不给的列留空）。 列与表体对齐、随表横向滚动；不可选、不进勾选与行操作，悬停不变色。没有数据时不画 |
@@ -495,6 +496,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `actions` * | `RowAction[]` | — |  |
 | `inline` | `number` | — |  |
+| `overflow` | `ActionsOverflow` | `'absorb'` | What happens when only one action is left over. absorb also shows it inline; strict moves it into More, so every row shows the same number. |
 | `row` | `unknown` | — | 这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记 |
 | `testID` * | `string` | — |  |
 

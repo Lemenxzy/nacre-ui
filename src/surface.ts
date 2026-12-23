@@ -178,12 +178,13 @@ export function scrollEdgeStyle(solidUntil = 0.5): Record<string, string> {
   }
 }
 
-// 下沿一条 0.5pt 分界 + 向下 6 的软影，只往下投（负扩散收掉两侧）；深色同形加深
-const STUCK_LIGHT = '0 0.5px 0 rgba(0,0,0,0.06), 0 6px 8px -6px rgba(0,0,0,0.12)'
-const STUCK_DARK = '0 0.5px 0 rgba(255,255,255,0.06), 0 6px 8px -6px rgba(0,0,0,0.50)'
+// 单层向下的软影，负扩散收掉两侧，不再叠分界线（组件标准 §6「浮起用投影，分隔用 border，二者不叠」）。
+// 浅色同 Whale 的 shadow-scroll-below（DESIGN.md「吸顶」）；深色同形，黑影加深到 50% 才看得出
+const STUCK_LIGHT = '0 4px 8px -4px rgba(0,0,0,0.10)'
+const STUCK_DARK = '0 4px 8px -4px rgba(0,0,0,0.50)'
 
 /**
- * 吸顶组头（列表里按天分组的日期头）钉在顶部、内容从它下面滚过时的投影：交代「这层浮在内容上」，不和第一行合在一起。
+ * 吸顶组头（列表里按天分组的日期头）钉在顶部、内容从它下面滚过时的投影：交代「这层浮在内容上」，不和第一行合在一起。单层软影，不带分界线。
  * 只在吸住时给，组头停在原位时不画（不然每组之间都多一道影）。配组头自身的不透明底
  */
 export function stuckShadow(): string {

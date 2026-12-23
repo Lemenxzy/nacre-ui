@@ -66,12 +66,13 @@ export function MediaViewerUsage() {
 | ← / → | 上一项 / 下一项 |
 | ⌘= / ⌘- / ⌘0 | 放大 / 缩小 / 适合窗口（图片） |
 | Esc / Space | 关闭 |
+| 鼠标拖动 | 放大后平移图片（桌面）；点图片以外的空白关闭 |
 
 ## 无障碍
 
 - 查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。
 - 桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。
-- 底色固定：桌面跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
+- 底色固定：桌面顶栏是跟随浅深色的不透明 background，图片舞台与缩略图条是它的半透明遮罩，能隐约看到后面的窗口；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
 
 ## 该用 / 不该用
 

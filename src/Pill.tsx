@@ -77,14 +77,14 @@ export type PillProps = {
   testID?: string
 }
 
-/** 胶囊：有 kind 时是状态圆点 + 文字，没有时是纯文字标签（分组、技能、热线名） */
+/** 胶囊：有 kind 时是状态圆点 + 文字，没有时是纯文字标签（分组、技能、热线名）；外层变窄时文字截断 */
 export function Pill(props: PillProps) {
   const inverse = () => props.surface === 'inverse'
   return (
     // 底用 fill-subtle（同 Segmented 轨道）：浅色半透明，白底与 plane 上都看得见；深色亮一档
     <View testID={props.testID} class="flex-row items-center gap-1 h-5 px-2 rounded-full" classList={{ 'bg-fill-subtle': !inverse(), 'bg-primary-foreground/15': inverse() }}>
       <If when={props.kind}>{(kind) => <View class={`w-2 h-2 rounded-full ${DOTS[kind()]}`}><DotMark kind={kind()} /></View>}</If>
-      <Text class={`max-w-40 truncate ${TEXT_SIZE.caption}`} classList={{ 'text-text-secondary': !inverse(), 'text-primary-foreground': inverse() }}>
+      <Text class={`shrink min-w-0 max-w-40 truncate ${TEXT_SIZE.caption}`} classList={{ 'text-text-secondary': !inverse(), 'text-primary-foreground': inverse() }}>
         {props.label}
       </Text>
     </View>

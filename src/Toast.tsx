@@ -1,4 +1,4 @@
-import { Overlay, Text, View, createMotion, effect, safeArea } from 'nsh'
+import { Overlay, Text, View, cleanup, createMotion, effect, safeArea } from 'nsh'
 import { FLOAT_CLASS, floatStyle } from './surface'
 import type { Accessor } from 'nsh'
 import { Button } from './Button'
@@ -9,6 +9,7 @@ import { MOTION, animateLayout } from './motion'
 import { uiText } from '../text'
 import { dismiss, pauseToast, removeToast, resumeToast, toastItems } from './toastStore'
 import type { ToastItem, ToastTone } from './toastStore'
+import { mountOverlaySlot, useOverlayWindow } from './overlayWindow'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { TouchToastHost } from './touch/Toast'
 
@@ -96,22 +97,25 @@ function ToastCard(props: { item: Accessor<ToastItem> }) {
 }
 
 /**
- * 顶部居中的提示栈（标题行 48 下方 13，layout.md §7），挂在应用根上；新的一条从上滑入，往下堆。提示卡片接收指针（悬停暂停、可点），卡片之间与两侧的空白穿透。
+ * 顶部居中的提示栈（标题行 48 下方 13，layout.md §7），挂在应用根上（多窗口应用在每个窗口的 OverlayScope 里各挂一次，只画本窗口的）；新的一条从上滑入，往下堆。提示卡片接收指针（悬停暂停、可点），卡片之间与两侧的空白穿透。
  * 手机端换成 TouchToastHost（状态栏下的常驻失败横幅与轻提示胶囊）。
  * 放进 Overlay 且只在有提示时挂载：后挂的 Overlay 在上，弹窗里的操作失败时提示压在弹窗的遮罩之上，
  * 否则点提示上的按钮其实点在遮罩上，会把弹窗关掉。
  */
 export function ToastHost() {
   if (TOUCH) return TouchToastHost()
+  const window = useOverlayWindow()
+  cleanup(mountOverlaySlot(window, 'toast'))
+  const items = () => toastItems().filter((item) => item.window === window)
   return (
-    <If when={toastItems().length > 0}>
+    <If when={items().length > 0}>
       <Overlay class="items-center gap-2" style={{
         top: TOUCH ? safeArea().top + 8 : 61,
         left: TOUCH ? safeArea().left + 16 : 0,
         right: TOUCH ? safeArea().right + 16 : 0,
         pointerEvents: 'box-none',
       }}>
-        <Each of={toastItems()} key={(item) => item.id}>
+        <Each of={items()} key={(item) => item.id}>
           {(item) => <ToastCard item={item} />}
         </Each>
       </Overlay>

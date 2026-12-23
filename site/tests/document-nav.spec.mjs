@@ -153,7 +153,7 @@ test('触屏点星标保留画廊，点卡片打开对应的触控示例', async
   await expect(page.locator('iframe')).toHaveCount(0)
   await page.locator('[data-category=favorites]').tap()
   const link = card.getByRole('link')
-  await expect(link).toContainText('1 example, Touch')
+  await expect(link).toContainText('2 examples, Touch')
   await link.tap()
   await expect(page).toHaveURL(/playground\/\?component=touch-sheet&mode=touch/)
   await ctx.close()

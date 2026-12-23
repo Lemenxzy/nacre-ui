@@ -39,11 +39,11 @@ test('侧栏 ↑↓：按住连按时焦点立刻跟着走，停下后只切一�
   const app = await openPage('button')
   await app.press('id:gallery-go-button')
   const t0 = Date.now()
-  for (let i = 0; i < 6; i++) await app.keyboard.press('down')
+  for (let i = 0; i < 7; i++) await app.keyboard.press('down')
   const typed = Date.now() - t0
-  // 图标钮、工具栏按钮、命令面板，然后跨组到输入框、搜索框、表单字段。
+  // 图标钮、工具栏按钮、命令面板，然后跨组到输入框、固定文字、搜索框、表单字段。
   await app.waitFor('id:gallery-page-field')
-  console.log(`KEYS 6 presses ${typed}ms, settled ${Date.now() - t0}ms`)
+  console.log(`KEYS 7 presses ${typed}ms, settled ${Date.now() - t0}ms`)
   expect(app.shows('id:gallery-page-search-field')).toBe(false)
 })
 

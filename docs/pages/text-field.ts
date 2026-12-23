@@ -28,7 +28,7 @@ export const doc: ComponentDoc = {
   ],
   dos: ['列表页顶部的新增入口用 TouchComposer，不在底部放整宽确认钮（键盘会盖住）', '配 Field 给标签与错误文字', '没有可见标签时给 accessibilityLabel', '有长度上限的多行输入开计数'],
   donts: ['占位符代替标签', '只用颜色表示出错', '用它做搜索（用 SearchField）'],
-  related: ['field', 'search-field', 'select'],
+  related: ['field', 'fixed-text-field', 'search-field', 'select'],
   en: {
     title: 'TextField',
     summary: 'Single-line or multiline input. Counts sit at the end of a single-line field or at the bottom right of a multiline field. Set counterWarnAt for a near-limit warning. Validation uses an error border and message. Use SearchField for search.',

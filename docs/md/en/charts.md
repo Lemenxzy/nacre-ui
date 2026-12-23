@@ -89,7 +89,7 @@ export function ColumnChartDaily() {
 
 ### Line / area chart
 
-For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); new data redraws it in place.
+For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); after that new data morphs it from its current shape (300ms), even when the number of slots changes.
 
 ```tsx
 import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
@@ -127,7 +127,7 @@ export function LineChartUsage() {
 
 ### Two lines compared
 
-Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0.
+Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. Give null for slots not reached yet: the line stops there instead of dropping to 0. A gap in the middle breaks the line, with a small dot at each end.
 
 ```tsx
 import { LineChart } from 'nacre-ui'
@@ -162,7 +162,7 @@ export function LineChartCompare() {
 
 ### Sparkline
 
-Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it.
+Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it. New data redraws it without a morph.
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -192,7 +192,7 @@ export function SparklineUsage() {
 
 ### Donut chart
 
-Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”.
+Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”. New data moves each segment, matched by key, from its old angle to the new one (300ms): a removed segment shrinks to 0 where it was, a reordered one shrinks at its old place while it grows at the new one, and the ring stays whole throughout.
 
 ```tsx
 import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
@@ -278,7 +278,9 @@ export function BarListUsage() {
 - Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.
 - Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.
 - LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.
-- Lines draw in and rings grow through a native animated value the Canvas reads, so JS does not redraw while they move; with reduced motion they appear complete.
+- Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.
+- When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.
+- The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line.
 
 ## Do / Don’t
 
@@ -292,6 +294,7 @@ export function BarListUsage() {
 
 - Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)
 - Paint every category in the brand color (it is for the one to emphasize)
+- Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings
 - Build tracks or bars out of Views yourself
 
 ## API
@@ -316,7 +319,7 @@ export function BarListUsage() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` * | `readonly BarListItem[]` | — |  |
-| `labelWidth` | `number` | `96` | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |

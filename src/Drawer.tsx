@@ -8,6 +8,7 @@ import { springMotion } from './motion'
 import type { Leave } from './motion'
 import { overlayStyle } from './surface'
 import type { PartedText } from '../text'
+import { EscapeClose } from './Activity'
 import { SurfaceToneContext } from './cardSurface'
 
 export const DRAWER_MIN = 480
@@ -85,7 +86,9 @@ export function Drawer(props: DrawerProps) {
           props.surfaceRef?.(node)
         }}
         class="flex-1 overflow-hidden bg-popover border-l border-foreground/10" style={overlayStyle()}>
-        <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
+        <EscapeClose.Provider value={props.onDismiss === undefined ? undefined : () => props.onDismiss?.('cancel')}>
+          <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
+        </EscapeClose.Provider>
       </View>
       <If when={dragging()}>
         <View class="absolute top-0 bottom-0 left-0 w-0.5 bg-brand" style={{ transform: [{ translateX: dx }] }} />

@@ -82,14 +82,16 @@ function tooltipStarting(placement: TooltipPlacement = 'bottom'): string {
  * 纯文字悬停提示，给 `tooltip` 用。NSH 的 `tooltip` 只认元素且按原样画：传字符串时没有气泡，什么都看不见，
  * 所以一律经这里包成 components.md 的 Tooltip 外观；空串 / undefined 不挂提示。
  * `shortcut` 是快捷键（`⌃⌘S`），排在文案右侧、淡一档，照 macOS 菜单与工具栏提示；不要拼进文案里。
+ * `gap` 是触发器外侧还画着多少点的装饰（悬停环），提示的间距在默认值上加这么多。
  */
 export function textTooltip(
   text: TooltipContent | null | undefined,
   placement: TooltipPlacement = 'bottom',
   shortcut?: string | null,
+  gap = 0,
 ): JSX.Element | undefined {
   if (!text || !text.length) return undefined
-  return <TextHint text={text} placement={placement} shortcut={shortcut} />
+  return <TextHint text={text} placement={placement} shortcut={shortcut} gap={gap} />
 }
 
 /** 桌面纯图标操作没有可读文字，悬停时显示名称。显式说明与关闭提示的约定两种按钮共用。 */
@@ -102,7 +104,7 @@ export function actionTooltip(
   return textTooltip(props.tooltip ?? fallback, 'bottom', props.shortcut)
 }
 
-function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null }) {
+function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null; gap: number }) {
   const line = (label: string, key: string) => (
     <View class="flex-row items-center justify-between gap-2">
       <Text class={TOOLTIP_TEXT_CLASS} style={TIP_TEXT_STYLE}>{wrapToWidth(label, Math.max(12, TIP_LINE - 8 - estimateWidth(key)))}</Text>
@@ -113,7 +115,7 @@ function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; sh
   // （一排图标逐个读过去），离开、按下收起，不接 Esc（同 AppKit 的 toolTip，Esc 留给输入框和浮层），键盘聚焦立即出现；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
   // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0（照 Panelo）、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
   return (
-    <Tooltip placement={props.placement} offset={props.placement === 'left' || props.placement === 'right' ? 8 : 4} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
+    <Tooltip placement={props.placement} offset={(props.placement === 'left' || props.placement === 'right' ? 8 : 4) + props.gap} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
       style={{ ...tipStyle(), ...TOOLTIP_TRANSITION_STYLE, pointerEvents: 'none' }}
       // 进出场：0.95 + 透明 ↔ 1，150ms，标准缓动，原点在挨着触发器的那一边
       startingClass={popupMotion('hint', props.placement).starting}

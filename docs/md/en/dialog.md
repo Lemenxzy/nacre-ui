@@ -2,12 +2,12 @@
 
 > Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.
 
-Status: stable, Components: Dialog, DialogPanel
+Status: stable, Components: Dialog, DialogPanel, OverlayScope
 
 ## Import
 
 ```tsx
-import { Dialog, DialogPanel } from 'nacre-ui'
+import { Dialog, DialogPanel, OverlayScope } from 'nacre-ui'
 ```
 
 ## Confirmation
@@ -181,6 +181,7 @@ export function DialogWithPresence() {
 - Give long forms width="lg" and let the body scroll
 - Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.
 - For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.
+- In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session.
 
 **Don’t**
 
@@ -233,6 +234,19 @@ export function DialogWithPresence() {
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
 | `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
+
+\* required
+
+### OverlayScope
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `main` | `boolean` | — | 主窗口的根用它，默认 false。主窗口的宿主一直在，只是登记指针进出 |
+| `focused` | `() => boolean` | — | 本窗口是否有键盘焦点（`() => win.state()?.focused !== false`），确认框和提示据此选窗口；不传时沿用外层已提供的 |
+| `onFocusRequest` | `() => void` | — | 右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘 |
+| `class` | `string` | `'flex-1'` |  |
+| `testID` | `string` | — |  |
+| `children` | `JSX.Element` | — | 窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost` |
 
 \* required
 

@@ -7,7 +7,7 @@ import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX } from '../chat/bubbleMetrics'
 import type { ChatMessageProps } from '../chat/ChatMessage'
 
 /**
- * 触控端的消息行（与桌面同一套左右气泡）：对方在左、头像在组首、与组头顶对齐；我方在右、不画头像（屏幕窄，名字和时间写在组头里就分得清）。
+ * 触控端的消息行（与桌面同一套左右气泡）：对方在左、我方在右，两侧头像都在组首、与组头顶对齐（ADR 0095：右侧可能是 AI、其他坐席或自己，靠头像分清）。
  * 组头（名字、时间）在组首气泡外上方，送达状态在气泡内侧（ChatBubble），消息流只按日期插胶囊；没有悬停工具条（操作走长按菜单）
  */
 export function TouchChatMessage(props: ChatMessageProps) {
@@ -18,12 +18,12 @@ export function TouchChatMessage(props: ChatMessageProps) {
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
-  const reserve = () => (!outgoing() && avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
+  const reserve = () => (avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
   return (
     <View
       testID={props.testID}
       ref={(node) => props.viewRef?.(node)}
-      style={{ ...(motion ? motion.style : {}), paddingLeft: 12 + reserve(), paddingRight: 12, transformOrigin: outgoing() ? ['100%', '100%'] : ['0%', '100%'] }}
+      style={{ ...(motion ? motion.style : {}), paddingLeft: 12 + (outgoing() ? 0 : reserve()), paddingRight: 12 + (outgoing() ? reserve() : 0), transformOrigin: outgoing() ? ['100%', '100%'] : ['0%', '100%'] }}
       onContextMenu={props.onContextMenu}
       onLongPress={props.onLongPress}
       focusable={props.focusable}
@@ -56,7 +56,7 @@ export function TouchChatMessage(props: ChatMessageProps) {
             </If>
           </View>
           <If when={props.first === true && reserve() > 0 ? props.avatar : undefined}>
-            <View class="absolute" style={{ top: 0, right: '100%', paddingRight: AVATAR_GAP }}>
+            <View class="absolute" style={outgoing() ? { top: 0, left: '100%', paddingLeft: AVATAR_GAP } : { top: 0, right: '100%', paddingRight: AVATAR_GAP }}>
               {props.avatar}
             </View>
           </If>

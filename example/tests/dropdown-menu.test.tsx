@@ -20,6 +20,23 @@ test('DropdownMenu：点触发器展开，选一项执行并收起；禁用项�
   await app.waitFor('text:分配', { state: 'gone' })
 })
 
+test('DropdownMenu 的项 testID：按权限增减一项，其余项的 testID 不变', async () => {
+  const app = await openPage('dropdown-menu')
+  await app.waitFor('id:example-DropdownMenuConditional')
+  await app.press('id:demo-conditional-trigger')
+  await app.waitFor('id:demo-conditional-follow')
+  expect(app.shows('id:demo-conditional-transfer')).toBe(false)
+  expect(app.shows('id:demo-conditional-end')).toBe(true)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-conditional-follow', { state: 'gone' })
+  await app.press('id:demo-conditional-switch')
+  await app.press('id:demo-conditional-trigger')
+  await app.waitFor('id:demo-conditional-transfer')
+  expect(app.shows('id:demo-conditional-follow')).toBe(true)
+  expect(app.shows('id:demo-conditional-end')).toBe(true)
+  await app.keyboard.press('escape')
+})
+
 test('DropdownMenu：输入框有焦点时用鼠标打开，方向键与回车进菜单、不落进输入框（nsh #3080）', async () => {
   const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-DropdownMenuEntries')
@@ -71,4 +88,16 @@ test('DropdownMenu 子菜单：父行不可选、点了弹出子菜单；键盘�
   await app.waitFor('id:view-menu-list')
   await app.hover('id:view-menu-item-1')
   await app.waitFor('id:view-menu-item-1-sub-list')
+})
+
+test('DropdownMenu 子菜单：禁用的父行淡出、读屏报 disabled，悬停不展开', async () => {
+  const app = await openPage('dropdown-menu')
+  await app.waitFor('id:example-DropdownMenuSubmenu')
+  await app.press('id:example-DropdownMenuSubmenu >> text:视图')
+  await app.waitFor('id:view-menu-list')
+  expect(app.accessibility('id:view-menu-item-2')?.disabled).toBe(true)
+  expect(app.accessibility('id:view-menu-item-1')?.disabled).toBe(false)
+  await app.hover('id:view-menu-item-2')
+  await app.wait(300)
+  expect(app.shows('id:view-menu-item-2-sub-list')).toBe(false)
 })

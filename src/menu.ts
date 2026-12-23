@@ -26,6 +26,8 @@ export type MenuEntry = {
   /** 行首自定义内容（在线点、头像），给了就不画 icon；宽度由调用方给 */
   leading?: JSX.Element
   onSelect?: () => void
+  /** 这一行的 testID：写了就用它，不写是 `${菜单 testID}-item-${序号}`。按权限、状态增减的菜单写上，别的项增减时它不变 */
+  testID?: string
   /** 子菜单：从行旁弹出，→ / Enter 打开、← / Esc 先收子菜单；父行本身不可选，`checked` 表示当前值在子菜单里 */
   submenu?: readonly MenuEntry[]
 }

@@ -4,6 +4,93 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.8 (2026-12-23)
+
+Charts now morph when their data changes, plus colour and clipping fixes. No code change needed; segments and lines drawn with `brand-soft` come out lighter, so refresh any screenshot baselines.
+
+### Improvements
+
+- `LineChart`, `DonutChart`: new data morphs from the current shape instead of redrawing, across a different number of slots too, and several changes in a row do not jump. The donut stays a whole ring while segments are removed or reordered. `ColumnChart` and `BarList` grow from 0 on first show.
+- `LineChart`: the cursor and its dots glide to the next slot with the pointer, and the dots stay on the line, also while the data changes; a gap in the data has a small dot at each end, so it reads as missing data.
+
+### Fixed
+
+- Charts: `brand-soft` was drawn solid on the canvas, so it looked the same as `brand` and did not match its legend dot. Segments and lines in `brand-soft` are now lighter than before.
+- Charts: grid lines were nearly invisible in dark mode; they now use `chart-track`.
+- `LineChart`: “100%” on the y axis was cut to “100…”; after switching to shorter data the cursor still pointed at a slot that was gone. In `ColumnChart` and `BarList` the rest stayed dimmed after the pointed item was gone. Line and column charts now point at the slot under the pointer, and a bar list with no row left there clears pointing.
+
+## 0.5.7 (2026-12-23)
+
+Additions only. Code written for 0.5.6 needs no change.
+
+### Added
+
+- New `FixedTextField` (experimental): a sentence with a piece of text the user can’t change or delete, free to write on both sides. The frame, focus, error and count match `TextField`; longer text wraps and the field grows.
+
+## 0.5.6 (2026-12-23)
+
+Additions only. Code written for 0.5.5 needs no changes.
+
+### Added
+
+- `QueryTable` has `actionsOverflow`, `RowActionsCell` has `overflow`, and `splitActions` and `actionsWidth` take a third argument. The default `absorb` still shows a single extra action inline; `strict` moves it into More, so every row shows the same number of actions.
+- `SectionList` rows accept `revealActions`. With `always` the row actions stay visible and the content makes room for them; by default they still appear on hover or when focus is inside the row.
+
+## 0.5.5 (2026-12-23)
+
+Fixes only; code written for 0.5.4 needs no changes.
+
+### Fixed
+
+- `TitleSelect`: the title's size and line height now sit on the button's own label (`Button` gains `labelClass`), so a 16pt panel title is no longer squeezed into the 12pt label's line height, which clipped descenders such as g and y in English; the pane size also gets its 13pt line height of 20. The title text's testID is `${testID}-label`. While the current value is not yet in `options` (still loading), the width reserved for the longest option is kept and the count no longer shifts left.
+
+## 0.5.4 (2026-12-23)
+
+Adds the panel groups `Dock` and `DockTabs`, and tunes the three list components from 0.5.0 after a design review: spacing, alignment, the stuck-header shadow and the contrast of search matches. No code changes are needed; tests that assert the sizes or colors below may need a look.
+
+### Upgrading
+
+- New color token `brand-text-selected`: if you generate your theme with `theme-import.ts`, run it again after upgrading (`node <nacre-ui>/theme/theme-import.ts --app .`), or `assertTheme()` reports the token as missing. If you write your own skin, give it a value in both light and dark (at least 4.5:1 on the selected fill).
+
+### Added
+
+- New `Dock` (experimental): NSH `DockArea` with the workbench skin, a 48-tall tab bar and only a 1pt line between groups; dragging tabs splits, joins and reorders groups. It comes with `DockIconTab` (a 28 square icon tab), `DockDragPreview` (the drag preview) and `DockDropIndicator` (the drop indicator); `onDropTarget` reports where a drag would land.
+- New `DockTabs` (experimental): a tab bar for switching between panel combinations. A single panel is one icon tab, a combination is a joined tab; icons can be dragged out and inserted beside other entries, reported by `onDetach`. `dockDragValue` reads the panel id from a drag value, for drop targets in the content area.
+- `Avatar` gains `ring` and `ringed`: on desktop hover a pressable avatar draws a brand-colored ring, and its tooltip moves out to keep the usual gap to the ring; when an avatar and a name share one hover state, use `ringed` to control it from the caller. `textTooltip` gains a fourth parameter `gap`.
+
+### Fixed
+
+- `Pill`: the text truncates when its container narrows instead of spilling out of the capsule.
+- `MediaViewer`: drag to pan while zoomed in, press the empty area around the image to close, and the backdrop is now translucent.
+- `DropdownMenu` and context menus: a row with a submenu and `disabled` now fades like other disabled rows and reports disabled to screen readers; its arrow still shows.
+- `Highlight`: in a selected row a match uses `brand-text-selected` (a new token), so the cyan, purple and amber light skins reach 4.5:1 on the selected fill too; in text that is already 500 or 600 (the `ListPreview` title and subject) a match also gets a 1pt dotted underline.
+- `ListPreview`: a one-line excerpt is at least 20 tall too; the title and time are 8 apart only once, and no gap is left when there is no time.
+- `SectionList`: in preview rows with a leading avatar, the avatar's left edge lines up with the header text and sits 12 from the text.
+- `stuckShadow()`: the 0.5pt line on top of the shadow is gone; it is one soft downward shadow (in light, Whale's stuck-header shadow).
+- `TitleSelect`: in a pane header the chevron sits 8 from the count, as a plain title does; the panel size reserves width for 16pt text, so the chevron and count stay put when a shorter data set is chosen. `DropdownMenu` gains `valueFontSize`.
+
+## 0.5.3 (2026-12-23)
+
+Additions only; code written for 0.5.2 needs no changes.
+
+### Added
+
+- Menu items take an optional `testID` (the `MenuEntry` of `DropdownMenu`, the items of `MenuContent`; touch menus too). When set, it is the row's id; otherwise it stays `${menu testID}-item-${index}`. Set it on every item of a menu whose items come and go with permissions or state, and the other items keep their ids. A submenu's row ids are prefixed with the parent row's own id.
+
+## 0.5.2 (2026-12-23)
+
+In apps with several windows, confirmations, context menus and toasts now show in the window that triggered them. Single-window apps and phones need no change and behave as before.
+
+### Added
+
+- `OverlayScope` (experimental): wrap the root of each window in it, with its own `ContextMenuHost` and `ToastHost` inside. `focused` tells whether the window has the keyboard focus; the main window also passes `main`. When a window closes, its unanswered confirmations resolve to false and its remaining toasts move to the main window.
+- `confirmDialog`, `confirmAt`, `confirmNear`, `openContextMenu` and `toast.show` take an optional `window`. Without it they use the most recently focused window, and context menus use the window under the pointer; `'main'` always means the main window.
+- `useOverlayWindow()` and `activeOverlayWindow()` (experimental): get the window in a component body or in an event handler, and pass it as `window` when asking after a request, so the question shows where it was started even if the user has switched windows.
+
+### Fixed
+
+- `Dialog`: with a dialog open in each of two windows, Escape closes the one in the focused window.
+
 ## 0.5.0 (2026-12-23)
 
 Three new list components (all experimental) and a few detail changes. Code written for 0.4.0 needs no changes; tests that assert the looks below may need a look.

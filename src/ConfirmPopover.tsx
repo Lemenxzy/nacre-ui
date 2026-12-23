@@ -5,6 +5,8 @@ import { IconButton } from './IconButton'
 import type { IconButtonProps } from './IconButton'
 import { Popover } from './Popover'
 import type { PopoverPlacement, PopoverTriggerState } from './Popover'
+import { overlayTarget, perOverlayWindow, useOverlayWindow } from './overlayWindow'
+import type { OverlayTarget } from './overlayWindow'
 import { TEXT_SIZE } from './textSize'
 import { uiText } from '../text'
 
@@ -133,9 +135,15 @@ export function ConfirmPopover(props: ConfirmPopoverProps) {
   )
 }
 
-export type ConfirmAtOptions = Omit<ConfirmPopoverProps, 'trigger' | 'onConfirm' | 'onOpenChange' | 'defaultOpen' | 'placement' | 'align'>
+export type ConfirmAtOptions = Omit<ConfirmPopoverProps, 'trigger' | 'onConfirm' | 'onOpenChange' | 'defaultOpen' | 'placement' | 'align'> & {
+  /** 坐标属于哪个窗口（多窗口应用）：默认最近聚焦的窗口，取值同 `confirmDialog` 的 `window` */
+  window?: OverlayTarget
+}
 type PendingConfirm = { id: number; at: { x: number; y: number }; options: ConfirmAtOptions; settle: (ok: boolean) => void }
-const pendingConfirm = signal<PendingConfirm | null>(null)
+const confirms = perOverlayWindow(
+  () => signal<PendingConfirm | null>(null),
+  (pending) => untracked(pending)?.settle(false),
+)
 let confirmSeq = 0
 
 /**
@@ -143,6 +151,9 @@ let confirmSeq = 0
  * 给没有按钮可挂的入口用：右键菜单里选了「删除」，气泡就在右键的位置弹出（ContextMenuHost 一并挂着它的宿主）
  */
 export function confirmAt(at: { x: number; y: number }, options: ConfirmAtOptions): Promise<boolean> {
+  const window = overlayTarget(options.window, 'menu')
+  if (!window) return Promise.resolve(false)
+  const pendingConfirm = confirms(window)
   untracked(pendingConfirm)?.settle(false)
   return new Promise<boolean>((resolve) => {
     const id = ++confirmSeq
@@ -166,14 +177,18 @@ export function confirmAt(at: { x: number; y: number }, options: ConfirmAtOption
  * align end（默认）右缘对齐按钮、往左展开，start 左缘对齐。量不到按钮（已卸载）时 resolve false
  */
 export async function confirmNear(anchor: ViewRef | undefined, options: ConfirmAtOptions, align: 'start' | 'end' = 'end'): Promise<boolean> {
+  // 量按钮要等一拍，窗口在等之前定下来
+  const window = overlayTarget(options.window, 'menu')
+  if (!window) return false
   const box = await anchor?.measure().catch(() => undefined)
   if (!box) return false
   const x = align === 'end' ? box.pagePosition.x + box.bounds.size.width - CONFIRM_WIDTH : box.pagePosition.x
-  return confirmAt({ x, y: box.pagePosition.y + box.bounds.size.height + 4 }, options)
+  return confirmAt({ x, y: box.pagePosition.y + box.bounds.size.height + 4 }, { ...options, window })
 }
 
-/** confirmAt 的宿主：锚在给的点上，挂在应用根（由 ContextMenuHost 带上） */
+/** confirmAt 的宿主：锚在给的点上，每个窗口一份（由 ContextMenuHost 带上） */
 export function ConfirmAtHost() {
+  const pendingConfirm = confirms(useOverlayWindow())
   return (
     <Each of={pendingConfirm() ? [pendingConfirm() as PendingConfirm] : []} key={(p) => p.id}>
       {(p) => (

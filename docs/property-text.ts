@@ -194,6 +194,12 @@ const english: Record<string, Record<string, string>> = {
     onRetry: 'Called when the user activates the retry button.',
     testID: 'Identifier for the row. The retry button adds the -retry suffix.',
   },
+  QueryTable: {
+    actionsOverflow: 'What happens when only one action is left over. absorb also shows it inline; strict moves it into More. Use strict when rows have different numbers of actions and every row should show the same number.',
+  },
+  RowActionsCell: {
+    overflow: 'What happens when only one action is left over. absorb also shows it inline; strict moves it into More, so every row shows the same number.',
+  },
   Button: {
     variant: 'Visual treatment. Use primary for the main action. The default is secondary.',
     size: 'Control size. The default is sm. Use inline to place an action in a line of text.',
@@ -207,6 +213,7 @@ const english: Record<string, Record<string, string>> = {
     onPress: 'Receives the press event, including modifier keys.',
     round: 'Uses a pill shape.',
     labelTestID: 'Test identifier for the label when its text changes.',
+    labelClass: 'Size and color classes for the label itself, with the line height that comes with the size. Used by title-style buttons such as TitleSelect: a larger nested Text would be squeezed into the label line height and lose its descenders.',
     align: 'Center the contents by default. Use start to keep changing text aligned in a wide button.',
     icon: 'Leading icon name or render function. The spinner replaces it while loading.',
     trailingIcon: 'Icon after the label, such as a disclosure chevron.',

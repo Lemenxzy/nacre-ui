@@ -1,9 +1,10 @@
 import { Canvas, View, createAnimatedValue, effect, reduceMotion, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { controlRadius, densityStep } from './controlMetrics'
-import { chartColor, chartGap, chartInk, createDrawIn, DRAW_IN } from './chartKit'
+import { chartColor, chartGap, chartInk, DRAW_IN } from './chartKit'
 import type { ChartTone } from './chartKit'
-import { DURATION, EASE } from './motionTokens'
+import { MORPH, createMorph } from './chartMotion'
+import { RING_STRIDE, refitRing, ringCoords } from './chartRing'
 
 export type DonutSegment = {
   key: string
@@ -41,15 +42,18 @@ const segmentGap = () => 0.04 * chartGap() / 6
 
 /**
  * 环形图：几段占比围成一圈，圆心放总数或要说的那个比例。底下有一圈淡色底轨，全为 0 时只剩底轨。
- * 第一次出现时各段从 12 点钟方向顺时针一起长出来（原生动画，600ms 软落定）；减少动态效果时直接画完。
+ * 第一次出现时各段从 12 点钟方向顺时针一起长出来（原生动画，600ms 软落定），之后换数据各段从此刻的位置转到新位置（300ms），任何一帧都是完整的一圈：
+ * 删掉的段在原处收到 0，换了顺序的段在旧位置收掉、同时在新位置长出来；减少动态效果时直接到位。
  * 段数超过 5 段读不清，把小的合成「其他」；占比的数值与图例由调用方放在旁边（BarList 或几行文字）
  */
 export function DonutChart(props: DonutChartProps) {
   const diameter = () => props.size ?? 120 + densityStep() * 4
   const thickness = () => props.thickness ?? Math.min(diameter() / 2, 12 + densityStep())
-  const drawIn = createDrawIn()
-  drawIn.start()
-  const total = () => props.segments.reduce((sum, s) => sum + Math.max(0, s.value), 0)
+  const morph = createMorph(() => {
+    const to = ringCoords(props.segments.map((s) => s.value), segmentGap() / TAU)
+    const meta = props.segments.map((s) => ({ key: s.key, look: s.tone }))
+    return { to, base: to.map(() => 0), meta, id: JSON.stringify(meta.map((s) => s.key)) }
+  }, refitRing)
   const describe = (s: DonutSegment) => props.describe?.(s) ?? `${s.label} ${s.value}`
   return (
     <View
@@ -73,22 +77,14 @@ export function DonutChart(props: DonutChartProps) {
           cx.arc(c, c, r, 0, TAU)
           cx.strokeStyle = chartInk('chart-track')
           cx.stroke()
-          const sum = total()
-          if (sum <= 0) return
-          const shown = props.segments.filter((s) => s.value > 0)
-          const gap = shown.length > 1 ? segmentGap() : 0
-          let from = 0
-          for (const s of shown) {
-            const sweep = (s.value / sum) * TAU
-            const start = from
-            from += sweep
-            // 太窄的段不留缝（否则缝比段还宽），整段照画
-            const cut = sweep > gap * 2 ? gap : 0
+          const angle = (turn: number) => TOP + turn * TAU
+          morph.meta()?.forEach(({ key, look }, i) => {
+            const live = props.segments.find((s) => s.key === key)
             cx.beginPath()
-            cx.arc(c, c, r, drawIn.progress.mul(start + cut / 2).add(TOP), drawIn.progress.mul(start + sweep - cut / 2).add(TOP))
-            cx.strokeStyle = chartColor(s.tone)
+            cx.arc(c, c, r, morph.at(i * RING_STRIDE + 2, angle), morph.at(i * RING_STRIDE + 3, angle))
+            cx.strokeStyle = chartColor(live ? live.tone : look)
             cx.stroke()
-          }
+          })
         }}
       />
       {props.children}
@@ -118,9 +114,6 @@ export type ProgressRingProps = {
   testID?: string
 }
 
-/** 换值时环从原位置走到新位置：300ms 软落定（同 ColumnChart 的柱子） */
-const MOVE = { duration: DURATION.layoutBudget, easing: [...EASE.soft] as [number, number, number, number] }
-
 /**
  * 进度环：一个比例（解决率、目标完成度）。底轨一整圈，进度从 12 点钟方向顺时针、圆头。
  * 第一次出现时从 0 长到值（600ms），之后换值从原位置过渡（300ms），都是原生动画；减少动态效果时直接到位
@@ -135,7 +128,7 @@ export function ProgressRing(props: ProgressRingProps) {
     const target = clamp(props.value)
     untracked(() => {
       if (reduceMotion()) shown.set(target)
-      else void shown.timing(target, first ? DRAW_IN : MOVE)
+      else void shown.timing(target, first ? DRAW_IN : MORPH)
       first = false
     })
   })
@@ -160,8 +153,8 @@ export function ProgressRing(props: ProgressRingProps) {
           cx.arc(c, c, r, 0, TAU)
           cx.strokeStyle = chartInk('chart-track')
           cx.stroke()
-          // 值为 0 时不画（圆头的零长弧会留一个点）
-          if (clamp(props.value) <= 0) return
+          // 退到 0 时最后一小段淡掉：圆头的零长弧会留一个点
+          cx.globalAlpha = shown.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' })
           cx.lineCap = controlRadius('sm') > 0 ? 'round' : 'butt'
           cx.beginPath()
           cx.arc(c, c, r, TOP, shown.mul(TAU).add(TOP))

@@ -129,6 +129,10 @@ type StackedPair = { fg: string; ground: string; layers: Array<[string, number]>
 const STACKED_PAIRS: StackedPair[] = [
   ...['warning', 'destructive', 'success', 'info'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.1]], where: '选中行里的浅底标签' })),
   ...['warning', 'destructive'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.14]], where: '选中行里的交互标签' })),
+  // 选中行可能落在窗口底、浮层、卡片、次级面（Card muted）上，或叠在 fill-subtle 淡底上；贴边行用 row-selected
+  ...['background', 'popover', 'card', 'secondary'].map((ground): StackedPair => ({ fg: 'brand-text-selected', ground, layers: [['selected-tint', 1]], where: '选中行里的搜索命中' })),
+  { fg: 'brand-text-selected', ground: 'background', layers: [['fill-subtle', 1], ['selected-tint', 1]], where: '淡底上选中行里的搜索命中' },
+  { fg: 'brand-text-selected', ground: 'background', layers: [['row-selected', 1]], where: '贴边选中行里的搜索命中' },
 ]
 
 /**

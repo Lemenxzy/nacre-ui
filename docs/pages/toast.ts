@@ -20,7 +20,7 @@ export const doc: ComponentDoc = {
     '鼠标停在提示上时暂停计时，离开后按剩余时间继续（至少再停 1 秒）。',
     '手机端的失败横幅不自动消失，关闭键 40pt；轻提示胶囊点一下就收起。',
   ],
-  dos: ['先问界面上看不看得出结果：看得出就不弹（行移走、计数变就是反馈）', '复制到剪贴板、要等对方确认这类看不出结果的成功传 essential: true', '错误给重试动作', '同类请求错误用 key 去重', '文案写结果（「已转接给陈智源」），不写「操作成功」', 'ToastHost 只在应用根上挂一次'],
+  dos: ['先问界面上看不看得出结果：看得出就不弹（行移走、计数变就是反馈）', '复制到剪贴板、要等对方确认这类看不出结果的成功传 essential: true', '错误给重试动作', '同类请求错误用 key 去重', '文案写结果（「已转接给陈智源」），不写「操作成功」', 'ToastHost 只在应用根上挂一次；多窗口应用在每个窗口的 OverlayScope 里各挂一次，提示显示在最近聚焦的窗口，窗口关闭时移到主窗口'],
   donts: ['为已经看得到的结果再弹一条「操作成功」', '表单校验错误只放在提示里（贴在字段旁边）', '用来要用户做决定（用对话框）', '把必须看到的信息只放在提示里（几秒就消失）', '同一时刻连弹多条同类提示'],
   related: ['dialog', 'empty-state'],
   en: {
@@ -39,7 +39,7 @@ export const doc: ComponentDoc = {
       'The timer pauses while the pointer is over a toast and resumes with the remaining time when it leaves (at least 1 more second).',
       'On touch devices failure banners never dismiss themselves and have a 40pt close button; a notice pill collapses on tap.',
     ],
-    dos: ['First ask whether the result shows on screen: if it does, don’t toast (a row leaving, a count changing is the feedback)', 'Pass essential: true for successes the screen can’t show, such as copying to the clipboard or waiting for the other side to confirm', 'Give errors a retry action', 'Deduplicate repeated request errors with key', 'Write the result (“Transferred to Chen Zhiyuan”), not “Success”', 'Mount ToastHost only once, at the app root'],
+    dos: ['First ask whether the result shows on screen: if it does, don’t toast (a row leaving, a count changing is the feedback)', 'Pass essential: true for successes the screen can’t show, such as copying to the clipboard or waiting for the other side to confirm', 'Give errors a retry action', 'Deduplicate repeated request errors with key', 'Write the result (“Transferred to Chen Zhiyuan”), not “Success”', 'Mount ToastHost only once, at the app root; in an app with several windows, mount one inside each window’s OverlayScope: toasts show in the most recently focused window and move to the main window when it closes'],
     donts: ['Add a “Success” toast for a result already visible', 'Put form validation errors only in a toast (show them next to the field)', 'Ask the user to make a decision (use a dialog)', 'Put must-see information only in a toast (it disappears in seconds)', 'Fire several similar toasts at once'],
   },
 }

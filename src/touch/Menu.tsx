@@ -62,7 +62,7 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
             when={item().type === 'separator'}
             else={
               <If when={item().type !== 'heading'} else={<Text class={`px-3 py-1.5 truncate ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': !!props.inverse }}>{item().label}</Text>}>
-                <TouchMenuRow testID={itemTestID() ? `${itemTestID()}-item-${rowIndex(index())}` : undefined} item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} inverse={!!props.inverse} onDone={props.onDone} onOpen={() => parent.set({ item: item(), row: rowIndex(index()) })} />
+                <TouchMenuRow testID={item().testID ?? (itemTestID() ? `${itemTestID()}-item-${rowIndex(index())}` : undefined)} item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} inverse={!!props.inverse} onDone={props.onDone} onOpen={() => parent.set({ item: item(), row: rowIndex(index()) })} />
               </If>
             }
           >

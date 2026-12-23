@@ -99,6 +99,22 @@ test('Avatar onPress：是按钮，读 label 与展开态，点一下触发', as
   await shotOf(app, '/tmp/loc-sync/gaps/avatar-dark.png')
 })
 
+test('Avatar ring：悬停才出环，提示与环的间距等于普通提示与头像的间距', async () => {
+  const app = await openPage('avatar')
+  await app.waitFor('id:example-AvatarRing')
+  await app.scroll('id:gallery-scroll', Math.max(0, app.layout('id:avatar-ring')!.y - 360))
+  const gapOf = async (id: string, hint: string) => {
+    await app.hover(`id:${id}`)
+    await app.waitFor(`text:${hint}`)
+    const avatar = app.layout(`id:${id}`)!
+    const text = app.layout(`text:${hint}`)!
+    return avatar.y - (text.y + text.height)
+  }
+  const plain = await gapOf('avatar-no-ring', '查看客户详情：黄诗涵')
+  const ringed = await gapOf('avatar-ring', '查看客户详情：陈智源')
+  expect(ringed - plain).toBe(4)
+})
+
 test('Avatar：一个地址加载失败后换了地址，重新加载新图', async () => {
   const app = await open('./fixtures/avatar-src.tsx', { platform: 'macos', width: 400, height: 300 })
   await app.waitFor('id:av')

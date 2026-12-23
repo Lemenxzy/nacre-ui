@@ -124,6 +124,17 @@ const cases: Case[] = [
     output: '叠在 background（选中行里的交互标签）',
   },
   {
+    // brand-text-selected 单看白底够深，叠上 8% 黑的选中底后不到 4.5
+    name: '选中行里的搜索命中：叠色后对比度不足',
+    source: source(),
+    extensions: extensions({ tokens: { ...BRAND,
+      'selected-tint': { note: '选中底', light: 'rgba(0,0,0,0.08)', dark: 'rgba(255,255,255,0.11)' },
+      'brand-text-selected': { note: '选中行的品牌字', light: '#007a7a', dark: '#00caca' },
+    } }),
+    ok: false,
+    output: '叠在 background（选中行里的搜索命中）',
+  },
+  {
     name: '多余的豁免要删',
     source: source(),
     extensions: extensions({ contrastWaivers: [{ fg: 'foreground', bg: 'background', mode: 'light', min: 3, reason: 'x' }] }),

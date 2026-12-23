@@ -77,7 +77,7 @@ export function DropdownMenuEntries() {
 
 ### 子菜单
 
-submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。只嵌一级，再深改用对话框或独立页面。
+submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。暂时没有可选项时给 disabled，父行淡出、保留箭头、不展开。只嵌一级，再深改用对话框或独立页面。
 
 手机：手机上点父行在原面板里换成子菜单的项。
 
@@ -110,6 +110,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
+          { label: '分组方式', disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -120,7 +121,7 @@ export function DropdownMenuSubmenu() {
 
 ### 条件项
 
-items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。
+items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。给了菜单 `testID` 时，项的 id 默认是 `${testID}-item-${序号}`，中间少一项，后面的序号都会变；会增减的菜单在每一项上写 `testID`，别的项增减时它不变（MenuContent 同样）。
 
 ```tsx
 import { signal, Text, View } from 'nsh'
@@ -131,21 +132,22 @@ export function DropdownMenuConditional() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <DropdownMenu
+        testID="demo-conditional-menu"
         align="start"
         trigger={(open) => (
-          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+          <Button testID="demo-conditional-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
             会话操作
           </Button>
         )}
         items={() => [
-          { label: '标记为待跟进', icon: 'star', onSelect: () => {} },
-          canTransfer() && { label: '转接给其他坐席', icon: 'reply', onSelect: () => {} },
+          { testID: 'demo-conditional-follow', label: '标记为待跟进', icon: 'star', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: '转接给其他坐席', icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
-          { label: '结束会话', icon: 'close', destructive: true, onSelect: () => {} },
+          { testID: 'demo-conditional-end', label: '结束会话', icon: 'close', destructive: true, onSelect: () => {} },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>有转接权限</Text>
-      <Switch checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="有转接权限" />
+      <Switch testID="demo-conditional-switch" checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="有转接权限" />
     </View>
   )
 }
@@ -184,7 +186,7 @@ export function DropdownMenuLongPress() {
 
 ### 右键菜单
 
-openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
+openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）；多窗口应用在每个窗口的 OverlayScope 里各挂一次，菜单弹在指针所在的窗口。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
 
 手机：手机没有右键：长按用 LongPressMenu。
 
@@ -321,7 +323,7 @@ export function MenuContentUsage() {
             { label: '转接', icon: 'reply' },
             { label: '导出记录', icon: 'download', disabled: true },
             { type: 'separator' },
-            { label: '结束会话', icon: 'close', destructive: true },
+            { testID: 'demo-menuc-end', label: '结束会话', icon: 'close', destructive: true },
           ]}
         />
       </Popover>
@@ -463,6 +465,7 @@ export function MenuContentValue() {
 | `offset` | `number` | — |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
 | `selectLike` | `boolean` | — | 触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44 |
+| `valueFontSize` | `number` | `13` | 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16） |
 | `testID` | `string` | — | 菜单行是 `${testID}-item-${n}`（只数可选的行），行区是 `${testID}-list`；触控端同名 |
 
 \* 必填
@@ -477,7 +480,7 @@ export function MenuContentValue() {
 | `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
 | `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
 | `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
-| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
 | `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
 
 \* 必填

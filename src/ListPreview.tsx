@@ -68,13 +68,15 @@ export function ListPreview(props: ListPreviewProps) {
   const hasSubject = () => !!props.subject
   return (
     <View testID={props.testID} class={`gap-1 min-w-0 ${props.class ?? ''}`}>
+      {/* 标题与标记是一块可收缩的左区，时间独立靠右：两者最少隔 8，没有时间时不留空 */}
       <View class="min-h-5 flex-row items-center gap-2 min-w-0">
-        <Highlight testID={sub(props.testID, 'title')} text={props.title} keyword={props.keyword} showFullText
-          class={`shrink min-w-0 ${TEXT_SIZE.bodyLg} font-semibold text-foreground`} />
-        <If when={present(marks())}>
-          <View class="shrink-0 flex-row items-center gap-1">{marks() as JSX.Element}</View>
-        </If>
-        <View class="flex-1" />
+        <View class="flex-1 min-w-0 flex-row items-center gap-2">
+          <Highlight testID={sub(props.testID, 'title')} text={props.title} keyword={props.keyword} showFullText
+            class={`shrink min-w-0 ${TEXT_SIZE.bodyLg} font-semibold text-foreground`} />
+          <If when={present(marks())}>
+            <View class="shrink-0 flex-row items-center gap-1">{marks() as JSX.Element}</View>
+          </If>
+        </View>
         <If when={props.time}>
           <Text testID={sub(props.testID, 'time')} class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}
             tooltip={props.timeTooltip ? textTooltip(props.timeTooltip) : undefined}>
@@ -94,8 +96,11 @@ export function ListPreview(props: ListPreviewProps) {
         </View>
       </If>
       <If when={props.excerpt}>
-        <Highlight testID={sub(props.testID, 'excerpt')} text={props.excerpt ?? ''} keyword={props.keyword} showFullText
-          lines={props.excerptLines ?? 2} class={`${TEXT_SIZE.smallLoose} text-muted-foreground`} />
+        {/* 单行摘要也至少 20 高，和其余各行一致；两行时按宽松行高撑开 */}
+        <View class="min-h-5 justify-center min-w-0">
+          <Highlight testID={sub(props.testID, 'excerpt')} text={props.excerpt ?? ''} keyword={props.keyword} showFullText
+            lines={props.excerptLines ?? 2} class={`${TEXT_SIZE.smallLoose} text-muted-foreground`} />
+        </View>
       </If>
       <Each of={(props.details ?? []).filter(present)} key="index">
         {(detail, i) => <Detail detail={detail()} testID={sub(props.testID, `detail-${i()}`)} />}

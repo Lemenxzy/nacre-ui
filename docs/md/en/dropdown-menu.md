@@ -77,7 +77,7 @@ export function DropdownMenuEntries() {
 
 ### Submenu
 
-submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Nest one level only; deeper choices belong in a dialog or a page.
+submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Give disabled when nothing can be chosen for now: the row fades, keeps its arrow and does not open. Nest one level only; deeper choices belong in a dialog or a page.
 
 Phone: On phones a tap on the parent row replaces the panel's items with the submenu's.
 
@@ -110,6 +110,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
+          { label: 'Group by', disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -120,7 +121,7 @@ export function DropdownMenuSubmenu() {
 
 ### Conditional items
 
-items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped.
+items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped. With a menu `testID`, an item id defaults to `${testID}-item-${index}`, so removing one item shifts the ids after it. For a menu whose items come and go, set `testID` on each item and it stays the same when others appear or disappear (MenuContent works the same way).
 
 ```tsx
 import { signal, Text, View } from 'nsh'
@@ -131,21 +132,22 @@ export function DropdownMenuConditional() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <DropdownMenu
+        testID="demo-conditional-menu"
         align="start"
         trigger={(open) => (
-          <Button variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+          <Button testID="demo-conditional-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
             Chat actions
           </Button>
         )}
         items={() => [
-          { label: 'Mark for follow-up', icon: 'star', onSelect: () => {} },
-          canTransfer() && { label: 'Transfer to another agent', icon: 'reply', onSelect: () => {} },
+          { testID: 'demo-conditional-follow', label: 'Mark for follow-up', icon: 'star', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: 'Transfer to another agent', icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
-          { label: 'End chat', icon: 'close', destructive: true, onSelect: () => {} },
+          { testID: 'demo-conditional-end', label: 'End chat', icon: 'close', destructive: true, onSelect: () => {} },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Can transfer</Text>
-      <Switch checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="Can transfer" />
+      <Switch testID="demo-conditional-switch" checked={canTransfer()} onChange={(next) => canTransfer.set(next)} accessibilityLabel="Can transfer" />
     </View>
   )
 }
@@ -184,7 +186,7 @@ export function DropdownMenuLongPress() {
 
 ### Context menu
 
-openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost). For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033); for “Delete” in a “…” dropdown, confirmNear(the trigger’s ViewRef, …) shows it under the trigger button.
+openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost); in an app with several windows, mount one inside each window’s OverlayScope and the menu opens in the window under the pointer. For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033); for “Delete” in a “…” dropdown, confirmNear(the trigger’s ViewRef, …) shows it under the trigger button.
 
 Phone: Phones have no right-click: use LongPressMenu for long presses.
 
@@ -322,7 +324,7 @@ export function MenuContentUsage() {
             { label: 'Transfer', icon: 'reply' },
             { label: 'Export history', icon: 'download', disabled: true },
             { type: 'separator' },
-            { label: 'End chat', icon: 'close', destructive: true },
+            { testID: 'demo-menuc-end', label: 'End chat', icon: 'close', destructive: true },
           ]}
         />
       </Popover>
@@ -464,6 +466,7 @@ export function MenuContentValue() {
 | `offset` | `number` | — |  |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
 | `selectLike` | `boolean` | — | 触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44 |
+| `valueFontSize` | `number` | `13` | 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16） |
 | `testID` | `string` | — | 菜单行是 `${testID}-item-${n}`（只数可选的行），行区是 `${testID}-list`；触控端同名 |
 
 \* required
@@ -478,7 +481,7 @@ export function MenuContentValue() {
 | `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
 | `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
 | `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
-| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
+| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
 | `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
 
 \* required

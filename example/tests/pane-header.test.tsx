@@ -208,3 +208,35 @@ test('TitleSelect：标题即切换，文字对齐栏头内边，选另一项换
   expect(app.texts()).toContain('86')
   expect(app.texts()).not.toContain('1,160')
 })
+
+test('TitleSelect 的间距与留宽：箭头到计数与纯文字标题到计数同为 8；panel 档 16 号标题按最长选项留宽，换成短的箭头和计数不挪', async () => {
+  const app = await openPage('pane-header')
+  await app.waitFor('id:demo-source-title')
+  const plainGap = app.layout('id:demo-pane-detail')!.x - (app.layout('id:demo-pane-title')!.x + app.layout('id:demo-pane-title')!.width)
+  // 箭头是按钮里最右边的那个子视图（图标没有 testID，从布局树里取）
+  type Node = { testID?: string; frame: { x: number; y: number; width: number; height: number }; children: Node[] }
+  const find = (nodes: Node[]): Node | undefined => {
+    for (const node of nodes) {
+      if (node.testID === 'demo-source-title') return node
+      const hit = find(node.children)
+      if (hit) return hit
+    }
+  }
+  const leaves = (node: Node): Node[] => (node.children.length ? node.children.flatMap(leaves) : [node])
+  const parts = leaves(find(app.layoutTree() as Node[])!)
+  const chevron = parts.reduce((a, b) => (b.frame.x > a.frame.x ? b : a)).frame
+  const count = app.layout('id:demo-source-detail')!
+  expect(Math.round(count.x - (chevron.x + chevron.width))).toBe(Math.round(plainGap))
+
+  await app.waitFor('id:demo-hotline-title')
+  const long = app.layout('id:demo-hotline-title >> text:香港热线')!
+  const button = app.layout('id:demo-hotline-title')!
+  const before = app.layout('id:demo-hotline-detail')!
+  // 「香港热线」16 号四个字放得下，不截断
+  expect(long.width).toBeGreaterThanOrEqual(60)
+  await app.press('id:demo-hotline-title')
+  await app.press('id:demo-hotline-title-menu-item-1')
+  await app.waitFor('id:demo-hotline-title >> text:新加坡')
+  expect(app.layout('id:demo-hotline-title')!.width).toBe(button.width)
+  expect(app.layout('id:demo-hotline-detail')!.x).toBe(before.x)
+})

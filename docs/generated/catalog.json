@@ -645,6 +645,7 @@
       "status": "stable",
       "related": [
         "field",
+        "fixed-text-field",
         "search-field",
         "select"
       ],
@@ -690,6 +691,46 @@
           "fn": "TextFieldAffixes",
           "title": "前后附加",
           "en": "Leading and trailing"
+        }
+      ]
+    },
+    {
+      "key": "fixed-text-field",
+      "kind": "component",
+      "group": "输入与选择",
+      "groupEn": "Inputs",
+      "title": "固定文字 FixedTextField",
+      "en": "FixedTextField",
+      "summary": "一句话里夹一段用户改不了、也删不掉的文字，前后随便写，比如「您可以点击 转人工 联系客服」。外框、聚焦、出错、字数和 TextField 同一套。",
+      "summaryEn": "A sentence with a piece of text the user can’t change or delete, free to write on both sides, such as “Tap Live agent to reach us”. The frame, focus, error and count match TextField.",
+      "components": [
+        "FixedTextField"
+      ],
+      "status": "experimental",
+      "related": [
+        "text-field",
+        "field"
+      ],
+      "examples": [
+        {
+          "fn": "FixedTextFieldUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "FixedTextFieldStates",
+          "title": "状态",
+          "en": "States"
+        },
+        {
+          "fn": "FixedTextFieldLong",
+          "title": "写满一行",
+          "en": "Longer than one line"
+        },
+        {
+          "fn": "FixedTextFieldSizes",
+          "title": "尺寸",
+          "en": "Sizes"
         }
       ]
     },
@@ -1518,6 +1559,11 @@
           "fn": "AvatarPressable",
           "title": "可点头像",
           "en": "Pressable avatar"
+        },
+        {
+          "fn": "AvatarRing",
+          "title": "悬停环",
+          "en": "Hover ring"
         }
       ]
     },
@@ -1985,6 +2031,46 @@
           "fn": "DividerInCard",
           "title": "卡片里的分组",
           "en": "Groups in a card"
+        }
+      ]
+    },
+    {
+      "key": "dock",
+      "kind": "component",
+      "group": "布局与容器",
+      "groupEn": "Layout",
+      "title": "面板组 Dock",
+      "en": "Dock",
+      "summary": "可拖动组合的面板区：左右、上下分栏里嵌套页签组，拖页签可以拆组、并组、调顺序，分隔条可拖。是 NSH DockArea 套上工作台皮肤：页签栏 48 高、底部 1pt 线，组之间只有分隔条的发丝线。参照 GPUI 的 dock 与 VS Code 的编辑器组；面板不关闭、不缩放时给 panels 写 closable: false、zoomable: false。",
+      "summaryEn": "A panel area the user arranges by dragging: tab groups nested in side-by-side or stacked splits; dragging a tab splits, joins or reorders groups, and the split handles resize them. It is NSH DockArea with the workbench skin: a 48-tall tab bar with a 1pt line below, and only the handle hairline between groups. Modeled on GPUI docks and VS Code editor groups; give closable: false and zoomable: false in panels when panels never close or zoom.",
+      "components": [
+        "Dock",
+        "DockTabs",
+        "DockIconTab",
+        "DockDragPreview",
+        "DockDropIndicator"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "related": [
+        "tabs",
+        "pane-header"
+      ],
+      "examples": [
+        {
+          "fn": "DockUsage",
+          "title": "用法",
+          "en": "Usage"
+        },
+        {
+          "fn": "DockParts",
+          "title": "组成部分",
+          "en": "Parts"
+        },
+        {
+          "fn": "DockTabsDemo",
+          "title": "页签栏 DockTabs",
+          "en": "DockTabs"
         }
       ]
     },
@@ -2725,7 +2811,8 @@
       "summaryEn": "Interrupts the current task when the user has to decide or fill in a short form. A centered card over a scrim: title, description, scrolling body and a row of buttons.",
       "components": [
         "Dialog",
-        "DialogPanel"
+        "DialogPanel",
+        "OverlayScope"
       ],
       "status": "stable",
       "related": [
@@ -2811,6 +2898,7 @@
       "components": [
         "TouchSheet",
         "TouchSheetFrame",
+        "TouchPageSheet",
         "TouchSearchField",
         "TouchTrigger"
       ],
@@ -2826,6 +2914,11 @@
           "fn": "TouchSheetSearch",
           "title": "搜索并选择",
           "en": "Search and select"
+        },
+        {
+          "fn": "TouchPageSheetForm",
+          "title": "带顶栏的表单弹层",
+          "en": "Form sheet with a header"
         }
       ]
     },
@@ -3363,5 +3456,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 170
+  "componentCount": 178
 }

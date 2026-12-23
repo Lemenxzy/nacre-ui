@@ -630,7 +630,7 @@ test('FilterChip（树形）：勾选框的点击区从行内边距 8 之后起�
   // 勾选框的点击区从行内边距 8 之后起（选项从菜单左边排，不再有让出的那段）
   expect(box.x).toBe(row.x + 8)
   expect(app.accessibility('id:filter-tree-aml')?.checked).toBe('false')
-  // 点在点击区左端（离左沿 5）
+  // 保留坐标：测的就是点击区左端的命中（离左沿 5）
   await app.press('id:filter-tree-aml', { position: { x: 5, y: box.height / 2 } })
   expect(app.accessibility('id:filter-tree-aml')?.checked).toBe('true')
   await app.keyboard.press('escape')
@@ -1952,6 +1952,25 @@ test('DropdownMenu 子菜单：在父菜单旁弹出，第一行比父行低一�
   expect(Math.round(list.x - 1 + list.width + 2 - (check.x + check.width / 2))).toBe(CHECK_CENTER_FROM_RIGHT)
   await app.keyboard.press('escape')
   await app.keyboard.press('escape')
+})
+
+test('TitleSelect panel 档（16 号标题）：浮层同样贴触发器左沿，选项从菜单左边排；换成短的数据源后触发器宽不变，浮层位置不动', async () => {
+  const app = await openPage('pane-header')
+  await reveal(app, 'id:demo-hotline-title')
+  const trigger = app.layout('id:demo-hotline-title')!
+  await app.press('id:demo-hotline-title')
+  await app.waitFor('id:demo-hotline-title-menu-list')
+  const list = app.layout('id:demo-hotline-title-menu-list')!
+  expect(list.x).toBe(trigger.x + 1)
+  expect(app.layout('id:demo-hotline-title-menu-item-0 >> text:香港热线')!.x).toBe(trigger.x + 13)
+  await app.press('id:demo-hotline-title-menu-item-1')
+  await app.waitFor('id:demo-hotline-title >> text:新加坡')
+  expect(app.layout('id:demo-hotline-title')!.width).toBe(trigger.width)
+  await app.press('id:demo-hotline-title')
+  await app.waitFor('id:demo-hotline-title-menu-list')
+  expect(app.layout('id:demo-hotline-title-menu-list')!.x).toBe(list.x)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-hotline-title-menu-list', { state: 'gone' })
 })
 
 test('TitleSelect（栏头标题即切换）：浮层左沿贴触发器左沿，选项从菜单左边排，当前项的勾在行尾', async () => {

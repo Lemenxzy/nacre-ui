@@ -262,6 +262,39 @@ export function AvatarPressable() {
 }
 ```
 
+### Hover ring
+
+Give a pressable avatar ring: on desktop hover draws a brand-colored ring around it (4 pt outside, fading in and out), and the hover tooltip moves out by 4 pt so it keeps the usual 4 pt gap to the ring. It is not drawn on touch. When a name next to the avatar opens the same target, share one hover state and give ringed instead: once ringed is set the ring no longer follows the avatar’s own hover, so hovering the name lights the ring too.
+
+```tsx
+import { View } from 'nsh'
+import { Avatar } from 'nacre-ui'
+
+export function AvatarRing() {
+  return (
+    <View class="flex-row items-center gap-6 p-2">
+      <Avatar
+        testID="avatar-ring"
+        name="Chen Zhiyuan"
+        size={36}
+        colorSeed="mid-101"
+        label="View customer details: Chen Zhiyuan"
+        ring
+        onPress={() => {}}
+      />
+      <Avatar
+        testID="avatar-no-ring"
+        name="Huang Shihan"
+        size={36}
+        colorSeed="mid-102"
+        label="View customer details: Huang Shihan"
+        onPress={() => {}}
+      />
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
 - The avatar itself is not a screen reader node: the name must appear as text next to it.
@@ -304,6 +337,8 @@ export function AvatarPressable() {
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
+| `ring` | `boolean` | — | 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` |
+| `ringed` | `boolean` | — | 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |

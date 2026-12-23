@@ -116,7 +116,7 @@ export function ToastKeyed() {
 - Give errors a retry action
 - Deduplicate repeated request errors with key
 - Write the result (“Transferred to Chen Zhiyuan”), not “Success”
-- Mount ToastHost only once, at the app root
+- Mount ToastHost only once, at the app root; in an app with several windows, mount one inside each window’s OverlayScope: toasts show in the most recently focused window and move to the main window when it closes
 
 **Don’t**
 

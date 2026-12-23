@@ -60,8 +60,42 @@ export const videoSrc = (item: MediaViewerItem): string => (typeof item.src === 
 
 const mediaTitle = (item: MediaViewerItem): string => item.title || uiText(item.kind === 'video' ? 'ui.media.video' : 'ui.media.image')
 
+const IMAGE_PAD_X = 80
+const IMAGE_PAD_Y = 24
+
 function Stage(props: { item: MediaViewerItem; zoom: number; onZoom: (scale: number) => void }) {
   const size = signal({ width: 0, height: 0 })
+  const natural = signal({ width: 0, height: 0 })
+  const dragging = signal(false)
+  let scroll: ScrollRef | null = null
+  const pan = signal({ x: 0, y: 0 })
+  let offset = { x: 0, y: 0 }
+  let grab = { x: 0, y: 0, ox: 0, oy: 0 }
+  effect(() => {
+    const src = props.item.src
+    natural.set({ width: 0, height: 0 })
+    if (props.item.kind !== 'image' || !src) return
+    Image.getSize(src).then(
+      (px) => natural.set({ width: px.width, height: px.height }),
+      () => {},
+    )
+  })
+  // 图片按 contain 排进内边距之内，Image 视图就是图片本身：视图外的留白算「空白」，点了关闭
+  const fit = () => {
+    const box = { width: Math.max(0, size().width - IMAGE_PAD_X * 2), height: Math.max(0, size().height - IMAGE_PAD_Y * 2) }
+    const px = natural()
+    if (px.width <= 0 || px.height <= 0 || box.width <= 0 || box.height <= 0) return null
+    const ratio = Math.min(box.width / px.width, box.height / px.height)
+    return { width: px.width * ratio, height: px.height * ratio }
+  }
+  const panTo = (x: number, y: number) => {
+    const { width, height } = untracked(size)
+    const zoom = props.zoom
+    const next = { x: Math.min(width * (zoom - 1), Math.max(0, x)), y: Math.min(height * (zoom - 1), Math.max(0, y)) }
+    offset = next
+    pan.set(next)
+    scroll?.scrollTo({ ...next, animated: false })
+  }
   return (
     <View class="flex-1 min-h-0" onLayout={(e) => size.set({ width: e.bounds.size.width, height: e.bounds.size.height })}>
       <If
@@ -80,10 +114,37 @@ function Stage(props: { item: MediaViewerItem; zoom: number; onZoom: (scale: num
           zoomScale={props.zoom}
           centerContent
           scrollbar={false}
-          onScroll={(e) => props.onZoom(e.zoomScale)}
+          accessibilityValue={{ text: `${Math.round(pan().x)},${Math.round(pan().y)}` }}
+          ref={(node) => {
+            scroll = node
+          }}
+          onScroll={(e) => {
+            if (untracked(dragging)) return
+            offset = e.offset
+            pan.set(e.offset)
+            props.onZoom(e.zoomScale)
+          }}
         >
-          <View class="px-20 py-6" style={{ width: size().width, height: size().height }}>
-            <Image testID="viewer-image" src={props.item.src} class="flex-1" style={{ objectFit: 'contain' }} />
+          <View
+            testID="viewer-pan"
+            class={fit() ? 'items-center justify-center' : 'px-20 py-6'}
+            style={{ width: size().width, height: size().height, cursor: props.zoom > ZOOM_MIN ? (dragging() ? 'grabbing' : 'grab') : undefined }}
+            onMoveShouldSetResponder={() => props.zoom > ZOOM_MIN}
+            onResponderGrant={(e) => {
+              grab = { x: e.pageX, y: e.pageY, ox: offset.x, oy: offset.y }
+              dragging.set(true)
+            }}
+            onResponderMove={(e) => panTo(grab.ox - (e.pageX - grab.x), grab.oy - (e.pageY - grab.y))}
+            onResponderRelease={() => dragging.set(false)}
+            onResponderTerminate={() => dragging.set(false)}
+          >
+            <Image
+              testID="viewer-image"
+              src={props.item.src}
+              class={fit() ? '' : 'flex-1'}
+              style={{ objectFit: 'contain', width: fit()?.width, height: fit()?.height }}
+              onPress={() => {}}
+            />
           </View>
         </Scroll>
       </If>
@@ -202,8 +263,15 @@ function DesktopLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
 
   return (
     <Overlay onCancel={() => v.onClose()} class="inset-0">
-      <View testID="media-viewer" accessibilityLabel={uiText('ui.media.viewer')} class="absolute inset-0 bg-background" style={fade.style}>
-        <View class="shrink-0 pr-3 flex-row items-center gap-2" style={{ height: inset().height, paddingLeft: inset().left + 12 }}>
+      <View
+        testID="media-viewer"
+        accessibilityLabel={uiText('ui.media.viewer')}
+        class="absolute inset-0 bg-background/85"
+        style={fade.style}
+        focusable={false}
+        onPress={() => v.onClose()}
+      >
+        <View class="shrink-0 pr-3 flex-row items-center gap-2 bg-background" style={{ height: inset().height, paddingLeft: inset().left + 12 }} focusable={false} onPress={() => {}}>
           <View class="flex-1 min-w-0">
             <Text testID="viewer-title" class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>
               {current() ? mediaTitle(current()!) : ''}

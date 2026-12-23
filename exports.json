@@ -7,6 +7,12 @@
       "from": "src/table/RowActions.tsx",
       "entry": "nacre-ui"
     },
+    "ActionsOverflow": {
+      "status": "stable",
+      "kind": "type",
+      "from": "src/table/RowActions.tsx",
+      "entry": "nacre-ui"
+    },
     "actionsWidth": {
       "status": "internal",
       "kind": "value",
@@ -17,6 +23,12 @@
       "status": "internal",
       "kind": "value",
       "from": "src/HelpTip.tsx",
+      "entry": "nacre-ui"
+    },
+    "activeOverlayWindow": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/overlayWindow.ts",
       "entry": "nacre-ui"
     },
     "Activity": {
@@ -1021,6 +1033,66 @@
       "from": "src/Divider.tsx",
       "entry": "nacre-ui"
     },
+    "Dock": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockDragPreview": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "dockDragValue": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockDropIndicator": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockDropTarget": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockIconTab": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockTabItem": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockTabs": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockTabsProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
     "DonutChart": {
       "status": "experimental",
       "kind": "value",
@@ -1183,6 +1255,12 @@
       "from": "src/motion.tsx",
       "entry": "nacre-ui"
     },
+    "EscapeClose": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/Activity.tsx",
+      "entry": "nacre-ui"
+    },
     "estimateTextWidth": {
       "status": "internal",
       "kind": "value",
@@ -1331,6 +1409,24 @@
       "status": "stable",
       "kind": "type",
       "from": "src/filters/types.ts",
+      "entry": "nacre-ui"
+    },
+    "FixedTextField": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/FixedTextField.tsx",
+      "entry": "nacre-ui"
+    },
+    "FixedTextFieldProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/FixedTextField.tsx",
+      "entry": "nacre-ui"
+    },
+    "FixedTextValue": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/fixedTextEdit.ts",
       "entry": "nacre-ui"
     },
     "flattenTree": {
@@ -2191,10 +2287,34 @@
       "from": "src/surface.ts",
       "entry": "nacre-ui"
     },
+    "OverlayScope": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/OverlayScope.tsx",
+      "entry": "nacre-ui"
+    },
+    "OverlayScopeProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/OverlayScope.tsx",
+      "entry": "nacre-ui"
+    },
     "overlayStyle": {
       "status": "stable",
       "kind": "value",
       "from": "src/surface.ts",
+      "entry": "nacre-ui"
+    },
+    "OverlayTarget": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/overlayWindow.ts",
+      "entry": "nacre-ui"
+    },
+    "OverlayWindow": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/overlayWindow.ts",
       "entry": "nacre-ui"
     },
     "PageIntro": {
@@ -3733,6 +3853,12 @@
       "from": "src/style.ts",
       "entry": "nacre-ui"
     },
+    "TOUCH_ROW_MIN_H": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/touch/list.tsx",
+      "entry": "nacre-ui"
+    },
     "TouchAction": {
       "status": "experimental",
       "kind": "value",
@@ -3765,6 +3891,12 @@
     },
     "touchCell": {
       "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/list.tsx",
+      "entry": "nacre-ui"
+    },
+    "TouchChevron": {
+      "status": "internal",
       "kind": "value",
       "from": "src/touch/list.tsx",
       "entry": "nacre-ui"
@@ -3821,6 +3953,18 @@
       "status": "experimental",
       "kind": "value",
       "from": "src/touch/Navigation.tsx",
+      "entry": "nacre-ui"
+    },
+    "TouchPageSheet": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/touch/PageSheet.tsx",
+      "entry": "nacre-ui"
+    },
+    "TouchPageSheetProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/PageSheet.tsx",
       "entry": "nacre-ui"
     },
     "touchPageValue": {
@@ -3881,6 +4025,12 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Sheet.tsx",
+      "entry": "nacre-ui"
+    },
+    "TouchSheetPage": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/touch/PageSheet.tsx",
       "entry": "nacre-ui"
     },
     "TouchSheetProps": {
@@ -4061,6 +4211,12 @@
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
+      "entry": "nacre-ui"
+    },
+    "useOverlayWindow": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/overlayWindow.ts",
       "entry": "nacre-ui"
     },
     "useWindowKeymap": {

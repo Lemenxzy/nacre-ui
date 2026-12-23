@@ -30,6 +30,7 @@
 - [选择芯片 ChoiceChip](md/choice-chip.md): 一组可多选的短选项，做成圆角芯片：反馈原因、兴趣标签。读作 checkbox，空格切换；选中显示淡底和勾，按下只变底色不缩放。
 - [选择 Select (SelectTrigger, SelectMenu)](md/select.md): 从一组选项里选一个。SelectMenu 管弹层与选项（nsh/base 的 Select，列表弹在触发器下方、不盖住触发器），SelectTrigger 是表单里的触发器；选项多于 10 个出搜索行，按标题过滤。
 - [输入框 TextField (TouchComposer)](md/text-field.md): 单行与多行文本输入。单行可在行尾、多行可在右下角显示字数，counterWarnAt 设置接近上限的提醒。校验错误用红框和错误文案表示。搜索用 SearchField。
+- [固定文字 FixedTextField](md/fixed-text-field.md): 一句话里夹一段用户改不了、也删不掉的文字，前后随便写，比如「您可以点击 转人工 联系客服」。外框、聚焦、出错、字数和 TextField 同一套。
 - [搜索框 SearchField](md/search-field.md): 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 - [表单字段 Field (FormActions)](md/field.md): 标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。
 - [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
@@ -63,6 +64,7 @@
 - [卡片 Card (SectionHeader)](md/card.md): 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
 - [分组设置 FormGroup (FormRow)](md/form-group.md): 桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。
 - [分隔线 Divider](md/divider.md): 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
+- [面板组 Dock (DockTabs, DockIconTab, DockDragPreview, DockDropIndicator)](md/dock.md): 可拖动组合的面板区：左右、上下分栏里嵌套页签组，拖页签可以拆组、并组、调顺序，分隔条可拖。是 NSH DockArea 套上工作台皮肤：页签栏 48 高、底部 1pt 线，组之间只有分隔条的发丝线。参照 GPUI 的 dock 与 VS Code 的编辑器组；面板不关闭、不缩放时给 panels 写 closable: false、zoomable: false。
 - [滚动区 ScrollArea](md/scroll-area.md): 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 - [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 - [记录条 RecordDisclosure (joinRecordParts)](md/record-disclosure.md): 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
@@ -90,9 +92,9 @@
 ## 浮层
 
 - [浮层 Popover (ConfirmPopover, HoverPreview, FloatingLayer)](md/popover.md): 有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。
-- [对话框 Dialog (DialogPanel)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
+- [对话框 Dialog (DialogPanel, OverlayScope)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
 - [抽屉 Drawer (DrawerHeader)](md/drawer.md): 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
-- [底部面板 TouchSheet (TouchSheetFrame, TouchSearchField, TouchTrigger)](md/touch-sheet.md): 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
+- [底部面板 TouchSheet (TouchSheetFrame, TouchPageSheet, TouchSearchField, TouchTrigger)](md/touch-sheet.md): 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
 ## 反馈
 

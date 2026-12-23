@@ -12,6 +12,8 @@ test('MenuContent：组标题、项、禁用、危险项都在；选一项回调
   expect(app.accessibility('id:demo-menuc')?.role).toBe('menu')
   expect(app.accessibility('id:demo-menuc-item-1')?.role).toBe('menuitem')
   expect(app.accessibility('id:demo-menuc-item-3')?.disabled).toBe(true)
+  expect(app.accessibility('id:demo-menuc-end')?.role).toBe('menuitem')
+  expect(app.shows('id:demo-menuc-item-5')).toBe(false)
   await app.press('id:demo-menuc-item-2')
   await app.waitFor('id:demo-menuc', { state: 'gone' })
   expect(app.texts()).toContain('上次选择：转接')

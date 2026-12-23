@@ -262,6 +262,39 @@ export function AvatarPressable() {
 }
 ```
 
+### 悬停环
+
+可点头像给 ring：桌面悬停时头像外画一圈品牌色环（外扩 4 点，淡入淡出），悬停提示随之外移 4 点，和环之间仍是普通提示的 4 点间距；触屏不画。头像旁的名字也能打开同一处时，两边共用一个悬停态，改给 ringed 由调用方控制：给了 ringed 就不再跟头像自身的悬停，名字被悬停时头像的环也亮。
+
+```tsx
+import { View } from 'nsh'
+import { Avatar } from 'nacre-ui'
+
+export function AvatarRing() {
+  return (
+    <View class="flex-row items-center gap-6 p-2">
+      <Avatar
+        testID="avatar-ring"
+        name="陈智源"
+        size={36}
+        colorSeed="mid-101"
+        label="查看客户详情：陈智源"
+        ring
+        onPress={() => {}}
+      />
+      <Avatar
+        testID="avatar-no-ring"
+        name="黄诗涵"
+        size={36}
+        colorSeed="mid-102"
+        label="查看客户详情：黄诗涵"
+        onPress={() => {}}
+      />
+    </View>
+  )
+}
+```
+
 ## 无障碍
 
 - 头像本身不是读屏节点：名字要在旁边以文字出现。
@@ -304,6 +337,8 @@ export function AvatarPressable() {
 | `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
 | `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
 | `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
+| `ring` | `boolean` | — | 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` |
+| `ringed` | `boolean` | — | 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` |
 | `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
 | `testID` | `string` | — |  |
 | `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |

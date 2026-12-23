@@ -1,7 +1,7 @@
 import { Text, View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
-import { chartGap } from './chartKit'
+import { DRAW_IN, chartGap } from './chartKit'
 import { densityStep, themedRadius } from './controlMetrics'
 import { TEXT_SIZE } from './textSize'
 
@@ -65,13 +65,12 @@ function Column(props: {
   currentIndex: Accessor<number>
   /** 首格标签左对齐、末格右对齐，不越出图的左右边 */
   edge: Accessor<'start' | 'end' | undefined>
-  onEnter: () => void
   testID?: string
 }) {
   // 柱子是满高的条往下平移：只动变换，原生插值、不触发布局（120fps 门槛）；圆角也不会像 scaleY 那样被压扁。
-  // 首次量到底轨高度时从底部升起，之后换数据从原位置过渡到新位置
+  // 首次量到底轨高度时从底部升起，之后换数据从原位置过渡到新位置；拖窗口改了高度直接到位，不拖在后面
   const motion = createMotion({ initial: { translateY: 10000 } })
-  let placed = false
+  let placed = 0
   effect(() => {
     const height = props.trackHeight()
     const max = props.max()
@@ -82,10 +81,12 @@ function Column(props: {
     const shown = value > 0 ? Math.max(ratio * height, 3) : 0
     const target = height - shown
     untracked(() => {
-      if (!placed && target >= height) motion.translateY.set(height)
-      else if (reduceMotion()) motion.translateY.set(target)
-      else void motion.translateY.timing(target, RISE)
-      placed = true
+      const first = placed === 0
+      const resized = !first && placed !== height
+      placed = height
+      if (reduceMotion() || resized) return motion.translateY.set(target)
+      if (first) motion.translateY.set(height)
+      if (!first || target < height) void motion.translateY.timing(target, first ? DRAW_IN : RISE)
     })
   })
   const strong = () => {
@@ -106,7 +107,6 @@ function Column(props: {
       class={`flex-1 min-w-0 ${TRANSITION.fade}`}
       style={{ gap: Math.max(4, 8 + densityStep() * 2) }}
       classList={{ 'opacity-40': props.dimmed(), 'opacity-100': !props.dimmed() }}
-      onMouseEnter={props.onEnter}
     >
       <View class="flex-1 relative">
         <View
@@ -158,6 +158,8 @@ function Column(props: {
  * 换数据时柱子原生过渡，减少动态效果时直接落位
  */
 export function ColumnChart(props: ColumnChartProps) {
+  /** 指针在图里的横坐标，移出为 null */
+  const pointer = signal<number | null>(null)
   const active = signal<number | null>(null)
   const width = signal(0)
   const trackHeight = signal(0)
@@ -177,6 +179,14 @@ export function ColumnChart(props: ColumnChartProps) {
     active.set(index)
     props.onActiveChange?.(index)
   }
+  // 指着哪一格由指针的位置现算，两格之间的空隙各归一半：换数据后格数变了，改指指针下面的那一格（同 LineChart）
+  effect(() => {
+    const x = pointer()
+    const count = props.data.length
+    const pitch = (width() + gap()) / Math.max(1, count)
+    const i = x === null || width() <= 0 || count === 0 ? null : Math.max(0, Math.min(count - 1, Math.floor((x + gap() / 2) / pitch)))
+    untracked(() => setActive(i))
+  })
   const label = () => `${props.accessibilityLabel}：${props.data.map((d) => props.describe(d)).join('；')}`
   return (
     <View
@@ -187,7 +197,8 @@ export function ColumnChart(props: ColumnChartProps) {
       class={`flex-row items-stretch ${props.class ?? 'flex-1'}`}
       style={{ gap: gap() }}
       onLayout={(e) => width.set(e.bounds.size.width)}
-      onMouseLeave={() => setActive(null)}
+      onMouseMove={(e) => pointer.set(e.position.x)}
+      onMouseLeave={() => pointer.set(null)}
     >
       <Each of={props.data} key={(d) => d.key}>
         {(datum, index) => (
@@ -204,7 +215,6 @@ export function ColumnChart(props: ColumnChartProps) {
             emphasis={() => props.emphasis ?? 'elapsed'}
             currentIndex={currentIndex}
             edge={() => (props.data.length < 2 ? undefined : index() === 0 ? 'start' : index() === props.data.length - 1 ? 'end' : undefined)}
-            onEnter={() => setActive(index())}
           />
         )}
       </Each>

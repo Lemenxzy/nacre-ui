@@ -66,12 +66,13 @@ export function MediaViewerUsage() {
 | ← / → | Previous / next item |
 | ⌘= / ⌘- / ⌘0 | Zoom in / out / fit to window (images) |
 | Esc / Space | Close |
+| 鼠标拖动 | Pan a zoomed image (desktop); click the empty area around the image to close |
 
 ## Accessibility
 
 - The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.
 - On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.
-- The backdrop is fixed: desktop follows the light or dark background; phones use media-backdrop (black in both) with media-foreground text on it.
+- The backdrop is fixed: on desktop the top bar is opaque background (light or dark) and the stage and filmstrip sit on a translucent veil of it so the window behind shows faintly; phones use media-backdrop (black in both) with media-foreground text on it.
 
 ## Do / Don’t
 

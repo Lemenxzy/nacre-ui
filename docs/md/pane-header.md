@@ -55,7 +55,7 @@ export function PaneHeaderUsage() {
 
 ### 标题即切换 TitleSelect
 
-一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。
+一栏能换整份数据（在线 / 呼叫留言、不同热线）时，titleSelect 让标题本身成为切换：「在线留言 ⌄」，按下弹单选菜单、当前项打勾，计数照常跟在后面。外观仍是标题，悬停才出淡底，文字与栏头内边对齐。同一份数据里的筛选（待处理 / 已处理）用 Segmented，不用它；只有一项可选时用普通 title。表格视图的筛选条最左可单独放 TitleSelect。浮层与抽屉的栏头（size="panel"）里标题是 16 号，按钮按最长的选项留宽，换成短的时箭头和计数不挪。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -74,7 +74,9 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
 
 export function PaneHeaderTitleSelect() {
   const source = signal('online')
+  const hotline = signal('hk')
   return (
+    <View class="w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -92,6 +94,25 @@ export function PaneHeaderTitleSelect() {
         actions={<IconButton icon="refresh" label="刷新" />}
       />
     </Frame>
+    {/* 浮层与抽屉的 panel 档：标题 16 号，按钮按最长的选项留宽，换成短的箭头和计数不挪 */}
+    <Frame>
+      <PaneHeader
+        testID="demo-hotline"
+        size="panel"
+        titleSelect={{
+          testID: 'demo-hotline-title',
+          accessibilityLabel: '热线',
+          value: hotline(),
+          options: [
+            { value: 'hk', label: '香港热线' },
+            { value: 'sg', label: '新加坡' },
+          ],
+          onChange: (value) => hotline.set(value),
+        }}
+        detail={formatCount(hotline() === 'hk' ? 312 : 48)}
+      />
+    </Frame>
+    </View>
   )
 }
 ```
@@ -359,11 +380,11 @@ export function PaneHeaderCustom() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `value` * | `T` | — | 当前看的那一份数据 |
-| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题 |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题。 桌面按最长的一项给标题留宽（换值时箭头和计数不挪），所以名字要短到栏头放得下：留出的宽不会再收缩，太长会把计数和右侧按钮挤出栏外 |
 | `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
 | `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
 | `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
-| `testID` | `string` | — | 触发器；菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
+| `testID` | `string` | — | 触发器；标题文字是 `${testID}-label`，菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
 | `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
 
 \* 必填

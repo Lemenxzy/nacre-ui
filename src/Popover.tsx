@@ -6,6 +6,7 @@ import { FOCUS_RING_INSET, popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
 import { EdgeSlotContext } from './edgeSlot'
+import { EscapeClose } from './Activity'
 import { SurfaceToneContext } from './cardSurface'
 
 /** 内容可以登记首个焦点，等原生浮层完成定位后再聚焦。 */
@@ -164,7 +165,7 @@ export function Popover(props: PopoverProps) {
           <PopoverOpen.Provider value={() => props.open}>
             <PopoverInitialFocus.Provider value={registerInitialFocus}>
               {/* 浮层不在触发器所在行里：行尾槽位（edgeSlot.ts）到这里为止 */}
-              <EdgeSlotContext.Provider value={undefined}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EdgeSlotContext.Provider>
+              <EdgeSlotContext.Provider value={undefined}><EscapeClose.Provider value={() => props.onOpenChange(false, 'cancel')}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EscapeClose.Provider></EdgeSlotContext.Provider>
             </PopoverInitialFocus.Provider>
           </PopoverOpen.Provider>
         </PopoverClose.Provider>

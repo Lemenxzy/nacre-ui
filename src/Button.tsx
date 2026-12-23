@@ -43,6 +43,11 @@ export type ButtonProps = {
   testID?: string
   /** 文字自己的 testID（测试读按钮上的动态文字） */
   labelTestID?: string
+  /**
+   * 文字自己的字号与颜色类（字号带行高），给标题式按钮（TitleSelect）用：字号要落在文字这一层，
+   * 子元素再套一层大字号的 Text 会被外层的行高夹住、下伸部（g、y）被裁掉
+   */
+  labelClass?: string
   /** 辅助技术读出的动作名称。 */
   accessibilityLabel?: string
   /** 补充宽度、伸缩等布局类。 */
@@ -246,7 +251,7 @@ export function Button(props: ButtonProps) {
     <Text
       testID={props.labelTestID}
       style={{ ...(offset ? { left: offset() } : {}), ...(valueAnchor ? { minWidth: valueAnchor.valueMinWidth() } : {}) }}
-      class={props.size === 'inline' ? 'shrink min-w-0 truncate' : `shrink min-w-0 truncate tabular-nums ${props.variant === 'accent' ? '' : 'font-medium'} ${fieldLike() && !offset ? 'flex-1' : ''}`}
+      class={props.size === 'inline' ? 'shrink min-w-0 truncate' : `shrink min-w-0 truncate tabular-nums ${props.variant === 'accent' ? '' : 'font-medium'} ${fieldLike() && !offset ? 'flex-1' : ''} ${props.labelClass ?? ''}`}
     >
       {children() as JSX.Element}
     </Text>

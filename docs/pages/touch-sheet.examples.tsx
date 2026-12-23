@@ -1,5 +1,5 @@
 import { signal, View } from 'nsh'
-import { SelectTrigger, TouchGroup, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
+import { Button, SelectTrigger, TextField, TouchGroup, TouchPageSheet, TouchRow, TouchSearchField, TouchSheet, TouchTrigger } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TouchSheetSearch() {
@@ -18,5 +18,21 @@ export function TouchSheetSearch() {
         {(name) => <TouchRow label={name()} checked={name() === value()} onPress={() => { value.set(name()); open.set(false) }} />}
       </Each></TouchGroup>
     </TouchSheet>
+  </View>
+}
+
+export function TouchPageSheetForm() {
+  const open = signal(false)
+  const note = signal('')
+  const saved = signal('')
+  return <View class="gap-2">
+    <Button onPress={() => { note.set(saved()); open.set(true) }}>{tx('写备注', 'Add note', 'メモを書く', '寫備註')}</Button>
+    <TouchPageSheet testID="demo-touch-page-sheet" open={open()} onOpenChange={(next) => open.set(next)} title={tx('备注', 'Note', 'メモ', '備註')}
+      left={{ label: tx('取消', 'Cancel', 'キャンセル', '取消'), onPress: () => open.set(false) }}
+      right={{ label: tx('完成', 'Done', '完了', '完成'), primary: true, disabled: note().trim() === '', onPress: () => { saved.set(note()); open.set(false) } }}>
+      <View class="pt-2 px-4">
+        <TextField multiline size="lg" height={96} autoFocus accessibilityLabel={tx('备注', 'Note', 'メモ', '備註')} value={note()} onChange={(v) => note.set(v)} />
+      </View>
+    </TouchPageSheet>
   </View>
 }

@@ -7,7 +7,7 @@ import { TEXT_SIZE } from '../textSize'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { touchPageValue, touchPressOverlay, touchTextStyle } from './page'
-import { hairlineTop, touchCell, touchSeparator } from './list'
+import { TOUCH_ROW_MIN_H, TouchChevron, hairlineTop, touchCell, touchSeparator } from './list'
 import { Button } from '../Button'
 import { uiText } from '../../text'
 
@@ -39,8 +39,8 @@ export function TouchValueRow(props: TouchValueRowProps) {
         disabled={props.disabled}
         accessibilityState={{ invalid: !!props.invalid, disabled: !!props.disabled }}
         onPress={props.onPress}
-        style={{ paddingVertical: touchPageValue('m-row-inset-y', 12) }}
-        class={`relative min-h-12 ${touchCell()} flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        style={{ paddingVertical: touchPageValue('m-row-inset-y', 12), minHeight: TOUCH_ROW_MIN_H }}
+        class={`relative ${touchCell()} flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{ group: active() && touchPressOverlay(), 'active:bg-highlight': active() && !touchPressOverlay() }}
       >
         <If when={active() && touchPressOverlay()}>
@@ -57,7 +57,7 @@ export function TouchValueRow(props: TouchValueRowProps) {
         <Text style={touchTextStyle('body')} class={`flex-1 min-w-0 text-right ${TEXT_SIZE.body}`} classList={{ 'text-text-secondary': !!props.value, 'text-text-tertiary': !props.value }}>
           {props.value || props.placeholder || ''}
         </Text>
-        <If when={props.onPress}><Icon name="chevron-right" size={14} color="text-tertiary" /></If>
+        <If when={props.onPress}><TouchChevron /></If>
         </View>
       </View>
     </View>

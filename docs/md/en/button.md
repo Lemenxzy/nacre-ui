@@ -311,6 +311,7 @@ export function ReplyEditor() {
 | `round` | `boolean` | — | Uses a pill shape. |
 | `testID` | `string` | — | Test identifier for the root button. |
 | `labelTestID` | `string` | — | Test identifier for the label when its text changes. |
+| `labelClass` | `string` | — | Size and color classes for the label itself, with the line height that comes with the size. Used by title-style buttons such as TitleSelect: a larger nested Text would be squeezed into the label line height and lose its descenders. |
 | `accessibilityLabel` | `string` | — | Name of the action announced by assistive technology. |
 | `class` | `string` | — | Additional layout classes, such as width or flex sizing. |
 | `align` | `'center' \| 'start'` | — | Center the contents by default. Use start to keep changing text aligned in a wide button. |

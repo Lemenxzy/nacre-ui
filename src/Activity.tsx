@@ -21,6 +21,12 @@ export function whenActive(fn: () => void | (() => void)): void {
   })
 }
 
+/**
+ * 按 Esc 该收起的那一层：对话框、抽屉、气泡各自提供，里面的取最近的一层；不在任何一层里时是 undefined。
+ * 富文本编辑器有焦点时 Esc 到不了外面（FINDINGS 214），基于它的输入框截住 Esc 后调它，和在普通输入框里按 Esc 一样
+ */
+export const EscapeClose = context<(() => void) | undefined>(undefined)
+
 /** 所在窗口是否有键盘焦点：应用在每个窗口的根提供；不提供时（单窗口、手机）为真 */
 export const WindowFocusContext = context<Accessor<boolean>>(() => true)
 

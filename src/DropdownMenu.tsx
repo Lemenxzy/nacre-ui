@@ -65,7 +65,9 @@ function SubmenuRow(props: RowProps) {
     <View
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
+      accessibilityState={{ disabled: menuItemDisabled(props.item) }}
       class={ROW}
+      classList={{ 'opacity-40': menuItemDisabled(props.item) }}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
     >
       <RowBody {...props} />
@@ -130,6 +132,7 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
   /** 可选的行（不含组标题、分隔线）按顺序编号：`${testID}-item-${n}` */
   // 按位置数，不按对象：DropdownMenu 的 items 每次取值都是新对象
   const rowIndex = (index: number) => props.entries.slice(0, index).filter(selectable).length
+  const rowID = (item: MenuEntry, index: number) => item.testID ?? (props.testID ? `${props.testID}-item-${rowIndex(index)}` : undefined)
   const iconSlot = () => props.entries.some((item) => !!item.icon || !!item.leading)
   const checkSlot = () => props.entries.some((item) => item.checked !== undefined)
   return (
@@ -143,14 +146,14 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
               <If when={item().type !== 'heading'} else={<Text class={`h-7 ${TOUCH ? 'px-3' : 'px-2'} leading-7 truncate ${TEXT_SIZE.small} text-muted-foreground`} tooltip={headingTip(item().label ?? '')}>{item().label}</Text>}>
                 <If
                   when={item().submenu}
-                  else={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
+                  else={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={rowID(item(), index())} />}
                 >
                   {(sub) => (
                     <Submenu
                       disabled={menuItemDisabled(item())}
-                      trigger={<SubmenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}` : undefined} />}
+                      trigger={<SubmenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={rowID(item(), index())} />}
                     >
-                      <MenuEntries entries={sub()} testID={props.testID ? `${props.testID}-item-${rowIndex(index())}-sub` : undefined} />
+                      <MenuEntries entries={sub()} testID={rowID(item(), index()) && `${rowID(item(), index())}-sub`} />
                     </Submenu>
                   )}
                 </If>
@@ -188,6 +191,11 @@ export type DropdownMenuProps = {
    * 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44
    */
   selectLike?: boolean
+  /**
+   * 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16）
+   * @default 13
+   */
+  valueFontSize?: number
   /** 菜单行是 `${testID}-item-${n}`（只数可选的行），行区是 `${testID}-list`；触控端同名 */
   testID?: string
 }
@@ -256,7 +264,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
   const anchorWidth = signal(0)
   const edge = createDropdownFit()
   // 触发器按最长的可选项留宽（下拉对齐铁规）：值换成长的、短的，按钮宽与箭头位置都不变，下次打开的边也不动
-  const valueFloor = () => Math.ceil(Math.max(0, ...entries().filter(selectable).map((item) => wideTextWidth(item.label ?? '', 13))))
+  const valueFloor = () => Math.ceil(Math.max(0, ...entries().filter(selectable).map((item) => wideTextWidth(item.label ?? '', props.valueFontSize ?? 13))))
   const desired = () => estimateMenuWidth(entries())
   /** 选项行（不含组标题）读全要的宽：浮层再窄就要截断选项标签，这条线不让（组标题是摘要，最后才允许截断） */
   const rowsWidth = () => estimateMenuWidth(entries().filter(selectable))

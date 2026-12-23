@@ -5,6 +5,7 @@ import { Button, DropdownMenu, LongPressMenu, PresenceDot } from 'nacre-ui'
 // 触控菜单夹具：DropdownMenu 触控端（点按锚在按钮旁）与 LongPressMenu（长按锚在内容旁）；platform: 'ios' 打开
 const log = signal<string[]>([])
 const status = signal('online')
+const extraAllowed = signal(true)
 const push = (entry: string) => log.set([...log(), entry])
 let bubble: ViewRef | undefined
 mount(() => (
@@ -44,6 +45,17 @@ mount(() => (
             { label: '会议', checked: status() === 'meeting', onSelect: () => status.set('meeting') },
           ],
         },
+      ]}
+    />
+    {/* 按权限增减的项写 testID：别的项增减时它们的 id 不变；没写的仍按序号 */}
+    <Button testID="stable-toggle" onPress={() => extraAllowed.set(!extraAllowed())}>{extraAllowed() ? '有附加项' : '无附加项'}</Button>
+    <DropdownMenu
+      testID="stable"
+      trigger={<Button testID="stable-trigger">稳定</Button>}
+      items={() => [
+        { testID: 'stable-first', label: '第一项', onSelect: () => push('first') },
+        extraAllowed() && { testID: 'stable-extra', label: '附加项', onSelect: () => push('extra') },
+        { label: '最后一项', onSelect: () => push('last') },
       ]}
     />
     <LongPressMenu

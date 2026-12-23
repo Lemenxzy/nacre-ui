@@ -104,7 +104,7 @@ export type ChatTimelineSkeletonProps = {
 
 /**
  * 消息流的加载占位；开始和结束加载的时机由调用方决定。
- * 同气泡消息流（ChatMessage）：对方在左、带头像，我方在右、不带头像，数据到了不换版式
+ * 同气泡消息流（ChatMessage）：对方在左、我方在右，两侧都带头像，数据到了不换版式
  */
 export function ChatTimelineSkeleton(props: ChatTimelineSkeletonProps) {
   const partID = (part: string) => props.testID ? `${props.testID}-${part}` : undefined
@@ -119,8 +119,9 @@ export function ChatTimelineSkeleton(props: ChatTimelineSkeletonProps) {
     <If when={props.variant === 'earlier'} else={
       <View testID={props.testID} class="flex-1 px-(--space-section) py-(--space-panel) gap-6 justify-end" style={props.style}>
         {incoming('w-55 h-10', 'first')}
-        <View class="flex-row justify-end">
-          <Skeleton testID={partID('outgoing')} class="w-70 h-14 rounded-xl" />
+        <View class="flex-row justify-end gap-2">
+          <Skeleton testID={partID('outgoing')} class="w-70 h-14 rounded-xl shrink min-w-0" />
+          <Skeleton testID={partID('outgoing-avatar')} class="w-8 h-8 rounded-full shrink-0" />
         </View>
         {incoming('w-40 h-10', 'last')}
       </View>

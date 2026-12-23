@@ -24,7 +24,7 @@ import type { LoadMoreProps } from './LoadMoreBar'
 import { RowActionsCell, SelectionBar, actionsWidth } from './RowActions'
 import { createTableState } from './state'
 import type { QueryTableState } from './state'
-import type { RowAction } from './RowActions'
+import type { ActionsOverflow, RowAction } from './RowActions'
 import { estimateTextWidth, textTooltip } from '../HelpTip'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { focusedField } from '../focusMemory'
@@ -95,8 +95,13 @@ export type QueryTableProps<Row> = {
   opened?: number | null
   /** 「操作」列，固定在最右 */
   rowActions?: (row: Row, index: number) => RowAction[]
-  /** 直接显示几个操作，其余收进「…」；只多出一个时全部直接显示。默认 3 */
+  /** 直接显示几个操作，其余收进「…」；只多出一个时怎么放看 actionsOverflow。默认 3 */
   inlineActions?: number
+  /**
+   * 只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」。各行操作个数不同、又要行尾一致时用 strict
+   * @default 'absorb'
+   */
+  actionsOverflow?: ActionsOverflow
   /**
    * 行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度按内容取整到行高的倍数。
    * 只在 `sizing="content"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上
@@ -577,7 +582,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   // 操作列宽按当页各行的动作算；只增不减，翻页不抖（网页版 QueryTable 列宽只增不减）
   let widestActions = 0
   const actionsColumnWidth = () => {
-    widestActions = Math.max(widestActions, actionsWidth(actionLists(), props.inlineActions))
+    widestActions = Math.max(widestActions, actionsWidth(actionLists(), props.inlineActions, props.actionsOverflow))
     return widestActions
   }
   // 表格可视宽度（不含竖向滚动条之外的东西），用来把列补满；高度定骨架画几行
@@ -1096,7 +1101,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               return actionsByRow().get(current) ?? guarded(props.rowActions?.(current, untracked(at) ?? 0))
             })
             return (
-              <RowActionsCell actions={rowActions()} row={row()} inline={props.inlineActions} testID={`${id()}-action-${at() ?? cell.row}`} />
+              <RowActionsCell actions={rowActions()} row={row()} inline={props.inlineActions} overflow={props.actionsOverflow} testID={`${id()}-action-${at() ?? cell.row}`} />
             )
           }
           const column = columnOf().get(cell.key)

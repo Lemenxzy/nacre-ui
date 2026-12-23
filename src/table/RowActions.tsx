@@ -15,22 +15,25 @@ export type RowAction = {
   run: () => void | Promise<unknown>
 }
 
+/** 只比直接显示的个数多出 1 个时：absorb 也直接显示；strict 照样收进「…」，个数不随行变 */
+export type ActionsOverflow = 'absorb' | 'strict'
+
 /**
  * 内联几个、其余收进「…」：给了内联个数按它切，没给是 3 个。只多出 1 个时全部内联——
- * 「…」里只有一项的菜单多点一下却没省地方（「详情」+「…」→「会话」，2026-12-07 用户审查）
+ * 「…」里只有一项的菜单多点一下却没省地方（「详情」+「…」→「会话」，2026-12-07 用户审查）；strict 时上限就是上限
  */
-export function splitActions(actions: readonly RowAction[], inline?: number): { shown: RowAction[]; more: RowAction[] } {
+export function splitActions(actions: readonly RowAction[], inline?: number, overflow: ActionsOverflow = 'absorb'): { shown: RowAction[]; more: RowAction[] } {
   const limit = inline ?? 3
-  if (actions.length <= limit + 1) return { shown: [...actions], more: [] }
+  if (actions.length <= (overflow === 'strict' ? limit : limit + 1)) return { shown: [...actions], more: [] }
   return { shown: actions.slice(0, limit), more: actions.slice(limit) }
 }
 
 const textWidth = (text: string) => [...text].reduce((sum, ch) => sum + (ch.charCodeAt(0) > 255 ? 12 : 7), 0)
 
 /** 「操作」列宽：本页各行内联按钮最宽的那一行，加「…」与左右留白 */
-export function actionsWidth(lists: readonly RowAction[][], inline?: number): number {
+export function actionsWidth(lists: readonly RowAction[][], inline?: number, overflow?: ActionsOverflow): number {
   const widest = lists.reduce((max, actions) => {
-    const { shown, more } = splitActions(actions, inline)
+    const { shown, more } = splitActions(actions, inline, overflow)
     const buttons = shown.reduce((sum, a) => sum + textWidth(a.label) + 16, 0) + Math.max(0, shown.length - 1) * 4
     return Math.max(max, buttons + (more.length ? 32 : 0))
   }, 0)
@@ -98,13 +101,18 @@ function ActionButton(props: { action: RowAction; row: unknown; testID: string }
 export function RowActionsCell(props: {
   actions: RowAction[]
   inline?: number
+  /**
+   * 只多出一个操作时怎么放：absorb 也直接显示；strict 照样收进「…」，各行直接显示的个数一致
+   * @default 'absorb'
+   */
+  overflow?: ActionsOverflow
   /** 这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记 */
   row?: unknown
   testID: string
 }) {
   const own = {}
   const row = () => props.row ?? own
-  const parts = () => splitActions(props.actions, props.inline)
+  const parts = () => splitActions(props.actions, props.inline, props.overflow)
   return (
     <View class="flex-1 min-w-0 flex-row items-center gap-1">
       <Each of={parts().shown} key={(a) => a.key}>

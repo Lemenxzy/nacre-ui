@@ -23,6 +23,9 @@
 | 值变了换内容（明文 / 掩码） | RevealableValue、`Swap` | `Swap` 默认 `up`（下 6 淡入） | 直接换 | `motion.test.tsx`「Swap：值变了换内容」 |
 | 展开箭头转向 | Disclosure、`Chevron` | `springTo` 旋转 0 ↔ 90（`crisp`） | 直接到位 | `motion.test.tsx`「Chevron：随展开态转向」 |
 | 计数从无到有 / 归零 | Badge | `MOTION.badgeIn`（0.96 + 淡入 120）/ `badgeOut`（80） | 直接出现 / 消失 | 代码 |
+| 图表换数据 | LineChart、DonutChart | 坐标从此刻的位置走到新位置，`DURATION.layoutBudget`（300）+ `EASE.between`（`src/chartMotion.ts` 的 `MORPH`），平台逐帧算；折线格数变了按横向位置接旧形状，环形按 key 对段；连着换从当前位置接续 | 直接到位 | `chart-changes.test.tsx`；逐帧：看板切时间范围 |
+| 图表换数据 | ColumnChart、BarList、ProgressRing | 柱长、条长、弧长同一档 300；尺寸变化（拖窗口）不播 | 直接到位 | 代码 |
+| 迷你趋势线换数据 | Sparkline | 直接重画：看板一次换多张，加变形后首帧 12–15ms，超过 120fps 门槛 | 同左 | 代码 |
 | 复制成功 | CopyText、CopyButton | 图标换态 `TRANSITION.fade` | 直接换 | 代码 |
 
 ## 3. 选中项移动
@@ -32,6 +35,8 @@
 | 分段选中块 | Segmented | 一块选中底，`springTo`（`crisp`）滑到新项，宽度用 scaleX | 直接落位 | 代码 |
 | 下划线页签指示线 | Tabs、touch Tabs | nsh/base `Tabs` 的 `indicatorClass`，原生滑到新项 | 平台处理 | 代码 |
 | 侧栏当前项 | Sidebar | 选中底原地换色（`TRANSITION.color`，150ms），不滑动：导航行跨度大，弹簧位移和 `crisp` 过冲读成抖 | 直接换 | 代码 |
+| 折线光标 | LineChart | 竖线和圆点是独立图层，在图里移动时 `SPRING.crispFast` 滑到下一格；刚移进来直接落位，移出原地淡掉（`DURATION.fast`）。画布不重画 | 直接落位 | 代码 |
+| 指向的那格 / 行变突出 | ColumnChart、BarList | 其余降到约 40%，`TRANSITION.fade`；指着的那格随数据变短而没了就取消指向 | 透明度照常过渡 | `chart-changes.test.tsx`「柱图、横条：指着的那一格没了就取消指向」 |
 | 菜单行高亮 | MenuContent、menuRow | 瞬时，不过渡（键盘连按不拖残影） | 同左 | `menu-content.test.tsx`「MenuContent 当前行」 |
 
 ## 4. 内容到达或离开
@@ -43,6 +48,7 @@
 | 列表推入详情、返回列表 | PaneStack | `DURATION.base` 与 `EASE.between`，上层滑入、下层退 30%。改选只换内容，反向从当前位置接续 | 直接到位 | `pane-header.test.tsx` 连续改选、返回中重开和键盘返回 |
 | 挂载即进场 | `Enter` | 调用方给配方（`fadeUp`、`rise`） | 直接出现 | `motion.test.tsx`「Enter：挂载即进场」 |
 | 离场后再卸载 | `Presence` | 子组件播完离场再卸 | 直接卸载 | `motion.test.tsx`「Presence：收起后播完退场再卸载」 |
+| 图表第一次出现 | LineChart、Sparkline、DonutChart、ProgressRing、ColumnChart、BarList | `DRAW_IN`：折线从左往右揭示，环从 12 点长出，柱和条从 0 长出 | 直接画完 | 代码 |
 | 通知 | Toast、touch Toast | `MOTION.dropIn` / `dropOut`（从上 14 + 0.96 进，上移 6 退） | 直接出现 / 消失 | 代码 |
 | 列表首屏 | ListRow、QueryTable | **不播波浪**：列表随筛选、轮询高频刷新，每次刷新都波一遍会读成闪 | — | 代码 |
 

@@ -109,6 +109,18 @@ test('splitActions：只多出 1 个操作时全部内联，不出只有一项�
   expect(keys(splitActions(['a', 'b', 'c', 'd', 'e'].map(act)).more)).toEqual(['d', 'e'])
 })
 
+test('splitActions 的 strict：上限就是上限，多出 1 个也收进「…」；不超过上限时没有「…」', () => {
+  const act = (key: string) => ({ key, label: key, run: () => {} })
+  const split = (names: string[], inline: number) => {
+    const { shown, more } = splitActions(names.map(act), inline, 'strict')
+    return [shown.map((a) => a.key), more.map((a) => a.key)]
+  }
+  expect(split(['edit'], 1)).toEqual([['edit'], []])
+  expect(split(['edit', 'delete'], 1)).toEqual([['edit'], ['delete']])
+  expect(split(['edit', 'delete'], 2)).toEqual([['edit', 'delete'], []])
+  expect(split(['edit', 'copy', 'delete'], 2)).toEqual([['edit', 'copy'], ['delete']])
+})
+
 test('单击一行就打开（onOpen），不用双击；再单击同一行收起', async () => {
   const app = await openPage('table')
   const name = 'id:doc-table-expanded-data-table'
