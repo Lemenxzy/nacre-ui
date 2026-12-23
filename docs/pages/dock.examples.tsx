@@ -104,7 +104,7 @@ export function DockTabsDemo() {
   const detached = signal('-')
   const item = (panel: Panel) => ({ value: panel, label: labelOf(panel), icon: ICONS[panel] })
   return (
-    <View class="gap-2">
+    <View class="w-70 max-w-full gap-2">
       <View class="h-12 flex-row items-center px-2 rounded-lg border border-border">
         <DockTabs
           testID="dock-tabs-demo"

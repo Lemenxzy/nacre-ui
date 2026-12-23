@@ -100,6 +100,13 @@ test('DockTabs：连体与独立条目各是一个 tab，读屏名是面板全�
   expect(app.shows('id:dock-tabs-demo-combo-member')).toBe(false)
 })
 
+// 放不下就能横向滚动，拖到边缘会自动滚走，下面拖动测试的落点就不准了
+test('DockTabs：示例里四枚图标都露在外面，不被页签栏裁掉', async () => {
+  const app = await openTabs()
+  const panels = ['member', 'copilot', 'note', 'knowledge']
+  expect(panels.filter((panel) => rect(app, `dock-tabs-demo-${panel}`).clipped)).toEqual([])
+})
+
 test('DockTabs：点连体条目里的任一图标切到该条目，报它的第一个面板', async () => {
   const app = await openTabs()
   await app.press('id:dock-tabs-demo-note')
