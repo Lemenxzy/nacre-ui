@@ -138,13 +138,17 @@ test('全选已经生效，再攒着按：换掉的是整个段落', () => {
   expect(burst(at('ab|cde', 7), ['all', 'shift+left', 'shift+left', 'x'])).toBe('x|e')
 })
 
-test('随机按键、随机积压：和一个一个按的结果一样', () => {
-  for (const { start, keys, lag, expected, quick } of sequences(11, 4000, 6)) {
-    const slow = queued(start, keys, lag)
-    expect([show(start), keys.join(' '), lag.join(''), slow.lost, slow.state]).toEqual([show(start), keys.join(' '), lag.join(''), false, expected])
-    // 自动测试按得飞快：按下、提交都在同一毫秒里，但没有积压
-    if (!quick) continue
-    const fast = queued(start, keys, keys.map(() => 0), true)
-    expect([show(start), keys.join(' '), fast.lost, fast.state]).toEqual([show(start), keys.join(' '), false, expected])
+// 一次脚本调用最多跑 2 秒，慢的机器上一口气算不完：分成 20 批，每批之间让出一次
+test('随机按键、随机积压：和一个一个按的结果一样', async () => {
+  for (let batch = 0; batch < 20; batch++) {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    for (const { start, keys, lag, expected, quick } of sequences(11 + batch * 1009, 200, 6)) {
+      const slow = queued(start, keys, lag)
+      expect([show(start), keys.join(' '), lag.join(''), slow.lost, slow.state]).toEqual([show(start), keys.join(' '), lag.join(''), false, expected])
+      // 自动测试按得飞快：按下、提交都在同一毫秒里，但没有积压
+      if (!quick) continue
+      const fast = queued(start, keys, keys.map(() => 0), true)
+      expect([show(start), keys.join(' '), fast.lost, fast.state]).toEqual([show(start), keys.join(' '), false, expected])
+    }
   }
 })

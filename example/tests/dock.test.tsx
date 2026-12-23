@@ -138,8 +138,7 @@ test('DockTabs：拖到条目左半边报 onDetach 插到它前面，右半边�
     const dst = rect(app, to)
     const x = half === 'left' ? dst.x + 6 : dst.x + dst.width - 6
     await app.dragAndHold(`id:${from}`, { x: x - (src.x + src.width / 2), y: dst.y + dst.height / 2 - (src.y + src.height / 2) })
-    await app.wait(50)
-    expect(app.shows('id:dock-insert-line')).toBe(true)
+    await app.waitFor('id:dock-insert-line')
     await app.drop()
     await app.wait(100)
   }
