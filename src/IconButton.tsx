@@ -35,6 +35,8 @@ export type IconButtonProps = {
   disabled?: boolean
   /** 进行中：图标换成转圈，不可再点（刷新） */
   loading?: boolean
+  /** loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 */
+  loadingIcon?: IconRender
   iconColor?: ColorToken
   /** 带按下事件（读修饰键：⌥ 点击） */
   onPress?: (event: PressEvent) => void
@@ -182,8 +184,9 @@ export function IconButton(props: IconButtonProps) {
     >
       <View testID={props.testID ? `${props.testID}-glyph` : undefined} style={toggleMotion.style}>
         <View class={chromeGlyphPress() ? `${TRANSITION.state} group-active:scale-90` : ''} style={chromeGlyphPress() ? { transitionProperty: 'transform' } : undefined}>
-          <If when={props.loading ? 'loader' : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
+          <If when={props.loading ? (props.loadingIcon ? undefined : 'loader') : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
           <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
+          <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
         </View>
       </View>
       <If when={props.dot}>

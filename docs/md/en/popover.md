@@ -145,6 +145,42 @@ export function ConfirmPopoverDelete() {
 }
 ```
 
+### Staying open on failure
+
+With errorText, a failed request keeps the popover open with the reason, and focus returns to the confirm button for a retry; Cancel, Escape and outside presses do nothing while it waits. Without errorText it closes on failure and the caller reports the error. confirmAt (at a right-click) and confirmNear (under a button) take the same onConfirm and always stay open on failure. alternative adds a third button and checkbox a checkbox.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
+
+export function ConfirmPopoverRequest() {
+  const deleted = signal(0)
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => {
+      if (failed) return reject(new Error('Someone else is editing this reply'))
+      deleted.set(deleted() + 1)
+      resolve()
+    }, 900)
+  })
+  return (
+    <View class="flex-row items-center gap-3">
+      <ConfirmPopover
+        testID="demo-confirm-retry"
+        title="Delete this quick reply?"
+        onConfirm={remove}
+        errorText={(error) => (error as Error).message}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-retry-trigger', label: 'Delete' }}
+      />
+      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Deleted: ${deleted()}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Covered by a child menu
 
 obscured hides the surface while preserving content and position, avoiding stacked translucent surfaces.
@@ -415,6 +451,7 @@ export function PopoverFocusInside() {
 | `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
 | `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
 | `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
+| `dismissible` | `boolean` | — | Defaults to true. Set to false while a request is pending: Escape, outside presses and the trigger no longer close it, and onOpenChange is not called. |
 | `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
 | `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点移进浮层时在这里 `focus()` 第一项（拿内容里的 `viewRef`）。 触发器旁边有吃 ⏎ / 方向键的编辑器时用，免得浮层开着按键还落到编辑器上 |
 | `testID` | `string` | — | 面的 testID |
@@ -433,11 +470,15 @@ export function PopoverFocusInside() {
 | `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
 | `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
 | `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
-| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onConfirm` * | `(checked: boolean) => unknown` | — | Runs on confirm with the checkbox state (false without one). While its promise is pending the confirm button spins and Cancel, Escape and outside presses do nothing. If it throws, the popover closes unless errorText is given. |
+| `errorText` | `(error: unknown) => string` | — | Turns the error onConfirm threw into a reason for the user. With it, a failure keeps the popover open for a retry or cancel. |
+| `alternative` | `ConfirmAlternative & { onPress: (checked: boolean) => void }` | — | A third button, such as Don’t save. Pressing it runs onPress and closes at once. |
+| `checkbox` | `ConfirmCheckbox` | — | A checkbox under the text. Its state is passed to onConfirm. |
 | `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
-| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
-| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `placement` | `PopoverPlacement` | — | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | — | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
 | `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `anchor` | `ViewRef` | — | Position against another view. Defaults to the trigger. |
 | `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 | `skip` | `() => boolean` | — | 这次不用确认（表单还空着、没有别的未保存编辑）：点触发器直接执行 onConfirm，不弹气泡 |
 

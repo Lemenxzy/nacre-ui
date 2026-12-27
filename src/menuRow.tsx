@@ -8,6 +8,9 @@ import { POINTER } from './motion'
 /** 行首标识与勾选、危险态：GrowMenu 与 MenuContent 的项都满足 */
 type MarkedItem = GrowMenuMark & { label?: string; checked?: boolean; destructive?: boolean; detail?: string; shortcut?: string }
 
+/** 用指针操作的菜单行（menuReveal.ts）：只画指针停着的那行，焦点可能还在第一行上、不画 */
+export const MENU_PLAIN_ROW = `group hover:bg-menu-current active:bg-menu-current disabled:opacity-40 ${POINTER}`
+
 /**
  * 指针与方向键共用一行淡品牌底（menu-current），只有底色、不加描边或内环：复合控件（菜单、列表框、命令面板、级联）里
  * 当前项就是焦点指示，同 macOS 菜单与 shadcn Command 的 `data-selected` 底（component-standard §15 D1）。

@@ -2,7 +2,7 @@
   "note": "组件库公开导出清单（scripts/ui-exports.ts 维护）。stable：对外承诺；experimental：可用但可能改；internal：库内与本仓库应用在用，不进文档、不对外承诺。",
   "exports": {
     "actionMenu": {
-      "status": "internal",
+      "status": "experimental",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
       "entry": "nacre-ui"
@@ -41,6 +41,18 @@
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
+      "entry": "nacre-ui"
+    },
+    "AiMark": {
+      "status": "stable",
+      "kind": "value",
+      "from": "src/AiMark.tsx",
+      "entry": "nacre-ui"
+    },
+    "AiMarkProps": {
+      "status": "stable",
+      "kind": "type",
+      "from": "src/AiMark.tsx",
       "entry": "nacre-ui"
     },
     "Alert": {
@@ -187,6 +199,12 @@
       "from": "src/BarList.tsx",
       "entry": "nacre-ui"
     },
+    "BarTarget": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/BarList.tsx",
+      "entry": "nacre-ui"
+    },
     "BarTone": {
       "status": "experimental",
       "kind": "type",
@@ -313,6 +331,18 @@
       "from": "src/format.ts",
       "entry": "nacre-ui"
     },
+    "ChartFrame": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ChartFrame.tsx",
+      "entry": "nacre-ui"
+    },
+    "ChartFrameProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ChartFrame.tsx",
+      "entry": "nacre-ui"
+    },
     "ChartLegend": {
       "status": "experimental",
       "kind": "value",
@@ -329,6 +359,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/ChartLegend.tsx",
+      "entry": "nacre-ui"
+    },
+    "chartPalette": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/chartPalette.ts",
+      "entry": "nacre-ui"
+    },
+    "ChartState": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ChartFrame.tsx",
       "entry": "nacre-ui"
     },
     "ChartTone": {
@@ -637,6 +679,12 @@
       "from": "src/table/ColumnSettings.tsx",
       "entry": "nacre-ui"
     },
+    "ComboAxis": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ComboChart.tsx",
+      "entry": "nacre-ui"
+    },
     "Combobox": {
       "status": "experimental",
       "kind": "value",
@@ -691,6 +739,30 @@
       "from": "src/Combobox.tsx",
       "entry": "nacre-ui"
     },
+    "ComboChart": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ComboChart.tsx",
+      "entry": "nacre-ui"
+    },
+    "ComboChartProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ComboChart.tsx",
+      "entry": "nacre-ui"
+    },
+    "ComboReference": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ComboChart.tsx",
+      "entry": "nacre-ui"
+    },
+    "ComboSeries": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ComboChart.tsx",
+      "entry": "nacre-ui"
+    },
     "CommandPalette": {
       "status": "experimental",
       "kind": "value",
@@ -739,6 +811,30 @@
       "from": "src/ComposerFrame.tsx",
       "entry": "nacre-ui/chat"
     },
+    "ConfirmAction": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/confirmFlow.tsx",
+      "entry": "nacre-ui"
+    },
+    "ConfirmAlternative": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/confirmFlow.tsx",
+      "entry": "nacre-ui"
+    },
+    "ConfirmAnchor": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre-ui"
+    },
+    "ConfirmAnswer": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/confirmFlow.tsx",
+      "entry": "nacre-ui"
+    },
     "confirmAt": {
       "status": "experimental",
       "kind": "value",
@@ -749,6 +845,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/ConfirmPopover.tsx",
+      "entry": "nacre-ui"
+    },
+    "ConfirmCheckbox": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/confirmFlow.tsx",
+      "entry": "nacre-ui"
+    },
+    "ConfirmChoices": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/confirmFlow.tsx",
       "entry": "nacre-ui"
     },
     "confirmDialog": {
@@ -857,6 +965,12 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/touch/Menu.tsx",
+      "entry": "nacre-ui"
+    },
+    "createSeriesColors": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/chartPalette.ts",
       "entry": "nacre-ui"
     },
     "createSplitDrag": {
@@ -1149,6 +1263,12 @@
     },
     "DRAWER_MIN": {
       "status": "experimental",
+      "kind": "value",
+      "from": "src/Drawer.tsx",
+      "entry": "nacre-ui"
+    },
+    "DrawerArea": {
+      "status": "internal",
       "kind": "value",
       "from": "src/Drawer.tsx",
       "entry": "nacre-ui"
@@ -1531,6 +1651,12 @@
       "from": "src/motion.tsx",
       "entry": "nacre-ui"
     },
+    "focusedField": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/focusMemory.ts",
+      "entry": "nacre-ui"
+    },
     "FocusEntry": {
       "status": "experimental",
       "kind": "type",
@@ -1595,6 +1721,24 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/FormGroup.tsx",
+      "entry": "nacre-ui"
+    },
+    "FormPane": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/FormPane.tsx",
+      "entry": "nacre-ui"
+    },
+    "FormPaneProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/FormPane.tsx",
+      "entry": "nacre-ui"
+    },
+    "FormPaneVariant": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/FormPane.tsx",
       "entry": "nacre-ui"
     },
     "FormRow": {
@@ -2479,6 +2623,12 @@
       "from": "src/menu.ts",
       "entry": "nacre-ui"
     },
+    "popupsOpened": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/menu.ts",
+      "entry": "nacre-ui"
+    },
     "Presence": {
       "status": "experimental",
       "kind": "value",
@@ -2725,6 +2875,12 @@
       "from": "src/RecordDisclosure.tsx",
       "entry": "nacre-ui"
     },
+    "regionFocused": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/FocusRegion.tsx",
+      "entry": "nacre-ui"
+    },
     "renderCrop": {
       "status": "experimental",
       "kind": "value",
@@ -2799,6 +2955,12 @@
     },
     "RowAction": {
       "status": "stable",
+      "kind": "type",
+      "from": "src/table/RowActions.tsx",
+      "entry": "nacre-ui"
+    },
+    "RowActionConfirm": {
+      "status": "experimental",
       "kind": "type",
       "from": "src/table/RowActions.tsx",
       "entry": "nacre-ui"
@@ -3001,6 +3163,12 @@
       "from": "src/SeparatorDot.tsx",
       "entry": "nacre-ui"
     },
+    "SeriesLook": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/chartPalette.ts",
+      "entry": "nacre-ui"
+    },
     "setIconStyle": {
       "status": "experimental",
       "kind": "value",
@@ -3041,6 +3209,18 @@
       "status": "experimental",
       "kind": "type",
       "from": "src/Shimmer.tsx",
+      "entry": "nacre-ui"
+    },
+    "ShimmerText": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/ShimmerText.tsx",
+      "entry": "nacre-ui"
+    },
+    "ShimmerTextProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/ShimmerText.tsx",
       "entry": "nacre-ui"
     },
     "shot": {
@@ -4211,6 +4391,12 @@
       "status": "internal",
       "kind": "value",
       "from": "src/Activity.tsx",
+      "entry": "nacre-ui"
+    },
+    "useDrawerLock": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/Drawer.tsx",
       "entry": "nacre-ui"
     },
     "useOverlayWindow": {

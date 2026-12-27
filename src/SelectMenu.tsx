@@ -14,7 +14,8 @@ import { labelWidth } from './dropdownFit'
 import { Icon } from './Icon'
 import { ToneDot } from './Tag'
 import type { TagTone } from './Tag'
-import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
+import { MENU_CURRENT_TEXT } from './menuRow'
+import { menuRowClass } from './menuReveal'
 import { TEXT_SIZE } from './textSize'
 import { uiText } from '../text'
 import { popupMotion } from './motion'
@@ -178,7 +179,7 @@ export function SelectMenu(props: SelectMenuProps) {
         searchClass={`h-9 pr-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         // 有搜索行时它的下边距已经隔开，列表只留下内边距
         listClass={`max-h-66 pb-1 ${searchable() ? '' : 'pt-1'}`}
-        itemClass={`h-(--menu-item-h) ${SELECT_ITEM_CLASS}`}
+        itemClass={`h-(--menu-item-h) ${SELECT_ITEM_CLASS} ${menuRowClass()}`}
         itemStyle={{ paddingLeft: menu.row() }}
         groupStyle={{ paddingLeft: menu.row() }}
         groupClass="h-7 mx-1 pr-2 justify-center"
@@ -212,7 +213,7 @@ export function SelectMenu(props: SelectMenuProps) {
   )
 }
 
-const SELECT_ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${MENU_CURRENT_ROW}`
+const SELECT_ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center`
 
 /** 读屏名里字段名与值之间的冒号：中日文全角，其余半角加空格 */
 function colonOf(label: string): string {

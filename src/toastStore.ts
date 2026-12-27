@@ -183,5 +183,9 @@ export const toast = {
     toastItems.update((list) => evict([...list.filter((old) => !replaced.includes(old)), item], window))
     if (!sticky) startTimer(item.id, input.duration ?? (tone === 'destructive' || input.action ? LONG_DURATION_MS : DURATION_MS))
   },
-  dismiss,
+  /** 按 id 或 key 收起；这条已经不在时什么也不做 */
+  dismiss(target: number | string): void {
+    if (typeof target === 'number') return dismiss(target)
+    for (const item of toastItems()) if (item.key === target) dismiss(item.id)
+  },
 }

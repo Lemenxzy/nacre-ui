@@ -1,0 +1,22 @@
+import { effect, inputModality, keymap, signal, untracked } from 'nsh'
+import { MENU_CURRENT_ROW, MENU_PLAIN_ROW } from './menuRow'
+
+const ENTRY_KEYS = ['up', 'down', 'home', 'end', 'enter'] as const
+
+/**
+ * 下拉用指针点开时没有当前行：只画指针停着的那行，按了键才画当前行；键盘打开的一开始就画。
+ * nsh/base 的 Select 打开时高亮选中的行、Command 高亮第一行，弹层窗口拿到键盘时系统也会把焦点给第一行，所以由这里决定画不画
+ */
+export const menuRowClass = (): string => (inputModality() === 'keyboard' ? MENU_CURRENT_ROW : MENU_PLAIN_ROW)
+
+/**
+ * 指针点开、列表自己停在一行没画出来的首行上时（`waiting` 为真），第一下方向键或回车只把它亮出来，
+ * 不然按 ↓ 会跳过第一行、按回车会选中没看见的行
+ */
+export function revealOnFirstKey(waiting: () => boolean): void {
+  const revealed = signal(untracked(inputModality) === 'keyboard')
+  effect(() => {
+    if (revealed() || !waiting()) return
+    return keymap.bind(Object.fromEntries(ENTRY_KEYS.map((key) => [key, () => revealed.set(true)])), { when: 'always', overFocused: true })
+  })
+}

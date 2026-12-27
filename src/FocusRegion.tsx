@@ -14,6 +14,11 @@ const REGIONS = new Set<Region>()
 /** 焦点现在在哪个区域里（onFocusIn / onFocusOut 记的） */
 let current: Region | null = null
 
+/** 键盘焦点此刻在不在某个区域里。浮层关掉、要把焦点还给打开它的地方时先问一句：用户已经走到别的区域就不要抢 */
+export function regionFocused(): boolean {
+  return current !== null
+}
+
 /** 按 order 走到下 / 上一个能落焦点的区域，到头回绕；当前不在任何区域时 F6 进第一个、Shift+F6 进最后一个。所在页面失活（保活隐藏）的区域跳过 */
 export function focusRegion(step: 1 | -1): void {
   const list = [...REGIONS].filter((r) => untracked(r.active) && untracked(r.windowFocused)).sort((a, b) => a.order - b.order)

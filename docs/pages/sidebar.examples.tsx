@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, TEXT_SIZE, animateLayout } from 'nacre-ui'
+import { Avatar, Badge, Icon, IconButton, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem, TEXT_SIZE, animateLayout, joinText } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const pages = () => [
@@ -111,6 +111,72 @@ export function SidebarCollapsible() {
       </Sidebar>
       <View class="w-px bg-border" />
       <View class="flex-1" />
+    </View>
+  )
+}
+
+export function SidebarTextRows() {
+  const current = signal('members')
+  const teamOpen = signal(true)
+  const external = () => tx('在网页中打开', 'Opens in the browser', 'ブラウザで開きます', '在網頁中開啟')
+  return (
+    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar width={180}>
+        <SidebarGroup
+          title={tx('团队', 'Team', 'チーム', '團隊')}
+          collapsible
+          open={teamOpen()}
+          onOpenChange={(open) => teamOpen.set(open)}
+          expandLabel={tx('展开团队', 'Expand team', 'チームを展開', '展開團隊')}
+          collapseLabel={tx('收起团队', 'Collapse team', 'チームを折りたたむ', '收起團隊')}
+        >
+          <SidebarItem label={tx('成员', 'Members', 'メンバー', '成員')} selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem
+            label={tx('待审核', 'Pending review', '審査待ち', '待審核')}
+            accessibilityLabel={joinText([tx('待审核', 'Pending review', '審査待ち', '待審核'), '12'])}
+            trailing={<Badge variant="plain" tone="neutral" count={12} />}
+            selected={current() === 'review'}
+            onPress={() => current.set('review')}
+          />
+        </SidebarGroup>
+        <SidebarGroup title={tx('其他', 'Other', 'その他', '其他')}>
+          <SidebarItem
+            label={tx('操作记录', 'Activity log', '操作履歴', '操作記錄')}
+            accessibilityLabel={joinText([tx('操作记录', 'Activity log', '操作履歴', '操作記錄'), external()])}
+            trailing={<Icon name="external-link" size={12} color="muted-foreground" />}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="w-px bg-border" />
+      <View class="flex-1" />
+    </View>
+  )
+}
+
+export function SidebarHidden() {
+  const current = signal('general')
+  const hidden = signal(false)
+  return (
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+        <SidebarGroup title={tx('设置', 'Settings', '設定', '設定')}>
+          <SidebarItem label={tx('通用', 'General', '一般', '一般')} selected={current() === 'general'} onPress={() => current.set('general')} />
+          <SidebarItem label={tx('快捷键', 'Shortcuts', 'ショートカット', '快捷鍵')} selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="flex-1 p-2" classList={{ 'border-l border-border': !hidden() }}>
+        <IconButton
+          testID="demo-hidden-toggle"
+          icon="sidebar-left"
+          label={hidden() ? tx('展开导航', 'Expand sidebar', 'サイドバーを展開', '展開導航') : tx('收起导航', 'Collapse sidebar', 'サイドバーを折りたたむ', '收起導航')}
+          expanded={!hidden()}
+          onPress={() => {
+            animateLayout('spatial')
+            hidden.set(!hidden())
+          }}
+        />
+      </View>
     </View>
   )
 }

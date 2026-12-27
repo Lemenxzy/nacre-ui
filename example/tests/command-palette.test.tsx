@@ -79,6 +79,16 @@ test('CommandPalette：分组、快捷键显示；搜索过滤（标签与 keywo
   expect(app.texts()).toContain('没有匹配的结果')
 })
 
+test('CommandPalette：结果数只数能选的行，禁用行不算', async () => {
+  const app = await openPage('command-palette')
+  await app.waitFor('id:example-CommandPaletteUsage')
+  await app.press('id:demo-cmdp-trigger')
+  await app.waitFor('id:demo-cmdp')
+  await app.type('id:demo-cmdp', '导出记录')
+  await app.waitFor('text:导出记录（无权限）')
+  expect(app.texts()).toContain('0 个结果')
+})
+
 test('CommandPalette：回车执行当前行并收起，焦点回到入口（空格再打开）', async () => {
   const app = await openPage('command-palette')
   await app.waitFor('id:example-CommandPaletteUsage')

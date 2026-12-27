@@ -86,7 +86,7 @@ export function FieldAction() {
 
 ### Form buttons: FormActions
 
-Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, cancel is always secondary, and the submit label, busy and disabled states are configurable; leading holds an unsaved-changes hint or a secondary action. Dialogs lay out their buttons with the Dialog footer.
+Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, cancel is always secondary, and the submit label, busy and disabled states are configurable; hint is a short note left of the buttons (unsaved changes) and leading holds a secondary action. Dialogs lay out their buttons with the Dialog footer. For a bar fixed to the bottom of a page or drawer, use FormPane.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -233,7 +233,8 @@ export function FieldHorizontal() {
 | `cancelLabel` | `string` | — | 取消按钮文案，默认「取消」 |
 | `cancelTestID` | `string` | — |  |
 | `cancelDisabled` | `boolean` | — | 只禁取消（没有改动时取消无意义） |
-| `leading` | `JSX.Element` | — | 按钮左边：未保存提示、出错提示、「重新生成」这类次要动作；按钮始终靠右 |
+| `hint` | `string` | — | A short note left of the buttons, such as Unsaved changes. It truncates before the buttons move. |
+| `leading` | `JSX.Element` | — | 按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右 |
 | `size` | `'sm' \| 'md'` | `'sm'` | 默认 sm（右栏、浮层里的内联表单）；整页设置用 md。手机端给了就用，不给是 md |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |

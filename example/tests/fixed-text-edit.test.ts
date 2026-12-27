@@ -98,10 +98,7 @@ test('换行收成空格，撤销原样执行', () => {
 
 test('随机改动：固定文字始终只有一个，字数不越过上限，位置和编辑器一致', () => {
   let seed = 7
-  const random = (n: number) => {
-    seed = (seed * 1103515245 + 12345) % 2147483648
-    return seed % n
-  }
+  const random = (n: number) => (seed = (seed * 16807) % 2147483647) % n
   const pieces = ['', 'a', '好', '😀', '转人工', '一二三四', 'x转人工y', '\n', '甲\n乙', ' ']
   let value: FixedTextValue = { before: '', after: '' }
   for (let i = 0; i < 4000; i++) {

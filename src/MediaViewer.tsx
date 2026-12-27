@@ -1,4 +1,4 @@
-import { Image, Overlay, Scroll, Text, Video, View, cleanup, createMotion, effect, keymap, signal, untracked } from 'nsh'
+import { Image, Overlay, Scroll, Text, Video, View, createMotion, effect, keymap, signal, untracked } from 'nsh'
 import type { ImageAsset, ScrollRef } from 'nsh'
 import { whenActive } from './Activity'
 import { Button } from './Button'
@@ -7,7 +7,7 @@ import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { IconButton } from './IconButton'
 import { MediaButton } from './MediaButton'
-import { holdPopup } from './menu'
+import { trackPopup } from './menu'
 import { MOTION, Presence } from './motion'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -216,7 +216,7 @@ function Filmstrip(props: { items: readonly MediaViewerItem[]; index: number; on
 function DesktopLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
   const v = props.viewer
   // 开着时背后的抽屉不把查看器里的点击当成点外面
-  cleanup(holdPopup())
+  trackPopup(() => true)
   const fade = createMotion({ enter: MOTION.fadeIn })
   const stage = createMotion({ enter: MOTION.popIn })
   effect(() => {

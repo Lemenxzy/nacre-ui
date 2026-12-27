@@ -1,7 +1,8 @@
-import { Overlay, Text, View, createAnimatedValue, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
-import type { JSX, MotionSpec, Point, ViewRef } from 'nsh'
+import { Overlay, View, cleanup, context, createAnimatedValue, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
+import type { Bounds, JSX, MotionSpec, Point, ViewRef } from 'nsh'
 import { IconButton } from './IconButton'
 import { PaneHeader } from './PaneHeader'
+import { SurfaceLockContext, createSurfaceLock, useSurfaceLock } from './surfaceLock'
 import type { PaneHeaderCopy } from './PaneHeader'
 import { popupOpen } from './menu'
 import { springMotion } from './motion'
@@ -9,6 +10,7 @@ import type { Leave } from './motion'
 import { overlayStyle } from './surface'
 import type { PartedText } from '../text'
 import { EscapeClose } from './Activity'
+import { EscapeFirstContext, createEscapeFirst } from './escapeFirst'
 import { SurfaceToneContext } from './cardSurface'
 
 export const DRAWER_MIN = 480
@@ -37,6 +39,7 @@ export type DrawerProps = {
   /**
    * 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。
    * 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。
+   * 里面的表单正在保存（FormPane busy、useDrawerLock）时也不报。
    * 不给就不监听：同一窗口叠着几块时只给当前那块
    */
   onDismiss?: (reason: 'cancel' | 'pressOutside', at?: Point) => void
@@ -49,6 +52,37 @@ async function hits(ref: ViewRef | undefined, p: Point): Promise<boolean> {
   if (!m) return false
   const { x, y } = m.pagePosition
   return p.x >= x && p.x <= x + m.bounds.size.width && p.y >= y && p.y <= y + m.bounds.size.height
+}
+
+/**
+ * 抽屉的内容里调用：`busy` 为真时抽屉关不掉——Esc、点外面不报 onDismiss，DrawerHeader 的返回、上一条、下一条、关闭都禁用。
+ * 放在 Dialog 里时，对话框的 Esc、点遮罩同样不生效；两者都不在时什么都不做。FormPane 的 busy 已经接好
+ */
+export function useDrawerLock(busy: () => boolean): void {
+  useSurfaceLock(busy)
+}
+
+type PressListener = (at: Point) => void
+
+const DrawerAreaContext = context<((listener: PressListener) => () => void) | undefined>(undefined)
+
+/** 包住页面和抽屉，替里面的抽屉听「在外面按下」：抽屉自己只能用 Overlay 的 onPressOutside 听，它会截走右键，页面和抽屉里都弹不出右键菜单（FINDINGS 210） */
+export function DrawerArea(props: { class?: string; areaRef?: (node: ViewRef) => void; onLayout?: (e: { bounds: Bounds }) => void; children?: JSX.Element }) {
+  const listeners = new Set<PressListener>()
+  const listen = (listener: PressListener) => {
+    listeners.add(listener)
+    return () => void listeners.delete(listener)
+  }
+  return (
+    <View
+      ref={(node) => props.areaRef?.(node)}
+      class={props.class}
+      onLayout={(e) => props.onLayout?.(e)}
+      onTouchStartCapture={(e) => listeners.forEach((listener) => listener({ x: e.pageX, y: e.pageY }))}
+    >
+      <DrawerAreaContext.Provider value={listen}>{props.children}</DrawerAreaContext.Provider>
+    </View>
+  )
 }
 
 // 只占右侧自己那一块，不铺满宽的透明层：满宽层（含 pointerEvents box-none 的 ResizablePanelGroup）会挡住页面点击
@@ -69,15 +103,25 @@ export function Drawer(props: DrawerProps) {
   const dragging = signal(false)
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   let surface: ViewRef | undefined
-  const outside = async (at: Point) => {
-    if (untracked(popupOpen)) return
-    if (await hits(surface, at)) return
-    props.onDismiss?.('pressOutside', at)
+  const lock = createSurfaceLock()
+  const dismiss: NonNullable<DrawerProps['onDismiss']> = (reason, at) => {
+    if (!untracked(lock.locked)) props.onDismiss?.(reason, at)
   }
+  const outside = async (at: Point) => {
+    // 按下的时候看，不等量完：这一下按在保存中，量完时刚好存完也不算
+    if (untracked(() => props.onDismiss) === undefined || untracked(popupOpen) || untracked(lock.locked)) return
+    if (await hits(surface, at)) return
+    dismiss('pressOutside', at)
+  }
+  const cancel = () => dismiss('cancel')
+  const outer = EscapeFirstContext()
+  const inner = createEscapeFirst()
+  const area = DrawerAreaContext()
+  if (area) cleanup(area((at) => void outside(at)))
   return (
     <View testID={props.testID} class="absolute top-0 bottom-0 right-0" style={{ width: size(), ...motion.style }}>
       <If when={props.onDismiss !== undefined}>
-        <Overlay class="w-0 h-0" onCancel={() => props.onDismiss?.('cancel')} onPressOutside={(e) => void outside(e.pagePosition)} />
+        <Overlay class="w-0 h-0" onCancel={() => { if (!inner.take()) cancel() }} onPressOutside={area ? undefined : (e) => void outside(e.pagePosition)} />
       </If>
       {/* 上右下贴合所在区域、不另起圆角（容器的圆角会裁出来），只靠左缘发丝线与 overlay 投影和页面分层 */}
       <View
@@ -86,8 +130,11 @@ export function Drawer(props: DrawerProps) {
           props.surfaceRef?.(node)
         }}
         class="flex-1 overflow-hidden bg-popover border-l border-foreground/10" style={overlayStyle()}>
-        <EscapeClose.Provider value={props.onDismiss === undefined ? undefined : () => props.onDismiss?.('cancel')}>
-          <SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider>
+        <EscapeClose.Provider value={() => (props.onDismiss === undefined ? undefined : cancel)}>
+          {/* 关不掉的抽屉不接 Esc，里面的归外面那一层 */}
+          <EscapeFirstContext.Provider value={() => (props.onDismiss === undefined ? outer() : inner)}>
+            <SurfaceLockContext.Provider value={lock}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></SurfaceLockContext.Provider>
+          </EscapeFirstContext.Provider>
         </EscapeClose.Provider>
       </View>
       <If when={dragging()}>
@@ -136,23 +183,25 @@ export type DrawerHeaderProps = {
 
 export function DrawerHeader(props: DrawerHeaderProps) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
+  const lock = SurfaceLockContext()
+  const locked = () => lock?.locked() === true
   return (
     <PaneHeader
       size="panel"
       title={props.title}
       detail={props.detail}
       copy={props.copy}
-      back={props.back}
+      back={props.back && { ...props.back, disabled: locked() }}
       testID={props.testID}
-      close={{ label: `${props.closeLabel} (Esc)`, onPress: () => props.onClose() }}
+      close={{ label: `${props.closeLabel} (Esc)`, disabled: locked(), onPress: () => props.onClose() }}
       actions={
         <>
           {props.actions}
           <If when={props.stepper}>
             {(s) => (
               <>
-                <IconButton icon="chevron-up" label={`${s().prevLabel} (⌥↑)`} testID={id('prev')} disabled={!s().onPrev} onPress={() => s().onPrev?.()} />
-                <IconButton icon="chevron-down" label={`${s().nextLabel} (⌥↓)`} testID={id('next')} disabled={!s().onNext} onPress={() => s().onNext?.()} />
+                <IconButton icon="chevron-up" label={`${s().prevLabel} (⌥↑)`} testID={id('prev')} disabled={locked() || !s().onPrev} onPress={() => s().onPrev?.()} />
+                <IconButton icon="chevron-down" label={`${s().nextLabel} (⌥↓)`} testID={id('next')} disabled={locked() || !s().onNext} onPress={() => s().onNext?.()} />
               </>
             )}
           </If>

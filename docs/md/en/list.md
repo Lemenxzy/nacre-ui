@@ -377,7 +377,7 @@ export function ListPreviewInbox() {
 
 ### Grouped long list
 
-Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, neighbours in a group get a separator (none next to the selected row), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
+Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, a separator is drawn between rows and between a header and its first row; it fades out when a row next to it is hovered, selected or the keyboard cursor, and under a stuck header (turn it on for fixed rows with dividers), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -752,7 +752,8 @@ export function ListFixedHeight() {
 | `items` * | `readonly T[]` | — |  |
 | `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
 | `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
-| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 |
+| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 |
+| `dividers` | `boolean` | — | 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 |
 | `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
 | `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
 | `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
@@ -768,7 +769,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
 | `handle` | `(handle: SectionListHandle) => void` | — |  |
-| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` |
+| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — |  |
 
 \* required

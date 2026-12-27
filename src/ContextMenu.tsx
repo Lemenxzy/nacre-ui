@@ -1,22 +1,11 @@
-import { Overlay, View, cleanup, signal, untracked } from 'nsh'
-import { Menu } from 'nsh/base'
-import { ConfirmAtHost } from './ConfirmPopover'
+import { cleanup, untracked } from 'nsh'
 import { ConfirmDialogHost } from './confirmDialog'
-import { MENU_POPUP, MenuEntries } from './DropdownMenu'
 import type { DropdownEntry } from './DropdownMenu'
-import { popupMotion } from './motion'
-import { floatStyle } from './surface'
-import { trackPopup } from './menu'
 import type { MenuEntry, MenuPoint } from './menu'
-import { menuTarget, mountOverlaySlot, perOverlayWindow, useOverlayWindow } from './overlayWindow'
+import { menuTarget, mountOverlaySlot, popupLayer, useOverlayWindow } from './overlayWindow'
 import type { OverlayTarget } from './overlayWindow'
+import { PopupHosts, contextMenus } from './popupHosts'
 
-type Pending = { id: number; entries: readonly MenuEntry[]; at: MenuPoint; done: () => void }
-
-const menus = perOverlayWindow(
-  () => signal<Pending | null>(null),
-  (current) => untracked(current)?.done(),
-)
 let seq = 0
 
 /**
@@ -28,7 +17,7 @@ export function openContextMenu(entries: readonly DropdownEntry[], at: MenuPoint
   const real = entries.filter((item): item is MenuEntry => Boolean(item))
   const window = menuTarget(options.window)
   if (!window) return Promise.resolve()
-  const current = menus(window)
+  const current = contextMenus(popupLayer(window))
   untracked(current)?.done()
   if (real.length === 0) return Promise.resolve()
   return new Promise<void>((resolve) => {
@@ -53,40 +42,12 @@ export function openContextMenu(entries: readonly DropdownEntry[], at: MenuPoint
  */
 export function ContextMenuHost() {
   const window = useOverlayWindow()
-  const current = menus(window)
   cleanup(mountOverlaySlot(window, 'menu'))
-  const open = () => current() !== null
-  trackPopup(open)
   return (
     <>
-    {/* 右键菜单里选了「删除」后的气泡确认（confirmAt）也挂在这里，一个窗口只挂一个宿主 */}
-    <ConfirmAtHost />
-    {/* 没有按钮可挂的确认（confirmDialog）同样挂在这里 */}
-    <ConfirmDialogHost />
-    {/* 换位置重弹时按 id 换一份：旧的那份连同它的 Menu 一起卸掉 */}
-    <Each of={current() ? [current() as Pending] : []} key={(pending) => pending.id}>
-      {(pending) => (
-        <Overlay style={{ left: pending().at.x, top: pending().at.y, width: 1, height: 1, pointerEvents: 'box-none' }}>
-          <Menu
-            open
-            placement="bottom"
-            align="start"
-            offset={0}
-            margin={8}
-            popupClass={`${MENU_POPUP} ${popupMotion('menu').transition}`}
-            popupStyle={floatStyle()}
-            popupStartingClass={popupMotion('menu').starting}
-            popupEndingClass={popupMotion('menu').ending}
-            onOpenChange={(e) => {
-              if (!e.open) pending().done()
-            }}
-            trigger={<View testID="context-menu-anchor" class="w-px h-px" focusable={false} />}
-          >
-            <MenuEntries testID="context-menu" entries={pending().entries} />
-          </Menu>
-        </Overlay>
-      )}
-    </Each>
+      <PopupHosts />
+      {/* 没有按钮可挂的确认（confirmDialog）同样挂在这里，一个窗口只挂一个宿主 */}
+      <ConfirmDialogHost />
     </>
   )
 }

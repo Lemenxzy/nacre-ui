@@ -18,7 +18,7 @@ const COMPACT_RADIUS = TOUCH ? 14 : 10
 export type ChatBubbleProps = {
   side: ChatSide
   /**
-   * 在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。
+   * 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。
    * 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头
    */
   first?: boolean
@@ -53,16 +53,21 @@ export type ChatBubbleProps = {
    * 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色
    */
   borderClass?: string
-  /** 组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip */
+  /** 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 */
   time?: string
-  /** 完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它 */
+  /**
+   * header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip；
+   * beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字
+   */
+  timePlacement?: 'header' | 'beside'
+  /** 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 */
   timeTooltip?: string
   timeTestID?: string
-  /** 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 */
+  /** 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 */
   status?: JSX.Element
   testID?: string
   /**
-   * 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。
+   * 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。
    * 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层
    */
   wrapSurface?: (surface: JSX.Element, layoutClass: string) => JSX.Element
@@ -112,7 +117,8 @@ const SURFACE_LAYOUT = 'shrink min-w-0 max-w-full'
 /**
  * 消息气泡：桌面圆角 16、触控圆角 18，连续消息仅在发送人一侧收紧相邻的角。
  * 组首（first，或不成组的单独一条）在气泡外上方写一行组头：对方「名字 时间」靠左，我方「时间 名字」靠右；气泡里只有引用和正文。
- * 组头与气泡的发送人一侧外沿对齐。组内其余气泡悬停时显示完整时间（timeTooltip）。送达状态在气泡朝消息区中间的一侧，对齐最后一行。
+ * 组头与气泡的发送人一侧外沿对齐。组内其余气泡悬停时显示完整时间（timeTooltip）。timePlacement="beside" 时组头只写名字，每条的时间在气泡旁。
+ * 送达状态和气泡旁的时间在气泡朝消息区中间的一侧，对齐最后一行。
  */
 export function ChatBubble(props: ChatBubbleProps) {
   const outgoing = () => props.side === 'outgoing'
@@ -120,12 +126,13 @@ export function ChatBubble(props: ChatBubbleProps) {
   // 在 ChatMessage 里时，定位描边由气泡自己画、只圈气泡（bubbleLocate）
   const locate = BubbleLocateContext()
   locate?.claim()
-  // TouchChatMessage 留有至少 20% 的对侧空白，足够放下状态与重试热区。
-  // 单独使用的 ChatBubble 没有这段留白，仍在行内为状态占位。
-  const outsideStatus = () => TOUCH && !!locate && outgoing()
+  const beside = () => props.timePlacement === 'beside'
+  // TouchChatMessage 留有至少 20% 的对侧空白，窄消息流（compact）留有三分之一，足够放下时间和状态，不挤窄气泡。
+  // 单独使用的 ChatBubble 没有这段留白，仍在行内占位。
+  const outsideAside = () => !!locate && (TOUCH || (beside() && locate.compact?.() === true))
   // 组头：组首，或不成组（first、last 都没给）的单独一条；组内其余气泡不写
   const headed = () => props.first === true || (props.first === undefined && props.last === undefined)
-  const showHeader = () => headed() && !!(props.author || props.time)
+  const showHeader = () => headed() && !!(props.author || (props.time && !beside()))
   // 自定义描边：沿气泡边画一圈不占位的框（compact 自带描边，直接换颜色）
   const ring = () => (variant() === 'compact' || props.current ? '' : (props.borderClass ?? ''))
   const border = () => {
@@ -151,6 +158,17 @@ export function ChatBubble(props: ChatBubbleProps) {
     const padding = variant() === 'compact' && !TOUCH ? 'px-3' : BUBBLE_PX
     return `${padding} ${variant() === 'compact' ? 'py-1.5' : TOUCH ? 'py-2.5' : 'py-2'} ${fill()}`
   }
+  const stamp = () => (
+    <If when={props.time}>
+      {(time) => (
+        <View class="shrink-0" tooltip={textTooltip(props.timeTooltip)}>
+          <Text testID={props.timeTestID} class={`${TEXT_SIZE.caption} whitespace-nowrap tabular-nums text-muted-foreground`}>
+            {time()}
+          </Text>
+        </View>
+      )}
+    </If>
+  )
   // 组头：名字（正文色、中等字重）与时间（说明色）一行，名字长先截名字；角色前画分隔圆点，整段保留。
   const header = () => (
     <View testID={props.testID ? `${props.testID}-header` : undefined} class="flex-row items-center gap-1.5 min-w-0 max-w-full pb-1" classList={{ 'self-end flex-row-reverse': outgoing(), 'self-start': !outgoing() }}>
@@ -166,15 +184,7 @@ export function ChatBubble(props: ChatBubbleProps) {
           </View>
         )}
       </If>
-      <If when={props.time}>
-        {(time) => (
-          <View class="shrink-0" tooltip={textTooltip(props.timeTooltip)}>
-            <Text testID={props.timeTestID} class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>
-              {time()}
-            </Text>
-          </View>
-        )}
-      </If>
+      <If when={!beside()}>{stamp()}</If>
     </View>
   )
   const quote = (pad: string) => (
@@ -182,8 +192,8 @@ export function ChatBubble(props: ChatBubbleProps) {
       <View class={`self-stretch mb-2 ${pad}`}>{props.quote}</View>
     </If>
   )
-  // 组内不写时间的气泡：悬停气泡看完整时间
-  const tip = () => props.tooltip ?? (showHeader() ? undefined : props.timeTooltip)
+  // 没有写出时间的气泡：悬停气泡看完整时间
+  const tip = () => props.tooltip ?? (showHeader() || beside() ? undefined : props.timeTooltip)
   const surfaceView = () => (
     <View testID={props.testID} ref={(node) => locate?.bubbleRef?.(node)} role={props.onPress ? 'button' : undefined}
       focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
@@ -218,13 +228,14 @@ export function ChatBubble(props: ChatBubbleProps) {
     <View class="min-w-0 max-w-full" classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
       <If when={showHeader()}>{header()}</If>
       <View class="relative flex-row items-end gap-1.5 min-w-0 max-w-full" classList={{ 'flex-row-reverse': !outgoing() }}>
-        {/* 送达状态在气泡内侧（我方气泡的左边），不进气泡；在单行气泡高的盒子里居中贴底，对着气泡最后一行 */}
-        <If when={props.status}>
+        {/* 时间、送达状态在气泡朝消息区中间的一侧，不进气泡；在单行气泡高的盒子里居中贴底，对着气泡最后一行 */}
+        <If when={props.status || (beside() && props.time)}>
           <View
-            class="shrink-0 justify-center"
-            classList={{ 'absolute bottom-0 pr-1.5': outsideStatus() }}
-            style={{ height: BUBBLE_LINE_BOX, right: outsideStatus() ? '100%' : undefined }}
+            class="shrink-0 flex-row items-center gap-1.5"
+            classList={{ 'flex-row-reverse': !outgoing(), 'absolute bottom-0': outsideAside(), 'pr-1.5': outsideAside() && outgoing(), 'pl-1.5': outsideAside() && !outgoing() }}
+            style={{ height: BUBBLE_LINE_BOX, right: outsideAside() && outgoing() ? '100%' : undefined, left: outsideAside() && !outgoing() ? '100%' : undefined }}
           >
+            <If when={beside()}>{stamp()}</If>
             {props.status}
           </View>
         </If>

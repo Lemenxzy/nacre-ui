@@ -2,7 +2,7 @@ import { Icon } from './Icon'
 import { Text, View, cleanup, computed, effect, signal, untracked, windowSize } from 'nsh'
 import { Menu, MenuItem, MenuSeparator, Submenu } from 'nsh/base'
 import type { JSX } from 'nsh'
-import { MENU_CURRENT_ROW } from './menuRow'
+import { menuRowClass } from './menuReveal'
 import { popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
@@ -27,7 +27,8 @@ export const MENU_POPUP = `${FLOAT_CLASS} min-w-32 max-w-80`
  * 当前行 menu-current 淡底、不加内环（菜单族一致，menuRow.tsx MENU_CURRENT_ROW）；高亮瞬时切换（component-standard.md §7）
  */
 // 手机：行至少 44（iOS 菜单行、antd-mobile ActionSheet），菜单弹层在别的窗口里时结构 token 可能取不到，直接写死
-const ROW = `${TOUCH ? 'min-h-11 px-3' : 'h-(--menu-item-h) px-2'} rounded-(--r-menu-item) flex-row items-center gap-2 ${MENU_CURRENT_ROW}`
+const ROW_BOX = `${TOUCH ? 'min-h-11 px-3' : 'h-(--menu-item-h) px-2'} rounded-(--r-menu-item) flex-row items-center gap-2`
+const rowClass = () => `${ROW_BOX} ${menuRowClass()}`
 
 /**
  * 行首的几何：行左内边距、图标位宽、图标位到文字的距离，固定 8 / 14 / 8（行首离浮层左沿 13，有图标时文字离浮层左沿 35）。
@@ -48,7 +49,7 @@ function Row(props: RowProps) {
     <MenuItem
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
-      class={ROW}
+      class={rowClass()}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
       disabled={menuItemDisabled(props.item)}
       checked={props.item.checked ?? null}
@@ -66,7 +67,7 @@ function SubmenuRow(props: RowProps) {
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
       accessibilityState={{ disabled: menuItemDisabled(props.item) }}
-      class={ROW}
+      class={rowClass()}
       classList={{ 'opacity-40': menuItemDisabled(props.item) }}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
     >

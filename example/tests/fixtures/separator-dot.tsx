@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, SeparatedText, SeparatorDot, TEXT_SIZE } from 'nacre-ui'
+import { Button, SeparatedText, SeparatorDot, TEXT_SIZE, textTooltip } from 'nacre-ui'
 
 import { WRAP_WIDTHS } from './separator-dot-widths'
 
@@ -38,5 +38,8 @@ mount(() => (
     <Text testID="inline" class={`${TEXT_SIZE.body} text-foreground`}>
       前<SeparatorDot testID="inline-dot" />后
     </Text>
+    <View class="flex-row" style={{ width: 150 }}>
+      <SeparatedText testID="hinted" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-foreground`} tooltip={textTooltip('全部分组')} parts={Array.from({ length: 30 }, (_, i) => `分组${i}`)} />
+    </View>
   </View>
 ))

@@ -1,4 +1,4 @@
-import { Overlay, Text, View, cleanup, createMotion, effect, safeArea } from 'nsh'
+import { Overlay, Text, View, cleanup, createMotion, effect, safeArea, windowSize } from 'nsh'
 import { FLOAT_CLASS, floatStyle } from './surface'
 import type { Accessor } from 'nsh'
 import { Button } from './Button'
@@ -21,6 +21,9 @@ const TONE_ICON: Record<ToastTone, { icon: IconName; color: ColorToken }> = {
   destructive: { icon: 'circle-x', color: 'destructive-text' },
 }
 
+/** 窗口够宽才让带按钮的提示加宽：再窄会盖住页面右上角的按钮和面板 */
+const ROOMY_WINDOW = 1440
+
 /**
  * 一条提示：从上弹入（dropIn），关闭时上移淡出（dropOut），移出列表时下面的几条用布局动画补位；
  * 鼠标停在上面或键盘焦点在里面时暂停计时，离开后按剩余时间继续；错误与带动作的默认停 10 秒（所有提示都能悬停暂停：卡片本身接收指针，卡片之外的透明区域穿透）。
@@ -42,6 +45,7 @@ function ToastCard(props: { item: Accessor<ToastItem> }) {
   const item = props.item
   const urgent = () => item().tone === 'destructive' || item().tone === 'warning'
   const closable = () => item().tone === 'destructive' || item().tone === 'warning' || item().action !== undefined
+  const roomy = () => !TOUCH && !!item().action && windowSize().width >= ROOMY_WINDOW
   const multiline = () => !!item().description || (TOUCH && !!item().action)
   const actionButton = () => (
     <If when={item().action}>
@@ -68,8 +72,8 @@ function ToastCard(props: { item: Accessor<ToastItem> }) {
       // 键盘 Tab 到「重试」/ 关闭钮时同样暂停，不在用户正要按的时候收走（WCAG 2.2.1）
       onFocusIn={() => pauseToast(item().id, 'focus')}
       onFocusOut={() => resumeToast(item().id, 'focus')}
-      class={`${TOUCH ? 'w-full max-w-100 gap-2.5 px-3.5 py-3' : 'w-89 gap-2 px-3 py-2.5'} flex-row ${FLOAT_CLASS}`}
-      classList={{ 'items-center': !multiline(), 'items-start': multiline() }}
+      class={`${TOUCH ? 'w-full max-w-100 gap-2.5 px-3.5 py-3' : 'gap-2 px-3 py-2.5'} flex-row ${FLOAT_CLASS}`}
+      classList={{ 'items-center': !multiline(), 'items-start': multiline(), 'w-89': !TOUCH && !roomy(), 'min-w-89 max-w-120': roomy() }}
       style={{ ...floatStyle(), ...motion.style, pointerEvents: item().leaving ? 'none' : 'auto' }}
     >
       <View class={TOUCH ? 'shrink-0 h-6 justify-center' : ''}>

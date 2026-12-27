@@ -186,7 +186,7 @@ export type DockTabsProps<T extends string> = {
   value: T | null
   /** 点条目或 ←→ 走到条目，报条目第一个面板 */
   onChange: (value: T) => void
-  /** 面板拖到页签栏上：before 是要插到其前的面板，null 放末尾 */
+  /** 面板拖到页签栏上：before 是要插到其前的面板，不会是被拖的面板自己，null 放末尾 */
   onDetach: (value: T, before: T | null) => void
   onItemContextMenu?: (value: T, event: ContextMenuEvent) => void
   accessibilityLabel: string
@@ -199,6 +199,9 @@ export type DockTabsProps<T extends string> = {
 }
 
 type Side = 'before' | 'after'
+
+/** 条目之间的间隙，由两侧条目各接一半：间隙没有条目接的话，松手时面板会掉回原处 */
+const TAB_GAP = 4
 
 /** 拖放值里取出面板 id；不是 `DockTabs` 拖出来的返回 null */
 export function dockDragValue(value: unknown): string | null {
@@ -214,7 +217,7 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
   const owns = (panel: string) => props.entries.some((entry) => entry.some((item) => item.value === panel))
   return (
     <ScrollArea horizontal scrollbar={false} class={`flex-1 min-w-0 ${props.class ?? ''}`}>
-      <Tabs testID={props.testID} orientation="horizontal" accessibilityLabel={props.accessibilityLabel} class="flex-row items-center gap-1">
+      <Tabs testID={props.testID} orientation="horizontal" accessibilityLabel={props.accessibilityLabel} class="flex-row items-center">
         <Each of={props.entries} key={(entry) => entry.map((item) => item.value).join('+')}>
           {(entry, index) => {
             const side = signal<Side | null>(null)
@@ -222,15 +225,26 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
             const combined = () => entry().length > 1
             const current = () => props.value !== null && entry().some((item) => item.value === props.value)
             const next = () => props.entries[index() + 1]?.[0].value ?? null
-            const sideOf = (e: { x: number; width: number }): Side => (e.x < e.width / 2 ? 'before' : 'after')
+            const lead = () => (index() === 0 ? 0 : TAB_GAP / 2)
+            const trail = () => (next() === null ? 0 : TAB_GAP / 2)
+            // 左右半边按页签本身算，不含两侧接下来的间隙
+            const sideOf = (e: { x: number; width: number }): Side => (e.x - lead() < (e.width - lead() - trail()) / 2 ? 'before' : 'after')
             const dragged = (value: unknown) => {
               const panel = dockDragValue(value)
               return panel !== null && owns(panel) ? (panel as T) : null
+            }
+            const insert = (panel: T, at: Side) => {
+              const target = at === 'before' ? entry() : props.entries[index() + 1]
+              if (!target) return props.onDetach(panel, null)
+              // 插入位置后面正是被拖的面板：连体条目里换报同组剩下的那枚；独立页签就是放回原处
+              const before = target.find((item) => item.value !== panel)
+              if (before) props.onDetach(panel, before.value)
             }
             let tab: ViewRef | undefined
             return (
               <View
                 class="relative"
+                style={{ paddingLeft: lead(), paddingRight: trail() }}
                 canDrop={(value) => {
                   const panel = dragged(value)
                   return panel !== null && untracked(() => combined() || panel !== first())
@@ -240,7 +254,7 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
                 onDrop={(e) => {
                   side.set(null)
                   const panel = dragged(e.value)
-                  if (panel !== null) props.onDetach(panel, sideOf(e) === 'before' ? first() : next())
+                  if (panel !== null) insert(panel, sideOf(e))
                 }}
               >
                 <Tab
@@ -279,8 +293,8 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
                     <View
                       testID="dock-insert-line"
                       class="absolute top-0 bottom-0 w-0.5 bg-ring"
-                      // 首尾两端没有间隙，画在外面会被滚动区裁掉
-                      style={{ ...(at() === 'before' ? { left: index() === 0 ? 0 : -3 } : { right: next() === null ? 0 : -3 }), pointerEvents: 'none' }}
+                      // 线宽 2，画在间隙正中；首尾两端没有间隙，画在外面会被滚动区裁掉
+                      style={{ ...(at() === 'before' ? { left: index() === 0 ? 0 : -1 } : { right: next() === null ? 0 : -1 }), pointerEvents: 'none' }}
                     />
                   )}
                 </If>

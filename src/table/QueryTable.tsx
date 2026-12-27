@@ -2,7 +2,7 @@ import { Text, View, cleanup, colorScheme, computed, effect, signal, token, untr
 import { CellRoom } from './cellRoom'
 import { Button } from '../Button'
 import { FOCUS_RING, POINTER } from '../motion'
-import { DURATION, TRANSITION } from '../motionTokens'
+import { DURATION, LOOP_STYLE, TRANSITION } from '../motionTokens'
 import { FloatSurface } from '../FloatSurface'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
@@ -13,21 +13,29 @@ import { EmptyState } from '../EmptyState'
 import { HelpTip } from '../HelpTip'
 import { CheckBox } from '../Checkbox'
 import { popupOpen } from '../menu'
+import { PopupOwner } from '../popupOwner'
 import type { MenuPoint } from '../menu'
+import { useOverlayWindow } from '../overlayWindow'
 import { Skeleton, delayed } from '../Skeleton'
-import { useActive, useWindowKeymap } from '../Activity'
+import { WindowFocusContext, useActive, useWindowKeymap } from '../Activity'
 import { joinText, uiText } from '../../text'
 import { Pager } from './Pager'
 import type { PagerProps } from './Pager'
 import { LoadMoreBar } from './LoadMoreBar'
 import type { LoadMoreProps } from './LoadMoreBar'
+import { FOOTER_HEIGHT, FOOTER_ROW } from './FooterStatus'
+import { openedMenu, shareKeyboard } from './keyboard'
+import type { TableKeyboard } from './keyboard'
 import { RowActionsCell, SelectionBar, actionsWidth } from './RowActions'
+import { createRowLinks, originOf } from './rowIdentity'
+import { rowInUse } from './rowRuns'
 import { createTableState } from './state'
 import type { QueryTableState } from './state'
 import type { ActionsOverflow, RowAction } from './RowActions'
 import { estimateTextWidth, textTooltip } from '../HelpTip'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { focusedField } from '../focusMemory'
+import { keyboardTaken } from '../keyboardHolder'
 
 export type QueryColumn<Row> = {
   key: string
@@ -66,6 +74,12 @@ export type QuerySort = { key: string; direction: 'ascending' | 'descending' }
 export type QueryTableProps<Row> = {
   columns: QueryColumn<Row>[]
   rows: Row[]
+  /**
+   * 一条记录的标识：后台刷新换了新的行对象时，凭它认出还是同一条，执行中的操作不会被再点一次，开着的确认也接着用。
+   * 不给时用行的 id 字段；也没有 id 就按对象认。同一张表会换着放不同种类的记录时，标识里要带上种类，免得两种记录的 id 碰上。
+   * 只在这张表还挂着时认得出：表格卸载后重新加载的数据算新的记录
+   */
+  rowKey?: (row: Row) => string | number
   state?: QueryTableState
   loading?: boolean
   /**
@@ -126,7 +140,7 @@ export type QueryTableProps<Row> = {
   pager?: PagerProps
   /**
    * 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore；
-   * 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清
+   * 底栏写「200 / 450」，加载完写「共 450 条」。追加中不进加载态（不淡化），追加的行接在后面，勾选与当前行不清
    */
   loadMore?: LoadMoreProps
   /** 换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走 */
@@ -215,7 +229,6 @@ const EMPTY_ACTION = 36
 const EMPTY_ART = 75 + 12 - (20 + 8)
 /** 覆盖式横向滚动条的高（scrollbar.ts h-[11px]）加 1 */
 const SCROLLBAR_GUTTER = 12
-const PAGER_HEIGHT = 48
 /** 表头底：桌面同表体白底，触控保持 surface 灰底 */
 const HEADER_BG = TOUCH ? 'bg-surface' : 'bg-background'
 const UPDATING_HEIGHT = 26
@@ -355,7 +368,7 @@ function TableSkeleton(props: { testID: string; header: number | null; row: numb
       <If when={layout().edge !== null}>
         <View class="absolute top-0 bottom-0 border-l border-border" style={{ left: (layout().edge ?? 0) - 1, top: headerHeight() }} />
       </If>
-      <View class="absolute left-0 top-0 right-0 bottom-0" classList={{ 'motion-safe:animate-pulse': props.pulse !== false }} style={{ pointerEvents: 'none' }}>
+      <View class="absolute left-0 top-0 right-0 bottom-0" classList={{ 'motion-safe:animate-pulse': props.pulse !== false }} style={{ pointerEvents: 'none', ...LOOP_STYLE }}>
         <Each of={bars()} key={(bar) => bar.key}>
           {(bar) => <Skeleton pulse={false} class="absolute" style={{ left: bar().left, top: bar().top, width: bar().width, height: bar().height }} />}
         </Each>
@@ -415,8 +428,17 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const swapping = signal(false)
   /** 每帧换几行：按这张表实测的帧间隔收放，记在表上，下一次换行接着用 */
   let swapBatch = SWAP_ROWS
+  /** 这张表的标识，给行操作认自己人 */
+  const owner = {}
+  const linkRows = createRowLinks((row) => props.rowKey?.(row as Row), rowInUse)
+  /** 表里此刻的行，已经认过是哪条记录 */
+  const linkedRows = signal<readonly Row[]>([])
+  cleanup(() => linkedRows.set([]))
   effect(() => {
     const next = rows()
+    // 先于换行：新行画出来时已经认得出是哪条记录
+    linkRows(next)
+    linkedRows.set(next)
     const prev = untracked(shownRows)
     if (next === prev) {
       swapping.set(false)
@@ -531,9 +553,6 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   /** 「数据更新中」小胶囊出着：分页条、表下的更新提示此时不再写这句。骨架本身就是加载的提示：盖着骨架时不出胶囊，免得两套提示 */
   const pillShown = computed(() => covering() && spinnerShown() && !skeletonVeil())
   const skeletonCovering = () => covering() && skeletonVeil()
-  /** 行操作在加载态里不执行：包一层判 busy，按行对象缓存，同一行拿到同一份数组 */
-  const guarded = (list: RowAction[] | undefined): RowAction[] =>
-    !list || list.length === 0 ? NO_ACTIONS : list.map((a) => ({ ...a, run: () => (untracked(busy) ? undefined : a.run()) }))
   /**
    * 每行的操作按行对象记：操作列跟着显示的行（shownRows）走，换行期间旧行配旧操作；同一行对象拿到同一份数组，格子不重画。
    * 新一批到了、旧行还显示着：旧行沿用上一份的数组，操作格不因换批跟着重算一遍
@@ -541,7 +560,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const actionsByRow = computed<Map<Row, RowAction[]>>((previous: Map<Row, RowAction[]> | undefined) => {
     const map = new Map<Row, RowAction[]>()
     if (!props.rowActions) return map
-    rows().forEach((row, i) => map.set(row, guarded(props.rowActions?.(row, i))))
+    rows().forEach((row, i) => map.set(row, props.rowActions?.(row, i) ?? NO_ACTIONS))
     for (const row of untracked(shownRows)) {
       const kept = map.has(row) ? undefined : previous?.get(row)
       if (kept) map.set(row, kept)
@@ -787,6 +806,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const selectableIndices = () => rows().flatMap((_, i) => (selectable(i) ? [i] : []))
   const allChecked = () => selectableIndices().length > 0 && selectableIndices().every((i) => state.selected().includes(i))
   const press = (e: DataTablePress) => {
+    keyboardTaken(window)
     if (untracked(busy)) return
     const row = untracked(() => rowOf(e.row))
     if (row === null) return
@@ -825,22 +845,51 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   /**
    * 焦点进表格时没有当前行（Tab / Shift+Tab 落进来），就把第一行设成当前行：焦点指示落在行上（淡品牌底），不在内容上叠整块焦点框
    * （component-standard §15 D1 D2；同 WAI-ARIA grid「进入时焦点落在第一格」）。推到下一拍再看：指针按下进来时，DataTable 在按下那一刻
-   * 已经选了被按的行，这时当前行不再为空，不会先闪第一行
+   * 已经选了被按的行，这时当前行不再为空，不会先闪第一行。
+   * 焦点落在行里的控件上、或在格子里打开的菜单上（含刚收起、焦点回到触发器）时不设：控件自己有焦点环；
+   * 设了会重建第一行的格子，刚打开的菜单、刚拿回焦点的触发器跟着没了（FINDINGS 208）
    */
   const enterWithoutRow = () => {
+    if (controlFocused || ownPopups > 0) return
     setTimeout(() => {
-      if (untracked(gridFocus) && untracked(state.active) === null && untracked(rows).length > 0) state.active.set(0)
+      if (untracked(gridFocus) && ownPopups === 0 && untracked(state.active) === null && untracked(rows).length > 0) state.active.set(0)
     }, 0)
+  }
+  /** 从这张表格的格子里打开的浮层还开着几个。表格外面的不算：它自己放在对话框、气泡里时，Tab 进来照常要有当前行 */
+  let ownPopups = 0
+  const holdOwnPopup = () => {
+    ownPopups += 1
+    // 收起后焦点要过几毫秒才回到触发器，晚于 setTimeout 0，留两帧
+    return () => requestAnimationFrame(() => requestAnimationFrame(() => { ownPopups -= 1 }))
+  }
+  /** 这一次焦点落在行里的控件上。控件先于表格收到，只在这一拍里有效 */
+  let controlFocused = false
+  const focusControl = () => {
+    controlFocused = true
+    setTimeout(() => { controlFocused = false }, 0)
   }
   props.focusRef?.(() => {
     if (!table || untracked(rows).length === 0) return false
     // 进表就有当前行（同 Tab 落进来）：直接设上，不等 onFocusIn 的下一拍，紧跟着的 ↓ 从第一行往下走
     if (untracked(state.active) === null) state.active.set(0)
-    // DataTableRef.focus() 拿不走输入框手里的键盘（FINDINGS 148）：先让此刻有焦点的输入框失焦
-    focusedField()?.blur?.()
     table.focus()
     return true
   })
+  const windowFocused = WindowFocusContext()
+  const window = useOverlayWindow()
+  const sharedKeyboard: TableKeyboard = {
+    // 确认弹在有焦点的窗口：别的窗口里的表格不碍事，切回去还要接着用键盘
+    release: () => {
+      if (untracked(windowFocused)) table?.blur()
+    },
+    takeBack: () => {
+      // 这期间点进了输入框就不抢
+      if (untracked(active) && !focusedField()) table?.focus()
+    },
+    visible: active,
+    shows: (row) => active() && linkedRows().some((other) => originOf(other) === originOf(row)),
+  }
+  cleanup(shareKeyboard(sharedKeyboard))
   // 有焦点的 DataTable 的 ⌘C 在整个窗口生效，页面隐藏后仍会截走别页的复制（FINDINGS 181）
   effect(() => {
     if (!active() && untracked(gridFocus)) table?.blur()
@@ -928,7 +977,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const empty = EMPTY_BODY + (emptyArt() ? EMPTY_ART : 0) + (filtered || props.emptyDescription ? EMPTY_DESCRIPTION : 0) + (filtered ? EMPTY_ACTION : 0)
     const body = rows().length > 0 ? displayCount() * rowHeight() : empty
     const gutter = rows().length > 0 && overflowX() ? SCROLLBAR_GUTTER : 0
-    const footer = props.pager || props.loadMore || selectionBar() ? PAGER_HEIGHT : 0
+    const footer = props.pager || props.loadMore || selectionBar() ? FOOTER_HEIGHT : 0
     return (props.borderTop === false ? 0 : 1) + headerHeight() + body + gutter + (updatingLine() ? UPDATING_HEIGHT : 0) + footer
   }
   const selectedRows = () => state.selected().flatMap((i) => (i in rows() ? [rows()[i] as Row] : []))
@@ -944,6 +993,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const row = index === null ? undefined : untracked(rows)[index]
     if (index === null || row === undefined || !props.onRowContextMenu) return
     state.active.set(index)
+    openedMenu(sharedKeyboard, row, at)
     props.onRowContextMenu(row, index, at)
     table?.clearMenuTarget()
   }
@@ -955,304 +1005,307 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       classList={{ 'flex-1': props.sizing !== 'content', 'border-t border-border': props.borderTop !== false }}
       style={props.sizing === 'content' ? { height: contentHeight() } : undefined}
       onFocusIn={() => focusInside.set(true)} onFocusOut={() => focusInside.set(false)}>
-      <View class="relative flex-1 min-h-0"
-        onFocusIn={() => {
-          gridFocus.set(true)
-          enterWithoutRow()
-        }}
-        onFocusOut={() => gridFocus.set(false)}
-        onLayout={(e) => {
-          // 所在页面隐藏（保活）时收到的是 0 尺寸，不据此重算列宽与骨架行数
-          if (e.bounds.size.width === 0 || e.bounds.size.height === 0) return
-          viewportWidth.set(Math.floor(e.bounds.size.width))
-          viewportHeight.set(Math.floor(e.bounds.size.height))
-        }}
-      >
-      <DataTable
-        testID={`${id()}-data-table`}
-        ref={(node) => {
-          table = node
-          const top = untracked(state.topRow)
-          if (top > 0) setTimeout(() => { if (top < untracked(rows).length) node.scrollToRow(top, false) }, 0)
-        }}
-        class="flex-1"
-        accessibilityLabel={tableName()}
-        columns={columns()}
-        data={tableData()}
-        rowHeight={rowHeight()}
-        headerHeight={headerHeight()}
-        fontSize={dense() ? 12 : 13}
-        columnSelectable={false}
-        selectOnModifierPress={!props.selection}
-        selection={state.active() === null ? null : { row: displayOf(state.active() as number) }}
-        rowClasses={rowClasses()}
-        // 只在没有行时交给 DataTable 的加载态（出骨架）：它的 loadingView 叠在表体上，有行时也会吞掉滚轮，旧结果就滚不动了（FINDINGS 160）
-        loading={props.loading === true && shownRows().length === 0}
-        hasMore={props.loadMore?.hasMore === true && !props.loadMore.loading && !props.loadMore.failed && !busy()}
-        loadMoreThreshold={props.loadMore?.threshold ?? LOAD_MORE_THRESHOLD}
-        onLoadMore={loadMore}
-        verticalScrollbar={props.verticalScrollbar ?? null}
-        onRowPress={press}
-        onSelectionChange={(e) => selectDisplay(e.selection?.row ?? null)}
-        onRowActivate={(e) => {
-          const row = untracked(() => rowOf(e.row))
-          if (row !== null && active() && !popupOpen() && props.keyboard !== false) open(row)
-        }}
-        onColumnMove={(e) => props.onColumnMove?.(e.order.filter((key) => key !== SELECT_KEY && key !== ACTIONS_KEY))}
-        onColumnResize={(e) => {
-          if (e.key !== SELECT_KEY && e.key !== ACTIONS_KEY) props.onColumnResize?.(e.key, e.width)
-        }}
-        onVisibleRowsChange={(e) => state.topRow.set(e.range.start)}
-        onVisibleColumnsChange={(e) => visibleColumns.set({ start: e.range.start, end: e.range.end })}
-        onContextMenu={contextMenu}
-        renderHeaderCell={(cell) => {
-          if (cell.key === SELECT_KEY) {
-            const mixed = () => !allChecked() && state.selected().length > 0
-            return selectCell(
-              <CheckBox
-                testID={`${id()}-select-all`}
-                label={uiText('ui.common.select_all')}
-                checked={allChecked()}
-                mixed={mixed()}
-                disabled={selectableIndices().length === 0}
-                onChange={(checked) => {
-                  if (!untracked(busy)) state.selected.set(checked ? selectableIndices() : [])
-                }}
-              />,
-            )
-          }
-          const column = () => columnOf().get(cell.key)
-          const help = column()?.help
-          const direction = () => props.sort?.key === cell.key ? props.sort.direction : undefined
-          let sortButton: ViewRef | undefined
-          const toggleSort = () => {
-            if (untracked(busy)) return
-            const current = direction()
-            props.onSortChange?.(current === 'descending' ? null : { key: cell.key, direction: current === 'ascending' ? 'descending' : 'ascending' })
-            sortButton?.focus()
-          }
-          // 数字列表头与单元格一样靠右
-          return (
-            <View class="flex-1 min-w-0 flex-row items-center gap-1" classList={{ 'justify-end': columnOf().get(cell.key)?.numeric === true }}>
-              <If
-                when={column()?.sortable}
-                else={
-                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{cell.title}</Text>
-                }
-              >
-                {/* 可排序的列头：标题和箭头是同一个按钮（tables-1：h-7、圆角 7、左右 6、负外边距 6 让文字仍对齐列的左缘），点标题就排序；
-                    未排序时箭头退到一半，排着序的那一列标题与箭头都是前景色 */}
-                <View
-                  role="button"
-                  testID={`sort:${cell.key}`}
-                  ref={(node) => { sortButton = node }}
-                  disabled={!props.onSortChange}
-                  accessibilityLabel={uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title])}
-                  tooltip={textTooltip(uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title]))}
-                  onPress={toggleSort}
-                  class={`group shrink min-w-0 h-6 -mx-1.5 px-1.5 rounded-sm flex-row items-center gap-1 ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
-                >
-                  {/* 文字颜色直接换，不过渡：Text 颜色过渡的第一帧要 5–36ms（FINDINGS 142） */}
-                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground': !direction() }}>
-                    {cell.title}
-                  </Text>
-                  <View classList={{ 'opacity-50 group-hover:opacity-100': !direction() }}>
-                    <Icon name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
-                  </View>
-                </View>
-              </If>
-              <If when={help}>{(text) => <HelpTip text={text()} testID={`${id()}-help-${cell.key}`} />}</If>
-            </View>
-          )
-        }}
-        renderCell={(cell) => {
-          // 格子只在这一行变了（行对象换了，见 tableData 的 ROW_REVISION）、文字或选中态变了时由 DataTable 重调；每次重调就是这一行的一份新内容。
-          // 格内不再响应式地读行：再跟着 rows() 换一遍，同一格一次换页要建两遍（120fps 门槛，ADR 0027 第 10 条）
-          const at = computed(() => rowOf(cell.row))
-          // 读显示中的行（shownRows）：换行期间这一格画的是哪一行，勾选的禁用态、操作就按哪一行
-          const row = computed(() => {
-            const index = at()
-            return index === null ? undefined : (shownRows()[index] as Row | undefined)
-          })
-          if (cell.key === SELECT_KEY) {
-            return selectCell(
-              <If when={at() !== null}>
+      {/* 格子里开的浮层记在 ownPopups 上 */}
+      <PopupOwner.Provider value={holdOwnPopup}>
+        <View class="relative flex-1 min-h-0"
+          onFocusIn={() => {
+            gridFocus.set(true)
+            enterWithoutRow()
+          }}
+          onFocusOut={() => gridFocus.set(false)}
+          onLayout={(e) => {
+            // 所在页面隐藏（保活）时收到的是 0 尺寸，不据此重算列宽与骨架行数
+            if (e.bounds.size.width === 0 || e.bounds.size.height === 0) return
+            viewportWidth.set(Math.floor(e.bounds.size.width))
+            viewportHeight.set(Math.floor(e.bounds.size.height))
+          }}
+        >
+        <DataTable
+          testID={`${id()}-data-table`}
+          ref={(node) => {
+            table = node
+            const top = untracked(state.topRow)
+            if (top > 0) setTimeout(() => { if (top < untracked(rows).length) node.scrollToRow(top, false) }, 0)
+          }}
+          class="flex-1"
+          accessibilityLabel={tableName()}
+          columns={columns()}
+          data={tableData()}
+          rowHeight={rowHeight()}
+          headerHeight={headerHeight()}
+          fontSize={dense() ? 12 : 13}
+          columnSelectable={false}
+          selectOnModifierPress={!props.selection}
+          selection={state.active() === null ? null : { row: displayOf(state.active() as number) }}
+          rowClasses={rowClasses()}
+          // 只在没有行时交给 DataTable 的加载态（出骨架）；有行时留着旧结果，由行区自己的淡化层表达加载
+          loading={props.loading === true && shownRows().length === 0}
+          hasMore={props.loadMore?.hasMore === true && !props.loadMore.loading && !props.loadMore.failed && !busy()}
+          loadMoreThreshold={props.loadMore?.threshold ?? LOAD_MORE_THRESHOLD}
+          onLoadMore={loadMore}
+          verticalScrollbar={props.verticalScrollbar ?? null}
+          onRowPress={press}
+          onSelectionChange={(e) => selectDisplay(e.selection?.row ?? null)}
+          onRowActivate={(e) => {
+            const row = untracked(() => rowOf(e.row))
+            if (row !== null && active() && !popupOpen() && props.keyboard !== false) open(row)
+          }}
+          onColumnMove={(e) => props.onColumnMove?.(e.order.filter((key) => key !== SELECT_KEY && key !== ACTIONS_KEY))}
+          onColumnResize={(e) => {
+            if (e.key !== SELECT_KEY && e.key !== ACTIONS_KEY) props.onColumnResize?.(e.key, e.width)
+          }}
+          onVisibleRowsChange={(e) => state.topRow.set(e.range.start)}
+          onVisibleColumnsChange={(e) => visibleColumns.set({ start: e.range.start, end: e.range.end })}
+          onContextMenu={contextMenu}
+          renderHeaderCell={(cell) => {
+            if (cell.key === SELECT_KEY) {
+              const mixed = () => !allChecked() && state.selected().length > 0
+              return selectCell(
                 <CheckBox
-                  testID={`${id()}-select-${at()}`}
-                  // 读屏名带行号（「选择第 2 行」）：每行都叫「选择」听不出是哪一行（2026-11-27 组件交互复评）
-                  label={uiText('ui.table.select_row_n', [(at() ?? 0) + 1])}
-                  checked={state.selected().includes(at() ?? -1)}
-                  disabled={!canSelectRow(row())}
-                  onChange={() => {
-                    const index = untracked(at)
-                    if (index === null) return
-                    toggle(index)
-                    state.active.set(index)
+                  testID={`${id()}-select-all`}
+                  label={uiText('ui.common.select_all')}
+                  checked={allChecked()}
+                  mixed={mixed()}
+                  disabled={selectableIndices().length === 0}
+                  onChange={(checked) => {
+                    if (!untracked(busy)) state.selected.set(checked ? selectableIndices() : [])
                   }}
-                />
-              </If>,
-            )
-          }
-          if (cell.key === ACTIONS_KEY) {
-            // 只在操作格里建：每格都建一份的话，换批时整屏格子都跟着重算一遍操作
-            const rowActions = computed(() => {
-              const current = row()
-              if (current === undefined) return NO_ACTIONS
-              return actionsByRow().get(current) ?? guarded(props.rowActions?.(current, untracked(at) ?? 0))
-            })
+                />,
+              )
+            }
+            const column = () => columnOf().get(cell.key)
+            const help = column()?.help
+            const direction = () => props.sort?.key === cell.key ? props.sort.direction : undefined
+            let sortButton: ViewRef | undefined
+            const toggleSort = () => {
+              if (untracked(busy)) return
+              const current = direction()
+              props.onSortChange?.(current === 'descending' ? null : { key: cell.key, direction: current === 'ascending' ? 'descending' : 'ascending' })
+              sortButton?.focus()
+            }
+            // 数字列表头与单元格一样靠右
             return (
-              <RowActionsCell actions={rowActions()} row={row()} inline={props.inlineActions} overflow={props.actionsOverflow} testID={`${id()}-action-${at() ?? cell.row}`} />
+              <View class="flex-1 min-w-0 flex-row items-center gap-1" classList={{ 'justify-end': columnOf().get(cell.key)?.numeric === true }}>
+                <If
+                  when={column()?.sortable}
+                  else={
+                    <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{cell.title}</Text>
+                  }
+                >
+                  {/* 可排序的列头：标题和箭头是同一个按钮（tables-1：h-7、圆角 7、左右 6、负外边距 6 让文字仍对齐列的左缘），点标题就排序；
+                      未排序时箭头退到一半，排着序的那一列标题与箭头都是前景色 */}
+                  <View
+                    role="button"
+                    testID={`sort:${cell.key}`}
+                    ref={(node) => { sortButton = node }}
+                    disabled={!props.onSortChange}
+                    accessibilityLabel={uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title])}
+                    tooltip={textTooltip(uiText(direction() === 'ascending' ? 'ui.table.sort_ascending' : direction() === 'descending' ? 'ui.table.sort_descending' : 'ui.table.sort_none', [cell.title]))}
+                    onPress={toggleSort}
+                    class={`group shrink min-w-0 h-6 -mx-1.5 px-1.5 rounded-sm flex-row items-center gap-1 ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+                  >
+                    {/* 文字颜色直接换，不过渡：Text 颜色过渡的第一帧要 5–36ms（FINDINGS 142） */}
+                    <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground': !direction() }}>
+                      {cell.title}
+                    </Text>
+                    <View classList={{ 'opacity-50 group-hover:opacity-100': !direction() }}>
+                      <Icon name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
+                    </View>
+                  </View>
+                </If>
+                <If when={help}>{(text) => <HelpTip text={text()} testID={`${id()}-help-${cell.key}`} />}</If>
+              </View>
             )
-          }
-          const column = columnOf().get(cell.key)
-          // 列的轻重（ADR 0027，Panelo 表格：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
-          const tone = column?.emphasis ?? column?.tone ?? (cell.key === leadKey() ? 'primary' : 'secondary')
-          const toneClass = tone === 'primary' ? 'text-foreground font-medium' : tone === 'muted' ? 'text-muted-foreground' : 'text-text-secondary'
-          const text = () =>
-            (column?.lines ?? 1) >= 2 ? (
-              <Text class={`w-full min-w-0 ${toneClass} ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, column?.lines ?? 1)}>
-                {cell.text}
-              </Text>
-            ) : (
-              // 宽度要收在格子内边距以内，truncate 才出省略号；否则文字溢出后被格子硬裁，贴着下一列
-              <Text class={`shrink min-w-0 truncate ${toneClass} ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, 1)}>
-                {cell.text}
-              </Text>
-            )
-          const footerCell = () => {
-            const content = props.footer?.(cell.key)
-            return typeof content === 'string' ? (
-              <Text class={`shrink min-w-0 truncate font-medium text-foreground ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }}>
-                {content}
-              </Text>
-            ) : (
-              content
-            )
-          }
-          // 只看「是不是合计行」「有没有行」：行对象换了不重跑（DataTable 会整格重调），免得同一格一次换页建两遍
-          const footerHere = computed(() => isFooter(cell.row))
-          const hasRow = computed(() => row() !== undefined)
-          const content = () => {
-            if (footerHere()) return footerCell()
-            if (!hasRow()) return null
-            const current = untracked(row) as Row
-            return column?.render ? column.render(current, untracked(at) as number) : text()
-          }
-          // 格子里留给内容的宽：首列左边是页面边距、右边 12，其余列左右各 12（cellClass px-3）
-          // computed：别的列量宽、补满等任何一次重算 columns() 都会通知到这里，宽没变就不往下传，否则格里按它挂的全文提示每次都重建、悬停中的提示被收掉
-          const room = computed(() => {
-            const width = columns()[cell.column]?.width
-            if (width == null) return undefined
-            return width - (cell.key === leadKey() ? (parseFloat(String(token('space-panel'))) || 12) + 12 : CELL_PADDING)
-          })
-          // 内容直接放进格子，不再包一层：格子自己是横排、带内边距（列的 cellClass，见 CELL_ROW），滚动时每格少建一个视图
-          return <CellRoom.Provider value={room}>{content}</CellRoom.Provider>
-        }}
-        empty={props.empty ?? emptyView()}
-        loadingView={
-          <If when={skeletonShown()} else={<View />}>
-            <TableSkeleton
-              testID={`${id()}-table-loading`}
-              header={props.columns.length > 0 ? null : headerHeight()}
-              row={rowHeight()}
-              count={props.pager?.pageSize ?? 8}
-              height={props.columns.length > 0 ? viewportHeight() - headerHeight() : viewportHeight()}
-              width={viewportWidth()}
-              columns={props.columns.length > 0 ? columns() : []}
-            />
-          </If>
-        }
-        classes={{
-          root: 'bg-background',
-          // 贴合内容的卡片表格：分隔线画在行顶，最后一行下面不画线，横向滚动条的让位与卡片底边连成内边距，不像多出一截空表尾
-          header: props.sizing === 'content' && rows().length > 0 ? HEADER_BG : `${HEADER_BG} border-b border-border`,
-          headerCell: `${TOUCH ? TEXT_SIZE.small : textClass()} text-muted-foreground font-medium`,
-          // 上下各 1pt 常驻（分隔线一边、另一边透明）：选中只换颜色不换线宽，行高固定时内容区不缩、文字不下移
-          row: `${props.sizing === 'content' ? 'border-y border-t-border border-b-transparent' : 'border-y border-t-transparent border-b-border'} ${props.onOpen && props.openOnPress !== false ? POINTER : ''}`,
-          rowHover: 'bg-hover-tint',
-          // 键盘当前行（回车将打开的行）：只换淡品牌底，不画上下描边——复合控件的当前项只用底色（component-standard §15 D1 D2），
-          // 同 macOS 表格：有焦点时当前行是强调色淡底，焦点离开后退成中性灰（selected-tint），仍看得出停在哪一行。批量勾选仍用勾选框，已打开详情是整行 selection 底。
-          rowSelected: gridFocus() ? 'bg-selection' : 'bg-selected-tint',
-          rowActive: 'bg-selected-tint',
-          cell: `text-foreground ${textClass()}`,
-          // 没有行时固定列的分隔线会从表头一直画穿空态，空表不画
-          fixedEdge: rows().length === 0 ? 'bg-transparent' : 'bg-border',
-          // 列右缘的拖动线平时不画（tables-1：表头没有竖线），悬停 / 拖动才出现 2pt brand-strong（非文本指示 ≥ 3:1，与侧栏拖动条一致）。
-          // 接指针的是比线宽的拖动带（group），线自己只有 1pt：用 hover: 只在指针正压在线上时才变色，要用 group-hover（NSH 文档写法）
-          resizeHandle: 'w-px bg-transparent group-hover:w-0.5 group-hover:bg-brand-strong group-active:w-0.5 group-active:bg-brand-strong',
-          moveIndicator: 'bg-text-tertiary',
-        }}
-      />
-      <If when={rows().length > 0 ? fixedWidth('start') : null}>
-        {(offset) => <EdgeShadow side="start" offset={offset()} shown={shadowStart()} />}
-      </If>
-      <If when={headerEdgeLeft()}>{(left) => <HeaderEdge left={left()} height={headerHeight()} />}</If>
-      <If when={props.headerAccessory}>
-        {(accessory) => (
-          // 少 1pt：不盖表头底边的分隔线
-          <View testID={`${id()}-header-accessory`} class="absolute top-0 right-0 flex-row" style={{ height: headerHeight() - 1, pointerEvents: 'box-none' }}>
-            <View class="h-full" style={{ width: ACCESSORY_FADE, backgroundImage: headerFade(), pointerEvents: 'none' }} />
-            <View class={`h-full flex-row items-center pr-2 ${HEADER_BG}`}>{accessory()()}</View>
-          </View>
-        )}
-      </If>
-      <If when={rows().length > 0 ? fixedWidth('end') : null}>
-        {(offset) => <EdgeShadow side="end" offset={offset()} shown={shadowEnd()} />}
-      </If>
-      <Each of={expandedIndex() >= 0 ? [rows()[expandedIndex()] as Row] : []} key={(row) => row as object}>
-        {(row) => (
-          <View
-            testID={`${id()}-expanded`}
-            class="absolute left-0 right-0 bg-surface border-t border-border overflow-hidden"
-            style={{ top: headerHeight() + (expandedIndex() + 1) * rowHeight(), height: fillerCount() * rowHeight() }}
-          >
-            <View onLayout={(e) => expandedHeight.set(Math.ceil(e.bounds.size.height))}>{props.renderExpanded?.(row(), untracked(expandedIndex))}</View>
-          </View>
-        )}
-      </Each>
-      {/* 加载态：叠在行区（表头以下）的一层，常驻、只换透明度：原页重查是半透明淡化，换另一份结果、分帧换行时是骨架（skeletonVeil）。不接指针，旧结果照样滚、拖滚动条，点不到靠各交互入口判 busy */}
-      <View
-        testID={`${id()}-busy`}
-        class="absolute left-0 right-0 bottom-0 items-center"
-        classList={{ [TRANSITION.fade]: !covering(), 'bg-background/60': !skeletonVeil() }}
-        style={{ top: headerHeight(), opacity: covering() ? 1 : 0, pointerEvents: 'none' }}
-      >
-        {/* 骨架与真表同几何（行高、列宽、行线），铺满可视区；第一次要用时才挂，之后留着、只换透明度（见 skeletonMounted）。呼吸只在盖着时跑 */}
-        <If when={skeletonMounted() && viewportWidth() > 0}>
-          {/* 盖上不过渡（按下那一帧就是骨架）；同一次盖着里退回淡化时渐隐（见 skeletonFading） */}
-          <View testID={`${id()}-skeleton`} class="absolute left-0 right-0 top-0 bottom-0" classList={{ [TRANSITION.fade]: skeletonFading() }} style={{ opacity: skeletonVeil() ? 1 : 0 }}>
-            <TableSkeleton
-              testID={`${id()}-reloading`}
-              header={null}
-              row={rowHeight()}
-              count={Math.max(1, rows().length, untracked(shownRows).length)}
-              height={viewportHeight() - headerHeight()}
-              width={viewportWidth()}
-              columns={columns()}
-              pulse={covering() && skeletonVeil()}
-              fill
-            />
-          </View>
-        </If>
-        {/* 指示是一枚浮起的小胶囊（FloatSurface），不直接画在行字上。转圈图标只在胶囊出着时挂（不常驻转），占位的 14pt 常在，淡出时胶囊不变宽 */}
-        <FloatSurface class={`mt-6 flex-row items-center gap-2 h-8 px-3 ${TRANSITION.fade}`} style={{ opacity: pillShown() ? 1 : 0 }}>
-          <View class="w-3.5 h-3.5">
-            <If when={pillShown()}>
-              <Icon name="loader" size={14} color="muted-foreground" />
+          }}
+          renderCell={(cell) => {
+            // 格子只在这一行变了（行对象换了，见 tableData 的 ROW_REVISION）、文字或选中态变了时由 DataTable 重调；每次重调就是这一行的一份新内容。
+            // 格内不再响应式地读行：再跟着 rows() 换一遍，同一格一次换页要建两遍（120fps 门槛，ADR 0027 第 10 条）
+            const at = computed(() => rowOf(cell.row))
+            // 读显示中的行（shownRows）：换行期间这一格画的是哪一行，勾选的禁用态、操作就按哪一行
+            const row = computed(() => {
+              const index = at()
+              return index === null ? undefined : (shownRows()[index] as Row | undefined)
+            })
+            if (cell.key === SELECT_KEY) {
+              return selectCell(
+                <If when={at() !== null}>
+                  <CheckBox
+                    testID={`${id()}-select-${at()}`}
+                    // 读屏名带行号（「选择第 2 行」）：每行都叫「选择」听不出是哪一行（2026-11-27 组件交互复评）
+                    label={uiText('ui.table.select_row_n', [(at() ?? 0) + 1])}
+                    checked={state.selected().includes(at() ?? -1)}
+                    disabled={!canSelectRow(row())}
+                    onChange={() => {
+                      const index = untracked(at)
+                      if (index === null) return
+                      toggle(index)
+                      state.active.set(index)
+                    }}
+                  />
+                </If>,
+              )
+            }
+            if (cell.key === ACTIONS_KEY) {
+              // 只在操作格里建：每格都建一份的话，换批时整屏格子都跟着重算一遍操作
+              const rowActions = computed(() => {
+                const current = row()
+                if (current === undefined) return NO_ACTIONS
+                return actionsByRow().get(current) ?? props.rowActions?.(current, untracked(at) ?? 0) ?? NO_ACTIONS
+              })
+              return (
+                <RowActionsCell actions={rowActions()} owner={owner} row={row()} paused={busy} onAsk={() => state.active.set(untracked(at))} onFocusIn={focusControl} inline={props.inlineActions} overflow={props.actionsOverflow} testID={`${id()}-action-${at() ?? cell.row}`} />
+              )
+            }
+            const column = columnOf().get(cell.key)
+            // 列的轻重（ADR 0027，Panelo 表格：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
+            const tone = column?.emphasis ?? column?.tone ?? (cell.key === leadKey() ? 'primary' : 'secondary')
+            const toneClass = tone === 'primary' ? 'text-foreground font-medium' : tone === 'muted' ? 'text-muted-foreground' : 'text-text-secondary'
+            const text = () =>
+              (column?.lines ?? 1) >= 2 ? (
+                <Text class={`w-full min-w-0 ${toneClass} ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, column?.lines ?? 1)}>
+                  {cell.text}
+                </Text>
+              ) : (
+                // 宽度要收在格子内边距以内，truncate 才出省略号；否则文字溢出后被格子硬裁，贴着下一列
+                <Text class={`shrink min-w-0 truncate ${toneClass} ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, 1)}>
+                  {cell.text}
+                </Text>
+              )
+            const footerCell = () => {
+              const content = props.footer?.(cell.key)
+              return typeof content === 'string' ? (
+                <Text class={`shrink min-w-0 truncate font-medium text-foreground ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }}>
+                  {content}
+                </Text>
+              ) : (
+                content
+              )
+            }
+            // 只看「是不是合计行」「有没有行」：行对象换了不重跑（DataTable 会整格重调），免得同一格一次换页建两遍
+            const footerHere = computed(() => isFooter(cell.row))
+            const hasRow = computed(() => row() !== undefined)
+            const content = () => {
+              if (footerHere()) return footerCell()
+              if (!hasRow()) return null
+              const current = untracked(row) as Row
+              return column?.render ? column.render(current, untracked(at) as number) : text()
+            }
+            // 格子里留给内容的宽：首列左边是页面边距、右边 12，其余列左右各 12（cellClass px-3）
+            // computed：别的列量宽、补满等任何一次重算 columns() 都会通知到这里，宽没变就不往下传，否则格里按它挂的全文提示每次都重建、悬停中的提示被收掉
+            const room = computed(() => {
+              const width = columns()[cell.column]?.width
+              if (width == null) return undefined
+              return width - (cell.key === leadKey() ? (parseFloat(String(token('space-panel'))) || 12) + 12 : CELL_PADDING)
+            })
+            // 内容直接放进格子，不再包一层：格子自己是横排、带内边距（列的 cellClass，见 CELL_ROW），滚动时每格少建一个视图
+            return <CellRoom.Provider value={room}>{content}</CellRoom.Provider>
+          }}
+          empty={props.empty ?? emptyView()}
+          loadingView={
+            <If when={skeletonShown()} else={<View />}>
+              <TableSkeleton
+                testID={`${id()}-table-loading`}
+                header={props.columns.length > 0 ? null : headerHeight()}
+                row={rowHeight()}
+                count={props.pager?.pageSize ?? 8}
+                height={props.columns.length > 0 ? viewportHeight() - headerHeight() : viewportHeight()}
+                width={viewportWidth()}
+                columns={props.columns.length > 0 ? columns() : []}
+              />
             </If>
-          </View>
-          <Text testID={`${id()}-updating`} accessibilityElementsHidden={!pillShown()} accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-            {uiText('ui.table.updating')}
-          </Text>
-        </FloatSurface>
-      </View>
-      </View>
+          }
+          classes={{
+            root: 'bg-background',
+            // 贴合内容的卡片表格：分隔线画在行顶，最后一行下面不画线，横向滚动条的让位与卡片底边连成内边距，不像多出一截空表尾
+            header: props.sizing === 'content' && rows().length > 0 ? HEADER_BG : `${HEADER_BG} border-b border-border`,
+            headerCell: `${TOUCH ? TEXT_SIZE.small : textClass()} text-muted-foreground font-medium`,
+            // 上下各 1pt 常驻（分隔线一边、另一边透明）：选中只换颜色不换线宽，行高固定时内容区不缩、文字不下移
+            row: `${props.sizing === 'content' ? 'border-y border-t-border border-b-transparent' : 'border-y border-t-transparent border-b-border'} ${props.onOpen && props.openOnPress !== false ? POINTER : ''}`,
+            rowHover: 'bg-hover-tint',
+            // 键盘当前行（回车将打开的行）：只换淡品牌底，不画上下描边——复合控件的当前项只用底色（component-standard §15 D1 D2），
+            // 同 macOS 表格：有焦点时当前行是强调色淡底，焦点离开后退成中性灰（selected-tint），仍看得出停在哪一行。批量勾选仍用勾选框，已打开详情是整行 selection 底。
+            rowSelected: gridFocus() ? 'bg-selection' : 'bg-selected-tint',
+            rowActive: 'bg-selected-tint',
+            cell: `text-foreground ${textClass()}`,
+            // 没有行时固定列的分隔线会从表头一直画穿空态，空表不画
+            fixedEdge: rows().length === 0 ? 'bg-transparent' : 'bg-border',
+            // 列右缘的拖动线平时不画（tables-1：表头没有竖线），悬停 / 拖动才出现 2pt brand-strong（非文本指示 ≥ 3:1，与侧栏拖动条一致）。
+            // 接指针的是比线宽的拖动带（group），线自己只有 1pt：用 hover: 只在指针正压在线上时才变色，要用 group-hover（NSH 文档写法）
+            resizeHandle: 'w-px bg-transparent group-hover:w-0.5 group-hover:bg-brand-strong group-active:w-0.5 group-active:bg-brand-strong',
+            moveIndicator: 'bg-text-tertiary',
+          }}
+        />
+        <If when={rows().length > 0 ? fixedWidth('start') : null}>
+          {(offset) => <EdgeShadow side="start" offset={offset()} shown={shadowStart()} />}
+        </If>
+        <If when={headerEdgeLeft()}>{(left) => <HeaderEdge left={left()} height={headerHeight()} />}</If>
+        <If when={props.headerAccessory}>
+          {(accessory) => (
+            // 少 1pt：不盖表头底边的分隔线
+            <View testID={`${id()}-header-accessory`} class="absolute top-0 right-0 flex-row" style={{ height: headerHeight() - 1, pointerEvents: 'box-none' }}>
+              <View class="h-full" style={{ width: ACCESSORY_FADE, backgroundImage: headerFade(), pointerEvents: 'none' }} />
+              <View class={`h-full flex-row items-center pr-2 ${HEADER_BG}`}>{accessory()()}</View>
+            </View>
+          )}
+        </If>
+        <If when={rows().length > 0 ? fixedWidth('end') : null}>
+          {(offset) => <EdgeShadow side="end" offset={offset()} shown={shadowEnd()} />}
+        </If>
+        <Each of={expandedIndex() >= 0 ? [rows()[expandedIndex()] as Row] : []} key={(row) => row as object}>
+          {(row) => (
+            <View
+              testID={`${id()}-expanded`}
+              class="absolute left-0 right-0 bg-surface border-t border-border overflow-hidden"
+              style={{ top: headerHeight() + (expandedIndex() + 1) * rowHeight(), height: fillerCount() * rowHeight() }}
+            >
+              <View onLayout={(e) => expandedHeight.set(Math.ceil(e.bounds.size.height))}>{props.renderExpanded?.(row(), untracked(expandedIndex))}</View>
+            </View>
+          )}
+        </Each>
+        {/* 加载态：叠在行区（表头以下）的一层，常驻、只换透明度：原页重查是半透明淡化，换另一份结果、分帧换行时是骨架（skeletonVeil）。不接指针，旧结果照样滚、拖滚动条，点不到靠各交互入口判 busy */}
+        <View
+          testID={`${id()}-busy`}
+          class="absolute left-0 right-0 bottom-0 items-center"
+          classList={{ [TRANSITION.fade]: !covering(), 'bg-background/60': !skeletonVeil() }}
+          style={{ top: headerHeight(), opacity: covering() ? 1 : 0, pointerEvents: 'none' }}
+        >
+          {/* 骨架与真表同几何（行高、列宽、行线），铺满可视区；第一次要用时才挂，之后留着、只换透明度（见 skeletonMounted）。呼吸只在盖着时跑 */}
+          <If when={skeletonMounted() && viewportWidth() > 0}>
+            {/* 盖上不过渡（按下那一帧就是骨架）；同一次盖着里退回淡化时渐隐（见 skeletonFading） */}
+            <View testID={`${id()}-skeleton`} class="absolute left-0 right-0 top-0 bottom-0" classList={{ [TRANSITION.fade]: skeletonFading() }} style={{ opacity: skeletonVeil() ? 1 : 0 }}>
+              <TableSkeleton
+                testID={`${id()}-reloading`}
+                header={null}
+                row={rowHeight()}
+                count={Math.max(1, rows().length, untracked(shownRows).length)}
+                height={viewportHeight() - headerHeight()}
+                width={viewportWidth()}
+                columns={columns()}
+                pulse={covering() && skeletonVeil()}
+                fill
+              />
+            </View>
+          </If>
+          {/* 指示是一枚浮起的小胶囊（FloatSurface），不直接画在行字上。转圈图标只在胶囊出着时挂（不常驻转），占位的 14pt 常在，淡出时胶囊不变宽 */}
+          <FloatSurface class={`mt-6 flex-row items-center gap-2 h-8 px-3 ${TRANSITION.fade}`} style={{ opacity: pillShown() ? 1 : 0 }}>
+            <View class="w-3.5 h-3.5">
+              <If when={pillShown()}>
+                <Icon name="loader" size={14} color="muted-foreground" />
+              </If>
+            </View>
+            <Text testID={`${id()}-updating`} accessibilityElementsHidden={!pillShown()} accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+              {uiText('ui.table.updating')}
+            </Text>
+          </FloatSurface>
+        </View>
+        </View>
+      </PopupOwner.Provider>
       <If when={updatingLine()}>
         <Text accessibilityLiveRegion="polite" class={`h-6.5 px-3 py-1 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.table.updating')}</Text>
       </If>
       <If when={selectionBar()}>
-        <View class="flex-row items-center h-12 px-5 border-t border-border">
-          <SelectionBar actions={props.selection?.actions(selectedRows()) ?? []} count={state.selected().length} onClear={() => state.selected.set([])} />
+        <View class={FOOTER_ROW}>
+          <SelectionBar actions={props.selection?.actions(selectedRows()) ?? []} rows={selectedRows()} count={state.selected().length} onClear={() => state.selected.set([])} />
         </View>
       </If>
       <If when={props.pager ? undefined : props.loadMore}>
@@ -1265,12 +1318,13 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
             failed={more().failed}
             total={more().total}
             updatedAt={more().updatedAt}
+            updateFailed={more().updateFailed}
             // 只有底栏的「重试」会调它：上一批失败后 DataTable 不会为同样多的行再报一次
             onLoadMore={() => props.loadMore?.onLoadMore()}
             updating={(more().updating === true || props.loading === true) && !pillShown() && !skeletonCovering()}
             leading={
               props.selection && state.selected().length > 0 ? (
-                <SelectionBar actions={props.selection.actions(selectedRows())} count={state.selected().length} onClear={() => state.selected.set([])} />
+                <SelectionBar actions={props.selection.actions(selectedRows())} rows={selectedRows()} count={state.selected().length} onClear={() => state.selected.set([])} />
               ) : undefined
             }
           />
@@ -1287,12 +1341,13 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           variant={props.pager?.variant}
           compact={props.pager?.compact}
           updatedAt={props.pager?.updatedAt}
+          updateFailed={props.pager?.updateFailed}
           updating={(props.pager?.updating === true || props.loading === true) && !pillShown() && !skeletonCovering()}
           onPage={(page) => props.pager?.onPage(page)}
           onPageSize={(size) => props.pager?.onPageSize?.(size)}
           leading={
             props.selection && state.selected().length > 0 ? (
-              <SelectionBar actions={props.selection.actions(selectedRows())} count={state.selected().length} onClear={() => state.selected.set([])} />
+              <SelectionBar actions={props.selection.actions(selectedRows())} rows={selectedRows()} count={state.selected().length} onClear={() => state.selected.set([])} />
             ) : undefined
           }
         />

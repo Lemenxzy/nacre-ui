@@ -46,7 +46,14 @@ export function fixedTextDoc(value: FixedTextValue, fixedText: string): RichNode
   }
 }
 
+/** 两段合计的字数，按码点算（😀 算 1）。只用来计数，算位置用 `fixedTextEnd` */
 export const fixedTextLength = (value: FixedTextValue): number => charLength(value.before) + charLength(value.after)
+
+/** 句末在文档里的位置，按 UTF-16 算（😀 占 2） */
+export const fixedTextEnd = (value: FixedTextValue): number => 2 + value.before.length + value.after.length
+
+/** 在 `i` 处断开会不会把一个表情切成两半：半个字交给编辑器会抛错 */
+export const splitsEmoji = (text: string, i: number): boolean => i > 0 && i < text.length && /[\udc00-\udfff]/.test(text[i])
 
 /** 段落内容从位置 1 开始；固定文字占一个位置 */
 const toPosition = (before: string, caret: Caret): number => 1 + caret.offset + (caret.side === 'after' ? before.length + 1 : 0)
@@ -174,9 +181,8 @@ function diff(from: string, to: string): { start: number; end: number; text: str
   let tail = 0
   while (tail < from.length - start && tail < to.length - start && from[from.length - 1 - tail] === to[to.length - 1 - tail]) tail += 1
   // 不从一个表情的中间断开
-  const low = (text: string, i: number) => i > 0 && i < text.length && /[\udc00-\udfff]/.test(text[i])
-  while (low(from, start) || low(to, start)) start -= 1
-  while (tail > 0 && (low(from, from.length - tail) || low(to, to.length - tail))) tail -= 1
+  while (splitsEmoji(from, start) || splitsEmoji(to, start)) start -= 1
+  while (tail > 0 && (splitsEmoji(from, from.length - tail) || splitsEmoji(to, to.length - tail))) tail -= 1
   return { start, end: from.length - tail, text: to.slice(start, to.length - tail) }
 }
 

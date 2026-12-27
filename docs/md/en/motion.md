@@ -2,12 +2,12 @@
 
 > Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.
 
-Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer
+Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText
 
 ## Import
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
 ```
 
 ## Enter
@@ -261,6 +261,70 @@ export function MotionShimmer() {
 }
 ```
 
+### Bottom edge
+
+placement="edge" is for fields waiting for AI: a 2pt light sweeps along the bottom edge only, from ai-dot to ai, clipped to the rounded corners. Wrap just the input, not its label or help text.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerEdge() {
+  const active = signal(true)
+  const fields = () => ['Category', 'Resolution']
+  return (
+    <View class="gap-3 w-80">
+      <Button testID="demo-shimmer-edge-toggle" class="self-start" onPress={() => active.update((on) => !on)}>
+        {active() ? 'Stop' : 'Start'}
+      </Button>
+      <Each of={fields()} key={(label) => label}>
+        {(label, i) => (
+          <View class="gap-1.5">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label()}</Text>
+            <Shimmer placement="edge" active={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
+              <View class="h-8 px-3 justify-center rounded-md bg-muted">
+                <Text class={`${TEXT_SIZE.body} text-foreground`}>{active() ? '' : 'Withdrawal progress'}</Text>
+              </View>
+            </Shimmer>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
+### ShimmerText
+
+For text that says work is under way, such as “Thinking”: muted-foreground normally, and while active a band of foreground sweeps from left to right every 2 seconds. Put it next to AiMark to say what the mark is doing. class works as on a plain Text, and wrapping and truncation match; the band does not jump back when the text changes. It stops while the app is in the background, shows plain muted text with Reduce Motion, and screen readers read it once.
+
+```tsx
+import { View, signal } from 'nsh'
+import { AiMark, Button, ShimmerText, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerText() {
+  const active = signal(true)
+  const searching = signal(false)
+  const label = () => (searching() ? 'Searching the knowledge base' : 'Thinking')
+  return (
+    <View class="gap-3 items-start">
+      <View class="flex-row gap-2">
+        <Button testID="demo-shimmer-text-toggle" onPress={() => active.update((on) => !on)}>
+          {active() ? 'Stop' : 'Start'}
+        </Button>
+        <Button testID="demo-shimmer-text-change" variant="outline" onPress={() => searching.update((on) => !on)}>
+          Change text
+        </Button>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <AiMark state={active() ? (searching() ? 'search' : 'think') : 'rest'} />
+        <ShimmerText testID="demo-shimmer-text" text={label()} active={active()} class={TEXT_SIZE.body} />
+      </View>
+    </View>
+  )
+}
+```
+
 ### Chevron
 
 A disclosure’s arrow: right when collapsed, springing 90° clockwise to point down when expanded.
@@ -398,10 +462,22 @@ export function MotionChevron() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `active` * | `boolean` | — | 为真时光带循环扫过；变假立刻收起 |
+| `placement` | `'fill' \| 'edge'` | — | fill（默认）光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段 |
 | `index` | `number` | — | 同一组里的第几块：起步按序错开，几块连起来是一道斜着走的波 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
+
+\* required
+
+### ShimmerText
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `text` * | `string` | — |  |
+| `active` * | `boolean` | — | 为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字 |
+| `class` | `string` | — | 字号、字重、截断和布局，和写在普通 Text 上一样；颜色固定是 muted-foreground |
+| `testID` | `string` | — |  |
 
 \* required
 

@@ -1,11 +1,11 @@
-import { Text, View } from 'nsh'
+import { Text, View, computed } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { choiceHeight, controlGap, themedGap, themedRadius } from './controlMetrics'
 import { touchSlopForHeight } from './style'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { IconButton } from './IconButton'
-import { textTooltip } from './HelpTip'
+import { TextHint } from './textHint'
 import { useCellFit } from './table/cellRoom'
 import { FOCUS_RING, POINTER } from './motion'
 import { uiText } from '../text'
@@ -158,6 +158,9 @@ export function Tag(props: TagProps) {
   const root = () => pressable() && !split()
   const inner = () => pressable() && split()
   const touchAction = () => TOUCH && (pressable() || !!props.onRemove)
+  // computed 建立时就求值，要排在 tip 用到的 touchAction 之后
+  const hasTip = computed(() => !!tip())
+  const hint = () => (hasTip() ? <TextHint text={tip() ?? ''} placement="bottom" gap={0} /> : undefined)
   /**
    * 触控端可点、可删的纯文字标签（text、quiet 的 soft：静止没有底也没有描边）：用户看到的边就是文字，
    * 左右内边距用负外边距挂出去，文字对齐所在内容的边；点击区与按下、选中的底色仍是整颗胶囊。
@@ -171,7 +174,7 @@ export function Tag(props: TagProps) {
         testID={split() ? undefined : props.testID}
         accessibilityLabel={root() ? props.label : undefined}
         accessibilityState={root() ? a11y() : undefined}
-        tooltip={split() ? undefined : textTooltip(tip())}
+        tooltip={split() ? undefined : hint()}
         onPress={root() ? () => props.onPress?.() : undefined}
         // 可操作的触控标签用胶囊，默认高 32，补足 44 的点击区。
         hitSlop={root() ? (TOUCH ? touchSlopForHeight(choiceHeight('sm')) : { top: 4, bottom: 4 }) : undefined}
@@ -200,7 +203,7 @@ export function Tag(props: TagProps) {
           // 只读的选中标签（如客户点过的意图）不可点也要读出选中态：给它读屏名，NSH 才把这一层作为读屏节点暴露（没有角色和名字的容器会被跳过，选中态就丢了）
           accessibilityLabel={inner() || props.selected !== undefined ? props.label : undefined}
           accessibilityState={inner() || props.selected !== undefined ? a11y() : undefined}
-          tooltip={split() ? textTooltip(tip()) : undefined}
+          tooltip={split() ? hint() : undefined}
           onPress={inner() ? () => props.onPress?.() : undefined}
           hitSlop={inner() ? (TOUCH ? touchSlopForHeight(choiceHeight('sm')) : 4) : undefined}
           class={`flex-row items-center rounded-xs ${inner() ? POINTER : ''}`}

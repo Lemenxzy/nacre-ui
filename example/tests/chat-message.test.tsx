@@ -96,6 +96,34 @@ test('ChatBubble：我方组头「时间 名字」与气泡右缘齐平，送达
   expect(reply === incoming).toBe(false)
 })
 
+test('ChatBubble：timePlacement="beside" 时每条的时间都在气泡外、对着最后一行，组头只留名字，长消息不挤掉时间', async () => {
+  const app = await open('./fixtures/chat-message-times.tsx', { platform: 'macos', width: 420, height: 400 })
+  await app.waitFor('id:demo-times')
+  const lineOffset = (id: string) => {
+    const time = app.layout(`id:${id}-time`)!
+    const bubble = app.layout(`id:${id}`)!
+    return Math.abs(time.y + time.height / 2 - (bubble.y + bubble.height - 18))
+  }
+  for (const id of ['demo-times-in-1', 'demo-times-in-2', 'demo-times-out']) {
+    expect(lineOffset(id)).toBeLessThanOrEqual(1)
+    expect(app.shows(`id:${id} >> id:${id}-time`)).toBe(false)
+    expect(app.shows(`id:${id}-header >> id:${id}-time`)).toBe(false)
+  }
+  expect(app.shows('id:demo-times-in-1-header >> text:陈智源')).toBe(true)
+  const long = app.layout('id:demo-times-in-2')!
+  const longTime = app.layout('id:demo-times-in-2-time')!
+  expect(long.height).toBeGreaterThan(app.layout('id:demo-times-in-1')!.height)
+  expect(longTime.x).toBeGreaterThanOrEqual(long.x + long.width)
+  expect(longTime.height).toBe(app.layout('id:demo-times-in-1-time')!.height)
+  // 组内间距仍是 4：时间不占行高
+  const first = app.layout('id:demo-times-in-1')!
+  expect(Math.abs(long.y - first.y - first.height - 4)).toBeLessThanOrEqual(0.5)
+  const time = app.layout('id:demo-times-out-time')!
+  const status = app.layout('id:demo-times-out-status')!
+  expect(time.x + time.width).toBeLessThanOrEqual(status.x)
+  expect(status.x + status.width).toBeLessThanOrEqual(app.layout('id:demo-times-out')!.x)
+})
+
 test('ChatMessage：单独一条（组首兼组尾）只给头像、不给作者和时间，头像照样画在气泡旁', async () => {
   const app = await open('./fixtures/chat-message-bare-avatar.tsx', { platform: 'macos', width: 400, height: 200 })
   await app.waitFor('id:bare')

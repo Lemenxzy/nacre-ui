@@ -1,5 +1,6 @@
 import { View } from 'nsh'
 import { densityStep, themedGap } from './controlMetrics'
+import { LOOP_STYLE } from './motionTokens'
 import { Skeleton, delayed as delayedFor } from './Skeleton'
 
 export type SkeletonRowsShape = 'block' | 'media' | 'lines'
@@ -54,7 +55,7 @@ export function SkeletonRows(props: SkeletonRowsProps) {
       testID={props.testID}
       class={props.class}
       classList={{ 'motion-safe:animate-pulse': shown(), 'opacity-0': !shown() }}
-      style={{ gap: gap() }}
+      style={{ gap: gap(), ...LOOP_STYLE }}
     >
       <Each of={rows()} key={(i) => i}>
         {(i) => (

@@ -341,6 +341,7 @@ export function DrawerWidth() {
 - Keep every level of a stack the same width
 - Put Close at the far right of the header
 - Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one
+- For a form in a drawer use FormPane: the body scrolls, the actions stay put, and busy keeps the drawer open while saving; with a layout of your own, call useDrawerLock(() => saving())
 
 **Don’t**
 
@@ -363,7 +364,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | — |  |
 | `leave` | `Leave` | — |  |
 | `surfaceRef` | `(node: ViewRef) => void` | — |  |
-| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 不给就不监听：同一窗口叠着几块时只给当前那块 |
+| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 里面的表单正在保存（FormPane busy、useDrawerLock）时也不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -387,5 +388,6 @@ export function DrawerWidth() {
 
 ## Related
 
+- FormPane (form-pane)
 - Dialog (dialog)
 - Card (card)

@@ -1,6 +1,6 @@
 // covers: SectionList
 import { closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre-ui/testing'
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
 test('SectionList：按天插组头；点行打开、↑↓ 换打开的那条；组尾多留 12；滚过才吸顶带投影，回到原位就不画', async () => {
@@ -103,4 +103,41 @@ test('SectionList 预览行：头像左缘与组头文字对齐，头像到正�
   expect(shadow.length).toBe(1)
   expect(shadow[0].y).toBeGreaterThan(0)
   expect(shadow[0].inset).toBe(false)
+})
+
+test('SectionList 分隔线：组头吸顶时首行那条隐去，回到原位再画', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:sections-m0')
+  await app.press('id:sections-m3')
+  const shown = () => app.viewStyle('id:sections-divider-0')?.opacity !== 0
+  // 线贴着组头下沿、跟组头一起吸顶：滚动时不会先被组头盖掉、再出投影
+  const head = app.layout('id:sections-section-今天')!
+  const line = app.layout('id:sections-divider-0')!
+  expect(Math.round(line.y + line.height)).toBe(Math.round(head.y + head.height))
+  await app.waitUntil(shown)
+  await app.scroll('id:sections-scroll', 20)
+  await app.waitFor('id:sections-pinned-section')
+  await app.waitUntil(() => !shown())
+  await app.scroll('id:sections-scroll', -200)
+  await app.waitUntil(shown)
+})
+
+test('SectionList 吸顶复位：代码滚回顶部、键盘走回首行、换成不够一屏的数据后，吸住的组头都收起', async () => {
+  const app = await open('./fixtures/section-list-top.tsx', { platform: 'macos', width: 400, height: 500 })
+  const pin = async () => {
+    await app.scroll('id:s-scroll', 200)
+    await app.waitFor('id:s-pinned-section')
+  }
+  const released = () => app.waitFor('id:s-pinned-section', { state: 'gone' })
+  await app.waitFor('id:s-row-0')
+  await pin()
+  await app.press('id:top')
+  await released()
+  await app.press('id:open9')
+  await pin()
+  for (let i = 0; i < 9; i++) await app.keyboard.press('up')
+  await released()
+  await pin()
+  await app.press('id:swap')
+  await released()
 })

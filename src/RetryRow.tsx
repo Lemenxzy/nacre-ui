@@ -1,4 +1,5 @@
 import { Text, View } from 'nsh'
+import type { JSX } from 'nsh'
 import { uiText } from '../text'
 import { Button } from './Button'
 import { Icon } from './Icon'
@@ -10,8 +11,10 @@ export type RetryRowProps = {
   message?: string
   /** 重试正在进行，保留行的位置并禁用重复操作。 */
   busy?: boolean
-  /** 用户激活重试按钮时调用。 */
-  onRetry: () => void
+  /** 用户激活重试按钮时调用。不给就不显示「重试」，`actions` 照样能用。 */
+  onRetry?: () => void
+  /** 重试左边的次要操作，如复制错误信息的图标按钮。 */
+  actions?: JSX.Element
   /** 行的 testID，重试按钮使用同一名称加 -retry。 */
   testID?: string
 }
@@ -25,12 +28,15 @@ export function RetryRow(props: RetryRowProps) {
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground`}>
         {props.message || uiText('ui.retry.load_failed')}
       </Text>
+      {props.actions}
       {/* 触控端：无底的「重试」在行尾，右内边距挂出去让文字对齐内容右缘；可见高度不撑到 44，点击区由按钮的 hitSlop 补 */}
-      <EdgeSlotContext.Provider value={edge}>
-        <Button testID={props.testID ? `${props.testID}-retry` : undefined} size="xs" variant="ghost" icon="refresh" loading={props.busy} onPress={() => props.onRetry()}>
-          {uiText('ui.retry.action')}
-        </Button>
-      </EdgeSlotContext.Provider>
+      <If when={!!props.onRetry}>
+        <EdgeSlotContext.Provider value={edge}>
+          <Button testID={props.testID ? `${props.testID}-retry` : undefined} size="xs" variant="ghost" icon="refresh" loading={props.busy} onPress={() => props.onRetry?.()}>
+            {uiText('ui.retry.action')}
+          </Button>
+        </EdgeSlotContext.Provider>
+      </If>
     </View>
   )
 }

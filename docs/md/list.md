@@ -377,7 +377,7 @@ export function ListPreviewInbox() {
 
 ### 分组长列表
 
-SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位不画。layout="preview" 时行按内容撑高，同组相邻行之间画分隔线（选中行两侧不画），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位画分隔线，两者交叉淡化。layout="preview" 时行按内容撑高，行与行、组头与首行之间画分隔线，上下任一行悬停、选中或是键盘当前行时隐去（等高行用 dividers 打开），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。行里给 footer 时，行尾操作排在最后一行右侧，不盖时间和正文。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条。行的 testID、tooltip 由 renderRow 给。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -752,7 +752,8 @@ export function ListFixedHeight() {
 | `items` * | `readonly T[]` | — |  |
 | `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
 | `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
-| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 |
+| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 |
+| `dividers` | `boolean` | — | 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 |
 | `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
 | `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
 | `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
@@ -768,7 +769,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
 | `handle` | `(handle: SectionListHandle) => void` | — |  |
-| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` |
+| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — |  |
 
 \* 必填

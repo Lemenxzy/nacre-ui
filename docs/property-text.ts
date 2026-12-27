@@ -153,6 +153,34 @@ const english: Record<string, Record<string, string>> = {
   },
   ConfirmPopover: {
     trigger: 'Pass an icon and a localized accessible label for the built-in button. A custom trigger function receives open and ref for its expanded state and focus restoration.',
+    onConfirm: 'Runs on confirm with the checkbox state (false without one). While its promise is pending the confirm button spins and Cancel, Escape and outside presses do nothing. If it throws, the popover closes unless errorText is given.',
+    errorText: 'Turns the error onConfirm threw into a reason for the user. With it, a failure keeps the popover open for a retry or cancel.',
+    alternative: 'A third button, such as Don’t save. Pressing it runs onPress and closes at once.',
+    checkbox: 'A checkbox under the text. Its state is passed to onConfirm.',
+    anchor: 'Position against another view. Defaults to the trigger.',
+  },
+  FormPane: {
+    variant: 'drawer aligns the fields to the left with tight spacing; page (the default) puts the fields and the actions in one centered column.',
+    header: 'Stays above the scrolling body. DrawerHeader in a drawer, a page header on a page.',
+    footer: 'The actions fixed at the bottom, usually FormActions with size="md". Leave it out for a read-only page.',
+    note: 'One line above the actions, for what the user should know before saving.',
+    busy: 'Saving. Inside a Drawer, Escape, outside presses, Back and Close do nothing until it is false again.',
+    testID: 'Prefix for the scroll area (-scroll), the action bar (-bar) and the note (-note).',
+    children: 'The fields.',
+  },
+  FormActions: {
+    hint: 'A short note left of the buttons, such as Unsaved changes. It truncates before the buttons move.',
+  },
+  Sidebar: {
+    collapsedAs: 'What collapsing leaves behind. icons (the default) keeps a 48-wide column of icons. hidden shrinks the whole sidebar to zero width, out of reach of Tab and screen readers, for secondary navigation made of text rows. With hidden, do not pass collapsed to the groups and items inside; the scroll position and open groups are kept. Put the button that opens it outside the sidebar.',
+  },
+  SidebarItem: {
+    icon: 'Leave it out for a plain text row whose label lines up with a group title that has no icon.',
+    shortLabel: 'One or two characters a text row shows when the sidebar collapses to a column of icons. Defaults to the first character of label; the tooltip has the full name.',
+    trailing: 'A count, presence dot or external-link mark at the end of the row; it moves to the icon’s top right when collapsed. Screen readers skip an icon mark, so say what it means in accessibilityLabel.',
+  },
+  Popover: {
+    dismissible: 'Defaults to true. Set to false while a request is pending: Escape, outside presses and the trigger no longer close it, and onOpenChange is not called.',
   },
   SelectTrigger: {
     value: 'Text for the selected value. An empty value shows the placeholder.',
@@ -191,14 +219,24 @@ const english: Record<string, Record<string, string>> = {
   RetryRow: {
     message: 'What failed to load. Defaults to the localized load failure message.',
     busy: 'Shows progress and disables the retry button while a request is in flight.',
-    onRetry: 'Called when the user activates the retry button.',
+    onRetry: 'Called when the user activates the retry button. Leave it out to hide Retry; actions still work.',
+    actions: 'Secondary actions to the left of the retry button, such as an icon button that copies the error details.',
     testID: 'Identifier for the row. The retry button adds the -retry suffix.',
   },
   QueryTable: {
+    rowKey: 'Identifies a record. When a background refresh replaces the row objects, the table uses it to recognize the same record, so a running action can’t be started again and an open confirmation carries on. Defaults to the row’s id field; without one, rows are compared by object. If one table switches between different kinds of records, include the kind so their ids can’t collide. Records are only recognized while the table stays mounted: data loaded again after an unmount counts as new.',
     actionsOverflow: 'What happens when only one action is left over. absorb also shows it inline; strict moves it into More. Use strict when rows have different numbers of actions and every row should show the same number.',
   },
   RowActionsCell: {
     overflow: 'What happens when only one action is left over. absorb also shows it inline; strict moves it into More, so every row shows the same number.',
+    row: 'The row these actions belong to. Running state is kept per row, so a reused cell does not show the previous row as busy. Outside QueryTable, when a background refresh replaces the row objects, pass a string that is unique in the app, such as members:42, so the same record is still recognized. Without it the state belongs to this cell.',
+    owner: 'Give every cell of a table the same object, so an open confirmation moves to the new button when its cell is rebuilt. Without it a confirmation belongs to one cell and closes when that cell goes away.',
+    paused: 'Return true to ignore presses, for example while the list is loading and its rows are about to change. A confirmation already open is not affected.',
+    onFocusIn: 'Called when focus lands on one of these buttons. A table uses it to know that a control inside a row has the focus, and does not make the first row the current one.',
+    onAsk: 'Called just before a confirmation opens. A table makes this row the current one, so it is clear which row is being asked about.',
+  },
+  SelectionBar: {
+    rows: 'The selected records, the same kind of value as row on RowActionsCell. A button is disabled while one of them is already running an action with the same key. Without it the state belongs to this bar and is lost when the bar goes away.',
   },
   Button: {
     variant: 'Visual treatment. Use primary for the main action. The default is secondary.',
@@ -210,6 +248,7 @@ const english: Record<string, Record<string, string>> = {
     children: 'Label or custom contents displayed in the button.',
     tone: 'Semantic color treatment for the action.',
     loading: 'Shows a spinner before the label and prevents another activation during submission.',
+    loadingIcon: 'Replaces the spinner while loading. Receives the icon size and color and keeps the same slot, so the label does not move. Without it the spinner is shown.',
     onPress: 'Receives the press event, including modifier keys.',
     round: 'Uses a pill shape.',
     labelTestID: 'Test identifier for the label when its text changes.',

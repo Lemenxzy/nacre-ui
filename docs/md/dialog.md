@@ -158,6 +158,81 @@ export function DialogWithPresence() {
 }
 ```
 
+### 要等接口的确认
+
+confirmDialog 给 onConfirm：点确认后转圈，这期间取消、Esc、点遮罩都不生效，成功才关；抛错时留在原处，用 errorText 把错误换成看得懂的原因，可以重试或取消。checkbox 是正文下面的勾选项，确认时交回勾没勾。这里第一次会失败，再点一次就成功。
+
+手机：手机走系统确认框：没有转圈，失败后再弹一次写明原因；放不下勾选项，checked 一律是 false，要勾选就用底部弹层。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogRequest() {
+  const result = signal('')
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error('还有 3 个会话在用这个标签，请稍后重试。')) : resolve(), 900)
+  })
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-request',
+      title: '删除「售后」标签？',
+      description: '用过这个标签的会话会去掉它。',
+      confirmLabel: '删除',
+      destructive: true,
+      checkbox: { label: '同时删除用到它的自动规则' },
+      onConfirm: remove,
+      errorText: (error) => (error as Error).message,
+    })
+    if (!answer) result.set('没有删除')
+    else result.set(answer.checked ? '标签和规则都删了' : '只删了标签')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>删除标签</Button>
+      <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
+### 保存、不保存、取消
+
+alternative 是第三个按钮，放在最左，和取消、确认隔开，点了立即关、不等接口。给了 alternative 或 checkbox 时返回 { action, checked }，取消是 null；都没给时仍返回布尔值。
+
+手机：系统确认框里三个按钮依次排列，返回值和桌面一样。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogAlternative() {
+  const result = signal('')
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-save',
+      title: '保存对「售后」的修改吗？',
+      description: '不保存的话，刚才的修改会丢失。',
+      confirmLabel: '保存',
+      alternative: { label: '不保存' },
+      onConfirm: () => new Promise((resolve) => setTimeout(resolve, 900)),
+    })
+    if (!answer) result.set('留在这一页')
+    else result.set(answer.action === 'confirm' ? '保存后离开' : '没保存就离开')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>离开这一页</Button>
+      <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -181,6 +256,8 @@ export function DialogWithPresence() {
 - 长表单给 width="lg"，正文自己滚
 - 正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。
 - 只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。
+- 确认后要调接口时把请求放进 confirmDialog 的 onConfirm，不要等它返回 true 再发：失败时用户还在原处，可以直接重试。
+- 几条记录用同一句话问（「删除这一条？」）时给 key（如 rule:12:delete），或把名字写进标题：请求没结束前再问同一个操作会直接按取消返回，问话相同就会被当成同一个。
 - 多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。
 
 **不该用**

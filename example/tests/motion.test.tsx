@@ -86,3 +86,25 @@ test('Shimmer：active 时光带扫过内容，停掉后收起，内容不受影
   await app.waitFor('id:demo-shimmer-0-sweep', { state: 'gone' })
   expect(app.texts().filter((s) => s === 'AI 生成中').length).toBe(2)
 })
+
+test('Shimmer placement="edge"：细光贴着字段底边、2pt 高，字段大小不变，停掉后收起', async () => {
+  const app = await openPage('motion')
+  await app.waitFor('id:demo-shimmer-edge-0-sweep')
+  const field = app.layout('id:demo-shimmer-edge-0')!
+  const light = app.layout('id:demo-shimmer-edge-0-sweep')!
+  expect(light.height).toBe(2)
+  expect(light.y + light.height).toBe(field.y + field.height)
+  expect(light.width).toBeCloseTo(field.width * 0.4, 0)
+  expect(field.height).toBe(32)
+  await app.press('id:demo-shimmer-edge-toggle')
+  await app.waitFor('id:demo-shimmer-edge-0-sweep', { state: 'gone' })
+  expect(app.layout('id:demo-shimmer-edge-0')!.height).toBe(32)
+})
+
+test('Shimmer placement="edge"：减少动态效果时不画', async () => {
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
+  await app.waitFor('id:gallery-topbar')
+  await app.press('id:gallery-go-motion')
+  await app.waitFor('id:demo-shimmer-edge-0')
+  expect(app.shows('id:demo-shimmer-edge-0-sweep')).toBe(false)
+})

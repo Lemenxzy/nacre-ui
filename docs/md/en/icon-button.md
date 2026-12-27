@@ -51,11 +51,11 @@ export function IconButtonVariants() {
 
 ### States
 
-Toggles use pressed to show they’re on, and also pass expanded when they open or close a panel; disabled and loading both block presses, and loading swaps the icon for a spinner; dot is an indicator in the top-right corner (new results to see), with no number.
+Toggles use pressed to show they’re on, and also pass expanded when they open or close a panel; disabled and loading both block presses, and loading swaps the icon for a spinner (loadingIcon swaps in your own icon instead); dot is an indicator in the top-right corner (new results to see), with no number.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre-ui'
+import { AiMark, IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -64,6 +64,7 @@ export function IconButtonStates() {
       <IconButton icon="sidebar-right" label="Hide right panel" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
       <IconButton icon="download" label="Download" disabled />
       <IconButton icon="refresh" label="Refresh" loading />
+      <IconButton icon="refresh" label="Regenerate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label="Export records" dot />
     </View>
   )
@@ -211,6 +212,7 @@ export function IconButtonShortcut() {
 | `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
 | `disabled` | `boolean` | — |  |
 | `loading` | `boolean` | — | 进行中：图标换成转圈，不可再点（刷新） |
+| `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `iconColor` | `ColorToken` | — |  |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `testID` | `string` | — |  |

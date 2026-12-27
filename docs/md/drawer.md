@@ -341,6 +341,7 @@ export function DrawerWidth() {
 - 多级时整栈同宽
 - 关闭按钮放在头部最右
 - Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块
+- 抽屉里放表单用 FormPane：正文滚动、按钮行固定，保存中（busy）关不掉；自己排版时调 useDrawerLock(() => saving())
 
 **不该用**
 
@@ -363,7 +364,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | — |  |
 | `leave` | `Leave` | — |  |
 | `surfaceRef` | `(node: ViewRef) => void` | — |  |
-| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 不给就不监听：同一窗口叠着几块时只给当前那块 |
+| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 里面的表单正在保存（FormPane busy、useDrawerLock）时也不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -387,5 +388,6 @@ export function DrawerWidth() {
 
 ## 相关
 
+- 表单版面 FormPane（form-pane）
 - 对话框 Dialog（dialog）
 - 卡片 Card（card）

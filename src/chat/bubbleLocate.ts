@@ -10,6 +10,8 @@ export type BubbleLocate = {
   testID: () => string | undefined
   /** 气泡建立时调一次，告诉 ChatMessage 描边由气泡画 */
   claim: () => void
+  /** 窄消息流：对侧留白够放时间和送达状态，ChatBubble 把它们排到列外 */
+  compact?: () => boolean
   /** 触控端：气泡表面那一块的视图（不含组头、送达状态），长按菜单按它留亮、贴着它弹出 */
   bubbleRef?: (node: ViewRef) => void
 }

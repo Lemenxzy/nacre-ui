@@ -41,7 +41,7 @@ test('F6 依次落在页签的当前项、激活页面的入口、表格（没�
   await app.keyboard.press('x')
   await app.waitUntil(() => app.value('id:search') === 'x')
 
-  // 表格（从输入框进来，FINDINGS 148）默认只在焦点在表里时收 ↑↓⏎：能换行、打开，说明焦点真的进了表格
+  // 表格（从输入框进来）默认只在焦点在表里时收 ↑↓⏎：能换行、打开，说明焦点真的进了表格
   await app.keyboard.press('f6')
   await app.keyboard.press('down')
   await app.keyboard.press('enter')

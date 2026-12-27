@@ -1,4 +1,4 @@
-import { Text, View, computed, effect, platform, safeArea, signal, untracked, windowSize } from 'nsh'
+import { Text, View, effect, platform, safeArea, signal, untracked, windowSize } from 'nsh'
 import type { Accessor, JSX } from 'nsh'
 import { Dialog, NavPage, NavStack, Sheet, createNavStack } from 'nsh/base'
 import type { NavPageProps, SheetDetent } from 'nsh/base'
@@ -117,13 +117,10 @@ function NativePageSheet(props: TouchPageSheetProps) {
     stack.setRoutes(routes)
   })
   const pageOf = (key: string) => untracked(pages).find((page) => page.key === key)
-  // FINDINGS 208：弹层开着时 open 再收到一次 true，系统弹层会先收起再弹出。调用方常写 open={x() !== null}，
-  // x 变了（客户资料切段）值仍是 true，这里只在开合真正变化时才往下传
-  const open = computed(() => props.open)
   return (
     <Dialog
       testID={props.testID}
-      open={open()}
+      open={props.open}
       class="flex-1"
       presentation="pageSheet"
       grabber

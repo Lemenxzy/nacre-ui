@@ -1,5 +1,5 @@
 // covers: Tag
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
 test('Tag：可点计数；expanded 的标签切换文字与展开态；可选标签切换选中；删除钮删掉标签、焦点交给下一个删除钮；虚线标签添加', async () => {
@@ -40,4 +40,35 @@ test('无底色状态只有配色时才为色点留出位置', async () => {
   expect(app.viewStyle('id:demo-dot-plain')?.backgroundColor).toBeFalsy()
   expect(app.layout('id:demo-dot-uncolored >> text:未设置')!.x).toBe(plain.x)
   expect(app.layout('id:demo-dot-plain >> text:待授权')!.x).toBeGreaterThan(dotted.x)
+})
+
+test('truncate：悬停出全文提示；开着时文字变了提示跟着变；给了 tooltip 就用它', async () => {
+  const app = await open('./fixtures/tag-truncate.tsx', { platform: 'macos', width: 600, height: 400, clock: {} })
+  const shown = (text: string) => app.texts().filter((one) => one === text).length
+  await app.waitFor('id:tag')
+  await app.press('id:later')
+  await app.hover('id:tag')
+  await app.wait(1000)
+  // 标签本身一份，提示里一份
+  expect(shown('话后处理剩余 10 秒')).toBe(2)
+  await app.wait(1500)
+  expect(shown('话后处理剩余 10 秒')).toBe(0)
+  expect(shown('话后处理剩余 9 秒')).toBe(2)
+  await app.hover('id:away')
+  await app.waitUntil(() => shown('话后处理剩余 9 秒') === 1)
+  await app.press('id:custom')
+  await app.hover('id:tag')
+  await app.waitFor('text:写完小记再点完成')
+  await app.hover('id:small')
+  await app.waitUntil(() => shown('默认尺寸的长标签文字') === 2)
+})
+
+test('truncate：换文字只改字，不重建提示', async () => {
+  const app = await open('./fixtures/tag-truncate.tsx', { platform: 'macos', width: 600, height: 400, clock: {} })
+  await app.waitFor('id:tag')
+  const before = app.workCounts().ops
+  await app.press('id:tick')
+  await app.wait(1000)
+  // 重建提示时这里是 19 个操作
+  expect(app.workCounts().ops - before).toBeLessThanOrEqual(5)
 })

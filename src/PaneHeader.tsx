@@ -23,6 +23,8 @@ export type PaneHeaderBack = {
   /** 读屏名与悬停提示；`variant: 'icon'` 时只显示箭头，否则显示「‹ 标签」（多级抽屉的「返回 上一层」） */
   label: string
   onPress: () => void
+  /** 暂时不能返回（正在保存） */
+  disabled?: boolean
   /**
    * labeled「‹ 标签」的文字返回钮（多级抽屉写明回到哪一层）；icon 只有箭头的图标钮（同一面板里的二级页）
    * @default 'labeled'
@@ -51,7 +53,7 @@ export type PaneHeaderProps = {
   /** 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 */
   actions?: JSX.Element
   /** 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 */
-  close?: { label: string; shortcut?: string; onPress: () => void }
+  close?: { label: string; shortcut?: string; disabled?: boolean; onPress: () => void }
   /** 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 */
   divider?: boolean
   /** 读屏标题层级：页面 1、栏 2、区块 3 */
@@ -72,7 +74,7 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
     <If
       // variant 优先，没给时兼容已弃用的 compact
       when={(props.back.variant ?? (props.back.compact ? 'icon' : 'labeled')) === 'labeled'}
-      else={<IconButton icon="arrow-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" onPress={() => props.back.onPress()} />}
+      else={<IconButton icon="arrow-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" disabled={props.back.disabled} onPress={() => props.back.onPress()} />}
     >
       {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；完整文字在悬停提示与读屏名里。
           返回标签用次级色：它是去处，不和当前标题抢层级 */}
@@ -81,8 +83,9 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
         role="button"
         accessibilityLabel={props.back.label}
         tooltip={textTooltip(props.back.label)}
+        disabled={props.back.disabled}
         style={{ flexShrink: 1000 }}
-        class={`flex-row items-center gap-1 h-(--control-h-sm) pl-1 pr-2 -ml-2 min-w-0 max-w-[45%] rounded-(--r-control-sm) hover:bg-muted active:bg-secondary-hover focus-visible:ring-[1.5px] focus-visible:ring-ring ${POINTER}`}
+        class={`flex-row items-center gap-1 h-(--control-h-sm) pl-1 pr-2 -ml-2 min-w-0 max-w-[45%] rounded-(--r-control-sm) hover:bg-muted active:bg-secondary-hover focus-visible:ring-[1.5px] focus-visible:ring-ring ${POINTER} disabled:opacity-40`}
         onPress={() => props.back.onPress()}
       >
         <Icon name="chevron-left" size={14} color="muted-foreground" />
@@ -169,7 +172,7 @@ export function PaneHeader(props: PaneHeaderProps) {
         <View class="flex-row items-center gap-1 shrink-0">
           {actions() as JSX.Element}
           <If when={props.close}>
-            {(close) => <IconButton icon="close" label={close().label} shortcut={close().shortcut} testID={id('close')} onPress={() => close().onPress()} />}
+            {(close) => <IconButton icon="close" label={close().label} shortcut={close().shortcut} disabled={close().disabled} testID={id('close')} onPress={() => close().onPress()} />}
           </If>
         </View>
       </If>

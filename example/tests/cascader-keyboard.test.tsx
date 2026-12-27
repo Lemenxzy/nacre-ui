@@ -10,8 +10,10 @@ const list = (text: string) => `id:demo-cascader-list >> text:${text}`
 const chosen = (app: GalleryApp, label: string) => (app.accessibility('id:demo-cascader')?.label ?? '').endsWith(label)
 
 /** 打开后的整套键盘路径：选中「资金 / 出金」并收起 */
-const walk = async (app: GalleryApp) => {
+const walk = async (app: GalleryApp, pointer = false) => {
   await app.waitFor(list('账户'))
+  // 指针点开时没有当前行：第一下 ↓ 只亮出第 1 项
+  if (pointer) await app.keyboard.press('down')
   // ↓ 到第 2 项「资金」，→ 下钻（第 1 项「账户」下面是开户 / 销户）
   await app.keyboard.press('down')
   await app.keyboard.press('right')
@@ -36,7 +38,7 @@ test('Cascader 键盘：鼠标打开后 ↓ → ← ⏎ 走到叶子选中并收
   const app = await openPage('cascader')
   await app.waitFor('id:demo-cascader')
   await app.press('id:demo-cascader')
-  await walk(app)
+  await walk(app, true)
   // 焦点回到触发器：⏎ 直接重新打开，停在已选叶子那一层；高亮在「出金」上，↑ 到「入金」⏎ 改选
   await app.keyboard.press('enter')
   await app.waitFor(list('出金'))

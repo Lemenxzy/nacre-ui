@@ -1,4 +1,4 @@
-import { createAnimatedValue, Easing, effect, reduceMotion, signal, untracked } from 'nsh'
+import { cleanup, createAnimatedValue, Easing, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { AnimatedNode, AnimatedValue, CanvasNumber, CanvasRenderingContext2D } from 'nsh'
 import { CHART_WASH, monotoneControls, segments } from './chartKit'
 import { controlRadius } from './controlMetrics'
@@ -7,7 +7,8 @@ import { DURATION, EASE } from './motionTokens'
 
 /**
  * 图表的变形与光标。每一帧都由平台在界面线程上算，JS 只在开始那一下说「从哪到哪」（120fps 门槛），
- * 图形全部按 0–1 的比例存，画的时候才换成像素，拖窗口不影响正在播的动画。
+ * 折线、环形按 0–1 的比例存，画的时候才换成像素，拖窗口不影响正在播的动画；柱宽有上限，组合图直接存像素，
+ * 靠 frame 认出「只是尺寸变了」，直接到位。
  */
 
 type Curve = [number, number, number, number]
@@ -34,6 +35,8 @@ export type MorphShape<M> = {
   id: string
   /** 第一次出现时的起点；不给就直接到位（由调用方另外揭示） */
   base?: number[]
+  /** 尺寸的标识，坐标存像素时才给：只有尺寸变了（拖窗口）就直接到位，不播动画 */
+  frame?: string
 }
 /** 一段变形的起点和终点；终点里可以多出正在收掉的图形 */
 export type MorphLeg<M> = { from: number[]; to: number[]; meta: M }
@@ -48,11 +51,13 @@ export function along(at: AnimatedNode, stops: number[], values: number[]): Anim
 
 /**
  * 一组坐标的变形：每次变化都从「此刻屏幕上的位置」走到新位置，连着换几次也不跳。
- * 每次用一个新的进度值：旧画面继续读旧进度，新画面和新进度同一帧生效，不会闪回起点。数没变时不重画
+ * 每次用一个新的进度值：旧画面继续读旧进度，新画面和新进度同一帧生效，不会闪回起点。数没变时不重画。
+ * shape 给 null 是还没量到尺寸，先不画；refit 给 null 是对不上旧图（格数变了），从 base 重新长出来
  */
-export function createMorph<M>(shape: () => MorphShape<M>, refit: (now: number[], from: M, next: MorphShape<M>) => MorphLeg<M>) {
+export function createMorph<M>(shape: () => MorphShape<M> | null, refit: (now: number[], from: M, next: MorphShape<M>) => MorphLeg<M> | null) {
   type Run = MorphLeg<M> & { goal: number[]; id: string; t: AnimatedValue; at: number; timing: Timing }
   const run = signal<Run | null>(null)
+  let frame: string | undefined
   const now = (r: Run) => {
     const p = ease(r.timing.easing, (Date.now() - r.at) / r.timing.duration)
     return r.to.map((z, i) => r.from[i] + (z - r.from[i]) * p)
@@ -60,35 +65,58 @@ export function createMorph<M>(shape: () => MorphShape<M>, refit: (now: number[]
   const near = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 1e-4)
   effect(() => {
     const next = shape()
+    if (!next) return
     untracked(() => {
       const prev = run()
-      if (prev && prev.id === next.id && near(prev.goal, next.to)) {
-        // 小到看不出来的变化不另起动画，但终点要写进去：几次小变化累起来、或者刚好归零，都不能停在旧位置
-        const leg = refit(prev.from, prev.meta, next)
-        if (next.to.every((v, i) => v === prev.goal[i])) prev.meta = leg.meta
-        else run.set({ ...prev, ...leg, goal: next.to })
+      const resized = next.frame !== frame
+      frame = next.frame
+      const settled: MorphLeg<M> = { from: next.to, to: next.to, meta: next.meta }
+      const start = (leg: MorphLeg<M>, timing: Timing) => {
+        const still = reduceMotion() || near(leg.from, leg.to)
+        const t = createAnimatedValue(still ? 1 : 0)
+        // 不播的把起点记成 0，推算「现在」时就是终点
+        run.set({ ...(still ? settled : leg), goal: next.to, id: next.id, t, at: still ? 0 : Date.now(), timing })
+        if (!still) t.timing(1, timing).catch(() => {})
+      }
+      const same = prev && refit(prev.from, prev.meta, next)
+      if (!prev || !same) return start({ ...settled, from: next.base ?? next.to }, DRAW_IN)
+      if (resized) {
+        // 首次布局会量两三次尺寸：正在长出来的接着长，只换目标；其余直接到位
+        const growing = prev.timing === DRAW_IN && Date.now() - prev.at < DRAW_IN.duration
+        run.set({ ...prev, ...settled, from: growing ? next.base ?? next.to : next.to, goal: next.to, id: next.id })
         return
       }
-      const leg = prev ? refit(now(prev), prev.meta, next) : { from: next.base ?? next.to, to: next.to, meta: next.meta }
-      const still = reduceMotion() || near(leg.from, leg.to)
-      const timing: Timing = prev ? MORPH : DRAW_IN
-      const t = createAnimatedValue(still ? 1 : 0)
-      // 不播的把起点记成 0，推算「现在」时就是终点
-      run.set({ ...(still ? { from: next.to, to: next.to, meta: next.meta } : leg), goal: next.to, id: next.id, t, at: still ? 0 : Date.now(), timing })
-      if (!still) t.timing(1, timing).catch(() => {})
+      if (prev.id === next.id && near(prev.goal, next.to)) {
+        // 小到看不出来的变化不另起动画，但终点要写进去：几次小变化累起来、或者刚好归零，都不能停在旧位置
+        if (next.to.every((v, i) => v === prev.goal[i])) prev.meta = same.meta
+        else run.set({ ...prev, ...same, goal: next.to })
+        return
+      }
+      start(refit(now(prev), prev.meta, next)!, MORPH)
     })
   })
+  /** 从整组坐标里算出来的一个数：在动就是动画节点，不动就是数 */
+  const mix = (read: (coords: number[]) => number): CanvasNumber => {
+    const r = run()
+    return r ? mixed(r.t, read(r.from), read(r.to)) : 0
+  }
   return {
+    mix,
+    ready: () => run() !== null,
     /** 正在画的是哪些图形，和坐标一一对应 */
     meta: () => run()?.meta,
-    /** 第 i 个坐标换成像素后的值：在动就是动画节点，不动就是数 */
-    at: (i: number, pixel: (ratio: number) => number): CanvasNumber => {
+    /** 这次变形到什么时刻停下（毫秒），没在动的早就过了 */
+    ends: () => {
       const r = run()
-      if (!r) return 0
-      const a = pixel(r.from[i])
-      const b = pixel(r.to[i])
-      return a === b ? b : r.t.interpolate({ inputRange: [0, 1], outputRange: [a, b] })
+      return r === null ? 0 : r.at + r.timing.duration
     },
+    /** 此刻屏幕上的坐标：图形还在动的时候，命中要按看得见的位置算 */
+    now: () => {
+      const r = untracked(run)
+      return r && { coords: now(r), meta: r.meta }
+    },
+    /** 第 i 个坐标换成像素后的值 */
+    at: (i: number, pixel: (v: number) => number = (v) => v): CanvasNumber => mix((coords) => pixel(coords[i])),
     /** 跟着光标走的一个坐标。read 从整组坐标里取各停靠点的像素值；图形在动时取的是这一帧画出来的位置 */
     follow: (cursor: AnimatedNode, stops: number[], read: (coords: number[]) => number[]): AnimatedNode => {
       const r = run()
@@ -99,6 +127,9 @@ export function createMorph<M>(shape: () => MorphShape<M>, refit: (now: number[]
     },
   }
 }
+
+/** 进度 t（0–1）在 a 与 b 之间的值；两头一样就是一个数，不用动画节点 */
+export const mixed = (t: AnimatedNode, a: number, b: number): CanvasNumber => (a === b ? b : t.interpolate({ inputRange: [0, 1], outputRange: [a, b] }))
 
 /** 缺值处不画线，但坐标要有个去处：放在两侧有值点的连线上。按 0 放的话，补上数据时线会从底部升上来，像跌过一次 */
 export function bridge(values: readonly (number | null)[]): number[] {
@@ -179,14 +210,116 @@ export function curveHeights(coords: number[], base: number, count: number): num
 }
 
 /** 弹簧滑到位（临界阻尼，不回弹）；打断时从当前位置带着速度接着走 */
-function glide(value: AnimatedValue, to: number, animate: boolean) {
+export function glide(value: AnimatedValue, to: number, animate = true) {
   if (animate && !untracked(reduceMotion)) value.spring(to, SPRING.crispFast).catch(() => {})
   else value.set(to)
 }
 
-function fade(value: AnimatedValue, to: number) {
+/** 悬停的底色、读数、数值标签让位 */
+export function fade(value: AnimatedValue, to: number, options: { duration?: number; delay?: number } = {}) {
   if (untracked(reduceMotion)) value.set(to)
-  else value.timing(to, { duration: DURATION.fast, easing: [...EASE.enter] }).catch(() => {})
+  else value.timing(to, { duration: DURATION.fast, easing: [...EASE.enter], ...options }).catch(() => {})
+}
+
+/** 换数据后，字等图形走到后半程再出来 */
+const SETTLE = MORPH.duration / 2
+/** 旧字淡完再换 */
+const HIDE = DURATION.micro + 10
+/** 换一次字从头到尾的时间 */
+const SWAP = HIDE + SETTLE + DURATION.fast
+
+/**
+ * 图上文字换内容：首次等图形长得差不多了再淡入；换数据时先淡掉、换好位置再淡入，不在图形变形途中乱跳；
+ * 拖窗口（frame 变了）或系统减弱动效时直接换。frame 为空表示还没量到尺寸。
+ * 淡出和淡入都只计一次时：途中又来新数据不重来，到点换成最新的那份。
+ * 上一次还没换完又来新的，就是在连续刷新：直接换字，不再淡出，否则字会一直看不见
+ */
+export function createSwap<T>(source: () => T[], frame: () => string, same: (a: T[], b: T[]) => boolean) {
+  const shown = signal<T[]>([])
+  const opacity = createAnimatedValue(0)
+  let last = ''
+  let next: T[] = []
+  let hiding: ReturnType<typeof setTimeout> | undefined
+  /** 这一刻之前再来新数据就直接换字 */
+  let busy = 0
+  const appear = (delay: number, duration: number) => fade(opacity, 1, { duration, delay })
+  const stop = () => {
+    if (hiding === undefined) return false
+    clearTimeout(hiding)
+    hiding = undefined
+    return true
+  }
+  cleanup(stop)
+  effect(() => {
+    next = source()
+    const at = frame()
+    untracked(() => {
+      const first = last === ''
+      const resized = at !== last
+      if (first && !next.length) return
+      last = at
+      if (first) {
+        shown.set(next)
+        busy = Date.now() + DRAW_IN.duration / 2
+        return appear(DRAW_IN.duration / 2, DURATION.normal)
+      }
+      const direct = resized || reduceMotion()
+      if (direct || same(next, shown())) {
+        if (direct) shown.set(next)
+        // 淡到一半又变回原样（连点两下图例）、或这时拖了窗口：不等定时器，自己淡回来
+        if (stop()) fade(opacity, 1)
+        return
+      }
+      const streaming = Date.now() < busy
+      busy = Date.now() + SWAP
+      if (hiding !== undefined) return
+      if (streaming) return shown.set(next)
+      fade(opacity, 0, { duration: DURATION.micro })
+      hiding = setTimeout(() => {
+        hiding = undefined
+        shown.set(next)
+        appear(SETTLE, DURATION.fast)
+      }, HIDE)
+    })
+  })
+  return { shown, opacity }
+}
+
+/**
+ * 一组开关各自的透明度（系列显隐、环形弱化），按系列、分类自己的键认，换了顺序还是它：只动变了的那几个。
+ * fadeIn：后来才加进来的从 0 淡入，否则直接是目标值
+ */
+export function createAlphas(targets: () => (readonly [key: string, to: number])[], options: { fadeIn?: boolean } = {}): (key: string) => AnimatedValue {
+  // 键是业务给的，什么字都可能有（constructor、__proto__）：用 Map，不用普通对象
+  const values = new Map<string, { value: AnimatedValue; to: number }>()
+  let first = true
+  effect(() => {
+    for (const [key, to] of targets()) {
+      const known = values.get(key)
+      const from = known ? known.to : options.fadeIn && !first ? 0 : to
+      const value = known?.value ?? createAnimatedValue(from)
+      if (from !== to) fade(value, to)
+      values.set(key, { value, to })
+    }
+    first = false
+  })
+  return (key) => {
+    const known = values.get(key) ?? { value: createAnimatedValue(1), to: 1 }
+    values.set(key, known)
+    return known.value
+  }
+}
+
+/** 一个开关的透明度 */
+export function createAlpha(on: () => boolean, duration: number = DURATION.fast): AnimatedValue {
+  let last = untracked(on)
+  const value = createAnimatedValue(last ? 1 : 0)
+  effect(() => {
+    const next = on()
+    if (next !== last) fade(value, next ? 1 : 0, { duration })
+    last = next
+  })
+  return value
 }
 
 /**

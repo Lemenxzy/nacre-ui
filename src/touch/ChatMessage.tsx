@@ -8,7 +8,7 @@ import type { ChatMessageProps } from '../chat/ChatMessage'
 
 /**
  * 触控端的消息行（与桌面同一套左右气泡）：对方在左、我方在右，两侧头像都在组首、与组头顶对齐（ADR 0095：右侧可能是 AI、其他坐席或自己，靠头像分清）。
- * 组头（名字、时间）在组首气泡外上方，送达状态在气泡内侧（ChatBubble），消息流只按日期插胶囊；没有悬停工具条（操作走长按菜单）
+ * 组头在组首气泡外上方，送达状态与气泡旁的时间落在对侧留白里（ChatBubble），消息流只按日期插胶囊；没有悬停工具条（操作走长按菜单）
  */
 export function TouchChatMessage(props: ChatMessageProps) {
   const outgoing = () => props.side === 'outgoing'

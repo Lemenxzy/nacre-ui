@@ -12,7 +12,7 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ## 成组的消息与操作
 
-客户在左，坐席在右。给 ChatMessage 和 ChatBubble 同步传 first、last 标记组首和组尾，头像与组头顶边对齐。组头贴齐气泡外沿，客户靠左，坐席靠右。时间放在名字靠会话中间的一侧。AI 等角色通过 authorTag 标注。组内间隔 4pt，组间隔 16pt，紧跟分隔行传 afterSeparator。桌面头像距气泡 8pt，气泡列占可用宽度的 2/3 以内，最大 520pt。组内其余气泡悬停时通过 timeTooltip 显示完整时间。送达状态和操作工具条对齐末行。悬停或键盘聚焦第二条问题可尝试回复。
+客户在左，坐席在右。给 ChatMessage 和 ChatBubble 同步传 first、last 标记组首和组尾，头像与组头顶边对齐。组头贴齐气泡外沿，客户靠左，坐席靠右。时间默认放在名字靠会话中间的一侧。AI 等角色通过 authorTag 标注。组内间隔 4pt，组间隔 16pt，紧跟分隔行传 afterSeparator。桌面头像距气泡 8pt，气泡列占可用宽度的 2/3 以内，最大 520pt。组内其余气泡悬停时通过 timeTooltip 显示完整时间。送达状态和操作工具条对齐末行。悬停或键盘聚焦第二条问题可尝试回复。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -122,6 +122,43 @@ export function ChatMessageArrival() {
           {sent() ? '重置' : '发送下一条'}
         </Button>
       </View>
+    </View>
+  )
+}
+```
+
+### 每条都写时间
+
+给 ChatBubble 传 timePlacement="beside"，每条的时间写在气泡外、朝会话中间的一侧，对着气泡最后一行，我方排在送达状态外侧。组头只留名字，不增加行高。悬停时间看 timeTooltip。长消息收窄气泡，时间不换行。
+
+手机：时间和送达状态放在气泡列外的留白里，不占气泡宽度。窄消息流（ChatMessage 的 compact）同样处理。触控端没有悬停，需要逐条看时间时用这种写法。
+
+```tsx
+import { Text, View } from 'nsh'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
+
+export function ChatMessageTimes() {
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label="已读" />
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  return (
+    <View testID="demo-times" class="w-full pb-4">
+      <ChatMessage side="incoming" first avatar={<Avatar size={32} name="陈智源" />}>
+        <ChatBubble testID="demo-times-in-1" side="incoming" first author="陈智源"
+          timePlacement="beside" time="10:42" timeTooltip="今天 10:42:18" timeTestID="demo-times-in-1-time">
+          {text('incoming', '资料已经交了')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" last>
+        <ChatBubble testID="demo-times-in-2" side="incoming" last timePlacement="beside" time="10:43" timeTestID="demo-times-in-2-time">
+          {text('incoming', '身份证、住址证明和银行月结单都在里面，麻烦看看还缺什么，缺的话我今天下班前补上，明天要出差。')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name="林嘉怡" />}>
+        <ChatBubble testID="demo-times-out" side="outgoing" first last author="我" timePlacement="beside" time="10:45" timeTestID="demo-times-out-time" status={read('demo-times-out-status')}>
+          {text('outgoing', '都齐了，谢谢')}
+        </ChatBubble>
+      </ChatMessage>
     </View>
   )
 }
@@ -287,10 +324,10 @@ export function ChatMessageDelivery() {
 | `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
 | `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。桌面和手机两侧都画，自己的就是自己的头像 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
-| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
+| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
 | `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
 | `actionsTestID` | `string` | — |  |
-| `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单） |
+| `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 |
 | `leading` | `JSX.Element` | — | 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
@@ -317,7 +354,7 @@ export function ChatMessageDelivery() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
+| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
 | `last` | `boolean` | — |  |
 | `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
 | `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
@@ -330,12 +367,13 @@ export function ChatMessageDelivery() {
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
 | `borderClass` | `string` | `'border-border'` | 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
-| `time` | `string` | — | 组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip |
-| `timeTooltip` | `string` | — | 完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它 |
+| `time` | `string` | — | 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 |
+| `timePlacement` | `'header' \| 'beside'` | — | header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip； beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字 |
+| `timeTooltip` | `string` | — | 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 |
 | `timeTestID` | `string` | — |  |
-| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
+| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
-| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
 | `children` * | `JSX.Element` | — |  |
 
 \* 必填

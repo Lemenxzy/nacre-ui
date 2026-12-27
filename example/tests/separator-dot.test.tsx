@@ -20,6 +20,28 @@ test('空段跳过：不留相邻的两个圆点，段数变了圆点跟着变�
   expect(app.shows(`text:${separatedTextContent(['共', 0])}`)).toBe(true)
 })
 
+test('只换文字：圆点不重建，操作数不随段数增加；段数变了圆点跟着变', async () => {
+  const app = await open('./fixtures/ticking-text.tsx', { platform: 'macos', width: 600, height: 400, clock: {} })
+  await app.waitFor('id:ticking')
+  const opsOf = async (id: string) => {
+    const before = app.workCounts().ops
+    await app.press(`id:${id}`)
+    await app.wait(1000)
+    return app.workCounts().ops - before
+  }
+  // 整行重建时这里是 35 个操作
+  const three = await opsOf('tick')
+  expect(three).toBeLessThanOrEqual(8)
+  expect(app.shows(`text:${separatedTextContent(['待回复 3', '最长等待 1 秒', '香港'], true)}`)).toBe(true)
+  await opsOf('overdue')
+  expect(app.count('id:ticking-dot-3')).toBe(1)
+  expect(await opsOf('tick')).toBe(three)
+  expect(app.accessibility('id:ticking')!.name).toBe('待回复 3，最长等待 2 秒，已超时，香港')
+  await opsOf('overdue')
+  expect(app.count('id:ticking-dot-3')).toBe(0)
+  expect(app.shows(`text:${separatedTextContent(['待回复 3', '最长等待 2 秒', '香港'], true)}`)).toBe(true)
+})
+
 test('读屏：圆点不进读屏树，名字是各段用当前语言的逗号连起来；有元素段时用调用方给的名字', async () => {
   const app = await fixture()
   await app.waitFor('id:skip')
@@ -96,4 +118,13 @@ test('折行：任何宽度下圆点都不落到行首（真窗口；headless �
     }
   }
   await shotOf(app, '.nsh/shots/separator-dot-fixture.png')
+})
+
+test('带提示又超宽：不崩，占满这一行剩下的宽度并截断，悬停出提示', async () => {
+  const app = await open('./fixtures/separator-dot.tsx', { platform: 'macos', width: 900, height: 1400 })
+  await app.waitFor('id:hinted')
+  expect(app.layout('id:hinted')!.width).toBe(150)
+  expect(app.layout('id:hinted')!.height).toBe(app.layout('id:truncate')!.height)
+  await app.hover('id:hinted')
+  await app.waitFor('text:全部分组')
 })

@@ -6,7 +6,7 @@ export const doc: ComponentDoc = {
   title: '动效',
   summary: '动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。',
   status: 'experimental',
-  components: ['ContentSwap', 'Enter', 'Presence', 'PopLayer', 'Swap', 'Reveal', 'Chevron', 'Shimmer'],
+  components: ['ContentSwap', 'Enter', 'Presence', 'PopLayer', 'Swap', 'Reveal', 'Chevron', 'Shimmer', 'ShimmerText'],
   usage: { fn: 'MotionEnter', title: '进场 Enter', description: '挂载时播一次 spec（这里是 MOTION.popIn）；要重播就换 key 让它重新挂载。' },
   examples: [
     { fn: 'MotionPresence', title: '退场 Presence', description: '像 If，但 when 变空时先让子组件播完退场再卸载：子组件拿到 leave，leaving() 变真时播退场，播完调 done()。' },
@@ -16,6 +16,8 @@ export const doc: ComponentDoc = {
     { fn: 'MotionSwap', title: '旧 Swap', description: '兼容保留（库与应用里已无调用点）：value 变了让内容从下 6pt 淡入一次，不冻结旧内容。新代码用 ContentSwap。' },
     { fn: 'MotionReveal', title: '区块依次出现 Reveal', description: '页面打开时几块卡片依次出现：上移 8、淡入 360ms，按 index 错开 60ms。只在挂载时播一次，换数据不重播；减少动态效果时直接显示。只给页面级的几块（看板卡片）。' },
     { fn: 'MotionShimmer', title: '流光 Shimmer', description: 'AI 生成中的等待态：一道品牌色光带循环扫过内容，不挡点击、不改布局；index 让几块错开起步，连成斜着走的波。active 变假立刻收起，减少动态效果时不画。' },
+    { fn: 'MotionShimmerEdge', title: '底边细光', description: 'placement="edge" 给等 AI 填写的字段用：只在字段底边扫一道 2pt 细光，从 ai-dot 色到 ai 色，裁进圆角里。只包住输入控件，不包标签和说明。' },
+    { fn: 'MotionShimmerText', title: '文字扫光 ShimmerText', description: '「正在思考」这类进行中的文字：平时是 muted-foreground，active 时一道 foreground 的亮光从左扫到右，2 秒一轮。和 AiMark 并排用，说明它正在做什么。class 和写在普通 Text 上一样，换行、截断也一致；换文字时光带不从头跳。应用进后台时停下，减少动态效果时只显示灰字，读屏只读一次。' },
     { fn: 'MotionChevron', title: '箭头 Chevron', description: '折叠区的箭头：收起朝右，展开用弹簧顺时针转 90° 朝下。' },
   ],
   a11y: [
@@ -38,6 +40,8 @@ export const doc: ComponentDoc = {
       MotionSwap: { title: 'Legacy Swap', description: 'Kept for compatibility (no callers left in the library or the app): fades the content in from 6pt below when value changes, without keeping the old content. Use ContentSwap in new code.' },
       MotionReveal: { title: 'Reveal', description: 'Blocks of a page appear one after another as it opens: each rises 8 and fades in over 360ms, 60ms apart by index. It plays once on mount, not again when data changes; with Reduce Motion the blocks just appear. Use it only for a page’s few large blocks (dashboard cards).' },
       MotionShimmer: { title: 'Shimmer', description: 'The waiting state while AI writes: a brand-tinted band sweeps across the content on a loop, without blocking clicks or changing layout; index staggers several blocks into a diagonal wave. It stops as soon as active turns false and is not drawn with Reduce Motion.' },
+      MotionShimmerEdge: { title: 'Bottom edge', description: 'placement="edge" is for fields waiting for AI: a 2pt light sweeps along the bottom edge only, from ai-dot to ai, clipped to the rounded corners. Wrap just the input, not its label or help text.' },
+      MotionShimmerText: { title: 'ShimmerText', description: 'For text that says work is under way, such as “Thinking”: muted-foreground normally, and while active a band of foreground sweeps from left to right every 2 seconds. Put it next to AiMark to say what the mark is doing. class works as on a plain Text, and wrapping and truncation match; the band does not jump back when the text changes. It stops while the app is in the background, shows plain muted text with Reduce Motion, and screen readers read it once.' },
       MotionChevron: { title: 'Chevron', description: 'A disclosure’s arrow: right when collapsed, springing 90° clockwise to point down when expanded.' },
     },
     a11y: [

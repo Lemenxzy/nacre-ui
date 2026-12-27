@@ -39,3 +39,22 @@ test('不能随手关的对话框：标题、正文、按钮行里按 Esc 都不
     expect(app.layout(`id:${field}`) === null).toBe(false)
   }
 })
+
+test('抽屉打开后变得关不掉：输入框里按 Esc 交出焦点，后面的按键不再打进去；又能关了就收起', async () => {
+  const app = await openFields()
+  await app.press('id:open-drawer')
+  await app.waitFor('id:in-drawer')
+  await app.press('id:toggle-stuck')
+  await app.type('id:in-drawer', '字')
+  await app.keyboard.press('escape')
+  await app.wait(300)
+  const before = app.texts().join('|')
+  await app.keyboard.press('x')
+  await app.wait(200)
+  expect([app.shows('id:in-drawer'), app.texts().join('|')]).toEqual([true, before])
+  await app.press('id:toggle-stuck')
+  await app.type('id:in-drawer', '字')
+  await app.keyboard.press('escape')
+  await app.wait(500)
+  expect(app.shows('id:in-drawer')).toBe(false)
+})

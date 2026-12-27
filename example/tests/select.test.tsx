@@ -140,3 +140,22 @@ test('Combobox 异步模式：没输入列最近，输入后不本地过滤、�
   expect(app.shows(`${list} >> text:正在搜索…`)).toBe(true)
   await app.waitFor('id:demo-combo-async-retry')
 })
+
+test('下拉点开时没有当前行：第一下 ↓ 才亮出第一行，不跳过；回车不会选中没亮出来的行', async () => {
+  const app = await open('./fixtures/menu-open-highlight.tsx', { platform: 'macos', width: 480, height: 520 })
+  const values = () => app.texts('id:values').join('')
+  const pick = async (trigger: string, row: string, keys: string[]) => {
+    await app.press(trigger)
+    await app.waitFor(row)
+    await app.wait(150)
+    for (const key of keys) await app.keyboard.press(key)
+    await app.waitFor(row, { state: 'gone' })
+  }
+  await pick('id:empty-trigger', 'id:empty-list-option-0', ['enter', 'down', 'enter'])
+  expect(values()).toBe('0,1,-')
+  await pick('id:combo-trigger', 'text:选项 11', ['enter', 'down', 'enter'])
+  expect(values()).toBe('0,1,m1')
+  // 选过值的从选中的那行起，↓ 直接到下一项
+  await pick('id:chosen-trigger', 'id:chosen-list-option-0', ['down', 'enter'])
+  expect(values()).toBe('0,2,m1')
+})

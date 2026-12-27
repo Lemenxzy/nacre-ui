@@ -261,3 +261,30 @@ export function ConfirmPopoverDelete() {
     </View>
   )
 }
+
+export function ConfirmPopoverRequest() {
+  const deleted = signal(0)
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => {
+      if (failed) return reject(new Error(tx('这条快捷语正在被别人编辑', 'Someone else is editing this reply', 'ほかの人が編集中です', '這條快捷語正在被別人編輯')))
+      deleted.set(deleted() + 1)
+      resolve()
+    }, 900)
+  })
+  return (
+    <View class="flex-row items-center gap-3">
+      <ConfirmPopover
+        testID="demo-confirm-retry"
+        title={tx('删除这条快捷语？', 'Delete this quick reply?', 'この定型文を削除しますか？', '刪除這條快捷語？')}
+        onConfirm={remove}
+        errorText={(error) => (error as Error).message}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-retry-trigger', label: tx('删除', 'Delete', '削除', '刪除') }}
+      />
+      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已删除：', 'Deleted: ', '削除済み：', '已刪除：')}${deleted()}`}</Text>
+    </View>
+  )
+}

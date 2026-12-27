@@ -1,4 +1,4 @@
-// covers: RowActionsCell
+// covers: RowActionsCell, SelectionBar
 // RowAction 的约定「返回 Promise 时结束前不可再点」：收进「…」菜单的操作也要遵守，菜单重开、操作移到内联后读同一份执行中状态
 import { expect, open, test } from 'nsh/test'
 
@@ -38,4 +38,15 @@ test('RowActionsCell：同一个格子换成另一行（翻页复用格子）时
   await app.waitUntil(() => app.enabled('id:cell-sync'))
   await app.press('id:cell-sync')
   await app.waitFor('text:runs 2')
+})
+
+test('SelectionBar：没说勾选的是哪几条时按这一条批量栏自己记，执行中不可再点，也不影响行尾的同名操作', async () => {
+  const app = await fixture()
+  await app.press('id:widen')
+  await app.waitFor('id:cell-sync')
+  await app.press('id:bar-sync')
+  await app.waitFor('text:runs 1')
+  expect([app.enabled('id:bar-sync'), app.enabled('id:cell-sync')]).toEqual([false, true])
+  await app.press('id:finish')
+  await app.waitUntil(() => app.enabled('id:bar-sync'))
 })

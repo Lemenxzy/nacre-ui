@@ -51,11 +51,11 @@ export function IconButtonVariants() {
 
 ### 状态
 
-切换类用 pressed 表示开着，控制面板开合的同时传 expanded；disabled 与 loading 都不可点，loading 把图标换成转圈；dot 是右上角的提示点（有新结果待看），不带数字。
+切换类用 pressed 表示开着，控制面板开合的同时传 expanded；disabled 与 loading 都不可点，loading 把图标换成转圈（loadingIcon 可换成自己的图标）；dot 是右上角的提示点（有新结果待看），不带数字。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre-ui'
+import { AiMark, IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -64,6 +64,7 @@ export function IconButtonStates() {
       <IconButton icon="sidebar-right" label="收起右侧面板" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
       <IconButton icon="download" label="下载" disabled />
       <IconButton icon="refresh" label="刷新" loading />
+      <IconButton icon="refresh" label="重新生成" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label="导出记录" dot />
     </View>
   )
@@ -211,6 +212,7 @@ export function IconButtonShortcut() {
 | `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
 | `disabled` | `boolean` | — |  |
 | `loading` | `boolean` | — | 进行中：图标换成转圈，不可再点（刷新） |
+| `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `iconColor` | `ColorToken` | — |  |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `testID` | `string` | — |  |

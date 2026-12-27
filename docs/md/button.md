@@ -154,11 +154,11 @@ export function ButtonCustomIcon() {
 
 ### 提交中
 
-loading 时文字前转 loader，期间不可再点；按钮宽度不变。
+loading 时文字前转 loader，期间不可再点；按钮宽度不变。loadingIcon 用自己的图标替换 loader（和 icon 的渲染函数一样拿到 size 与 color），其余行为相同。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre-ui'
+import { AiMark, Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -173,6 +173,9 @@ export function ButtonLoading() {
       </Button>
       <Button variant="outline" loading>
         同步中
+      </Button>
+      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        生成中
       </Button>
     </View>
   )
@@ -307,6 +310,7 @@ export function ReplyEditor() {
 | `tone` | `ButtonTone` | — | 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 |
 | `disabled` | `boolean` | — | 禁用后停止响应按压，并向读屏报告禁用状态。 |
 | `loading` | `boolean` | — | 提交中：文字前转 loader，期间不可再点（components.md Button「载」） |
+| `loadingIcon` | `IconRender` | — | loading 时替换 loader 的图标，拿到尺寸与颜色；占同一个图标槽，文字不移位。不传就是 loader |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `round` | `boolean` | — | 胶囊（全圆角） |
 | `testID` | `string` | — | 按钮根节点的测试标识。 |

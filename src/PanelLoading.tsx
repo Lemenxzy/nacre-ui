@@ -2,6 +2,7 @@ import { Text, View, createMotion } from 'nsh'
 import { uiText } from '../text'
 import { Icon } from './Icon'
 import { MOTION } from './motion'
+import { LOOP_STYLE } from './motionTokens'
 import { Skeleton, delayed } from './Skeleton'
 import { SkeletonRows } from './SkeletonRows'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -49,7 +50,7 @@ export function PanelLoading(props: PanelLoadingProps) {
         when={shape() === 'detail'}
         else={<SkeletonRows testID={skeletonID()} delayed shape={shape() === 'cards' ? 'block' : 'media'} leading="none" count={count()} />}
       >
-        <View testID={skeletonID()} class="gap-3" classList={{ 'motion-safe:animate-pulse': shown(), 'opacity-0': !shown() }}>
+        <View testID={skeletonID()} class="gap-3" classList={{ 'motion-safe:animate-pulse': shown(), 'opacity-0': !shown() }} style={LOOP_STYLE}>
           <Each of={Array.from({ length: count() }, (_, i) => i)} key={(i) => i}>
             {(i) => (
               <View testID={rowID(i())} class="flex-row items-center gap-3">

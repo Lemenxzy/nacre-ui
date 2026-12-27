@@ -1,8 +1,13 @@
-import { Canvas, View, effect, signal, untracked } from 'nsh'
+import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
+import { uiText } from '../text'
 import { densityStep } from './controlMetrics'
-import { chartColor, chartInk, chartStroke, createDrawIn } from './chartKit'
+import { CHART_LINE, chartColor, chartInk, chartStroke, chartTextWidth, createDrawIn } from './chartKit'
 import type { ChartTone } from './chartKit'
-import { LINE_STRIDE, drawLine, lineCoords } from './chartMotion'
+import { LINE_STRIDE, createCursor, drawLine, lineCoords } from './chartMotion'
+import { useEscapeFirst } from './escapeFirst'
+import { FOCUS_RING } from './motion'
+import { FLOAT_CLASS, floatStyle } from './surface'
+import { TEXT_SIZE, TOUCH } from './textSize'
 
 export type SparklineProps = {
   /** 按时间排的一列值；null 是没有数据，线在这里断开 */
@@ -14,7 +19,16 @@ export type SparklineProps = {
   /** 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） */
   min?: number
   max?: number
-  /** 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」），图没有别的读屏内容 */
+  /**
+   * 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值；
+   * 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局
+   */
+  labels?: readonly string[]
+  /** 读数里的数值写法，带上单位；默认按本地数字格式 */
+  formatValue?: (value: number) => string
+  /** 读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 */
+  readout?: 'above' | 'below'
+  /** 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 */
   accessibilityLabel: string
   /** 尺寸类，默认宽 80、高 32，随密度调整高度 */
   class?: string
@@ -24,14 +38,17 @@ export type SparklineProps = {
 /**
  * 迷你趋势线：放在指标卡、表格行里跟着数字看走势。没有坐标轴和网格，末尾一个实心点标出最新值；
  * 第一次出现时从左往右描出（同 LineChart），之后换数据直接重画：
- * 这么小的图变形看不出来，看板上几张和折线图同时起步却会让那一帧超过 8.3ms（2026-12-23 实测 12–15ms）。只读，读屏只读 accessibilityLabel
+ * 这么小的图变形看不出来，看板上几张和折线图同时起步却会让那一帧超过 8.3ms（2026-12-23 实测 12–15ms）。
+ * 默认只读，读屏只读 accessibilityLabel；给了 labels 才读得到每一点
  */
 export function Sparkline(props: SparklineProps) {
-  const size = signal(0)
+  const size = signal({ w: 0, h: 0 })
   const drawIn = createDrawIn()
   effect(() => {
-    if (size() > 0 && props.values.length > 0) untracked(drawIn.start)
+    if (size().w > 0 && props.values.length > 0) untracked(drawIn.start)
   })
+  const pad = (w: number, h: number) => Math.min(chartStroke() + 1, w / 2, h / 2)
+  const xOf = (i: number, w: number, h: number) => (props.values.length <= 1 ? w / 2 : pad(w, h) + (i * (w - pad(w, h) * 2)) / (props.values.length - 1))
   /** 每个点在图里的高度（0–1）；全平的线放在中间，不贴底 */
   const heights = () => {
     const numbers = props.values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
@@ -39,8 +56,68 @@ export function Sparkline(props: SparklineProps) {
     const hi = props.max ?? Math.max(...numbers)
     return props.values.map((v) => (typeof v !== 'number' || !Number.isFinite(v) ? null : hi === lo ? 0.5 : (v - lo) / (hi - lo)))
   }
+
+  // ——— 逐点读 ———
+  /** 读屏读得到每一点，手机也一样 */
+  const labelled = () => !!props.labels?.length && props.values.length > 0
+  /** 能指向、能用方向键。手机没有悬停，要看清每一点用大图 */
+  const readable = () => !TOUCH && labelled()
+  /** 指针的横坐标；点数变了，按指针下面现在是哪一点重新算 */
+  const pointer = signal<number | null>(null)
+  /** 方向键选中的点 */
+  const picked = signal<number | null>(null)
+  const last = () => props.values.length - 1
+  const index = computed(() => {
+    if (!readable()) return null
+    const { w, h } = size()
+    const at = pointer()
+    if (at === null) return picked() === null ? null : Math.min(picked()!, last())
+    const span = w - pad(w, h) * 2
+    return last() <= 0 || span <= 0 ? 0 : Math.max(0, Math.min(last(), Math.round(((at - pad(w, h)) / span) * last())))
+  })
+  const step = (key: string) => {
+    const i = index()
+    const to = { ArrowLeft: i === null ? last() : Math.max(0, i - 1), ArrowRight: i === null ? 0 : Math.min(last(), i + 1), Home: 0, End: last() }[key]
+    if (to === undefined) return
+    pointer.set(null)
+    picked.set(to)
+  }
+  const focused = signal(false)
+  useEscapeFirst(() => focused() && index() !== null, () => {
+    pointer.set(null)
+    picked.set(null)
+  })
+  const known = (i: number) => typeof props.values[i] === 'number' && Number.isFinite(props.values[i])
+  const reading = (i: number) => (known(i) ? (props.formatValue?.(props.values[i]!) ?? props.values[i]!.toLocaleString()) : uiText('ui.common.no_data'))
+  const spoken = () => {
+    if (!labelled()) return undefined
+    const i = index()
+    const say = (k: number) => `${props.labels![k] ?? ''} ${reading(k)}`
+    return { text: i === null ? props.values.map((_, k) => say(k)).join(uiText('ui.chart.semicolon')) : say(i) }
+  }
+
+  const tone = () => chartColor(props.tone)
   return (
-    <View testID={props.testID} accessible role="image" accessibilityLabel={props.accessibilityLabel} class={props.class ?? 'w-20'} style={props.class ? undefined : { height: 32 + 4 * densityStep() }} onLayout={(e) => size.set(e.bounds.size.width)}>
+    <View
+      testID={props.testID}
+      accessible
+      role="image"
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityValue={spoken()}
+      focusable={readable()}
+      class={`${props.class ?? 'w-20'} rounded-(--r-detail-sm) ${FOCUS_RING}`}
+      style={props.class ? undefined : { height: 32 + 4 * densityStep() }}
+      onLayout={(e) => size.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
+      onMouseMove={(e) => pointer.set(e.position.x)}
+      // 指针移出后回到方向键选的那一点
+      onMouseLeave={() => pointer.set(null)}
+      onFocus={() => focused.set(true)}
+      onBlur={() => {
+        focused.set(false)
+        picked.set(null)
+      }}
+      onKeyDown={(e) => step(e.key)}
+    >
       <Canvas
         accessible={false}
         class="flex-1"
@@ -50,32 +127,98 @@ export function Sparkline(props: SparklineProps) {
           const n = props.values.length
           if (width <= 0 || height <= 0 || n === 0) return
           const marker = chartStroke()
-          const pad = Math.min(marker + 1, width / 2, height / 2)
-          const xOf = (i: number) => (n <= 1 ? width / 2 : pad + (i * (width - pad * 2)) / (n - 1))
-          const color = chartColor(props.tone)
+          const inset = pad(width, height)
+          const x = (i: number) => xOf(i, width, height)
+          const color = tone()
           const values = heights()
           const coords = lineCoords(values, true)
-          const at = (i: number, part: 0 | 1 | 2) => pad + (1 - coords[i * LINE_STRIDE + part]) * (height - pad * 2)
+          const at = (i: number, part: 0 | 1 | 2) => inset + (1 - coords[i * LINE_STRIDE + part]) * (height - inset * 2)
           cx.save()
           cx.beginPath()
           cx.rect(0, 0, drawIn.progress.mul(width), height)
           cx.clip()
-          drawLine(cx, { values, at, x: xOf, color, width: marker * 0.75, base: props.area === false ? null : height })
+          drawLine(cx, { values, at, x, color, width: marker * 0.75, base: props.area === false ? null : height })
           // 最新值：实心点外加一圈卡底，压在线上也分得清
           const last = values.findLastIndex((v) => v !== null)
           if (last >= 0) {
             cx.beginPath()
-            cx.arc(xOf(last), at(last, 0), marker + 1, 0, Math.PI * 2)
+            cx.arc(x(last), at(last, 0), marker + 1, 0, Math.PI * 2)
             cx.fillStyle = chartInk('card')
             cx.fill()
             cx.beginPath()
-            cx.arc(xOf(last), at(last, 0), marker, 0, Math.PI * 2)
+            cx.arc(x(last), at(last, 0), marker, 0, Math.PI * 2)
             cx.fillStyle = color
             cx.fill()
           }
           cx.restore()
         }}
       />
+      <If when={readable()}>
+        {() => (
+          <SparkReadout
+            testID={props.testID}
+            index={index}
+            size={size}
+            at={(i) => ({ x: xOf(i, size().w, size().h), y: known(i) ? pad(size().w, size().h) + (1 - heights()[i]!) * (size().h - pad(size().w, size().h) * 2) : null })}
+            color={tone()}
+            label={(i) => props.labels?.[i] ?? ''}
+            reading={(i) => (known(i) ? reading(i) : uiText('ui.chart.gap'))}
+            below={props.readout === 'below'}
+            count={props.values.length}
+          />
+        )}
+      </If>
+    </View>
+  )
+}
+
+/** 读数那一条：字两侧、上下的内边，时间和数值之间，离线多远；两侧最多伸出这么多（卡片的内边距） */
+const TIP = { x: 8, y: 4, gap: 8, away: 6, bleed: 12 }
+const TIP_H = CHART_LINE + TIP.y * 2 + 2
+
+/** 指着的点：一根竖线、一个圆点，旁边一条「时间 数值」。宽按最长的一条定，换点时不忽宽忽窄 */
+function SparkReadout(props: {
+  testID?: string
+  index: () => number | null
+  size: () => { w: number; h: number }
+  at: (i: number) => { x: number; y: number | null }
+  color: string
+  label: (i: number) => string
+  reading: (i: number) => string
+  below: boolean
+  count: number
+}) {
+  const cursor = createCursor(props.index)
+  const shown = () => Math.min(cursor.shown(), props.count - 1)
+  const width = computed(() => {
+    const widest = (text: (i: number) => string, weight: 400 | 500) => Math.max(...Array.from({ length: props.count }, (_, i) => chartTextWidth(text(i), weight)))
+    return Math.ceil(widest(props.label, 400) + widest(props.reading, 500)) + TIP.gap + (TIP.x + 1) * 2 + 2
+  })
+  /** 跟着点走，但不伸出卡片；比线宽太多时守住右边、往左伸（迷你线多半在卡片右侧） */
+  const left = (i: number) => Math.round(Math.min(props.size().w + TIP.bleed - width(), Math.max(-TIP.bleed, props.at(i).x - width() / 2)))
+  const clamp = (i: number) => Math.min(i, props.count - 1)
+  const tipX = cursor.track((i) => left(clamp(i)))
+  const x = cursor.track((i) => Math.round(props.at(clamp(i)).x - 0.5))
+  // 缺数据的点没有高度：圆点留在原处淡掉
+  let height = 0
+  const y = cursor.track((i) => (height = props.at(clamp(i)).y ?? height))
+  const exists = cursor.toggle((i) => props.at(clamp(i)).y !== null)
+  const r = () => chartStroke() + 1
+  return (
+    <View class="absolute inset-0" style={{ opacity: cursor.opacity, pointerEvents: 'none' }}>
+      <View class="absolute left-0 inset-y-0 w-px bg-muted-foreground/40" style={{ transform: [{ translateX: x }] }} />
+      <View
+        class="absolute rounded-full border border-card"
+        style={{ left: 0.5 - r(), top: -r(), width: r() * 2, height: r() * 2, backgroundColor: props.color, opacity: exists, transform: [{ translateX: x }, { translateY: y }] }}
+      />
+      <View
+        testID={props.testID && `${props.testID}-readout`}
+        class={`absolute left-0 flex-row items-center justify-between ${FLOAT_CLASS}`}
+        style={{ ...floatStyle(true), top: props.below ? props.size().h + TIP.away : -TIP_H - TIP.away, width: width(), height: TIP_H, paddingHorizontal: TIP.x, transform: [{ translateX: tipX }] }}
+      >
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.label(shown())}</Text>
+        <Text class={`${TEXT_SIZE.caption} font-medium text-popover-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.reading(shown())}</Text>
+      </View>
     </View>
   )
 }

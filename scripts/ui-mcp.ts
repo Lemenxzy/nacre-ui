@@ -17,7 +17,7 @@ const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const VERSION = (JSON.parse(readFileSync(join(PKG, 'nsh.json'), 'utf8')) as { version: string }).version
 const PROTOCOL = '2025-06-18'
 
-const THEMES = ['olo', 'whale', 'amber', 'neutral']
+const THEMES = ['olo', 'whale', 'ocean', 'rose', 'amber', 'neutral']
 const localeOf = (args: Record<string, unknown>): Locale => (args.locale === 'en' ? 'en' : 'zh-CN')
 const LOCALE_PROP = { type: 'string', enum: ['zh-CN', 'en'], description: '文档语言，默认 zh-CN；en 读英文（还没写英文的页给中文）' }
 

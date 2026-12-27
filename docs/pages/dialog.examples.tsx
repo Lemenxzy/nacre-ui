@@ -1,6 +1,6 @@
-import { signal } from 'nsh'
+import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Dialog, DialogPanel, Field, Presence, TextField, toast } from 'nacre-ui'
+import { Button, Dialog, DialogPanel, Field, Presence, TEXT_SIZE, TextField, confirmDialog, toast } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function DialogConfirm() {
@@ -114,5 +114,58 @@ export function DialogWithPresence() {
         )}
       </Presence>
     </>
+  )
+}
+
+export function ConfirmDialogRequest() {
+  const result = signal('')
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error(tx('还有 3 个会话在用这个标签，请稍后重试。', '3 chats still use this tag. Try again shortly.', 'このタグは 3 件のチャットで使用中です。しばらくしてからもう一度お試しください。', '還有 3 個會話在用這個標籤，請稍後重試。'))) : resolve(), 900)
+  })
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-request',
+      title: tx('删除「售后」标签？', 'Delete the “After-sales” tag?', 'タグ「アフターサービス」を削除しますか？', '刪除「售後」標籤？'),
+      description: tx('用过这个标签的会话会去掉它。', 'It is removed from every chat that uses it.', 'このタグが付いたチャットからも外れます。', '用過這個標籤的會話會去掉它。'),
+      confirmLabel: tx('删除', 'Delete', '削除', '刪除'),
+      destructive: true,
+      checkbox: { label: tx('同时删除用到它的自动规则', 'Also delete automation rules that use it', 'このタグを使う自動ルールも削除する', '同時刪除用到它的自動規則') },
+      onConfirm: remove,
+      errorText: (error) => (error as Error).message,
+    })
+    if (!answer) result.set(tx('没有删除', 'Not deleted', '削除していません', '沒有刪除'))
+    else result.set(answer.checked ? tx('标签和规则都删了', 'Deleted the tag and its rules', 'タグとルールを削除しました', '標籤和規則都刪了') : tx('只删了标签', 'Deleted the tag only', 'タグだけ削除しました', '只刪了標籤'))
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>{tx('删除标签', 'Delete tag', 'タグを削除', '刪除標籤')}</Button>
+      <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+
+export function ConfirmDialogAlternative() {
+  const result = signal('')
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-save',
+      title: tx('保存对「售后」的修改吗？', 'Save changes to “After-sales”?', '「アフターサービス」の変更を保存しますか？', '儲存對「售後」的修改嗎？'),
+      description: tx('不保存的话，刚才的修改会丢失。', 'Your changes are lost if you don’t save them.', '保存しないと変更内容は失われます。', '不儲存的話，剛才的修改會丟失。'),
+      confirmLabel: tx('保存', 'Save', '保存', '儲存'),
+      alternative: { label: tx('不保存', 'Don’t save', '保存しない', '不儲存') },
+      onConfirm: () => new Promise((resolve) => setTimeout(resolve, 900)),
+    })
+    if (!answer) result.set(tx('留在这一页', 'Stayed on the page', 'このページに留まりました', '留在這一頁'))
+    else result.set(answer.action === 'confirm' ? tx('保存后离开', 'Saved and left', '保存して移動しました', '儲存後離開') : tx('没保存就离开', 'Left without saving', '保存せずに移動しました', '沒儲存就離開'))
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>{tx('离开这一页', 'Leave this page', 'このページを離れる', '離開這一頁')}</Button>
+      <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
   )
 }

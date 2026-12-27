@@ -2,12 +2,12 @@
 
 > 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。
 
-状态：experimental，组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer
+状态：experimental，组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer、ShimmerText
 
 ## 引入
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
 ```
 
 ## 进场 Enter
@@ -261,6 +261,70 @@ export function MotionShimmer() {
 }
 ```
 
+### 底边细光
+
+placement="edge" 给等 AI 填写的字段用：只在字段底边扫一道 2pt 细光，从 ai-dot 色到 ai 色，裁进圆角里。只包住输入控件，不包标签和说明。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerEdge() {
+  const active = signal(true)
+  const fields = () => ['问题分类', '处理结果']
+  return (
+    <View class="gap-3 w-80">
+      <Button testID="demo-shimmer-edge-toggle" class="self-start" onPress={() => active.update((on) => !on)}>
+        {active() ? '停止' : '开始'}
+      </Button>
+      <Each of={fields()} key={(label) => label}>
+        {(label, i) => (
+          <View class="gap-1.5">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label()}</Text>
+            <Shimmer placement="edge" active={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
+              <View class="h-8 px-3 justify-center rounded-md bg-muted">
+                <Text class={`${TEXT_SIZE.body} text-foreground`}>{active() ? '' : '出金进度'}</Text>
+              </View>
+            </Shimmer>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
+### 文字扫光 ShimmerText
+
+「正在思考」这类进行中的文字：平时是 muted-foreground，active 时一道 foreground 的亮光从左扫到右，2 秒一轮。和 AiMark 并排用，说明它正在做什么。class 和写在普通 Text 上一样，换行、截断也一致；换文字时光带不从头跳。应用进后台时停下，减少动态效果时只显示灰字，读屏只读一次。
+
+```tsx
+import { View, signal } from 'nsh'
+import { AiMark, Button, ShimmerText, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerText() {
+  const active = signal(true)
+  const searching = signal(false)
+  const label = () => (searching() ? '正在查知识库' : '正在思考')
+  return (
+    <View class="gap-3 items-start">
+      <View class="flex-row gap-2">
+        <Button testID="demo-shimmer-text-toggle" onPress={() => active.update((on) => !on)}>
+          {active() ? '停止' : '开始'}
+        </Button>
+        <Button testID="demo-shimmer-text-change" variant="outline" onPress={() => searching.update((on) => !on)}>
+          换一句
+        </Button>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <AiMark state={active() ? (searching() ? 'search' : 'think') : 'rest'} />
+        <ShimmerText testID="demo-shimmer-text" text={label()} active={active()} class={TEXT_SIZE.body} />
+      </View>
+    </View>
+  )
+}
+```
+
 ### 箭头 Chevron
 
 折叠区的箭头：收起朝右，展开用弹簧顺时针转 90° 朝下。
@@ -398,10 +462,22 @@ export function MotionChevron() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `active` * | `boolean` | — | 为真时光带循环扫过；变假立刻收起 |
+| `placement` | `'fill' \| 'edge'` | — | fill（默认）光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段 |
 | `index` | `number` | — | 同一组里的第几块：起步按序错开，几块连起来是一道斜着走的波 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
+
+\* 必填
+
+### ShimmerText
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `text` * | `string` | — |  |
+| `active` * | `boolean` | — | 为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字 |
+| `class` | `string` | — | 字号、字重、截断和布局，和写在普通 Text 上一样；颜色固定是 muted-foreground |
+| `testID` | `string` | — |  |
 
 \* 必填
 

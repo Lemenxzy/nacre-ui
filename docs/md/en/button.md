@@ -154,11 +154,11 @@ export function ButtonCustomIcon() {
 
 ### Submitting
 
-While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change.
+While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change. loadingIcon puts your own icon in place of the loader (it receives size and color like an icon render function); everything else stays the same.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre-ui'
+import { AiMark, Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -173,6 +173,9 @@ export function ButtonLoading() {
       </Button>
       <Button variant="outline" loading>
         Syncing
+      </Button>
+      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        Generating
       </Button>
     </View>
   )
@@ -307,6 +310,7 @@ export function ReplyEditor() {
 | `tone` | `ButtonTone` | — | Semantic color treatment for the action. |
 | `disabled` | `boolean` | — | Prevents activation and exposes the disabled state to assistive technology. |
 | `loading` | `boolean` | — | Shows a spinner before the label and prevents another activation during submission. |
+| `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the icon size and color and keeps the same slot, so the label does not move. Without it the spinner is shown. |
 | `onPress` | `(event: PressEvent) => void` | — | Receives the press event, including modifier keys. |
 | `round` | `boolean` | — | Uses a pill shape. |
 | `testID` | `string` | — | Test identifier for the root button. |

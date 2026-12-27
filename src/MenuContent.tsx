@@ -1,4 +1,4 @@
-import { Text, View, cleanup, untracked } from 'nsh'
+import { Text, View, cleanup, inputModality, untracked } from 'nsh'
 import type { ViewRef } from 'nsh'
 import type { GrowMenuMark } from './GrowMenu'
 import { menuItemLabel } from './menu'
@@ -75,13 +75,14 @@ export function MenuContent(props: MenuContentProps) {
   const close = () => (props.onClose ?? popoverClose)?.()
   bindMenuKeys(stops, props.onClose || popoverClose ? close : undefined)
   /**
-   * 放在 Popover 里时登记初始焦点：已勾选的那一行（同 macOS 弹出按钮打开时停在当前值），没有就第一个可用行。
-   * 不然 Popover 会把焦点给整个面板、画一整圈环（2026-11-27 组件交互复评；component-standard §9：浮层里只留当前行一个焦点指示）
+   * 放在 Popover 里时登记初始焦点，不然 Popover 会把焦点给整个面板、画一整圈环。
+   * 键盘打开的给已勾选的那一行，没有就第一个可用行；指针点开的给菜单本身，打开时没有当前行，↓ 从第一行起
    */
   const registerInitialFocus = PopoverInitialFocus()
+  const byKeyboard = untracked(inputModality) === 'keyboard'
   let initial: 'none' | 'first' | 'checked' = 'none'
   const offerInitialFocus = (ref: ViewRef, checked: boolean, disabled: boolean) => {
-    if (!registerInitialFocus || disabled) return
+    if (!registerInitialFocus || !byKeyboard || disabled) return
     if (checked && initial !== 'checked') {
       initial = 'checked'
       registerInitialFocus(ref)
@@ -131,7 +132,15 @@ export function MenuContent(props: MenuContentProps) {
   }
 
   return (
-    <View testID={props.testID} role="menu" accessibilityLabel={props.accessibilityLabel} class="py-1" style={props.width !== undefined ? { width: props.width } : undefined}>
+    <View
+      testID={props.testID}
+      role="menu"
+      accessibilityLabel={props.accessibilityLabel}
+      focusable={registerInitialFocus && !byKeyboard ? true : undefined}
+      ref={(view: ViewRef) => {
+        if (!byKeyboard) registerInitialFocus?.(view)
+      }}
+      class="py-1" style={props.width !== undefined ? { width: props.width } : undefined}>
       <Each of={entries()} key={(_, index) => index}>
         {(item, index) => (
           <If

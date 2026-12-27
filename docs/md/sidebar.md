@@ -1,6 +1,6 @@
 # 侧栏 Sidebar
 
-> 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
+> 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，可以不带图标，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
 
 状态：stable，组件：Sidebar、SidebarGroup、SidebarItem、SidebarAccount、FocusRegion
 
@@ -167,6 +167,90 @@ export function SidebarCollapsible() {
 }
 ```
 
+### 纯文字行
+
+不给 icon 就是纯文字行，文字与组标题左缘对齐，适合页面多、没有图标的二级导航。行尾用 trailing 放数量或外链标记，含义用 accessibilityLabel 一起读出来。分组开合由 open / onOpenChange 控制，调用方可以把它存下来。侧栏收成一列图标时，这些行显示名字的第一个字，可用 shortLabel 指定。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Badge, Icon, Sidebar, SidebarGroup, SidebarItem, joinText } from 'nacre-ui'
+
+export function SidebarTextRows() {
+  const current = signal('members')
+  const teamOpen = signal(true)
+  const external = () => '在网页中打开'
+  return (
+    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar width={180}>
+        <SidebarGroup
+          title="团队"
+          collapsible
+          open={teamOpen()}
+          onOpenChange={(open) => teamOpen.set(open)}
+          expandLabel="展开团队"
+          collapseLabel="收起团队"
+        >
+          <SidebarItem label="成员" selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem
+            label="待审核"
+            accessibilityLabel={joinText(['待审核', '12'])}
+            trailing={<Badge variant="plain" tone="neutral" count={12} />}
+            selected={current() === 'review'}
+            onPress={() => current.set('review')}
+          />
+        </SidebarGroup>
+        <SidebarGroup title="其他">
+          <SidebarItem
+            label="操作记录"
+            accessibilityLabel={joinText(['操作记录', external()])}
+            trailing={<Icon name="external-link" size={12} color="muted-foreground" />}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="w-px bg-border" />
+      <View class="flex-1" />
+    </View>
+  )
+}
+```
+
+### 整栏收起
+
+collapsedAs="hidden"：收起时宽度到 0，Tab 和读屏都进不去，展开后滚动位置和分组开合都还在。组与项不要给 collapsed；开合按钮放在栏外；右边那条线跟着去掉，免得贴着边多出一条。
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
+
+export function SidebarHidden() {
+  const current = signal('general')
+  const hidden = signal(false)
+  return (
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+        <SidebarGroup title="设置">
+          <SidebarItem label="通用" selected={current() === 'general'} onPress={() => current.set('general')} />
+          <SidebarItem label="快捷键" selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="flex-1 p-2" classList={{ 'border-l border-border': !hidden() }}>
+        <IconButton
+          testID="demo-hidden-toggle"
+          icon="sidebar-left"
+          label={hidden() ? '展开导航' : '收起导航'}
+          expanded={!hidden()}
+          onPress={() => {
+            animateLayout('spatial')
+            hidden.set(!hidden())
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ### 侧栏底部账号入口
 
 SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一行写状态与时长；按下从这一行原地向上长出账号菜单，底行与触发行同位同内容。
@@ -271,6 +355,7 @@ export function SidebarResultLabel() {
 | `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
 | `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
 | `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
+| `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | 收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。 hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外 |
 | `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -285,7 +370,7 @@ export function SidebarResultLabel() {
 | `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
 | `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
-| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -301,14 +386,15 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `icon` * | `IconName` | — |  |
+| `icon` | `IconName` | — | 不给就是纯文字行：文字与不带图标的组标题左缘对齐（二级导航里没有图标的叶子） |
 | `label` * | `string` | — |  |
+| `shortLabel` | `string` | — | 纯文字行在侧栏收成一列图标时显示的一两个字，默认取 label 的第一个字；完整名字在悬停提示里 |
 | `selected` | `boolean` | — | 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 |
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
-| `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
+| `trailing` | `JSX.Element` | — | 行尾的计数、在线点或外链标记；收起时叠在图标右上角。图标标记读屏读不到，含义要一起写进 accessibilityLabel |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |

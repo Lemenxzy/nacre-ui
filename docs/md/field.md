@@ -86,7 +86,7 @@ export function FieldAction() {
 
 ### 表单底部按钮 FormActions
 
-内联表单（右栏、浮层、设置页）底部的「取消 + 提交」：靠右，取消一律 secondary，提交文案、提交中、禁用都可传；leading 放未保存提示或次要动作。对话框的按钮行交给 Dialog 的 footer。
+内联表单（右栏、浮层、设置页）底部的「取消 + 提交」：靠右，取消一律 secondary，提交文案、提交中、禁用都可传；hint 是按钮左边的一句提示（有未保存的修改），leading 放次要动作。整页和抽屉里固定在底部的按钮行用 FormPane。对话框的按钮行交给 Dialog 的 footer。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -233,7 +233,8 @@ export function FieldHorizontal() {
 | `cancelLabel` | `string` | — | 取消按钮文案，默认「取消」 |
 | `cancelTestID` | `string` | — |  |
 | `cancelDisabled` | `boolean` | — | 只禁取消（没有改动时取消无意义） |
-| `leading` | `JSX.Element` | — | 按钮左边：未保存提示、出错提示、「重新生成」这类次要动作；按钮始终靠右 |
+| `hint` | `string` | — | 按钮左边的一句提示：「有未保存的修改」。空间不够先截断它，按钮不动 |
+| `leading` | `JSX.Element` | — | 按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右 |
 | `size` | `'sm' \| 'md'` | `'sm'` | 默认 sm（右栏、浮层里的内联表单）；整页设置用 md。手机端给了就用，不给是 md |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |

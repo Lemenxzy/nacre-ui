@@ -6,7 +6,7 @@ import { EscapeClose } from './Activity'
 import { CONTROL_RADIUS, controlGap, controlHeight } from './controlMetrics'
 import { FieldDetails } from './Field'
 import {
-  FIXED_NODE, fixedTextDoc, fixedTextLength, fixedTextSteps, guardFixedText, readFixedText, singleLine,
+  FIXED_NODE, fixedTextDoc, fixedTextEnd, fixedTextLength, fixedTextSteps, guardFixedText, readFixedText, singleLine,
 } from './fixedTextEdit'
 import type { FixedTextValue } from './fixedTextEdit'
 import { createFixedTextReplay, fixedTextRange } from './fixedTextReplay'
@@ -101,8 +101,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
   const keys = new RichEditorPlugin('fixed-text-line')
     .captureKeys(['Enter', 'Shift-Enter', 'Escape'], (key) => {
       if (key !== 'Escape') props.onSubmit?.(untracked(value))
-      else if (escapeClose) escapeClose()
-      else editor.blur()
+      else (untracked(escapeClose) ?? (() => editor.blur()))()
     })
     .handlePaste((_slice, clipboard) => {
       const { from, to } = fixedTextRange(content(), editor.selection)
@@ -111,12 +110,26 @@ export function FixedTextField(props: FixedTextFieldProps) {
       return true
     })
   keys.capturing = true
+  // 排队的 ⌘Delete 和 ⌥Delete 交来的一样，认不出（FINDINGS 215）：截住，轮到它时按那一刻的内容删到句末。
+  // 折成几行时它只删到光标所在那一行的末尾，脚本不知道在哪，不截
+  const tail = new RichEditorPlugin('fixed-text-tail').captureKeys(['Meta-Delete'], () => {
+    const { from, to } = fixedTextRange(content(), editor.selection)
+    const until = from === to ? fixedTextEnd(content()) : to
+    const edit = until > from && guard({ steps: [{ stepType: 'replace', from, to: until }] })
+    if (!edit) return
+    versions.reset(edit, content(), editor.selection, write)
+    report()
+  })
+  const oneLine = signal(false)
+  effect(() => {
+    tail.capturing = oneLine() && props.readOnly !== true
+  })
 
   const doc = fixedTextDoc(initial, untracked(() => props.fixedText))
-  const end = 2 + untracked(value).before.length + untracked(value).after.length
+  const end = fixedTextEnd(untracked(value))
   const editor = createRichEditor({
     extensions: [Document.extend({ node: { content: 'paragraph' } }), Paragraph, text, fixed, History],
-    plugins: [keys],
+    plugins: [keys, tail],
     doc,
     selection: { type: 'text', anchor: end, head: end },
   })
@@ -138,14 +151,15 @@ export function FixedTextField(props: FixedTextFieldProps) {
     fixedText: untracked(() => props.fixedText),
     maxLength: untracked(() => props.maxLength),
   })
-  const commit = (tr: RichTransactionJSON) => {
-    if (!versions.submit(tr, content(), editor.selection, guard, write)) return
-    if (tr.steps.length === 0) return
+  const report = () => {
     const next = content()
     const shown = untracked(value)
     if (next.before === shown.before && next.after === shown.after) return
     value.set(next)
     props.onChange?.(next)
+  }
+  const commit = (tr: RichTransactionJSON) => {
+    if (versions.submit(tr, content(), editor.selection, guard, write) && tr.steps.length > 0) report()
   }
   editor.dispatchTransaction = commit
   cleanup(() => {
@@ -219,11 +233,22 @@ export function FixedTextField(props: FixedTextFieldProps) {
   )
   // 和 TextField 一样只在第一次出现时自动聚焦：从禁用恢复会重建编辑器，不能再抢一次焦点
   let opening = untracked(() => props.disabled !== true)
+  let focused = false
+  const blurred = () => {
+    if (!focused) return
+    focused = false
+    noteFieldBlur(editor)
+    props.onBlur?.()
+  }
   const input = () => {
     const first = opening
     opening = false
-    // 组字打到一半被禁用，编辑器直接卸掉、不报组字结束；不复位的话，外部的新值一直等着写不进来
-    cleanup(() => composing.set(false))
+    // 编辑器还有焦点时被禁用，或者跟着对话框一起关掉，都直接卸掉，不报组字结束、也不报失焦，在这里补上。
+    // 组字不复位的话，外部的新值一直等着写不进来
+    cleanup(() => {
+      composing.set(false)
+      blurred()
+    })
     return editing(first)
   }
   const editing = (first: boolean) => (
@@ -241,13 +266,11 @@ export function FixedTextField(props: FixedTextFieldProps) {
       contentLayer={placeholder()}
       onCompositionChange={(e) => composing.set(e.composing)}
       onFocus={() => {
+        focused = true
         noteFieldFocus(editor)
         props.onFocus?.()
       }}
-      onBlur={() => {
-        noteFieldBlur(editor)
-        props.onBlur?.()
-      }}
+      onBlur={blurred}
     />
   )
 
@@ -256,6 +279,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
       class={`${FIELD_BOX_BASE_SHAPE} flex-row items-end ${CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
       style={{ gap: controlGap(size(), 6), minHeight: controlHeight(size()) }}
+      onLayout={(e) => oneLine.set(e.bounds.size.height < controlHeight(size()) + LINE_HEIGHT / 2)}
       classList={{
         [`${FIELD_IDLE_BORDER} focus-within:border-ring focus-within:ring-ring/20`]: !props.invalid && !props.disabled,
         [TOUCH ? 'border-transparent' : 'border-input']: !props.invalid && !!props.disabled,

@@ -7,6 +7,7 @@ import { ListRow } from './ListRow'
 import { RowSelectedContext } from './rowState'
 import { popupOpen } from './menu'
 import { scrollbarTheme } from './scrollbar'
+import { TRANSITION } from './motionTokens'
 import { stuckShadow } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
@@ -21,6 +22,8 @@ export type SectionListRow = {
   height?: number
   /** 行尾的独立操作（ListRow actions）：默认悬停或行内有焦点时浮在内容上 */
   actions?: JSX.Element
+  /** 最后一行信息（跟进人、标签）：行尾操作排在它右侧，不盖上面的时间和正文。只用于按内容撑高的行 */
+  footer?: JSX.Element
   /** 行尾操作何时显现，同 ListRow：hover（默认）/ always 一直显示，内容给它让出宽度 */
   revealActions?: 'hover' | 'always'
   /** 悬停整行时的提示（ListRow tooltip），如完整时间 */
@@ -43,8 +46,10 @@ export type SectionListProps<T extends object> = {
   renderRow: (item: T, index: number) => SectionListRow
   /** 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 */
   section?: (item: T) => string | undefined
-  /** fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 */
+  /** fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 */
   layout?: 'fixed' | 'preview'
+  /** 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 */
+  dividers?: boolean
   /** 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 */
   rowHeight?: number
   /** 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 */
@@ -75,7 +80,7 @@ export type SectionListProps<T extends object> = {
   /** 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） */
   selectOnPress?: boolean
   handle?: (handle: SectionListHandle) => void
-  /** 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` */
+  /** 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` */
   testID?: string
   class?: string
 }
@@ -94,10 +99,12 @@ const PREVIEW_PAD = TOUCH ? 2 : 4
 const LEAD_GAP_PAD = 2
 /** 离最后一行还剩几行就追加，同表格 */
 const LOAD_MORE_THRESHOLD = 20
+/** 触控板松手、回弹停下时偏移可能留零点几：这么多以内算组头还在原位 */
+const TOP_SLACK = 1
 
 /**
  * 带吸顶组头的竖排列表（虚拟滚动）：记录、邮件、审批这类按天分组、可键盘浏览、滚到底追加的列表。
- * 组头吸住时下沿投浅影，停在原位不画；同组相邻的预览行之间画分隔线（选中行两侧不画）；组尾多留 12，组头离自己这组近。
+ * 组头吸住时下沿投浅影，停在原位画分隔线，两者交叉淡化；预览行之间也画分隔线，行有底色（悬停、选中、键盘当前行）时两侧隐去；组尾多留 12，组头离自己这组近。
  * 键盘：↑↓ 移动光标（行有焦点时焦点跟着走），⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条。
  */
 export function SectionList<T extends object>(props: SectionListProps<T>) {
@@ -139,12 +146,19 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
 
   let list: ListRef | null = null
   // 正钉在顶上的组头：视口起点落在它的组里、且已滚过组头原位时才算，停在原位不算。
-  // 一次只量一个；量的途中又滚了就量完再补一次，停下时的结果总是最后的位置
+  // 一次只量一个；量的途中又滚了就量完再补一次。
+  // 回到最顶上按事件自带的位置当场复位：onScrollEnd 早于最后一次位置上报，这时去量会拿到上一帧的位置，投影就留在那儿了
   const pinned = signal<number | null>(null)
   let measuring = false
   let again = false
-  const trackPinned = () => {
-    if (!list) return
+  let atTop = true
+  const trackPinned = (e: { offset: { y: number } }) => {
+    atTop = e.offset.y <= TOP_SLACK
+    if (atTop) pinned.set(null)
+    else measurePinned()
+  }
+  const measurePinned = () => {
+    if (!list || atTop) return
     if (measuring) {
       again = true
       return
@@ -154,13 +168,12 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       measuring = false
       if (again) {
         again = false
-        trackPinned()
+        measurePinned()
       }
     }
     list.measureScrollPosition().then((at) => {
       const head = at ? untracked(sticky).filter((i) => i <= at.index).pop() : undefined
-      // 回弹停下时偏移可能留零点几：半个点以内算组头还在原位
-      pinned.set(at && head !== undefined && (head !== at.index || at.offset > 0.5) ? head : null)
+      if (!atTop) pinned.set(at && head !== undefined && (head !== at.index || at.offset > TOP_SLACK) ? head : null)
       done()
     }, done)
   }
@@ -272,29 +285,43 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   // 日期、正文从同一条线开始：预览行外留 12（避开滚动条），ListRow 自适应时自带横向 8、纵向 10，补到四边 12。
   // 有 leading（头像、方向徽记）时补的那段给头像：头像左缘同组头文字在 24，头像到正文 12（PREVIEW_PAD、LEAD_GAP_PAD）
   const textInset = () => (preview() ? 'px-6' : 'px-4')
+  const dividerInset = () => (preview() ? 'left-6 right-6' : 'left-4 right-4')
+  const divided = () => props.dividers ?? preview()
   const sectionView = (item: SectionItem, position: () => number) => {
     const stuck = () => pinned() === position()
+    const first = () => {
+      const next = items()[position() + 1]
+      return next?.kind === 'row' ? next : undefined
+    }
     return (
-      <View testID={stuck() ? `${id()}-pinned-section` : undefined} style={{ boxShadow: stuck() ? stuckShadow() : 'none' }}>
+      <View class="relative">
+        <View testID={stuck() ? `${id()}-pinned-section` : undefined} class={`absolute inset-0 ${TRANSITION.fade}`} classList={{ 'opacity-0': !stuck() }} style={{ boxShadow: stuckShadow() }} />
         <View testID={`${id()}-section-${item.label}`} role="header" accessibilityLevel={3} class={`${textInset()} justify-center`} style={{ height: SECTION_HEIGHT, backgroundImage: headerFill() }}>
           <Text class={`${TEXT_SIZE.small} font-medium text-muted-foreground tabular-nums`}>{item.label}</Text>
         </View>
+        {/* 线跟着组头，不归首行：归首行时一滚就被组头盖住，投影还没出来，中间断一拍 */}
+        <If when={divided()}>
+          <View testID={`${id()}-divider-${first()?.index}`} class={`absolute bottom-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': stuck() || filled(first()) }}><Divider /></View>
+        </If>
       </View>
     )
   }
   const selected = (row: Item<T> | undefined) =>
     row?.kind === 'row' && (props.checked ? props.checked(row.item, row.index) : props.opened === row.index)
+  const hovered = signal<number | null>(null)
+  const filled = (row: Item<T> | undefined) => row?.kind === 'row' && (selected(row) || hovered() === row.index || cursor()() === row.index)
   const rowView = (row: RowItem<T>, position: () => number) => {
     const view = props.renderRow(row.item, row.index)
     // leading 可能是条件渲染（<If> 返回取值函数，本身恒为真）：取到底再判断有没有，判断与渲染用同一份
     const lead = slot(() => view.leading)
     const hasLead = () => present(lead())
-    // 只分隔同组相邻的预览；选中底色已经划出边界。线放在行间隙里，不改变滚动位置
-    const divided = () => {
-      if (!preview() || selected(row)) return false
-      const previous = items()[position() - 1]
-      return previous?.kind === 'row' && !selected(previous)
-    }
+    const foot = slot(() => view.footer)
+    const hasFoot = () => preview() && present(foot())
+    // 有 footer 的 ListRow 上内边少 2，补回来和没有 footer 的行对齐
+    const footTop = () => (hasFoot() ? 2 : 0)
+    const contentLeft = () => (hasLead() ? LEAD_GAP_PAD : PREVIEW_PAD)
+    // 线放在行间隙里，不改变滚动位置
+    const previous = () => items()[position() - 1]
     // 组里最后一行下面多留 12：组头离上一组远、离自己这组近（亲密性）
     const endsGroup = () => items()[position() + 1]?.kind === 'section'
     let node: ViewRef | undefined
@@ -304,10 +331,13 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
         focusedRow = null
         rowFocused.set(false)
       }
+      if (untracked(hovered) === row.index) hovered.set(null)
     })
     return (
       <View class="relative py-0.5" classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup() }}>
-        <If when={divided()}><Divider class="absolute top-0 left-6 right-6" /></If>
+        <If when={divided() && previous()?.kind === 'row'}>
+          <View testID={`${id()}-divider-${row.index}`} class={`absolute top-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': filled(row) || filled(previous()) }}><Divider /></View>
+        </If>
         <ListRow
           testID={view.testID ?? `${id()}-row-${row.index}`}
           tooltip={view.tooltip}
@@ -321,6 +351,10 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
           selected={selected(row)}
           current={cursor()() === row.index && props.opened !== row.index}
           selectOnPress={props.selectOnPress}
+          onHoverChange={(over) => {
+            if (over) hovered.set(row.index)
+            else if (untracked(hovered) === row.index) hovered.set(null)
+          }}
           onPress={() => {
             cursor().set(row.index)
             pendingFocus = null
@@ -345,10 +379,11 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
             if (focusedRow === node) focusedRow = null
             rowFocused.set(false)
           }}
-          leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
+          leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD, paddingTop: footTop() }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
           actions={view.actions}
           revealActions={view.revealActions}
-          content={preview() ? <View class="py-0.5" style={{ paddingLeft: hasLead() ? LEAD_GAP_PAD : PREVIEW_PAD, paddingRight: PREVIEW_PAD }}>{view.content}</View> : view.content}
+          footer={hasFoot() ? <View class="flex-1 min-w-0 min-h-7 py-1 flex-row items-center" style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{foot() as JSX.Element}</View> : undefined}
+          content={preview() ? <View classList={{ 'py-0.5': !hasFoot(), 'pt-0.5': hasFoot() }} style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD, marginTop: footTop() }}>{view.content}</View> : view.content}
         />
       </View>
     )

@@ -1,6 +1,6 @@
 # Toast
 
-> A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.
+> A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.
 
 > Phone: Light feedback for results and errors: on phones success toasts are skipped unless essential, and warnings and errors appear as a banner below the navigation bar.
 
@@ -75,7 +75,7 @@ export function ToastRetry() {
 
 ### Description and deduplication
 
-description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; duration changes how long it stays.
+description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; call toast.dismiss(key) (or pass a toast id) to dismiss it once the problem is solved; duration changes how long it stays.
 
 ```tsx
 import { Button, toast } from 'nacre-ui'

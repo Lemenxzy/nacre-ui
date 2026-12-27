@@ -429,6 +429,40 @@
       ]
     }
   },
+  "ai-mark": {
+    "zh-CN": {
+      "dos": [
+        "只表示与 AI 有关的事",
+        "同一块区域只让一个图标在动",
+        "分不清在思考还是查资料时用 think"
+      ],
+      "donts": [
+        "当普通加载图标用",
+        "把 ai、ai-dot 色用在文字、按钮底色、标签或描边上"
+      ],
+      "a11y": [
+        "默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，think、search、write 时同时报忙碌。",
+        "正在做什么、成功还是失败由旁边的文字说明，不能只靠图标；这段文字可以用 ShimmerText。",
+        "减少动态效果时直接显示该状态的静止队形，颜色不变。应用进入后台（最小化、被完全遮住、隐藏）时动画停下，回到可见再播。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Use it only for things related to AI",
+        "Keep one moving icon per area",
+        "Use think when you can’t tell thinking from searching"
+      ],
+      "donts": [
+        "Use it as a generic loading icon",
+        "Use the ai or ai-dot color for text, button fills, tags or borders"
+      ],
+      "a11y": [
+        "Not in the accessibility tree by default (decorative); pass accessibilityLabel when the icon carries meaning on its own, and think, search and write are then exposed as busy too.",
+        "Say what is happening, and whether it worked, in text next to it; don’t rely on the icon alone; ShimmerText suits that text.",
+        "With Reduce Motion it shows the still formation of each state, in the same colors. The animation stops while the app is in the background (minimized, fully covered or hidden) and plays again when it is visible."
+      ]
+    }
+  },
   "motion": {
     "zh-CN": {
       "dos": [
@@ -1872,21 +1906,57 @@
   "charts": {
     "zh-CN": {
       "dos": [
-        "图上方放一行固定高度的读数，说出最值得看的一格",
+        "单个指标或同单位的多个指标使用一根纵轴。只有用户需要逐项对照两种单位，且横轴为相同时间格或一一对应的报表行，两侧刻度、图例与读数都清晰时，才使用双轴，例如数量与比率、数量与时长。",
+        "柱线图的柱从零起，有负数时往下长，读左轴，折线读右轴。两侧标清指标、单位和范围，刻度线对齐。满意度等有界百分比固定为 0–100%。一侧有负数时，两侧的 0 仍在同一条线上：上限定为 0、只看亏损的一侧，遇到另一侧有正数，0 以上也会留出高度；要让 0 顶到最上面，就分成两张图。用形状和文字说明系列归属，不用两轴的高度或交点判断数值大小。指针、键盘和读屏都能逐格查看所有可见系列的值、单位及可用的同期对比。缺值标明暂无数据，折线在缺值处断开。",
+        "超过两种单位、归属不清或空间不足时，分图或分段展示。旧配置保留全部原始数据并提示展示方式变化。仅同单位且可以相加的系列允许堆叠。",
+        "ColumnChart、LineChart 上方放一行固定高度的读数，说出最值得看的一格；ComboChart 自带读数，不用另放",
         "只有一格要强调时用 current（这个小时、今天）",
-        "比例和数值由调用方算好、格式化好"
+        "同一类在每张图里用同一种颜色：报表作者选过的给 color，没选的不给，图会自动取色并避开已选的",
+        "ColumnChart、LineChart、BarList 的比例和数值由调用方算好、格式化好",
+        "ComboChart 的合计、同期对比和目标判断，BarList 的目标线，都会去掉乘除算出来的尾差，例如 (1 - 95 / 100) * 100 对 5 算正好达标。保证对的范围是金额到万亿、精确到分，比例精确到 0.01%；更细的差不保证精度。数特别小时先换单位，1.9 纳秒传 1.9，不传 0.0000000019",
+        "环形图和图例的 active 由外面给时，onActiveChange 报一次就当场照着改一次；要晚，也要在用户下一次指向或按键之前改完。晚过了头，移开后可能还有一项亮着，再指一下别的、移开就灭；也可能指着却不亮，比如移开后的清空还没改完就又指回同一项，移开再指一次就好。外面改选成图没报过的一项，用户没再指、点或按键，图就不换掉它；换了数据、别的一项到了不动的指针下面也不换，指针移进另一项才换。没答应的那一项，焦点或指针还在图上时外面自己又选了它，失焦或移开时会被清掉",
+        "图例的行给了 onOpen 才点得了。手机上没有指向，只给 onActiveChange 时点了没有反应，要两个都给",
+        "点开一类后要固定住它，就留着 active、撤下 onActiveChange：亮着的那一项算外面选的，图不再清它，按 Esc 直接关图所在的那一层"
       ],
       "donts": [
-        "柱图上叠第二根纵轴的折线（读的人要来回对两根轴，换成读数行里的数）",
+        "两种单位只是看走势、不用逐格对照，却画成双轴（分成两张图）",
+        "把单位不同或不能相加的系列堆在一起（满意度、平均时长）",
         "用品牌色画所有类别（品牌色只给要强调的那一档）",
         "用 brand-soft 画要单独读的线：细线和浅色卡片只有约 1.5 : 1，看不清；第二条线用 chart-2…5，brand-soft 留给横条和环这种粗的图形",
         "自己用 View 拼底轨或进度条当图"
       ],
+      "keyboard": [
+        {
+          "keys": "← →",
+          "action": "ComboChart、给了 labels 的 Sparkline：从正在看的那一格读上一格、下一格。ComboChart 的读数表顶替图例时，焦点在表的行上也能用"
+        },
+        {
+          "keys": "← → ↑ ↓",
+          "action": "能指向的 DonutChart：移到上一段、下一段"
+        },
+        {
+          "keys": "Home / End",
+          "action": "移到第一格（段）、最后一格（段）"
+        },
+        {
+          "keys": "Return",
+          "action": "给了 onOpen 的 DonutChart、BarList、ChartLegend：打开选中的那一段或一行"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "在 ComboChart 的图例上：显示或隐藏这个系列，最后一个关不掉"
+        },
+        {
+          "keys": "Esc",
+          "action": "焦点在图上、正指着时取消指向；图在对话框、抽屉、气泡里时，图最多用掉一下，再按就关外面那层；亮着的是固定住的（只给 active、不给 onActiveChange），图一下也不占。图上面还开着别的层，先关那一层"
+        }
+      ],
       "a11y": [
-        "只读：ColumnChart 整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说）；BarList 每行一个读屏元素（「满意 30.8% 4」）。都不进键盘焦点。",
+        "ColumnChart、LineChart 只读：整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说），不进键盘焦点。BarList 每行一个读屏元素（「满意 30.8% 4」），有目标线时读出达标还是没达标；给了 onOpen 才进键盘焦点。",
+        "ComboChart 是一个键盘焦点，逐格读出全部可见系列的值、单位、同期对比和离目标差多少，缺数据的格读「暂无数据」。图例每一项是一个开关；有数据的系列都关掉时，图上写「暂无数据」，图例留着，点回来就恢复。",
         "指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。",
         "柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。",
-        "LineChart、DonutChart 同样整张图一个读屏元素（describe 说每一格 / 每一段）；Sparkline、ProgressRing 只读 accessibilityLabel，数值要写进去。",
+        "DonutChart 是一个读屏元素（describe 说每一段）；能指向时进键盘焦点，读选中那一段的值、占比和第几段。ProgressRing 和没给 labels 的 Sparkline 只读 accessibilityLabel，数值要写进去；给了 labels 的 Sparkline 读出每一点的时间和数值，手机上也读。",
         "折线和环形的描出、变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。",
         "换数据后格数变了，折线和柱图改指指针下面的那一格；横条在指针下面没有行了就取消指向，读数回到默认。",
         "折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。"
@@ -1894,21 +1964,57 @@
     },
     "en": {
       "dos": [
-        "Put a fixed-height readout above the chart naming the column worth reading",
+        "Use one y axis for a single metric or several metrics in the same unit. Use two axes only when people need to compare two units item by item, the x axis has the same time slots or matching report rows, and the ticks, legend and readout are clear on both sides: an amount and a ratio, or an amount and a duration.",
+        "In a bar and line chart, bars start at zero (negative values go down from it) and read on the left axis; the line reads on the right one. Label the metric, unit and range on both sides and align the grid. Bounded percentages such as satisfaction stay at 0–100%. When either side has negative values, both zeros stay on one line: a side capped at 0 to show losses only still gets room above zero if the other side has positive values. Use two charts when zero must sit at the very top. Show which axis a series belongs to with shape and words, and never compare values by height or crossings across axes. Pointer, keyboard and screen reader can all step through every visible series with its value, unit and available comparison. Missing values say “No data”, and the line breaks there.",
+        "With more than two units, unclear ownership or too little space, split the chart or show it in sections. Old configurations keep all their original data and tell people that the presentation changed. Stack only series that share a unit and can be added.",
+        "Put a fixed-height readout above a ColumnChart or LineChart naming the slot worth reading; ComboChart brings its own",
         "Use current for the one column to emphasize (this hour, today)",
-        "Compute and format ratios and values in the caller"
+        "Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones",
+        "Compute and format ratios and values for ColumnChart, LineChart and BarList in the caller",
+        "ComboChart totals, comparisons and target checks, and the BarList target, ignore the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019",
+        "When you control active on a donut or a legend, apply each onActiveChange right away, or at least before the next pointer move or key press. Later than that, an item can stay lit after the pointer leaves, until you point at another one and leave; or an item can stay unlit under the pointer, for example when you point at it again before the clear from leaving it was applied, until you leave and point again. When you select a key the chart did not report, the chart keeps it until people point, click or press a key. New data that puts another item under a still pointer does not count; moving into another item does. If you turned a key down and then select it yourself while the pointer or the focus is still on the chart, leaving or losing focus clears it",
+        "Legend rows can be tapped only when onOpen is set. There is no pointing on a phone, so with onActiveChange alone a tap does nothing: pass both",
+        "To pin a segment after it is opened, keep active and drop onActiveChange: the lit one now counts as yours, the chart no longer clears it, and Esc goes straight to the layer the chart is in"
       ],
       "donts": [
-        "Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)",
+        "Use two axes when people only look at two trends and do not compare them slot by slot (make two charts)",
+        "Stack series with different units or that cannot be added, such as satisfaction or average durations",
         "Paint every category in the brand color (it is for the one to emphasize)",
         "Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings",
         "Build tracks or bars out of Views yourself"
       ],
+      "keyboard": [
+        {
+          "keys": "← →",
+          "action": "ComboChart, and Sparkline with labels: read the slot before or after the one being read. When the ComboChart readout table stands in for the legend, this works on its rows too"
+        },
+        {
+          "keys": "← → ↑ ↓",
+          "action": "A DonutChart that can be pointed at: move to the previous or next segment"
+        },
+        {
+          "keys": "Home / End",
+          "action": "Move to the first or last slot (segment)"
+        },
+        {
+          "keys": "Return",
+          "action": "DonutChart, BarList and ChartLegend with onOpen: open the selected segment or row"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "On a ComboChart legend item: show or hide that series; the last one stays on"
+        },
+        {
+          "keys": "Esc",
+          "action": "Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first"
+        }
+      ],
       "a11y": [
-        "Read-only: a ColumnChart is one screen-reader element reading “name: first column; second…” (each told by describe); each BarList row is one element (“Satisfied 30.8% 4”). Neither takes keyboard focus.",
+        "ColumnChart and LineChart are read-only: one screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus. Each BarList row is one element (“Satisfied 30.8% 4”) and, with a target, says whether it meets it; rows take focus only with onOpen.",
+        "ComboChart is one keyboard stop that reads every visible series slot by slot: value, unit, change from the compare period and distance to the target; a slot without data reads “No data”. Each legend item is a switch; when every series with data is off, the chart says “No data” and the legend stays, so it can be switched back.",
         "Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.",
         "Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.",
-        "LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.",
+        "A DonutChart is one screen-reader element (describe tells each segment); when it can be pointed at it takes focus and reads the selected segment’s value, share and position. ProgressRing, and Sparkline without labels, read only accessibilityLabel, so put the value in it; with labels a Sparkline reads the time and value of each point, on touch too.",
         "Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.",
         "When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.",
         "The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line."
@@ -2136,6 +2242,40 @@
       "a11y": [
         "Field lays out the label, and TextField takes it as its accessible name; give other controls an accessibilityLabel that matches the label.",
         "A row with only full-width content names the content with accessibilityLabel."
+      ]
+    }
+  },
+  "form-pane": {
+    "zh-CN": {
+      "dos": [
+        "按钮用 FormActions size=\"md\"",
+        "没有改动时给 submitDisabled、cancelDisabled",
+        "只读时 footer 放一个「关闭」，或不给"
+      ],
+      "donts": [
+        "短表单用它（用 Dialog）",
+        "在正文里再套一层纵向滚动",
+        "提交按钮放进正文，跟着滚走"
+      ],
+      "a11y": [
+        "保存中按钮行和抽屉头部的按钮都报给读屏「已禁用」。",
+        "hint 出现时读屏会读出来。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Use FormActions with size=\"md\"",
+        "Pass submitDisabled and cancelDisabled while nothing has changed",
+        "For a read-only form, put a single Close button in footer, or leave it out"
+      ],
+      "donts": [
+        "Use it for a short form (use Dialog)",
+        "Nest another vertical scroll area in the body",
+        "Put the submit button in the body, where it scrolls away"
+      ],
+      "a11y": [
+        "While saving, the actions and the drawer header’s buttons are announced as disabled.",
+        "Screen readers announce hint when it appears."
       ]
     }
   },
@@ -3085,6 +3225,8 @@
         "长表单给 width=\"lg\"，正文自己滚",
         "正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。",
         "只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。",
+        "确认后要调接口时把请求放进 confirmDialog 的 onConfirm，不要等它返回 true 再发：失败时用户还在原处，可以直接重试。",
+        "几条记录用同一句话问（「删除这一条？」）时给 key（如 rule:12:delete），或把名字写进标题：请求没结束前再问同一个操作会直接按取消返回，问话相同就会被当成同一个。",
         "多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。"
       ],
       "donts": [
@@ -3116,6 +3258,8 @@
         "Give long forms width=\"lg\" and let the body scroll",
         "Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.",
         "For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.",
+        "Put the request in confirmDialog’s onConfirm rather than sending it after the promise resolves: when it fails the user is still there and can retry.",
+        "When several records share the same wording (“Delete this item?”), pass key (such as rule:12:delete) or put the name in the title. Until a request settles, asking for the same operation again resolves as cancelled, and identical wording counts as the same operation.",
         "In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session."
       ],
       "donts": [
@@ -3147,7 +3291,8 @@
         "详情、检查器这类边看列表边看的内容用它",
         "多级时整栈同宽",
         "关闭按钮放在头部最右",
-        "Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块"
+        "Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块",
+        "抽屉里放表单用 FormPane：正文滚动、按钮行固定，保存中（busy）关不掉；自己排版时调 useDrawerLock(() => saving())"
       ],
       "donts": [
         "需要用户先完成的任务用它（用 Dialog）",
@@ -3175,7 +3320,8 @@
         "Use it for details and inspectors read alongside a list",
         "Keep every level of a stack the same width",
         "Put Close at the far right of the header",
-        "Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one"
+        "Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one",
+        "For a form in a drawer use FormPane: the body scrolls, the actions stay put, and busy keeps the drawer open while saving; with a layout of your own, call useDrawerLock(() => saving())"
       ],
       "donts": [
         "Use it for tasks the user must finish first (use Dialog)",

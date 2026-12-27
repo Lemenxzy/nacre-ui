@@ -1,6 +1,10 @@
 import { effect, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import type { IconName } from './Icon'
+import { useActive } from './Activity'
+import { mainOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
+import type { OverlayWindow } from './overlayWindow'
+import { PopupOwner } from './popupOwner'
 import { joinText } from '../text'
 
 /**
@@ -46,29 +50,44 @@ export function menuItemLabel(item: { label?: string; detail?: string }): string
 
 export type MenuPoint = { x: number; y: number }
 
+type OpenPopup = { window: OverlayWindow; /** 所在的页面没有切走 */ shown: () => boolean; /** 第几个打开的，后开的大 */ order: number }
 /**
- * 库里开着几个浮层（下拉、筛选编辑器、菜单）。表格这类挂全局方向键 / 回车的组件在有浮层时让出按键，
+ * 库里开着的浮层（下拉、筛选编辑器、菜单、气泡、对话框），后开的在后。表格这类挂全局方向键 / 回车的组件在有浮层时让出按键，
  * 否则 keymap 先于浮层里的列表收到 ↑↓ ⏎：高亮不动、回车关掉弹层却没选上（keymap 的 when 只分「是否在编辑文字」）
  */
-const openPopups = signal(0)
+const openPopups = signal<readonly OpenPopup[]>([])
+let opened = 0
 
-export const popupOpen = (): boolean => openPopups() > 0
+export const popupOpen = (): boolean => openPopups().length > 0
+/** 到现在一共开过几个浮层；两次读到的不同，就是中间又开过 */
+export const popupsOpened = (): number => opened
 
-/** 登记一个开着的浮层，返回撤销函数（只生效一次） */
-export function holdPopup(): () => void {
-  openPopups.update((n) => n + 1)
-  let held = true
-  return () => {
-    if (!held) return
-    held = false
-    openPopups.update((n) => Math.max(0, n - 1))
-  }
+function hold(popup: OpenPopup): () => void {
+  popup.order = ++opened
+  openPopups.update((all) => [...all, popup])
+  return () => openPopups.update((all) => all.filter((other) => other !== popup))
 }
 
-/** 跟着 open 登记 / 撤销；组件卸载时一并撤销 */
-export function trackPopup(open: () => boolean): void {
+/** 登记一个开着的浮层，返回撤销函数。不在组件体里打开的（命令面板）自己给窗口 */
+export const holdPopup = (window: OverlayWindow = mainOverlayWindow): (() => void) => hold({ window: rootWindow(window), shown: () => true, order: 0 })
+
+/**
+ * 组件体里调用：跟着 open 登记 / 撤销；组件卸载时一并撤销。在表格的格子里时也告诉那张表格（popupOwner.ts）。
+ * 返回的函数告诉它是不是本窗口最上面的一层：它打开之后没有再开别的。同时开着几层时，Esc 和焦点归最上面的
+ */
+export function trackPopup(open: () => boolean): () => boolean {
+  const popup: OpenPopup = { window: rootWindow(useOverlayWindow()), shown: useActive(), order: 0 }
+  const holdOwner = PopupOwner()
   effect(() => {
     if (!open()) return
-    return untracked(holdPopup)
+    return untracked(() => {
+      const release = hold(popup)
+      const releaseOwner = holdOwner?.()
+      return () => {
+        release()
+        releaseOwner?.()
+      }
+    })
   })
+  return () => !openPopups().some((other) => other.window === popup.window && other.order > popup.order && other.shown())
 }

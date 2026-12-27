@@ -1,13 +1,13 @@
 # Charts
 
-> Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.
+> Charts for dashboards and reports. ColumnChart and LineChart show one amount over time; ComboChart is the report chart, with bars, lines, stacks, two axes, reference lines and value labels. BarList and DonutChart (with a ChartLegend) show shares across categories, Sparkline a trend beside a number, and ProgressRing one ratio. ChartFrame wraps any of them and keeps the same space while loading, empty, failed or not ready. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.
 
-Status: experimental, Components: ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing
+Status: experimental, Components: ColumnChart, LineChart, ComboChart, BarList, DonutChart, ChartLegend, Sparkline, ProgressRing, ChartFrame
 
 ## Import
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
+import { ColumnChart, LineChart, ComboChart, BarList, DonutChart, ChartLegend, Sparkline, ProgressRing, ChartFrame } from 'nacre-ui'
 ```
 
 ## Column chart
@@ -33,7 +33,7 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? [`$Busiest ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
+    return i === null ? [['Busiest', d.label].join(' '), `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
@@ -104,7 +104,7 @@ export function LineChartUsage() {
   const unit = () => ' chats'
   const readout = () => {
     const i = active()
-    return i === null ? [`$Today ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
+    return i === null ? [['Today', `${CHATS.reduce((a, b) => a + b, 0)}${unit()}`].join(' ')] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
@@ -160,19 +160,148 @@ export function LineChartCompare() {
 }
 ```
 
+### Bars and a line on two axes
+
+Amounts as bars, a ratio as a line, compared slot by slot. Bars read on the left axis and the line on the right one; the legend names each unit and side. Point at a slot and the readout gives every series, the change from the compare period, and the distance to the target. Press a legend item to show or hide a series: the ticks fit what is left, and reference lines that belonged to it fade. New data morphs from the current shape.
+
+```tsx
+import { Button, ComboChart } from 'nacre-ui'
+import { View, signal } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const ANSWERED = [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]
+
+const SCORE = [82, 88, 91, 86, 79, null, 84, 93, 95, 90, 87, 81]
+
+const previous = (values: readonly (number | null)[]) => [null, ...values.slice(0, -1)]
+
+const lastHour = () => 'the hour before'
+
+const chatUnit = () => 'chats'
+
+export function ComboDualUsage() {
+  const turn = signal(0)
+  const answered = () => ANSWERED.map((v, i) => Math.round(v * (1 + 0.35 * Math.sin(turn() * (i + 1)))))
+  const score = () => SCORE.map((v, i) => (v === null ? null : Math.min(100, Math.round(v + 6 * Math.sin(turn() * (i + 2))))))
+  return (
+    <View class="w-140 max-w-full gap-3">
+      <ComboChart
+        testID="combo-dual"
+        class="h-72"
+        labels={SLOTS}
+        slotLabel={slotRange}
+        compareLabel={lastHour()}
+        series={[
+          { key: 'answered', label: 'Answered', mark: 'bar', values: answered(), compare: previous(answered()) },
+          { key: 'score', label: 'Satisfaction', mark: 'line', axis: 'right', rise: 'good', values: score(), compare: previous(score()) },
+        ]}
+        left={{ unit: chatUnit() }}
+        right={{ unit: '%', max: 100 }}
+        references={[{ key: 'target', label: 'Target', value: 85, axis: 'right', goal: 'above' }]}
+        accessibilityLabel="Answered chats and satisfaction by hour"
+      />
+      <View class="flex-row">
+        <Button testID="combo-shuffle" size="xs" onPress={() => turn.set(turn() + 1)}>New data</Button>
+      </View>
+    </View>
+  )
+}
+```
+
+### Stacked bars
+
+stacked piles up series that share a unit and can be added. The readout starts with the total, and reference lines are compared with the total. With negative values, positives pile up from 0 and negatives pile down from it; the total is the net amount, marked with a short line across the bar. By default only the highest, lowest and latest values are written; valueLabels="all" writes every one that fits, for exports and big screens.
+
+```tsx
+import { ComboChart } from 'nacre-ui'
+import { View } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const ANSWERED = [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]
+
+const chatUnit = () => 'chats'
+
+export function ComboStackedUsage() {
+  const parts = [
+    { key: 'web', label: 'Web', share: 0.5 },
+    { key: 'phone', label: 'Phone', share: 0.3 },
+    { key: 'mail', label: 'Email', share: 0.2 },
+  ]
+  return (
+    <View class="w-140 max-w-full">
+      <ComboChart
+        testID="combo-stacked"
+        class="h-72"
+        stacked
+        labels={SLOTS}
+        slotLabel={slotRange}
+        series={parts.map((p) => ({ key: p.key, label: p.label, mark: 'bar' as const, values: ANSWERED.map((v) => Math.round(v * p.share)) }))}
+        left={{ unit: chatUnit() }}
+        references={[{ key: 'floor', label: 'Minimum', value: 40, goal: 'above' }]}
+        accessibilityLabel="Chats by channel"
+      />
+    </View>
+  )
+}
+```
+
+### Reference lines and targets
+
+references draws a line at a value with a tag on the right, and keeps it in view even when all the data is below it. goal says whether data belongs above or below: bars that miss it turn to the alert color, line points get a red ring, and the legend explains both. zone tints the side that misses.
+
+```tsx
+import { ComboChart } from 'nacre-ui'
+import { View } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const WAITS = [18, 24, 41, 66, 52, 29, 22, 35, 71, 48, 26, 19]
+
+export function ComboReferenceUsage() {
+  return (
+    <View class="w-140 max-w-full">
+      <ComboChart
+        testID="combo-reference"
+        class="h-64"
+        labels={SLOTS}
+        slotLabel={slotRange}
+        series={[{ key: 'wait', label: 'First response', mark: 'line', rise: 'bad', values: WAITS }]}
+        left={{ unit: 's' }}
+        references={[
+          { key: 'plan', label: 'Goal', value: 30, goal: 'below', tone: 'success' },
+          { key: 'limit', label: 'Limit', value: 60, goal: 'below', tone: 'destructive', zone: true },
+        ]}
+        accessibilityLabel="First response time"
+      />
+    </View>
+  )
+}
+```
+
 ### Sparkline
 
-Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it. New data redraws it without a morph.
+Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. With labels it can be pointed at: the time and value float above the line without taking space; use readout="below" when the line sits at the top edge of a card. New data redraws it without a morph.
+
+Phone: There is no hover on touch, so labels only serve screen readers there: they read the time and value of every point at once, and “No data” for a missing one. Use a full chart when people must see each point.
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
+  const days = Array.from({ length: 7 }, (_, i) => `12-${String(i + 10).padStart(2, '0')}`)
   const rows = [
-    { key: 'chats', label: 'Chats', value: '128', values: [12, 15, 14, 18, 22, 21, 26], tone: undefined },
-    { key: 'wait', label: 'Avg wait', value: '42s', values: [30, 32, 35, 33, 38, 41, 42], tone: 'warning' as const },
-    { key: 'csat', label: 'Satisfaction', value: '96%', values: [94, 95, 95, 96, 95, 96, 96], tone: 'neutral' as const },
+    { key: 'chats', label: 'Chats', value: '26', values: [12, 15, 14, 18, 22, 21, 26], tone: undefined, unit: '' },
+    { key: 'wait', label: 'Avg wait', value: '42s', values: [30, 32, 35, 33, 38, 41, 42], tone: 'warning' as const, unit: 's' },
+    { key: 'csat', label: 'Satisfaction', value: '96%', values: [94, 95, 95, 96, 95, 96, 96], tone: 'neutral' as const, unit: '%' },
   ]
   return (
     <View class="w-90 max-w-full gap-3">
@@ -180,7 +309,7 @@ export function SparklineUsage() {
         {(row) => (
           <View class="flex-row items-center gap-4">
             <Text class={`flex-1 ${TEXT_SIZE.body} text-muted-foreground`}>{row().label}</Text>
-            <Sparkline testID={`spark-${row().key}`} values={row().values} tone={row().tone} accessibilityLabel={`${row().label} ${row().value}`} />
+            <Sparkline testID={`spark-${row().key}`} values={row().values} labels={days} formatValue={(v) => `${v}${row().unit}`} tone={row().tone} accessibilityLabel={`${row().label} ${row().value}`} />
             <Text class={`w-12 text-right ${TEXT_SIZE.body} font-semibold text-foreground tabular-nums`}>{row().value}</Text>
           </View>
         )}
@@ -192,7 +321,7 @@ export function SparklineUsage() {
 
 ### Donut chart
 
-Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”. New data moves each segment, matched by key, from its old angle to the new one (300ms): a removed segment shrinks to 0 where it was, a reordered one shrinks at its old place while it grows at the new one, and the ring stays whole throughout.
+Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral; when several segments have no color they take the default series colors in order. With many segments, or when each must be read, use labels as below. New data moves each segment, matched by key, from its old angle to the new one (300ms): a removed segment shrinks to 0 where it was, a reordered one shrinks at its old place while it grows at the new one, and the ring stays whole throughout.
 
 ```tsx
 import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
@@ -222,6 +351,37 @@ export function DonutUsage() {
 }
 ```
 
+### A donut to point at and press
+
+With labels the chart fills its container and writes each name and share outside the ring; shares under 4% are left out, and past 8 segments or in tight space it switches to a list, with no limit on segments. The segment you point at lifts, the rest fade and the center shows its share; onOpen opens it. To link it with a list beside it, give both the same active.
+
+```tsx
+import { DonutChart, TEXT_SIZE } from 'nacre-ui'
+import { Text, View, signal } from 'nsh'
+
+const chatUnit = () => 'chats'
+
+export function DonutPickUsage() {
+  const opened = signal<string | null>(null)
+  const reasons = [
+    { key: 'slow', label: 'Slow reply', value: 42 },
+    { key: 'unsolved', label: 'Not solved', value: 31 },
+    { key: 'tone', label: 'Attitude', value: 18 },
+    { key: 'transfer', label: 'Transferred', value: 14 },
+    { key: 'wrong', label: 'Wrong answer', value: 9 },
+    { key: 'other', label: 'Other', value: 6 },
+  ]
+  return (
+    <View class="w-120 max-w-full gap-2">
+      <DonutChart testID="donut-pick" class="h-64" labels="auto" segments={reasons} unit={chatUnit()} onOpen={(key) => opened.set(key)} accessibilityLabel="Reasons for low ratings" />
+      <Text class={`h-4 text-center ${TEXT_SIZE.small} text-muted-foreground`}>
+        {opened() ? ['Opened', reasons.find((r) => r.key === opened())!.label].join(' ') : 'Press a segment to open it'}
+      </Text>
+    </View>
+  )
+}
+```
+
 ### Progress ring
 
 One ratio (resolution rate, progress to a goal). A new value moves from where it was over 300ms; small rings carry no text, large ones the percentage in the middle.
@@ -234,10 +394,10 @@ export function ProgressRingUsage() {
   const value = signal(0.82)
   return (
     <View class="flex-row items-center gap-6">
-      <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={`$Resolved ${Math.round(value() * 100)}%`}>
+      <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={['Resolved', `${Math.round(value() * 100)}%`].join(' ')}>
         <Text class={`${TEXT_SIZE.small} font-semibold text-foreground tabular-nums`}>{Math.round(value() * 100)}%</Text>
       </ProgressRing>
-      <ProgressRing value={0.45} tone="warning" accessibilityLabel={`$Goal 45%`} />
+      <ProgressRing value={0.45} tone="warning" accessibilityLabel="Goal 45%" />
       <Button testID="ring-shuffle" size="xs" onPress={() => value.set(Math.round(Math.random() * 100) / 100)}>
         New value
       </Button>
@@ -272,12 +432,86 @@ export function BarListUsage() {
 }
 ```
 
+### Bars with a target line
+
+target draws one line through all the rows. Rows that miss it turn to the alert color and get ▼ (should be higher) or ▲ (should be lower) before the value, so color is not the only sign. When the order changes, whole rows slide to their new place. With onOpen each row can be pressed.
+
+```tsx
+import { BarList } from 'nacre-ui'
+import { View } from 'nsh'
+
+export function BarTargetUsage() {
+  const teams = [
+    { key: 'a', label: 'Team 1', score: 94 },
+    { key: 'b', label: 'Team 2', score: 88 },
+    { key: 'c', label: 'Team 3', score: 81 },
+    { key: 'd', label: 'Team 4', score: 72 },
+  ]
+  return (
+    <View class="w-110 max-w-full">
+      <BarList testID="bar-target" items={teams.map((t) => ({ key: t.key, label: t.label, ratio: t.score / 100, value: `${t.score}%` }))} target={{ label: 'Target', ratio: 0.85, value: '85%' }} />
+    </View>
+  )
+}
+```
+
+### Loading, empty, failed, not ready
+
+ChartFrame wraps any chart; every state takes the same space, so the page does not jump. A failure can be retried; empty means there is no data, pending means it has not been produced yet, and description says when it will be. When a filter changes or data refreshes, stay on ready so the chart morphs from the old data to the new.
+
+```tsx
+import { ChartFrame, LineChart, Segmented } from 'nacre-ui'
+import type { ChartState } from 'nacre-ui'
+import { View, signal } from 'nsh'
+
+const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const CHATS = [4, 9, 16, 22, 18, 25, 31, 27, 19, 14, 11, 7, 5]
+
+const previous = (values: readonly (number | null)[]) => [null, ...values.slice(0, -1)]
+
+export function ChartFrameUsage() {
+  const state = signal<ChartState>('loading')
+  return (
+    <View class="w-110 max-w-full gap-3">
+      <Segmented<ChartState>
+        testID="frame-state"
+        value={state()}
+        onChange={(value) => state.set(value)}
+        options={[
+          { value: 'loading', label: 'Loading' },
+          { value: 'empty', label: 'No data' },
+          { value: 'error', label: 'Error' },
+          { value: 'pending', label: 'Not ready' },
+          { value: 'ready', label: 'Chart' },
+        ]}
+      />
+      <ChartFrame testID="frame-usage" class="h-44" state={state()} onRetry={() => state.set('ready')} description={state() === 'pending' ? 'The previous day is ready at 09:00' : undefined}>
+        <LineChart labels={HOUR_LABELS} series={[{ key: 'today', label: 'Today', values: CHATS }]} area accessibilityLabel="Chats today" describe={(i) => `${HOUR_LABELS[i]} ${CHATS[i]}`} />
+      </ChartFrame>
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| ← → | ComboChart, and Sparkline with labels: read the slot before or after the one being read. When the ComboChart readout table stands in for the legend, this works on its rows too |
+| ← → ↑ ↓ | A DonutChart that can be pointed at: move to the previous or next segment |
+| Home / End | Move to the first or last slot (segment) |
+| Return | DonutChart, BarList and ChartLegend with onOpen: open the selected segment or row |
+| Space / Return | On a ComboChart legend item: show or hide that series; the last one stays on |
+| Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
+
 ## Accessibility
 
-- Read-only: a ColumnChart is one screen-reader element reading “name: first column; second…” (each told by describe); each BarList row is one element (“Satisfied 30.8% 4”). Neither takes keyboard focus.
+- ColumnChart and LineChart are read-only: one screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus. Each BarList row is one element (“Satisfied 30.8% 4”) and, with a target, says whether it meets it; rows take focus only with onOpen.
+- ComboChart is one keyboard stop that reads every visible series slot by slot: value, unit, change from the compare period and distance to the target; a slot without data reads “No data”. Each legend item is a switch; when every series with data is off, the chart says “No data” and the legend stays, so it can be switched back.
 - Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.
 - Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.
-- LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.
+- A DonutChart is one screen-reader element (describe tells each segment); when it can be pointed at it takes focus and reads the selected segment’s value, share and position. ProgressRing, and Sparkline without labels, read only accessibilityLabel, so put the value in it; with labels a Sparkline reads the time and value of each point, on touch too.
 - Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.
 - When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.
 - The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line.
@@ -286,13 +520,22 @@ export function BarListUsage() {
 
 **Do**
 
-- Put a fixed-height readout above the chart naming the column worth reading
+- Use one y axis for a single metric or several metrics in the same unit. Use two axes only when people need to compare two units item by item, the x axis has the same time slots or matching report rows, and the ticks, legend and readout are clear on both sides: an amount and a ratio, or an amount and a duration.
+- In a bar and line chart, bars start at zero (negative values go down from it) and read on the left axis; the line reads on the right one. Label the metric, unit and range on both sides and align the grid. Bounded percentages such as satisfaction stay at 0–100%. When either side has negative values, both zeros stay on one line: a side capped at 0 to show losses only still gets room above zero if the other side has positive values. Use two charts when zero must sit at the very top. Show which axis a series belongs to with shape and words, and never compare values by height or crossings across axes. Pointer, keyboard and screen reader can all step through every visible series with its value, unit and available comparison. Missing values say “No data”, and the line breaks there.
+- With more than two units, unclear ownership or too little space, split the chart or show it in sections. Old configurations keep all their original data and tell people that the presentation changed. Stack only series that share a unit and can be added.
+- Put a fixed-height readout above a ColumnChart or LineChart naming the slot worth reading; ComboChart brings its own
 - Use current for the one column to emphasize (this hour, today)
-- Compute and format ratios and values in the caller
+- Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones
+- Compute and format ratios and values for ColumnChart, LineChart and BarList in the caller
+- ComboChart totals, comparisons and target checks, and the BarList target, ignore the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019
+- When you control active on a donut or a legend, apply each onActiveChange right away, or at least before the next pointer move or key press. Later than that, an item can stay lit after the pointer leaves, until you point at another one and leave; or an item can stay unlit under the pointer, for example when you point at it again before the clear from leaving it was applied, until you leave and point again. When you select a key the chart did not report, the chart keeps it until people point, click or press a key. New data that puts another item under a still pointer does not count; moving into another item does. If you turned a key down and then select it yourself while the pointer or the focus is still on the chart, leaving or losing focus clears it
+- Legend rows can be tapped only when onOpen is set. There is no pointing on a phone, so with onActiveChange alone a tap does nothing: pass both
+- To pin a segment after it is opened, keep active and drop onActiveChange: the lit one now counts as yours, the chart no longer clears it, and Esc goes straight to the layer the chart is in
 
 **Don’t**
 
-- Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)
+- Use two axes when people only look at two trends and do not compare them slot by slot (make two charts)
+- Stack series with different units or that cannot be added, such as satisfaction or average durations
 - Paint every category in the brand color (it is for the one to emphasize)
 - Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings
 - Build tracks or bars out of Views yourself
@@ -310,18 +553,6 @@ export function BarListUsage() {
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
 | `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
 | `class` | `string` | `'flex-1'` | 布局类（高度、flex），默认撑满父容器 |
-| `testID` | `string` | — |  |
-
-\* required
-
-### BarList
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `items` * | `readonly BarListItem[]` | — |  |
-| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
-| `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
 \* required
@@ -347,17 +578,37 @@ export function BarListUsage() {
 
 \* required
 
-### Sparkline
+### ComboChart
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
-| `tone` | `ChartTone` | — | 默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral |
-| `area` | `boolean` | — | 线下的淡底，默认有 |
-| `min` | `number` | — | 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） |
-| `max` | `number` | — |  |
-| `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」），图没有别的读屏内容 |
-| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
+| `labels` * | `readonly string[]` | — | 横轴每一格的标签 |
+| `series` * | `readonly ComboSeries[]` | — |  |
+| `left` | `ComboAxis` | — |  |
+| `right` | `ComboAxis` | — | 第二根纵轴：只在逐格对照两种单位时用，柱读左轴、折线读右轴 |
+| `references` | `readonly ComboReference[]` | — |  |
+| `stacked` | `boolean` | — | 柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数 |
+| `valueLabels` | `'key' \| 'all' \| 'none'` | — | 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标。默认 key |
+| `slotLabel` | `(index: number) => string` | — | 读数的标题，例如「12:00–13:00」；默认同横轴标签 |
+| `compareLabel` | `string` | — | compare 是哪一期：「上周同期」 |
+| `legend` | `boolean` | — | 图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算 |
+| `accessibilityLabel` * | `string` | — |  |
+| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null |
+| `class` | `string` | — | 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### BarList
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly BarListItem[]` | — |  |
+| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
+| `onOpen` | `(key: string) => void` | — | 点一行，或聚焦后按回车；给了它每行就是一个按钮 |
+| `target` | `BarTarget` | — | 目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号，默认色是品牌色； 数值单独一列、右对齐，items 换了顺序时整行滑到新位置 |
+| `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
 \* required
@@ -369,8 +620,15 @@ export function BarListUsage() {
 | `segments` * | `readonly DonutSegment[]` | — | 按显示顺序（从 12 点钟方向顺时针）排的各段；值为 0 的段不画 |
 | `size` | `number` | `120` | 直径，标准密度为 120，随密度变化。传入数值可固定直径。 |
 | `thickness` | `number` | `12` | 环的粗细，标准密度为 12，随密度变化。传入数值可固定线宽。 |
-| `children` | `JSX.Element` | — | 圆心里的内容（总数、占比），调用方排版 |
+| `children` | `JSX.Element` | — | 圆心里的内容（总数、占比），调用方排版。能指向或给了 labels 时可以不给，默认写合计，指着一段时换成它的占比 |
 | `describe` | `(segment: DonutSegment) => string` | — | 读屏里每一段的说法，默认「名称 值」；整张图读成「名称：第一段；第二段…」 |
+| `active` | `string \| null` | — | 亮着的那一段的 key，null 是没有。和旁边的清单用同一个值，指着哪边两边都亮。不给就由图自己记 |
+| `onActiveChange` | `(key: string \| null) => void` | — | 指向的段变了（指针或方向键）。移出后回到方向键选的那一段，没有就是 null；失焦、按 Esc、或者这一段从数据里撤走时也是 null。只撤图自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下。给了它、active 或 onOpen，各段就能指向：指着的抬起，其余变淡 |
+| `onOpen` | `(key: string) => void` | — | 点一段，或用方向键选中后按回车 |
+| `labels` | `'auto' \| 'list'` | — | 图上写出每一段的名称和占比，图占满容器（size 不再起作用）。auto 写在环外、用线连过去，小于 4% 的不写； 超过 8 段或放不下时改成旁边的清单，窄时清单在环下面。list 总用清单 |
+| `unit` | `string` | — | 单位，写进圆心、清单和读屏：「个」 |
+| `formatValue` | `(value: number) => string` | — | 数值怎么写；给了就不再自动加单位 |
+| `class` | `string` | — | 布局类，只在给了 labels 时用，默认 flex-1 |
 | `accessibilityLabel` * | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -381,6 +639,28 @@ export function BarListUsage() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` * | `readonly ChartLegendItem[]` | — |  |
+| `active` | `string \| null` | — | 亮着的那一行的 key，null 是没有。和图用同一个值，指着哪边两边都亮 |
+| `onActiveChange` | `(key: string \| null) => void` | — | 指向、点或聚焦的行变了；手机上靠点，要同时给 onOpen 才点得了。移出后回到键盘停着的那一行，没有就是 null；失焦、或者这一行从数据里撤走时也是 null。只撤图例自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下 |
+| `onOpen` | `(key: string) => void` | — | 点一行，或聚焦后按回车 |
+| `class` | `string` | — | 布局类。给了高度（h-60、flex-1）就能滚动：亮着的那一行会滚进来，行少时上下居中 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### Sparkline
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
+| `tone` | `ChartTone` | — | 默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral |
+| `area` | `boolean` | — | 线下的淡底，默认有 |
+| `min` | `number` | — | 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） |
+| `max` | `number` | — |  |
+| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局 |
+| `formatValue` | `(value: number) => string` | — | 读数里的数值写法，带上单位；默认按本地数字格式 |
+| `readout` | `'above' \| 'below'` | — | 读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
+| `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 |
+| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
 | `testID` | `string` | — |  |
 
 \* required
@@ -396,6 +676,21 @@ export function BarListUsage() {
 | `children` | `JSX.Element` | — | 圆心里的内容（百分比），调用方排版；小环一般不放 |
 | `accessibilityLabel` * | `string` | — | 读屏名，连数值一起说（「解决率 82%」） |
 | `testID` | `string` | — |  |
+
+\* required
+
+### ChartFrame
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `state` * | `ChartState` | — | 只有 ready 才建里面的图。换筛选、刷新时已经有图，保持 ready，图会从旧数据变到新数据 |
+| `onRetry` | `() => void` | — | 重试，error 时显示按钮；不给就没有按钮 |
+| `retrying` | `boolean` | — | 重试正在进行 |
+| `title` | `string` | — | 这个状态的标题，默认库内文案 |
+| `description` | `string` | — | 标题下的一句说明，例如什么时候能看到；用于 empty、pending |
+| `class` | `string` | `'flex-1'` | 高度要由外面给定（类或父容器），各个状态占同一块地方，切换时页面不跳；默认 flex-1 |
+| `testID` | `string` | — |  |
+| `children` * | `JSX.Element` | — |  |
 
 \* required
 

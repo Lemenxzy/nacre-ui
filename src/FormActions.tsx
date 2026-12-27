@@ -1,9 +1,9 @@
-import { View } from 'nsh'
+import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { cancelButton, submitButton } from './formActionButtons'
 import { controlGap } from './controlMetrics'
 import { present, slot } from './slot'
-import { TOUCH } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
 import { TouchFormActions } from './touch/FormActions'
 
 export type FormActionsProps = {
@@ -29,12 +29,27 @@ export type FormActionsProps = {
   cancelTestID?: string
   /** 只禁取消（没有改动时取消无意义） */
   cancelDisabled?: boolean
-  /** 按钮左边：未保存提示、出错提示、「重新生成」这类次要动作；按钮始终靠右 */
+  /** 按钮左边的一句提示：「有未保存的修改」。空间不够先截断它，按钮不动 */
+  hint?: string
+  /** 按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右 */
   leading?: JSX.Element
   /** 默认 sm（右栏、浮层里的内联表单）；整页设置用 md。手机端给了就用，不给是 md */
   size?: 'sm' | 'md'
   class?: string
   testID?: string
+}
+
+/** 按钮左边的提示文字；出现时读屏会读出来 */
+export function FormActionsHint(props: { actions: Pick<FormActionsProps, 'hint' | 'testID'> }) {
+  return (
+    <If when={props.actions.hint}>
+      {(hint) => (
+        <Text testID={props.actions.testID ? `${props.actions.testID}-hint` : undefined} accessibilityLiveRegion="polite" class={`min-w-0 shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}>
+          {hint()}
+        </Text>
+      )}
+    </If>
+  )
 }
 
 /**
@@ -48,8 +63,11 @@ export function FormActions(props: FormActionsProps) {
   const spacing = () => ({ gap: controlGap(size(), 8) })
   return (
     <View testID={props.testID} class={`flex-row items-center justify-end ${props.class ?? ''}`} style={spacing()}>
-      <If when={present(leading())}>
-        <View class="flex-1 min-w-0 flex-row items-center" style={spacing()}>{leading() as JSX.Element}</View>
+      <If when={present(leading()) || !!props.hint}>
+        <View class="flex-1 min-w-0 flex-row items-center" style={spacing()}>
+          <FormActionsHint actions={props} />
+          {leading() as JSX.Element}
+        </View>
       </If>
       <View class="flex-row items-center" style={spacing()}>
         <If when={props.onCancel}>{cancelButton(props, size)}</If>

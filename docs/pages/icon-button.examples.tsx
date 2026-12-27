@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import { AiMark, IconButton, TEXT_SIZE } from 'nacre-ui'
 import type { ColorToken } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -31,6 +31,7 @@ export function IconButtonStates() {
       <IconButton icon="sidebar-right" label={tx('收起右侧面板', 'Hide right panel', '右パネルを閉じる', '收起右側面板')} pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
       <IconButton icon="download" label={tx('下载', 'Download', 'ダウンロード', '下載')} disabled />
       <IconButton icon="refresh" label={tx('刷新', 'Refresh', '更新', '重新整理')} loading />
+      <IconButton icon="refresh" label={tx('重新生成', 'Regenerate', '再生成', '重新生成')} loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label={tx('导出记录', 'Export records', '記録をエクスポート', '匯出記錄')} dot />
     </View>
   )

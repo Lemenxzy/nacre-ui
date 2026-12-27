@@ -101,6 +101,14 @@ export function isTextParts(value: unknown): value is readonly TextPart[] {
   return Array.isArray(value) && value.every((part) => part === null || part === undefined || part === false || typeof part === 'string' || typeof part === 'number')
 }
 
+// 管这行字在父级里占多大地方的类：带提示时外面包一层 View，这些类要给外层
+const BOX_CLASS = /^-?(flex-(1|auto|none|initial)|shrink(-.+)?|grow(-.+)?|basis-.+|(min-|max-)?w-.+|self-.+|m[trblxy]?-.+)$/
+
+function splitBoxClasses(classes: string | undefined): { box: string; text: string } {
+  const all = (classes ?? '').split(/\s+/).filter(Boolean)
+  return { box: all.filter((cls) => BOX_CLASS.test(cls)).join(' '), text: all.filter((cls) => !BOX_CLASS.test(cls)).join(' ') }
+}
+
 const isEmpty = (part: SeparatedPart) => part === null || part === undefined || part === false || part === ''
 const isText = (part: SeparatedPart): part is string | number => typeof part === 'string' || typeof part === 'number'
 
@@ -142,12 +150,13 @@ export function SeparatedText(props: SeparatedTextProps) {
   const dot = (inset: 'both' | 'end', at: string) => (
     <SeparatorDot fontSize={fontSize()} color={props.dotColor} inset={inset} testID={props.testID ? `${props.testID}-dot-${at}` : undefined} />
   )
-  return (
+  // 提示不能挂在这个 Text 上：带提示的 Text 里有动态插入的行内 View 时，引擎会崩（FINDINGS 431）
+  const hinted = 'tooltip' in props
+  const line = (classes: () => string | undefined) => (
     <Text
       testID={props.testID}
-      class={props.class}
+      class={classes()}
       classList={props.classList}
-      tooltip={props.tooltip}
       accessibilityLabel={label()}
       role={props.role}
       accessibilityLevel={props.accessibilityLevel}
@@ -168,11 +177,18 @@ export function SeparatedText(props: SeparatedTextProps) {
                 {BREAK}
               </>
             </If>
-            {isText(part()) ? String(part()) : (part() as JSX.Element)}
+            {/* 文字单独放一个 Text：外层 Text 里直接放的字一变，NSH 把整行连圆点拆了重建 */}
+            <If when={isText(part())} else={part() as JSX.Element}><Text>{String(part())}</Text></If>
           </>
         )}
       </Each>
     </Text>
+  )
+  if (!hinted) return line(() => props.class)
+  return (
+    <View class={splitBoxClasses(props.class).box} tooltip={props.tooltip}>
+      {line(() => splitBoxClasses(props.class).text)}
+    </View>
   )
 }
 

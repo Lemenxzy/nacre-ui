@@ -189,16 +189,17 @@ export function PanelLoadingShapes() {
 
 ### Retry a section
 
-Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Set busy while the request runs to keep the row in place and prevent repeat presses.
+Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Put secondary actions in actions, to the left of Retry. Set busy while the request runs to keep the row in place and prevent repeat presses.
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre-ui'
+import { IconButton, RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
+  const copied = signal(false)
   const retry = () => {
     status.set('loading')
     timer = setTimeout(() => status.set('ready'), 1000)
@@ -206,7 +207,12 @@ export function RetryRowExample() {
   return (
     <View class="w-65 max-w-full">
       <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>List updated</Text>}>
-        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+        <RetryRow
+          testID="demo-retry-row"
+          busy={status() === 'loading'}
+          onRetry={retry}
+          actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label="Copy error details" onPress={() => copied.set(true)} />}
+        />
       </If>
     </View>
   )
@@ -384,7 +390,8 @@ export function EmptyStateIllustration() {
 |---|---|---|---|
 | `message` | `string` | — | What failed to load. Defaults to the localized load failure message. |
 | `busy` | `boolean` | — | Shows progress and disables the retry button while a request is in flight. |
-| `onRetry` * | `() => void` | — | Called when the user activates the retry button. |
+| `onRetry` | `() => void` | — | Called when the user activates the retry button. Leave it out to hide Retry; actions still work. |
+| `actions` | `JSX.Element` | — | Secondary actions to the left of the retry button, such as an icon button that copies the error details. |
 | `testID` | `string` | — | Identifier for the row. The retry button adds the -retry suffix. |
 
 \* required

@@ -35,21 +35,25 @@ async function chooseByKeys(app: Awaited<ReturnType<typeof openPage>>, keys: str
   return app.texts().find((t) => t.startsWith(prefix))?.slice(prefix.length)
 }
 
-test('MenuContent：打开时当前行落在第一行，↓ 跳过禁用行并回绕，End / Home 到首尾，Return 选中', async () => {
+test('MenuContent：点开时没有当前行，↓ 从第一行起，跳过禁用行并回绕，End / Home 到首尾，Return 选中', async () => {
   const app = await openPage('dropdown-menu')
   await app.waitFor('id:example-MenuContentUsage')
   await app.press('id:demo-menuc-trigger')
   await app.waitFor('id:demo-menuc')
+  await app.wait(150)
+  const fill = (index: number) => app.viewStyle(`id:demo-menuc-item-${index}`)?.backgroundColor
+  expect(fill(1)).toBe(undefined)
   await app.keyboard.press('down')
+  await app.waitUntil(() => fill(1) !== undefined)
   await shot(app, '.nsh/shots/menu-content-light.png')
   await app.keyboard.press('escape')
   await app.waitFor('id:demo-menuc', { state: 'gone' })
   await app.wait(150)
-  // 打开时已在第一行；导出记录禁用：↓↓ 跳过它落在结束会话
-  expect(await chooseByKeys(app, ['down', 'down'])).toBe('结束会话')
-  // 第三下回绕到第一行
-  expect(await chooseByKeys(app, ['down', 'down', 'down'])).toBe('标记待处理')
-  // 第一行上 ↑ 回绕到末行
+  // 导出记录禁用：第三下 ↓ 跳过它落在结束会话
+  expect(await chooseByKeys(app, ['down', 'down', 'down'])).toBe('结束会话')
+  // 第四下回绕到第一行
+  expect(await chooseByKeys(app, ['down', 'down', 'down', 'down'])).toBe('标记待处理')
+  // 没有当前行时 ↑ 从末行起
   expect(await chooseByKeys(app, ['up'])).toBe('结束会话')
   expect(await chooseByKeys(app, ['end', 'home'])).toBe('标记待处理')
   expect(await chooseByKeys(app, ['end'])).toBe('结束会话')

@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   kind: 'component',
   key: 'toast',
   title: '通知 Toast',
-  summary: '操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。',
+  summary: '操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。',
   touchSummary: '操作结果与错误的轻提示：手机上成功提示默认不弹（看不出结果的传 essential），警告和错误是导航栏下方的横幅。',
   status: 'stable',
   components: ['ToastHost'],
@@ -12,7 +12,7 @@ export const doc: ComponentDoc = {
   examples: [
     { fn: 'ToastTones', title: '四种语气', description: 'info / success / warning / destructive：图标与颜色区分，错误是圆圈叉、警告是三角；警告与错误带关闭键。' },
     { fn: 'ToastRetry', title: '带动作', description: 'action 给一个按钮（「重试」），点了执行并收起；带动作的提示可以手动关闭。' },
-    { fn: 'ToastKeyed', title: '说明与去重', description: 'description 是第二行说明（最多 3 行）；同 key 的提示还在时替换它而不是再叠一条，适合同类请求错误；duration 改停留时间。' },
+    { fn: 'ToastKeyed', title: '说明与去重', description: 'description 是第二行说明（最多 3 行）；同 key 的提示还在时替换它而不是再叠一条，适合同类请求错误；问题解决后用 toast.dismiss(key) 收起，也可以传 toast.show 弹出的那条的 id；duration 改停留时间。' },
   ],
   a11y: [
     '错误、警告是 role="alert"，出现时读屏立即播报；成功与普通提示礼貌播报（polite），不打断正在读的内容。',
@@ -25,13 +25,13 @@ export const doc: ComponentDoc = {
   related: ['dialog', 'empty-state'],
   en: {
     title: 'Toast',
-    summary: 'A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.',
+    summary: 'A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.',
     touchSummary: 'Light feedback for results and errors: on phones success toasts are skipped unless essential, and warnings and errors appear as a banner below the navigation bar.',
     examples: {
       ToastUsage: { title: 'Usage', description: 'toast.show shows one toast; tone defaults to info (the old kind parameter still works, with error meaning destructive). Mount ToastHost once at the app root (the app this page runs in already has it).' },
       ToastTones: { title: 'Four tones', description: 'info / success / warning / destructive, told apart by icon and color: error is a circled X, warning a triangle; warnings and errors have a close button.' },
       ToastRetry: { title: 'With an action', description: 'action adds a button (“Retry”) that runs and dismisses the toast; toasts with an action can be closed manually.' },
-      ToastKeyed: { title: 'Description and deduplication', description: 'description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; duration changes how long it stays.' },
+      ToastKeyed: { title: 'Description and deduplication', description: 'description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; call toast.dismiss(key) (or pass a toast id) to dismiss it once the problem is solved; duration changes how long it stays.' },
     },
     a11y: [
       'Errors and warnings are role="alert" and announced immediately; success and info toasts are announced politely without interrupting.',

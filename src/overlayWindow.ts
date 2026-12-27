@@ -13,9 +13,13 @@ type Host = OverlayWindow & {
   focused: Accessor<boolean>
   requestFocus?: () => void
   onClose: Set<() => void>
+  /** 开着的模态层（Dialog），后开的在后 */
+  layers: Host[]
+  /** 模态层的宿主属于哪个窗口；窗口自己的宿主是 undefined */
+  root?: Host
 }
 
-const createHost = (main: boolean, requestFocus?: () => void): Host => ({ main, closed: false, slots: { menu: 0, toast: 0 }, focused: () => false, requestFocus, onClose: new Set() })
+const createHost = (main: boolean, requestFocus?: () => void): Host => ({ main, closed: false, slots: { menu: 0, toast: 0 }, focused: () => false, requestFocus, onClose: new Set(), layers: [] })
 
 export const mainOverlayWindow: OverlayWindow = createHost(true)
 const main = mainOverlayWindow as Host
@@ -94,6 +98,46 @@ export function menuTarget(target: OverlayTarget | undefined): OverlayWindow | n
     active = host
   }
   return host
+}
+
+/**
+ * Dialog 组件体里调用：在它的模态层里另开一个宿主。模态层压着页面级的宿主，对话框里弹的右键菜单和气泡确认要画在这一层，
+ * 否则点上去落到遮罩。`leave` 在退场开始时调，之后弹的回到下面一层；`close` 在卸载时调，没回答的按取消处理
+ */
+export function openPopupLayer(window: OverlayWindow): { host: OverlayWindow; enter(): () => void; close(): void } {
+  const parent = window as Host
+  const layer = createHost(false)
+  layer.root = parent.root ?? parent
+  const leave = () => {
+    parent.layers = parent.layers.filter((other) => other !== layer)
+  }
+  return {
+    host: layer,
+    enter() {
+      parent.layers = [...parent.layers, layer]
+      return leave
+    },
+    close() {
+      leave()
+      closeOverlayWindow(layer)
+    },
+  }
+}
+
+/** 这个窗口里右键菜单和气泡确认该画在哪：最上面的模态层，没有就是窗口自己 */
+export const popupLayer = (window: OverlayWindow): OverlayWindow => (window as Host).layers.at(-1) ?? window
+
+/** 宿主所在的窗口：对话框的模态层另有一个宿主，但和它底下的页面是同一个窗口 */
+export const rootWindow = (window: OverlayWindow): OverlayWindow => (window as Host).root ?? window
+
+/** 模态层提供给自己的内容，值是它的 `openPopupLayer().host`。内容里 `useOverlayWindow()` 拿到的仍是窗口 */
+export const OwnLayerContext: Context<OverlayWindow | undefined> = context<OverlayWindow | undefined>(undefined)
+
+/** 组件体里调用：这里的内容画在哪一层，从这里弹的右键菜单和气泡确认也画在这一层。对话框里又另开了窗口的，归那个窗口 */
+export function useOwnLayer(): OverlayWindow {
+  const window = useOverlayWindow()
+  const layer = OwnLayerContext()
+  return layer && rootWindow(layer) === rootWindow(window) ? layer : window
 }
 
 /** 每个窗口各一份状态，窗口关闭时调 `onClose`。主窗口那份一开始就建好，不跟着宿主组件卸载：换壳、重新登录后没回答的确认还在 */

@@ -10,7 +10,8 @@ import { estimateTextWidth, textTooltip } from './HelpTip'
 import { batchedRows } from './batchMount'
 import { Icon } from './Icon'
 import { whenActive } from './Activity'
-import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
+import { MENU_CURRENT_TEXT } from './menuRow'
+import { menuRowClass, revealOnFirstKey } from './menuReveal'
 import { uiText } from '../text'
 import { labelWidth } from './dropdownFit'
 import { FLOAT_CLASS } from './surface'
@@ -95,7 +96,7 @@ const STATUS_ID = ':status'
 
 // 行的 focus: 由键盘和指针共同触发（FINDINGS #34），正好是「↑↓ 与指针共用一个当前行」：当前行 menu-current 淡底（只有底色），
 // 只挂 focus: 不挂 hover:（方向键移走后旧行不留第二条高亮）；菜单族一致，见 menuRow.tsx MENU_CURRENT_ROW。高亮瞬时不过渡
-const ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center gap-2 ${TEXT_SIZE.body} text-popover-foreground`
 
 /**
  * 搜索与列表在同一个浮层里的单选 / 多选（reui Command 样式）：选项多于 10 个才出搜索行；行高 32，最多 8 行后滚动，滚动时右侧让出滚动条位；选中在行尾打勾、不加底色；输入搜索词后第一项自动高亮（Command 自带），回车即选；多选底部「清除 / 应用」。
@@ -183,6 +184,8 @@ export function Combobox(props: ComboboxProps) {
   /** 分批挂载期间列表先留出挂全后的高：浮层第一帧就是最终尺寸，之后每帧只往里填行，不再逐帧改原生浮层的大小 */
   const reservedHeight = () => Math.min(LIST_MAX_H, estimatedHeight())
   const visibleOptions = () => (!searchable() || query() ? props.options : props.options.slice(0, mounted()))
+  // 带搜索行时 Command 总从第一行起；不带搜索行时从已选的那行起（attach）。指针移到过别的行、输入过搜索词就照常走
+  revealOnFirstKey(() => highlighted() !== null && highlighted() === visibleOptions().find((o) => !o.disabled)?.value && query() === '' && (searchable() || props.value.length === 0))
   const checked = (value: string) => (props.multiple ? draft() : props.value).includes(value)
   const finish = (values: string[]) => {
     if (props.onChange(values) === false) return
@@ -265,7 +268,7 @@ export function Combobox(props: ComboboxProps) {
         searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         listClass="max-h-66"
         listStyle={!query() && mounted() < props.options.length ? { minHeight: reservedHeight() } : undefined}
-        itemClass={`${ITEM_CLASS} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
+        itemClass={`${ITEM_CLASS} ${menuRowClass()} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
         itemStyle={{ paddingLeft: menu.row() }}
         groupClass="h-7 mx-1 pr-2 justify-center"
         groupStyle={{ paddingLeft: menu.row() }}

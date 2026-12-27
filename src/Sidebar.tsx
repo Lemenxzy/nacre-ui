@@ -28,6 +28,8 @@ export const SIDEBAR_WIDTH = 224
 export const SIDEBAR_RAIL_WIDTH = 64
 /** 卡内导航栏收起后的宽 48：一列 32 的图标钮，两侧各 8（与展开时项的左缩进同一个数，收起时图标不挪位；Panelo sidebars-1 收起是 52） */
 export const SIDEBAR_COLLAPSED_WIDTH = 48
+/** 整栏收起（collapsedAs="hidden"）的宽度动画走完要的时间，留了余量 */
+const HIDE_SETTLE_MS = 400
 /** 图标栏一格：36 见方、图标 20，图标在格里居中，左内缩 (36 − 20) / 2 = 8，与 32 格的 16 图标同一个内缩 */
 const RAIL_CELL = 36
 
@@ -44,6 +46,12 @@ export type SidebarProps = {
    * 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排
    */
   collapsed?: boolean
+  /**
+   * 收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。
+   * hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外
+   * @default 'icons'
+   */
+  collapsedAs?: 'icons' | 'hidden'
   /** 卡内导航栏顶部的一段（标题、搜索），由调用方给 */
   header?: JSX.Element
   testID?: string
@@ -68,9 +76,28 @@ export function Sidebar(props: SidebarProps) {
   const rail = () => props.rail === true
   // 有没有 header 决定第一项留不留顶距：判断与渲染用同一份（slot.ts）
   const header = slot(() => props.header)
+  const hidden = () => props.collapsed === true && props.collapsedAs === 'hidden' && !rail()
+  /** 宽度收完才真正藏起内容：一开始就藏，收窄的过程里是一块空白 */
+  const gone = signal(untracked(hidden))
+  effect(() => {
+    if (!hidden()) return gone.set(false)
+    const timer = setTimeout(() => gone.set(true), HIDE_SETTLE_MS)
+    return () => clearTimeout(timer)
+  })
+  const width = () => {
+    if (rail()) return SIDEBAR_RAIL_WIDTH
+    if (hidden()) return 0
+    return props.collapsed ? SIDEBAR_COLLAPSED_WIDTH : props.width ?? SIDEBAR_WIDTH
+  }
   return (
     <SidebarNavGroup.Provider value={navGroup}>
-      <View testID={props.testID} class="relative h-full" classList={{ 'overflow-hidden': !rail() }} style={{ width: rail() ? SIDEBAR_RAIL_WIDTH : props.collapsed ? SIDEBAR_COLLAPSED_WIDTH : props.width ?? SIDEBAR_WIDTH }}>
+      <View
+        testID={props.testID}
+        class="relative h-full"
+        classList={{ 'overflow-hidden': !rail(), invisible: gone() }}
+        accessibilityElementsHidden={hidden()}
+        style={{ width: width(), pointerEvents: hidden() ? 'none' : 'auto' }}
+      >
         {/* 收起时内容层仍按展开宽排（绝对定位），宽度动画里只裁切、不重排；图标栏没有收起态，照常铺满 */}
         <View
           testID={props.testID ? `${props.testID}-card` : undefined}
@@ -97,7 +124,7 @@ export type SidebarGroupProps = {
   collapsed?: boolean
   /** 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 */
   end?: boolean
-  /** 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） */
+  /** 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） */
   slide?: boolean
   /** 组标题可点开合（网页版导航面板的分支） */
   collapsible?: boolean
@@ -219,8 +246,11 @@ export function SidebarGroup(props: SidebarGroupProps) {
 }
 
 export type SidebarItemProps = {
-  icon: IconName
+  /** 不给就是纯文字行：文字与不带图标的组标题左缘对齐（二级导航里没有图标的叶子） */
+  icon?: IconName
   label: string
+  /** 纯文字行在侧栏收成一列图标时显示的一两个字，默认取 label 的第一个字；完整名字在悬停提示里 */
+  shortLabel?: string
   /** 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 */
   selected?: boolean
   /**
@@ -233,7 +263,7 @@ export type SidebarItemProps = {
   collapsed?: boolean
   /** 读屏名；不给时用 label */
   accessibilityLabel?: string
-  /** 右侧计数或在线点；收起时叠在图标右上角 */
+  /** 行尾的计数、在线点或外链标记；收起时叠在图标右上角。图标标记读屏读不到，含义要一起写进 accessibilityLabel */
   trailing?: JSX.Element
   /** sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56
    * @default 'default'
@@ -365,6 +395,9 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
   const hoverable = () => current() !== true && props.expanded !== true
   const hovered = signal(false)
   const nested = () => props.nested === true && props.collapsed !== true
+  /** 没有图标、也不挂在导轨下：文字从行的左内缩开始 */
+  const plain = () => props.icon === undefined && !nested()
+  const shortLabel = () => props.shortLabel ?? [...props.label][0] ?? ''
   /** 展开时量到的整行宽：收起后行收成 36，文字层按它保持原宽，原地淡出不重排 */
   const fullWidth = signal(0)
   // 键盘：焦点在这一项上时 ↑↓ 走到上 / 下一项（到头停住，不回绕），Home / End 到首尾；焦点离开侧栏就交还方向键
@@ -430,17 +463,10 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
     const active = current() === true
     untracked(() => {
       const name = selectionKey()
-      // 不滑的组（图标栏下面的电话、通知、设置）：选中底 150ms 淡入淡出，与顶栏图标钮打开时的底色渐变同一种（2026-12-02 用户：交互动画统一）
-      const fade = scope?.slide === false && !reduceMotion()
-      const fadeTo = (value: number) => void selection.opacity.timing(value, { duration: DURATION.fast, easing: [...EASE.state] as [number, number, number, number] })
       if (!active) {
         // 不删 SELECTED 里的自己：下一项变成当前时要从这里量起点（同一轮里本项往往先收到 active=false）
         if (shown) mine.leftAt = Date.now()
         shown = false
-        if (fade) {
-          fadeTo(0)
-          return
-        }
         // 选中底先留着：同一轮里接班的项会把 SELECTED 换成它自己，等它亮出选中底时收走本项；没人接班（当前项去了别的组）就在本轮结束时藏起
         pendingHide = true
         queueMicrotask(() => { if (pendingHide && SELECTED.get(name) === mine) mine.hide() })
@@ -457,11 +483,8 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       shown = true
       if (!handoff || scope?.slide === false || reduceMotion()) {
         selection.translateY.set(0)
-        if (fade) fadeTo(1)
-        else {
-          selection.opacity.set(1)
-          takeOver(previous)
-        }
+        selection.opacity.set(1)
+        takeOver(previous)
         shown = true
         return
       }
@@ -581,11 +604,27 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
             }}
             style={rail ? { transitionProperty: 'transform' } : undefined}
           >
-            <Icon
-              name={tile() && current() === true ? filledIcon(props.icon) : props.icon}
-              size={TOUCH ? 18 : tile() ? RAIL_ICON : props.collapsed ? 17 : 16}
-              color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'}
-            />
+            <If
+              when={props.icon}
+              else={
+                <If when={props.collapsed}>
+                  {/* 和图标占同一个位置、同一套颜色；负外边距让两个字也居中，不把格子撑开 */}
+                  <View class={`${TOUCH ? 'w-4.5' : 'w-4'} h-4 items-center justify-center`}>
+                    <Text testID={props.testID ? `${props.testID}-short` : undefined} class={`-mx-2 text-center ${TEXT_SIZE.small} font-medium`} classList={{ 'text-foreground': current() === true || hovered() || props.expanded === true, 'text-text-secondary': !(current() === true || hovered() || props.expanded === true) }}>
+                      {shortLabel()}
+                    </Text>
+                  </View>
+                </If>
+              }
+            >
+              {(icon) => (
+                <Icon
+                  name={tile() && current() === true ? filledIcon(icon()) : icon()}
+                  size={TOUCH ? 18 : tile() ? RAIL_ICON : props.collapsed ? 17 : 16}
+                  color={props.collapsed ? (current() ? 'selection-indicator' : hovered() || props.expanded === true ? 'foreground' : 'text-secondary') : 'muted-foreground'}
+                />
+              )}
+            </If>
           </View>
           <If when={props.collapsed && present(trailing())}>
             {/* 桌面图标栏的点离 36pt 按钮上、右边各 5pt，避开气泡和信封的轮廓。 */}
@@ -603,7 +642,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       </If>
       <View
         testID={props.testID ? `${props.testID}-label` : undefined}
-        class={`absolute ${nested() ? 'left-2.5' : TOUCH ? 'left-11' : railCell ? 'left-9' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
+        class={`absolute ${nested() ? 'left-2.5' : plain() ? 'left-2' : TOUCH ? 'left-11' : railCell ? 'left-9' : 'left-8'} top-0 bottom-0 pr-2 flex-row items-center gap-2`}
         classList={{ 'right-0': props.collapsed !== true }}
         style={{ ...underlayFade(props.collapsed === true), pointerEvents: 'none', width: props.collapsed && fullWidth() > collapsedWidth ? fullWidth() - collapsedWidth : undefined }}
       >

@@ -1,5 +1,5 @@
 // covers: ToneDot, SortMenu, DropdownMenu, ComboboxPopover, TitleSelect
-// 铁规（2026-12-02 定，2026-12-09 改，xuzhiyuan）：凡是「触发器 + 展开的列表」，选项一律从菜单左边排——选项文字（或行首的状态点、图标）离浮层左缘 13
+// 铁规（2026-12-02 定，2026-12-09 改）：凡是「触发器 + 展开的列表」，选项一律从菜单左边排——选项文字（或行首的状态点、图标）离浮层左缘 13
 // （边 1 + 行区内缩 4 + 行内边距 8），勾在行尾；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐；字段式触发器的行尾勾对着上下箭头。
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
 // 差 1 个渲染像素就是缺陷（NSH Design Guides「Inputs and lists share padding」）。新增任何下拉、选择、组合框、级联、字段切换，都要在这里加一条。
@@ -1600,6 +1600,8 @@ test('ComboboxPopover 键盘选中后调用方把焦点交给下一个控件：�
   await app.press('id:focus-trigger')
   await app.waitFor('id:focus-list')
   await app.wait(200)
+  // 点开时没有当前行，第一下 ↓ 落在第一项
+  await app.keyboard.press('down')
   await app.keyboard.press('down')
   await app.keyboard.press('enter')
   await app.waitFor('id:focus-list', { state: 'gone' })
@@ -1620,6 +1622,8 @@ test('ComboboxPopover 键盘选中、调用方在 onChange 里同步把焦点交
   await app.press('id:sync-trigger')
   await app.waitFor('id:sync-list')
   await app.wait(200)
+  // 点开时没有当前行，第一下 ↓ 落在第一项
+  await app.keyboard.press('down')
   await app.keyboard.press('down')
   await app.keyboard.press('enter')
   await app.waitFor('id:sync-list', { state: 'gone' })
@@ -1637,6 +1641,8 @@ test('ComboboxPopover 指针打开、键盘选中、调用方不移焦点：焦�
   await app.press('id:reject-trigger')
   await app.waitFor('id:reject-list')
   await app.wait(200)
+  // 点开时没有当前行，第一下 ↓ 落在第一项
+  await app.keyboard.press('down')
   await app.keyboard.press('down')
   await app.keyboard.press('down')
   await app.keyboard.press('enter')
@@ -1654,6 +1660,8 @@ test('ComboboxPopover 键盘选中被调用方拒收（onChange 返回 false）�
   await app.press('id:reject-trigger')
   await app.waitFor('id:reject-list')
   await app.wait(200)
+  // 点开时没有当前行，第一下 ↓ 落在第一项
+  await app.keyboard.press('down')
   await app.keyboard.press('down')
   await app.keyboard.press('enter')
   await app.wait(200)

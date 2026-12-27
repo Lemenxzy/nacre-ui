@@ -1,5 +1,5 @@
-import { LayoutAnimation, View, batch, cleanup, createMotion, effect, platform, reduceMotion, signal, untracked } from 'nsh'
-import type { Accessor, AnimatedValue, JSX, Motion, MotionChannel, MotionSpec } from 'nsh'
+import { Easing, LayoutAnimation, View, batch, cleanup, createMotion, effect, platform, reduceMotion, signal, untracked } from 'nsh'
+import type { Accessor, AnimatedValue, JSX, KeyframeTiming, Motion, MotionChannel, MotionSpec, TimingConfig } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken } from './Icon'
 import { DISTANCE, DURATION, EASE, SCALE_FROM, STAGGER_STEP, easeCss, resolveMotion } from './motionTokens'
@@ -134,8 +134,18 @@ export const MOTION = {
   get nudge(): MotionSpec { return { keyframes: { translateX: [0, -3, 3, -1.5, 0] }, duration: DURATION.base, easing: 'easeInOut' } },
   /** 进行中的 AI、呼入中：图标缓慢呼吸，直到卸载；循环动画限 30 帧省电 */
   breathe: { keyframes: { opacity: [1, 0.35] }, duration: 900, easing: 'easeInOut', iterations: 'infinite', direction: 'alternate', frameRate: 30 } satisfies MotionSpec,
+  /** AI 图标：换状态时从当前姿态过渡到新队形（enter），工作状态匀速循环（loop，首尾队形相同），完成、失败只播一次（once）；都限 30 帧省电 */
+  aiMark: {
+    enter: { duration: DURATION.base, easing: Easing.bezier(...EASE.soft), frameRate: 30 } satisfies TimingConfig,
+    loop: (duration: number): KeyframeTiming => ({ duration, easing: Easing.linear, iterations: 'infinite', frameRate: 30 }),
+    once: (duration: number): TimingConfig => ({ duration, easing: Easing.linear, frameRate: 30 }),
+  },
+  /** 进行中的文字：亮光匀速扫过，2 秒一轮、限 30 帧；值是一轮的进度，首尾都在文字外 */
+  textSweep: { duration: 2000, easing: Easing.linear, iterations: 'infinite', frameRate: 30 } satisfies KeyframeTiming,
   /** AI 生成中的流光：一道光带从左外起步、一口气扫到右外，接着下一轮（Notion AI 的等待态）；不限帧：30 帧下横扫的光带会顿；起步就在走，请求很快返回也能看到；index 错开起步，几块连成斜着走的波 */
   shimmer(from: number, to: number, index = 0): MotionSpec { return { keyframes: { translateX: [from, to] }, duration: 1200, easing: [...EASE.between] as [number, number, number, number], iterations: 'infinite', ...(index ? { delay: index * STAGGER } : {}) } },
+  /** 等 AI 填写的字段：底边一道细光，从左外扫到右外，index 错开起步 */
+  shimmerEdge(from: number, to: number, index = 0): MotionSpec { return { keyframes: { translateX: [from, to] }, duration: 1300, easing: [...EASE.sweep] as [number, number, number, number], iterations: 'infinite', ...(index ? { delay: index * STAGGER } : {}) } },
 }
 
 /** 用弹簧把一个动画值推到 `to`；减少动态效果时直接落位（AnimatedValue 不会自己判断） */

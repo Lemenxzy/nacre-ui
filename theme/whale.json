@@ -185,6 +185,8 @@
       "disclosure": "rgba(60,60,67,0.3)",
       "warning": "#ac7600",
       "warning-text": "#7a5900",
+      "ai": "#00b89c",
+      "ai-dot": "#2f6bff",
       "presence-break": "#ac7600",
       "menu-current-foreground": "#18181b",
       "touch-press": "rgba(10,14,25,0.05)"
@@ -318,6 +320,8 @@
       "disclosure": "rgba(235,235,245,0.3)",
       "warning": "#efb746",
       "warning-text": "#f3c363",
+      "ai": "#00dcb5",
+      "ai-dot": "#6f9bff",
       "presence-break": "#efb746",
       "menu-current-foreground": "#fafafa",
       "touch-press": "rgba(255,255,255,0.10)"

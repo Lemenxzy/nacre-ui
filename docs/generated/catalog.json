@@ -399,6 +399,43 @@
       ]
     },
     {
+      "key": "ai-mark",
+      "kind": "component",
+      "group": "基础",
+      "groupEn": "Foundations",
+      "title": "AI 图标 AiMark",
+      "en": "AiMark",
+      "summary": "七个点组成的图标，专门表示 AI。静止时是中性色的六角；思考、查资料、输出时变换队形并带颜色；完成拼成对勾，失败拼成叉。",
+      "summaryEn": "A mark made of seven dots, used only for AI. A neutral hexagon at rest; the dots change formation in color while thinking, searching and writing, then form a check when done or a cross on failure.",
+      "components": [
+        "AiMark"
+      ],
+      "status": "stable",
+      "related": [
+        "icon",
+        "button",
+        "icon-button",
+        "motion"
+      ],
+      "examples": [
+        {
+          "fn": "AiMarkUsage",
+          "title": "六种状态",
+          "en": "Six states"
+        },
+        {
+          "fn": "AiMarkSequence",
+          "title": "按进度换状态",
+          "en": "Following progress"
+        },
+        {
+          "fn": "AiMarkInButtons",
+          "title": "放在按钮里",
+          "en": "Inside buttons"
+        }
+      ]
+    },
+    {
       "key": "motion",
       "kind": "component",
       "group": "基础",
@@ -415,7 +452,8 @@
         "Swap",
         "Reveal",
         "Chevron",
-        "Shimmer"
+        "Shimmer",
+        "ShimmerText"
       ],
       "status": "experimental",
       "related": [
@@ -463,6 +501,16 @@
           "fn": "MotionShimmer",
           "title": "流光 Shimmer",
           "en": "Shimmer"
+        },
+        {
+          "fn": "MotionShimmerEdge",
+          "title": "底边细光",
+          "en": "Bottom edge"
+        },
+        {
+          "fn": "MotionShimmerText",
+          "title": "文字扫光 ShimmerText",
+          "en": "ShimmerText"
         },
         {
           "fn": "MotionChevron",
@@ -1642,16 +1690,18 @@
       "groupEn": "Display",
       "title": "图表 Charts",
       "en": "Charts",
-      "summary": "看板里的只读图：ColumnChart 柱图、LineChart 折线 / 面积图看时间上的量，BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。",
-      "summaryEn": "Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.",
+      "summary": "看板和报表里的图。ColumnChart 柱图、LineChart 折线 / 面积图看一个量随时间的变化；ComboChart 是报表用的组合图，柱、折线、堆叠、双轴、参考线和图上的数值都在里面。BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。ChartFrame 包在图外面，加载、没数据、出错、未就绪时占同一块地方。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。",
+      "summaryEn": "Charts for dashboards and reports. ColumnChart and LineChart show one amount over time; ComboChart is the report chart, with bars, lines, stacks, two axes, reference lines and value labels. BarList and DonutChart (with a ChartLegend) show shares across categories, Sparkline a trend beside a number, and ProgressRing one ratio. ChartFrame wraps any of them and keeps the same space while loading, empty, failed or not ready. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.",
       "components": [
         "ColumnChart",
-        "BarList",
         "LineChart",
-        "Sparkline",
+        "ComboChart",
+        "BarList",
         "DonutChart",
         "ChartLegend",
-        "ProgressRing"
+        "Sparkline",
+        "ProgressRing",
+        "ChartFrame"
       ],
       "status": "experimental",
       "related": [
@@ -1680,6 +1730,21 @@
           "en": "Two lines compared"
         },
         {
+          "fn": "ComboDualUsage",
+          "title": "柱线双轴",
+          "en": "Bars and a line on two axes"
+        },
+        {
+          "fn": "ComboStackedUsage",
+          "title": "堆叠",
+          "en": "Stacked bars"
+        },
+        {
+          "fn": "ComboReferenceUsage",
+          "title": "参考线与达标",
+          "en": "Reference lines and targets"
+        },
+        {
           "fn": "SparklineUsage",
           "title": "迷你趋势线",
           "en": "Sparkline"
@@ -1690,6 +1755,11 @@
           "en": "Donut chart"
         },
         {
+          "fn": "DonutPickUsage",
+          "title": "可以指向和点击的环形图",
+          "en": "A donut to point at and press"
+        },
+        {
           "fn": "ProgressRingUsage",
           "title": "进度环",
           "en": "Progress ring"
@@ -1698,6 +1768,16 @@
           "fn": "BarListUsage",
           "title": "横条列表",
           "en": "Bar list"
+        },
+        {
+          "fn": "BarTargetUsage",
+          "title": "横条与目标线",
+          "en": "Bars with a target line"
+        },
+        {
+          "fn": "ChartFrameUsage",
+          "title": "加载、没数据、出错、未就绪",
+          "en": "Loading, empty, failed, not ready"
         }
       ]
     },
@@ -1986,6 +2066,39 @@
           "fn": "FormGroupContent",
           "title": "整行内容与高亮",
           "en": "Full-width content and highlight"
+        }
+      ]
+    },
+    {
+      "key": "form-pane",
+      "kind": "component",
+      "group": "布局与容器",
+      "groupEn": "Layout",
+      "title": "表单版面 FormPane",
+      "en": "FormPane",
+      "summary": "一屏放不下的表单：正文滚动，操作行固定在底部。抽屉表单和整页表单共用它，操作行里放 FormActions。",
+      "summaryEn": "For forms that don’t fit on one screen: the body scrolls and the actions stay at the bottom. Drawer forms and full-page forms share it, with FormActions in the footer.",
+      "components": [
+        "FormPane"
+      ],
+      "status": "experimental",
+      "device": "desktop",
+      "related": [
+        "drawer",
+        "field",
+        "form-group",
+        "dialog"
+      ],
+      "examples": [
+        {
+          "fn": "FormPageUsage",
+          "title": "整页表单",
+          "en": "Full-page form"
+        },
+        {
+          "fn": "FormDrawerUsage",
+          "title": "抽屉表单",
+          "en": "Drawer form"
         }
       ]
     },
@@ -2526,9 +2639,19 @@
           "en": "Row and batch actions"
         },
         {
+          "fn": "TableRowConfirm",
+          "title": "行操作先确认",
+          "en": "Confirming a row action"
+        },
+        {
           "fn": "TablePaged",
           "title": "筛选、翻页与空结果",
           "en": "Filtering, paging and empty results"
+        },
+        {
+          "fn": "TableLoadMore",
+          "title": "滚动加载与底栏",
+          "en": "Load more and the footer"
         },
         {
           "fn": "TableColumnSettings",
@@ -2559,8 +2682,8 @@
       "groupEn": "Navigation",
       "title": "侧栏 Sidebar",
       "en": "Sidebar",
-      "summary": "应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。",
-      "summaryEn": "The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).",
+      "summary": "应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，可以不带图标，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。",
+      "summaryEn": "The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons or text only, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).",
       "components": [
         "Sidebar",
         "SidebarGroup",
@@ -2595,6 +2718,16 @@
           "fn": "SidebarCollapsible",
           "title": "收成图标",
           "en": "Collapse to icons"
+        },
+        {
+          "fn": "SidebarTextRows",
+          "title": "纯文字行",
+          "en": "Text-only rows"
+        },
+        {
+          "fn": "SidebarHidden",
+          "title": "整栏收起",
+          "en": "Hide the whole sidebar"
         },
         {
           "fn": "SidebarAccountMenu",
@@ -2774,6 +2907,11 @@
           "en": "Inline confirmation"
         },
         {
+          "fn": "ConfirmPopoverRequest",
+          "title": "失败留在原处",
+          "en": "Staying open on failure"
+        },
+        {
           "fn": "PopoverObscured",
           "title": "子菜单接管",
           "en": "Covered by a child menu"
@@ -2836,6 +2974,16 @@
           "fn": "DialogWithPresence",
           "title": "DialogPanel",
           "en": "DialogPanel"
+        },
+        {
+          "fn": "ConfirmDialogRequest",
+          "title": "要等接口的确认",
+          "en": "Waiting for a request"
+        },
+        {
+          "fn": "ConfirmDialogAlternative",
+          "title": "保存、不保存、取消",
+          "en": "Save, Don’t save, Cancel"
         }
       ]
     },
@@ -2855,6 +3003,7 @@
       "status": "experimental",
       "device": "desktop",
       "related": [
+        "form-pane",
         "dialog",
         "card"
       ],
@@ -2929,8 +3078,8 @@
       "groupEn": "Feedback",
       "title": "通知 Toast",
       "en": "Toast",
-      "summary": "操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。",
-      "summaryEn": "A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.",
+      "summary": "操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。",
+      "summaryEn": "A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.",
       "components": [
         "ToastHost"
       ],
@@ -3097,6 +3246,11 @@
           "fn": "ChatMessageArrival",
           "title": "连续发送",
           "en": "Consecutive messages"
+        },
+        {
+          "fn": "ChatMessageTimes",
+          "title": "每条都写时间",
+          "en": "Time on every message"
         },
         {
           "fn": "ChatCurrentBubble",
@@ -3456,5 +3610,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 178
+  "componentCount": 183
 }

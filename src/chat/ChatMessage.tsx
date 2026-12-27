@@ -30,14 +30,14 @@ export type ChatMessageProps = {
   /** 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 */
   avatarSize?: number
   /**
-   * 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）；
+   * 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）；
    * 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）
    */
   actions?: JSX.Element
   /** 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 */
   actionsVisible?: boolean
   actionsTestID?: string
-  /** 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单） */
+  /** 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 */
   compact?: boolean
   /** 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status */
   leading?: JSX.Element
@@ -80,7 +80,7 @@ export function ChatMessage(props: ChatMessageProps) {
   const outgoing = () => props.side === 'outgoing'
   // 里面的 ChatBubble 登记后由它只圈气泡画定位描边
   const bubbleRing = signal(false)
-  const locate = { flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
+  const locate = { compact: () => props.compact === true, flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
   const inset = () => props.inset ?? 16
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32

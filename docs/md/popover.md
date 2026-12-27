@@ -145,6 +145,42 @@ export function ConfirmPopoverDelete() {
 }
 ```
 
+### 失败留在原处
+
+给 errorText：接口失败时气泡不收，写出原因，焦点回到确认钮，可以重试或取消；等待时取消、Esc、点外面都不收。不给 errorText 时失败照样收起，由调用方自己提示。confirmAt（右键的位置）、confirmNear（贴着某个按钮）同样用 onConfirm，失败一律留在原处。alternative 加第三个按钮，checkbox 加勾选项。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
+
+export function ConfirmPopoverRequest() {
+  const deleted = signal(0)
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => {
+      if (failed) return reject(new Error('这条快捷语正在被别人编辑'))
+      deleted.set(deleted() + 1)
+      resolve()
+    }, 900)
+  })
+  return (
+    <View class="flex-row items-center gap-3">
+      <ConfirmPopover
+        testID="demo-confirm-retry"
+        title="删除这条快捷语？"
+        onConfirm={remove}
+        errorText={(error) => (error as Error).message}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-retry-trigger', label: '删除' }}
+      />
+      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已删除：${deleted()}`}</Text>
+    </View>
+  )
+}
+```
+
 ### 子菜单接管
 
 obscured 暂时隐藏整张面，保留内容与定位；子菜单关闭后恢复，避免玻璃叠影。
@@ -415,6 +451,7 @@ export function PopoverFocusInside() {
 | `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
 | `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
 | `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
+| `dismissible` | `boolean` | — | 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange |
 | `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
 | `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点移进浮层时在这里 `focus()` 第一项（拿内容里的 `viewRef`）。 触发器旁边有吃 ⏎ / 方向键的编辑器时用，免得浮层开着按键还落到编辑器上 |
 | `testID` | `string` | — | 面的 testID |
@@ -433,11 +470,15 @@ export function PopoverFocusInside() {
 | `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
 | `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
 | `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
-| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onConfirm` * | `(checked: boolean) => unknown` | — | 点确认：返回 Promise 时确认钮转圈，这期间取消、Esc、点外面都不生效，完成后收起；参数是勾选项的状态，没有勾选项时是 false。 抛错时，给了 errorText 就留在原处显示原因，没给照样收起（错误由调用方提示） |
+| `errorText` | `(error: unknown) => string` | — | 把 onConfirm 抛的错换成给用户看的原因；给了它，失败就留在原处，可以重试或取消 |
+| `alternative` | `ConfirmAlternative & { onPress: (checked: boolean) => void }` | — | 第三个按钮（保存、不保存、取消里的「不保存」），点了执行 onPress 并立即收起 |
+| `checkbox` | `ConfirmCheckbox` | — | 正文下面的勾选项，确认时经 onConfirm 的参数交回 |
 | `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
-| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
-| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `placement` | `PopoverPlacement` | — | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | — | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
 | `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `anchor` | `ViewRef` | — | 按另一个视图定位，默认贴着触发器 |
 | `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 | `skip` | `() => boolean` | — | 这次不用确认（表单还空着、没有别的未保存编辑）：点触发器直接执行 onConfirm，不弹气泡 |
 

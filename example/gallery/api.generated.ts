@@ -2,6 +2,40 @@
 export type ApiProp = { name: string; type: string; required: boolean; default?: string; doc?: string }
 
 export const API: Record<string, ApiProp[]> = {
+  "AiMark": [
+    {
+      "name": "state",
+      "type": "'rest' | 'think' | 'search' | 'write' | 'done' | 'fail'",
+      "required": false,
+      "doc": "rest（默认）静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住",
+      "default": "'rest'"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "doc": "同 Icon 的 size，默认 16。",
+      "default": "16"
+    },
+    {
+      "name": "color",
+      "type": "ColorToken",
+      "required": false,
+      "doc": "rest 与 fail 的颜色 token，默认 muted-foreground；其余状态固定用 ai 与 ai-dot",
+      "default": "'muted-foreground'"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "图标单独表达含义时给，才会进读屏树。"
+    }
+  ],
   "Alert": [
     {
       "name": "tone",
@@ -333,6 +367,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "指向的行变了（移出为 null）"
     },
     {
+      "name": "onOpen",
+      "type": "(key: string) => void",
+      "required": false,
+      "doc": "点一行，或聚焦后按回车；给了它每行就是一个按钮"
+    },
+    {
+      "name": "target",
+      "type": "BarTarget",
+      "required": false,
+      "doc": "目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号，默认色是品牌色； 数值单独一列、右对齐，items 换了顺序时整行滑到新位置"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false
@@ -375,6 +421,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "提交中：文字前转 loader，期间不可再点（components.md Button「载」）"
+    },
+    {
+      "name": "loadingIcon",
+      "type": "IconRender",
+      "required": false,
+      "doc": "loading 时替换 loader 的图标，拿到尺寸与颜色；占同一个图标槽，文字不移位。不传就是 loader"
     },
     {
       "name": "onPress",
@@ -664,11 +716,84 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
     }
   ],
+  "ChartFrame": [
+    {
+      "name": "state",
+      "type": "ChartState",
+      "required": true,
+      "doc": "只有 ready 才建里面的图。换筛选、刷新时已经有图，保持 ready，图会从旧数据变到新数据"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "required": false,
+      "doc": "重试，error 时显示按钮；不给就没有按钮"
+    },
+    {
+      "name": "retrying",
+      "type": "boolean",
+      "required": false,
+      "doc": "重试正在进行"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "doc": "这个状态的标题，默认库内文案"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "doc": "标题下的一句说明，例如什么时候能看到；用于 empty、pending"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "高度要由外面给定（类或父容器），各个状态占同一块地方，切换时页面不跳；默认 flex-1",
+      "default": "'flex-1'"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": true
+    }
+  ],
   "ChartLegend": [
     {
       "name": "items",
       "type": "readonly ChartLegendItem[]",
       "required": true
+    },
+    {
+      "name": "active",
+      "type": "string | null",
+      "required": false,
+      "doc": "亮着的那一行的 key，null 是没有。和图用同一个值，指着哪边两边都亮"
+    },
+    {
+      "name": "onActiveChange",
+      "type": "(key: string | null) => void",
+      "required": false,
+      "doc": "指向、点或聚焦的行变了；手机上靠点，要同时给 onOpen 才点得了。移出后回到键盘停着的那一行，没有就是 null；失焦、或者这一行从数据里撤走时也是 null。只撤图例自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下"
+    },
+    {
+      "name": "onOpen",
+      "type": "(key: string) => void",
+      "required": false,
+      "doc": "点一行，或聚焦后按回车"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类。给了高度（h-60、flex-1）就能滚动：亮着的那一行会滚进来，行少时上下居中"
     },
     {
       "name": "testID",
@@ -686,7 +811,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "first",
       "type": "boolean",
       "required": false,
-      "doc": "在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头"
+      "doc": "在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头"
     },
     {
       "name": "last",
@@ -761,13 +886,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "time",
       "type": "string",
       "required": false,
-      "doc": "组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip"
+      "doc": "时间（应用格式化，如「18:06」），写在哪由 timePlacement 定"
+    },
+    {
+      "name": "timePlacement",
+      "type": "'header' | 'beside'",
+      "required": false,
+      "doc": "header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip； beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字"
     },
     {
       "name": "timeTooltip",
       "type": "string",
       "required": false,
-      "doc": "完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它"
+      "doc": "完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它"
     },
     {
       "name": "timeTestID",
@@ -778,7 +909,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "status",
       "type": "JSX.Element",
       "required": false,
-      "doc": "送达状态（ChatDeliveryIndicator size=\"sm\"），在气泡内侧、对着气泡最后一行，只给我方消息"
+      "doc": "送达状态（ChatDeliveryIndicator size=\"sm\"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息"
     },
     {
       "name": "testID",
@@ -789,7 +920,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "wrapSurface",
       "type": "(surface: JSX.Element, layoutClass: string) => JSX.Element",
       "required": false,
-      "doc": "包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层"
+      "doc": "包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层"
     },
     {
       "name": "children",
@@ -989,7 +1120,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "actions",
       "type": "JSX.Element",
       "required": false,
-      "doc": "悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）"
+      "doc": "悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单）"
     },
     {
       "name": "actionsVisible",
@@ -1006,7 +1137,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "compact",
       "type": "boolean",
       "required": false,
-      "doc": "窄消息流（右栏服务记录）：不出工具条（操作走右键菜单）"
+      "doc": "窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡"
     },
     {
       "name": "leading",
@@ -1901,6 +2032,87 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "挂上就展开（面板里唯一的必填选择，如转接对象）；桌面先量触发器再开，第一帧就是最终位置与宽度"
     }
   ],
+  "ComboChart": [
+    {
+      "name": "labels",
+      "type": "readonly string[]",
+      "required": true,
+      "doc": "横轴每一格的标签"
+    },
+    {
+      "name": "series",
+      "type": "readonly ComboSeries[]",
+      "required": true
+    },
+    {
+      "name": "left",
+      "type": "ComboAxis",
+      "required": false
+    },
+    {
+      "name": "right",
+      "type": "ComboAxis",
+      "required": false,
+      "doc": "第二根纵轴：只在逐格对照两种单位时用，柱读左轴、折线读右轴"
+    },
+    {
+      "name": "references",
+      "type": "readonly ComboReference[]",
+      "required": false
+    },
+    {
+      "name": "stacked",
+      "type": "boolean",
+      "required": false,
+      "doc": "柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数"
+    },
+    {
+      "name": "valueLabels",
+      "type": "'key' | 'all' | 'none'",
+      "required": false,
+      "doc": "图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标。默认 key"
+    },
+    {
+      "name": "slotLabel",
+      "type": "(index: number) => string",
+      "required": false,
+      "doc": "读数的标题，例如「12:00–13:00」；默认同横轴标签"
+    },
+    {
+      "name": "compareLabel",
+      "type": "string",
+      "required": false,
+      "doc": "compare 是哪一期：「上周同期」"
+    },
+    {
+      "name": "legend",
+      "type": "boolean",
+      "required": false,
+      "doc": "图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "onActiveChange",
+      "type": "(index: number | null) => void",
+      "required": false,
+      "doc": "正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
   "CommandPalette": [
     {
       "name": "open",
@@ -2274,9 +2486,27 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "onConfirm",
-      "type": "() => unknown",
+      "type": "(checked: boolean) => unknown",
       "required": true,
-      "doc": "点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示）"
+      "doc": "点确认：返回 Promise 时确认钮转圈，这期间取消、Esc、点外面都不生效，完成后收起；参数是勾选项的状态，没有勾选项时是 false。 抛错时，给了 errorText 就留在原处显示原因，没给照样收起（错误由调用方提示）"
+    },
+    {
+      "name": "errorText",
+      "type": "(error: unknown) => string",
+      "required": false,
+      "doc": "把 onConfirm 抛的错换成给用户看的原因；给了它，失败就留在原处，可以重试或取消"
+    },
+    {
+      "name": "alternative",
+      "type": "ConfirmAlternative & { onPress: (checked: boolean) => void }",
+      "required": false,
+      "doc": "第三个按钮（保存、不保存、取消里的「不保存」），点了执行 onPress 并立即收起"
+    },
+    {
+      "name": "checkbox",
+      "type": "ConfirmCheckbox",
+      "required": false,
+      "doc": "正文下面的勾选项，确认时经 onConfirm 的参数交回"
     },
     {
       "name": "onOpenChange",
@@ -2288,21 +2518,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "placement",
       "type": "PopoverPlacement",
       "required": false,
-      "doc": "落在触发器哪一侧，默认下；放不下换到对面",
-      "default": "'bottom'"
+      "doc": "落在触发器哪一侧，默认下；放不下换到对面"
     },
     {
       "name": "align",
       "type": "'start' | 'center' | 'end'",
       "required": false,
-      "doc": "沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开）",
-      "default": "'end'"
+      "doc": "沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开）"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
       "doc": "面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm`"
+    },
+    {
+      "name": "anchor",
+      "type": "ViewRef",
+      "required": false,
+      "doc": "按另一个视图定位，默认贴着触发器"
     },
     {
       "name": "defaultOpen",
@@ -3205,7 +3439,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onDetach",
       "type": "(value: T, before: T | null) => void",
       "required": true,
-      "doc": "面板拖到页签栏上：before 是要插到其前的面板，null 放末尾"
+      "doc": "面板拖到页签栏上：before 是要插到其前的面板，不会是被拖的面板自己，null 放末尾"
     },
     {
       "name": "onItemContextMenu",
@@ -3265,13 +3499,55 @@ export const API: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "圆心里的内容（总数、占比），调用方排版"
+      "doc": "圆心里的内容（总数、占比），调用方排版。能指向或给了 labels 时可以不给，默认写合计，指着一段时换成它的占比"
     },
     {
       "name": "describe",
       "type": "(segment: DonutSegment) => string",
       "required": false,
       "doc": "读屏里每一段的说法，默认「名称 值」；整张图读成「名称：第一段；第二段…」"
+    },
+    {
+      "name": "active",
+      "type": "string | null",
+      "required": false,
+      "doc": "亮着的那一段的 key，null 是没有。和旁边的清单用同一个值，指着哪边两边都亮。不给就由图自己记"
+    },
+    {
+      "name": "onActiveChange",
+      "type": "(key: string | null) => void",
+      "required": false,
+      "doc": "指向的段变了（指针或方向键）。移出后回到方向键选的那一段，没有就是 null；失焦、按 Esc、或者这一段从数据里撤走时也是 null。只撤图自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下。给了它、active 或 onOpen，各段就能指向：指着的抬起，其余变淡"
+    },
+    {
+      "name": "onOpen",
+      "type": "(key: string) => void",
+      "required": false,
+      "doc": "点一段，或用方向键选中后按回车"
+    },
+    {
+      "name": "labels",
+      "type": "'auto' | 'list'",
+      "required": false,
+      "doc": "图上写出每一段的名称和占比，图占满容器（size 不再起作用）。auto 写在环外、用线连过去，小于 4% 的不写； 超过 8 段或放不下时改成旁边的清单，窄时清单在环下面。list 总用清单"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false,
+      "doc": "单位，写进圆心、清单和读屏：「个」"
+    },
+    {
+      "name": "formatValue",
+      "type": "(value: number) => string",
+      "required": false,
+      "doc": "数值怎么写；给了就不再自动加单位"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类，只在给了 labels 时用，默认 flex-1"
     },
     {
       "name": "accessibilityLabel",
@@ -3333,7 +3609,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onDismiss",
       "type": "(reason: 'cancel' | 'pressOutside', at?: Point) => void",
       "required": false,
-      "doc": "要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 不给就不监听：同一窗口叠着几块时只给当前那块"
+      "doc": "要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 里面的表单正在保存（FormPane busy、useDrawerLock）时也不报。 不给就不监听：同一窗口叠着几块时只给当前那块"
     },
     {
       "name": "testID",
@@ -4036,10 +4312,16 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "只禁取消（没有改动时取消无意义）"
     },
     {
+      "name": "hint",
+      "type": "string",
+      "required": false,
+      "doc": "按钮左边的一句提示：「有未保存的修改」。空间不够先截断它，按钮不动"
+    },
+    {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "按钮左边：未保存提示、出错提示、「重新生成」这类次要动作；按钮始终靠右"
+      "doc": "按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右"
     },
     {
       "name": "size",
@@ -4079,6 +4361,51 @@ export const API: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "required": false
+    }
+  ],
+  "FormPane": [
+    {
+      "name": "variant",
+      "type": "FormPaneVariant",
+      "required": false,
+      "default": "'page'",
+      "doc": ""
+    },
+    {
+      "name": "header",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "固定在正文上面，不跟着滚：抽屉放 DrawerHeader，整页放页头"
+    },
+    {
+      "name": "footer",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "固定在底部的操作行，放 FormActions（size=\"md\"）；只读时放一个关闭按钮，或不给就没有这一行"
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "required": false,
+      "doc": "操作行上面的一句话：保存前要知道的后果（「保存后立即对所有会话生效」）"
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "required": false,
+      "doc": "正在保存：放在 Drawer 里时，这期间 Esc、点外面、头部的返回和关闭都不生效"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "前缀：生成 `-scroll`、`-bar`、`-note`"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "表单的字段"
     }
   ],
   "FormRow": [
@@ -4500,6 +4827,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "进行中：图标换成转圈，不可再点（刷新）"
+    },
+    {
+      "name": "loadingIcon",
+      "type": "IconRender",
+      "required": false,
+      "doc": "loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈"
     },
     {
       "name": "iconColor",
@@ -5556,6 +5889,24 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "Pager": [
     {
+      "name": "updatedAt",
+      "type": "number | null",
+      "required": false,
+      "doc": "上次加载成功的时间（毫秒）：平时在计数的悬停提示里，超过 5 分钟才写在底栏左侧"
+    },
+    {
+      "name": "updating",
+      "type": "boolean",
+      "required": false,
+      "doc": "正在重查：底栏左侧「更新中…」"
+    },
+    {
+      "name": "updateFailed",
+      "type": "boolean",
+      "required": false,
+      "doc": "上一次重查失败、表里还是旧数据：底栏左侧「更新失败」"
+    },
+    {
       "name": "page",
       "type": "number",
       "required": true
@@ -5609,20 +5960,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间"
-    },
-    {
-      "name": "updatedAt",
-      "type": "number | null",
-      "required": false,
-      "doc": "上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」",
-      "default": "0"
-    },
-    {
-      "name": "updating",
-      "type": "boolean",
-      "required": false,
-      "doc": "正在重查：「数据更新中…」"
+      "doc": "底栏左侧（勾选后的批量条）；不给时左侧是更新状态，数据新鲜时空着"
     },
     {
       "name": "testID",
@@ -5674,7 +6012,7 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "close",
-      "type": "{ label: string; shortcut?: string; onPress: () => void }",
+      "type": "{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void }",
       "required": false,
       "doc": "最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。"
     },
@@ -5910,6 +6248,12 @@ export const API: Record<string, ApiProp[]> = {
       "default": "true"
     },
     {
+      "name": "dismissible",
+      "type": "boolean",
+      "required": false,
+      "doc": "默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange"
+    },
+    {
       "name": "onPosition",
       "type": "(position: PopoverPosition) => void",
       "required": false,
@@ -6082,6 +6426,12 @@ export const API: Record<string, ApiProp[]> = {
       "required": true
     },
     {
+      "name": "rowKey",
+      "type": "(row: Row) => string | number",
+      "required": false,
+      "doc": "一条记录的标识：后台刷新换了新的行对象时，凭它认出还是同一条，执行中的操作不会被再点一次，开着的确认也接着用。 不给时用行的 id 字段；也没有 id 就按对象认。同一张表会换着放不同种类的记录时，标识里要带上种类，免得两种记录的 id 碰上。 只在这张表还挂着时认得出：表格卸载后重新加载的数据算新的记录"
+    },
+    {
       "name": "state",
       "type": "QueryTableState",
       "required": false
@@ -6223,7 +6573,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "loadMore",
       "type": "LoadMoreProps",
       "required": false,
-      "doc": "滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清"
+      "doc": "滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏写「200 / 450」，加载完写「共 450 条」。追加中不进加载态（不淡化），追加的行接在后面，勾选与当前行不清"
     },
     {
       "name": "resetKey",
@@ -6554,8 +6904,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onRetry",
       "type": "() => void",
-      "required": true,
-      "doc": "用户激活重试按钮时调用。"
+      "required": false,
+      "doc": "用户激活重试按钮时调用。不给就不显示「重试」，`actions` 照样能用。"
+    },
+    {
+      "name": "actions",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "重试左边的次要操作，如复制错误信息的图标按钮。"
     },
     {
       "name": "testID",
@@ -6698,7 +7054,31 @@ export const API: Record<string, ApiProp[]> = {
       "name": "row",
       "type": "unknown",
       "required": false,
-      "doc": "这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记"
+      "doc": "这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记。 不在 QueryTable 里用、数据又会在后台刷新成新对象时，给一个整个应用里不重复的字符串（如 `members:${id}`），刷新后仍认得出是同一条"
+    },
+    {
+      "name": "owner",
+      "type": "object",
+      "required": false,
+      "doc": "同一张表的格子传同一个对象：格子重建后，开着的确认接到新按钮上。不给时确认只认这一个格子，格子没了就收起"
+    },
+    {
+      "name": "paused",
+      "type": "() => boolean",
+      "required": false,
+      "doc": "返回 true 时点了不执行、也不弹确认（列表正在加载，行马上要换）；已经弹出的确认不受影响"
+    },
+    {
+      "name": "onAsk",
+      "type": "() => void",
+      "required": false,
+      "doc": "要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行"
+    },
+    {
+      "name": "onFocusIn",
+      "type": "() => void",
+      "required": false,
+      "doc": "焦点落到这里的按钮上时调：表格据此知道焦点在行里的控件上，不把第一行设成当前行"
     },
     {
       "name": "testID",
@@ -6960,7 +7340,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "layout",
       "type": "'fixed' | 'preview'",
       "required": false,
-      "doc": "fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线"
+      "doc": "fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线"
+    },
+    {
+      "name": "dividers",
+      "type": "boolean",
+      "required": false,
+      "doc": "行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画"
     },
     {
       "name": "rowHeight",
@@ -7053,7 +7439,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll`"
+      "doc": "行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll`"
     },
     {
       "name": "class",
@@ -7173,6 +7559,12 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onClear",
       "type": "() => void",
       "required": true
+    },
+    {
+      "name": "rows",
+      "type": "readonly unknown[]",
+      "required": false,
+      "doc": "勾选的是哪几条，和行操作的 `row` 是同一种值：其中有一条正在执行同一个 key 的操作时，按钮不可点。不给时只按这一条批量栏自己记，栏收起再出现就不记得了"
     },
     {
       "name": "testID",
@@ -7482,6 +7874,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "为真时光带循环扫过；变假立刻收起"
     },
     {
+      "name": "placement",
+      "type": "'fill' | 'edge'",
+      "required": false,
+      "doc": "fill（默认）光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段"
+    },
+    {
       "name": "index",
       "type": "number",
       "required": false,
@@ -7503,6 +7901,30 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     }
   ],
+  "ShimmerText": [
+    {
+      "name": "text",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "doc": "为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "字号、字重、截断和布局，和写在普通 Text 上一样；颜色固定是 muted-foreground"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false
+    }
+  ],
   "Sidebar": [
     {
       "name": "rail",
@@ -7521,6 +7943,13 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排"
+    },
+    {
+      "name": "collapsedAs",
+      "type": "'icons' | 'hidden'",
+      "required": false,
+      "default": "'icons'",
+      "doc": "收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。 hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外"
     },
     {
       "name": "header",
@@ -7663,7 +8092,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "slide",
       "type": "boolean",
       "required": false,
-      "doc": "当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置）"
+      "doc": "当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组）"
     },
     {
       "name": "collapsible",
@@ -7714,12 +8143,19 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "icon",
       "type": "IconName",
-      "required": true
+      "required": false,
+      "doc": "不给就是纯文字行：文字与不带图标的组标题左缘对齐（二级导航里没有图标的叶子）"
     },
     {
       "name": "label",
       "type": "string",
       "required": true
+    },
+    {
+      "name": "shortLabel",
+      "type": "string",
+      "required": false,
+      "doc": "纯文字行在侧栏收成一列图标时显示的一两个字，默认取 label 的第一个字；完整名字在悬停提示里"
     },
     {
       "name": "selected",
@@ -7754,7 +8190,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "JSX.Element",
       "required": false,
-      "doc": "右侧计数或在线点；收起时叠在图标右上角"
+      "doc": "行尾的计数、在线点或外链标记；收起时叠在图标右上角。图标标记读屏读不到，含义要一起写进 accessibilityLabel"
     },
     {
       "name": "size",
@@ -8142,10 +8578,28 @@ export const API: Record<string, ApiProp[]> = {
       "required": false
     },
     {
+      "name": "labels",
+      "type": "readonly string[]",
+      "required": false,
+      "doc": "每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局"
+    },
+    {
+      "name": "formatValue",
+      "type": "(value: number) => string",
+      "required": false,
+      "doc": "读数里的数值写法，带上单位；默认按本地数字格式"
+    },
+    {
+      "name": "readout",
+      "type": "'above' | 'below'",
+      "required": false,
+      "doc": "读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片"
+    },
+    {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」），图没有别的读屏内容"
+      "doc": "读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容"
     },
     {
       "name": "class",

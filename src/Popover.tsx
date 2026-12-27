@@ -1,13 +1,17 @@
-import { View, context, effect, untracked } from 'nsh'
+import { View, context, effect, signal, untracked } from 'nsh'
 import { Popover as BasePopover } from 'nsh/base'
 import type { OpenChangeReason } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
 import { FOCUS_RING_INSET, popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
+import { useConfirmSurface } from './keyboardHolder'
 import { trackPopup } from './menu'
+import { useOverlayWindow } from './overlayWindow'
 import { EdgeSlotContext } from './edgeSlot'
-import { EscapeClose } from './Activity'
+import { EscapeClose, WindowFocusContext, useWindowKeymap } from './Activity'
+import { EscapeFirstContext, createEscapeFirst } from './escapeFirst'
 import { SurfaceToneContext } from './cardSurface'
+import { useSurfaceLock } from './surfaceLock'
 
 /** 内容可以登记首个焦点，等原生浮层完成定位后再聚焦。 */
 export const PopoverInitialFocus = context<((ref: ViewRef) => void) | undefined>(undefined)
@@ -68,6 +72,8 @@ export type PopoverProps = {
   width?: number
   /** 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` */
   returnFocus?: boolean
+  /** 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange */
+  dismissible?: boolean
   /** 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 */
   onPosition?: (position: PopoverPosition) => void
   /**
@@ -89,7 +95,7 @@ export type PopoverProps = {
  * 一列动作用 DropdownMenu，选值用 SelectMenu / Combobox；这里放其余的：表单、日历、面板、说明卡。
  */
 export function Popover(props: PopoverProps) {
-  trackPopup(() => props.open)
+  const onTop = trackPopup(() => props.open)
   const placement = () => props.placement ?? 'bottom'
   const motion = () => popupMotion(props.surface ?? 'card', placement())
   let triggerRef: ViewRef | undefined
@@ -97,6 +103,8 @@ export function Popover(props: PopoverProps) {
   const registerInitialFocus = (ref: ViewRef) => { initialFocus = ref }
   /** 内容层（card 面）：打开时没人接管焦点就聚焦它，下一次 Tab 落在浮层第一项，而不是排到整页 Tab 序列末尾（WCAG 2.4.3） */
   let surfaceRef: ViewRef | undefined
+  let parking: ViewRef | undefined
+  const parked = signal(false)
   /** 内容里已有焦点（输入框 autoFocus、内容自己聚焦）：不再抢 */
   let focusInside = false
   const card = () => (props.surface ?? 'card') === 'card'
@@ -108,6 +116,11 @@ export function Popover(props: PopoverProps) {
     },
   }
   const trigger = typeof props.trigger === 'function' ? props.trigger(state) : props.trigger
+  // 排在触发器后面：自定义触发器里也可能有浮层，等接口的确认要的是外面这一个
+  const keyboard = useConfirmSurface(useOverlayWindow(), onTop, () => {
+    parked.set(true)
+    parking?.focus()
+  })
   // 开 → 关时归焦：Esc、内容里关（选完、取消）都回触发器；点外面关的，焦点已随指针去了别处，不抢回来
   let wasOpen = untracked(() => props.open)
   effect(() => {
@@ -116,13 +129,32 @@ export function Popover(props: PopoverProps) {
     if (open !== wasOpen) lastReason = null
     wasOpen = open
   })
+  const inner = createEscapeFirst()
+  const change = (open: boolean, reason: OpenChangeReason) => {
+    if (!open && props.dismissible === false) return
+    lastReason = reason
+    props.onOpenChange(open, reason)
+  }
+  const cancel = () => change(false, 'cancel')
+  // 外层对话框也绑着 Esc，后绑的先收到：不能关的这段时间由这里吞掉，不让它关掉外层。
+  // 上面又开了别的浮层、焦点在别的窗口时不吞，那一下归它们
+  const keys = useWindowKeymap()
+  const windowFocused = WindowFocusContext()
+  effect(() => {
+    if (props.open && props.dismissible === false && onTop() && windowFocused()) return keys.bind('escape', () => void inner.take(), { when: 'always' })
+  })
+  // 等接口的气泡在对话框、抽屉里：点到外层的遮罩也不能把它一起关了
+  useSurfaceLock(() => props.open && props.dismissible === false)
   const inset = () => (props.flush ? '' : props.surface === 'menu' ? FLOAT_INSET : 'p-3')
   return (
+    <>
     <BasePopover
       open={props.open}
+      // 不能关的时候也要收到 Esc：里面可能有要先收的。关不关由 change 定
+      closeOnPressOutside={props.dismissible !== false}
       onOpenChange={(e) => {
-        lastReason = e.reason
-        props.onOpenChange(e.open, e.reason)
+        if (e.reason === 'cancel' && inner.take()) return
+        change(e.open, e.reason)
       }}
       onPosition={(e) => props.onPosition?.({ placement: e.placement, available: e.available })}
       onOpen={() => {
@@ -157,19 +189,29 @@ export function Popover(props: PopoverProps) {
         focusable={card() ? true : undefined}
         onFocusIn={() => {
           focusInside = true
+          keyboard?.entered()
         }}
+        onFocusOut={keyboard?.left}
         accessibilityLabel={props.accessibilityLabel}
         class={`${inset()} ${card() ? `rounded-lg ${FOCUS_RING_INSET}` : ''}`}
       >
-        <PopoverClose.Provider value={() => props.onOpenChange(false, 'cancel')}>
+        <PopoverClose.Provider value={cancel}>
           <PopoverOpen.Provider value={() => props.open}>
             <PopoverInitialFocus.Provider value={registerInitialFocus}>
               {/* 浮层不在触发器所在行里：行尾槽位（edgeSlot.ts）到这里为止 */}
-              <EdgeSlotContext.Provider value={undefined}><EscapeClose.Provider value={() => props.onOpenChange(false, 'cancel')}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EscapeClose.Provider></EdgeSlotContext.Provider>
+              <EdgeSlotContext.Provider value={undefined}><EscapeClose.Provider value={() => cancel}><EscapeFirstContext.Provider value={() => inner}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EscapeFirstContext.Provider></EscapeClose.Provider></EdgeSlotContext.Provider>
             </PopoverInitialFocus.Provider>
           </PopoverOpen.Provider>
         </PopoverClose.Provider>
       </View>
     </BasePopover>
+    {/*
+      没有 OverlayScope 的窗口：等接口时按钮都不可点，焦点停在这里，去了别处才收得到「离开」。零尺寸或对读屏隐藏的视图接不住焦点。
+      不停在面上：macOS 真窗口里对浮层里的视图调过 focus()，页面上的输入框再拿到焦点也打不进字（FINDINGS 336）
+    */}
+    <If when={keyboard && !keyboard.scoped && props.open}>
+      <View ref={(node) => (parking = node)} focusable={parked()} accessibilityLabel={props.accessibilityLabel} class="absolute size-px" onFocusIn={keyboard?.entered} onFocusOut={() => { parked.set(false); keyboard?.left() }} />
+    </If>
+    </>
   )
 }

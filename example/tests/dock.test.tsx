@@ -1,5 +1,6 @@
 // covers: Dock, DockTabs, DockIconTab, DockDragPreview, DockDropIndicator
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
+import type { App } from 'nsh/test'
 import { openPage } from './gallery'
 import type { GalleryApp } from './gallery'
 import { shot } from 'nacre-ui/testing'
@@ -169,6 +170,89 @@ test('DockTabs：独立条目的面板拖回自己身上不接收', async () => 
   await app.drop()
   expect(detached(app)).toBe('拖出 -')
   expect(rect(app, 'dock-tabs-demo-member').x).toBe(src.x)
+})
+
+const PANELS = ['member', 'copilot', 'note', 'knowledge']
+/** 固件里两条页签栏：wide 放得下，narrow 只有 82 宽、拖到边上会自动滚动。手动时钟：拖完就放时，自动滚动停在半路 */
+const openBars = () => open('./fixtures/dock-tabs-gap.tsx', { width: 500, height: 400, platform: 'macos', clock: {} })
+const tabBox = (app: App, bar: string, panel: string) => app.layout(`id:${bar}-${panel}`)!
+const orderOf = (app: App, bar: string) => [...PANELS].sort((a, b) => tabBox(app, bar, a).x - tabBox(app, bar, b).x)
+/** 面板中心到栏内 x 处要移动多少 */
+const toBarX = (app: App, bar: string, panel: string, x: number) => {
+  const box = tabBox(app, bar, panel)
+  return { x: app.layout(`id:${bar}`)!.x + x - (box.x + box.width / 2), y: 0 }
+}
+
+test('DockTabs：放在两个页签的间隙里也插得进去，插入线画在间隙正中', async () => {
+  // 间隙 4 点，左半由前一个页签接、右半由后一个页签接，插到的是同一处
+  for (const [panel, before, after, order] of [
+    ['member', 'note', 'knowledge', ['copilot', 'note', 'member', 'knowledge']],
+    ['knowledge', 'member', 'copilot', ['member', 'knowledge', 'copilot', 'note']],
+  ] as const) {
+    for (const offset of [1, 3]) {
+      const app = await openBars()
+      const left = tabBox(app, 'wide', before)
+      const start = left.x + left.width
+      expect(tabBox(app, 'wide', after).x - start).toBe(4)
+      await app.dragAndHold(`id:wide-${panel}`, toBarX(app, 'wide', panel, start + offset - app.layout('id:wide')!.x))
+      const line = app.layout('id:dock-insert-line')!
+      expect(line.x + line.width / 2).toBe(start + 2)
+      await app.drop()
+      expect(app.shows('id:dock-insert-line')).toBe(false)
+      expect(app.texts()).toContain(`wide ${panel}>${after}`)
+      expect(orderOf(app, 'wide')).toEqual([...order])
+    }
+  }
+})
+
+test('DockTabs：拖连体条目里的第一枚，放在它左边的插入线上，拆成独立页签留在那里', async () => {
+  const at = async (offset: (memberRight: number, own: number) => number) => {
+    const app = await openBars()
+    const member = tabBox(app, 'wide', 'member')
+    const x = offset(member.x + member.width, tabBox(app, 'wide', 'copilot').x)
+    await app.dragAndHold('id:wide-copilot', toBarX(app, 'wide', 'copilot', x - app.layout('id:wide')!.x))
+    const line = app.layout('id:dock-insert-line')!
+    expect(line.x + line.width / 2).toBe(member.x + member.width + 2)
+    await app.drop()
+    expect(app.texts()).toContain('wide copilot>note')
+    expect(orderOf(app, 'wide')).toEqual(['member', 'copilot', 'note', 'knowledge'])
+    const copilot = tabBox(app, 'wide', 'copilot')
+    expect(tabBox(app, 'wide', 'note').x - (copilot.x + copilot.width)).toBe(4)
+  }
+  await at((memberRight) => memberRight - 6)
+  await at((memberRight) => memberRight + 1)
+  await at((_, own) => own - 1)
+  await at((_, own) => own + 6)
+})
+
+test('DockTabs：独立页签放回自己左边的插入线上，顺序不变，也不报 onDetach', async () => {
+  for (const offset of [-6, 1]) {
+    const app = await openBars()
+    const note = tabBox(app, 'wide', 'note')
+    await app.dragAndHold('id:wide-knowledge', toBarX(app, 'wide', 'knowledge', note.x + note.width + offset - app.layout('id:wide')!.x))
+    expect(app.shows('id:dock-insert-line')).toBe(true)
+    await app.drop()
+    expect(app.texts()).toContain('wide none')
+    expect(orderOf(app, 'wide')).toEqual(PANELS)
+  }
+})
+
+test('DockTabs：窄栏里拖到边上快放，自动滚动到间隙时也插得进去；停一会儿再放，落在插入线所在的末尾', async () => {
+  for (const x of [76, 77, 78]) {
+    const app = await openBars()
+    await app.drag('id:narrow-member', toBarX(app, 'narrow', 'member', x))
+    expect(app.texts()).toContain('narrow member>knowledge')
+    expect(orderOf(app, 'narrow')).toEqual(['copilot', 'note', 'member', 'knowledge'])
+  }
+  const app = await openBars()
+  await app.dragAndHold('id:narrow-member', toBarX(app, 'narrow', 'member', 76))
+  await app.wait(400)
+  const line = app.layout('id:dock-insert-line')!
+  const last = tabBox(app, 'narrow', 'knowledge')
+  expect(line.x + line.width).toBe(last.x + last.width)
+  await app.drop()
+  expect(app.texts()).toContain('narrow member>end')
+  expect(orderOf(app, 'narrow')).toEqual(['copilot', 'note', 'knowledge', 'member'])
 })
 
 test('Dock：浅色、深色截图', async () => {

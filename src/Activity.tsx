@@ -1,5 +1,8 @@
-import { View, cleanup, computed, context, effect, keymap, lifecycle, signal, untracked } from 'nsh'
+import { Overlay, View, cleanup, computed, context, effect, keymap, lifecycle, signal, untracked } from 'nsh'
 import type { Accessor, JSX, KeyBindingOptions, Signal } from 'nsh'
+import { useOwnLayer } from './overlayWindow'
+import { holdPage } from './pages'
+import { TOUCH } from './textSize'
 
 /** 所在的页面是否激活：壳把访问过的页面留着、切走时隐藏，隐藏的页面读到 false；不在任何页面里时为激活 */
 export const ActivityContext = context<Accessor<boolean>>(() => true)
@@ -22,10 +25,11 @@ export function whenActive(fn: () => void | (() => void)): void {
 }
 
 /**
- * 按 Esc 该收起的那一层：对话框、抽屉、气泡各自提供，里面的取最近的一层；不在任何一层里时是 undefined。
+ * 按 Esc 该收起的那一层：对话框、抽屉、气泡各自提供，里面的取最近的一层；不在任何一层里、抽屉此刻关不掉时是 undefined。
+ * 给的是 accessor：抽屉能不能关会中途变，按下时再问。
  * 富文本编辑器有焦点时 Esc 到不了外面（FINDINGS 214），基于它的输入框截住 Esc 后调它，和在普通输入框里按 Esc 一样
  */
-export const EscapeClose = context<(() => void) | undefined>(undefined)
+export const EscapeClose = context<Accessor<(() => void) | undefined>>(() => undefined)
 
 /** 所在窗口是否有键盘焦点：应用在每个窗口的根提供；不提供时（单窗口、手机）为真 */
 export const WindowFocusContext = context<Accessor<boolean>>(() => true)
@@ -67,8 +71,11 @@ export function useWindowKeymap(): WindowKeymap {
 export function Activity(props: { active: boolean; class?: string; testID?: string; children?: JSX.Element }) {
   const parent = ActivityContext()
   const active = computed(() => parent() && props.active)
+  const page = holdPage(useOwnLayer(), active)
   return (
     <View
+      ref={(node) => page.view.set(node)}
+      onLayout={page.moved}
       testID={props.testID}
       class={props.class}
       classList={{ 'absolute inset-0': !active() }}
@@ -76,6 +83,10 @@ export function Activity(props: { active: boolean; class?: string; testID?: stri
       style={{ visibility: active() ? 'visible' : 'hidden', pointerEvents: active() ? 'auto' : 'none' }}
     >
       <ActivityContext.Provider value={active}>{props.children}</ActivityContext.Provider>
+      {/* 只有外层移动时（收起侧栏）onLayout 不报；贴着它的浮层会报。零尺寸，不画也不接指针 */}
+      <If when={!TOUCH}>
+        <Overlay class="w-0 h-0" style={{ pointerEvents: 'none' }} anchor={page.view()} placement="top" align="start" onPosition={page.moved} />
+      </If>
     </View>
   )
 }

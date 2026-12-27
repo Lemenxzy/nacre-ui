@@ -35,6 +35,8 @@ export type ButtonProps = {
   disabled?: boolean
   /** 提交中：文字前转 loader，期间不可再点（components.md Button「载」） */
   loading?: boolean
+  /** loading 时替换 loader 的图标，拿到尺寸与颜色；占同一个图标槽，文字不移位。不传就是 loader */
+  loadingIcon?: IconRender
   /** 带按下事件（读修饰键：⌥ 点击） */
   onPress?: (event: PressEvent) => void
   /** 胶囊（全圆角） */
@@ -258,10 +260,11 @@ export function Button(props: ButtonProps) {
   )
   const leadIcon = () => (
     <>
-      <If when={props.loading ? 'loader' : typeof props.icon === 'string' ? props.icon : undefined}>
+      <If when={props.loading ? (props.loadingIcon ? undefined : 'loader') : typeof props.icon === 'string' ? props.icon : undefined}>
         {(name) => <Icon name={name()} size={iconSize()} color={iconColor()} />}
       </If>
       <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
+      <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
     </>
   )
   const loadingContents = () => {
@@ -273,7 +276,8 @@ export function Button(props: ButtonProps) {
     return (
       <>
         <View accessible={false} style={{ width: slotSize(), height: slotSize() }} onLayout={(e) => slotLeft.set(e.bounds.origin.x)}>
-          <If when={props.loading}><Icon name="loader" size={iconSize()} color={iconColor()} /></If>
+          <If when={props.loading && !props.loadingIcon}><Icon name="loader" size={iconSize()} color={iconColor()} /></If>
+          <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
         </View>
         <View class="shrink min-w-0" onLayout={(e) => labelLeft.set(e.bounds.origin.x)}>{label(offset)}</View>
         <If when={props.trailingIcon}>

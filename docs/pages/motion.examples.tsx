@@ -1,5 +1,5 @@
 import { Text, View, createMotion, effect, signal } from 'nsh'
-import { Button, Chevron, ContentSwap, Enter, FOCUS_RING, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, Swap, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { AiMark, Button, Chevron, ContentSwap, Enter, FOCUS_RING, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, ShimmerText, Swap, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { Leave } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -165,6 +165,52 @@ export function MotionShimmer() {
           </Shimmer>
         )}
       </Each>
+    </View>
+  )
+}
+
+export function MotionShimmerEdge() {
+  const active = signal(true)
+  const fields = () => [tx('问题分类', 'Category', '問題の分類', '問題分類'), tx('处理结果', 'Resolution', '対応結果', '處理結果')]
+  return (
+    <View class="gap-3 w-80">
+      <Button testID="demo-shimmer-edge-toggle" class="self-start" onPress={() => active.update((on) => !on)}>
+        {active() ? tx('停止', 'Stop') : tx('开始', 'Start')}
+      </Button>
+      <Each of={fields()} key={(label) => label}>
+        {(label, i) => (
+          <View class="gap-1.5">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label()}</Text>
+            <Shimmer placement="edge" active={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
+              <View class="h-8 px-3 justify-center rounded-md bg-muted">
+                <Text class={`${TEXT_SIZE.body} text-foreground`}>{active() ? '' : tx('出金进度', 'Withdrawal progress', '出金状況', '出金進度')}</Text>
+              </View>
+            </Shimmer>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+
+export function MotionShimmerText() {
+  const active = signal(true)
+  const searching = signal(false)
+  const label = () => (searching() ? tx('正在查知识库', 'Searching the knowledge base', 'ナレッジを検索しています', '正在查知識庫') : tx('正在思考', 'Thinking', '考えています', '正在思考'))
+  return (
+    <View class="gap-3 items-start">
+      <View class="flex-row gap-2">
+        <Button testID="demo-shimmer-text-toggle" onPress={() => active.update((on) => !on)}>
+          {active() ? tx('停止', 'Stop') : tx('开始', 'Start')}
+        </Button>
+        <Button testID="demo-shimmer-text-change" variant="outline" onPress={() => searching.update((on) => !on)}>
+          {tx('换一句', 'Change text', '文を変える', '換一句')}
+        </Button>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <AiMark state={active() ? (searching() ? 'search' : 'think') : 'rest'} />
+        <ShimmerText testID="demo-shimmer-text" text={label()} active={active()} class={TEXT_SIZE.body} />
+      </View>
     </View>
   )
 }

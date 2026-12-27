@@ -127,6 +127,10 @@ function collapsedBar(props: FilterBarProps) {
     <FilterPicker fields={pickable()} values={props.values} onValue={setValue} count={active().length} onClear={props.onClear}
       variant={variant} summaryField={props.sidebar?.summaryField} />
   )
+  // 没有可选字段时不放「筛选」按钮，点开只会是空面板
+  const filterButton = () => (
+    <If when={pickable().length > 0}>{picker('button')}</If>
+  )
   const search = () => (
     <If when={keyword()}>
       <KeywordSearch
@@ -145,7 +149,7 @@ function collapsedBar(props: FilterBarProps) {
       <View testID="record-filter-bar" class="shrink-0 gap-2">
         <View testID="filter-toolbar" class="flex-row items-center gap-1.5">
           {search()}
-          {picker('button')}
+          {filterButton()}
           {props.controls}
         </View>
         {props.leading}
@@ -164,7 +168,7 @@ function collapsedBar(props: FilterBarProps) {
     const left = room() - startWidth() - endWidth() - 8
     return left >= 0 && left < queryWidth() + 8
   }
-  const controls = () => <>{picker('button')}{props.controls}</>
+  const controls = () => <>{filterButton()}{props.controls}</>
   const queryTools = () => (
     <>
       {search()}

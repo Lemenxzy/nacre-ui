@@ -157,12 +157,12 @@ function ChipFace(props: ChipFaceProps) {
         {summary() ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label}
       </Text>
       <If when={summary()}>
-        {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示 */}
+        {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示，不可用时让位给芯片上的原因（嵌套的提示只出最里面那个） */}
         {/* 限宽放在外层 View：只给 Text 写 max-w 时芯片仍按全文宽度排版，截断后留一大段空白尾巴 */}
         {/* 选项带状态色时值前面有同色的点（同 SelectMenu 的触发器）：点 6 + 间距 8 */}
         <View class="shrink min-w-0 flex-row items-center gap-2" style={{ maxWidth: maxValue() }}>
           <ValueDot field={props.field} value={props.value} testID={`${props.testID}-value-dot`} />
-          <Text testID={`${props.testID}-value`} class={`shrink min-w-0 truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open ? undefined : hint() ? textTooltip(hint()) : truncated() ? textTooltip(summary()) : undefined}
+          <Text testID={`${props.testID}-value`} class={`shrink min-w-0 truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open || (disabled() && props.disabledReason) ? undefined : hint() ? textTooltip(hint()) : truncated() ? textTooltip(summary()) : undefined}
             // 截断按实际排出来的文字判断（同 Disclosure、树形行）：容器被挤得比限宽还窄、点列占去 14 时估宽都会漏判；无头排版不截断（FINDINGS 153）
             onTextLayout={(e) => laidOut.set(e.lines.map((line) => line.text).join(''))}>
             {summary()}

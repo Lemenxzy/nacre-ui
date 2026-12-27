@@ -58,3 +58,20 @@ test('SectionList 触控端：头像左缘同样对齐组头文字（触控复�
   expect(Math.round(app.layout('id:polish-avatar-a')!.x)).toBe(Math.round(label.x))
 })
 
+
+test('SectionList 分隔线：组头与首行、行与行之间都有；挨着的行选中或悬停时隐去，移开就回来', async () => {
+  const app = await openFixture()
+  await app.waitFor('id:polish-body-c')
+  const shown = (index: number) => app.viewStyle(`id:polish-divider-${index}`)?.opacity !== 0
+  // 第一行打开：它上面（组头下）和下面的线都不画
+  expect([0, 1, 2].map(shown)).toEqual([false, false, true])
+  await app.hover('id:polish-c')
+  await app.waitUntil(() => !shown(2))
+  await app.hover('id:lp-long')
+  await app.waitUntil(() => shown(2))
+  // 线贴着组头下沿，左缘与组头文字对齐
+  const header = app.layout('id:polish-section-昨天')!
+  const line = app.layout('id:polish-divider-2')!
+  expect(Math.round(line.y + line.height - (header.y + header.height))).toBe(0)
+  expect(Math.round(line.x)).toBe(Math.round(app.layout('id:polish-section-昨天 >> text:昨天')!.x))
+})

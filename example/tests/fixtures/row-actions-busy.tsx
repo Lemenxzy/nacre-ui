@@ -1,5 +1,5 @@
 import { Text, View, mount, signal } from 'nsh'
-import { Button, RowActionsCell } from 'nacre-ui'
+import { Button, RowActionsCell, SelectionBar } from 'nacre-ui'
 import type { RowAction } from 'nacre-ui'
 
 /** 行操作的执行中状态：收进「…」的异步操作在 Promise 结束前不可再点，菜单重开、移到内联后同样 */
@@ -31,6 +31,10 @@ mount(() => {
       <Button testID="next-row" onPress={() => current.set(1)}>换下一行</Button>
       <View class="w-80 h-8">
         <RowActionsCell actions={actions} inline={inline()} row={rows[current()]} testID="cell" />
+      </View>
+      {/* 自己摆的批量栏，没有说勾选的是哪几条 */}
+      <View class="w-80 h-8">
+        <SelectionBar actions={actions} count={1} onClear={() => {}} testID="bar" />
       </View>
     </View>
   )

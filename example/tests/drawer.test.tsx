@@ -1,5 +1,6 @@
 // covers: Drawer, DrawerHeader
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
+import { chooseContextMenuItem, contextMenuEntries, rightClickMenu } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 
 
@@ -84,3 +85,69 @@ test('抽屉里开着对话框时 Esc 只关对话框，抽屉留着；再按一
   await app.waitFor('id:demo-dismiss-title', { state: 'gone' })
   expect(app.texts()).toContain('上次收起：cancel')
 })
+
+const openPress = () => open('./fixtures/drawer-press.tsx', { platform: 'macos', width: 700, height: 500, colorScheme: 'light' })
+
+test('DrawerArea 里：页面和抽屉的行点右键都出菜单，抽屉不报 pressOutside；左键点外面照报', async () => {
+  const app = await openPress()
+  for (const row of ['page-row', 'drawer-row']) {
+    await rightClickMenu(app, `id:${row}`)
+    expect(contextMenuEntries(app)?.map((e) => e.label)).toEqual(['复制'])
+    await chooseContextMenuItem(app, '复制')
+    await app.waitUntil(() => app.texts().includes(`picked:${row}`))
+  }
+  await app.press('id:inside')
+  await app.wait(200)
+  expect(app.texts()).toContain('dismissed:')
+  await app.press('id:outside')
+  await app.waitUntil(() => app.texts().includes('dismissed:pressOutside'))
+  await app.keyboard.press('escape')
+  await app.waitUntil(() => app.texts().includes('dismissed:pressOutside,cancel'))
+})
+
+test('DrawerArea 里：在开着的下拉里按下不报；没给 onDismiss 时点外面不报', async () => {
+  const app = await openPress()
+  await app.press('id:menu-trigger')
+  await app.waitFor('id:menu-item-0')
+  await app.press('id:menu-item-0')
+  await app.waitUntil(() => app.texts().includes('picked:甲'))
+  await app.press('id:deactivate')
+  await app.press('id:outside')
+  await app.wait(200)
+  expect(app.texts()).toContain('dismissed:')
+})
+
+test('不在 DrawerArea 里直接用 Drawer：左键点外面、Esc 照报', async () => {
+  const app = await openPress()
+  await app.press('id:use-bare')
+  await app.press('id:inside')
+  await app.wait(200)
+  expect(app.texts()).toContain('dismissed:')
+  await app.press('id:outside')
+  await app.waitUntil(() => app.texts().includes('dismissed:pressOutside'))
+  await app.keyboard.press('escape')
+  await app.waitUntil(() => app.texts().includes('dismissed:pressOutside,cancel'))
+})
+
+for (const place of ['DrawerArea 里', '直接用 Drawer'])
+  test(`${place}：保存中点外面、Esc 都不报，存完照报`, async () => {
+    const app = await openPress()
+    if (place === '直接用 Drawer') await app.press('id:use-bare')
+    await app.host.send('busy', { on: true })
+    await app.waitFor('text:保存中')
+    await app.press('id:outside')
+    await app.keyboard.press('escape')
+    // 直接用 Drawer 时右键被它的 Overlay 截走（FINDINGS 210）
+    if (place === 'DrawerArea 里') {
+      await rightClickMenu(app, 'id:page-row')
+      await app.keyboard.press('escape')
+    }
+    await app.wait(200)
+    expect(app.texts()).toContain('dismissed:')
+    await app.host.send('busy', { on: false })
+    await app.waitFor('text:已保存')
+    await app.press('id:outside')
+    await app.waitUntil(() => app.texts().includes('dismissed:pressOutside'))
+    await app.keyboard.press('escape')
+    await app.waitUntil(() => app.texts().includes('dismissed:pressOutside,cancel'))
+  })

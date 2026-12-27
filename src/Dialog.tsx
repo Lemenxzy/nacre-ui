@@ -1,14 +1,19 @@
-import { cleanup, createMotion, effect, signal, Text, View } from 'nsh'
+import { cleanup, createMotion, effect, signal, Text, View, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { EscapeClose, WindowFocusContext, useWindowKeymap, whenActive } from './Activity'
+import { EscapeClose, WindowFocusContext, useActive, useWindowKeymap, whenActive } from './Activity'
+import { EscapeFirstContext, createEscapeFirst } from './escapeFirst'
 import { Dialog as ModalLayer } from 'nsh/base'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { FOCUS_RING_INSET, MOTION, Presence } from './motion'
 import type { Leave } from './motion'
 import { ScrollArea } from './ScrollArea'
-import { holdPopup } from './menu'
+import { useConfirmSurface } from './keyboardHolder'
+import { trackPopup } from './menu'
+import { OverlayWindowContext, OwnLayerContext, openPopupLayer, useOverlayWindow } from './overlayWindow'
+import { PopupHosts } from './popupHosts'
 import { OVERLAY_CLASS, glassControlStyle, overlayStyle } from './surface'
+import { SurfaceLockContext, createSurfaceLock } from './surfaceLock'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
 /** 关闭的来由：Esc、点遮罩；按钮关闭由调用方自己处理，不走这里 */
@@ -86,20 +91,36 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
     if (!focusInside) cardRef?.focus()
   }, 0)
   cleanup(() => clearTimeout(initialFocus))
+  /** 里面的气泡确认在等接口、表单在保存：Esc 和点遮罩都不关 */
+  const lock = createSurfaceLock()
   const close = (reason: DialogCloseReason) => {
-    if (p.dismissible !== false) p.onClose(reason)
+    if (p.dismissible !== false && !untracked(lock.locked)) p.onClose(reason)
+  }
+  const inner = createEscapeFirst()
+  const cancel = () => close('escape')
+  /** 按了 Esc：里面有要先收的就先收它 */
+  const escape = () => {
+    if (!inner.take()) cancel()
   }
   // 焦点（WCAG 2.4.3）交给 nsh/base 的模态层：Tab / Shift+Tab 只在卡片里转，关闭后焦点回到打开前的视图。
   // 它的弹层铺满窗口，遮罩、卡片与动效都是这里自己画的（原生动画关掉）
   cleanup(() => p.returnFocus?.()?.focus())
   // 模态层开着时，底下记录表的页面级方向键与回车要让给对话框。
-  whenActive(holdPopup)
+  const onTop = trackPopup(useActive())
+  // 光看有没有再开别的浮层不够：模态层挡不住底下的页面拿键盘，切到新页时那里的输入框会接走（autoFocus、`ref.focus()`）
+  const keyboard = useConfirmSurface(useOverlayWindow(), onTop, () => cardRef?.focus())
+  // 对话框里弹的右键菜单和气泡确认画在这一层里，不落到遮罩下面；开始退场后弹的归下面一层
+  const popups = openPopupLayer(useOverlayWindow())
+  whenActive(() => effect(() => {
+    if (!props.leave?.leaving()) return popups.enter()
+  }))
+  cleanup(popups.close)
   // 焦点在输入框里时 Esc 归输入框，到不了模态层的取消：开着期间自己接 Esc（随组件卸载解绑，所在页面隐藏时也解绑）
   const keys = useWindowKeymap()
   // 别的窗口聚焦时要解绑：后绑的键会吃掉 Esc，先弹在另一个窗口的对话框就收不到
   const windowFocused = WindowFocusContext()
   whenActive(() => effect(() => {
-    if (windowFocused()) return keys.bind('escape', () => close('escape'), { when: 'always' })
+    if (windowFocused()) return keys.bind('escape', escape, { when: 'always' })
   }))
   // 宽度是上限：窄屏（手机 390）里留出两侧 16 的边距后收窄
   // 手机：确认 / 警示类（sm 或 alertdialog）是 300 宽的居中提示框（iOS UIAlertController 270、antd-mobile / Vant 300–320），
@@ -116,7 +137,7 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
       accessibilityDescription={p.description}
       // 模态层也会收到别的窗口聚焦时按的 Esc
       closeOnEscape={windowFocused()}
-      onOpenChange={(e) => close(e.reason === 'cancel' ? 'escape' : 'backdrop')}
+      onOpenChange={(e) => (e.reason === 'cancel' ? escape() : close('backdrop'))}
       class="absolute inset-0 px-4 items-center justify-center"
     >
       {/* 遮罩只接指针：有 onPress 的视图默认是 Tab 停靠点，铺满窗口又在卡片后面，焦点落上去什么都看不见 */}
@@ -131,7 +152,9 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         focusable
         onFocusIn={() => {
           focusInside = true
+          keyboard?.entered()
         }}
+        onFocusOut={keyboard?.left}
         role={p.role ?? 'dialog'}
         accessibilityLabel={p.title}
         accessibilityHint={p.description}
@@ -140,7 +163,7 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
         style={{ ...(alert() ? glassControlStyle() : overlayStyle()), width: width(), ...card.style }}
       >
         {/* 标题、正文、按钮行里都可能放富文本输入框：Esc 都收这一层 */}
-        <EscapeClose.Provider value={() => close('escape')}>
+        <OwnLayerContext.Provider value={popups.host}><SurfaceLockContext.Provider value={lock}><EscapeClose.Provider value={() => cancel}><EscapeFirstContext.Provider value={() => inner}>
           <If
             when={p.header}
             else={
@@ -194,8 +217,9 @@ function Card(props: { p: Omit<DialogProps, 'open'>; leave?: Leave }) {
               {p.footer}
             </View>
           </If>
-        </EscapeClose.Provider>
+        </EscapeFirstContext.Provider></EscapeClose.Provider></SurfaceLockContext.Provider></OwnLayerContext.Provider>
       </View>
+      <SurfaceLockContext.Provider value={lock}><OverlayWindowContext.Provider value={popups.host}><PopupHosts inDialog /></OverlayWindowContext.Provider></SurfaceLockContext.Provider>
     </ModalLayer>
   )
 }

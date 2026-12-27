@@ -4,6 +4,156 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.15 (2026-12-27)
+
+Charts for reports: two axes, reference lines, values on the chart, and a donut you can point at. Most code written for 0.5.14 needs no change; the default donut colors changed, so check “Improved” if you put a legend beside one.
+
+### Added
+
+- Added `ComboChart` (experimental): bars, lines, areas, stacks, and bars with a line on a second axis. Negative values go below 0, stacks pile the two signs apart, and the zeros of two axes line up. It draws reference lines and marks the data that misses them, can write values on the chart, and shows or hides a series from the legend. Pointer, arrow keys and screen readers all step through every series with its value, unit, comparison and distance to the target.
+- Added `ChartFrame` (experimental): wraps any chart so that loading, empty, failed and not ready take the same space; a failure can be retried.
+- `DonutChart` gains `onActiveChange`, `onOpen` and `active`: segments can be pointed at, pressed and reached with the arrow keys, and the lit one can be set from outside. New `labels` writes names and shares outside the ring and switches to a list when there are many segments or little space, with no limit on segments. Also `unit`, `formatValue`, `class`, and any `color` per segment.
+- `ChartLegend` gains `active`, `onActiveChange` and `onOpen` to link both ways with a donut, `class` (it scrolls when given a height), and any `color` per row.
+- `BarList` gains `target`: one target line through all the rows; rows that miss it turn to the alert color with ▼ or ▲, and rows slide when the order changes. Also `onOpen`, and any `color` per row.
+- `Sparkline` gains `labels`, `formatValue` and `readout`: point at it or use the arrow keys to read the time and value of each point; the readout floats beside the line and takes no space. On touch, screen readers read every point.
+- Added `createSeriesColors` and `chartPalette` (experimental): 24 default series colors for light and dark. Series without a color take them in order and avoid the ones already chosen. Use it to share one set of colors across charts.
+
+### Improved
+
+- `DonutChart`: when several segments have no `tone`, each takes a different default color; they used to be all brand and looked the same. A single segment is still brand. If a `ChartLegend` sits beside it and neither is given colors, change the code: a legend without colors is still all brand and no longer matches the ring. Create one `createSeriesColors` and pass its `color` to both, or set the colors on both sides.
+- `RetryRow`: `onRetry` can be left out; the row then hides Retry, and `actions` still work.
+- `EscapeClose` (internal): it now gives a function that returns the current close function, or `undefined` when no close handler was given. If you read it directly, change `close?.()` after `const close = EscapeClose()` to `close()?.()`. Nothing to change if you only use dialogs, drawers, popovers and fields.
+
+### Fixed
+
+- `DonutChart`: when all the data went to 0 or was cleared, a full circle in the last segment’s color stayed on the ring and read as 100%; now only the track is left.
+- Collapsed `FilterBar` no longer shows the Filter button when there is no field to pick (all fields live in the keyword box). It used to open an empty "No options" panel.
+- `SeparatedText`: with a `tooltip` and more parts than fit, the whole app crashed (engine `invalid key`). The tooltip now sits on an outer `View`, and the classes that size the line in its parent (`flex-1`, `shrink`, `min-w-0` and the like) move to that view. Usage is unchanged.
+- `CommandPalette`: the result count in the footer only counts rows you can pick; disabled notice rows such as “No customers found” are no longer counted.
+
+## 0.5.14 (2026-12-26)
+
+Two new skins and a few small APIs, plus some performance work. No code changes needed.
+
+### Added
+
+- `RetryRow` takes `actions`: secondary actions to the left of Retry, such as an icon button that copies the error details.
+- `toast.dismiss` accepts a `key` as well as an id. It closes the toast shown with that `key`, or does nothing if it’s already gone. Failure toasts on phones never close by themselves, so use this once the problem is resolved.
+- New skins `ocean` and `rose`: they change only the brand layer and keep the lightness relationships of the existing skins. `theme-import.ts` and `get_tokens` in the csp-ui MCP accept both names.
+
+### Changed
+
+- On desktop and web, a `toast` with an action grows with its content, from 356 up to 480 wide, in windows at least 1440 wide, so a longer button label (English, Japanese) no longer squeezes the title onto two lines. Toasts without an action, and all toasts in narrower windows, stay 356; phones are unchanged.
+
+### Performance
+
+- The `loader` spinner of `Icon` and the pulse of `Skeleton`, `SkeletonRows`, `PanelLoading` and the `QueryTable` skeleton are capped at 30 fps; they used to draw at the screen's refresh rate all the time.
+- `SeparatedText`: when only the text changes (a duration that ticks every second, say), the whole line and its dots are no longer rebuilt; only that piece of text is replaced.
+- `Tag`: when the text is truncated, changing it no longer rebuilds the hover tooltip, and an open tooltip is no longer closed by it.
+- Calendar (date and date range pickers): the frame that opens it creates almost half as many views, and the focus ring is built only once keyboard focus reaches the calendar. With two months side by side the days draw one frame later; the settled picture and the public props are unchanged.
+
+## 0.5.13 (2026-12-25)
+
+Fixes only; code written for 0.5.12 needs no change.
+
+### Fixed
+
+- `DockTabs`: a panel dropped in the 4-point gap between two tabs no longer falls back to where it was; it goes in where the insertion line is. It was easiest to hit in a narrow bar that scrolls during the drag.
+- `DockTabs`: when the first panel of a joined tab is dropped on the insertion line to its left, `before` in `onDetach` is no longer the dragged panel itself but the first panel left in that tab; looking the dragged panel up used to put it in the wrong place. Dropping a single tab on the right half of the one before it changes nothing, so `onDetach` is no longer called.
+
+## 0.5.12 (2026-12-25)
+
+Fixes three problems in `FixedTextField`. No code change needed.
+
+### Fixed
+
+- Disabling the field while it is being edited, or closing the dialog or drawer it is in, now calls `onBlur`, as `TextField` does. Before, it did not, and closing the command palette could hand the focus back to a field that could no longer be edited.
+- When keys were pressed faster than the interface could keep up, ⌘Delete among them sometimes deleted too little. Fixed while the text fits on one line; on wrapped text it can still happen, and can be undone.
+- When keys were pressed faster than the interface could keep up, ⌥Delete among them threw an error if it reached past the fixed text into the middle of an emoji. It now stops before that emoji.
+
+## 0.5.11 (2026-12-25)
+
+The table footer is now a single quiet line, and there are a few additions. No code changes needed; update assertions on its text or height, and screenshots if you compare them.
+
+### Added
+
+- `AiMark`: a mark made of seven dots, used only for AI, with rest, think, search, write, done and fail states. New icon `ai`.
+- New semantic colors `ai` and `ai-dot`, only for the AI mark and fields waiting for AI.
+- `Button` and `IconButton` gain `loadingIcon`, shown in place of the spinner while loading.
+- `Shimmer` gains `placement`: `edge` sweeps a thin light along the bottom edge, for fields waiting for AI. The default, `fill`, is unchanged.
+- New `ShimmerText`: text such as “Thinking” with a band of light sweeping across it while work is under way.
+- `QueryTable`'s `loadMore` and `pager`, `LoadMoreBar` and `Pager` gain `updateFailed`: the footer says “Update failed” when a refresh fails and the table still shows the old data.
+- `RowActionsCell` takes `onFocusIn`, called when focus lands on one of its buttons. `QueryTable` uses it to know that a control inside a row has the focus.
+
+### Improved
+
+- The table footer is 28 high instead of 48, with `xs` controls. Touch is unchanged.
+- The count reads “200 / 450” while rows remain, “450 total” once loaded and “200+” when the total is unknown. `Pager` reads “1–20 / 120”, or “N total” for a single page.
+- The update time is in the tooltip of the count. It appears on the left only while updating, after a failed update or when the data is more than 5 minutes old.
+- `SelectionBar` buttons have no fill and match the footer height; the count reads “N selected”.
+
+### Fixed
+
+- `QueryTable`: with no current row yet, More in the first row, and menus and dialogs in its custom cells, closed as soon as they opened and needed a second press. Opening one in another row, opening a popover in a cell, or closing a select in a cell with Escape marked the first row as the current one. On NSH 0.11.0, More already stays open on the first press; what remains there is the first row being marked after Escape closes the menu. Earlier versions of NSH have both.
+- `QueryTable`: tabbing to a row action in the first row lost the focus, and Enter did nothing. The focus now stays on the button, Enter runs the action, and the first row isn’t made the current one.
+
+## 0.5.10 (2026-12-25)
+
+Code written for 0.5.9 needs no change. Menus and confirmations inside a dialog and `confirmNear` behave differently, and so do row and batch actions in a table. `ConfirmPopover` also handles focus differently after a wait. The five changes are listed under Changed.
+
+### Added
+
+- `confirmDialog`, `confirmAt` and `confirmNear` take `onConfirm` and `errorText` to wait for a request. While it is pending the confirm button spins, repeat presses are ignored, and Cancel, Escape and outside presses do nothing. Success closes the confirmation; a failure keeps it open with the reason, to retry or cancel. Until the request settles, asking for the same operation again shows nothing and resolves as cancelled, even if another confirmation has replaced the first one, and on phones too. If the user has moved on by then (to a text field, a button, a table, or a dialog or menu opened later), the result doesn’t take the focus and Return doesn’t retry. For a `confirmAt` or `confirmNear` opened from a kept-alive page (`Activity`), switching to another page counts too, also when the page is inside a dialog. `confirmDialog` covers the whole window, so switching the page beneath it doesn’t count unless a field on the new page takes the keyboard. Phones use the system alert, which has no spinner and is shown again after a failure.
+- The same three take `key`, which names the operation, such as `rule:12:delete`. The same key is the same operation, whichever window asks and however it is worded. Without a key, two requests are the same only in the same window with the same title, description and anchor (button or point). Pass one when several records share the same wording; otherwise the second record does nothing until the first settles.
+- The same three take `alternative` (a third button, such as Don’t save) and `checkbox`. With either one they resolve to `{ action, checked }`, or `null` when cancelled; without them they still resolve to a boolean. The system alert on phones has no room for a checkbox, so `checked` is always `false` there.
+- `ConfirmPopover` takes `errorText`, `alternative`, `checkbox` and `anchor`, and passes the checkbox state to `onConfirm`. Without `errorText` it still closes on failure.
+- `confirmDialog`, `confirmAt` and `confirmNear` take `returnFocus`, a function returning the view that gets the focus back when they close.
+- The button given to `confirmNear` can also be a function returning the current one. Tables rebuild their cells, and the popover moves to the new button.
+- `RowAction` takes `confirm` to ask before running. `weight` defaults to `popover`, under the button or More; `dialog` uses a centered dialog. It waits for `run` and stays open on failure. `QueryTable`, `RowActionsCell` and `SelectionBar` all support it, and `run` receives the checkbox state as an optional argument.
+- `actionMenu` takes a third argument `at`, the position of the right-click, where the confirmation opens. It moves from internal to experimental. Pass `row` as the second argument. Without it the menu can’t tell records apart, and until the action finishes on one record, choosing it for another at the same spot does nothing.
+- `RowActionsCell` takes `paused`. While it returns `true`, presses neither run an action nor ask. It also takes `onAsk`, called just before a confirmation opens. `QueryTable` uses it to make that row the current one. Give every cell of a table the same object as `owner`, and an open confirmation moves to the new button when its cell is rebuilt.
+- `QueryTable` takes `rowKey`, which identifies a record and defaults to the row’s `id`. It is how the table recognizes the same record after a background refresh replaces the row objects.
+- `SelectionBar` takes `rows`, the selected records. A button is disabled while one of them is already running the same action. The bar inside `QueryTable` passes them for you.
+- New `FormPane` (experimental): one layout for drawer forms and full-page forms. The body scrolls, the actions stay at the bottom, and a divider appears above them while more content is below. While `busy` is true the surrounding drawer can’t be closed.
+- `FormActions` takes `hint`, a short note left of the buttons such as Unsaved changes.
+- New `useDrawerLock` (experimental): while saving, `Drawer` doesn’t report `onDismiss` and `DrawerHeader` disables Back, Previous, Next and Close. Inside a `Dialog`, Escape and presses on the scrim do nothing either. `back` and `close` on `PaneHeader` take `disabled`.
+- `Popover` takes `dismissible`. Set it to `false` and Escape, outside presses and the trigger no longer close it.
+- `icon` is now optional on `SidebarItem`. Without it the item is a plain text row that lines up with the group title. Collapsed to a column of icons, the row shows the first character of its label, or `shortLabel` when given.
+- `Sidebar` takes `collapsedAs`. Set it to `hidden` to collapse the whole sidebar to zero width, out of reach of Tab and screen readers. The default `icons` works as before.
+
+### Changed
+
+- Context menus and the `confirmAt` and `confirmNear` popovers opened inside a `Dialog` appear above it instead of under its scrim. While one is open, Escape closes only it; before, the dialog closed too.
+- The `confirmNear` popover follows its button while scrolling, returns focus to the button when it closes, and closes when the button is pressed again, except while it waits for a request. Before, it stayed where it opened, focus was not returned, and pressing the button opened it again.
+- If the user has moved on by the time `onConfirm` of a `ConfirmPopover` settles, the focus stays where they are: a text field, a table, another dialog or menu, another page, or wherever Tab took them. Before, it always went back to the button. In a window without `OverlayScope` at its root, a click on empty space also counts as moving on; wrap a single-window app in `<OverlayScope main>` to tell the two apart.
+- A row action in `QueryTable` stays disabled through a background refresh until it finishes. Before, a refresh enabled the button again and the same record could be submitted twice. Rows with neither an `id` nor a `rowKey` can’t be recognized and work as before.
+- Row actions and batch actions in `QueryTable` share one list of what is running. Until an action finishes on a record, the same `key` can’t run on that record again from the row, the context menu, a batch action or another table showing it. Before, a batch action only watched its own bar, so clearing the selection and picking the same rows ran it twice. Now only the record and the action count, not the wording. While one confirmation waits for its request, you can start another record or another action, even at the same spot with the same question, and a different selection doesn’t have to wait for the previous batch.
+
+### Fixed
+
+- In a real macOS window, focus did not reach the Cancel button when `ConfirmPopover`, `confirmAt` or `confirmNear` opened, so Return did nothing.
+- With `skip` on `ConfirmPopover`, a second press before the first one finished ran the action again.
+
+## 0.5.9 (2026-12-24)
+
+List separators now follow one rule, plus a few additions. No code changes needed; update list screenshots if you compare them.
+
+### Added
+
+- `SectionList` gains `dividers`: fixed-height rows can draw separators too. Preview rows draw them by default.
+- `LoadMoreBar` gains `compact`: a 28-high footer for single-column lists that only shows "8/12"; the update time is in the tooltip.
+- New icons `inbox` and `inbox-filled`.
+
+### Improved
+
+- `SectionList`: a separator is also drawn between a header and its first row. A separator fades out when a row next to it is hovered, selected or the keyboard cursor, and the first one fades out while its header is stuck.
+- Menus (`DropdownMenu`, `SelectMenu`, `Combobox`, `Cascader`, `MenuContent`, context menus) opened with the pointer no longer highlight the first row; a key press brings up the current row.
+- `SidebarGroup` with `slide={false}`: the selected background moves to the new item at once instead of cross-fading.
+
+### Fixed
+
+- `SectionList`: the stuck shadow under a header sometimes stayed after scrolling back to the top.
+
 ## 0.5.8 (2026-12-23)
 
 Charts now morph when their data changes, plus colour and clipping fixes. No code change needed; segments and lines drawn with `brand-soft` come out lighter, so refresh any screenshot baselines.

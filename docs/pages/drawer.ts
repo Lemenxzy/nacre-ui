@@ -20,9 +20,9 @@ export const doc: ComponentDoc = {
     { keys: '⌥↑ / ⌥↓', action: '有 stepper 时上一条 / 下一条，由调用方绑定' },
   ],
   a11y: ['返回、上一条、下一条、关闭都是带读屏名的按钮，悬停有提示。', '拖宽手柄的读屏名由 handleAccessibilityLabel 给。'],
-  dos: ['详情、检查器这类边看列表边看的内容用它', '多级时整栈同宽', '关闭按钮放在头部最右', 'Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块'],
+  dos: ['详情、检查器这类边看列表边看的内容用它', '多级时整栈同宽', '关闭按钮放在头部最右', 'Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块', '抽屉里放表单用 FormPane：正文滚动、按钮行固定，保存中（busy）关不掉；自己排版时调 useDrawerLock(() => saving())'],
   donts: ['需要用户先完成的任务用它（用 Dialog）', '加遮罩压暗页面', '多级时每层不同宽', '自己挂 0 尺寸的 Overlay 接 Esc 与点外面'],
-  related: ['dialog', 'card'],
+  related: ['form-pane', 'dialog', 'card'],
   en: {
     title: 'Drawer',
     summary: 'A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.',
@@ -35,7 +35,7 @@ export const doc: ComponentDoc = {
     },
     keyboard: ['onDismiss hears cancel: the caller goes back one level, or closes the last one', 'Previous / next item when there is a stepper; the caller binds them'],
     a11y: ['Back, Previous, Next and Close are buttons with screen reader names and tooltips.', 'The resize handle’s screen reader name comes from handleAccessibilityLabel.'],
-    dos: ['Use it for details and inspectors read alongside a list', 'Keep every level of a stack the same width', 'Put Close at the far right of the header', 'Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one'],
+    dos: ['Use it for details and inspectors read alongside a list', 'Keep every level of a stack the same width', 'Put Close at the far right of the header', 'Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one', 'For a form in a drawer use FormPane: the body scrolls, the actions stay put, and busy keeps the drawer open while saving; with a layout of your own, call useDrawerLock(() => saving())'],
     donts: ['Use it for tasks the user must finish first (use Dialog)', 'Dim the page behind it', 'Give each level a different width', 'Mount your own zero-size Overlay for Escape and presses outside'],
   },
 }

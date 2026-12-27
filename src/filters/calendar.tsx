@@ -1,5 +1,5 @@
 import { estimateTextWidth } from '../HelpTip'
-import { Text, View, announce, computed, effect, keymap, screenReaderEnabled, signal, untracked, windowSize } from 'nsh'
+import { Text, View, announce, cleanup, computed, effect, keymap, screenReaderEnabled, signal, untracked, windowSize } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { Calendar } from 'nsh/base'
 import { TimeField } from '../TimeField'
@@ -40,7 +40,7 @@ const DAY_TEXT =
 /** 区间由调用方自己画时，每一天是端点、区间内还是悬停预览 */
 type DayPaint = 'edge' | 'inside' | 'preview' | null
 
-function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range: boolean; unavailable: boolean; paint?: (date: string) => DayPaint; onHover?: (date: string | null) => void }) {
+function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range: boolean; unavailable: boolean; drawn: boolean; focusReached: boolean; paint?: (date: string) => DayPaint; onHover?: (date: string | null) => void }) {
   const e = props.entry
   switch (e.kind) {
     case 'previous':
@@ -63,28 +63,36 @@ function CalendarItem(props: { entry: CalendarEntry; multiMonth: boolean; range:
     default:
       const paint = () => e.date && !props.unavailable ? props.paint?.(e.date) : null
       return (
-        <View class="relative w-7 h-7 items-center justify-center" onMouseEnter={() => props.onHover?.(props.unavailable ? null : e.date ?? null)}>
-          <Text
-            class={`w-7 h-7 rounded-(--r-detail-md) text-center leading-7 ${DAY_TEXT}`}
-            classList={{
-              'bg-brand-strong text-brand-foreground': paint() === 'edge',
-              'bg-selected-tint': paint() === 'inside',
-              'bg-hover-tint': paint() === 'preview',
-              'text-muted-foreground': props.unavailable,
-              'group-selected:text-brand-foreground': !props.paint && !props.range,
-            }}
-          >{String(e.value)}</Text>
-          {/* 今天：1pt 环，和实色方块同一个框；已是选中端点（实色底）时不画，实色已经说明了它 */}
-          <View
-            class="absolute inset-0 rounded-(--r-detail-md) border opacity-0"
-            // 单选日历的选中底在外层格子上（selected:），那时环同样让位：换边色不换透明度，免得和 today 的透明度变体打架
-            classList={{ 'group-data-today:opacity-100': paint() !== 'edge', 'border-ring group-selected:border-transparent': !props.paint && !props.range, 'border-ring': !!props.paint || props.range }}
-            style={{ pointerEvents: 'none' }}
-          />
-          <View class="absolute inset-0 rounded-(--r-detail-md) border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
-            <View class="absolute inset-0 rounded-(--r-detail-sm) border border-popover" />
-          </View>
-        </View>
+        <>
+          <If when={props.drawn}>
+            <Text
+              class={`w-7 h-7 rounded-(--r-detail-md) text-center leading-7 ${DAY_TEXT}`}
+              classList={{
+                'bg-brand-strong text-brand-foreground': paint() === 'edge',
+                'bg-selected-tint': paint() === 'inside',
+                'bg-hover-tint': paint() === 'preview',
+                'text-muted-foreground': props.unavailable,
+                'group-selected:text-brand-foreground': !props.paint && !props.range,
+              }}
+              onMouseEnter={() => props.onHover?.(props.unavailable ? null : e.date ?? null)}
+            >{String(e.value)}</Text>
+            {/* 今天：1pt 环，和实色方块同一个框；已是选中端点（实色底）时不画，实色已经说明了它 */}
+            {e.today ? (
+              <View
+                class="absolute inset-0 rounded-(--r-detail-md) border"
+                // 单选日历的选中底在外层格子上（selected:），那时环同样让位
+                classList={{ 'opacity-0': paint() === 'edge', 'border-ring group-selected:border-transparent': !props.paint && !props.range, 'border-ring': !!props.paint || props.range }}
+                style={{ pointerEvents: 'none' }}
+              />
+            ) : null}
+          </If>
+          {/* 焦点环等键盘焦点进了日历再建：两个月有七十格，打开那一帧少建一百多个视图 */}
+          <If when={props.focusReached}>
+            <View class="absolute inset-0 rounded-(--r-detail-md) border-[1.5px] border-ring opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }}>
+              <View class="absolute inset-0 rounded-(--r-detail-sm) border border-popover" />
+            </View>
+          </If>
+        </>
       )
   }
 }
@@ -104,9 +112,17 @@ export type CalendarSkinProps = {
 
 /** 记录页日历的统一皮：标题单行「2026年10月 / Oct 2026」、本地化星期缩写与周起始、28 见方日期格（固定 7 列，间距 4）、今天描边、选中 brand-strong、区间内 selected-tint、邻月 muted */
 export function SkinnedCalendar(props: CalendarSkinProps) {
+  const focusReached = signal(false)
+  // 两个月并排时日期晚一帧画：先出格子，七十段文字放下一帧，免得都挤在打开那一帧。行高写在 rowClass 上，画上文字时不跳动
+  const daysDrawn = signal(untracked(() => (props.numberOfMonths ?? 1) === 1))
+  if (!untracked(daysDrawn)) {
+    const frame = requestAnimationFrame(() => daysDrawn.set(true))
+    cleanup(() => cancelAnimationFrame(frame))
+  }
   return (
     <Calendar
       testID={props.testID}
+      onFocusIn={() => focusReached.set(true)}
       range={props.range}
       numberOfMonths={props.numberOfMonths ?? 1}
       firstDayOfWeek={firstDayOfWeek()}
@@ -118,7 +134,7 @@ export function SkinnedCalendar(props: CalendarSkinProps) {
       headerClass="flex-row items-center justify-between h-7 mb-1"
       bodyClass="flex-row gap-4"
       monthClass="gap-1"
-      rowClass="flex-row gap-1"
+      rowClass="flex-row gap-1 min-h-7"
       itemClass={props.range || props.paint ? ITEM_CLASS : SINGLE_ITEM_CLASS}
       renderItem={(entry) => (
         <CalendarItem
@@ -126,6 +142,8 @@ export function SkinnedCalendar(props: CalendarSkinProps) {
           multiMonth={(props.numberOfMonths ?? 1) > 1}
           range={props.range === true}
           unavailable={!!props.maxDate && !!entry.date && entry.date > props.maxDate}
+          drawn={daysDrawn()}
+          focusReached={focusReached()}
           paint={props.paint}
           onHover={props.onHoverDate}
         />

@@ -1,11 +1,11 @@
 import { Text, View, host, mount, signal } from 'nsh'
-import { Document, Paragraph, createRichEditor, defineExtension } from 'nsh/base'
+import { Document, Paragraph, RichEditorPlugin, createRichEditor, defineExtension } from 'nsh/base'
 import type { RichTransactionJSON } from 'nsh/base'
 import { FixedTextField } from 'nacre-ui'
 import type { FixedTextValue } from 'nacre-ui'
 
 /**
- * 界面脚本忙的时候，按键会攒着一起到。按键和编辑器都是真的，这里只把编辑器交来的改动扣下再放行。
+ * 界面脚本忙的时候，按键会攒着一起到。按键和编辑器都是真的，这里只把编辑器交来的改动和截住的 ⌘Delete 扣下再放行。
  * 打进第一个字之后开始数，先照常放行 `pass` 笔，用来摆好光标。之后两种放法：
  * `hold`：攒够这么多笔，隔一会儿一次放完；
  * `lag`：第 i 笔按下时前面还剩几笔没放（JSON 数组），时钟换成计数器，结果和按得多快无关
@@ -23,6 +23,22 @@ const settle = (keep: number) => {
   while (queue.length > keep) queue.shift()!()
 }
 
+const take = (run: () => void) => {
+  if (state() !== '扣着' || pass-- > 0) return run()
+  queue.push(run)
+  arrived += 1
+  if (lag) {
+    settle(lag[arrived] ?? 0)
+    if (arrived === lag.length) state.set('都到了')
+  } else if (arrived === hold) {
+    // 脚本缓过来总在最后一个键之后
+    setTimeout(() => {
+      settle(0)
+      state.set('都到了')
+    }, 30)
+  }
+}
+
 const text = defineExtension({ name: 'text', node: { group: 'inline' } })
 const proto = Object.getPrototypeOf(createRichEditor({ extensions: [Document, Paragraph, text] }))
 const original = Object.getOwnPropertyDescriptor(proto, 'dispatchTransaction')!
@@ -31,22 +47,14 @@ Object.defineProperty(proto, 'dispatchTransaction', {
   set(handler: ((tr: RichTransactionJSON) => void) | null) {
     original.set!.call(this, handler && ((made: RichTransactionJSON) => {
       const tr = lag ? { ...made, time: tick++ } : made
-      if (state() !== '扣着' || pass-- > 0) return handler(tr)
-      queue.push(() => handler(tr))
-      arrived += 1
-      if (lag) {
-        settle(lag[arrived] ?? 0)
-        if (arrived === lag.length) state.set('都到了')
-      } else if (arrived === hold) {
-        // 脚本缓过来总在最后一个键之后
-        setTimeout(() => {
-          settle(0)
-          state.set('都到了')
-        }, 30)
-      }
+      take(() => handler(tr))
     }))
   },
 })
+const captureKeys = RichEditorPlugin.prototype.captureKeys
+RichEditorPlugin.prototype.captureKeys = function (names, handler) {
+  return captureKeys.call(this, names, names.includes('Meta-Delete') ? (key) => take(() => handler(key)) : handler)
+}
 
 const value = signal<FixedTextValue>({ before: String(host.params.before ?? 'ab'), after: String(host.params.after ?? 'cd') })
 const changed = (next: FixedTextValue) => {

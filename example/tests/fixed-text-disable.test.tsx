@@ -58,3 +58,33 @@ test('禁用的空框也显示占位，和启用时在同一处', async () => {
   await app.waitFor('text:在前后写')
   expect(app.layout('text:在前后写')).toEqual(place)
 })
+
+test('正在编辑时被禁用、恢复后重新编辑再离开：每次离开各报一次失焦', async () => {
+  const app = await openField({ disabled: true })
+  const reports = () => app.accessibility('id:focus')?.name ?? ''
+  await app.press('id:toggle')
+  await app.type('id:field', 'x')
+  expect(reports()).toBe('得')
+  await app.keyboard.press('enter')
+  await app.wait(100)
+  expect(app.enabled('id:field')).toBe(false)
+  expect(reports()).toBe('得失')
+  await app.press('id:toggle')
+  await app.wait(100)
+  await app.type('id:field', 'y')
+  await app.type('id:note', 'q')
+  await app.wait(100)
+  expect(reports()).toBe('得失得失')
+})
+
+test('正在编辑时按 Esc 关掉对话框：报一次失焦', async () => {
+  const app = await openField({ disabled: true })
+  await app.press('id:open-dialog')
+  await app.waitFor('id:in-dialog')
+  await app.type('id:in-dialog', 'x')
+  expect(app.accessibility('id:focus')?.name).toBe('进')
+  await app.keyboard.press('escape')
+  await app.wait(500)
+  expect(app.layout('id:in-dialog') ?? null).toBe(null)
+  expect(app.accessibility('id:focus')?.name).toBe('进出')
+})

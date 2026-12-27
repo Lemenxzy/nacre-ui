@@ -456,6 +456,156 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.15 (2026-12-27)
+
+Charts for reports: two axes, reference lines, values on the chart, and a donut you can point at. Most code written for 0.5.14 needs no change; the default donut colors changed, so check “Improved” if you put a legend beside one.
+
+### Added
+
+- Added `ComboChart` (experimental): bars, lines, areas, stacks, and bars with a line on a second axis. Negative values go below 0, stacks pile the two signs apart, and the zeros of two axes line up. It draws reference lines and marks the data that misses them, can write values on the chart, and shows or hides a series from the legend. Pointer, arrow keys and screen readers all step through every series with its value, unit, comparison and distance to the target.
+- Added `ChartFrame` (experimental): wraps any chart so that loading, empty, failed and not ready take the same space; a failure can be retried.
+- `DonutChart` gains `onActiveChange`, `onOpen` and `active`: segments can be pointed at, pressed and reached with the arrow keys, and the lit one can be set from outside. New `labels` writes names and shares outside the ring and switches to a list when there are many segments or little space, with no limit on segments. Also `unit`, `formatValue`, `class`, and any `color` per segment.
+- `ChartLegend` gains `active`, `onActiveChange` and `onOpen` to link both ways with a donut, `class` (it scrolls when given a height), and any `color` per row.
+- `BarList` gains `target`: one target line through all the rows; rows that miss it turn to the alert color with ▼ or ▲, and rows slide when the order changes. Also `onOpen`, and any `color` per row.
+- `Sparkline` gains `labels`, `formatValue` and `readout`: point at it or use the arrow keys to read the time and value of each point; the readout floats beside the line and takes no space. On touch, screen readers read every point.
+- Added `createSeriesColors` and `chartPalette` (experimental): 24 default series colors for light and dark. Series without a color take them in order and avoid the ones already chosen. Use it to share one set of colors across charts.
+
+### Improved
+
+- `DonutChart`: when several segments have no `tone`, each takes a different default color; they used to be all brand and looked the same. A single segment is still brand. If a `ChartLegend` sits beside it and neither is given colors, change the code: a legend without colors is still all brand and no longer matches the ring. Create one `createSeriesColors` and pass its `color` to both, or set the colors on both sides.
+- `RetryRow`: `onRetry` can be left out; the row then hides Retry, and `actions` still work.
+- `EscapeClose` (internal): it now gives a function that returns the current close function, or `undefined` when no close handler was given. If you read it directly, change `close?.()` after `const close = EscapeClose()` to `close()?.()`. Nothing to change if you only use dialogs, drawers, popovers and fields.
+
+### Fixed
+
+- `DonutChart`: when all the data went to 0 or was cleared, a full circle in the last segment’s color stayed on the ring and read as 100%; now only the track is left.
+- Collapsed `FilterBar` no longer shows the Filter button when there is no field to pick (all fields live in the keyword box). It used to open an empty "No options" panel.
+- `SeparatedText`: with a `tooltip` and more parts than fit, the whole app crashed (engine `invalid key`). The tooltip now sits on an outer `View`, and the classes that size the line in its parent (`flex-1`, `shrink`, `min-w-0` and the like) move to that view. Usage is unchanged.
+- `CommandPalette`: the result count in the footer only counts rows you can pick; disabled notice rows such as “No customers found” are no longer counted.
+
+## 0.5.14 (2026-12-26)
+
+Two new skins and a few small APIs, plus some performance work. No code changes needed.
+
+### Added
+
+- `RetryRow` takes `actions`: secondary actions to the left of Retry, such as an icon button that copies the error details.
+- `toast.dismiss` accepts a `key` as well as an id. It closes the toast shown with that `key`, or does nothing if it’s already gone. Failure toasts on phones never close by themselves, so use this once the problem is resolved.
+- New skins `ocean` and `rose`: they change only the brand layer and keep the lightness relationships of the existing skins. `theme-import.ts` and `get_tokens` in the csp-ui MCP accept both names.
+
+### Changed
+
+- On desktop and web, a `toast` with an action grows with its content, from 356 up to 480 wide, in windows at least 1440 wide, so a longer button label (English, Japanese) no longer squeezes the title onto two lines. Toasts without an action, and all toasts in narrower windows, stay 356; phones are unchanged.
+
+### Performance
+
+- The `loader` spinner of `Icon` and the pulse of `Skeleton`, `SkeletonRows`, `PanelLoading` and the `QueryTable` skeleton are capped at 30 fps; they used to draw at the screen's refresh rate all the time.
+- `SeparatedText`: when only the text changes (a duration that ticks every second, say), the whole line and its dots are no longer rebuilt; only that piece of text is replaced.
+- `Tag`: when the text is truncated, changing it no longer rebuilds the hover tooltip, and an open tooltip is no longer closed by it.
+- Calendar (date and date range pickers): the frame that opens it creates almost half as many views, and the focus ring is built only once keyboard focus reaches the calendar. With two months side by side the days draw one frame later; the settled picture and the public props are unchanged.
+
+## 0.5.13 (2026-12-25)
+
+Fixes only; code written for 0.5.12 needs no change.
+
+### Fixed
+
+- `DockTabs`: a panel dropped in the 4-point gap between two tabs no longer falls back to where it was; it goes in where the insertion line is. It was easiest to hit in a narrow bar that scrolls during the drag.
+- `DockTabs`: when the first panel of a joined tab is dropped on the insertion line to its left, `before` in `onDetach` is no longer the dragged panel itself but the first panel left in that tab; looking the dragged panel up used to put it in the wrong place. Dropping a single tab on the right half of the one before it changes nothing, so `onDetach` is no longer called.
+
+## 0.5.12 (2026-12-25)
+
+Fixes three problems in `FixedTextField`. No code change needed.
+
+### Fixed
+
+- Disabling the field while it is being edited, or closing the dialog or drawer it is in, now calls `onBlur`, as `TextField` does. Before, it did not, and closing the command palette could hand the focus back to a field that could no longer be edited.
+- When keys were pressed faster than the interface could keep up, ⌘Delete among them sometimes deleted too little. Fixed while the text fits on one line; on wrapped text it can still happen, and can be undone.
+- When keys were pressed faster than the interface could keep up, ⌥Delete among them threw an error if it reached past the fixed text into the middle of an emoji. It now stops before that emoji.
+
+## 0.5.11 (2026-12-25)
+
+The table footer is now a single quiet line, and there are a few additions. No code changes needed; update assertions on its text or height, and screenshots if you compare them.
+
+### Added
+
+- `AiMark`: a mark made of seven dots, used only for AI, with rest, think, search, write, done and fail states. New icon `ai`.
+- New semantic colors `ai` and `ai-dot`, only for the AI mark and fields waiting for AI.
+- `Button` and `IconButton` gain `loadingIcon`, shown in place of the spinner while loading.
+- `Shimmer` gains `placement`: `edge` sweeps a thin light along the bottom edge, for fields waiting for AI. The default, `fill`, is unchanged.
+- New `ShimmerText`: text such as “Thinking” with a band of light sweeping across it while work is under way.
+- `QueryTable`'s `loadMore` and `pager`, `LoadMoreBar` and `Pager` gain `updateFailed`: the footer says “Update failed” when a refresh fails and the table still shows the old data.
+- `RowActionsCell` takes `onFocusIn`, called when focus lands on one of its buttons. `QueryTable` uses it to know that a control inside a row has the focus.
+
+### Improved
+
+- The table footer is 28 high instead of 48, with `xs` controls. Touch is unchanged.
+- The count reads “200 / 450” while rows remain, “450 total” once loaded and “200+” when the total is unknown. `Pager` reads “1–20 / 120”, or “N total” for a single page.
+- The update time is in the tooltip of the count. It appears on the left only while updating, after a failed update or when the data is more than 5 minutes old.
+- `SelectionBar` buttons have no fill and match the footer height; the count reads “N selected”.
+
+### Fixed
+
+- `QueryTable`: with no current row yet, More in the first row, and menus and dialogs in its custom cells, closed as soon as they opened and needed a second press. Opening one in another row, opening a popover in a cell, or closing a select in a cell with Escape marked the first row as the current one. On NSH 0.11.0, More already stays open on the first press; what remains there is the first row being marked after Escape closes the menu. Earlier versions of NSH have both.
+- `QueryTable`: tabbing to a row action in the first row lost the focus, and Enter did nothing. The focus now stays on the button, Enter runs the action, and the first row isn’t made the current one.
+
+## 0.5.10 (2026-12-25)
+
+Code written for 0.5.9 needs no change. Menus and confirmations inside a dialog and `confirmNear` behave differently, and so do row and batch actions in a table. `ConfirmPopover` also handles focus differently after a wait. The five changes are listed under Changed.
+
+### Added
+
+- `confirmDialog`, `confirmAt` and `confirmNear` take `onConfirm` and `errorText` to wait for a request. While it is pending the confirm button spins, repeat presses are ignored, and Cancel, Escape and outside presses do nothing. Success closes the confirmation; a failure keeps it open with the reason, to retry or cancel. Until the request settles, asking for the same operation again shows nothing and resolves as cancelled, even if another confirmation has replaced the first one, and on phones too. If the user has moved on by then (to a text field, a button, a table, or a dialog or menu opened later), the result doesn’t take the focus and Return doesn’t retry. For a `confirmAt` or `confirmNear` opened from a kept-alive page (`Activity`), switching to another page counts too, also when the page is inside a dialog. `confirmDialog` covers the whole window, so switching the page beneath it doesn’t count unless a field on the new page takes the keyboard. Phones use the system alert, which has no spinner and is shown again after a failure.
+- The same three take `key`, which names the operation, such as `rule:12:delete`. The same key is the same operation, whichever window asks and however it is worded. Without a key, two requests are the same only in the same window with the same title, description and anchor (button or point). Pass one when several records share the same wording; otherwise the second record does nothing until the first settles.
+- The same three take `alternative` (a third button, such as Don’t save) and `checkbox`. With either one they resolve to `{ action, checked }`, or `null` when cancelled; without them they still resolve to a boolean. The system alert on phones has no room for a checkbox, so `checked` is always `false` there.
+- `ConfirmPopover` takes `errorText`, `alternative`, `checkbox` and `anchor`, and passes the checkbox state to `onConfirm`. Without `errorText` it still closes on failure.
+- `confirmDialog`, `confirmAt` and `confirmNear` take `returnFocus`, a function returning the view that gets the focus back when they close.
+- The button given to `confirmNear` can also be a function returning the current one. Tables rebuild their cells, and the popover moves to the new button.
+- `RowAction` takes `confirm` to ask before running. `weight` defaults to `popover`, under the button or More; `dialog` uses a centered dialog. It waits for `run` and stays open on failure. `QueryTable`, `RowActionsCell` and `SelectionBar` all support it, and `run` receives the checkbox state as an optional argument.
+- `actionMenu` takes a third argument `at`, the position of the right-click, where the confirmation opens. It moves from internal to experimental. Pass `row` as the second argument. Without it the menu can’t tell records apart, and until the action finishes on one record, choosing it for another at the same spot does nothing.
+- `RowActionsCell` takes `paused`. While it returns `true`, presses neither run an action nor ask. It also takes `onAsk`, called just before a confirmation opens. `QueryTable` uses it to make that row the current one. Give every cell of a table the same object as `owner`, and an open confirmation moves to the new button when its cell is rebuilt.
+- `QueryTable` takes `rowKey`, which identifies a record and defaults to the row’s `id`. It is how the table recognizes the same record after a background refresh replaces the row objects.
+- `SelectionBar` takes `rows`, the selected records. A button is disabled while one of them is already running the same action. The bar inside `QueryTable` passes them for you.
+- New `FormPane` (experimental): one layout for drawer forms and full-page forms. The body scrolls, the actions stay at the bottom, and a divider appears above them while more content is below. While `busy` is true the surrounding drawer can’t be closed.
+- `FormActions` takes `hint`, a short note left of the buttons such as Unsaved changes.
+- New `useDrawerLock` (experimental): while saving, `Drawer` doesn’t report `onDismiss` and `DrawerHeader` disables Back, Previous, Next and Close. Inside a `Dialog`, Escape and presses on the scrim do nothing either. `back` and `close` on `PaneHeader` take `disabled`.
+- `Popover` takes `dismissible`. Set it to `false` and Escape, outside presses and the trigger no longer close it.
+- `icon` is now optional on `SidebarItem`. Without it the item is a plain text row that lines up with the group title. Collapsed to a column of icons, the row shows the first character of its label, or `shortLabel` when given.
+- `Sidebar` takes `collapsedAs`. Set it to `hidden` to collapse the whole sidebar to zero width, out of reach of Tab and screen readers. The default `icons` works as before.
+
+### Changed
+
+- Context menus and the `confirmAt` and `confirmNear` popovers opened inside a `Dialog` appear above it instead of under its scrim. While one is open, Escape closes only it; before, the dialog closed too.
+- The `confirmNear` popover follows its button while scrolling, returns focus to the button when it closes, and closes when the button is pressed again, except while it waits for a request. Before, it stayed where it opened, focus was not returned, and pressing the button opened it again.
+- If the user has moved on by the time `onConfirm` of a `ConfirmPopover` settles, the focus stays where they are: a text field, a table, another dialog or menu, another page, or wherever Tab took them. Before, it always went back to the button. In a window without `OverlayScope` at its root, a click on empty space also counts as moving on; wrap a single-window app in `<OverlayScope main>` to tell the two apart.
+- A row action in `QueryTable` stays disabled through a background refresh until it finishes. Before, a refresh enabled the button again and the same record could be submitted twice. Rows with neither an `id` nor a `rowKey` can’t be recognized and work as before.
+- Row actions and batch actions in `QueryTable` share one list of what is running. Until an action finishes on a record, the same `key` can’t run on that record again from the row, the context menu, a batch action or another table showing it. Before, a batch action only watched its own bar, so clearing the selection and picking the same rows ran it twice. Now only the record and the action count, not the wording. While one confirmation waits for its request, you can start another record or another action, even at the same spot with the same question, and a different selection doesn’t have to wait for the previous batch.
+
+### Fixed
+
+- In a real macOS window, focus did not reach the Cancel button when `ConfirmPopover`, `confirmAt` or `confirmNear` opened, so Return did nothing.
+- With `skip` on `ConfirmPopover`, a second press before the first one finished ran the action again.
+
+## 0.5.9 (2026-12-24)
+
+List separators now follow one rule, plus a few additions. No code changes needed; update list screenshots if you compare them.
+
+### Added
+
+- `SectionList` gains `dividers`: fixed-height rows can draw separators too. Preview rows draw them by default.
+- `LoadMoreBar` gains `compact`: a 28-high footer for single-column lists that only shows "8/12"; the update time is in the tooltip.
+- New icons `inbox` and `inbox-filled`.
+
+### Improved
+
+- `SectionList`: a separator is also drawn between a header and its first row. A separator fades out when a row next to it is hovered, selected or the keyboard cursor, and the first one fades out while its header is stuck.
+- Menus (`DropdownMenu`, `SelectMenu`, `Combobox`, `Cascader`, `MenuContent`, context menus) opened with the pointer no longer highlight the first row; a key press brings up the current row.
+- `SidebarGroup` with `slide={false}`: the selected background moves to the new item at once instead of cross-fading.
+
+### Fixed
+
+- `SectionList`: the stuck shadow under a header sometimes stayed after scrolling back to the top.
+
 ## 0.5.8 (2026-12-23)
 
 Charts now morph when their data changes, plus colour and clipping fixes. No code change needed; segments and lines drawn with `brand-soft` come out lighter, so refresh any screenshot baselines.
@@ -1066,11 +1216,11 @@ export function ButtonCustomIcon() {
 
 ### Submitting
 
-While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change.
+While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change. loadingIcon puts your own icon in place of the loader (it receives size and color like an icon render function); everything else stays the same.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button } from 'nacre-ui'
+import { AiMark, Button } from 'nacre-ui'
 
 export function ButtonLoading() {
   const busy = signal(false)
@@ -1085,6 +1235,9 @@ export function ButtonLoading() {
       </Button>
       <Button variant="outline" loading>
         Syncing
+      </Button>
+      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        Generating
       </Button>
     </View>
   )
@@ -1219,6 +1372,7 @@ export function ReplyEditor() {
 | `tone` | `ButtonTone` | — | Semantic color treatment for the action. |
 | `disabled` | `boolean` | — | Prevents activation and exposes the disabled state to assistive technology. |
 | `loading` | `boolean` | — | Shows a spinner before the label and prevents another activation during submission. |
+| `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the icon size and color and keeps the same slot, so the label does not move. Without it the spinner is shown. |
 | `onPress` | `(event: PressEvent) => void` | — | Receives the press event, including modifier keys. |
 | `round` | `boolean` | — | Uses a pill shape. |
 | `testID` | `string` | — | Test identifier for the root button. |
@@ -2125,16 +2279,174 @@ export function IconCatalog() {
 
 ---
 
-# Motion
+# AiMark
 
-> Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.
+> A mark made of seven dots, used only for AI. A neutral hexagon at rest; the dots change formation in color while thinking, searching and writing, then form a check when done or a cross on failure.
 
-Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer
+Status: stable, Components: AiMark
 
 ## Import
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer } from 'nacre-ui'
+import { AiMark } from 'nacre-ui'
+```
+
+## Six states
+
+rest (default) is still; think moves between a hexagon, a triangle and a cluster, and each time the dots gather the center flashes and passes its light outward; search sweeps the center dot from side to side, and the dots it passes light up and cool slowly, leaving a fading trail; write lays the dots out as three lines of text, the newest one brightest; done forms a check and fail a cross, each playing once and then holding. rest and fail use color (muted-foreground by default). While working, the leading dot and dots that have just lit up use the semantic color ai and the others ai-dot; done is all ai. None of them follow the brand color. size works as on Icon, 16 by default. The mark is this library’s own; there is no upstream component to follow.
+
+```tsx
+import { Text, View } from 'nsh'
+import { AiMark, TEXT_SIZE } from 'nacre-ui'
+
+export function AiMarkUsage() {
+  const states = () => [
+    { state: 'rest', label: 'At rest' },
+    { state: 'think', label: 'Thinking' },
+    { state: 'search', label: 'Searching' },
+    { state: 'write', label: 'Writing' },
+    { state: 'done', label: 'Done' },
+    { state: 'fail', label: 'Failed' },
+  ] as const
+  return (
+    <View class="flex-row flex-wrap gap-6">
+      <Each of={states()}>
+        {(item) => (
+          <View class="items-center gap-2">
+            <View class="flex-row items-center gap-3">
+              <AiMark testID={`ai-mark-${item().state}`} state={item().state} size={64} />
+              <AiMark state={item().state} />
+            </View>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{item().label}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Following progress
+
+Change state on the same AiMark and it moves smoothly from its current formation to the new one. Mounted directly in a state, it starts from the resting hexagon.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { AiMark, Button, TEXT_SIZE } from 'nacre-ui'
+import type { AiMarkProps } from 'nacre-ui'
+
+export function AiMarkSequence() {
+  const steps = (): { state: NonNullable<AiMarkProps['state']>; label: string; hold: number }[] => [
+    { state: 'rest', label: 'Smart reply', hold: 0 },
+    { state: 'think', label: 'Thinking', hold: 3400 },
+    { state: 'search', label: 'Searching the knowledge base', hold: 2800 },
+    { state: 'write', label: 'Writing the answer', hold: 3000 },
+    { state: 'done', label: 'Answer ready', hold: 0 },
+  ]
+  const at = signal(0)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const go = (index: number) => {
+    at.set(index)
+    const { hold } = steps()[index]
+    if (hold) timer = setTimeout(() => go(index + 1), hold)
+  }
+  cleanup(() => clearTimeout(timer))
+  return (
+    <View class="flex-row items-center gap-4">
+      <Button testID="ai-mark-play" variant="outline" disabled={steps()[at()].hold > 0} onPress={() => go(1)}>
+        Play
+      </Button>
+      <View class="flex-row items-center gap-2">
+        <AiMark testID="ai-mark-sequence" state={steps()[at()].state} size={20} />
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{steps()[at()].label}</Text>
+      </View>
+    </View>
+  )
+}
+```
+
+### Inside buttons
+
+Pass it to icon at rest and to loadingIcon to replace the spinner while working. Hand over the button’s color as well, so the color carries on when the icons swap. Button and IconButton work the same way: the button still ignores presses and reads as busy.
+
+```tsx
+import { View, signal } from 'nsh'
+import { AiMark, Button, IconButton } from 'nacre-ui'
+import type { ColorToken } from 'nacre-ui'
+
+export function AiMarkInButtons() {
+  const busy = signal(false)
+  const run = () => {
+    busy.set(true)
+    setTimeout(() => busy.set(false), 4000)
+  }
+  const mark = (state: { size: number; color: ColorToken }) => <AiMark size={state.size} color={state.color} />
+  const working = (state: { size: number; color: ColorToken }) => <AiMark testID="ai-mark-loading" state="write" size={state.size} color={state.color} />
+  return (
+    <View class="flex-row items-center gap-2">
+      <Button testID="ai-mark-button" icon={mark} loadingIcon={working} loading={busy()} onPress={run}>
+        Fill with AI
+      </Button>
+      <IconButton testID="ai-mark-icon-button" icon={mark} loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} loading={busy()} label="Generate with AI" onPress={run} />
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- Not in the accessibility tree by default (decorative); pass accessibilityLabel when the icon carries meaning on its own, and think, search and write are then exposed as busy too.
+- Say what is happening, and whether it worked, in text next to it; don’t rely on the icon alone; ShimmerText suits that text.
+- With Reduce Motion it shows the still formation of each state, in the same colors. The animation stops while the app is in the background (minimized, fully covered or hidden) and plays again when it is visible.
+
+## Do / Don’t
+
+**Do**
+
+- Use it only for things related to AI
+- Keep one moving icon per area
+- Use think when you can’t tell thinking from searching
+
+**Don’t**
+
+- Use it as a generic loading icon
+- Use the ai or ai-dot color for text, button fills, tags or borders
+
+## API
+
+### AiMark
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `state` | `'rest' \| 'think' \| 'search' \| 'write' \| 'done' \| 'fail'` | `'rest'` | rest（默认）静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住 |
+| `size` | `number` | `16` | 同 Icon 的 size，默认 16。 |
+| `color` | `ColorToken` | `'muted-foreground'` | rest 与 fail 的颜色 token，默认 muted-foreground；其余状态固定用 ai 与 ai-dot |
+| `testID` | `string` | — |  |
+| `accessibilityLabel` | `string` | — | 图标单独表达含义时给，才会进读屏树。 |
+
+\* required
+
+## Related
+
+- Icon (icon)
+- Button (button)
+- IconButton (icon-button)
+- Motion (motion)
+
+---
+
+# Motion
+
+> Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.
+
+Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText
+
+## Import
+
+```tsx
+import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
 ```
 
 ## Enter
@@ -2388,6 +2700,70 @@ export function MotionShimmer() {
 }
 ```
 
+### Bottom edge
+
+placement="edge" is for fields waiting for AI: a 2pt light sweeps along the bottom edge only, from ai-dot to ai, clipped to the rounded corners. Wrap just the input, not its label or help text.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Shimmer, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerEdge() {
+  const active = signal(true)
+  const fields = () => ['Category', 'Resolution']
+  return (
+    <View class="gap-3 w-80">
+      <Button testID="demo-shimmer-edge-toggle" class="self-start" onPress={() => active.update((on) => !on)}>
+        {active() ? 'Stop' : 'Start'}
+      </Button>
+      <Each of={fields()} key={(label) => label}>
+        {(label, i) => (
+          <View class="gap-1.5">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label()}</Text>
+            <Shimmer placement="edge" active={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
+              <View class="h-8 px-3 justify-center rounded-md bg-muted">
+                <Text class={`${TEXT_SIZE.body} text-foreground`}>{active() ? '' : 'Withdrawal progress'}</Text>
+              </View>
+            </Shimmer>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
+### ShimmerText
+
+For text that says work is under way, such as “Thinking”: muted-foreground normally, and while active a band of foreground sweeps from left to right every 2 seconds. Put it next to AiMark to say what the mark is doing. class works as on a plain Text, and wrapping and truncation match; the band does not jump back when the text changes. It stops while the app is in the background, shows plain muted text with Reduce Motion, and screen readers read it once.
+
+```tsx
+import { View, signal } from 'nsh'
+import { AiMark, Button, ShimmerText, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionShimmerText() {
+  const active = signal(true)
+  const searching = signal(false)
+  const label = () => (searching() ? 'Searching the knowledge base' : 'Thinking')
+  return (
+    <View class="gap-3 items-start">
+      <View class="flex-row gap-2">
+        <Button testID="demo-shimmer-text-toggle" onPress={() => active.update((on) => !on)}>
+          {active() ? 'Stop' : 'Start'}
+        </Button>
+        <Button testID="demo-shimmer-text-change" variant="outline" onPress={() => searching.update((on) => !on)}>
+          Change text
+        </Button>
+      </View>
+      <View class="flex-row items-center gap-2">
+        <AiMark state={active() ? (searching() ? 'search' : 'think') : 'rest'} />
+        <ShimmerText testID="demo-shimmer-text" text={label()} active={active()} class={TEXT_SIZE.body} />
+      </View>
+    </View>
+  )
+}
+```
+
 ### Chevron
 
 A disclosure’s arrow: right when collapsed, springing 90° clockwise to point down when expanded.
@@ -2525,10 +2901,22 @@ export function MotionChevron() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `active` * | `boolean` | — | 为真时光带循环扫过；变假立刻收起 |
+| `placement` | `'fill' \| 'edge'` | — | fill（默认）光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段 |
 | `index` | `number` | — | 同一组里的第几块：起步按序错开，几块连起来是一道斜着走的波 |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
+
+\* required
+
+### ShimmerText
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `text` * | `string` | — |  |
+| `active` * | `boolean` | — | 为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字 |
+| `class` | `string` | — | 字号、字重、截断和布局，和写在普通 Text 上一样；颜色固定是 muted-foreground |
+| `testID` | `string` | — |  |
 
 \* required
 
@@ -2593,11 +2981,11 @@ export function IconButtonVariants() {
 
 ### States
 
-Toggles use pressed to show they’re on, and also pass expanded when they open or close a panel; disabled and loading both block presses, and loading swaps the icon for a spinner; dot is an indicator in the top-right corner (new results to see), with no number.
+Toggles use pressed to show they’re on, and also pass expanded when they open or close a panel; disabled and loading both block presses, and loading swaps the icon for a spinner (loadingIcon swaps in your own icon instead); dot is an indicator in the top-right corner (new results to see), with no number.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { IconButton } from 'nacre-ui'
+import { AiMark, IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
@@ -2606,6 +2994,7 @@ export function IconButtonStates() {
       <IconButton icon="sidebar-right" label="Hide right panel" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
       <IconButton icon="download" label="Download" disabled />
       <IconButton icon="refresh" label="Refresh" loading />
+      <IconButton icon="refresh" label="Regenerate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label="Export records" dot />
     </View>
   )
@@ -2753,6 +3142,7 @@ export function IconButtonShortcut() {
 | `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
 | `disabled` | `boolean` | — |  |
 | `loading` | `boolean` | — | 进行中：图标换成转圈，不可再点（刷新） |
+| `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `iconColor` | `ColorToken` | — |  |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `testID` | `string` | — |  |
@@ -4090,7 +4480,7 @@ export function FieldAction() {
 
 ### Form buttons: FormActions
 
-Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, cancel is always secondary, and the submit label, busy and disabled states are configurable; leading holds an unsaved-changes hint or a secondary action. Dialogs lay out their buttons with the Dialog footer.
+Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, cancel is always secondary, and the submit label, busy and disabled states are configurable; hint is a short note left of the buttons (unsaved changes) and leading holds a secondary action. Dialogs lay out their buttons with the Dialog footer. For a bar fixed to the bottom of a page or drawer, use FormPane.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -4237,7 +4627,8 @@ export function FieldHorizontal() {
 | `cancelLabel` | `string` | — | 取消按钮文案，默认「取消」 |
 | `cancelTestID` | `string` | — |  |
 | `cancelDisabled` | `boolean` | — | 只禁取消（没有改动时取消无意义） |
-| `leading` | `JSX.Element` | — | 按钮左边：未保存提示、出错提示、「重新生成」这类次要动作；按钮始终靠右 |
+| `hint` | `string` | — | A short note left of the buttons, such as Unsaved changes. It truncates before the buttons move. |
+| `leading` | `JSX.Element` | — | 按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右 |
 | `size` | `'sm' \| 'md'` | `'sm'` | 默认 sm（右栏、浮层里的内联表单）；整页设置用 md。手机端给了就用，不给是 md |
 | `class` | `string` | — |  |
 | `testID` | `string` | — |  |
@@ -8281,14 +8672,14 @@ export function StatCardStates() {
 
 # Charts
 
-> Read-only dashboard charts: ColumnChart and LineChart for amounts over time, BarList and DonutChart (with a ChartLegend) for shares across categories, Sparkline for a trend beside a number, and ProgressRing for one ratio. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.
+> Charts for dashboards and reports. ColumnChart and LineChart show one amount over time; ComboChart is the report chart, with bars, lines, stacks, two axes, reference lines and value labels. BarList and DonutChart (with a ChartLegend) show shares across categories, Sparkline a trend beside a number, and ProgressRing one ratio. ChartFrame wraps any of them and keeps the same space while loading, empty, failed or not ready. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.
 
-Status: experimental, Components: ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing
+Status: experimental, Components: ColumnChart, LineChart, ComboChart, BarList, DonutChart, ChartLegend, Sparkline, ProgressRing, ChartFrame
 
 ## Import
 
 ```tsx
-import { ColumnChart, BarList, LineChart, Sparkline, DonutChart, ChartLegend, ProgressRing } from 'nacre-ui'
+import { ColumnChart, LineChart, ComboChart, BarList, DonutChart, ChartLegend, Sparkline, ProgressRing, ChartFrame } from 'nacre-ui'
 ```
 
 ## Column chart
@@ -8314,7 +8705,7 @@ export function ColumnChartUsage() {
   const readout = () => {
     const i = active()
     const d = i === null ? peak() : data()[i]
-    return i === null ? [`$Busiest ${d.label}`, `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
+    return i === null ? [['Busiest', d.label].join(' '), `${d.value}${unit()}`] : [d.label, `${d.value}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
@@ -8385,7 +8776,7 @@ export function LineChartUsage() {
   const unit = () => ' chats'
   const readout = () => {
     const i = active()
-    return i === null ? [`$Today ${CHATS.reduce((a, b) => a + b, 0)}${unit()}`] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
+    return i === null ? [['Today', `${CHATS.reduce((a, b) => a + b, 0)}${unit()}`].join(' ')] : [HOUR_LABELS[i], `${CHATS[i]}${unit()}`]
   }
   return (
     <View class="w-110 max-w-full gap-3">
@@ -8441,19 +8832,148 @@ export function LineChartCompare() {
 }
 ```
 
+### Bars and a line on two axes
+
+Amounts as bars, a ratio as a line, compared slot by slot. Bars read on the left axis and the line on the right one; the legend names each unit and side. Point at a slot and the readout gives every series, the change from the compare period, and the distance to the target. Press a legend item to show or hide a series: the ticks fit what is left, and reference lines that belonged to it fade. New data morphs from the current shape.
+
+```tsx
+import { Button, ComboChart } from 'nacre-ui'
+import { View, signal } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const ANSWERED = [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]
+
+const SCORE = [82, 88, 91, 86, 79, null, 84, 93, 95, 90, 87, 81]
+
+const previous = (values: readonly (number | null)[]) => [null, ...values.slice(0, -1)]
+
+const lastHour = () => 'the hour before'
+
+const chatUnit = () => 'chats'
+
+export function ComboDualUsage() {
+  const turn = signal(0)
+  const answered = () => ANSWERED.map((v, i) => Math.round(v * (1 + 0.35 * Math.sin(turn() * (i + 1)))))
+  const score = () => SCORE.map((v, i) => (v === null ? null : Math.min(100, Math.round(v + 6 * Math.sin(turn() * (i + 2))))))
+  return (
+    <View class="w-140 max-w-full gap-3">
+      <ComboChart
+        testID="combo-dual"
+        class="h-72"
+        labels={SLOTS}
+        slotLabel={slotRange}
+        compareLabel={lastHour()}
+        series={[
+          { key: 'answered', label: 'Answered', mark: 'bar', values: answered(), compare: previous(answered()) },
+          { key: 'score', label: 'Satisfaction', mark: 'line', axis: 'right', rise: 'good', values: score(), compare: previous(score()) },
+        ]}
+        left={{ unit: chatUnit() }}
+        right={{ unit: '%', max: 100 }}
+        references={[{ key: 'target', label: 'Target', value: 85, axis: 'right', goal: 'above' }]}
+        accessibilityLabel="Answered chats and satisfaction by hour"
+      />
+      <View class="flex-row">
+        <Button testID="combo-shuffle" size="xs" onPress={() => turn.set(turn() + 1)}>New data</Button>
+      </View>
+    </View>
+  )
+}
+```
+
+### Stacked bars
+
+stacked piles up series that share a unit and can be added. The readout starts with the total, and reference lines are compared with the total. With negative values, positives pile up from 0 and negatives pile down from it; the total is the net amount, marked with a short line across the bar. By default only the highest, lowest and latest values are written; valueLabels="all" writes every one that fits, for exports and big screens.
+
+```tsx
+import { ComboChart } from 'nacre-ui'
+import { View } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const ANSWERED = [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]
+
+const chatUnit = () => 'chats'
+
+export function ComboStackedUsage() {
+  const parts = [
+    { key: 'web', label: 'Web', share: 0.5 },
+    { key: 'phone', label: 'Phone', share: 0.3 },
+    { key: 'mail', label: 'Email', share: 0.2 },
+  ]
+  return (
+    <View class="w-140 max-w-full">
+      <ComboChart
+        testID="combo-stacked"
+        class="h-72"
+        stacked
+        labels={SLOTS}
+        slotLabel={slotRange}
+        series={parts.map((p) => ({ key: p.key, label: p.label, mark: 'bar' as const, values: ANSWERED.map((v) => Math.round(v * p.share)) }))}
+        left={{ unit: chatUnit() }}
+        references={[{ key: 'floor', label: 'Minimum', value: 40, goal: 'above' }]}
+        accessibilityLabel="Chats by channel"
+      />
+    </View>
+  )
+}
+```
+
+### Reference lines and targets
+
+references draws a line at a value with a tag on the right, and keeps it in view even when all the data is below it. goal says whether data belongs above or below: bars that miss it turn to the alert color, line points get a red ring, and the legend explains both. zone tints the side that misses.
+
+```tsx
+import { ComboChart } from 'nacre-ui'
+import { View } from 'nsh'
+
+const SLOTS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const slotRange = (i: number) => `${SLOTS[i]}–${String(9 + i).padStart(2, '0')}:00`
+
+const WAITS = [18, 24, 41, 66, 52, 29, 22, 35, 71, 48, 26, 19]
+
+export function ComboReferenceUsage() {
+  return (
+    <View class="w-140 max-w-full">
+      <ComboChart
+        testID="combo-reference"
+        class="h-64"
+        labels={SLOTS}
+        slotLabel={slotRange}
+        series={[{ key: 'wait', label: 'First response', mark: 'line', rise: 'bad', values: WAITS }]}
+        left={{ unit: 's' }}
+        references={[
+          { key: 'plan', label: 'Goal', value: 30, goal: 'below', tone: 'success' },
+          { key: 'limit', label: 'Limit', value: 60, goal: 'below', tone: 'destructive', zone: true },
+        ]}
+        accessibilityLabel="First response time"
+      />
+    </View>
+  )
+}
+```
+
 ### Sparkline
 
-Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. Screen readers read only accessibilityLabel, so put the number and the trend in it. New data redraws it without a morph.
+Next to a number to show its trend: no axes, scaled to the data, a dot on the latest value. Use tone="warning" when a drop needs attention and neutral when it is only context. With labels it can be pointed at: the time and value float above the line without taking space; use readout="below" when the line sits at the top edge of a card. New data redraws it without a morph.
+
+Phone: There is no hover on touch, so labels only serve screen readers there: they read the time and value of every point at once, and “No data” for a missing one. Use a full chart when people must see each point.
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
 import { Text, View } from 'nsh'
 
 export function SparklineUsage() {
+  const days = Array.from({ length: 7 }, (_, i) => `12-${String(i + 10).padStart(2, '0')}`)
   const rows = [
-    { key: 'chats', label: 'Chats', value: '128', values: [12, 15, 14, 18, 22, 21, 26], tone: undefined },
-    { key: 'wait', label: 'Avg wait', value: '42s', values: [30, 32, 35, 33, 38, 41, 42], tone: 'warning' as const },
-    { key: 'csat', label: 'Satisfaction', value: '96%', values: [94, 95, 95, 96, 95, 96, 96], tone: 'neutral' as const },
+    { key: 'chats', label: 'Chats', value: '26', values: [12, 15, 14, 18, 22, 21, 26], tone: undefined, unit: '' },
+    { key: 'wait', label: 'Avg wait', value: '42s', values: [30, 32, 35, 33, 38, 41, 42], tone: 'warning' as const, unit: 's' },
+    { key: 'csat', label: 'Satisfaction', value: '96%', values: [94, 95, 95, 96, 95, 96, 96], tone: 'neutral' as const, unit: '%' },
   ]
   return (
     <View class="w-90 max-w-full gap-3">
@@ -8461,7 +8981,7 @@ export function SparklineUsage() {
         {(row) => (
           <View class="flex-row items-center gap-4">
             <Text class={`flex-1 ${TEXT_SIZE.body} text-muted-foreground`}>{row().label}</Text>
-            <Sparkline testID={`spark-${row().key}`} values={row().values} tone={row().tone} accessibilityLabel={`${row().label} ${row().value}`} />
+            <Sparkline testID={`spark-${row().key}`} values={row().values} labels={days} formatValue={(v) => `${v}${row().unit}`} tone={row().tone} accessibilityLabel={`${row().label} ${row().value}`} />
             <Text class={`w-12 text-right ${TEXT_SIZE.body} font-semibold text-foreground tabular-nums`}>{row().value}</Text>
           </View>
         )}
@@ -8473,7 +8993,7 @@ export function SparklineUsage() {
 
 ### Donut chart
 
-Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral. Past 5 segments it stops reading, so fold the small ones into “Other”. New data moves each segment, matched by key, from its old angle to the new one (300ms): a removed segment shrinks to 0 where it was, a reordered one shrinks at its old place while it grows at the new one, and the ring stays whole throughout.
+Shares across a few categories (chats by channel). Put the total in the middle and a ChartLegend beside it, one row per category with dot, name, share, and count; the segment to emphasize in the brand color, the next one in brand-soft, the rest chart-2…5 or neutral; when several segments have no color they take the default series colors in order. With many segments, or when each must be read, use labels as below. New data moves each segment, matched by key, from its old angle to the new one (300ms): a removed segment shrinks to 0 where it was, a reordered one shrinks at its old place while it grows at the new one, and the ring stays whole throughout.
 
 ```tsx
 import { ChartLegend, DonutChart, TEXT_SIZE } from 'nacre-ui'
@@ -8503,6 +9023,37 @@ export function DonutUsage() {
 }
 ```
 
+### A donut to point at and press
+
+With labels the chart fills its container and writes each name and share outside the ring; shares under 4% are left out, and past 8 segments or in tight space it switches to a list, with no limit on segments. The segment you point at lifts, the rest fade and the center shows its share; onOpen opens it. To link it with a list beside it, give both the same active.
+
+```tsx
+import { DonutChart, TEXT_SIZE } from 'nacre-ui'
+import { Text, View, signal } from 'nsh'
+
+const chatUnit = () => 'chats'
+
+export function DonutPickUsage() {
+  const opened = signal<string | null>(null)
+  const reasons = [
+    { key: 'slow', label: 'Slow reply', value: 42 },
+    { key: 'unsolved', label: 'Not solved', value: 31 },
+    { key: 'tone', label: 'Attitude', value: 18 },
+    { key: 'transfer', label: 'Transferred', value: 14 },
+    { key: 'wrong', label: 'Wrong answer', value: 9 },
+    { key: 'other', label: 'Other', value: 6 },
+  ]
+  return (
+    <View class="w-120 max-w-full gap-2">
+      <DonutChart testID="donut-pick" class="h-64" labels="auto" segments={reasons} unit={chatUnit()} onOpen={(key) => opened.set(key)} accessibilityLabel="Reasons for low ratings" />
+      <Text class={`h-4 text-center ${TEXT_SIZE.small} text-muted-foreground`}>
+        {opened() ? ['Opened', reasons.find((r) => r.key === opened())!.label].join(' ') : 'Press a segment to open it'}
+      </Text>
+    </View>
+  )
+}
+```
+
 ### Progress ring
 
 One ratio (resolution rate, progress to a goal). A new value moves from where it was over 300ms; small rings carry no text, large ones the percentage in the middle.
@@ -8515,10 +9066,10 @@ export function ProgressRingUsage() {
   const value = signal(0.82)
   return (
     <View class="flex-row items-center gap-6">
-      <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={`$Resolved ${Math.round(value() * 100)}%`}>
+      <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={['Resolved', `${Math.round(value() * 100)}%`].join(' ')}>
         <Text class={`${TEXT_SIZE.small} font-semibold text-foreground tabular-nums`}>{Math.round(value() * 100)}%</Text>
       </ProgressRing>
-      <ProgressRing value={0.45} tone="warning" accessibilityLabel={`$Goal 45%`} />
+      <ProgressRing value={0.45} tone="warning" accessibilityLabel="Goal 45%" />
       <Button testID="ring-shuffle" size="xs" onPress={() => value.set(Math.round(Math.random() * 100) / 100)}>
         New value
       </Button>
@@ -8553,12 +9104,86 @@ export function BarListUsage() {
 }
 ```
 
+### Bars with a target line
+
+target draws one line through all the rows. Rows that miss it turn to the alert color and get ▼ (should be higher) or ▲ (should be lower) before the value, so color is not the only sign. When the order changes, whole rows slide to their new place. With onOpen each row can be pressed.
+
+```tsx
+import { BarList } from 'nacre-ui'
+import { View } from 'nsh'
+
+export function BarTargetUsage() {
+  const teams = [
+    { key: 'a', label: 'Team 1', score: 94 },
+    { key: 'b', label: 'Team 2', score: 88 },
+    { key: 'c', label: 'Team 3', score: 81 },
+    { key: 'd', label: 'Team 4', score: 72 },
+  ]
+  return (
+    <View class="w-110 max-w-full">
+      <BarList testID="bar-target" items={teams.map((t) => ({ key: t.key, label: t.label, ratio: t.score / 100, value: `${t.score}%` }))} target={{ label: 'Target', ratio: 0.85, value: '85%' }} />
+    </View>
+  )
+}
+```
+
+### Loading, empty, failed, not ready
+
+ChartFrame wraps any chart; every state takes the same space, so the page does not jump. A failure can be retried; empty means there is no data, pending means it has not been produced yet, and description says when it will be. When a filter changes or data refreshes, stay on ready so the chart morphs from the old data to the new.
+
+```tsx
+import { ChartFrame, LineChart, Segmented } from 'nacre-ui'
+import type { ChartState } from 'nacre-ui'
+import { View, signal } from 'nsh'
+
+const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
+
+const CHATS = [4, 9, 16, 22, 18, 25, 31, 27, 19, 14, 11, 7, 5]
+
+const previous = (values: readonly (number | null)[]) => [null, ...values.slice(0, -1)]
+
+export function ChartFrameUsage() {
+  const state = signal<ChartState>('loading')
+  return (
+    <View class="w-110 max-w-full gap-3">
+      <Segmented<ChartState>
+        testID="frame-state"
+        value={state()}
+        onChange={(value) => state.set(value)}
+        options={[
+          { value: 'loading', label: 'Loading' },
+          { value: 'empty', label: 'No data' },
+          { value: 'error', label: 'Error' },
+          { value: 'pending', label: 'Not ready' },
+          { value: 'ready', label: 'Chart' },
+        ]}
+      />
+      <ChartFrame testID="frame-usage" class="h-44" state={state()} onRetry={() => state.set('ready')} description={state() === 'pending' ? 'The previous day is ready at 09:00' : undefined}>
+        <LineChart labels={HOUR_LABELS} series={[{ key: 'today', label: 'Today', values: CHATS }]} area accessibilityLabel="Chats today" describe={(i) => `${HOUR_LABELS[i]} ${CHATS[i]}`} />
+      </ChartFrame>
+    </View>
+  )
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| ← → | ComboChart, and Sparkline with labels: read the slot before or after the one being read. When the ComboChart readout table stands in for the legend, this works on its rows too |
+| ← → ↑ ↓ | A DonutChart that can be pointed at: move to the previous or next segment |
+| Home / End | Move to the first or last slot (segment) |
+| Return | DonutChart, BarList and ChartLegend with onOpen: open the selected segment or row |
+| Space / Return | On a ComboChart legend item: show or hide that series; the last one stays on |
+| Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
+
 ## Accessibility
 
-- Read-only: a ColumnChart is one screen-reader element reading “name: first column; second…” (each told by describe); each BarList row is one element (“Satisfied 30.8% 4”). Neither takes keyboard focus.
+- ColumnChart and LineChart are read-only: one screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus. Each BarList row is one element (“Satisfied 30.8% 4”) and, with a target, says whether it meets it; rows take focus only with onOpen.
+- ComboChart is one keyboard stop that reads every visible series slot by slot: value, unit, change from the compare period and distance to the target; a slot without data reads “No data”. Each legend item is a switch; when every series with data is off, the chart says “No data” and the legend stays, so it can be switched back.
 - Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.
 - Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.
-- LineChart and DonutChart are likewise one screen-reader element each (describe tells each slot or segment); Sparkline and ProgressRing read only accessibilityLabel, so put the value in it.
+- A DonutChart is one screen-reader element (describe tells each segment); when it can be pointed at it takes focus and reads the selected segment’s value, share and position. ProgressRing, and Sparkline without labels, read only accessibilityLabel, so put the value in it; with labels a Sparkline reads the time and value of each point, on touch too.
 - Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.
 - When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.
 - The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line.
@@ -8567,13 +9192,22 @@ export function BarListUsage() {
 
 **Do**
 
-- Put a fixed-height readout above the chart naming the column worth reading
+- Use one y axis for a single metric or several metrics in the same unit. Use two axes only when people need to compare two units item by item, the x axis has the same time slots or matching report rows, and the ticks, legend and readout are clear on both sides: an amount and a ratio, or an amount and a duration.
+- In a bar and line chart, bars start at zero (negative values go down from it) and read on the left axis; the line reads on the right one. Label the metric, unit and range on both sides and align the grid. Bounded percentages such as satisfaction stay at 0–100%. When either side has negative values, both zeros stay on one line: a side capped at 0 to show losses only still gets room above zero if the other side has positive values. Use two charts when zero must sit at the very top. Show which axis a series belongs to with shape and words, and never compare values by height or crossings across axes. Pointer, keyboard and screen reader can all step through every visible series with its value, unit and available comparison. Missing values say “No data”, and the line breaks there.
+- With more than two units, unclear ownership or too little space, split the chart or show it in sections. Old configurations keep all their original data and tell people that the presentation changed. Stack only series that share a unit and can be added.
+- Put a fixed-height readout above a ColumnChart or LineChart naming the slot worth reading; ComboChart brings its own
 - Use current for the one column to emphasize (this hour, today)
-- Compute and format ratios and values in the caller
+- Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones
+- Compute and format ratios and values for ColumnChart, LineChart and BarList in the caller
+- ComboChart totals, comparisons and target checks, and the BarList target, ignore the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019
+- When you control active on a donut or a legend, apply each onActiveChange right away, or at least before the next pointer move or key press. Later than that, an item can stay lit after the pointer leaves, until you point at another one and leave; or an item can stay unlit under the pointer, for example when you point at it again before the clear from leaving it was applied, until you leave and point again. When you select a key the chart did not report, the chart keeps it until people point, click or press a key. New data that puts another item under a still pointer does not count; moving into another item does. If you turned a key down and then select it yourself while the pointer or the focus is still on the chart, leaving or losing focus clears it
+- Legend rows can be tapped only when onOpen is set. There is no pointing on a phone, so with onActiveChange alone a tap does nothing: pass both
+- To pin a segment after it is opened, keep active and drop onActiveChange: the lit one now counts as yours, the chart no longer clears it, and Esc goes straight to the layer the chart is in
 
 **Don’t**
 
-- Overlay a second-axis line on a column chart (readers keep matching two axes; put the number in the readout instead)
+- Use two axes when people only look at two trends and do not compare them slot by slot (make two charts)
+- Stack series with different units or that cannot be added, such as satisfaction or average durations
 - Paint every category in the brand color (it is for the one to emphasize)
 - Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings
 - Build tracks or bars out of Views yourself
@@ -8591,18 +9225,6 @@ export function BarListUsage() {
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
 | `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
 | `class` | `string` | `'flex-1'` | 布局类（高度、flex），默认撑满父容器 |
-| `testID` | `string` | — |  |
-
-\* required
-
-### BarList
-
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `items` * | `readonly BarListItem[]` | — |  |
-| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
-| `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
 \* required
@@ -8628,17 +9250,37 @@ export function BarListUsage() {
 
 \* required
 
-### Sparkline
+### ComboChart
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
-| `tone` | `ChartTone` | — | 默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral |
-| `area` | `boolean` | — | 线下的淡底，默认有 |
-| `min` | `number` | — | 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） |
-| `max` | `number` | — |  |
-| `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」），图没有别的读屏内容 |
-| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
+| `labels` * | `readonly string[]` | — | 横轴每一格的标签 |
+| `series` * | `readonly ComboSeries[]` | — |  |
+| `left` | `ComboAxis` | — |  |
+| `right` | `ComboAxis` | — | 第二根纵轴：只在逐格对照两种单位时用，柱读左轴、折线读右轴 |
+| `references` | `readonly ComboReference[]` | — |  |
+| `stacked` | `boolean` | — | 柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数 |
+| `valueLabels` | `'key' \| 'all' \| 'none'` | — | 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标。默认 key |
+| `slotLabel` | `(index: number) => string` | — | 读数的标题，例如「12:00–13:00」；默认同横轴标签 |
+| `compareLabel` | `string` | — | compare 是哪一期：「上周同期」 |
+| `legend` | `boolean` | — | 图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算 |
+| `accessibilityLabel` * | `string` | — |  |
+| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null |
+| `class` | `string` | — | 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### BarList
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `items` * | `readonly BarListItem[]` | — |  |
+| `labelWidth` | `number` | — | 名称列的宽（pt），默认 96；名称放不下截断，悬停看全名 |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向的行变了（移出为 null） |
+| `onOpen` | `(key: string) => void` | — | 点一行，或聚焦后按回车；给了它每行就是一个按钮 |
+| `target` | `BarTarget` | — | 目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号，默认色是品牌色； 数值单独一列、右对齐，items 换了顺序时整行滑到新位置 |
+| `class` | `string` | — |  |
 | `testID` | `string` | — |  |
 
 \* required
@@ -8650,8 +9292,15 @@ export function BarListUsage() {
 | `segments` * | `readonly DonutSegment[]` | — | 按显示顺序（从 12 点钟方向顺时针）排的各段；值为 0 的段不画 |
 | `size` | `number` | `120` | 直径，标准密度为 120，随密度变化。传入数值可固定直径。 |
 | `thickness` | `number` | `12` | 环的粗细，标准密度为 12，随密度变化。传入数值可固定线宽。 |
-| `children` | `JSX.Element` | — | 圆心里的内容（总数、占比），调用方排版 |
+| `children` | `JSX.Element` | — | 圆心里的内容（总数、占比），调用方排版。能指向或给了 labels 时可以不给，默认写合计，指着一段时换成它的占比 |
 | `describe` | `(segment: DonutSegment) => string` | — | 读屏里每一段的说法，默认「名称 值」；整张图读成「名称：第一段；第二段…」 |
+| `active` | `string \| null` | — | 亮着的那一段的 key，null 是没有。和旁边的清单用同一个值，指着哪边两边都亮。不给就由图自己记 |
+| `onActiveChange` | `(key: string \| null) => void` | — | 指向的段变了（指针或方向键）。移出后回到方向键选的那一段，没有就是 null；失焦、按 Esc、或者这一段从数据里撤走时也是 null。只撤图自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下。给了它、active 或 onOpen，各段就能指向：指着的抬起，其余变淡 |
+| `onOpen` | `(key: string) => void` | — | 点一段，或用方向键选中后按回车 |
+| `labels` | `'auto' \| 'list'` | — | 图上写出每一段的名称和占比，图占满容器（size 不再起作用）。auto 写在环外、用线连过去，小于 4% 的不写； 超过 8 段或放不下时改成旁边的清单，窄时清单在环下面。list 总用清单 |
+| `unit` | `string` | — | 单位，写进圆心、清单和读屏：「个」 |
+| `formatValue` | `(value: number) => string` | — | 数值怎么写；给了就不再自动加单位 |
+| `class` | `string` | — | 布局类，只在给了 labels 时用，默认 flex-1 |
 | `accessibilityLabel` * | `string` | — |  |
 | `testID` | `string` | — |  |
 
@@ -8662,6 +9311,28 @@ export function BarListUsage() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` * | `readonly ChartLegendItem[]` | — |  |
+| `active` | `string \| null` | — | 亮着的那一行的 key，null 是没有。和图用同一个值，指着哪边两边都亮 |
+| `onActiveChange` | `(key: string \| null) => void` | — | 指向、点或聚焦的行变了；手机上靠点，要同时给 onOpen 才点得了。移出后回到键盘停着的那一行，没有就是 null；失焦、或者这一行从数据里撤走时也是 null。只撤图例自己选的：外面改选过的 active 不动；报过、外面还没照做的，撤的时候把外面亮着的那一项报回来，值和 active 一样也会报这一次，回调里有请求或埋点的先比一下 |
+| `onOpen` | `(key: string) => void` | — | 点一行，或聚焦后按回车 |
+| `class` | `string` | — | 布局类。给了高度（h-60、flex-1）就能滚动：亮着的那一行会滚进来，行少时上下居中 |
+| `testID` | `string` | — |  |
+
+\* required
+
+### Sparkline
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
+| `tone` | `ChartTone` | — | 默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral |
+| `area` | `boolean` | — | 线下的淡底，默认有 |
+| `min` | `number` | — | 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） |
+| `max` | `number` | — |  |
+| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局 |
+| `formatValue` | `(value: number) => string` | — | 读数里的数值写法，带上单位；默认按本地数字格式 |
+| `readout` | `'above' \| 'below'` | — | 读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
+| `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 |
+| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
 | `testID` | `string` | — |  |
 
 \* required
@@ -8677,6 +9348,21 @@ export function BarListUsage() {
 | `children` | `JSX.Element` | — | 圆心里的内容（百分比），调用方排版；小环一般不放 |
 | `accessibilityLabel` * | `string` | — | 读屏名，连数值一起说（「解决率 82%」） |
 | `testID` | `string` | — |  |
+
+\* required
+
+### ChartFrame
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `state` * | `ChartState` | — | 只有 ready 才建里面的图。换筛选、刷新时已经有图，保持 ready，图会从旧数据变到新数据 |
+| `onRetry` | `() => void` | — | 重试，error 时显示按钮；不给就没有按钮 |
+| `retrying` | `boolean` | — | 重试正在进行 |
+| `title` | `string` | — | 这个状态的标题，默认库内文案 |
+| `description` | `string` | — | 标题下的一句说明，例如什么时候能看到；用于 empty、pending |
+| `class` | `string` | `'flex-1'` | 高度要由外面给定（类或父容器），各个状态占同一块地方，切换时页面不跳；默认 flex-1 |
+| `testID` | `string` | — |  |
+| `children` * | `JSX.Element` | — |  |
 
 \* required
 
@@ -10050,6 +10736,193 @@ export function FormGroupContent() {
 
 ---
 
+# FormPane
+
+> For forms that don’t fit on one screen: the body scrolls and the actions stay at the bottom. Drawer forms and full-page forms share it, with FormActions in the footer.
+
+Status: experimental, Components: FormPane
+
+## Import
+
+```tsx
+import { FormPane } from 'nacre-ui'
+```
+
+## Full-page form
+
+variant defaults to page: the fields and the actions share one centered column. A divider appears above the actions while more content is below, and goes away at the end. Put the unsaved note in FormActions’ hint: it sits left of the buttons, which don’t move when it appears.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, FormActions, FormPane, TextField } from 'nacre-ui'
+
+function QueueFields(props: { value: string; onChange: (value: string) => void }) {
+  return (
+    <>
+      <Field label="Queue name" required>
+        <TextField testID="demo-form-pane-name" value={props.value} onChange={props.onChange} accessibilityLabel="Queue name" />
+      </Field>
+      <Field label="Greeting">
+        <TextField multiline rows={3} accessibilityLabel="Greeting" />
+      </Field>
+      <Field label="Waiting message">
+        <TextField multiline rows={3} accessibilityLabel="Waiting message" />
+      </Field>
+      <Field label="Offline message">
+        <TextField multiline rows={3} accessibilityLabel="Offline message" />
+      </Field>
+    </>
+  )
+}
+
+export function FormPageUsage() {
+  const saved = signal('After-sales')
+  const name = signal(saved())
+  const saving = signal(false)
+  const dirty = () => name() !== saved()
+  const save = () => {
+    saving.set(true)
+    setTimeout(() => {
+      saved.set(name())
+      saving.set(false)
+    }, 900)
+  }
+  return (
+    <View class="w-full h-90 rounded-lg border border-border bg-background overflow-hidden">
+      <FormPane
+        testID="demo-form-page"
+        busy={saving()}
+        footer={
+          <FormActions
+            size="md"
+            hint={dirty() ? 'Unsaved changes' : undefined}
+            loading={saving()}
+            submitDisabled={!dirty()}
+            cancelDisabled={!dirty()}
+            onCancel={() => name.set(saved())}
+            onSubmit={save}
+          />
+        }
+      >
+        <QueueFields value={name()} onChange={(value) => name.set(value)} />
+      </FormPane>
+    </View>
+  )
+}
+```
+
+## Examples
+
+### Drawer form
+
+variant="drawer" aligns the fields to the left with tighter spacing. Put DrawerHeader in header, and in note what the user should know before saving. While busy is true the drawer can’t be closed: Escape and outside presses don’t reach onDismiss, and Back and Close are disabled until the save finishes.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Drawer, DrawerHeader, Field, FormActions, FormPane, Presence, TextField, toast } from 'nacre-ui'
+
+function QueueFields(props: { value: string; onChange: (value: string) => void }) {
+  return (
+    <>
+      <Field label="Queue name" required>
+        <TextField testID="demo-form-pane-name" value={props.value} onChange={props.onChange} accessibilityLabel="Queue name" />
+      </Field>
+      <Field label="Greeting">
+        <TextField multiline rows={3} accessibilityLabel="Greeting" />
+      </Field>
+      <Field label="Waiting message">
+        <TextField multiline rows={3} accessibilityLabel="Waiting message" />
+      </Field>
+      <Field label="Offline message">
+        <TextField multiline rows={3} accessibilityLabel="Offline message" />
+      </Field>
+    </>
+  )
+}
+
+export function FormDrawerUsage() {
+  const room = signal(0)
+  const open = signal(true)
+  const name = signal('')
+  const saving = signal(false)
+  const save = () => {
+    saving.set(true)
+    setTimeout(() => {
+      saving.set(false)
+      open.set(false)
+      toast.show({ tone: 'success', message: 'Queue created' })
+    }, 900)
+  }
+  return (
+    <View class="w-full h-90 rounded-lg border border-border bg-background overflow-hidden" onLayout={(e) => room.set(Math.floor(e.bounds.size.width))}>
+      <View class="p-3 items-start">
+        <Button testID="demo-form-drawer-open" onPress={() => open.set(true)}>New queue</Button>
+      </View>
+      <Presence when={open()}>
+        {(_, leave) => (
+          <Drawer width={420} minWidth={320} room={room()} leave={leave} onDismiss={() => open.set(false)}>
+            <FormPane
+              testID="demo-form-drawer"
+              variant="drawer"
+              busy={saving()}
+              header={<DrawerHeader testID="demo-form-drawer" title="New queue" closeLabel="Close" onClose={() => open.set(false)} />}
+              note="Chats are assigned to it as soon as it is created."
+              footer={<FormActions size="md" submitLabel="Create" loading={saving()} submitDisabled={!name().trim()} onCancel={() => open.set(false)} onSubmit={save} />}
+            >
+              <QueueFields value={name()} onChange={(value) => name.set(value)} />
+            </FormPane>
+          </Drawer>
+        )}
+      </Presence>
+    </View>
+  )
+}
+```
+
+## Accessibility
+
+- While saving, the actions and the drawer header’s buttons are announced as disabled.
+- Screen readers announce hint when it appears.
+
+## Do / Don’t
+
+**Do**
+
+- Use FormActions with size="md"
+- Pass submitDisabled and cancelDisabled while nothing has changed
+- For a read-only form, put a single Close button in footer, or leave it out
+
+**Don’t**
+
+- Use it for a short form (use Dialog)
+- Nest another vertical scroll area in the body
+- Put the submit button in the body, where it scrolls away
+
+## API
+
+### FormPane
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `FormPaneVariant` | `'page'` | drawer aligns the fields to the left with tight spacing; page (the default) puts the fields and the actions in one centered column. |
+| `header` | `JSX.Element` | — | Stays above the scrolling body. DrawerHeader in a drawer, a page header on a page. |
+| `footer` | `JSX.Element` | — | The actions fixed at the bottom, usually FormActions with size="md". Leave it out for a read-only page. |
+| `note` | `string` | — | One line above the actions, for what the user should know before saving. |
+| `busy` | `boolean` | — | Saving. Inside a Drawer, Escape, outside presses, Back and Close do nothing until it is false again. |
+| `testID` | `string` | — | Prefix for the scroll area (-scroll), the action bar (-bar) and the note (-note). |
+| `children` | `JSX.Element` | — | The fields. |
+
+\* required
+
+## Related
+
+- Drawer (drawer)
+- Field (field)
+- FormGroup (form-group)
+- Dialog (dialog)
+
+---
+
 # Divider
 
 > A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.
@@ -10466,7 +11339,7 @@ export function DockTabsDemo() {
 | `entries` * | `readonly (readonly DockTabItem<T>[])[]` | — | 每个条目自上而下的面板；一个是独立页签，多个是连体条目 |
 | `value` * | `T \| null` | — | 当前条目里的任一面板；null 没有当前条目 |
 | `onChange` * | `(value: T) => void` | — | 点条目或 ←→ 走到条目，报条目第一个面板 |
-| `onDetach` * | `(value: T, before: T \| null) => void` | — | 面板拖到页签栏上：before 是要插到其前的面板，null 放末尾 |
+| `onDetach` * | `(value: T, before: T \| null) => void` | — | 面板拖到页签栏上：before 是要插到其前的面板，不会是被拖的面板自己，null 放末尾 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — |  |
 | `accessibilityLabel` * | `string` | — |  |
 | `testID` | `string` | — |  |
@@ -11833,7 +12706,7 @@ export function PaneHeaderCustom() {
 | `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
 | `back` | `PaneHeaderBack` | — |  |
 | `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
-| `close` | `{ label: string; shortcut?: string; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
+| `close` | `{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
 | `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
 | `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
 | `titleSelect` | `TitleSelectProps<string>` | — | 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title |
@@ -12270,7 +13143,7 @@ export function ListPreviewInbox() {
 
 ### Grouped long list
 
-Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, neighbours in a group get a separator (none next to the selected row), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
+Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, a separator is drawn between rows and between a header and its first row; it fades out when a row next to it is hovered, selected or the keyboard cursor, and under a stuck header (turn it on for fixed rows with dividers), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -12645,7 +13518,8 @@ export function ListFixedHeight() {
 | `items` * | `readonly T[]` | — |  |
 | `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
 | `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
-| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、同组相邻行之间画分隔线 |
+| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 |
+| `dividers` | `boolean` | — | 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 |
 | `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
 | `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
 | `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
@@ -12661,7 +13535,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
 | `handle` | `(handle: SectionListHandle) => void` | — |  |
-| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、滚动区 `${testID}-scroll` |
+| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — |  |
 
 \* required
@@ -13411,6 +14285,69 @@ export function TableRowActions() {
 }
 ```
 
+### Confirming a row action
+
+Give an action a confirm and it asks before calling run. weight defaults to popover: the question opens under the button, or under More for an action in that menu, in the same place when opened from the keyboard. Use dialog for actions with a large or permanent effect. It then waits for run: the button spins and nothing dismisses it, success closes it, and an error keeps it open with the reason from errorText. The confirm button is named after the action and is red when the action is destructive; the state of checkbox arrives as run’s argument. For a context menu use actionMenu(actions, row, at), which asks at the pointer. Batch actions take confirm too. Here the first attempt fails and the second succeeds.
+
+```tsx
+import { View, signal, token } from 'nsh'
+import { QueryTable, actionMenu, openContextMenu } from 'nacre-ui'
+import type { QueryColumn, RowAction } from 'nacre-ui'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableRowConfirm() {
+  const data = signal(rows().slice(0, 5))
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const request = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error('Someone else is working on this ticket')) : resolve(), 900)
+  })
+  const errorText = (error: unknown) => (error as Error).message
+  const actions = (row: Ticket): RowAction[] => [
+    { key: 'close', label: 'Close', confirm: { title: 'Close this ticket?', errorText }, run: request },
+    {
+      key: 'delete',
+      label: 'Delete',
+      destructive: true,
+      confirm: {
+        weight: 'dialog',
+        title: 'Delete this ticket?',
+        description: 'Its history and attachments are deleted too. This can’t be undone.',
+        errorText,
+      },
+      run: async () => {
+        await request()
+        data.set(data().filter((other) => other.id !== row.id))
+      },
+    },
+  ]
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={data()} rowActions={actions} testID="doc-table-confirm" onRowContextMenu={(row, _index, at) => void openContextMenu(actionMenu(actions(row), row, at), at)} />
+    </View>
+  )
+}
+```
+
 ### Filtering, paging and empty results
 
 Go to page 2, open Filter and pick Status. Closed resets the page to 1. Withdrawn returns no rows. Supply onClearFilters when clearing a condition can restore results. Clear filters brings back all 23 tickets. Cells with their own render read the row’s data and follow a page change.
@@ -13469,6 +14406,57 @@ export function TablePaged() {
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
         onClearFilters={values().status ? () => setFilters({}) : undefined}
         testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+```
+
+### Load more and the footer
+
+With loadMore the table appends rows as you reach the end; do not combine it with pager. The footer is a single 28-high line: “8 / 23” while rows remain, “23 total” once everything is loaded, “200+” when the total is unknown. The full wording and the update time are in the tooltip of the count. The left side stays empty unless the data is updating, the update failed (updateFailed) or the data is more than 5 minutes old; checking rows puts the selection bar there at the same height. Name selection actions by the verb alone (“Delete”), without “batch”.
+
+```tsx
+import { View, signal, token } from 'nsh'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn } from 'nacre-ui'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `$Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableLoadMore() {
+  const loaded = signal(8)
+  const loading = signal(false)
+  const append = () => {
+    loading.set(true)
+    setTimeout(() => {
+      loaded.set(23)
+      loading.set(false)
+    }, 600)
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable
+        testID="doc-table-load-more"
+        columns={columns()}
+        rows={rows().slice(0, loaded())}
+        selection={{ actions: () => [{ key: 'assign', label: 'Assign', run: () => {} }] }}
+        loadMore={{ hasMore: loaded() < 23, loading: loading(), threshold: 1, total: 23, updatedAt: Date.now(), onLoadMore: append }}
       />
     </View>
   )
@@ -13727,6 +14715,7 @@ export function TableAutoFit() {
 |---|---|---|---|
 | `columns` * | `QueryColumn<Row>[]` | — |  |
 | `rows` * | `Row[]` | — |  |
+| `rowKey` | `(row: Row) => string \| number` | — | Identifies a record. When a background refresh replaces the row objects, the table uses it to recognize the same record, so a running action can’t be started again and an open confirmation carries on. Defaults to the row’s id field; without one, rows are compared by object. If one table switches between different kinds of records, include the kind so their ids can’t collide. Records are only recognized while the table stays mounted: data loaded again after an unmount counts as new. |
 | `state` | `QueryTableState` | — |  |
 | `loading` | `boolean` | — |  |
 | `replacing` | `boolean` | — | 这次加载的是另一份结果（换了分段、筛选、翻页、排序），旧行不再有看的意义：加载一开始行区就盖上骨架， 新行换完再淡出。不给（或原页重查）时加载态是半透明淡化，旧结果照样看得见、滚得动 |
@@ -13751,7 +14740,7 @@ export function TableAutoFit() {
 | `onHeaderContextMenu` | `(key: string, at: MenuPoint) => void` | — | 右键数据列的表头（可排序与否都报；勾选列、操作列不报） |
 | `headerAccessory` | `() => JSX.Element` | — | 表头行最右端的附件（列设置钮 `ColumnSettingsButton iconOnly`）：叠在表头右端、不占列宽，横向滚动时不动； 底色同表头，左侧短渐隐盖住最后一列表头文字的末尾，渐隐那一段不接指针。表体每一行不受影响 |
 | `pager` | `PagerProps` | — |  |
-| `loadMore` | `LoadMoreProps` | — | 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏换成「已加载 N / 共 M 条」。追加中不进加载态（不淡化、不吞滚轮，FINDINGS 160），追加的行接在后面，勾选与当前行不清 |
+| `loadMore` | `LoadMoreProps` | — | 滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏写「200 / 450」，加载完写「共 450 条」。追加中不进加载态（不淡化），追加的行接在后面，勾选与当前行不清 |
 | `resetKey` | `string \| number` | — | 换了它表格回到第一行、清掉当前行（换了筛选、排序的另一份结果）；不给时跟着 pager.page 走 |
 | `empty` | `JSX.Element` | — | 整个换掉空态；一般不用，给 emptyTitle / emptyDescription 就够 |
 | `emptyTitle` | `string` | — | 本来没有数据时的空态标题（「没有委托订单」），默认「暂无数据」 |
@@ -13769,6 +14758,9 @@ export function TableAutoFit() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `updatedAt` | `number \| null` | — | 上次加载成功的时间（毫秒）：平时在计数的悬停提示里，超过 5 分钟才写在底栏左侧 |
+| `updating` | `boolean` | — | 正在重查：底栏左侧「更新中…」 |
+| `updateFailed` | `boolean` | — | 上一次重查失败、表里还是旧数据：底栏左侧「更新失败」 |
 | `page` * | `number` | — |  |
 | `pageSize` * | `number` | — |  |
 | `pageSizes` | `readonly number[]` | — |  |
@@ -13778,9 +14770,7 @@ export function TableAutoFit() {
 | `onPageSize` | `(size: number) => void` | — |  |
 | `variant` | `'default' \| 'minimal'` | `'default'` | default 完整形态：每页条数、范围与总数、上一页「N / M」下一页，窄于 600 时自动折成 minimal； minimal 不论宽窄只留上一页 / 页码 / 下一页（右栏这类窄处） |
 | `compact` | `boolean` | — | 已弃用，改用 `variant="minimal"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。 |
-| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 |
-| `updatedAt` | `number \| null` | `0` | 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 |
-| `updating` | `boolean` | — | 正在重查：「数据更新中…」 |
+| `leading` | `JSX.Element` | — | 底栏左侧（勾选后的批量条）；不给时左侧是更新状态，数据新鲜时空着 |
 | `testID` | `string` | `'record'` |  |
 
 \* required
@@ -13808,7 +14798,11 @@ export function TableAutoFit() {
 | `actions` * | `RowAction[]` | — |  |
 | `inline` | `number` | — |  |
 | `overflow` | `ActionsOverflow` | `'absorb'` | What happens when only one action is left over. absorb also shows it inline; strict moves it into More, so every row shows the same number. |
-| `row` | `unknown` | — | 这些操作属于哪一行（行数据对象）：执行中状态按它记。表格格子按位置复用，给了它翻页后不会把上一行的执行中带过来；不给时按这个格子记 |
+| `row` | `unknown` | — | The row these actions belong to. Running state is kept per row, so a reused cell does not show the previous row as busy. Outside QueryTable, when a background refresh replaces the row objects, pass a string that is unique in the app, such as members:42, so the same record is still recognized. Without it the state belongs to this cell. |
+| `owner` | `object` | — | Give every cell of a table the same object, so an open confirmation moves to the new button when its cell is rebuilt. Without it a confirmation belongs to one cell and closes when that cell goes away. |
+| `paused` | `() => boolean` | — | Return true to ignore presses, for example while the list is loading and its rows are about to change. A confirmation already open is not affected. |
+| `onAsk` | `() => void` | — | Called just before a confirmation opens. A table makes this row the current one, so it is clear which row is being asked about. |
+| `onFocusIn` | `() => void` | — | Called when focus lands on one of these buttons. A table uses it to know that a control inside a row has the focus, and does not make the first row the current one. |
 | `testID` * | `string` | — |  |
 
 \* required
@@ -13820,6 +14814,7 @@ export function TableAutoFit() {
 | `actions` * | `RowAction[]` | — |  |
 | `count` * | `number` | — |  |
 | `onClear` * | `() => void` | — |  |
+| `rows` | `readonly unknown[]` | — | The selected records, the same kind of value as row on RowActionsCell. A button is disabled while one of them is already running an action with the same key. Without it the state belongs to this bar and is lost when the bar goes away. |
 | `testID` | `string` | `'record-batch'` |  |
 
 \* required
@@ -13846,7 +14841,7 @@ export function TableAutoFit() {
 
 # Sidebar
 
-> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
+> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons or text only, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
 
 Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
@@ -14013,6 +15008,90 @@ export function SidebarCollapsible() {
 }
 ```
 
+### Text-only rows
+
+Without icon an item is a plain text row whose label lines up with the group title, for secondary navigation with many pages and no icons. Put a count or an external-link mark in trailing and read its meaning out through accessibilityLabel. open / onOpenChange control the group, so the caller can store its state. When the sidebar collapses to a column of icons, these rows show the first character of the label, or shortLabel when given.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Badge, Icon, Sidebar, SidebarGroup, SidebarItem, joinText } from 'nacre-ui'
+
+export function SidebarTextRows() {
+  const current = signal('members')
+  const teamOpen = signal(true)
+  const external = () => 'Opens in the browser'
+  return (
+    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar width={180}>
+        <SidebarGroup
+          title="Team"
+          collapsible
+          open={teamOpen()}
+          onOpenChange={(open) => teamOpen.set(open)}
+          expandLabel="Expand team"
+          collapseLabel="Collapse team"
+        >
+          <SidebarItem label="Members" selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem
+            label="Pending review"
+            accessibilityLabel={joinText(['Pending review', '12'])}
+            trailing={<Badge variant="plain" tone="neutral" count={12} />}
+            selected={current() === 'review'}
+            onPress={() => current.set('review')}
+          />
+        </SidebarGroup>
+        <SidebarGroup title="Other">
+          <SidebarItem
+            label="Activity log"
+            accessibilityLabel={joinText(['Activity log', external()])}
+            trailing={<Icon name="external-link" size={12} color="muted-foreground" />}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="w-px bg-border" />
+      <View class="flex-1" />
+    </View>
+  )
+}
+```
+
+### Hide the whole sidebar
+
+collapsedAs="hidden" shrinks the sidebar to zero width, out of reach of Tab and screen readers; the scroll position and open groups are still there when it comes back. Do not pass collapsed to groups and items, keep the toggle outside the sidebar, and drop the line on its right so none is left at the edge.
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
+
+export function SidebarHidden() {
+  const current = signal('general')
+  const hidden = signal(false)
+  return (
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+        <SidebarGroup title="Settings">
+          <SidebarItem label="General" selected={current() === 'general'} onPress={() => current.set('general')} />
+          <SidebarItem label="Shortcuts" selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="flex-1 p-2" classList={{ 'border-l border-border': !hidden() }}>
+        <IconButton
+          testID="demo-hidden-toggle"
+          icon="sidebar-left"
+          label={hidden() ? 'Expand sidebar' : 'Collapse sidebar'}
+          expanded={!hidden()}
+          onPress={() => {
+            animateLayout('spatial')
+            hidden.set(!hidden())
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ### Account entry at the bottom of the sidebar
 
 SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.
@@ -14117,6 +15196,7 @@ export function SidebarResultLabel() {
 | `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
 | `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
 | `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
+| `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | What collapsing leaves behind. icons (the default) keeps a 48-wide column of icons. hidden shrinks the whole sidebar to zero width, out of reach of Tab and screen readers, for secondary navigation made of text rows. With hidden, do not pass collapsed to the groups and items inside; the scroll position and open groups are kept. Put the button that opens it outside the sidebar. |
 | `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -14131,7 +15211,7 @@ export function SidebarResultLabel() {
 | `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
 | `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
-| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -14147,14 +15227,15 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` * | `IconName` | — |  |
+| `icon` | `IconName` | — | Leave it out for a plain text row whose label lines up with a group title that has no icon. |
 | `label` * | `string` | — |  |
+| `shortLabel` | `string` | — | One or two characters a text row shows when the sidebar collapses to a column of icons. Defaults to the first character of label; the tooltip has the full name. |
 | `selected` | `boolean` | — | 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 |
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
-| `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
+| `trailing` | `JSX.Element` | — | A count, presence dot or external-link mark at the end of the row; it moves to the icon’s top right when collapsed. Screen readers skip an icon mark, so say what it means in accessibilityLabel. |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
@@ -15159,6 +16240,42 @@ export function ConfirmPopoverDelete() {
 }
 ```
 
+### Staying open on failure
+
+With errorText, a failed request keeps the popover open with the reason, and focus returns to the confirm button for a retry; Cancel, Escape and outside presses do nothing while it waits. Without errorText it closes on failure and the caller reports the error. confirmAt (at a right-click) and confirmNear (under a button) take the same onConfirm and always stay open on failure. alternative adds a third button and checkbox a checkbox.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ConfirmPopover, TEXT_SIZE } from 'nacre-ui'
+
+export function ConfirmPopoverRequest() {
+  const deleted = signal(0)
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => {
+      if (failed) return reject(new Error('Someone else is editing this reply'))
+      deleted.set(deleted() + 1)
+      resolve()
+    }, 900)
+  })
+  return (
+    <View class="flex-row items-center gap-3">
+      <ConfirmPopover
+        testID="demo-confirm-retry"
+        title="Delete this quick reply?"
+        onConfirm={remove}
+        errorText={(error) => (error as Error).message}
+        trigger={{ icon: 'trash', testID: 'demo-confirm-retry-trigger', label: 'Delete' }}
+      />
+      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Deleted: ${deleted()}`}</Text>
+    </View>
+  )
+}
+```
+
 ### Covered by a child menu
 
 obscured hides the surface while preserving content and position, avoiding stacked translucent surfaces.
@@ -15429,6 +16546,7 @@ export function PopoverFocusInside() {
 | `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
 | `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
 | `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
+| `dismissible` | `boolean` | — | Defaults to true. Set to false while a request is pending: Escape, outside presses and the trigger no longer close it, and onOpenChange is not called. |
 | `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
 | `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点移进浮层时在这里 `focus()` 第一项（拿内容里的 `viewRef`）。 触发器旁边有吃 ⏎ / 方向键的编辑器时用，免得浮层开着按键还落到编辑器上 |
 | `testID` | `string` | — | 面的 testID |
@@ -15447,11 +16565,15 @@ export function PopoverFocusInside() {
 | `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
 | `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
 | `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
-| `onConfirm` * | `() => unknown` | — | 点确认：返回 Promise 时确认钮转圈，完成后收起；抛错也收起（错误由调用方提示） |
+| `onConfirm` * | `(checked: boolean) => unknown` | — | Runs on confirm with the checkbox state (false without one). While its promise is pending the confirm button spins and Cancel, Escape and outside presses do nothing. If it throws, the popover closes unless errorText is given. |
+| `errorText` | `(error: unknown) => string` | — | Turns the error onConfirm threw into a reason for the user. With it, a failure keeps the popover open for a retry or cancel. |
+| `alternative` | `ConfirmAlternative & { onPress: (checked: boolean) => void }` | — | A third button, such as Don’t save. Pressing it runs onPress and closes at once. |
+| `checkbox` | `ConfirmCheckbox` | — | A checkbox under the text. Its state is passed to onConfirm. |
 | `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
-| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下换到对面 |
-| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
+| `placement` | `PopoverPlacement` | — | 落在触发器哪一侧，默认下；放不下换到对面 |
+| `align` | `'start' \| 'center' \| 'end'` | — | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
 | `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `anchor` | `ViewRef` | — | Position against another view. Defaults to the trigger. |
 | `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
 | `skip` | `() => boolean` | — | 这次不用确认（表单还空着、没有别的未保存编辑）：点触发器直接执行 onConfirm，不弹气泡 |
 
@@ -15655,6 +16777,81 @@ export function DialogWithPresence() {
 }
 ```
 
+### Waiting for a request
+
+Give confirmDialog an onConfirm: the confirm button spins, and Cancel, Escape and the scrim do nothing until it settles. The dialog closes only on success. If it throws, the dialog stays and shows the reason errorText returns, so the user can retry or cancel. checkbox adds a checkbox under the text and reports its state on confirm. Here the first attempt fails and the second succeeds.
+
+Phone: Phones use the system alert: no spinner, and a failure shows the alert again with the reason. It has no room for a checkbox, so checked is always false; use a bottom sheet when you need one.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogRequest() {
+  const result = signal('')
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error('3 chats still use this tag. Try again shortly.')) : resolve(), 900)
+  })
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-request',
+      title: 'Delete the “After-sales” tag?',
+      description: 'It is removed from every chat that uses it.',
+      confirmLabel: 'Delete',
+      destructive: true,
+      checkbox: { label: 'Also delete automation rules that use it' },
+      onConfirm: remove,
+      errorText: (error) => (error as Error).message,
+    })
+    if (!answer) result.set('Not deleted')
+    else result.set(answer.checked ? 'Deleted the tag and its rules' : 'Deleted the tag only')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>Delete tag</Button>
+      <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
+### Save, Don’t save, Cancel
+
+alternative is a third button at the far left, apart from Cancel and Confirm. It closes at once without waiting. With alternative or checkbox the promise resolves to { action, checked }, or null when cancelled; without them it still resolves to a boolean.
+
+Phone: The system alert lists the three buttons in order and resolves to the same values as on desktop.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogAlternative() {
+  const result = signal('')
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-save',
+      title: 'Save changes to “After-sales”?',
+      description: 'Your changes are lost if you don’t save them.',
+      confirmLabel: 'Save',
+      alternative: { label: 'Don’t save' },
+      onConfirm: () => new Promise((resolve) => setTimeout(resolve, 900)),
+    })
+    if (!answer) result.set('Stayed on the page')
+    else result.set(answer.action === 'confirm' ? 'Saved and left' : 'Left without saving')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>Leave this page</Button>
+      <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -15678,6 +16875,8 @@ export function DialogWithPresence() {
 - Give long forms width="lg" and let the body scroll
 - Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.
 - For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.
+- Put the request in confirmDialog’s onConfirm rather than sending it after the promise resolves: when it fails the user is still there and can retry.
+- When several records share the same wording (“Delete this item?”), pass key (such as rule:12:delete) or put the name in the title. Until a request settles, asking for the same operation again resolves as cancelled, and identical wording counts as the same operation.
 - In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session.
 
 **Don’t**
@@ -16099,6 +17298,7 @@ export function DrawerWidth() {
 - Keep every level of a stack the same width
 - Put Close at the far right of the header
 - Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one
+- For a form in a drawer use FormPane: the body scrolls, the actions stay put, and busy keeps the drawer open while saving; with a layout of your own, call useDrawerLock(() => saving())
 
 **Don’t**
 
@@ -16121,7 +17321,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | — |  |
 | `leave` | `Leave` | — |  |
 | `surfaceRef` | `(node: ViewRef) => void` | — |  |
-| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 不给就不监听：同一窗口叠着几块时只给当前那块 |
+| `onDismiss` | `(reason: 'cancel' \| 'pressOutside', at?: Point) => void` | — | 要收起：Esc（`cancel`）或在抽屉外按下（`pressOutside`，带落点的窗口坐标，调用方可再按区域筛）。 落在抽屉上的按下不报；库里有对话框、浮层开着时 Esc 与按下都不报（这一下只关它）。 里面的表单正在保存（FormPane busy、useDrawerLock）时也不报。 不给就不监听：同一窗口叠着几块时只给当前那块 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
 
@@ -16145,6 +17345,7 @@ export function DrawerWidth() {
 
 ## Related
 
+- FormPane (form-pane)
 - Dialog (dialog)
 - Card (card)
 
@@ -16338,7 +17539,7 @@ export function TouchPageSheetForm() {
 
 # Toast
 
-> A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.
+> A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.
 
 > Phone: Light feedback for results and errors: on phones success toasts are skipped unless essential, and warnings and errors appear as a banner below the navigation bar.
 
@@ -16413,7 +17614,7 @@ export function ToastRetry() {
 
 ### Description and deduplication
 
-description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; duration changes how long it stays.
+description is a second line (up to 3 lines); a toast with the same key replaces the one still showing instead of stacking another, which suits repeated request errors; call toast.dismiss(key) (or pass a toast id) to dismiss it once the problem is solved; duration changes how long it stays.
 
 ```tsx
 import { Button, toast } from 'nacre-ui'
@@ -16940,7 +18141,7 @@ import { ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage 
 
 ## Grouped messages and actions
 
-Incoming messages appear on the left and outgoing messages on the right. Pass matching first and last flags to ChatMessage and ChatBubble to mark the edges of a group. Align the top of the avatar with the header. The header lines up with the left edge of incoming bubbles and the right edge of outgoing bubbles. Put the time toward the center and use authorTag for roles such as AI. Leave 4pt between messages and 16pt between groups. Set afterSeparator below a divider. Desktop avatars sit 8pt from the bubble. The bubble column uses up to two thirds of the available width, capped at 520pt. Hover over later bubbles for timeTooltip. Delivery marks and actions align with the last line. Hover or focus the second question to reply.
+Incoming messages appear on the left and outgoing messages on the right. Pass matching first and last flags to ChatMessage and ChatBubble to mark the edges of a group. Align the top of the avatar with the header. The header lines up with the left edge of incoming bubbles and the right edge of outgoing bubbles. By default the time sits next to the name, toward the center. Use authorTag for roles such as AI. Leave 4pt between messages and 16pt between groups. Set afterSeparator below a divider. Desktop avatars sit 8pt from the bubble. The bubble column uses up to two thirds of the available width, capped at 520pt. Hover over later bubbles for timeTooltip. Delivery marks and actions align with the last line. Hover or focus the second question to reply.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -17050,6 +18251,43 @@ export function ChatMessageArrival() {
           {sent() ? 'Reset' : 'Send next message'}
         </Button>
       </View>
+    </View>
+  )
+}
+```
+
+### Time on every message
+
+Set timePlacement="beside" on ChatBubble to show each time outside the bubble, toward the center and level with the last line. Outgoing times sit outside the delivery mark. The header keeps only the name and rows stay the same height. Hover over a time for timeTooltip. Long messages narrow the bubble and keep the time on one line.
+
+Phone: The time and delivery mark use the space beside the column, so bubbles keep their width. Touch devices have no hover, so use this when people need the time of each message.
+
+```tsx
+import { Text, View } from 'nsh'
+import { Avatar, TEXT_SIZE } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
+
+export function ChatMessageTimes() {
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label="Read" />
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  return (
+    <View testID="demo-times" class="w-full pb-4">
+      <ChatMessage side="incoming" first avatar={<Avatar size={32} name="Chen Zhiyuan" />}>
+        <ChatBubble testID="demo-times-in-1" side="incoming" first author="Chen Zhiyuan"
+          timePlacement="beside" time="10:42" timeTooltip="Today 10:42:18" timeTestID="demo-times-in-1-time">
+          {text('incoming', 'I’ve sent the documents')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" last>
+        <ChatBubble testID="demo-times-in-2" side="incoming" last timePlacement="beside" time="10:43" timeTestID="demo-times-in-2-time">
+          {text('incoming', 'It has my ID, proof of address and bank statement. Could you check whether anything is missing? I can add it before I leave work today, as I’m traveling tomorrow.')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name="Lin Jiayi" />}>
+        <ChatBubble testID="demo-times-out" side="outgoing" first last author="Me" timePlacement="beside" time="10:45" timeTestID="demo-times-out-time" status={read('demo-times-out-status')}>
+          {text('outgoing', 'All set, thank you')}
+        </ChatBubble>
+      </ChatMessage>
     </View>
   )
 }
@@ -17215,10 +18453,10 @@ export function ChatMessageDelivery() {
 | `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
 | `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。桌面和手机两侧都画，自己的就是自己的头像 |
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
-| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，我方排在送达状态外侧（「工具条 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
+| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
 | `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
 | `actionsTestID` | `string` | — |  |
-| `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单） |
+| `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 |
 | `leading` | `JSX.Element` | — | 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
@@ -17245,7 +18483,7 @@ export function ChatMessageDelivery() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字、时间）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
+| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
 | `last` | `boolean` | — |  |
 | `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
 | `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
@@ -17258,12 +18496,13 @@ export function ChatMessageDelivery() {
 | `accessibilityLabel` | `string` | — |  |
 | `tooltip` | `string` | — |  |
 | `borderClass` | `string` | `'border-border'` | 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
-| `time` | `string` | — | 组头里的时间（应用格式化，如「18:06」）：只在组首显示；组内其余气泡不显示，悬停气泡看 timeTooltip |
-| `timeTooltip` | `string` | — | 完整时间（含秒）：组头时间的悬停提示；组内不写时间的气泡，悬停气泡本身就提示它 |
+| `time` | `string` | — | 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 |
+| `timePlacement` | `'header' \| 'beside'` | — | header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip； beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字 |
+| `timeTooltip` | `string` | — | 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 |
 | `timeTestID` | `string` | — |  |
-| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡内侧、对着气泡最后一行，只给我方消息 |
+| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 |
 | `testID` | `string` | — |  |
-| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
 | `children` * | `JSX.Element` | — |  |
 
 \* required
@@ -18761,16 +20000,17 @@ export function PanelLoadingShapes() {
 
 ### Retry a section
 
-Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Set busy while the request runs to keep the row in place and prevent repeat presses.
+Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Put secondary actions in actions, to the left of Retry. Set busy while the request runs to keep the row in place and prevent repeat presses.
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre-ui'
+import { IconButton, RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
+  const copied = signal(false)
   const retry = () => {
     status.set('loading')
     timer = setTimeout(() => status.set('ready'), 1000)
@@ -18778,7 +20018,12 @@ export function RetryRowExample() {
   return (
     <View class="w-65 max-w-full">
       <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>List updated</Text>}>
-        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+        <RetryRow
+          testID="demo-retry-row"
+          busy={status() === 'loading'}
+          onRetry={retry}
+          actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label="Copy error details" onPress={() => copied.set(true)} />}
+        />
       </If>
     </View>
   )
@@ -18956,7 +20201,8 @@ export function EmptyStateIllustration() {
 |---|---|---|---|
 | `message` | `string` | — | What failed to load. Defaults to the localized load failure message. |
 | `busy` | `boolean` | — | Shows progress and disables the retry button while a request is in flight. |
-| `onRetry` * | `() => void` | — | Called when the user activates the retry button. |
+| `onRetry` | `() => void` | — | Called when the user activates the retry button. Leave it out to hide Retry; actions still work. |
+| `actions` | `JSX.Element` | — | Secondary actions to the left of the retry button, such as an icon button that copies the error details. |
 | `testID` | `string` | — | Identifier for the row. The retry button adds the -retry suffix. |
 
 \* required

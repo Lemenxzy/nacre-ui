@@ -4,6 +4,7 @@ import { controlGap, densityStep } from './controlMetrics'
 import { estimateTextWidth } from './HelpTip'
 import { DRAW_IN } from './motion'
 import { withAlpha } from './surface'
+import { TOUCH } from './textSize'
 
 /**
  * 图表的颜色只走主题 token：要强调的那条（那一段）用品牌色，其余中性；多条并列时按 chart-1…5 排，
@@ -49,26 +50,31 @@ export const chartGrid = (): string => chartInk('chart-track')
 
 let ruler: ReturnType<OffscreenCanvas['getContext']> | null = null
 const widths = new Map<string, number>()
-/** 图上小字（caption，等宽数字）的实际宽度；量不到时按字数估 */
-export function chartTextWidth(text: string): number {
+/** 图上小字（caption，等宽数字）的实际宽度，加粗的数值给 weight；量不到时按字数估 */
+export function chartTextWidth(text: string, weight: 400 | 500 = 400): number {
   // 等宽数字：每一位按 0 的宽度量
   const digits = text.replace(/\d/g, '0')
-  const known = widths.get(digits)
+  const key = `${weight} ${digits}`
+  const known = widths.get(key)
   if (known !== undefined) return known
   let width = 0
   try {
     ruler ??= new OffscreenCanvas(4, 4).getContext('2d')
-    ruler.font = `${CAPTION}px system-ui`
+    ruler.font = `${weight} ${CAPTION}px system-ui`
     width = ruler.measureText(digits).width
   } catch {
     // 量不到：下面按字数估
   }
   if (!(width > 0)) width = estimateTextWidth(digits, CAPTION * 1.1)
-  widths.set(digits, width)
+  widths.set(key, width)
   return width
 }
-/** caption 字号，两端都是 12 */
+/** caption 字号，两端都是 12；图上的字行高 16 */
 const CAPTION = 12
+export const CHART_LINE = 16
+
+/** 小号字（TEXT_SIZE.small）的宽：桌面和标注同号，手机大两号 */
+export const smallTextWidth = (text: string, weight: 400 | 500 = 400) => chartTextWidth(text, weight) * (TOUCH ? 7 / 6 : 1)
 
 /** 图例、读数前的小圆点用的 Tailwind 底色类 */
 export const CHART_DOT: Record<ChartTone, string> = {

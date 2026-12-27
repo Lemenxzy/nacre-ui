@@ -87,6 +87,13 @@ test('占位只在两段都空时出现；外部改值、换语言、切换禁�
   await app.waitFor('text:外部|改值好')
 })
 
+test('只读：⌘Delete 不删字', async () => {
+  const app = await openFields()
+  await app.type('id:readonly', '').catch(() => {})
+  for (const key of ['cmd+left', 'cmd+delete']) await app.keyboard.press(key)
+  expect(app.accessibility('id:readonly-box')?.children?.[0]?.value).toBe('点击 转人工 联系')
+})
+
 test('读屏：名称、说明取自 Field，只读不能改、禁用报禁用', async () => {
   const app = await openFields()
   const field = app.accessibility('id:field-box')?.children?.[0]

@@ -99,6 +99,31 @@ export function ChatMessageArrival() {
   )
 }
 
+export function ChatMessageTimes() {
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  return (
+    <View testID="demo-times" class="w-full pb-4">
+      <ChatMessage side="incoming" first avatar={<Avatar size={32} name={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')} />}>
+        <ChatBubble testID="demo-times-in-1" side="incoming" first author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}
+          timePlacement="beside" time="10:42" timeTooltip={tx('今天 10:42:18', 'Today 10:42:18', '今日 10:42:18', '今天 10:42:18')} timeTestID="demo-times-in-1-time">
+          {text('incoming', tx('资料已经交了', 'I’ve sent the documents', '書類を提出しました', '資料已經交了'))}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" last>
+        <ChatBubble testID="demo-times-in-2" side="incoming" last timePlacement="beside" time="10:43" timeTestID="demo-times-in-2-time">
+          {text('incoming', tx('身份证、住址证明和银行月结单都在里面，麻烦看看还缺什么，缺的话我今天下班前补上，明天要出差。', 'It has my ID, proof of address and bank statement. Could you check whether anything is missing? I can add it before I leave work today, as I’m traveling tomorrow.', '身分証、住所証明、銀行明細が入っています。不足があれば教えてください。明日から出張なので、今日の退勤前に追加します。', '身份證、住址證明和銀行月結單都在裡面，麻煩看看還欠甚麼，欠的話我今天下班前補上，明天要出差。'))}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} />}>
+        <ChatBubble testID="demo-times-out" side="outgoing" first last author={tx('我', 'Me', '自分', '我')} timePlacement="beside" time="10:45" timeTestID="demo-times-out-time" status={read('demo-times-out-status')}>
+          {text('outgoing', tx('都齐了，谢谢', 'All set, thank you', 'すべて揃っています', '都齊了，謝謝'))}
+        </ChatBubble>
+      </ChatMessage>
+    </View>
+  )
+}
+
 export function ChatMessageBubbles() {
   const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
   return (

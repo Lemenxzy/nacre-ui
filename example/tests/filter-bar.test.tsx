@@ -156,3 +156,9 @@ test('FilterBar 收起档：挑了字段又没选值就关掉，什么都不留�
   await app.waitFor('id:filter-step-createdOn', { state: 'gone' })
   expect(app.shows(`${SCOPE} >> id:filter-chip-createdOn`)).toBe(false)
 })
+
+test('FilterBar 收起档：字段全进了关键词框时没有「筛选」按钮', async () => {
+  const app = await open('./fixtures/filter-text-only.tsx', { platform: 'macos', width: 640, height: 320 })
+  await app.waitFor('id:filter-search')
+  expect(app.shows('id:filter-menu')).toBe(false)
+})

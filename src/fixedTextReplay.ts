@@ -1,5 +1,5 @@
 import type { RichSelectionJSON, RichStepJSON, RichTransactionJSON } from 'nsh/base'
-import { readSlice } from './fixedTextEdit'
+import { readSlice, splitsEmoji } from './fixedTextEdit'
 import type { FixedTextValue } from './fixedTextEdit'
 
 /**
@@ -121,6 +121,9 @@ function rebase(tr: RichTransactionJSON, { moment: base, intent }: Basis, now: M
     } else if (back) from = Math.min(from, was.from)
     else if (was.to === lineEnd(base) && PAST_WORD.test(removed)) to = lineEnd(now)
     else to = Math.min(lineEnd(now), to + removed.length)
+    // 位数是按那一版的字算的，落到现在的内容上可能正好在一个表情中间：退到它前面
+    if (splitsEmoji(now.line, from - 1)) from -= 1
+    if (splitsEmoji(now.line, to - 1)) to -= 1
   }
   const caret = from + readSlice(step).parts.join(SLOT).length
   return { steps: [{ ...step, from, to }], selection: { type: 'text', anchor: caret, head: caret }, origin }

@@ -7,7 +7,7 @@ import neutral from '../theme/neutral.json'
 import type { UiLocale } from 'nacre-ui'
 
 test('uiText: defaults are zh-CN with placeholders; an app resolver overrides, undefined falls back', () => {
-  expect(uiText('ui.table.total_items', { value: 3 })).toBe('总计 3 条')
+  expect(uiText('ui.table.total_items', { value: 3 })).toBe('共 3 条')
   expect(uiText('ui.table.page_size', [50])).toBe('50 条/页')
   setUiText((key) => (key === 'ui.table.actions' ? 'Actions' : undefined))
   expect(uiText('ui.table.actions')).toBe('Actions')
@@ -22,7 +22,7 @@ test('uiText: setUiLocale switches the built-in defaults, follows a signal, reso
   expect(uiText('ui.calendar.month_title', [2026, 'Nov'])).toBe('Nov 2026')
   const lang = signal<UiLocale>('zh-HK')
   setUiLocale(lang)
-  expect(uiText('ui.table.total_items', { value: 3 })).toBe('總計 3 條')
+  expect(uiText('ui.table.total_items', { value: 3 })).toBe('共 3 條')
   lang.set('ja-JP')
   expect(uiText('ui.common.close')).toBe('閉じる')
   setUiText((key) => (key === 'ui.common.close' ? 'X' : undefined))
@@ -39,7 +39,7 @@ test('desktop gallery opens in English, including built-in component text', asyn
   await app.waitFor('id:gallery-page-overview')
   expect(app.texts()).toContain('Open gallery')
   await app.press('id:gallery-baseline')
-  expect(app.texts()).toContain('Total 120 records')
+  expect(app.texts()).toContain('120 total')
 })
 
 const openGallery = async (clock = false) => {
@@ -159,7 +159,7 @@ const openTall = async (clock = false) => {
 test('QueryTable: pages, selection bar shares the footer with the pager, actions fold into the injected menu, finished rows cannot be checked', async () => {
   const app = await openTall()
   await app.waitFor('id:demo-data-table')
-  expect(app.texts()).toContain('总计 45 条')
+  expect(app.texts('id:demo-total')).toEqual(['45'])
   await app.press('id:demo-next')
   await app.waitUntil(() => app.texts().includes('T011'))
   // 换页后行分几帧换上，换完之前表格是加载态、勾选不生效：等加载态结束再勾
@@ -167,7 +167,7 @@ test('QueryTable: pages, selection bar shares the footer with the pager, actions
   expect(app.enabled('id:demo-select-2')).toBe(false)
   await app.press('id:demo-select-1')
   await app.waitFor('id:record-batch-bar')
-  expect(app.texts()).toContain('1 个被选中')
+  expect(app.texts()).toContain('已选 1 项')
   expect(app.shows('id:demo-total')).toBe(true)
   await app.press('id:record-batch-clear')
   await app.waitUntil(() => !app.shows('id:record-batch-bar'))
@@ -233,8 +233,9 @@ test('QueryTable: an open filter dropdown takes ↓ ⏎ from the table', async (
   await app.press('id:filter-chip-status')
   await app.waitFor('id:filter-editor-status')
   await app.keyboard.press('down')
+  await app.keyboard.press('down')
   await app.keyboard.press('enter')
-  // 列表收到了 ↓ ⏎（打开时高亮停在首项，↓ 到第二项）；表格的打开行没跟着动
+  // 列表收到了 ↓ ⏎（鼠标打开时没有高亮，第一下 ↓ 到首项，第二下到第二项）；表格的打开行没跟着动
   await app.waitUntil(() => app.texts().some((t) => t.includes('status=已完结')))
   expect(app.texts().some((t) => t.includes('opened=T001'))).toBe(true)
   await app.waitFor('id:filter-editor-status', { state: 'gone' })

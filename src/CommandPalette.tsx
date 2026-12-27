@@ -11,6 +11,7 @@ import { FLOAT_CLASS, OVERLAY_CLASS, floatStyle, overlayStyle } from './surface'
 import { FOCUS_RING, MOTION, POINTER } from './motion'
 import { uiText } from '../text'
 import { holdPopup } from './menu'
+import { useOverlayWindow } from './overlayWindow'
 import { focusedField } from './focusMemory'
 import type { Focusable } from './focusMemory'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -103,6 +104,7 @@ function MatchedLabel(props: { label: string; query: string }) {
  */
 function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> }) {
   const props = outer.p
+  const window = useOverlayWindow()
   let selection = 0
   let release: (() => void) | null = null
   let unbindTab: (() => void) | null = null
@@ -205,7 +207,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
       if (open) {
         returnTo = focusedField()
         release?.()
-        release = holdPopup()
+        release = holdPopup(window)
         unbindTab?.()
         const keep = () => command?.focus()
         unbindTab = keymap.bind({ tab: keep, 'shift+tab': keep })
@@ -338,7 +340,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
               </View>
               <View class="flex-1" />
               <Text testID={props.testID ? `${props.testID}-count` : undefined} accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-                {uiText('ui.command.results', [shown().length])}
+                {uiText('ui.command.results', [shown().filter((item) => !item.disabled).length])}
               </Text>
             </View>
           </If>

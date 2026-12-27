@@ -158,6 +158,81 @@ export function DialogWithPresence() {
 }
 ```
 
+### Waiting for a request
+
+Give confirmDialog an onConfirm: the confirm button spins, and Cancel, Escape and the scrim do nothing until it settles. The dialog closes only on success. If it throws, the dialog stays and shows the reason errorText returns, so the user can retry or cancel. checkbox adds a checkbox under the text and reports its state on confirm. Here the first attempt fails and the second succeeds.
+
+Phone: Phones use the system alert: no spinner, and a failure shows the alert again with the reason. It has no room for a checkbox, so checked is always false; use a bottom sheet when you need one.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogRequest() {
+  const result = signal('')
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const remove = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error('3 chats still use this tag. Try again shortly.')) : resolve(), 900)
+  })
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-request',
+      title: 'Delete the “After-sales” tag?',
+      description: 'It is removed from every chat that uses it.',
+      confirmLabel: 'Delete',
+      destructive: true,
+      checkbox: { label: 'Also delete automation rules that use it' },
+      onConfirm: remove,
+      errorText: (error) => (error as Error).message,
+    })
+    if (!answer) result.set('Not deleted')
+    else result.set(answer.checked ? 'Deleted the tag and its rules' : 'Deleted the tag only')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>Delete tag</Button>
+      <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
+### Save, Don’t save, Cancel
+
+alternative is a third button at the far left, apart from Cancel and Confirm. It closes at once without waiting. With alternative or checkbox the promise resolves to { action, checked }, or null when cancelled; without them it still resolves to a boolean.
+
+Phone: The system alert lists the three buttons in order and resolves to the same values as on desktop.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
+
+export function ConfirmDialogAlternative() {
+  const result = signal('')
+  const ask = async () => {
+    const answer = await confirmDialog({
+      testID: 'demo-confirm-save',
+      title: 'Save changes to “After-sales”?',
+      description: 'Your changes are lost if you don’t save them.',
+      confirmLabel: 'Save',
+      alternative: { label: 'Don’t save' },
+      onConfirm: () => new Promise((resolve) => setTimeout(resolve, 900)),
+    })
+    if (!answer) result.set('Stayed on the page')
+    else result.set(answer.action === 'confirm' ? 'Saved and left' : 'Left without saving')
+  }
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>Leave this page</Button>
+      <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -181,6 +256,8 @@ export function DialogWithPresence() {
 - Give long forms width="lg" and let the body scroll
 - Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.
 - For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.
+- Put the request in confirmDialog’s onConfirm rather than sending it after the promise resolves: when it fails the user is still there and can retry.
+- When several records share the same wording (“Delete this item?”), pass key (such as rule:12:delete) or put the name in the title. Until a request settles, asking for the same operation again resolves as cancelled, and identical wording counts as the same operation.
 - In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session.
 
 **Don’t**

@@ -247,7 +247,7 @@ export function DockTabsDemo() {
 | `entries` * | `readonly (readonly DockTabItem<T>[])[]` | — | 每个条目自上而下的面板；一个是独立页签，多个是连体条目 |
 | `value` * | `T \| null` | — | 当前条目里的任一面板；null 没有当前条目 |
 | `onChange` * | `(value: T) => void` | — | 点条目或 ←→ 走到条目，报条目第一个面板 |
-| `onDetach` * | `(value: T, before: T \| null) => void` | — | 面板拖到页签栏上：before 是要插到其前的面板，null 放末尾 |
+| `onDetach` * | `(value: T, before: T \| null) => void` | — | 面板拖到页签栏上：before 是要插到其前的面板，不会是被拖的面板自己，null 放末尾 |
 | `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — |  |
 | `accessibilityLabel` * | `string` | — |  |
 | `testID` | `string` | — |  |

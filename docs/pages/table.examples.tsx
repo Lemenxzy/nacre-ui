@@ -1,6 +1,6 @@
 import { Text, View, computed, signal, token } from 'nsh'
-import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, createTableState, SeparatedText } from 'nacre-ui'
-import type { ColumnSettings, FilterField, FilterValues, QueryColumn, TableDensityValue } from 'nacre-ui'
+import { Avatar, ColumnSettingsButton, FilterBar, QueryTable, TEXT_SIZE, actionMenu, createTableState, openContextMenu, SeparatedText } from 'nacre-ui'
+import type { ColumnSettings, FilterField, FilterValues, QueryColumn, RowAction, TableDensityValue } from 'nacre-ui'
 import { tx } from '../i18n'
 
 type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
@@ -53,6 +53,41 @@ export function TableRowActions() {
   )
 }
 
+export function TableRowConfirm() {
+  const data = signal(rows().slice(0, 5))
+  let attempts = 0
+  // 演示用的接口：第一次失败，重试成功
+  const request = () => new Promise<void>((resolve, reject) => {
+    attempts += 1
+    const failed = attempts % 2 === 1
+    setTimeout(() => failed ? reject(new Error(tx('工单正在被别人处理', 'Someone else is working on this ticket', 'ほかの人が対応中です', '工單正在被別人處理'))) : resolve(), 900)
+  })
+  const errorText = (error: unknown) => (error as Error).message
+  const actions = (row: Ticket): RowAction[] => [
+    { key: 'close', label: tx('完结', 'Close', '完了', '完結'), confirm: { title: tx('完结这张工单？', 'Close this ticket?', 'このチケットを完了しますか？', '完結這張工單？'), errorText }, run: request },
+    {
+      key: 'delete',
+      label: tx('删除', 'Delete', '削除', '刪除'),
+      destructive: true,
+      confirm: {
+        weight: 'dialog',
+        title: tx('删除这张工单？', 'Delete this ticket?', 'このチケットを削除しますか？', '刪除這張工單？'),
+        description: tx('处理记录和附件会一起删除，不能恢复。', 'Its history and attachments are deleted too. This can’t be undone.', '対応履歴と添付ファイルも削除され、元に戻せません。', '處理記錄和附件會一起刪除，不能恢復。'),
+        errorText,
+      },
+      run: async () => {
+        await request()
+        data.set(data().filter((other) => other.id !== row.id))
+      },
+    },
+  ]
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={data()} rowActions={actions} testID="doc-table-confirm" onRowContextMenu={(row, _index, at) => void openContextMenu(actionMenu(actions(row), row, at), at)} />
+    </View>
+  )
+}
+
 export function TablePaged() {
   const page = signal(1)
   const pageSize = 10
@@ -84,6 +119,29 @@ export function TablePaged() {
         pager={{ page: page(), pageSize, total: filtered().length, onPage: (next) => page.set(next) }}
         onClearFilters={values().status ? () => setFilters({}) : undefined}
         testID="doc-table-paged"
+      />
+    </View>
+  )
+}
+
+export function TableLoadMore() {
+  const loaded = signal(8)
+  const loading = signal(false)
+  const append = () => {
+    loading.set(true)
+    setTimeout(() => {
+      loaded.set(23)
+      loading.set(false)
+    }, 600)
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 6 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable
+        testID="doc-table-load-more"
+        columns={columns()}
+        rows={rows().slice(0, loaded())}
+        selection={{ actions: () => [{ key: 'assign', label: tx('分配', 'Assign', '割り当て', '分配'), run: () => {} }] }}
+        loadMore={{ hasMore: loaded() < 23, loading: loading(), threshold: 1, total: 23, updatedAt: Date.now(), onLoadMore: append }}
       />
     </View>
   )

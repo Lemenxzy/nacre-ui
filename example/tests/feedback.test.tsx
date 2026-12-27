@@ -1,5 +1,5 @@
 // covers: Skeleton, EmptyState, PanelLoading, RetryRow, LoadMore
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
@@ -107,6 +107,29 @@ test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成
   expect(app.shows(row)).toBe(false)
 })
 
+test('RetryRow actions：次要操作排在重试左边，不触发重试', async () => {
+  const app = await openPage('empty-state')
+  const copy = 'id:demo-retry-row >> id:demo-retry-copy'
+  await app.waitFor(copy)
+  const [action, retry] = [app.layout(copy)!, app.layout('id:demo-retry-row-retry')!]
+  expect(action.x + action.width).toBeLessThanOrEqual(retry.x)
+  await app.press(copy)
+  expect(app.enabled('id:demo-retry-row-retry')).toBe(true)
+})
+
+test('RetryRow 不给 onRetry：没有重试按钮，次要操作照样能按；后来能重试了，按钮出现在它右边', async () => {
+  const app = await open('./fixtures/retry-row.tsx', { width: 400, height: 200 })
+  await app.waitFor('id:row')
+  expect(app.shows('id:row-retry')).toBe(false)
+  await app.press('id:copy')
+  expect(app.texts()).toContain('复制 1 次，重试 0 次')
+  await app.press('id:can')
+  const [action, retry] = [app.layout('id:copy')!, app.layout('id:row-retry')!]
+  expect(action.x + action.width).toBeLessThanOrEqual(retry.x)
+  await app.press('id:row-retry')
+  expect(app.texts()).toContain('复制 1 次，重试 1 次')
+})
+
 test('LoadMore：加载中禁用，失败原位换成重试行，重试成功后追加并恢复按钮', async () => {
   const app = await openPage('empty-state')
   const button = 'id:demo-load-more'
@@ -123,4 +146,23 @@ test('LoadMore：加载中禁用，失败原位换成重试行，重试成功后
   await app.waitFor('text:记录 4')
   expect(app.shows(failed)).toBe(false)
   expect(app.shows(button)).toBe(true)
+})
+
+for (const width of [1440, 1280]) test(`Toast：窗口宽 ${width}，不带按钮的宽 356，带按钮的${width < 1440 ? '也是 356' : '按内容加宽、标题一行'}，两张都居中`, async () => {
+  const app = await open('../App.tsx', { host: { params: { lang: 'en' } }, colorScheme: 'light', platform: 'macos', width, height: 900 })
+  await app.waitFor('id:gallery-topbar')
+  await app.press('id:gallery-go-toast')
+  const settled = async (text: string) => {
+    await app.waitFor(`id:toast >> text:${text}`)
+    await app.waitUntil(() => app.layout('id:toast')!.y === 61)
+    return app.layout('id:toast')!
+  }
+  await app.press('id:example-ToastTones >> text:Info')
+  const plain = await settled('Chat link copied')
+  await app.waitFor('id:toast', { state: 'gone' })
+  await app.press('id:example-ToastRetry >> text:Send message')
+  const wide = await settled('Network error. The message wasn’t sent.')
+  expect([plain.width, wide.width === 356]).toEqual([356, width < 1440])
+  if (width === 1440) expect([wide.width <= 480, wide.height < 50]).toEqual([true, true])
+  expect([plain, wide].map((box) => box.x + box.width / 2)).toEqual([width / 2, width / 2])
 })

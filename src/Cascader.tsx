@@ -1,4 +1,4 @@
-import { Text, View, computed, effect, keymap, signal, untracked } from 'nsh'
+import { Text, View, computed, effect, inputModality, keymap, signal, untracked } from 'nsh'
 import { MenuEmpty } from './MenuEmpty'
 import { createDropdownFit } from './dropdownFit'
 import { floatStyle } from './surface'
@@ -8,7 +8,8 @@ import type { ViewRef } from 'nsh'
 import { ContentSwap, FOCUS_RING, popupMotion, POINTER } from './motion'
 import { COMBOBOX_POPUP_CLASS } from './Combobox'
 import { Icon } from './Icon'
-import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
+import { MENU_CURRENT_TEXT } from './menuRow'
+import { menuRowClass } from './menuReveal'
 import { IconButton } from './IconButton'
 import { trackPopup } from './menu'
 import { Input } from 'nsh/base'
@@ -61,7 +62,7 @@ function treeWidth(nodes: readonly CascaderNode[]): number {
 // 菜单行：瞬时不过渡（键盘移动高亮不做动效）。当前导航行（↑↓ 与指针共用，Command 的 focus:）是 menu-current 淡底（只有底色，不加内环），
 // 只挂 focus: 不挂 hover:，方向键移走后指针停着的旧行不留第二条高亮（菜单族一致，menuRow.tsx MENU_CURRENT_ROW）。
 // 已展开 / 已选的路径与当前导航行分开：路径在面包屑里，路径上的项只打勾，不用实底；← 回上一层时高亮落在刚才下钻的那一项
-const ITEM_CLASS = `h-(--menu-item-h) pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_ROW}`
+const ITEM_CLASS = `h-(--menu-item-h) pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground`
 
 /**
  * 逐级下钻的分类选择（网页版 complaint/CategoryPicker、ServiceNoteForm 分类同款交互）：
@@ -110,12 +111,21 @@ export function Cascader(props: CascaderProps) {
       query.set('')
     }
     // 打开前先量触发器离窗口右边还有多宽，浮层第一帧就是最终宽度
+    unrevealed = next && props.value.length === 0 && untracked(inputModality) === 'pointer'
     if (next) void edge.measure().then(() => open.set(true))
     else open.set(false)
   }
   // 当前层（与 view() 同 key）的 Command 与它的高亮行：键盘从这里走；换层时离场的旧层不再登记
   let current: { ref: CommandRef; at: View_ } | undefined
   const highlighted = signal<string | null>(null)
+  // 指针点开、还停在没画出来的第一行：第一下键只把它亮出来（同 Combobox 的 revealOnFirstKey）
+  let unrevealed = false
+  const revealFirst = () => {
+    const ids = currentIds()
+    const first = unrevealed && !untracked(keyword) && currentIndex(ids) === 0
+    unrevealed = false
+    return first
+  }
   // ← 回到上一层时要高亮的行（刚才下钻的那一项），新层挂上时用掉
   let returnTo: string | undefined
   // 关闭后焦点回触发器（同库 Popover）：选完、Esc 都回；点外面关的不抢（焦点已随指针去了别处）。
@@ -173,17 +183,20 @@ export function Cascader(props: CascaderProps) {
   const currentIds = () => untracked(() => itemsOf(view()).map((item) => item.id))
   const currentIndex = (ids: string[]) => Math.max(0, ids.indexOf(untracked(highlighted) ?? ids[0]))
   const move = (delta: number) => {
+    if (revealFirst()) return
     const ids = currentIds()
     // 换层的 80ms 里新层还没挂上：不动
     if (!current || current.at.key !== untracked(view).key || ids.length === 0) return
     current.ref.highlight(ids[(currentIndex(ids) + delta + ids.length) % ids.length])
   }
   const enter = () => {
+    if (revealFirst()) return
     const ids = currentIds()
     if (ids.length === 0) return
     select(ids[currentIndex(ids)], untracked(view))
   }
   const drill = () => {
+    if (revealFirst()) return
     const ids = currentIds()
     const id = ids[currentIndex(ids)]
     if (id !== undefined && untracked(() => parentIdsOf(view())).has(id)) select(id, untracked(view))
@@ -323,7 +336,7 @@ export function Cascader(props: CascaderProps) {
                   onHighlightChange={(e) => onHighlight(e.highlighted, at)}
                   onCancel={() => open.set(false)}
                   listClass="max-h-66"
-                  itemClass={ITEM_CLASS}
+                  itemClass={`${ITEM_CLASS} ${menuRowClass()}`}
                   itemStyle={{ paddingLeft: menu.row() }}
                   empty={
                     <MenuEmpty text={at.key === '?' || at.path.length > 0 ? uiText('ui.select.no_options') : props.emptyText ?? uiText('ui.select.no_options')} />

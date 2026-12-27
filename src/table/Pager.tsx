@@ -1,15 +1,17 @@
 import { Text, View, effect, signal, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { formatCount } from '../format'
-import { Icon } from '../Icon'
+import { textTooltip } from '../HelpTip'
 import { IconButton } from '../IconButton'
-import { uiText } from '../../text'
+import { joinText, uiText } from '../../text'
 import { SelectMenu } from '../SelectMenu'
 import { SelectTrigger } from '../SelectTrigger'
 import { TEXT_SIZE } from '../textSize'
 import { present, slot } from '../slot'
+import { FOOTER_CONTROL, FOOTER_ROW, FooterStatus, updatedText } from './FooterStatus'
+import type { UpdateState } from './FooterStatus'
 
-export type PagerProps = {
+export type PagerProps = UpdateState & {
   page: number
   pageSize: number
   pageSizes?: readonly number[]
@@ -29,28 +31,18 @@ export type PagerProps = {
    * @deprecated 用 `variant="minimal"`
    */
   compact?: boolean
-  /** 底栏左侧（勾选后的批量条）；不给时左侧显示数据更新时间 */
+  /** 底栏左侧（勾选后的批量条）；不给时左侧是更新状态，数据新鲜时空着 */
   leading?: JSX.Element
-  /** 上次加载成功的时间（毫秒）：「更新于 HH:mm:ss」 */
-  updatedAt?: number | null
-  /** 正在重查：「数据更新中…」 */
-  updating?: boolean
   testID?: string
-}
-
-const pad = (n: number) => String(n).padStart(2, '0')
-const clockTime = (ms: number) => {
-  const d = new Date(ms)
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
 /** 窄于它（表格与详情并排时的列表栏）自动换成 minimal 形态：只留上一页 / 第 N 页 / 下一页 */
 const COMPACT_BELOW = 600
 
-/** 底栏（Panelo tables-1）：左侧批量条或更新时间，右侧每页条数、范围与总数、上一页「N / M」下一页；只有一页时不出翻页 */
+/** 分页的表格底栏，一行注脚（桌面 28 高）：左侧选择栏或更新状态，右侧每页条数、「1–20 / 120」、上一页「N / M」下一页；只有一页时写「共 N 条」，不出翻页 */
 export function Pager(props: PagerProps) {
   const id = () => props.testID ?? 'record'
-  // 左侧批量条替掉「已更新」：判断与渲染用同一份（slot.ts）
+  // 左侧选择栏替掉更新状态：判断与渲染用同一份（slot.ts）
   const leading = slot(() => props.leading)
   const width = signal(0)
   // variant 优先，没给时兼容已弃用的 compact
@@ -58,7 +50,8 @@ export function Pager(props: PagerProps) {
   const known = () => props.total !== undefined
   const totalPages = () => (known() ? Math.max(1, Math.ceil((props.total ?? 0) / props.pageSize)) : props.page + (props.hasNext ? 1 : 0))
   const rangeText = () => `${(props.page - 1) * props.pageSize + 1}–${Math.min(props.total ?? 0, props.page * props.pageSize)} /`
-  const totalText = () => uiText('ui.table.total_items', { value: formatCount(props.total ?? 0) })
+  const totalText = () => (totalPages() > 1 ? formatCount(props.total ?? 0) : uiText('ui.table.total_items', { value: formatCount(props.total ?? 0) }))
+  const updated = () => updatedText(props.updatedAt)
   const pageText = () => (known() ? `${props.page} / ${totalPages()}` : uiText('ui.table.page_index', [props.page]))
   // 每页条数右边整段（范围 + 翻页）的宽取到整点：数字的字宽带小数，不取整时每页条数落在半点上，而原生浮层落在整点，
   // 2× 屏上触发器与浮层的左沿差一个物理像素（FINDINGS 152）。文字一变先放开、按新宽重新取整
@@ -87,27 +80,13 @@ export function Pager(props: PagerProps) {
   })
   return (
     // 上移 1pt 压住表格底边：最后一行贴底时它的下分隔线与这条顶线落在同一像素，不叠成 2pt 粗线
-    <View testID={`${id()}-pager`} class="flex-row items-center h-12 -mt-px px-(--space-panel) gap-3 border-t border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
+    <View testID={`${id()}-pager`} class={`${FOOTER_ROW} -mt-px gap-3`} onLayout={(e) => width.set(e.bounds.size.width)}>
       <View class="flex-1 min-w-0 flex-row items-center">
-        <If
-          when={present(leading())}
-          else={
-            <If when={props.updating || props.updatedAt}>
-              <View testID={`${id()}-updated`} class="shrink min-w-0 flex-row items-center gap-1">
-                <If when={!props.updating}>
-                  <Icon name="check" size={12} color="muted-foreground" />
-                </If>
-                <Text accessibilityLiveRegion="polite" class={`shrink min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-                  {props.updating ? uiText('ui.table.updating') : uiText('ui.table.updated_at', [clockTime(props.updatedAt ?? 0)])}
-                </Text>
-              </View>
-            </If>
-          }
-        >
+        <If when={present(leading())} else={<FooterStatus testID={id()} updatedAt={props.updatedAt} updating={props.updating} updateFailed={props.updateFailed} />}>
           {leading() as JSX.Element}
         </If>
       </View>
-      {/* 页脚照 Panelo tables-1：每页条数是无底的文字触发器，后面是「1–20 / 总计 120 条」的范围，最右是上一页、「1 / 6」、下一页；不排页码钮 */}
+      {/* 页脚照 Panelo tables-1：每页条数是无底的文字触发器，后面是「1–20 / 120」的范围，最右是上一页、「1 / 6」、下一页；不排页码钮 */}
       <If when={!minimal() && props.onPageSize && (props.pageSizes?.length ?? 0) > 1}>
         <SelectMenu
           testID={`${id()}-page-size-select`}
@@ -118,10 +97,10 @@ export function Pager(props: PagerProps) {
           minWidth={120}
           searchable={false}
           onChange={(value) => props.onPageSize?.(Number(value))}
-          trigger={<SelectTrigger testID={`${id()}-page-size`} variant="ghost" size="sm" value={uiText('ui.table.page_size', [props.pageSize])} />}
+          trigger={<SelectTrigger testID={`${id()}-page-size`} variant="ghost" size={FOOTER_CONTROL} value={uiText('ui.table.page_size', [props.pageSize])} />}
         />
       </If>
-      {/* 每页条数右边整段（范围 + 翻页）的宽取到整点：数字的字宽带小数（「总计 60 条」、多位数的「123 / 4567」），不取整时每页条数落在半点上 */}
+      {/* 每页条数右边整段（范围 + 翻页）的宽取到整点：数字的字宽带小数（多位数的「123 / 4567」），不取整时每页条数落在半点上 */}
       <If when={(!minimal() && known() && (props.total ?? 0) > 0) || totalPages() > 1}>
         <View
           testID={`${id()}-trailing`}
@@ -134,10 +113,12 @@ export function Pager(props: PagerProps) {
         >
           <If when={!minimal() && known() && (props.total ?? 0) > 0}>
             <View class="shrink-0 flex-row items-center gap-1">
-              <Text testID={`${id()}-range`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-                {rangeText()}
-              </Text>
-              <Text testID={`${id()}-total`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+              <If when={totalPages() > 1}>
+                <Text testID={`${id()}-range`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+                  {rangeText()}
+                </Text>
+              </If>
+              <Text testID={`${id()}-total`} accessibilityLabel={joinText([uiText('ui.table.total_items', { value: formatCount(props.total ?? 0) }), updated()])} tooltip={textTooltip(updated(), 'top')} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
                 {totalText()}
               </Text>
             </View>
@@ -149,12 +130,12 @@ export function Pager(props: PagerProps) {
               accessibilityLabel={uiText('ui.table.pager')}
               class="flex-row items-center gap-0.5"
             >
-              <IconButton testID={`${id()}-prev`} viewRef={(node) => { previous = node }} icon="chevron-left" label={uiText('ui.table.previous_page')} disabled={props.page <= 1} onPress={() => step(props.page - 1)} />
-              <Text testID={`${id()}-page`} accessibilityLabel={uiText('ui.table.page_index', [props.page])} accessibilityLiveRegion="polite" class={`min-w-10 px-1 text-center ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+              <IconButton testID={`${id()}-prev`} size={FOOTER_CONTROL} viewRef={(node) => { previous = node }} icon="chevron-left" label={uiText('ui.table.previous_page')} disabled={props.page <= 1} onPress={() => step(props.page - 1)} />
+              <Text testID={`${id()}-page`} accessibilityLabel={uiText('ui.table.page_index', [props.page])} accessibilityHint={minimal() ? updated() : undefined} tooltip={minimal() ? textTooltip(updated(), 'top') : undefined} accessibilityLiveRegion="polite" class={`min-w-10 px-1 text-center ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
                 {/* 不知道总数（只有「还有下一页」）时没有分母，写「第 N 页」 */}
                 {pageText()}
               </Text>
-              <IconButton testID={`${id()}-next`} viewRef={(node) => { next = node }} icon="chevron-right" label={uiText('ui.table.next_page')} disabled={props.page >= totalPages()} onPress={() => step(props.page + 1)} />
+              <IconButton testID={`${id()}-next`} size={FOOTER_CONTROL} viewRef={(node) => { next = node }} icon="chevron-right" label={uiText('ui.table.next_page')} disabled={props.page >= totalPages()} onPress={() => step(props.page + 1)} />
             </View>
           </If>
         </View>

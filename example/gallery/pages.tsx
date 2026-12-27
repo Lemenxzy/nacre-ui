@@ -40,6 +40,7 @@ import * as highlightExamples from '../../docs/pages/highlight.examples'
 import * as kbdExamples from '../../docs/pages/kbd.examples'
 import * as cardExamples from '../../docs/pages/card.examples'
 import * as formGroupExamples from '../../docs/pages/form-group.examples'
+import * as formPaneExamples from '../../docs/pages/form-pane.examples'
 import * as dividerExamples from '../../docs/pages/divider.examples'
 import * as separatorDotExamples from '../../docs/pages/separator-dot.examples'
 import * as scrollAreaExamples from '../../docs/pages/scroll-area.examples'
@@ -70,6 +71,7 @@ import * as commandPaletteExamples from '../../docs/pages/command-palette.exampl
 import * as tooltipExamples from '../../docs/pages/tooltip.examples'
 import * as filterExamples from '../../docs/pages/filter.examples'
 import * as iconExamples from '../../docs/pages/icon.examples'
+import * as aiMarkExamples from '../../docs/pages/ai-mark.examples'
 import * as motionExamples from '../../docs/pages/motion.examples'
 import { CardSection } from './CardSection'
 import { ControlsSection } from './ControlsSection'
@@ -135,6 +137,7 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'tokens', group: '基础', icon: 'sun-moon', label: 'Token 与主题', summary: '颜色、尺寸、圆角、字阶、动效分三层：品牌层可换、语义层可覆盖、结构层锁定。顶栏切换品牌主题，看整套组件怎么跟着变。', components: ['token()', 'setTheme()'], dos: ['颜色只用语义 token（bg-background、text-muted-foreground）', '换品牌只改品牌层：primary*、brand*、ring', '覆盖语义层时浅深两套一起给，并过对比度'], donts: ['写死 hex 或用调色板类（bg-zinc-100）', '在 surface.ts 以外写 dark:', '为一个页面改圆角、字号或控件高'], sections: [TokenSection] }),
   page({ key: 'type', group: '基础', icon: 'quote', label: '排版', summary: '六档字阶（caption 到 metric），三档字重。数字一律等宽。', components: ['Text 字阶类'], dos: ['正文 13 body，次要信息 12 small，角标 11 caption', '按钮、表头、标签 500；标题 600', '数字用 tabular-nums'], donts: ['用字重表示选中（宽度会跳）', '用 700', '自定义字号（text-[15px]）'], sections: [TextSection] }),
   page({ key: 'icon', group: '基础', icon: 'star', label: '图标 Icon', summary: '线性图标，五档尺寸；颜色走 token。图标钮必须有名字。', components: ['Icon', 'ICONS'], dos: ['尺寸只用 12 / 14 / 16 / 18 / 20', '状态图标配状态色 token'], donts: ['用图标代替文字表达唯一含义', '图标染品牌色当装饰'], sections: [IconVariableCompare], doc: DOCS['icon'], examples: iconExamples }),
+  page({ key: 'ai-mark', group: '基础', icon: 'ai', label: 'AI 图标 AiMark', summary: DOCS['ai-mark']!.summary, components: ['AiMark'], dos: ['只表示与 AI 有关的事'], donts: ['当普通加载图标用'], sections: [], doc: DOCS['ai-mark'], examples: aiMarkExamples }),
   page({ key: 'surface', group: '基础', icon: 'copy', label: '表面与层级', summary: '层级靠明度与投影：plane → tile → float → overlay。', components: ['FLOAT_CLASS', 'OVERLAY_CLASS', 'tileStyle()', 'floatStyle()'], dos: ['tile 放在 plane 上', '浮层（菜单、弹层）用 float 玻璃面', '内外圆角同心：外 14 − 内缩 6 = 行 8'], donts: ['tile 直接放在白底上', '浮层叠浮层'], sections: [SurfaceSection] }),
   page({ key: 'sizes', group: '基础', icon: 'columns', label: '尺寸与对齐', summary: '系统规则：同一行的按钮、图标钮、输入、选择框、搜索、分段同一档、同高同圆角。这一页跨组件对照，改任何一个控件的高度都先看这里。', components: [], dos: ['一行里只用一档尺寸', '≤ 28 高圆角 8，≥ 32 高圆角 10'], donts: ['一行里混用两档'], sections: [FieldSection] }),
   page({ key: 'motion', group: '基础', icon: 'zap', label: '动效', summary: '动效原语：Enter 进场、Presence 退场后卸载、Swap 换内容、PopLayer 退场容器；弹簧与时长在 MOTION / SPRING。', components: ['Enter', 'Presence', 'Swap', 'PopLayer', 'MOTION', 'SPRING', 'animateLayout'], dos: ['动画解释变化（从哪来、到哪去）', '菜单 150ms，卡片浮层 200ms', '键盘高亮瞬时，不加过渡'], donts: ['给焦点环加过渡', '减少动态效果时仍播放'], sections: [], doc: DOCS['motion'], examples: motionExamples }),
@@ -180,6 +183,7 @@ export const PAGES: readonly GalleryPage[] = [
   // 布局与容器
   page({ key: 'card', group: '布局与容器', icon: 'copy', label: '卡片 Card', summary: '一块内容装在一个圆角框里；区块标题 SectionHeader 可在卡片外用。', components: ['Card', 'SectionHeader'], dos: ['tile 卡放 plane 上'], donts: ['手写 rounded-* bg-card border'], sections: [], doc: DOCS['card'], examples: cardExamples }),
   page({ key: 'form-group', group: '布局与容器', icon: 'sliders-horizontal', label: '分组设置 FormGroup', summary: '设置页的分组卡与一行一项的设置行。', components: ['FormGroup', 'FormRow'], dos: ['一组只放同一件事'], donts: ['卡里再套卡'], sections: [], doc: DOCS['form-group'], examples: formGroupExamples }),
+  page({ key: 'form-pane', group: '布局与容器', icon: 'clipboard-list', label: '表单版面 FormPane', summary: DOCS['form-pane']!.summary, components: ['FormPane'], dos: [], donts: [], sections: [], doc: DOCS['form-pane'], examples: formPaneExamples }),
   page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、13 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
   page({ key: 'dock', group: '布局与容器', icon: 'columns', label: '面板组 Dock', summary: DOCS['dock']!.summary, components: ['Dock', 'DockTabs', 'DockIconTab', 'DockDragPreview', 'DockDropIndicator'], dos: [], donts: [], sections: [], doc: DOCS['dock'], examples: dockExamples }),

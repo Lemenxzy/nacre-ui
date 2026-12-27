@@ -88,12 +88,12 @@ test('QueryTable 加载态：单击行、回车、↑↓、勾选、全选、行
   await app.waitFor('text:打开 A 客户 2')
 })
 
-test('QueryTable 加载态的「数据更新中」同一时刻只出一处：表格里的小胶囊出来后分页条不再写', async () => {
+test('QueryTable 加载态的「更新中」同一时刻只出一处：表格里的小胶囊出来后分页条不再写', async () => {
   const app = await openSwap()
   await app.waitFor('text:A 客户 0')
   await app.press('id:loading')
   await app.waitUntil(() => app.viewStyle('id:swap-table-updating')?.effectiveOpacity === 1)
-  expect(app.texts().filter((text) => text === '数据更新中…').length).toBe(1)
+  expect(app.texts().filter((text) => text === '更新中…').length).toBe(1)
 })
 
 test('QueryTable 加载态里旧结果仍能滚动查看', async () => {
@@ -149,18 +149,18 @@ test('QueryTable 分帧换行途中用户看到的是骨架：不是空白，也
   expect(app.texts().some((t) => t.startsWith('A 客户'))).toBe(false)
 })
 
-test('QueryTable 换另一份结果：按下那一刻就盖上骨架，慢的时候一直是骨架、不另出「数据更新中」；到了换完骨架淡出', async () => {
+test('QueryTable 换另一份结果：按下那一刻就盖上骨架，慢的时候一直是骨架、不另出「更新中」；到了换完骨架淡出', async () => {
   const app = await open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, clock: {} })
   await app.waitFor('text:A 客户 0')
   const clock = app.clock!
   clock.pause()
   await app.press('id:replace')
   expect(skeletonShown(app)).toBe(true)
-  // 加载慢：过了「数据更新中」胶囊该出的时候，仍只有骨架这一套提示
+  // 加载慢：过了「更新中」胶囊该出的时候，仍只有骨架这一套提示
   await clock.runFor(800)
   expect(skeletonShown(app)).toBe(true)
   expect(app.viewStyle('id:swap-table-updating')?.effectiveOpacity).toBe(0)
-  expect(app.texts().filter((text) => text === '数据更新中…').length).toBe(1)
+  expect(app.texts().filter((text) => text === '更新中…').length).toBe(1)
   clock.resume()
   await app.press('id:replace')
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)

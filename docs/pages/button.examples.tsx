@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
+import { AiMark, Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 import { tx } from '../i18n'
 
@@ -79,6 +79,9 @@ export function ButtonLoading() {
       </Button>
       <Button variant="outline" loading>
         {tx('同步中', 'Syncing', '同期中', '同步中')}
+      </Button>
+      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        {tx('生成中', 'Generating', '生成中', '生成中')}
       </Button>
     </View>
   )

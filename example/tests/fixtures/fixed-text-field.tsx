@@ -11,6 +11,8 @@ const submitted = signal('')
 const disabled = signal(false)
 const dialog = signal(false)
 const drawer = signal(false)
+/** 抽屉此刻关不掉 */
+const stuck = signal(false)
 const popover = signal(false)
 /** 抽屉里再开对话框；locked 时对话框不能随手关 */
 const nested = signal(false)
@@ -49,7 +51,7 @@ mount(() => (
     </View>
     <Dialog open={dialog()} onClose={() => dialog.set(false)} title="改引导语" dismissible={!locked()} header={inside('in-header')} footer={inside('in-footer')}>{inside('in-dialog')}</Dialog>
     <If when={drawer()}>
-      <Drawer width={240} room={640} onDismiss={() => drawer.set(false)}><View class="p-4 gap-3">{inside('in-drawer')}<Button testID="open-nested" onPress={() => nested.set(true)}>抽屉里的对话框</Button></View></Drawer>
+      <Drawer width={240} room={640} onDismiss={stuck() ? undefined : () => drawer.set(false)}><View class="p-4 gap-3">{inside('in-drawer')}<Button testID="toggle-stuck" onPress={() => stuck.set(!stuck())}>能不能关</Button><Button testID="open-nested" onPress={() => nested.set(true)}>抽屉里的对话框</Button></View></Drawer>
     </If>
     <Dialog open={nested()} onClose={() => nested.set(false)} title="抽屉里的对话框" header={inside('in-nested')}>{null}</Dialog>
   </View>

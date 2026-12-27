@@ -1,19 +1,12 @@
 import { Text, View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { Accessor } from 'nsh'
+import { BAR_FILL, BarTargetList } from './BarTarget'
 import { controlHeight } from './controlMetrics'
 import { DRAW_IN, chartGap } from './chartKit'
 import { textTooltip } from './HelpTip'
+import { FOCUS_RING } from './motion'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
-
-const BAR_FILL = {
-  brand: 'bg-brand',
-  /** 主题色淡一档：同一方向上次一级的那档（「满意」之于「超级满意」） */
-  soft: 'bg-brand/40',
-  neutral: 'bg-chart-neutral',
-  warning: 'bg-warning',
-  destructive: 'bg-destructive',
-} as const
 
 export type BarTone = keyof typeof BAR_FILL
 
@@ -29,7 +22,20 @@ export type BarListItem = {
   trailing?: string
   /** 条的颜色：brand 只给要强调的那一档，同方向次一级用 soft，其余 neutral；不好的档用 warning / destructive */
   tone?: BarTone
+  /** 任意颜色，优先于 tone */
+  color?: string
   testID?: string
+}
+
+export type BarTarget = {
+  /** 「目标」：写在线上方的牌子、图例和读屏里 */
+  label: string
+  /** 线画在哪，0–1，和 items 的 ratio 同一把尺 */
+  ratio: number
+  /** 目标值怎么写：「85%」 */
+  value: string
+  /** 应当在线以上（满意度，默认）还是以下（等待时长） */
+  goal?: 'above' | 'below'
 }
 
 export type BarListProps = {
@@ -38,6 +44,13 @@ export type BarListProps = {
   labelWidth?: number
   /** 指向的行变了（移出为 null） */
   onActiveChange?: (index: number | null) => void
+  /** 点一行，或聚焦后按回车；给了它每行就是一个按钮 */
+  onOpen?: (key: string) => void
+  /**
+   * 目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号，默认色是品牌色；
+   * 数值单独一列、右对齐，items 换了顺序时整行滑到新位置
+   */
+  target?: BarTarget
   class?: string
   testID?: string
 }
@@ -51,6 +64,7 @@ function Row(props: {
   labelWidth: Accessor<number>
   dimmed: Accessor<boolean>
   onEnter: () => void
+  onOpen: Accessor<((key: string) => void) | undefined>
 }) {
   // 条是满宽的块往左平移、数值跟着条的末端走：只动变换，原生插值、不触发布局（同 ColumnChart）
   const bar = createMotion({ initial: { translateX: -10000 } })
@@ -91,9 +105,11 @@ function Row(props: {
     <View
       testID={props.item().testID}
       accessible
-      role="text"
+      role={props.onOpen() ? 'button' : 'text'}
+      focusable={props.onOpen() !== undefined}
+      onPress={props.onOpen() ? () => props.onOpen()!(props.item().key) : undefined}
       accessibilityLabel={accessibility()}
-      class={`flex-row items-center ${TRANSITION.fade}`}
+      class={`flex-row items-center ${TRANSITION.fade} ${props.onOpen() ? `rounded-(--r-detail-sm) ${FOCUS_RING}` : ''}`}
       style={{ gap: chartGap() + 6 }}
       classList={{ 'opacity-45': props.dimmed(), 'opacity-100': !props.dimmed() }}
       onMouseEnter={props.onEnter}
@@ -106,7 +122,7 @@ function Row(props: {
           class="absolute inset-0 rounded-(--r-detail-md) overflow-hidden bg-chart-track"
           onLayout={(e) => trackWidth.set(e.bounds.size.width)}
         >
-          <View class={`absolute inset-0 rounded-(--r-detail-md) ${TRANSITION.color} ${BAR_FILL[props.item().tone ?? 'neutral']}`} style={bar.style} />
+          <View class={`absolute inset-0 rounded-(--r-detail-md) ${TRANSITION.color} ${props.item().color ? '' : BAR_FILL[props.item().tone ?? 'neutral']}`} style={{ ...bar.style, backgroundColor: props.item().color }} />
         </View>
         <View class="absolute inset-y-0 left-0 justify-center" style={{ ...value.style, pointerEvents: 'none' }}>
           <Text class={`${TEXT_SIZE.small} font-semibold tabular-nums text-foreground`}>{props.item().value}</Text>
@@ -121,7 +137,7 @@ function Row(props: {
 
 /**
  * 横条列表（Panelo dashboard-pages-16 的 Delivery）：每行名称、淡色底轨上的条、条末端的数值、行尾一列。
- * 只读：每行是一个读屏元素（「满意 30.8% 4」），不进键盘焦点。指向某一行时其余行变淡。
+ * 默认只读：每行是一个读屏元素（「满意 30.8% 4」），不进键盘焦点；给了 onOpen 才能点。指向某一行时其余行变淡。
  * 数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了。换数据时条原生过渡，减少动态效果时直接落位
  */
 export function BarList(props: BarListProps) {
@@ -137,7 +153,7 @@ export function BarList(props: BarListProps) {
     const i = untracked(active)
     if (i !== null && i >= count) untracked(() => setActive(null))
   })
-  return (
+  const rows = () => (
     <View testID={props.testID} style={{ gap: chartGap() + 6 }} class={props.class} onMouseLeave={() => setActive(null)}>
       <Each of={props.items} key={(item) => item.key}>
         {(item, index) => (
@@ -146,9 +162,15 @@ export function BarList(props: BarListProps) {
             labelWidth={() => props.labelWidth ?? 96}
             dimmed={() => active() !== null && active() !== index()}
             onEnter={() => setActive(index())}
+            onOpen={() => props.onOpen}
           />
         )}
       </Each>
     </View>
+  )
+  return (
+    <If when={props.target} else={rows()}>
+      {(target) => <BarTargetList {...props} target={target()} active={active()} onEnter={setActive} />}
+    </If>
   )
 }

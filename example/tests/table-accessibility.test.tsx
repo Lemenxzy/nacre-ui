@@ -158,5 +158,5 @@ test('表格分页、列排序和刷新状态均有可访问语义', async () =>
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
   await app.press('id:gallery-table-loading')
   await app.waitUntil(() => app.accessibility('id:demo-table')?.busy === true)
-  expect(app.texts()).toContain('数据更新中…')
+  expect(app.texts()).toContain('更新中…')
 })

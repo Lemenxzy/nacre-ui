@@ -1,5 +1,5 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, LoadMore, PanelLoading, RetryRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { Button, EmptyState, IconButton, LoadMore, PanelLoading, RetryRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function EmptyStateUsage() {
@@ -83,6 +83,7 @@ export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
+  const copied = signal(false)
   const retry = () => {
     status.set('loading')
     timer = setTimeout(() => status.set('ready'), 1000)
@@ -90,7 +91,12 @@ export function RetryRowExample() {
   return (
     <View class="w-65 max-w-full">
       <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>{tx('列表已更新', 'List updated', '一覧を更新しました', '清單已更新')}</Text>}>
-        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+        <RetryRow
+          testID="demo-retry-row"
+          busy={status() === 'loading'}
+          onRetry={retry}
+          actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label={tx('复制错误信息', 'Copy error details', 'エラー情報をコピー', '複製錯誤資訊')} onPress={() => copied.set(true)} />}
+        />
       </If>
     </View>
   )

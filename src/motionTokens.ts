@@ -42,6 +42,8 @@ export const EASE = {
   between: [0.4, 0, 0.2, 1],
   /** 图标互换（Panelo 的 cubic-bezier(0.2, 0, 0, 1)）：起步就快、收得干净 */
   swap: [0.2, 0, 0, 1],
+  /** 字段底边细光横扫：两端慢、中间快 */
+  sweep: [0.45, 0, 0.4, 1],
 } as const
 export const easeCss = (name: keyof typeof EASE) => `cubic-bezier(${EASE[name].join(', ')})`
 
@@ -53,6 +55,9 @@ export const BLUR = { content: 4 } as const
  * macOS：NSH 只实现了 filter 里的投影与颜色矩阵，内容模糊不画（2026-11-24 真窗口 + 系统截图实测，FINDINGS 74）
  */
 export const CONTENT_BLUR: Partial<Record<MotionPlatform, boolean>> = { macos: false }
+
+/** 转圈、骨架脉动这类不结束的动画限 30 帧：NSH 的 animate-* 类名没有上限，会按屏幕最高刷新率一直出帧，用它们时在 style 里配上这个 */
+export const LOOP_STYLE = { animationFrameRate: 30 } as const
 
 /** 错峰：默认 0；允许时每项 22ms，最多 4 项（总延迟封顶 66ms），玻璃面上为 0 */
 export const STAGGER_STEP = 22

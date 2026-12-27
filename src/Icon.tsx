@@ -2,6 +2,7 @@ import { iconSize, TOUCH } from './textSize'
 import { RAIL_ICON, SidebarRail } from './sidebarRail'
 import { Image, View, signal, token } from 'nsh'
 import type { JSX, Tokens } from 'nsh'
+import { LOOP_STYLE } from './motionTokens'
 import { UNIFORM_ICONS, ICONS_VARIABLE, RAIL_ICONS } from './icons.generated'
 
 export const ICONS = UNIFORM_ICONS
@@ -63,6 +64,7 @@ export function Icon(props: IconProps) {
         width: iconSize(props.size ?? 16),
         height: iconSize(props.size ?? 16),
         tintColor: token(props.color ?? 'foreground'),
+        ...(props.name === 'loader' ? LOOP_STYLE : undefined),
       }}
     />
   )

@@ -189,16 +189,17 @@ export function PanelLoadingShapes() {
 
 ### 分区加载失败
 
-RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRetry，busy 期间保持原位并阻止重复提交。
+RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRetry，busy 期间保持原位并阻止重复提交。次要操作放 actions，排在「重试」左边。
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
-import { RetryRow, TEXT_SIZE } from 'nacre-ui'
+import { IconButton, RetryRow, TEXT_SIZE } from 'nacre-ui'
 
 export function RetryRowExample() {
   const status = signal<'failed' | 'loading' | 'ready'>('failed')
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
+  const copied = signal(false)
   const retry = () => {
     status.set('loading')
     timer = setTimeout(() => status.set('ready'), 1000)
@@ -206,7 +207,12 @@ export function RetryRowExample() {
   return (
     <View class="w-65 max-w-full">
       <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>列表已更新</Text>}>
-        <RetryRow testID="demo-retry-row" busy={status() === 'loading'} onRetry={retry} />
+        <RetryRow
+          testID="demo-retry-row"
+          busy={status() === 'loading'}
+          onRetry={retry}
+          actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label="复制错误信息" onPress={() => copied.set(true)} />}
+        />
       </If>
     </View>
   )
@@ -384,7 +390,8 @@ export function EmptyStateIllustration() {
 |---|---|---|---|
 | `message` | `string` | — | 失败原因。缺省时显示当前语言的「加载失败」。 |
 | `busy` | `boolean` | — | 重试正在进行，保留行的位置并禁用重复操作。 |
-| `onRetry` * | `() => void` | — | 用户激活重试按钮时调用。 |
+| `onRetry` | `() => void` | — | 用户激活重试按钮时调用。不给就不显示「重试」，`actions` 照样能用。 |
+| `actions` | `JSX.Element` | — | 重试左边的次要操作，如复制错误信息的图标按钮。 |
 | `testID` | `string` | — | 行的 testID，重试按钮使用同一名称加 -retry。 |
 
 \* 必填

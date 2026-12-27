@@ -1,6 +1,6 @@
 # Sidebar
 
-> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
+> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons or text only, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
 
 Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
@@ -167,6 +167,90 @@ export function SidebarCollapsible() {
 }
 ```
 
+### Text-only rows
+
+Without icon an item is a plain text row whose label lines up with the group title, for secondary navigation with many pages and no icons. Put a count or an external-link mark in trailing and read its meaning out through accessibilityLabel. open / onOpenChange control the group, so the caller can store its state. When the sidebar collapses to a column of icons, these rows show the first character of the label, or shortLabel when given.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Badge, Icon, Sidebar, SidebarGroup, SidebarItem, joinText } from 'nacre-ui'
+
+export function SidebarTextRows() {
+  const current = signal('members')
+  const teamOpen = signal(true)
+  const external = () => 'Opens in the browser'
+  return (
+    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar width={180}>
+        <SidebarGroup
+          title="Team"
+          collapsible
+          open={teamOpen()}
+          onOpenChange={(open) => teamOpen.set(open)}
+          expandLabel="Expand team"
+          collapseLabel="Collapse team"
+        >
+          <SidebarItem label="Members" selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem
+            label="Pending review"
+            accessibilityLabel={joinText(['Pending review', '12'])}
+            trailing={<Badge variant="plain" tone="neutral" count={12} />}
+            selected={current() === 'review'}
+            onPress={() => current.set('review')}
+          />
+        </SidebarGroup>
+        <SidebarGroup title="Other">
+          <SidebarItem
+            label="Activity log"
+            accessibilityLabel={joinText(['Activity log', external()])}
+            trailing={<Icon name="external-link" size={12} color="muted-foreground" />}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="w-px bg-border" />
+      <View class="flex-1" />
+    </View>
+  )
+}
+```
+
+### Hide the whole sidebar
+
+collapsedAs="hidden" shrinks the sidebar to zero width, out of reach of Tab and screen readers; the scroll position and open groups are still there when it comes back. Do not pass collapsed to groups and items, keep the toggle outside the sidebar, and drop the line on its right so none is left at the edge.
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, Sidebar, SidebarGroup, SidebarItem, animateLayout } from 'nacre-ui'
+
+export function SidebarHidden() {
+  const current = signal('general')
+  const hidden = signal(false)
+  return (
+    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
+      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+        <SidebarGroup title="Settings">
+          <SidebarItem label="General" selected={current() === 'general'} onPress={() => current.set('general')} />
+          <SidebarItem label="Shortcuts" selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
+        </SidebarGroup>
+      </Sidebar>
+      <View class="flex-1 p-2" classList={{ 'border-l border-border': !hidden() }}>
+        <IconButton
+          testID="demo-hidden-toggle"
+          icon="sidebar-left"
+          label={hidden() ? 'Expand sidebar' : 'Collapse sidebar'}
+          expanded={!hidden()}
+          onPress={() => {
+            animateLayout('spatial')
+            hidden.set(!hidden())
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ### Account entry at the bottom of the sidebar
 
 SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.
@@ -271,6 +355,7 @@ export function SidebarResultLabel() {
 | `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
 | `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
 | `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
+| `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | What collapsing leaves behind. icons (the default) keeps a 48-wide column of icons. hidden shrinks the whole sidebar to zero width, out of reach of Tab and screen readers, for secondary navigation made of text rows. With hidden, do not pass collapsed to the groups and items inside; the scroll position and open groups are kept. Put the button that opens it outside the sidebar. |
 | `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -285,7 +370,7 @@ export function SidebarResultLabel() {
 | `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
 | `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
-| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位（不是并列导航页的一组：开面板的铃铛、进页面的设置） |
+| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
 | `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
 | `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
 | `defaultOpen` | `boolean` | `true` |  |
@@ -301,14 +386,15 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` * | `IconName` | — |  |
+| `icon` | `IconName` | — | Leave it out for a plain text row whose label lines up with a group title that has no icon. |
 | `label` * | `string` | — |  |
+| `shortLabel` | `string` | — | One or two characters a text row shows when the sidebar collapses to a column of icons. Defaults to the first character of label; the tooltip has the full name. |
 | `selected` | `boolean` | — | 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 |
 | `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
 | `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
 | `collapsed` | `boolean` | — |  |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
-| `trailing` | `JSX.Element` | — | 右侧计数或在线点；收起时叠在图标右上角 |
+| `trailing` | `JSX.Element` | — | A count, presence dot or external-link mark at the end of the row; it moves to the icon’s top right when collapsed. Screen readers skip an icon mark, so say what it means in accessibilityLabel. |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
 | `onPress` | `() => void` | — |  |
 | `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |

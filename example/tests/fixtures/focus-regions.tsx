@@ -48,7 +48,7 @@ function FocusRegions() {
         <Page name="a" />
         <Page name="b" />
       </View>
-      {/* 表格前面是输入框：F6 从输入框进表格（FINDINGS 148） */}
+      {/* 表格前面是输入框：F6 从输入框进表格 */}
       <FocusRegion id="search" order={2.5} entry={() => (search ? () => search?.focus() : null)} class="p-2">
         <SearchField testID="search" value={query()} onChange={(value) => query.set(value)} inputRef={(node) => { search = node }} />
       </FocusRegion>

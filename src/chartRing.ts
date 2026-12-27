@@ -1,3 +1,5 @@
+import type { CanvasNumber } from 'nsh'
+
 /**
  * 环形图的分区。任何一帧都首尾相接：不留空、不互相盖住。
  * 每块 4 个数（0–1 圈，从 12 点起）：占的起、占的止、画的起、画的止；画的比占的两头各让出半道缝
@@ -67,4 +69,20 @@ export function refitRing<Look>(now: number[], from: RingPart<Look>[], next: { t
     if (oi < from.length) push(coords(now, i++), coords(next.to, j), next.meta[j++])
   }
   return out
+}
+
+const TAU = Math.PI * 2
+const START = -Math.PI / 2
+
+/**
+ * 第 i 块画的起止弧度；一直是 0 的不用画，给 null。mix 从整组坐标里取此刻的值（createMorph 的 mix）。
+ * 止写成「起 + 张角」，不各自插值：收到 0 的块两头要落在同一处，各算各的末位会差一点，止比起小，画布就画成一整圈
+ */
+export function ringArc(mix: (read: (coords: number[]) => number) => CanvasNumber, i: number): { from: CanvasNumber; to: CanvasNumber } | null {
+  const at = i * RING_STRIDE
+  const from = mix((coords) => START + coords[at + 2] * TAU)
+  const sweep = mix((coords) => Math.max(0, coords[at + 3] - coords[at + 2]) * TAU)
+  if (sweep === 0) return null
+  if (typeof sweep !== 'number') return { from, to: sweep.add(from) }
+  return { from, to: typeof from === 'number' ? from + sweep : from.add(sweep) }
 }

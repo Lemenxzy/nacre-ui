@@ -1,5 +1,6 @@
 import { View, effect, signal } from 'nsh'
 import type { Accessor, StyleProp, ViewStyle } from 'nsh'
+import { LOOP_STYLE } from './motionTokens'
 import { TOUCH } from './textSize'
 
 /** 加载态持续这么久还没有内容，才画骨架：接口很快返回时不闪一下骨架，在这之前保持空白 */
@@ -38,7 +39,7 @@ export function Skeleton(props: SkeletonProps) {
       testID={props.testID}
       class={`rounded-(--r-detail-md) bg-fill-strong ${props.class ?? ''}`}
       classList={{ 'motion-safe:animate-pulse': props.pulse !== false && shown(), 'opacity-0': !shown() }}
-      style={props.style}
+      style={props.pulse === false ? props.style : [LOOP_STYLE, props.style]}
     />
   )
 }
