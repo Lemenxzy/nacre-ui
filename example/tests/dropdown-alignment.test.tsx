@@ -4,6 +4,7 @@
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
 // 差 1 个渲染像素就是缺陷（NSH Design Guides「Inputs and lists share padding」）。新增任何下拉、选择、组合框、级联、字段切换，都要在这里加一条。
 import { expect, open, test } from 'nsh/test'
+import type { LayoutTreeNode } from 'nsh/test'
 import { realPlatform, shot } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 import type { GalleryApp } from './gallery'
@@ -204,12 +205,14 @@ test('KeywordSearch 字段切换：字段名与选项文字对齐，弹层左缘
   const box = 'id:example-KeywordSearchUsage'
   await reveal(app, box)
   const trigger = `${box} >> id:filter-search-field`
-  const field = app.layout(trigger)!
+  const frame = app.layout(`${box} >> id:filter-search-frame`)!
   await app.press(trigger)
   await app.waitFor('id:filter-search-field-select-list-option-nickname')
   expectTextAligned(app, `${trigger} >> text:客户昵称`, 'id:filter-search-field-select-list-option-nickname >> text:客户昵称')
-  // 弹层左沿贴着字段切换那一段的左沿（它从搜索框内缘起）
-  expect(app.layout('id:filter-search-field-select-list-option-nickname')!.x).toBe(field.x + 13)
+  // 弹层外缘贴着搜索框外缘（不是里面那一段）：左边一样，下边离框 4（再加描边 1、上下内缩 4，32 高的行里字框 20 居中是 6）
+  const first = app.layout('id:filter-search-field-select-list-option-nickname')!
+  expect(first.x).toBe(frame.x + 13)
+  expect(first.y).toBe(frame.y + frame.height + 4 + 1 + 4 + 6)
 })
 
 test('分页的每页条数：选项文字对齐触发器的值', async () => {
@@ -232,12 +235,11 @@ test('分页的每页条数：选项文字对齐触发器的值', async () => {
   expect(mark.x + mark.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
 })
 
-test('贴着窗口右缘：浮层比触发器宽又放不下时不收窄截断选项，改右沿对齐；选项仍从菜单左边排', async () => {
+test('窗口比最长的选项还窄：浮层占满窗口（两边各留 8），被窗口边推开也不停在触发器的宽上；选项仍从菜单左边排', async () => {
   const app = await openPage('combobox')
   const trigger = 'id:demo-combo-list'
   await reveal(app, trigger)
-  // 宽敞时这个下拉的浮层 320、触发器 192：把窗口收到触发器右沿外只剩 40，320 放不下
-  // 画廊窄了会换成单栏、触发器跟着挪位置：先收到窄布局，再按那时的位置把窗口右边收到触发器外 40
+  // 「欧阳晓晴（…）」一项就要 349 宽。画廊窄了会换成单栏、触发器跟着挪位置：先收到窄布局，再按那时的位置把窗口右边收到触发器外 40
   await app.setViewport(520, 800)
   await reveal(app, trigger)
   const narrow = app.layout(trigger)!
@@ -247,19 +249,117 @@ test('贴着窗口右缘：浮层比触发器宽又放不下时不收窄截断�
   expect(box.x).toBe(narrow.x)
   await app.press(trigger)
   await app.waitFor('id:demo-combo-list-option-a')
+  const popup = popupBox(app)
+  expect(popup.x).toBe(8)
+  expect(popup.width).toBe(narrow.x + narrow.width + 40 - 16)
   const row = app.layout('id:demo-combo-list-option-a')!
-  // 浮层宽 = 行宽 + 26 + 滚动条 10。右边只剩 232，不为贴左沿收窄到那里（2026-12-09 用户定：选项不能被藏掉）；
-  // 改右沿对齐，左边能给的（触发器右沿 − 8）比右边宽，浮层按内容的 320 展开、到左边放得下为止
-  const popupWidth = row.width + 26 + 10
-  expect(popupWidth).toBe(Math.min(320, box.x + box.width - 8))
-  expect(popupWidth).toBeGreaterThan(box.width + 40 - 8)
-  // 右沿贴着触发器右沿往左展开，选项文字离浮层左沿 13
-  const left = box.x + box.width - popupWidth
-  expect(row.x).toBe(left + 13)
+  expect(row.x).toBe(popup.x + 13)
+  expect(row.width).toBe(popup.width - 26)
   await app.keyboard.press('escape')
 })
 
-test('FilterChip（xs 空芯片，选项带状态点）：字段名离芯片左沿 13，点列对着字段名；浮层外缘贴着芯片外缘、不平移', async () => {
+/** 夹具 dropdown-long 里最长的一项：23 个字，13 号字 */
+const LONG_LABEL = 23 * 13
+
+for (const { id, press, option, note } of [
+  { id: 'long', press: 'id:long-list', option: 'id:long-list-option-long', note: 'SelectMenu，192 宽的字段' },
+  { id: 'block', press: 'id:block-list', option: 'id:block-list-option-long', note: 'SelectMenu，240 宽的整行字段' },
+  { id: 'right', press: 'id:right-list', option: 'id:right-list-option-long', note: 'SelectMenu，贴着窗口右缘' },
+]) {
+  test(`选项比 320 还长：浮层加宽到读得全，一条竖边仍贴着触发器（${note}）`, async () => {
+    const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 640 })
+    await app.press(press)
+    await app.waitFor(option)
+    const box = app.layout(press)!
+    const popup = popupBox(app)
+    const row = app.layout(option)!
+    // 行 = 文字 + 间距 8 + 勾 16
+    expect(row.width - 24).toBeGreaterThanOrEqual(LONG_LABEL)
+    expect(row.x).toBe(popup.x + 13)
+    if (id === 'right') expect(popup.x + popup.width).toBe(box.x + box.width)
+    else expect(popup.x).toBe(box.x)
+    const mark = app.layout(option.replace('option', 'check'))!
+    expect(mark.x + mark.width / 2).toBe(popup.x + popup.width - CHECK_CENTER_FROM_RIGHT)
+  })
+}
+
+test('ComboboxPopover 选项比 320 还长：浮层加宽到读得全，左沿贴着触发器，勾仍离右沿 21', async () => {
+  const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 640 })
+  await app.press('id:popover-trigger')
+  await app.waitFor('id:popover')
+  const box = app.layout('id:popover-trigger')!
+  const popup = app.layout('id:popover')!
+  // 组合框外面还有左右各 1 的描边
+  expect(popup.x - 1).toBe(box.x)
+  expect(popup.width - 24 - 24).toBeGreaterThanOrEqual(LONG_LABEL)
+  expect(app.layout('id:popover >> text:林嘉怡')!.x).toBe(box.x + 13)
+  const mark = app.layout('id:menu-check')!
+  expect(mark.x + mark.width / 2).toBe(popup.x + popup.width + 1 - CHECK_CENTER_FROM_RIGHT)
+})
+
+test('Cascader（整行字段）：浮层与触发器两条竖边都对齐；名字比字段长时往右加宽，勾和箭头跟着浮层右沿', async () => {
+  const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 640 })
+  await app.press('id:tree')
+  await app.waitFor('id:tree-list >> text:资金与账户')
+  const box = app.layout('id:tree')!
+  const popup = app.layout('id:tree-popup')!
+  expect(popup.x - 1).toBe(box.x)
+  // 整棵树最长的名字 17 个字：下钻之前就按它定宽，换层不变宽
+  const want = 17 * 13 + 24 + 24 + 2
+  expect(popup.width + 2).toBeGreaterThanOrEqual(want)
+  expect(popup.width + 2).toBeLessThanOrEqual(want + 2)
+  expect(app.layout('id:tree-list >> text:资金与账户')!.x).toBe(box.x + 13)
+  await app.press('id:tree-list >> text:资金与账户')
+  await app.waitFor('id:tree-list >> text:入金')
+  expect(app.layout('id:tree-popup')!.width).toBe(popup.width)
+})
+
+test('Cascader 搜到的路径比浮层长：往右加宽到读得全，左沿不动；接着打字不再变窄', async () => {
+  const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 640 })
+  await app.press('id:tree')
+  await app.waitFor('id:tree-search')
+  const before = app.layout('id:tree-popup')!
+  await app.type('id:tree-search', '到账')
+  const path = '资金与账户 / 出金一直没有到账，客户要求加急处理'
+  await app.waitFor(`id:tree-list >> text:${path}`)
+  const after = app.layout('id:tree-popup')!
+  expect(after.x).toBe(before.x)
+  expect(after.width - 48).toBeGreaterThanOrEqual(22 * 13)
+  await app.type('id:tree-search', '，客户')
+  await app.waitFor(`id:tree-list >> text:${path}`)
+  expect(app.layout('id:tree-popup')!.width).toBe(after.width)
+})
+
+test('Cascader ghost：按触发器自己量，浮层左沿贴着它；选择类都是上下双箭头', async () => {
+  const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 640 })
+  const box = app.layout('id:ghost')!
+  expect(box.width).toBeLessThan(200)
+  await app.press('id:ghost')
+  await app.waitFor('id:ghost-list >> text:资金与账户')
+  const popup = app.layout('id:ghost-popup')!
+  expect(popup.x - 1).toBe(box.x)
+  expect(popup.width).toBeLessThan(400)
+  expect(app.layout('id:ghost-list >> text:资金与账户')!.x).toBe(box.x + 13)
+})
+
+for (const { press, first, rows, note } of [
+  { press: 'id:many-list', first: 'id:many-list-option-1 >> text:10 条', rows: 'SelectMenu', note: '没有搜索行' },
+  { press: 'id:many-popover-trigger', first: 'id:many-popover >> text:10 条', rows: 'Combobox', note: '有搜索行' },
+  { press: 'id:tree', first: 'id:tree-list >> text:资金与账户', rows: 'Cascader', note: '有搜索行' },
+]) {
+  test(`长列表停在露出半行字的地方，看得出下面还有（${rows}，${note}）`, async () => {
+    const app = await open('./fixtures/dropdown-long.tsx', { platform: 'macos', width: 720, height: 900 })
+    await app.press(press)
+    await app.waitFor(first)
+    await app.wait(300)
+    const list = app.layout('role:listbox') ?? app.layout('id:tree-list')!
+    const top = app.layout(first)!
+    // 行高 32：第 1 行的中线到列表底正好 8 行，第 9 行露出上半截
+    expect(list.y + list.height - (top.y + top.height / 2)).toBe(8 * 32)
+  })
+}
+
+test('FilterChip（xs 空芯片，多选，选项带状态点）：字段名离芯片左沿 13，勾选框对着字段名；浮层外缘贴着芯片外缘、不平移', async () => {
   const app = await openPage('filter')
   await reveal(app, 'id:filter-compact-status')
   const chip = app.layout('id:filter-compact-status')!
@@ -270,9 +370,10 @@ test('FilterChip（xs 空芯片，选项带状态点）：字段名离芯片左�
   await app.waitFor('id:filter-compact-status-options')
   // 编辑器在浮层 1 描边里面：浮层外缘 = 编辑器 − 1
   expect(app.layout('id:filter-compact-status-options')!.x - 1).toBe(chip.x)
-  // 空芯片只有字段名（同 SelectMenu 的占位，不留点列）：点列在 13，文字在点后 6 + 8
+  // 空芯片只有字段名（同 SelectMenu 的占位，不留点列）：没勾的框也画，在 13；点在框后 16 + 8，文字在点后 6 + 8
+  expect(app.layout('id:filter-compact-status-options >> id:menu-box >> nth=0')!.x).toBe(label.x)
   const dot = app.layout('id:filter-compact-status-options-dot-unresolved')!
-  expect(dot.x).toBe(label.x)
+  expect(dot.x).toBe(label.x + 16 + 8)
   expect(app.layout('id:filter-compact-status-options >> text:未解决')!.x).toBe(dot.x + 6 + 8)
   await app.keyboard.press('escape')
 })
@@ -301,12 +402,12 @@ test('FilterChip 贴着窗口右缘：按选项定宽的菜单放得下就不收
     await app.waitFor(`${chip}-options`)
     return { box: app.layout(chip)!, label: app.layout(`${chip} >> text:状态`)!, editor: app.layout(`${chip}-options`)!, dot: app.layout(`${chip}-options-dot-unresolved`)! }
   }
-  // 窗口 200：菜单按最长选项定宽（不再有 220 下限），右边放得下：左沿贴芯片、不收窄，点列对着字段名
+  // 窗口 200：菜单按最长选项定宽（不再有 220 下限），右边放得下：左沿贴芯片、不收窄，勾选框对着字段名，点列在它后面 24
   const fits = await openAt(200)
   expect(fits.editor.x - 1).toBe(fits.box.x)
   expect(fits.editor.width + 2).toBeLessThan(220)
   expect(fits.box.x + fits.editor.width + 2).toBeLessThanOrEqual(200 - 8)
-  expect(fits.dot.x).toBe(fits.label.x)
+  expect(fits.dot.x).toBe(fits.label.x + 24)
   await app.keyboard.press('escape')
   // 窗口 150：这枚芯片的菜单宽就是选项读得全要的宽（不低于 120 的下限也是它），没有可收的那段，放不下改成右沿对齐：浮层右沿（编辑器外 1 描边）贴着芯片右沿。
   // 收窄只收触发器多给、搜索行多要的那段，最窄到选项读得全：见「FilterCapsule（多选有值）右沿正好在窗口边距上」与「固定出搜索行的自定义编辑器」
@@ -325,8 +426,10 @@ const menuOuter = (trigger: { width: number }, options: { label: string; tone?: 
 const ROW_TEXT = 13
 /** 点列（点 6 + 间距 8）之后的文字 */
 const AFTER_DOT = 14
-/** 树形行：勾选框 16 + 间距 8 之后的文字 */
+/** 能选多个的行：勾选框 16 + 间距 8 之后的点列或文字 */
 const AFTER_CHECK = 24
+/** 树形行：展开箭头 16 + 间距 4 之后的勾选框 */
+const AFTER_FOLD = 20
 const openChipMenus = (width = 640) => open('./fixtures/filter-chip-menus.tsx', { platform: 'macos', colorScheme: 'light', width, height: 720 })
 
 test('FilterChip（有值，选项带状态点）：点列与选项文字一律从菜单左边排（离浮层左沿 13），勾在行尾，浮层外缘贴着芯片外缘', async () => {
@@ -389,26 +492,32 @@ test('FilterChip / FilterCapsule（很长的值）：值文字在点之后收缩
   expect(capText.x + capText.width).toBeLessThanOrEqual(frame.x + frame.width - 1 - 24)
 })
 
-test('FilterChip（xs 多选有值）：菜单的点列与文字从左边排，浮层外缘贴着芯片外缘', async () => {
+test('FilterChip（xs 多选有值）：菜单的勾选框、点列与文字从左边排，行尾没有勾，浮层外缘贴着芯片外缘', async () => {
   const app = await openChipMenus()
   await app.waitFor('id:xs-value')
   const chip = app.layout('id:xs')!
   await app.press('id:xs')
   await app.waitFor('id:xs-options')
   expect(app.layout('id:xs-options')!.x - 1).toBe(chip.x)
-  expect(app.layout('id:xs-options-dot-resolved')!.x).toBe(chip.x + ROW_TEXT)
-  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_DOT)
+  // 勾上的和没勾的框在同一列，每行只有这一个标记
+  for (const mark of ['menu-check', 'menu-box']) expect(app.layout(`id:xs-options >> id:${mark} >> nth=0`)!.x).toBe(chip.x + ROW_TEXT)
+  expect(app.count('id:xs-options >> id:menu-check')).toBe(2)
+  expect(app.layout('id:xs-options-dot-resolved')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK)
+  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK + AFTER_DOT)
   await app.keyboard.press('escape')
 })
 
-test('FilterChip（树形有值）：勾选框从菜单左边排（离浮层左沿 13），根节点文字在勾选框之后，子级再缩 16；浮层外缘贴着芯片外缘', async () => {
+test('FilterChip（树形有值）：展开箭头从菜单左边排（离浮层左沿 13），后面是勾选框、文字，没有下级的也留箭头的位，子级再缩 16；浮层外缘贴着芯片外缘', async () => {
   const app = await openChipMenus()
   await app.waitFor('id:tree-value')
   const chip = app.layout('id:tree')!
   await app.press('id:tree')
   await app.waitFor('id:tree-options')
   expect(app.layout('id:tree-options')!.x - 1).toBe(chip.x)
-  const root = chip.x + ROW_TEXT + AFTER_CHECK
+  const box = chip.x + ROW_TEXT + AFTER_FOLD
+  const root = box + AFTER_CHECK
+  expect(app.layout('id:filter-tree-fold-cs')!.x).toBe(chip.x + ROW_TEXT)
+  for (const [id, x] of [['cs', box], ['aml', box], ['cs-hk', box + 16]] as const) expect(app.layout(`id:filter-tree-${id}-box`)!.x).toBe(x)
   expect(app.layout('id:filter-tree-cs >> text:客服中心')!.x).toBe(root)
   expect(app.layout('id:filter-tree-aml >> text:反洗钱组')!.x).toBe(root)
   expect(app.layout('id:filter-tree-cs-hk >> text:香港团队')!.x).toBe(root + 16)
@@ -551,7 +660,7 @@ test('FilterCapsule（定宽 360 的成员菜单）在 360 宽的窗口里两边
   await app.keyboard.press('escape')
 })
 
-test('FilterCapsule（多选有值）右沿正好在窗口边距上：浮层收到右边放得下的宽（描边不重复加），左沿贴胶囊，点列与文字从菜单左边排', async () => {
+test('FilterCapsule（多选有值）右沿正好在窗口边距上：浮层收到右边放得下的宽（描边不重复加），左沿贴胶囊，勾选框、点列与文字从菜单左边排', async () => {
   const app = await openChipMenus()
   await app.waitFor('id:filter-chip-capMulti-value')
   // 夹具里这枚胶囊的外层向右多出 8（-mr-2），胶囊能一直排到窗口边距 8 处
@@ -570,8 +679,8 @@ test('FilterCapsule（多选有值）右沿正好在窗口边距上：浮层收�
   // 描边多算 2 时浮层会被原生定位往左挤 2
   expect(editor.x + editor.width + 1).toBe(capsule.x + capsule.width)
   expect(Math.ceil(editor.x + editor.width + 1)).toBe(edge - 8)
-  expect(app.layout('id:filter-editor-capMulti-dot-resolved')!.x).toBe(capsule.x + ROW_TEXT)
-  expect(app.layout('id:filter-editor-capMulti >> text:已解决')!.x).toBe(capsule.x + ROW_TEXT + AFTER_DOT)
+  expect(app.layout('id:filter-editor-capMulti-dot-resolved')!.x).toBe(capsule.x + ROW_TEXT + AFTER_CHECK)
+  expect(app.layout('id:filter-editor-capMulti >> text:已解决')!.x).toBe(capsule.x + ROW_TEXT + AFTER_CHECK + AFTER_DOT)
   await app.keyboard.press('escape')
 })
 
@@ -581,12 +690,12 @@ test('FilterChip（xs 多选）开着时把选中项全取消：芯片变空，�
   const chip = app.layout('id:xs')!
   await app.press('id:xs')
   await app.waitFor('id:xs-options')
-  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_DOT)
+  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK + AFTER_DOT)
   await app.press('id:xs-options >> text:已解决')
   await app.press('id:xs-options >> text:待跟进')
   await app.waitFor('id:xs-value', { state: 'gone' })
   await app.wait(100)
-  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_DOT)
+  expect(app.layout('id:xs-options >> text:已解决')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK + AFTER_DOT)
   await app.keyboard.press('escape')
 })
 
@@ -611,7 +720,7 @@ test('FilterChip（树形，定宽 280）两边都放不下：放宽的一侧、
   const editor = app.layout('id:tree-options')!
   expect(editor.x - 1).toBe(chip.x)
   expect(editor.x + editor.width + 1).toBe(260 - 8)
-  expect(app.layout('id:tree-options >> text:客服中心')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK)
+  expect(app.layout('id:tree-options >> text:客服中心')!.x).toBe(chip.x + ROW_TEXT + AFTER_FOLD + AFTER_CHECK)
   // 收窄后名称截断的那一行：悬停看全文。截断按实际排出来的文字判断（onTextLayout），无头运行排版不截断、报的是全文（FINDINGS 153），只在真窗口验
   if (await realPlatform(app)) {
     await app.hover('id:tree-options >> text:亚太区跨境业务客户服务与合规支持中心')
@@ -769,7 +878,7 @@ test('FilterChip 由父组件直接打开（受控 open，没点触发器）：�
   await app.waitFor('id:tree-options')
   await app.wait(100)
   expect(app.layout('id:tree-options')!.x - 1).toBe(chip.x)
-  expect(app.layout('id:tree-options >> text:客服中心')!.x).toBe(chip.x + ROW_TEXT + AFTER_CHECK)
+  expect(app.layout('id:tree-options >> text:客服中心')!.x).toBe(chip.x + ROW_TEXT + AFTER_FOLD + AFTER_CHECK)
   await app.keyboard.press('escape')
 })
 
@@ -957,6 +1066,23 @@ test('SortMenu（排序：字段，ghost 带前缀）换值：触发器按最长
   expect(app.layout('id:sort-direction')!.x).toBe(direction.x)
 })
 
+test('SortMenu（ghost，平时没有底）：留宽比值宽时，箭头紧跟在值后面，不停在留白的尽头', async () => {
+  const app = await open('./fixtures/sort-menu-width.tsx', { platform: 'macos', colorScheme: 'light', width: 640, height: 480 })
+  await app.waitFor('id:sort-trigger')
+  const box = app.layout('id:sort-trigger')!
+  const value = app.layout('id:sort-value')!
+  const find = (nodes: LayoutTreeNode[], match: (node: LayoutTreeNode) => boolean): LayoutTreeNode | undefined => {
+    for (const node of nodes) {
+      const found = match(node) ? node : find(node.children, match)
+      if (found) return found
+    }
+  }
+  const trigger = find(app.layoutTree(), (node) => node.testID === 'sort-trigger')!
+  const arrow = find(trigger.children, (node) => node.type === 'image')!.frame
+  expect(box.x + box.width - (value.x + value.width)).toBeGreaterThan(60)
+  expect(arrow.x - (value.x + value.width)).toBeLessThanOrEqual(8)
+})
+
 test('SelectMenu（行首图标宽带半点）：选项文字仍离浮层左沿 13，不跟着值落到半点', async () => {
   const app = await open('./fixtures/select-triggers.tsx', { platform: 'macos', width: 420, height: 320 })
   const closed = app.layout('id:half-list')!
@@ -1011,8 +1137,8 @@ async function openValueMenu(app: Awaited<ReturnType<typeof openValueFixture>>, 
   return { trigger, value, list: app.layout(`id:${id}-menu-list`)! }
 }
 
-/** DropdownMenu 行的文字离浮层左沿：行首 13（边 1 + 行区内缩 4 + 行内边距 8），有图标列时再加图标位 14 + 间距 8 */
-const menuTextX = (trigger: { x: number }, icons: boolean) => trigger.x + 13 + (icons ? 22 : 0)
+/** DropdownMenu 行的文字离浮层左沿：行首 13（边 1 + 行区内缩 4 + 行内边距 8），行首有状态点时再加点 8 + 间距 8 */
+const menuTextX = (trigger: { x: number }, dots: boolean) => trigger.x + 13 + (dots ? 16 : 0)
 
 test('Tabs rail 更多工具：菜单靠触发器右沿，文字从行首开始', async () => {
   const app = await open('./fixtures/rail-overflow.tsx', { platform: 'macos', width: 219, height: 320 })
@@ -1048,9 +1174,8 @@ test('DropdownMenu selectLike（显示当前值、选中写回，顶栏在线状
   expect(list.x).toBe(trigger.x + 1)
   for (const [index, id, label] of [[0, 'online', '在线'], [1, 'break', '小休'], [2, 'offline', '挂起']] as const) {
     expect(app.layout(`id:roomy-menu-item-${index} >> text:${label}`)!.x).toBe(menuTextX(trigger, true))
-    // 状态点在 14 宽的图标位里居中：图标位从浮层左沿 + 13 起
-    const dot = app.layout(`id:roomy-menu-dot-${id}`)!
-    expect(dot.x + dot.width / 2).toBe(trigger.x + 13 + 7)
+    // 状态点靠左：点的左缘就是选项的左缘，和选择框一样
+    expect(app.layout(`id:roomy-menu-dot-${id}`)!.x).toBe(trigger.x + 13)
   }
   // 每个状态各一行、一个点（菜单项取一份、行与几何都从这一份画，不叠出重复的行）
   for (const id of ['online', 'break', 'offline']) expect(app.count(`id:roomy-menu-dot-${id}`)).toBe(1)
@@ -1066,7 +1191,7 @@ test('DropdownMenu selectLike 贴着窗口右缘：右边放不下整宽就改�
     expect(list.x + list.width + 1).toBe(trigger.x + trigger.width)
     expect(list.width + 2).toBeGreaterThan(trigger.width)
     // 选项从菜单左边排：文字离浮层左沿 13 + 点位 22
-    expect(app.layout(`id:${id}-menu-item-1 >> text:小休`)!.x).toBe(list.x - 1 + 13 + 22)
+    expect(app.layout(`id:${id}-menu-item-1 >> text:小休`)!.x).toBe(menuTextX({ x: list.x - 1 }, true))
     expectFullLabel(app, `id:${id}-menu-item-1`, '小休', value.width)
     // 摘要整行读全：组标题去掉左右内边距 16 后不比自然宽窄（app.shows 在文字被截断时照样为真，要量宽）
     const heading = app.layout(`id:${id}-menu-list >> text:小休，0 个会话，00:00:00`)!
@@ -1143,7 +1268,7 @@ test('DropdownMenu selectLike 宽字形（拉丁估宽偏窄的 W）：按保守
   expect(list.x + list.width + 1).toBe(trigger.x + trigger.width)
   expect(list.x + list.width + 1).toBeLessThanOrEqual(WINDOW - 8)
   // 选项从菜单左边排（离浮层左沿 13 + 点位 22）
-  expect(app.layout('id:wide-menu-item-1 >> text:Break')!.x).toBe(list.x - 1 + 13 + 22)
+  expect(app.layout('id:wide-menu-item-1 >> text:Break')!.x).toBe(menuTextX({ x: list.x - 1 }, true))
   await closeValueMenu(app, 'wide')
 })
 
@@ -1176,19 +1301,11 @@ test('DropdownMenu selectLike 开着时窗口变窄：重新量、重新放，�
   await closeValueMenu(app, 'narrow')
 })
 
-test('DropdownMenu selectLike 窗口窄到两边都放不下：先截摘要（悬停看全文），选项标签不截', async () => {
+test('DropdownMenu selectLike 窗口窄到两边都放不下：先截摘要，选项标签不截', async () => {
   // 240 宽：触发器在左边 16 处，右边放不下整宽，左边更放不下，只能左沿对齐、收到右边放得下的宽
   const app = await open(VALUE_FIXTURE, { platform: 'macos', width: 240, height: 600 })
-  const heading = '在线状态，今天已接待 12 个会话，平均响应 00:01:30'
   const { value, list } = await openValueMenu(app, 'squeeze')
-  // 摘要放不下、截断：悬停看全文
-  // 提示里的全文按提示宽断行，比较时去掉空白
-  const flat = (text: string) => text.replace(/\s+/g, '')
-  const count = () => app.texts().filter((text) => flat(text) === flat(heading)).length
-  const before = count()
-  await app.hover(`id:squeeze-menu-list >> text:${heading}`)
-  await app.waitUntil(() => count() > before)
-  // 选项标签读全
+  // 选项标签读全。摘要截断后悬停看全文，只有真窗量得到，在 full-text.test.tsx
   expectFullLabel(app, 'id:squeeze-menu-item-1', '小休', value.width)
   expect(list.width + 2).toBeLessThan(240)
   await closeValueMenu(app, 'squeeze')
@@ -1871,6 +1988,16 @@ test('筛选选择器贴窗口右缘（右边只剩 120..302）：第一步、�
   await app.keyboard.press('escape')
 })
 
+test('筛选选择器第二步的树形铺满外框：行底和分隔线不在右边留一条空', async () => {
+  const app = await openPickerWidth()
+  await app.press('id:filter-menu')
+  await app.waitFor('id:filter-overview')
+  const step = await pickerStep(app, 'category', 300)
+  const tree = app.layout('id:filter-editor-category')!
+  expect(tree.x).toBe(step.x)
+  expect(tree.width).toBe(step.width)
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`筛选选择器第二步按内容定宽：「是 / 否」收到下限 220、长号码按最长选项读得全，返回第一步回到 300，左沿一直贴着筛选按钮（${scheme}）`, async () => {
     const app = await openPickerWidth(scheme)
@@ -1901,13 +2028,15 @@ for (const scheme of ['light', 'dark'] as const) {
     const long = await pickerStep(app, 'line', want)
     expect(long.x).toBe(overview.x)
     const text = app.layout('id:filter-editor-line >> text:新加坡客服热线（+65 6123 4567）')!
-    expect(text.x + text.width).toBeLessThanOrEqual(long.x + long.width - 24)
-    // 选项文字离浮层左沿 13（第二步内容在浮层 1 描边里面）
-    expect(text.x).toBe(long.x + 12)
+    expect(text.x + text.width).toBeLessThanOrEqual(long.x + long.width - 12)
+    // 能选多个的：勾选框离浮层左沿 13（第二步内容在浮层 1 描边里面），文字在它后面 24
+    expect(app.layout('id:filter-editor-line >> id:menu-box >> nth=0')!.x).toBe(long.x + 12)
+    expect(text.x).toBe(long.x + 12 + AFTER_CHECK)
     await shot(app, `.nsh/shots/filter-picker-step-long-${scheme}.png`)
     await app.press('id:filter-step-back')
     await app.waitFor('id:filter-overview')
     // 日期是小表单：仍按 300 起
+    await app.waitFor('id:filter-field-created')
     await app.press('id:filter-field-created')
     await app.waitFor('id:filter-step-created')
     await app.wait(400)
@@ -1971,6 +2100,8 @@ test('TitleSelect panel 档（16 号标题）：浮层同样贴触发器左沿�
   const list = app.layout('id:demo-hotline-title-menu-list')!
   expect(list.x).toBe(trigger.x + 1)
   expect(app.layout('id:demo-hotline-title-menu-item-0 >> text:香港热线')!.x).toBe(trigger.x + 13)
+  // 标题自己也离左缘 13，打开后和选项在同一条竖线上
+  expectTextAligned(app, 'id:demo-hotline-title >> text:香港热线', 'id:demo-hotline-title-menu-item-0 >> text:香港热线')
   await app.press('id:demo-hotline-title-menu-item-1')
   await app.waitFor('id:demo-hotline-title >> text:新加坡')
   expect(app.layout('id:demo-hotline-title')!.width).toBe(trigger.width)
@@ -1992,6 +2123,7 @@ test('TitleSelect（栏头标题即切换）：浮层左沿贴触发器左沿，
   expect(list.x).toBe(trigger.x + 1)
   expect(app.layout('id:demo-source-title-menu-item-0 >> text:在线留言')!.x).toBe(trigger.x + 13)
   expect(app.layout('id:demo-source-title-menu-item-1 >> text:呼叫留言')!.x).toBe(trigger.x + 13)
+  expectTextAligned(app, 'id:demo-source-title >> text:在线留言', 'id:demo-source-title-menu-item-0 >> text:在线留言')
   await app.keyboard.press('escape')
   await app.waitFor('id:demo-source-title-menu-list', { state: 'gone' })
 })

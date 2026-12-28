@@ -1,5 +1,5 @@
-import { Text, View, createMotion, effect, signal } from 'nsh'
-import { AiMark, Button, Chevron, ContentSwap, Enter, FOCUS_RING, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, ShimmerText, Swap, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { Text, View, signal } from 'nsh'
+import { AiMark, Button, Chevron, ContentSwap, Enter, FOCUS_OUTLINE, FLOAT_RING_CLASS, glassBarStyle, Icon, IconButton, ListRow, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, ShimmerText, Swap, TEXT_SIZE, TOUCH, TRANSITION, presenceMotion } from 'nacre-ui'
 import type { Leave } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -8,13 +8,13 @@ export function MotionEnter() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <Button testID="demo-enter-replay" class="w-24" onPress={() => round.update((n) => n + 1)}>
-        重播
+        {tx('重播', 'Replay', 'もう一度', '重播')}
       </Button>
       {/* 换 key 重新挂载，Enter 就再播一次 */}
       <Each of={[round()]} key={(n) => n}>
         {(n) => (
-          <Enter spec={MOTION.popIn} testID="demo-enter" class="px-4 py-2 rounded-lg bg-plane">
-            <Text class={`${TEXT_SIZE.small} text-foreground`}>{`进场 ${n()}`}</Text>
+          <Enter spec={MOTION.popIn} testID="demo-enter" class="px-4 py-2 rounded-lg bg-muted">
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${tx('进场', 'Entrance', '登場', '進場')} ${n()}`}</Text>
           </Enter>
         )}
       </Each>
@@ -22,16 +22,12 @@ export function MotionEnter() {
   )
 }
 
-/** Presence 的子组件：leaving 变真时播退场，播完调 done 才真正卸载 */
+/** Presence 的子组件：进退场交给 presenceMotion，播完退场才卸载；退到一半又打开，从退到的地方接着进 */
 function NoticeCard(props: { leave: Leave }) {
-  const motion = createMotion({ enter: MOTION.popIn })
-  effect(() => {
-    if (!props.leave.leaving()) return
-    motion.play(MOTION.popOut).then(props.leave.done, props.leave.done)
-  })
+  const motion = presenceMotion(props.leave, { enter: MOTION.popIn, exit: () => MOTION.popOut })
   return (
-    <View class="px-4 py-2 rounded-lg bg-plane" style={motion.style}>
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>弹入 / 弹出</Text>
+    <View class="px-4 py-2 rounded-lg bg-muted" style={motion.style}>
+      <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('弹入，弹出', 'In and out', '出入り', '彈入，彈出')}</Text>
     </View>
   )
 }
@@ -40,8 +36,8 @@ export function MotionPresence() {
   const shown = signal(true)
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <Button class="w-24" onPress={() => shown.update((v) => !v)}>
-        {shown() ? '收起' : '出现'}
+      <Button testID="demo-presence-toggle" class="w-24" onPress={() => shown.update((v) => !v)}>
+        {shown() ? tx('收起', 'Hide', '隠す', '收起') : tx('出现', 'Show', '表示', '出現')}
       </Button>
       <View class="w-30 h-10 justify-center">
         <Presence when={shown()}>{(_, leave) => <NoticeCard leave={leave} />}</Presence>
@@ -56,13 +52,13 @@ export function MotionPopLayer() {
     <View class="flex-row flex-wrap items-center gap-3">
       {/* 按钮两态等宽、浮层放进固定占位：开合时同一行不被挤动 */}
       <Button testID="demo-poplayer-toggle" class="w-24" pressed={open()} onPress={() => open.update((v) => !v)}>
-        {open() ? '关掉浮层' : '打开浮层'}
+        {open() ? tx('关掉', 'Close', '閉じる', '關掉') : tx('打开', 'Open', '開く', '打開')}
       </Button>
       <View class="w-30 h-10 justify-center">
         <Presence when={open()}>
           {(_, leave) => (
             <PopLayer leave={leave} testID="demo-poplayer" class="self-start px-4 py-2 rounded-lg bg-popover border border-border">
-              <Text class={`${TEXT_SIZE.small} text-popover-foreground`}>3 条新消息</Text>
+              <Text class={`${TEXT_SIZE.small} text-popover-foreground`}>{tx('3 条新消息', '3 new messages', '新着 3 件', '3 條新訊息')}</Text>
             </PopLayer>
           )}
         </Presence>
@@ -71,40 +67,69 @@ export function MotionPopLayer() {
   )
 }
 
+/** 面板里的两级：点一行从右滑进，返回从左滑回。换下去的控件没了，焦点交给换上来的那个 */
 export function MotionSwap() {
-  const tab = signal<'a' | 'b'>('a')
+  const topic = signal<string | null>(null)
+  const topics = () => [tx('接待设置', 'Reception', '受付設定', '接待設定'), tx('快捷回复', 'Quick replies', 'クイック返信', '快捷回覆')]
+  let from: string | null = null
+  const go = (next: string | null) => {
+    from = next ?? topic()
+    topic.set(next)
+  }
   return (
-    <View class="flex-row flex-wrap items-center gap-3">
-      <Segmented
-        value={tab()}
-        onChange={(v) => tab.set(v)}
-        accessibilityLabel="内容"
-        options={[
-          { value: 'a', label: '第一页' },
-          { value: 'b', label: '第二页' },
-        ]}
-      />
-      <Swap value={tab()} class="w-50 max-w-full">
-        <Text class={`${TEXT_SIZE.small} text-foreground`}>{tab() === 'a' ? '第一页的内容' : '第二页的内容'}</Text>
+    <View class="w-75 max-w-full h-27 overflow-hidden rounded-xl border border-border bg-card">
+      <Swap value={topic()} motion={() => (topic() ? 'forward' : 'back')} testID="demo-swap-nav">
+        <If
+          when={topic()}
+          else={
+            <View class="p-2">
+              <Each of={topics()} key={(title) => title}>
+                {(title) => (
+                  <ListRow
+                    title={title()}
+                    trailing={<Icon name="chevron-right" size={12} color="muted-foreground" />}
+                    viewRef={(node) => { if (title() === from) node.focus() }}
+                    onPress={() => go(title())}
+                  />
+                )}
+              </Each>
+            </View>
+          }
+        >
+          {(title) => (
+            <View class="p-2 gap-2">
+              <View class="flex-row items-center gap-1">
+                <IconButton icon="arrow-left" label={tx('返回', 'Back', '戻る', '返回')} testID="demo-swap-nav-back" viewRef={(node) => node.focus()} onPress={() => go(null)} />
+                <Text testID="demo-swap-nav-title" class={`${TEXT_SIZE.body} font-semibold text-foreground`}>{title()}</Text>
+              </View>
+              <Text class={`px-2 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('这一级的内容', 'What this level holds', 'この階層の内容', '這一級的內容')}</Text>
+            </View>
+          )}
+        </If>
       </Swap>
     </View>
   )
 }
 
 export function MotionChevron() {
-  const open = signal(false)
+  const expanded = signal(false)
   return (
-    <View
-      testID="demo-chevron-toggle"
-      role="button"
-      focusable
-      accessibilityLabel="质检结果"
-      accessibilityState={{ expanded: open() }}
-      onPress={() => open.update((v) => !v)}
-      class={`${TOUCH ? 'min-h-11' : ''} flex-row items-center gap-1.5 rounded-sm ${FOCUS_RING}`}
-    >
-      <Chevron open={open()} />
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>{open() ? '已展开' : '已收起'}</Text>
+    <View class="w-65 max-w-full">
+      {/* 只要一行标题加内容时直接用 Disclosure；这里是自己拼的行 */}
+      <View
+        testID="demo-chevron-toggle"
+        role="button"
+        focusable
+        accessibilityState={{ expanded: expanded() }}
+        onPress={() => expanded.update((v) => !v)}
+        class={`${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`}
+      >
+        <Chevron expanded={expanded()} />
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('质检结果', 'Quality check', '品質チェック', '質檢結果')}</Text>
+      </View>
+      <If when={expanded()}>
+        <Text testID="demo-chevron-content" class={`pl-6.5 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('没有发现问题', 'No issues found', '問題はありません', '沒有發現問題')}</Text>
+      </If>
     </View>
   )
 }
@@ -149,6 +174,31 @@ export function MotionContentSwapBlur() {
   )
 }
 
+/** 玻璃条已经在模糊它后面的东西，里面的内容只淡化：surface="glass" 时不理会 effect="blur" */
+export function MotionContentSwapGlass() {
+  const page = signal(0)
+  const pages = () => [tx('通话中 02:18', 'On call 02:18', '通話中 02:18', '通話中 02:18'), tx('已静音', 'Muted', 'ミュート中', '已靜音'), tx('保持中', 'On hold', '保留中', '保持中')]
+  return (
+    <View class="gap-3">
+      <Button testID="demo-swap-glass-next" class="self-start" onPress={() => page.update((p) => (p + 1) % 3)}>
+        {tx('换一种状态', 'Change the status', '状態を切り替える', '換一種狀態')}
+      </Button>
+      <View class="w-75 max-w-full h-30 justify-end rounded-xl overflow-hidden">
+        <View class="absolute inset-0 flex-row">
+          <View class="flex-1 bg-chart-1" />
+          <View class="flex-1 bg-chart-2" />
+          <View class="flex-1 bg-chart-3" />
+        </View>
+        <View class={`m-3 h-12 px-4 justify-center rounded-xl ${FLOAT_RING_CLASS}`} style={glassBarStyle()}>
+          <ContentSwap value={page()} effect="blur" surface="glass" testID="demo-swap-glass">
+            {(shown) => <Text testID="demo-swap-glass-title" class={`${TEXT_SIZE.body} font-medium text-foreground tabular-nums`}>{pages()[shown()]}</Text>}
+          </ContentSwap>
+        </View>
+      </View>
+    </View>
+  )
+}
+
 export function MotionShimmer() {
   const active = signal(true)
   return (
@@ -158,7 +208,7 @@ export function MotionShimmer() {
       </Button>
       <Each of={[0, 1]} key={(i) => i}>
         {(i) => (
-          <Shimmer active={active()} index={i()} testID={`demo-shimmer-${i()}`}>
+          <Shimmer loading={active()} index={i()} testID={`demo-shimmer-${i()}`}>
             <View class="h-8 px-3 justify-center rounded-md border border-border bg-background">
               <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('AI 生成中', 'AI is writing')}</Text>
             </View>
@@ -181,7 +231,7 @@ export function MotionShimmerEdge() {
         {(label, i) => (
           <View class="gap-1.5">
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label()}</Text>
-            <Shimmer placement="edge" active={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
+            <Shimmer placement="edge" loading={active()} index={i()} testID={`demo-shimmer-edge-${i()}`}>
               <View class="h-8 px-3 justify-center rounded-md bg-muted">
                 <Text class={`${TEXT_SIZE.body} text-foreground`}>{active() ? '' : tx('出金进度', 'Withdrawal progress', '出金状況', '出金進度')}</Text>
               </View>
@@ -209,7 +259,7 @@ export function MotionShimmerText() {
       </View>
       <View class="flex-row items-center gap-2">
         <AiMark state={active() ? (searching() ? 'search' : 'think') : 'rest'} />
-        <ShimmerText testID="demo-shimmer-text" text={label()} active={active()} class={TEXT_SIZE.body} />
+        <ShimmerText testID="demo-shimmer-text" text={label()} loading={active()} class={TEXT_SIZE.body} />
       </View>
     </View>
   )

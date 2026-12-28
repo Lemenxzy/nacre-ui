@@ -14,7 +14,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 
 ## Usage
 
-Full-page empty state (md, the default): fills its parent, which needs a height; on desktop, when art is given, a grayscale illustration sits above a 16pt semibold title; put the action in action.
+Full-page empty state (md, the default): fills its parent, which needs a height. Give art for whole pages and main areas: on desktop a grayscale illustration sits above a 16pt semibold title. Put the action in action.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -26,6 +26,7 @@ export function EmptyStateUsage() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="chat"
+        art="no-data"
         title="No chats"
         description={refreshed() ? 'Up to date. No new chats.' : 'New chats will appear here'}
         action={<Button size="sm" onPress={() => refreshed.set(true)}>Refresh</Button>}
@@ -39,9 +40,9 @@ export function EmptyStateUsage() {
 
 ### Small
 
-Use inline for a single line within a list section. size="sm": in right-panel sections and popovers; it does not fill the area and the icon tile is one step smaller. Usually no action.
+size="sm": in right-panel sections and popovers; it does not fill the area, has tighter vertical padding, and shows an icon rather than art. Usually no action. When other content sits next to it and one line is enough, use variant="inline" (the old size="inline" still works).
 
-Phone: size="sm": for sections, sheets and lists; it does not fill the area and its icon is 28; usually no action. inline marks an empty list inside a section with one line of text.
+Phone: size="sm": for sections, sheets and lists; it does not fill the area and its icon is 28; usually no action. When other content sits next to it, variant="inline" is one line of small text.
 
 ```tsx
 import { View } from 'nsh'
@@ -67,12 +68,20 @@ Empty because of filters: the title says “No … match the filters”, and the
 
 ```tsx
 import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
-  const filters = signal(['Channel: Web', 'Status: Unresolved'])
+  const conditions = ['Channel: Web', 'Status: Unresolved']
+  const filters = signal(conditions)
+  let filter: ViewRef | undefined
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+      <View class="flex-row px-3 pt-3">
+        <Button size="xs" variant="outline" icon="filter" testID="empty-filter" viewRef={(node) => (filter = node)} onPress={() => filters.set(conditions)}>
+          Filter
+        </Button>
+      </View>
       <EmptyState
         icon="filter"
         art="no-results"
@@ -88,11 +97,12 @@ export function EmptyStateFiltered() {
         }
         action={
           filters().length > 0 ? (
-            <Button size="sm" variant="outline" onPress={() => filters.set([])}>
+            <Button size="sm" variant="outline" testID="empty-filter-clear" onPress={() => filters.set([])}>
               Clear filters
             </Button>
           ) : undefined
         }
+        returnFocus={() => filter}
       />
     </View>
   )
@@ -105,23 +115,33 @@ Empty because of an error: say what went wrong and offer “Retry”; don’t wr
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
+  let again: ViewRef | undefined
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
-      <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Customer profile loaded</Text>}>
+      <If when={!loaded()} else={
+        <View class="p-3 flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>Customer profile loaded</Text>
+          <Button size="xs" variant="outline" testID="empty-error-reset" viewRef={(node) => (again = node)} onPress={() => loaded.set(false)}>
+            Show again
+          </Button>
+        </View>
+      }>
         <EmptyState
           icon="warning"
           art="error"
           title="Failed to load"
           description="Network error: the customer profile didn’t load"
           action={
-            <Button size="sm" variant="outline" icon="refresh" onPress={() => loaded.set(true)}>
+            <Button size="sm" variant="outline" icon="refresh" testID="empty-error-retry" onPress={() => loaded.set(true)}>
               Retry
             </Button>
           }
+          returnFocus={() => again}
         />
       </If>
     </View>
@@ -136,22 +156,41 @@ PanelLoading is the first-load skeleton for right-panel sections and detail pane
 Phone: PanelLoading is the first-load hint for sections and sheets: a loader and a “Loading…” line, centered. It draws nothing for the first 300ms, then fades in. When data is already there, refresh silently instead of showing it.
 
 ```tsx
-import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre-ui'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, PanelLoading, TEXT_SIZE } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
-  const reload = () => {
+  const load = () => {
     loading.set(true)
     timer = setTimeout(() => loading.set(false), 1500)
   }
+  const tickets = [
+    { title: 'Withdrawal not received', note: 'T1224, in progress' },
+    { title: 'Change phone number', note: 'T1219, closed' },
+    { title: 'Enable US options', note: 'T1207, closed' },
+  ]
   return (
     <View class="w-65 max-w-full gap-2">
-      <Button testID="demo-panel-reload" size="sm" onPress={reload}>Reload</Button>
+      <Button testID="demo-panel-reload" size="sm" class="self-start" onPress={load}>First load</Button>
       <View class="rounded-lg border border-border">
-        <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="No tickets" />}>
+        <If
+          when={loading()}
+          else={
+            <View testID="demo-panel-loaded" class="p-4 gap-2">
+              <Each of={tickets} key={(ticket) => ticket.note}>
+                {(ticket) => (
+                  <View>
+                    <Text class={`${TEXT_SIZE.body} text-foreground`}>{ticket().title}</Text>
+                    <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{ticket().note}</Text>
+                  </View>
+                )}
+              </Each>
+            </View>
+          }
+        >
           <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
       </View>
@@ -189,7 +228,7 @@ export function PanelLoadingShapes() {
 
 ### Retry a section
 
-Use RetryRow when part of a list or panel fails to load. Retry calls onRetry. Put secondary actions in actions, to the left of Retry. Set busy while the request runs to keep the row in place and prevent repeat presses.
+Use RetryRow when part of a list or panel fails to load. It has no icon: one line says what failed, and screen readers announce it when it appears. Retry calls onRetry. Put secondary actions in actions, to the left of Retry; leave onRetry out when retrying can’t help, and only those remain. Set loading while the request runs to keep the row in place and prevent repeat presses (the old name busy still works).
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
@@ -206,10 +245,10 @@ export function RetryRowExample() {
   }
   return (
     <View class="w-65 max-w-full">
-      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>List updated</Text>}>
+      <If when={status() !== 'ready'} else={<Text class={`${TEXT_SIZE.small} text-foreground`}>List updated</Text>}>
         <RetryRow
           testID="demo-retry-row"
-          busy={status() === 'loading'}
+          loading={status() === 'loading'}
           onRetry={retry}
           actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label="Copy error details" onPress={() => copied.set(true)} />}
         />
@@ -221,7 +260,7 @@ export function RetryRowExample() {
 
 ### Load more
 
-Put LoadMore at the end of a list: a “Load more” button that spins while loading and turns into a RetryRow in place when failed; retry calls onLoad again. Pass label to show the remaining count. Lists that load on scroll need no button, only a RetryRow on failure.
+Put LoadMore at the end of a list: a filled “Load more” button that spins while loading and turns into a RetryRow in place when failed; retry calls onLoad again. When one replaces the other, keyboard focus moves to the new button. Pass label to show the remaining count. Lists that load on scroll need no button, only a RetryRow on failure.
 
 Phone: On touch it is a full-width secondary button that’s easy to tap; a failure turns it into a retry row in place.
 
@@ -250,7 +289,7 @@ export function LoadMoreExample() {
   return (
     <View class="w-65 max-w-full gap-2">
       <Each of={Array.from({ length: count() }, (_, i) => i)} key="index">
-        {(i) => <Text class={TEXT_SIZE.small}>{`Record ${i() + 1}`}</Text>}
+        {(i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`Record ${i() + 1}`}</Text>}
       </Each>
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />
@@ -262,31 +301,29 @@ export function LoadMoreExample() {
 
 ### Grayscale illustrations
 
-art picks a built-in illustration: no-data, no-results (search or filters), error (failed to load) and no-access. It is drawn only when you pass art: md draws the 192-wide page version, sm a 128-wide one; without art it is still the icon. Use it for whole-page and main-area empty states, not for side-panel sections, popovers or narrow panels. The illustration is tinted text-tertiary, so it works in light and dark.
+art picks a built-in illustration: no-data, no-results (search or filters), error (failed to load) and no-access. Give it to whole-page and main-area empty states, where md draws it 192 wide. Side-panel sections, popovers and narrow panels use sm without art and keep the icon (the last one). An empty table also uses sm, and with art draws a 128-wide version. The illustration is tinted text-tertiary, so it works in light and dark.
 
 Phone: Touch draws no illustration and ignores art; it is still one secondary-colored icon.
 
 ```tsx
 import { View } from 'nsh'
 import { EmptyState, TOUCH } from 'nacre-ui'
+import type { EmptyArt } from 'nacre-ui'
 
 export function EmptyStateArt() {
+  const page = (art: EmptyArt, title: string) => (
+    <View class={`${TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border'} min-h-50`}>
+      <EmptyState testID={`demo-art-${art}`} art={art} title={title} />
+    </View>
+  )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title="No records" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title="No matching customers" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-error" size="sm" art="error" title="Failed to load" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title="No access" />
-      </View>
-      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
-        <EmptyState testID="demo-art-off" icon="chat" title="No chats" />
+      {page('no-data', 'No records')}
+      {page('no-results', 'No matching customers')}
+      {page('error', 'Failed to load')}
+      {page('no-access', 'No access')}
+      <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
+        <EmptyState testID="demo-art-off" size="sm" icon="chat" title="No chats" />
       </View>
     </View>
   )
@@ -295,7 +332,7 @@ export function EmptyStateArt() {
 
 ### Illustration
 
-illustration replaces the icon tile above the title (the welcome sketch shown when no chat is selected). The illustration is decorative, drawn in the app with semantic tokens only; the library handles only its position and spacing (24 below at md, 16 at sm). With an illustration, icon is not drawn.
+illustration replaces the icon above the title (the welcome sketch shown when no chat is selected). The illustration is decorative, drawn in the app with semantic tokens only; the library handles only its position and spacing (24 below at md, 16 at sm). With an illustration, icon is not drawn.
 
 ```tsx
 import { View } from 'nsh'
@@ -305,8 +342,8 @@ function Sketch() {
   return (
     <View class="flex-row items-end gap-2">
       <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
-        <View class="h-1.5 w-11.5 rounded-full bg-border" />
-        <View class="h-1.5 w-7.5 rounded-full bg-border" />
+        <View class="h-1.5 w-11.5 rounded-full bg-muted-foreground/30" />
+        <View class="h-1.5 w-7.5 rounded-full bg-muted-foreground/30" />
       </View>
       <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
         <View class="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -336,6 +373,8 @@ export function EmptyStateIllustration() {
 
 - The title and description are plain text, read in order; the action is a regular button, reachable with Tab.
 - The icon is decorative; put its meaning in the title.
+- When “Load more” turns into a retry row, or back again, keyboard focus follows; if it has already moved elsewhere it is left alone. When everything is loaded and the button goes away, focus moves to what you name in returnFocus: the first new row.
+- When a keyboard press on Retry or Clear filters replaces the empty state, focus moves to returnFocus: name the content that takes its place, or the filter button.
 
 ## Do / Don’t
 
@@ -359,16 +398,18 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
-| `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
-| `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
-| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
-| `title` * | `string` | — |  |
-| `description` | `string` | — |  |
-| `action` | `JSX.Element` | — |  |
-| `testID` | `string` | — |  |
-| `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
-| `class` | `string` | — |  |
+| `variant` | `'block' \| 'inline'` | `'block'` | `block`: a full block with icon or illustration, title, description and action. `inline`: only a one-line small-text title, for sections that have other content alongside. |
+| `icon` | `IconName \| ImageAsset` | — | A library icon name, or the app’s own icon asset (a single-color SVG, tinted with the secondary color). |
+| `iconSize` | `number` | — | Icon size, 20 by default. On touch it follows size: sm 28, md 40. |
+| `illustration` | `JSX.Element` | — | Illustration: placed above the title in place of the icon (such as the large diagram on a conversation welcome page). Illustrations are decorative and drawn in the app; the library only handles position and spacing. When given, icon is not drawn. |
+| `art` | `EmptyArt` | — | The library’s grayscale illustration for desktop, placed above the title in place of the icon. Not drawn when omitted or false. md draws the large full-page size, sm the small size. Not drawn on touch (the icon remains). Not drawn when illustration is given. |
+| `title` * | `string` | — | What is empty (“No conversations”). `inline` shows only this. |
+| `description` | `string` | — | One sentence under the title: what to do next, or when content will appear. |
+| `action` | `JSX.Element` | — | Action below the description, a single button (“Clear filters”, “Try again”). |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus when the action is pressed from the keyboard and goes away with the empty state: the content that replaces it, or the filter button. Without it the next Tab starts at the top of the window. |
+| `testID` | `string` | — | Test identifier for the root. The icon and illustrations are `${testID}-icon`, `${testID}-art` and `${testID}-illustration`. |
+| `size` | `'sm' \| 'md' \| 'inline'` | `'md'` | `md` fills the parent with equal space above and below, centered, for whole pages and main content areas. `sm` does not fill and uses one step less padding, for right column sections, popovers and lists. `inline` is the old form; use `variant="inline"` instead. |
+| `class` | `string` | — | Layout classes for the root (outer margin, flex). |
 
 \* required
 
@@ -376,11 +417,11 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `shape` | `PanelLoadingShape` | `'detail'` | 桌面骨架的形态，选最接近真实内容的一种，缺省 detail；触控端不看它 |
-| `count` | `number` | — | 几行或几块，缺省 detail 4、list 与 cards 3 |
-| `label` | `string` | — | 读屏名，缺省为当前语言的「加载中…」；桌面不显示成文字，触控端是 loader 旁的小字 |
-| `testID` | `string` | — | 根节点的测试标识；骨架是 `<testID>-skeleton`，每行 `<testID>-skeleton-row-<序号>` |
-| `class` | `string` | — | 补充布局类。 |
+| `shape` | `PanelLoadingShape` | `'detail'` | Shape of the desktop skeleton. Pick the one closest to the real content; defaults to detail. Touch ignores it. |
+| `count` | `number` | — | Number of rows or blocks. Defaults to 4 for detail and 3 for list and cards. |
+| `label` | `string` | — | Accessible name, defaulting to “Loading…” in the current language. Desktop does not show it as text; on touch it is the small text beside the loader. |
+| `testID` | `string` | — | Test identifier for the root. The skeleton is `<testID>-skeleton`, and each row is `<testID>-skeleton-row-` followed by its index. |
+| `class` | `string` | — | Additional layout classes. |
 
 \* required
 
@@ -389,9 +430,11 @@ export function EmptyStateIllustration() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `message` | `string` | — | What failed to load. Defaults to the localized load failure message. |
-| `busy` | `boolean` | — | Shows progress and disables the retry button while a request is in flight. |
+| `loading` | `boolean` | `false` | The retry is in flight: the button shows a spinner and ignores further presses, and the row stays in place. |
+| `busy` | `boolean` | — | Deprecated. Use loading. When both are given, loading wins. |
 | `onRetry` | `() => void` | — | Called when the user activates the retry button. Leave it out to hide Retry; actions still work. |
 | `actions` | `JSX.Element` | — | Secondary actions to the left of the retry button, such as an icon button that copies the error details. |
+| `focusRef` | `(focus: () => void) => void` | — | Provides a function that moves keyboard focus to the retry button, for when this row replaces another control that had focus. |
 | `testID` | `string` | — | Identifier for the row. The retry button adds the -retry suffix. |
 
 \* required
@@ -400,12 +443,13 @@ export function EmptyStateIllustration() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | 按钮文字。缺省时显示当前语言的「加载更多」；要带剩余条数时传完整文字。 |
-| `loading` | `boolean` | — | 下一页正在加载：按钮转圈并禁用；失败行的重试按钮同样转圈。 |
-| `failed` | `boolean` | — | 上一次加载失败：原位换成 RetryRow，重试仍调 onLoad。 |
-| `message` | `string` | — | 失败原因。缺省时显示「加载失败」。 |
-| `onLoad` * | `() => void` | — | 用户点「加载更多」或「重试」时调用。 |
-| `testID` | `string` | — | 按钮的 testID；失败行用同一名称加 -failed，其重试按钮再加 -retry。 |
+| `label` | `string` | — | Button text. Defaults to “Load more” in the current language. To include the remaining count, pass the complete text. |
+| `loading` | `boolean` | — | The next page is loading: the button spins and pressing again does not trigger again. The same goes for the retry button of the failed row. |
+| `failed` | `boolean` | — | The last load failed: a RetryRow takes its place, and Retry still calls onLoad. |
+| `message` | `string` | — | Reason for the failure. Defaults to “Failed to load”. |
+| `onLoad` * | `() => void` | — | Called when the user presses “Load more” or “Retry”. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus if the button still has it when everything is loaded and the button goes away: the first new row. Without it the next Tab starts at the top of the window. A mouse press does not move focus. |
+| `testID` | `string` | — | testID of the button. The failed row uses the same name plus -failed, and its retry button adds -retry. |
 
 \* required
 

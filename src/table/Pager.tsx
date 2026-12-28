@@ -6,19 +6,26 @@ import { IconButton } from '../IconButton'
 import { joinText, uiText } from '../../text'
 import { SelectMenu } from '../SelectMenu'
 import { SelectTrigger } from '../SelectTrigger'
+import { FooterLine } from './FooterLine'
 import { TEXT_SIZE } from '../textSize'
 import { present, slot } from '../slot'
 import { FOOTER_CONTROL, FOOTER_ROW, FooterStatus, updatedText } from './FooterStatus'
 import type { UpdateState } from './FooterStatus'
 
 export type PagerProps = UpdateState & {
+  /** 现在是第几页，从 1 数 */
   page: number
+  /** 每页几条 */
   pageSize: number
+  /** 每页条数能换成哪几档；至少两档、又给了 onPageSize 时才出每页条数的下拉 */
   pageSizes?: readonly number[]
-  /** 不知道总数时（模板 ignore_count）不给，用 hasNext 推页数 */
+  /** 总条数；不知道时不给，用 hasNext 推有没有下一页 */
   total?: number
+  /** 还有没有下一页，不知道总数时给 */
   hasNext?: boolean
+  /** 按上一页、下一页时调，给出要去的页 */
   onPage: (page: number) => void
+  /** 换每页条数时调；要不要回到第一页由调用方定 */
   onPageSize?: (size: number) => void
   /**
    * default 完整形态：每页条数、范围与总数、上一页「N / M」下一页，窄于 600 时自动折成 minimal；
@@ -33,6 +40,7 @@ export type PagerProps = UpdateState & {
   compact?: boolean
   /** 底栏左侧（勾选后的批量条）；不给时左侧是更新状态，数据新鲜时空着 */
   leading?: JSX.Element
+  /** 默认 `record`；底栏是 `${testID}-pager`，上一页、下一页是 `${testID}-prev`、`${testID}-next`，每页条数是 `${testID}-page-size` */
   testID?: string
 }
 
@@ -79,8 +87,9 @@ export function Pager(props: PagerProps) {
     destination?.focus()
   })
   return (
-    // 上移 1pt 压住表格底边：最后一行贴底时它的下分隔线与这条顶线落在同一像素，不叠成 2pt 粗线
-    <View testID={`${id()}-pager`} class={`${FOOTER_ROW} -mt-px gap-3`} onLayout={(e) => width.set(e.bounds.size.width)}>
+    // 上移 1pt 压住表格底边：最后一行贴底时它的下边线与这条顶线落在同一像素，不叠成 2pt 粗线
+    <View testID={`${id()}-pager`} class={`${FOOTER_ROW} -mt-px pt-px gap-3`} onLayout={(e) => width.set(e.bounds.size.width)}>
+      <FooterLine />
       <View class="flex-1 min-w-0 flex-row items-center">
         <If when={present(leading())} else={<FooterStatus testID={id()} updatedAt={props.updatedAt} updating={props.updating} updateFailed={props.updateFailed} />}>
           {leading() as JSX.Element}
@@ -90,7 +99,7 @@ export function Pager(props: PagerProps) {
       <If when={!minimal() && props.onPageSize && (props.pageSizes?.length ?? 0) > 1}>
         <SelectMenu
           testID={`${id()}-page-size-select`}
-          accessibilityLabel={uiText('ui.table.page_size', [props.pageSize])}
+          accessibilityLabel={uiText('ui.table.page_size_label')}
           options={(props.pageSizes ?? []).map((size) => ({ value: String(size), label: uiText('ui.table.page_size', [size]) }))}
           value={String(props.pageSize)}
           placement="top"

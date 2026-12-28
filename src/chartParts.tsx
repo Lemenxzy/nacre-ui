@@ -1,13 +1,14 @@
 import { Text, View, createAnimatedValue, effect } from 'nsh'
 import type { JSX } from 'nsh'
-import { CHART_LINE, chartGap, chartTextWidth, legendSpacing } from './chartKit'
-import type { PlacedLabel } from './chartLayout'
+import { CHART_LINE, DRAW_IN, LEGEND_LINE, chartGap, chartSlop, chartTextWidth, legendSpacing } from './chartKit'
+import type { PlacedLabel, XTick } from './chartLayout'
 import { createSwap, fade, glide } from './chartMotion'
 import type { ChartShape } from './chartTip'
 import { TAG_HEIGHT } from './comboGeometry'
 import { controlRadius, themedRadius } from './controlMetrics'
 import { DURATION, TRANSITION } from './motionTokens'
-import { FOCUS_RING } from './motion'
+import { fullText } from './fullText'
+import { FOCUS_OUTLINE } from './motion'
 import { TEXT_SIZE } from './textSize'
 
 /** 图表共用的小零件（库内部件）：色标、可点的图例、轴上的字、图上的数值、参考线的牌子 */
@@ -46,10 +47,12 @@ export const OFF_OPACITY = 0.4
 /** off：关掉的系列；参考线和标记管的系列都关掉了，图上没有它 */
 export type SeriesLegendItem = { key: string; name: string; color: string; shape: ChartShape; toggle?: boolean; off?: boolean }
 
+const spacingOf = (items: SeriesLegendItem[]) => legendSpacing(items.some((item) => item.toggle))
+
 /** 图例会占多高：在真正排版之前先知道，才定得下读数放哪 */
 export function legendHeight(items: SeriesLegendItem[], w: number): number {
   if (!items.length) return 0
-  const { columnGap, rowGap } = legendSpacing()
+  const { columnGap, rowGap } = spacingOf(items)
   let lines = 1
   let x = 0
   for (const item of items) {
@@ -59,22 +62,24 @@ export function legendHeight(items: SeriesLegendItem[], w: number): number {
       x = own
     } else x += (x > 0 ? columnGap : 0) + own
   }
-  return lines * (CHART_LINE + 4) + (lines - 1) * rowGap
+  return lines * LEGEND_LINE + (lines - 1) * rowGap
 }
 
 /** 横排图例：系列可以点开点关，参考线和标记只作说明。不在图上的留在原处变淡，图例不会跳动 */
 export function SeriesLegend(props: { items: SeriesLegendItem[]; onToggle: (key: string) => void; testID?: string }) {
   const id = (key: string) => (props.testID ? `${props.testID}-${key}` : undefined)
   return (
-    <View testID={props.testID} class="flex-row flex-wrap items-center" style={legendSpacing()}>
+    <View testID={props.testID} class="flex-row flex-wrap items-center" style={spacingOf(props.items)}>
       <Each of={props.items} key={(item) => item.key}>
-        {(item) => (
+        {(item) => {
+          const full = fullText(() => item().name)
+          return (
           <If
             when={item().toggle}
             else={
               <View testID={id(item().key)} accessibilityElementsHidden={item().off} class={`flex-row items-center py-0.5 max-w-full ${TRANSITION.fade}`} style={{ columnGap: chartGap(), opacity: item().off ? OFF_OPACITY : 1 }}>
                 <ChartSwatch color={item().color} shape={item().shape} />
-                <Text class={`min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`} style={{ lineHeight: CHART_LINE }}>{item().name}</Text>
+                <Text class={`min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`} style={{ lineHeight: CHART_LINE }} tooltip={full.tip()} onTextLayout={full.onTextLayout}>{item().name}</Text>
               </View>
             }
           >
@@ -84,16 +89,18 @@ export function SeriesLegend(props: { items: SeriesLegendItem[]; onToggle: (key:
               accessibilityLabel={item().name}
               accessibilityState={{ checked: !item().off }}
               onPress={() => props.onToggle(item().key)}
-              class={`flex-row items-center py-0.5 px-1 -mx-1 max-w-full rounded-(--r-detail-sm) hover:bg-hover-tint ${TRANSITION.color} ${FOCUS_RING}`}
+              hitSlop={chartSlop(LEGEND_LINE)}
+              class={`flex-row items-center py-0.5 px-1 -mx-1 max-w-full rounded-(--r-detail-sm) hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`}
               style={{ columnGap: chartGap() }}
             >
               <View class={TRANSITION.fade} style={{ opacity: item().off ? OFF_OPACITY : 1 }}>
                 <ChartSwatch color={item().color} shape={item().shape} />
               </View>
-              <Text class={`min-w-0 truncate ${TEXT_SIZE.caption} ${TRANSITION.color}`} classList={{ 'text-muted-foreground': item().off, 'text-foreground': !item().off }} style={{ lineHeight: CHART_LINE }}>{item().name}</Text>
+              <Text class={`min-w-0 truncate ${TEXT_SIZE.caption}`} classList={{ 'text-muted-foreground': item().off, 'text-foreground': !item().off }} style={{ lineHeight: CHART_LINE }} tooltip={full.tip()} onTextLayout={full.onTextLayout}>{item().name}</Text>
             </View>
           </If>
-        )}
+          )
+        }}
       </Each>
     </View>
   )
@@ -144,6 +151,47 @@ export function ValueLabels(props: { labels: () => PlacedLabel[]; hidden: () => 
   )
 }
 
+/**
+ * 当前那一格的数值：换格、换数据时跟着底色滑到新位置，数字当场换；拖窗口（frame 变了）直接到位。
+ * 首次等图形长得差不多了再淡入，读数框盖过来时让开
+ */
+export function SlotLabels(props: { labels: () => PlacedLabel[]; hidden: () => boolean; frame: () => string; testID?: string }) {
+  const opacity = createAnimatedValue(0)
+  let shown = false
+  let first = true
+  effect(() => {
+    const on = !props.hidden() && props.frame() !== ''
+    if (on === shown) return
+    shown = on
+    fade(opacity, on ? 1 : 0, first ? { duration: DURATION.normal, delay: DRAW_IN.duration / 2 } : { duration: on ? DURATION.fast : DURATION.micro })
+    first = false
+  })
+  return (
+    <View class="absolute inset-0" style={{ pointerEvents: 'none', opacity }}>
+      <Each of={props.labels()} key={(l) => l.key}>
+        {(l) => <SlotLabel label={l()} frame={props.frame()} testID={props.testID && `${props.testID}-label-${l().key}`} />}
+      </Each>
+    </View>
+  )
+}
+
+function SlotLabel(props: { label: PlacedLabel; frame: string; testID?: string }) {
+  const x = createAnimatedValue(0)
+  const y = createAnimatedValue(0)
+  let last = ''
+  effect(() => {
+    const animate = last === props.frame
+    last = props.frame
+    glide(x, Math.round(props.label.x), animate)
+    glide(y, Math.round(props.label.y), animate)
+  })
+  return (
+    <View class="absolute left-0 top-0" style={{ transform: [{ translateX: x }, { translateY: y }] }}>
+      <Text testID={props.testID} class={`${TEXT_SIZE.caption} font-medium text-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.label.text}</Text>
+    </View>
+  )
+}
+
 /** 纵轴文字：贴在绘图区外、对齐刻度线；刻度换了，新的数字淡入 */
 export function YAxisLabels(props: { side: 'left' | 'right'; ticks: () => { y: number; text: string }[]; top: number; gutter: () => number }) {
   return (
@@ -162,11 +210,19 @@ export function YAxisLabels(props: { side: 'left' | 'right'; ticks: () => { y: n
 }
 
 /** 横轴文字：居中在格子下 */
-export function XAxisLabels(props: { ticks: () => { x: number; text: string }[]; left: () => number; top: () => number }) {
+export function XAxisLabels(props: { ticks: () => XTick[]; left: () => number; top: () => number }) {
   return (
     <View class="absolute right-0" style={{ left: props.left(), top: props.top(), height: CHART_LINE, pointerEvents: 'none' }}>
       <Each of={props.ticks()} key={(_, k) => k}>
-        {(t) => <Text class={`absolute ${TEXT_SIZE.caption} text-muted-foreground tabular-nums whitespace-nowrap`} style={{ left: t().x, lineHeight: CHART_LINE }}>{t().text}</Text>}
+        {(t) => (
+          <Text
+            class={`absolute ${TEXT_SIZE.caption} tabular-nums whitespace-nowrap`}
+            classList={{ 'font-semibold text-foreground': !!t().now, 'text-muted-foreground': !t().now }}
+            style={{ left: t().x, lineHeight: CHART_LINE }}
+          >
+            {t().text}
+          </Text>
+        )}
       </Each>
     </View>
   )
@@ -184,7 +240,7 @@ export function AxisTag(props: { side: 'left' | 'right'; y: () => number; text: 
     <View
       testID={props.testID}
       class="absolute top-0 justify-center border border-border bg-muted px-1"
-      style={{ height: TAG_HEIGHT, borderRadius: themedRadius(3), borderColor: props.color, transform: [{ translateY: y }], pointerEvents: 'none', ...(props.side === 'left' ? { right: 4 } : { right: 0 }) }}
+      style={{ height: TAG_HEIGHT, borderRadius: themedRadius(4), borderColor: props.color, transform: [{ translateY: y }], pointerEvents: 'none', ...(props.side === 'left' ? { right: 4 } : { right: 0 }) }}
     >
       <Text class={`${TEXT_SIZE.caption} font-medium text-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.text}</Text>
     </View>

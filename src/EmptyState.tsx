@@ -1,5 +1,6 @@
 import { Image, Text, View, token } from 'nsh'
 import type { ImageAsset, JSX } from 'nsh'
+import { passFocus } from './focusMemory'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { ILLUSTRATIONS } from './icons.generated'
@@ -10,12 +11,17 @@ import { present, slot } from './slot'
 export type EmptyArt = keyof typeof ILLUSTRATIONS
 
 export type EmptyStateProps = {
+  /**
+   * `block`：一整块，图标或插画、标题、说明、动作；`inline`：只有一行小字的标题，用在旁边还有别的内容的分区里
+   * @default 'block'
+   */
+  variant?: 'block' | 'inline'
   /** 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） */
   icon?: IconName | ImageAsset
-  /** 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） */
+  /** 图标边长，缺省 20；触屏随 size，sm 28、md 40 */
   iconSize?: number
   /**
-   * 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距；
+   * 插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距；
    * 给了就不画 icon
    */
   illustration?: JSX.Element
@@ -24,26 +30,35 @@ export type EmptyStateProps = {
    * 触控端不画（仍是图标）。给了 illustration 时不画
    */
   art?: EmptyArt
+  /** 什么空了（「暂无会话」）；`inline` 只显示它 */
   title: string
+  /** 标题下面一句：下一步做什么，或什么时候会有内容 */
   description?: string
+  /** 说明下面的动作，一颗按钮（「清空筛选」「重试」） */
   action?: JSX.Element
+  /** 用键盘按了动作、按钮跟着换走时，焦点交给谁：换上来的内容，或者「筛选」钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起 */
+  returnFocus?: () => { focus(): void } | undefined
+  /** 根节点的测试标识；图标、插画是 `${testID}-icon`、`${testID}-art`、`${testID}-illustration` */
   testID?: string
-  /** md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 */
-  size?: 'inline' | 'sm' | 'md'
+  /**
+   * `md` 撑满父容器、上下等距居中，给整页和主内容区；`sm` 不撑满、边距小一档，给右栏分区、浮层、列表。
+   * `inline` 是旧写法，改用 `variant="inline"`
+   * @default 'md'
+   */
+  size?: 'sm' | 'md' | 'inline'
+  /** 根节点的布局类（外边距、伸缩） */
   class?: string
 }
 
 const ART_SIZE = { md: { width: 192, height: 112 }, sm: { width: 128, height: 75 } }
 
 /**
- * 空态：插画或图标 + 标题 + 一句引导 + 可选动作，上下等距（放进卡片时不会底下空一大块，评审 B9）。
- * 图标徽记只有一层：淡品牌底（brand-subtle）圆角方块 + 品牌标记色图标，不叠描边、投影或第二层卡（一处装饰只用一种深度手段，
- * component-standard §15 D5；原先「淡底套白卡」的双层在 2026-11-27 用户审查里读成多出来的描边）
+ * 空态：插画或图标 + 标题 + 一句引导 + 可选动作，上下等距（放进卡片时不会底下空一大块，评审 B9）
  */
 export function EmptyState(props: EmptyStateProps) {
   // 整块只在非 inline 时建：插画、动作插槽在里面缓存，inline 时一份都不建
   return (
-    <If when={props.size === 'inline'} else={<EmptyBlock state={props} />}>
+    <If when={(props.variant ?? (props.size === 'inline' ? 'inline' : 'block')) === 'inline'} else={<EmptyBlock state={props} />}>
       <Text testID={props.testID} class={`${TEXT_SIZE.small} text-muted-foreground ${props.class ?? ''}`}>{props.title}</Text>
     </If>
   )
@@ -53,7 +68,7 @@ export function EmptyState(props: EmptyStateProps) {
 function EmptyBlock(outer: { state: EmptyStateProps }) {
   const props = outer.state
   const compact = () => props.size === 'sm'
-  const glyph = () => props.iconSize ?? (TOUCH ? (compact() ? 28 : 40) : compact() ? 20 : 28)
+  const glyph = () => props.iconSize ?? (TOUCH ? (compact() ? 28 : 40) : 20)
   const illustration = slot(() => props.illustration)
   const action = slot(() => props.action)
   const art = (): EmptyArt | undefined => {
@@ -90,7 +105,7 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
           </View>
         )}
       </If>
-      <Text class="text-foreground text-center" classList={{ [`${TEXT_SIZE.title} font-semibold`]: page(), [`${roomy() ? TEXT_SIZE.bodyLg : TEXT_SIZE.body} font-medium`]: !page() }}>
+      <Text class="text-foreground text-center font-semibold" classList={{ [TEXT_SIZE.title]: page(), [roomy() ? TEXT_SIZE.bodyLg : TEXT_SIZE.body]: !page() }}>
         {props.title}
       </Text>
       <If when={props.description}>
@@ -99,7 +114,10 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
         </Text>
       </If>
       <If when={present(action())}>
-        <View classList={{ 'mt-4': page(), 'mt-3': !page() }}>{action() as JSX.Element}</View>
+        {() => {
+          const pass = passFocus(() => props.returnFocus?.())
+          return <View {...pass} classList={{ 'mt-4': page(), 'mt-3': !page() }}>{action() as JSX.Element}</View>
+        }}
       </If>
     </View>
   )

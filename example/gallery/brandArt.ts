@@ -1,6 +1,8 @@
 import { preset } from './themes'
 import type { PresetKey } from './themes'
+import { token } from 'nsh'
 import type { ImageAsset } from 'nsh'
+import { withAlpha } from 'nacre-ui'
 import shellWhale from '../assets/site/nacre-shell.webp'
 import shellOlo from '../assets/site/brand/shell-olo.webp'
 import shellAmber from '../assets/site/brand/shell-amber.webp'
@@ -19,3 +21,9 @@ const LOGO: Record<PresetKey, ImageAsset> = { neutral: logoNeutral, olo: logoOlo
 
 export const brandShell = (): ImageAsset => SHELL[preset()]
 export const brandLogo = (): ImageAsset => LOGO[preset()]
+
+/** 首页插画背后的珍珠光 */
+export function pearlLight() {
+  const tint = (name: 'chart-1' | 'chart-3' | 'brand', opacity: number) => withAlpha(String(token(name)), opacity)
+  return `linear-gradient(120deg, ${tint('chart-1', 0.07)} 0%, ${tint('chart-3', 0.05)} 37%, ${tint('brand', 0.12)} 65%, ${tint('chart-1', 0.04)} 97%)`
+}

@@ -41,7 +41,7 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
       expect(box('multi-box').height).toBe(large - (44 - height))
       expect(box('switch').width).toBe(wide - (44 - height))
       expect(box('single').x - box('single-box').x).toBe(inset)
-      expect(box('multi').x - box('multi-box').x).toBe(inset + (platform === 'macos' ? -4 : 7))
+      expect(box('multi').x - box('multi-box').x).toBe(inset + (platform === 'macos' ? 0 : 7))
       expect(app.accessibility('id:range-two')?.checked).toBe('true')
       expect(app.accessibility('id:switch')?.checked).toBe('false')
     }

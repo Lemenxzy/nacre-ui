@@ -143,27 +143,77 @@ test('ChatMessage：用键盘从组内消息行进入工具条并回复', async 
   await app.waitFor('id:demo-chat-quoting')
 })
 
-test('ChatDeliveryIndicator：五种送达状态均有读屏名，失败可点重发', async () => {
-  const app = await openPage('chat-message')
-  await app.waitFor('id:demo-delivery-read')
-  expect(app.accessibility('id:demo-delivery-read')?.label).toBe('已读')
-  expect(app.accessibility('id:demo-delivery-sending')?.label).toBe('发送中')
-  expect(app.accessibility('id:demo-delivery-sent')?.label).toBe('已发送')
-  expect(app.accessibility('id:demo-delivery-delivered')?.label).toBe('已送达')
-  expect(app.accessibility('id:demo-delivery-failed')?.label).toBe('重试')
-  await app.press('id:demo-delivery-failed')
-  await app.waitUntil(() => app.texts().includes('重试 1'))
+test('ChatDeliveryIndicator：每种状态都有读屏名，换状态时格子一样大；能重试的才是按钮，不能重试的读出原因', async () => {
+  const app = await openPage('chat-message', { height: 1200 })
+  await app.waitFor('id:demo-delivery-read-sm')
+  const names = { sending: '发送中', sent: '已发送', delivered: '已送达', read: '已读', failed: '重试', final: '失败，不能重试' }
+  for (const [size, side] of [['sm', 16], ['md', 20]] as const) {
+    for (const [status, name] of Object.entries(names)) {
+      const mark = `id:demo-delivery-${status}-${size}`
+      expect(app.accessibility(mark)?.label).toBe(name)
+      expect(app.accessibility(mark)?.role === 'button').toBe(status === 'failed')
+      expect([app.layout(mark)!.width, app.layout(mark)!.height]).toEqual([side, side])
+    }
+  }
 })
 
-test('ChatBubble：自定义描边沿气泡边画、不占位，正文与不描边的气泡同样的内边距', async () => {
+test('ChatMessage：发送失败点重试，先报忙碌再变成已发送，失败原因跟着收起；过期的文件只说明原因', async () => {
+  const app = await openPage('chat-message', { height: 1200, clock: {} })
+  await app.waitFor('id:demo-parts-status')
+  expect(app.shows('id:demo-parts-failed >> text:发送失败，网络断开了')).toBe(true)
+  expect(app.accessibility('id:demo-parts-expired-status')?.role).not.toBe('button')
+  expect(app.accessibility('id:demo-parts-expired-status')?.label).toBe('文件已过期，不能重新发送')
+  app.clock?.pause()
+  await app.press('id:demo-parts-status')
+  expect(app.accessibility('id:demo-parts-status')?.label).toBe('发送中')
+  expect(app.accessibility('id:demo-parts-failed')?.busy).toBe(true)
+  await app.clock?.runFor(1000)
+  expect(app.accessibility('id:demo-parts-status')?.label).toBe('已发送')
+  expect(app.shows('id:demo-parts-failed >> text:发送失败，网络断开了')).toBe(false)
+})
+
+test('ChatMessage：气泡前的翻译钮能收起、再放出译文，读屏知道译文开没开', async () => {
+  const app = await openPage('chat-message')
+  await app.waitFor('id:demo-parts-translate')
+  expect(app.accessibility('id:demo-parts-translate')?.expanded).toBe(true)
+  await app.press('id:demo-parts-translate')
+  expect(app.accessibility('id:demo-parts-translate')?.expanded).toBe(false)
+  expect(app.texts()).not.toContain('译文：我昨天转的，还没到')
+  await app.press('id:demo-parts-translate')
+  expect(app.texts()).toContain('译文：我昨天转的，还没到')
+})
+
+test('ChatDeliveryIndicator：键盘连按两下只重试一次，又失败时焦点还在原处；发送中移走以后不再停在上面', async () => {
+  const app = await open('./fixtures/chat-retry.tsx', { platform: 'macos', width: 320, height: 240, clock: {} })
+  await app.waitFor('id:mark')
+  app.clock?.pause()
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.keyboard.press('enter')
+  expect(app.accessibility('id:mark')?.label).toBe('发送中')
+  expect(app.texts('id:tries')).toEqual(['tries 1 others 0'])
+  await app.clock?.runFor(500)
+  expect(app.accessibility('id:mark')?.label).toBe('重试')
+  await app.keyboard.press('enter')
+  expect(app.texts('id:tries')).toEqual(['tries 2 others 0'])
+  // 发送中只是一枚图标：Tab 走到按钮上，再退一步，绕回来的还是按钮
+  await app.keyboard.press('tab')
+  await app.keyboard.press('shift+tab')
+  await app.keyboard.press('enter')
+  expect(app.texts('id:tries')).toEqual(['tries 2 others 1'])
+})
+
+test('ChatBubble：描边沿气泡边画、不占位，正文与不描边的气泡同样的内边距；一排气泡顶边对齐', async () => {
   const app = await openPage('chat-message')
   await app.waitFor('id:demo-bubble-border')
   const framed = app.layout('id:demo-bubble-border')!
-  const framedText = app.layout('id:demo-bubble-border >> text:自定义描边')!
+  const framedText = app.layout('id:demo-bubble-border >> text:这只基金保本')!
   const plain = app.layout('id:demo-bubble-out')!
-  const plainText = app.layout('id:demo-bubble-out >> text:我方，主题色、靠右')!
+  const plainText = app.layout('id:demo-bubble-out >> text:身份证和住址证明')!
   expect([framedText.x - framed.x, framedText.y - framed.y]).toEqual([plainText.x - plain.x, plainText.y - plain.y])
   expect(app.layout('id:demo-bubble-border-ring')).toEqual(framed)
+  expect(framed.y).toBe(plain.y)
+  expect(app.layout('id:demo-bubble-in')!.y).toBe(plain.y)
 })
 
 test('ChatBubble：质检结果晚到时描边沿气泡边出现，气泡与正文不挪', async () => {
@@ -191,16 +241,18 @@ test('ChatCollapsibleMessage：超过高度才收起，「展开全文」展开�
   await app.waitUntil(() => app.texts().includes('展开全文'))
 })
 
-test('ChatBubble：点击切换当前句，保留读屏状态和尺寸', async () => {
+test('ChatBubble：点哪一句选中哪一句，读屏报出来，尺寸不变', async () => {
   const app = await openPage('chat-message')
-  const bubble = 'id:demo-current-bubble'
+  const bubble = 'id:demo-current-bubble-0'
   await app.waitFor(bubble)
   expect(app.accessibility(bubble)?.role).toBe('button')
-  expect(app.accessibility(bubble)?.label).toBe('我帮您查看记录')
+  expect(app.accessibility(bubble)?.label).toBe('我的入金还没到账')
+  expect(app.accessibility('id:demo-current-bubble-1')?.selected).toBe(true)
   const box = app.layout(bubble)!
   const color = app.viewStyle(bubble)?.backgroundColor
   await app.press(bubble)
   expect(app.accessibility(bubble)?.selected).toBe(true)
+  expect(app.accessibility('id:demo-current-bubble-1')?.selected).toBe(false)
   expect(app.viewStyle(bubble)?.backgroundColor).not.toBe(color)
   expect(app.layout(bubble)?.height).toBe(box.height)
   expect(app.layout(bubble)?.width).toBe(box.width)
@@ -223,7 +275,7 @@ test('ChatBubble：有录音后可用 Tab 到达，Space 和 Return 激活', asy
   expect(app.accessibility('id:line')?.selected).toBe(false)
 })
 
-test('ChatMessage：定位时贴着气泡画 2pt 品牌描边、不伸进相邻气泡，整行不铺底；搜索命中仍整行铺底', async () => {
+test('ChatMessage：定位时离气泡 1 画 1.5pt 品牌描边、不伸进相邻气泡，整行不铺底；搜索命中仍整行铺底', async () => {
   const app = await open('./fixtures/chat-message-locate.tsx', { platform: 'macos', width: 480, height: 300 })
   await app.waitFor('id:loc-row')
   const row = app.layout('id:loc-row')!
@@ -232,11 +284,11 @@ test('ChatMessage：定位时贴着气泡画 2pt 品牌描边、不伸进相邻�
   await app.press('id:loc-flash')
   await app.waitFor('id:loc-row-locate')
   const ring = app.layout('id:loc-row-locate')!
-  expect(Math.abs(ring.x - (bubble.x - 2))).toBeLessThan(1)
-  expect(Math.abs(ring.y - (bubble.y - 2))).toBeLessThan(1)
-  expect(Math.abs(ring.width - (bubble.width + 4))).toBeLessThan(1)
-  expect(Math.abs(ring.height - (bubble.height + 4))).toBeLessThan(1)
-  // 组内行距只有 2：描边不越过上一条气泡的底边，否则被它盖住
+  expect(Math.abs(ring.x - (bubble.x - 2.5))).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(ring.y - (bubble.y - 2.5))).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(ring.width - (bubble.width + 5))).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(ring.height - (bubble.height + 5))).toBeLessThanOrEqual(0.5)
+  // 组内行距只有 4：描边不越过上一条气泡的底边，否则被它盖住
   const prev = app.layout('id:loc-prev-bubble')!
   expect(ring.y).toBeGreaterThanOrEqual(prev.y + prev.height - 0.5)
   expect(app.layout('id:loc-row')).toEqual(row)
@@ -245,4 +297,46 @@ test('ChatMessage：定位时贴着气泡画 2pt 品牌描边、不伸进相邻�
   await app.press('id:loc-hit')
   await app.waitUntil(() => !app.shows('id:loc-row-locate'))
   expect(app.viewStyle('id:loc-row')?.backgroundColor).not.toEqual(rowFill)
+})
+
+test('改过名的属性：旧的 current、pending、label、borderClass 仍生效，两个都给时新名优先', async () => {
+  const app = await open('./fixtures/chat-old-names.tsx', { platform: 'macos', width: 480, height: 640 })
+  await app.waitFor('id:row-old')
+  expect(app.accessibility('id:row-old')?.busy).toBe(true)
+  expect(app.viewStyle('id:bubble-old-ring')?.borderColors).toEqual(app.viewStyle('id:bubble-new-ring')?.borderColors)
+  expect(app.accessibility('id:picked-old')?.selected).toBe(true)
+  expect(app.viewStyle('id:picked-old')?.backgroundColor).toEqual(app.viewStyle('id:picked-new')?.backgroundColor)
+  expect(app.accessibility('id:picked-both')?.selected).toBe(false)
+  expect(app.accessibility('id:mark-old')?.label).toBe('已读')
+  expect(app.accessibility('id:mark-both')?.label).toBe('已读')
+})
+
+for (const [platform, width] of [['macos', 640], ['ios', 390]] as const) {
+  test(`${platform}：气泡前有一颗图标钮时，译文还和气泡左缘对齐；失败说明、标签和气泡右缘对齐`, async () => {
+    const app = await open('./fixtures/chat-message-parts.tsx', platform === 'macos' ? { platform, width, height: 700 } : { platform })
+    await app.waitFor('id:demo-parts-translated')
+    const left = (selector: string) => app.layout(selector)!.x
+    const right = (selector: string) => app.layout(selector)!.x + app.layout(selector)!.width
+    expect(Math.abs(left('text:译文：我昨天转的，还没到') - left('id:demo-parts-translated'))).toBeLessThan(0.5)
+    for (const under of ['id:demo-parts-tag', 'text:发送失败，网络断开了', 'text:文件已过期，不能重新发送']) {
+      expect(Math.abs(right(under) - right('id:demo-parts-ai'))).toBeLessThan(0.5)
+    }
+  })
+}
+
+test('ChatMessage：消息内容更新时头像不重建，桌面与手机一致', async () => {
+  for (const platform of ['macos', 'ios'] as const) {
+    const app = await open('./fixtures/chat-message-avatar-once.tsx', { platform, width: 400, height: 400 })
+    // 首次只建一份
+    expect(app.texts('id:avatar-probe')).toEqual(['avatar 1'])
+    await app.press('id:update-row')
+    await app.press('id:update-row')
+    await app.waitFor('text:第 0 版++')
+    expect(app.texts('id:avatar-probe')).toEqual(['avatar 1'])
+    // 不再是组首就撤掉，重新成为组首时再出现
+    await app.press('id:toggle-first')
+    expect(app.shows('id:avatar-probe')).toBe(false)
+    await app.press('id:toggle-first')
+    expect(app.shows('id:avatar-probe')).toBe(true)
+  }
 })

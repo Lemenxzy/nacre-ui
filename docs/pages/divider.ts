@@ -11,7 +11,7 @@ export const doc: ComponentDoc = {
   examples: [
     { fn: 'DividerVertical', title: '竖向', description: 'vertical：工具条里把两组操作隔开，不给 length 时高度跟随父行（父行要有确定高度）；给 length（sm 12、md 16）时定长并在父行里垂直居中。' },
     { fn: 'DividerFixed', title: '定长竖线', description: '父行比线高时（顶栏、工具条）给 length，线定长并在行内垂直居中。' },
-    { fn: 'DividerMeta', title: '元信息行', description: '一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。' },
+    { fn: 'DividerMeta', title: '元信息行', description: '一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开，小字行给 length="sm"（12 高）；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。' },
     { fn: 'DividerInCard', title: '卡片里的分组', description: '同一张卡片里的两组字段用一根线分开；卡片与卡片之间不画线。', wide: true },
   ],
   a11y: ['纯装饰，不进读屏树；分组的含义要靠标题或文字表达。'],
@@ -25,7 +25,7 @@ export const doc: ComponentDoc = {
       DividerUsage: { title: 'Usage', description: 'Horizontal: the parent sets the width and the line fills it; the spacing above and below comes from the parent’s gap.' },
       DividerVertical: { title: 'Vertical', description: 'vertical: separates two groups of actions in a toolbar; without length its height follows the parent row (which needs a definite height); with length (sm 12, md 16) it has a fixed height and is centered in the row.' },
       DividerFixed: { title: 'Fixed length', description: 'When the parent row is taller than the line (a title bar, a toolbar), pass length: the line has a fixed length and is centered in the row.' },
-      DividerMeta: { title: 'Metadata row', description: 'Vertical lines separate independent groups of metadata in one row (each with its own icon or action); segments of one line of text (person, time, status) use SeparatedText’s separator dots.' },
+      DividerMeta: { title: 'Metadata row', description: 'Vertical lines separate independent groups of metadata in one row (each with its own icon or action), 12pt tall with length="sm" beside small text; segments of one line of text (person, time, status) use SeparatedText’s separator dots.' },
       DividerInCard: { title: 'Groups in a card', description: 'A single line separates two groups of fields in one card; don’t draw lines between cards.' },
     },
     a11y: ['Purely decorative and not in the screen reader tree; convey what a group means with a heading or text.'],

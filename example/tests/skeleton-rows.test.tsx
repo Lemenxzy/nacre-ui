@@ -27,6 +27,19 @@ test('SkeletonRows：按 count 画行，media 有前导图，leading="none" 没�
   expect(app.layout('id:demo-rows-empty')?.height ?? 0).toBe(0)
 })
 
+test('SkeletonRows、自己拼的骨架：读屏听到「加载中…」和忙，数据到了就不再报', async () => {
+  const app = await openPage('skeleton')
+  await app.waitFor('id:example-SkeletonRowsMedia')
+  const rows = app.accessibility('id:demo-rows-media')!
+  expect(rows.busy).toBe(true)
+  expect(rows.name).toBe('加载中…')
+  // 一行都不画时没有东西在加载，不报
+  expect(app.accessibility('id:demo-rows-empty')?.busy ?? false).toBe(false)
+  expect(app.accessibility('id:demo-skeleton-region')!.busy).toBe(true)
+  await app.press('id:demo-skeleton-toggle')
+  await app.waitUntil(() => app.accessibility('id:demo-skeleton-region')?.busy === false)
+})
+
 test('SkeletonRows：给了行高的 media 行和真实行同高、贴着排；block 按 height 撑高', async () => {
   const app = await openPage('skeleton')
   await app.waitFor('id:example-SkeletonRowsMedia')

@@ -1,23 +1,33 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
 import { uiText } from '../text'
 import { densityStep } from './controlMetrics'
-import { CHART_LINE, chartColor, chartInk, chartStroke, chartTextWidth, createDrawIn } from './chartKit'
-import type { ChartTone } from './chartKit'
+import { CHART_LINE, chartLine, chartStroke, chartTextWidth, createDrawIn, fillSurface } from './chartKit'
+import type { ChartSeries, ChartTone } from './chartKit'
+import { SurfaceToneContext, useSurfaceFill } from './cardSurface'
 import { LINE_STRIDE, createCursor, drawLine, lineCoords } from './chartMotion'
 import { useEscapeFirst } from './escapeFirst'
-import { FOCUS_RING } from './motion'
+import { FOCUS_OUTLINE } from './motion'
 import { FLOAT_CLASS, floatStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
 export type SparklineProps = {
   /** 按时间排的一列值；null 是没有数据，线在这里断开 */
   values: readonly (number | null)[]
-  /** 默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral */
+  /**
+   * 语义色：跌了要提醒时给 `warning`、`destructive`，只是陪衬时给 `neutral`
+   * @default 'brand'
+   */
   tone?: ChartTone
-  /** 线下的淡底，默认有 */
+  /** 几个指标并排时用第几个系列色；给了就不看 tone */
+  series?: ChartSeries
+  /**
+   * 线下的淡底
+   * @default true
+   */
   area?: boolean
-  /** 纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起） */
+  /** 纵向范围的下限，默认取数据的最小值（迷你线看走势，不从 0 起） */
   min?: number
+  /** 纵向范围的上限，默认取数据的最大值 */
   max?: number
   /**
    * 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值；
@@ -26,12 +36,16 @@ export type SparklineProps = {
   labels?: readonly string[]
   /** 读数里的数值写法，带上单位；默认按本地数字格式 */
   formatValue?: (value: number) => string
-  /** 读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 */
+  /**
+   * 读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片
+   * @default 'above'
+   */
   readout?: 'above' | 'below'
   /** 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 */
   accessibilityLabel: string
   /** 尺寸类，默认宽 80、高 32，随密度调整高度 */
   class?: string
+  /** 根节点的测试标识 */
   testID?: string
 }
 
@@ -42,6 +56,7 @@ export type SparklineProps = {
  * 默认只读，读屏只读 accessibilityLabel；给了 labels 才读得到每一点
  */
 export function Sparkline(props: SparklineProps) {
+  const surface = SurfaceToneContext()
   const size = signal({ w: 0, h: 0 })
   const drawIn = createDrawIn()
   effect(() => {
@@ -95,8 +110,6 @@ export function Sparkline(props: SparklineProps) {
     const say = (k: number) => `${props.labels![k] ?? ''} ${reading(k)}`
     return { text: i === null ? props.values.map((_, k) => say(k)).join(uiText('ui.chart.semicolon')) : say(i) }
   }
-
-  const tone = () => chartColor(props.tone)
   return (
     <View
       testID={props.testID}
@@ -105,7 +118,7 @@ export function Sparkline(props: SparklineProps) {
       accessibilityLabel={props.accessibilityLabel}
       accessibilityValue={spoken()}
       focusable={readable()}
-      class={`${props.class ?? 'w-20'} rounded-(--r-detail-sm) ${FOCUS_RING}`}
+      class={`${props.class ?? 'w-20'} rounded-(--r-detail-sm) ${FOCUS_OUTLINE}`}
       style={props.class ? undefined : { height: 32 + 4 * densityStep() }}
       onLayout={(e) => size.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
       onMouseMove={(e) => pointer.set(e.position.x)}
@@ -129,7 +142,7 @@ export function Sparkline(props: SparklineProps) {
           const marker = chartStroke()
           const inset = pad(width, height)
           const x = (i: number) => xOf(i, width, height)
-          const color = tone()
+          const color = chartLine(props)
           const values = heights()
           const coords = lineCoords(values, true)
           const at = (i: number, part: 0 | 1 | 2) => inset + (1 - coords[i * LINE_STRIDE + part]) * (height - inset * 2)
@@ -138,13 +151,12 @@ export function Sparkline(props: SparklineProps) {
           cx.rect(0, 0, drawIn.progress.mul(width), height)
           cx.clip()
           drawLine(cx, { values, at, x, color, width: marker * 0.75, base: props.area === false ? null : height })
-          // 最新值：实心点外加一圈卡底，压在线上也分得清
+          // 最新值：实心点外加一圈所在的底，压在线上也分得清
           const last = values.findLastIndex((v) => v !== null)
           if (last >= 0) {
             cx.beginPath()
             cx.arc(x(last), at(last, 0), marker + 1, 0, Math.PI * 2)
-            cx.fillStyle = chartInk('card')
-            cx.fill()
+            fillSurface(cx, surface)
             cx.beginPath()
             cx.arc(x(last), at(last, 0), marker, 0, Math.PI * 2)
             cx.fillStyle = color
@@ -160,7 +172,7 @@ export function Sparkline(props: SparklineProps) {
             index={index}
             size={size}
             at={(i) => ({ x: xOf(i, size().w, size().h), y: known(i) ? pad(size().w, size().h) + (1 - heights()[i]!) * (size().h - pad(size().w, size().h) * 2) : null })}
-            color={tone()}
+            color={chartLine(props)}
             label={(i) => props.labels?.[i] ?? ''}
             reading={(i) => (known(i) ? reading(i) : uiText('ui.chart.gap'))}
             below={props.readout === 'below'}
@@ -188,6 +200,7 @@ function SparkReadout(props: {
   below: boolean
   count: number
 }) {
+  const surfaceFill = useSurfaceFill()
   const cursor = createCursor(props.index)
   const shown = () => Math.min(cursor.shown(), props.count - 1)
   const width = computed(() => {
@@ -208,9 +221,11 @@ function SparkReadout(props: {
     <View class="absolute inset-0" style={{ opacity: cursor.opacity, pointerEvents: 'none' }}>
       <View class="absolute left-0 inset-y-0 w-px bg-muted-foreground/40" style={{ transform: [{ translateX: x }] }} />
       <View
-        class="absolute rounded-full border border-card"
-        style={{ left: 0.5 - r(), top: -r(), width: r() * 2, height: r() * 2, backgroundColor: props.color, opacity: exists, transform: [{ translateX: x }, { translateY: y }] }}
-      />
+        class="absolute rounded-full items-center justify-center"
+        style={{ ...surfaceFill(), left: 0.5 - r(), top: -r(), width: r() * 2, height: r() * 2, opacity: exists, transform: [{ translateX: x }, { translateY: y }] }}
+      >
+        <View class="rounded-full" style={{ width: r() * 2 - 2, height: r() * 2 - 2, backgroundColor: props.color }} />
+      </View>
       <View
         testID={props.testID && `${props.testID}-readout`}
         class={`absolute left-0 flex-row items-center justify-between ${FLOAT_CLASS}`}

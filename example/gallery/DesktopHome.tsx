@@ -1,8 +1,8 @@
 import { Image, Text, View, colorScheme, signal } from 'nsh'
-import { Avatar, Button, Card, FOCUS_RING, Icon, IconButton, LineChart, ProgressRing, Segmented, Shimmer, joinText } from 'nacre-ui'
-import { createDashboard, hours, pearlLight, series } from './homeData'
+import { Button, Segmented } from 'nacre-ui'
+import { HomeBoard } from './HomeBoard'
 import { tx } from '../../docs/i18n'
-import { brandShell } from './brandArt'
+import { brandShell, pearlLight } from './brandArt'
 import chatLight from '../assets/site/showcase/chat-light-960.webp'
 import chatDark from '../assets/site/showcase/chat-dark-960.webp'
 import dashboardLight from '../assets/site/showcase/dashboard-light-960.webp'
@@ -16,7 +16,6 @@ import { Workbench } from './Workbench'
 type HomeProps = { onNavigate: (key: string) => void; onBrowse: (group: string) => void }
 const examples = components.reduce((sum, page) => sum + exampleCount(page), 0)
 const families = components.length
-const panelLink = `rounded-xl hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`
 
 function Hero(props: HomeProps & { width: number }) {
   const wide = () => props.width >= 660
@@ -44,79 +43,6 @@ function Hero(props: HomeProps & { width: number }) {
       <If when={props.width >= 480}>
         <Image src={brandShell()} accessible={false} style={{ width: Math.min(430, props.width * (wide() ? 0.42 : 0.32)), height: wide() ? 274 : 188, objectFit: 'contain' }} />
       </If>
-    </View>
-  )
-}
-
-function Dashboard(props: { onNavigate: HomeProps['onNavigate']; width: number }) {
-  const { moving, toggle, hover, index, total, rate, solved } = createDashboard(() => true)
-  const wide = () => props.width >= 826
-  const title = tx('会话量', 'Conversations', '会話数', '對話量')
-  const team = tx('客服团队', 'Support team', 'サポートチーム', '客服團隊')
-  const resolution = tx('解决率', 'Resolution rate', '解決率', '解決率')
-  const pending = tx('待跟进', 'Needs follow-up', '要対応', '待跟進')
-  const lines = [{ key: 'chats', label: title, values: series }]
-  return (
-    <View testID="home-dashboard" class="gap-3">
-      <View class="flex-row items-center gap-2">
-        <Text class="text-heading font-semibold text-foreground flex-1">{tx('会话看板', 'Conversation dashboard', '会話ダッシュボード', '對話看板')}</Text>
-        <IconButton testID="home-playback" icon={moving() ? 'pause' : 'play'} onPress={toggle}
-          label={moving() ? tx('暂停演示', 'Pause demo', 'デモを一時停止', '暫停示範') : tx('播放演示', 'Play demo', 'デモを再生', '播放示範')} />
-      </View>
-      <View class="gap-3 rounded-2xl bg-surface" classList={{ 'flex-row items-center p-6': wide(), 'p-3': !wide() }}
-        style={{ backgroundImage: pearlLight() }}>
-        <Card variant="tile" class="min-w-0" classList={{ 'flex-1': wide() }} gap={8}>
-          <View class="flex-row items-center gap-2">
-            <Text class="text-title font-semibold text-foreground flex-1">{title}</Text>
-            <Button size="xs" variant="subtle" testID="home-line" trailingIcon="external-link" onPress={() => props.onNavigate('charts#LineChartUsage')}>LineChart</Button>
-          </View>
-          <View class="flex-row items-center gap-2">
-            <Text testID="home-count" class="text-metric tabular-nums font-bold text-foreground">{String(total())}</Text>
-            <Text class="text-body text-muted-foreground tabular-nums">{hours[index()]}</Text>
-          </View>
-          <LineChart area yAxis={false} class="h-36" current={index()} labels={hours} series={lines} max={350}
-            onActiveChange={hover.set} accessibilityLabel={title} describe={i => hours[i] + ' ' + series[i]} />
-        </Card>
-        <View class="gap-3" classList={{ 'w-56': wide(), 'flex-row flex-wrap': !wide() }}>
-          <View role="button" testID="home-team" accessibilityLabel={joinText([team, 'Avatar'])} onPress={() => props.onNavigate('avatar')} class={panelLink}>
-            <Card variant="tile" size="sm" class="flex-row items-center">
-              <View class="flex-row">
-                <Avatar name="M" size={26} /><Avatar name="Y" size={26} /><Avatar name="A" size={26} />
-              </View>
-              <View>
-                <Text class="text-body font-semibold text-foreground">{team}</Text>
-                <Text class="text-small text-muted-foreground">{tx('3 人在线', '3 online', '3 人オンライン', '3 人在線')}</Text>
-              </View>
-            </Card>
-          </View>
-          <View role="button" testID="home-resolution" accessibilityLabel={joinText([resolution, 'ProgressRing'])} onPress={() => props.onNavigate('charts#ProgressRingUsage')} class={panelLink}>
-            <Card variant="tile" size="sm" class="flex-row items-center">
-              <ProgressRing size={46} tone="success" value={rate() / 100} accessibilityLabel={resolution + ' ' + rate() + '%'}>
-                <Text class="text-small font-semibold text-foreground tabular-nums">{rate() + '%'}</Text>
-              </ProgressRing>
-              <View>
-                <Text class="text-body font-semibold text-foreground">{resolution}</Text>
-                <Text class="text-small text-muted-foreground tabular-nums">{solved() + ' / ' + total()}</Text>
-              </View>
-            </Card>
-          </View>
-          <View role="button" testID="home-insight" accessibilityLabel={joinText([pending, 'Shimmer'])} onPress={() => props.onNavigate('motion#MotionShimmer')}
-            class={panelLink + ' min-w-[176px]'} classList={{ 'flex-1': !wide() }}>
-            <Card variant="tile" size="sm">
-              <View class="flex-row items-center gap-1.5">
-                <Icon name="sparkles" size={14} color="brand" />
-                <Text class="text-body font-semibold text-foreground flex-1">{pending}</Text>
-                <Text class="text-body font-semibold text-foreground tabular-nums">{String(total() - solved())}</Text>
-              </View>
-              <Shimmer active={moving()}>
-                <View class="flex-row items-end gap-1 h-9">
-                  <Each of={series}>{(v, i) => <View class="flex-1 rounded-sm" classList={{ 'bg-brand': i() === index(), 'bg-fill-strong': i() !== index() }} style={{ height: v() / 9 }} />}</Each>
-                </View>
-              </Shimmer>
-            </Card>
-          </View>
-        </View>
-      </View>
     </View>
   )
 }
@@ -157,7 +83,7 @@ export function DesktopHome(props: HomeProps) {
   return (
     <View testID="gallery-page-overview" class="gap-8" onLayout={e => width.set(e.bounds.size.width)}>
       <Hero onNavigate={props.onNavigate} onBrowse={props.onBrowse} width={width()} />
-      <Dashboard width={width()} onNavigate={props.onNavigate} />
+      <HomeBoard width={width()} onNavigate={props.onNavigate} onBrowse={props.onBrowse} />
       <Workbench width={width()} onNavigate={props.onNavigate} />
       <Showcase width={width()} onNavigate={props.onNavigate} />
       <View class="gap-3">

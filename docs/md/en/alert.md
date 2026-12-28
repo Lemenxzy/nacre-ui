@@ -1,6 +1,6 @@
 # Alert
 
-> A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with an icon and text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.
+> A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with a tinted icon and neutral text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.
 
 Status: experimental, Components: Alert
 
@@ -78,20 +78,30 @@ Phone: On phones the buttons sit below the text at the alert’s size; destructi
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Alert, Button, TEXT_SIZE } from 'nacre-ui'
 
 export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
+  let again: ViewRef | undefined
   return (
     <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
-        else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reloaded</Text>}
+        else={
+          <View class="flex-row items-center gap-2">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Reloaded</Text>
+            <Button size="xs" variant="outline" testID="alert-retry-reset" viewRef={(node) => (again = node)} onPress={() => failed.set(true)}>
+              Show again
+            </Button>
+          </View>
+        }
       >
         <Alert
           tone="destructive"
           testID="alert-retry"
+          returnFocus={() => again}
           actions={
             <Button
               size="sm"
@@ -117,7 +127,7 @@ export function AlertRetry() {
 
 ### Title and body
 
-With a title, the title takes the tone color, the body drops to the secondary color and actions go below the body — good for narrow columns (a failed AI answer).
+With a title, the title takes the foreground color, the body drops to the secondary color and actions go below the body — good for narrow columns (a failed AI answer).
 
 ```tsx
 import { View } from 'nsh'
@@ -155,7 +165,7 @@ import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertInline() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[420px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-105 max-w-full'}>
       <Alert
         testID="alert-inline"
         announce="off"
@@ -179,21 +189,23 @@ size="sm" goes in right panels, forms and dialogs; dismissible + onDismiss add a
 
 ```tsx
 import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Alert, Button, TOUCH } from 'nacre-ui'
 
 export function AlertCompact() {
   const open = signal(true)
+  let again: ViewRef | undefined
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={
-          <Button size="xs" variant="outline" testID="alert-compact-reset" onPress={() => open.set(true)}>
+          <Button size="xs" variant="outline" testID="alert-compact-reset" viewRef={(node) => (again = node)} onPress={() => open.set(true)}>
             Show again
           </Button>
         }
       >
-        <Alert tone="warning" size="sm" testID="alert-compact" announce="off" dismissible onDismiss={() => open.set(false)}>
+        <Alert tone="warning" size="sm" testID="alert-compact" announce="off" dismissible onDismiss={() => open.set(false)} returnFocus={() => again}>
           Chen Zhiyuan is also handling this ticket
         </Alert>
       </If>
@@ -205,11 +217,50 @@ export function AlertCompact() {
 }
 ```
 
+### Long text
+
+Long text wraps as usual: the icon stays on the first line, and the action and close button sit in the middle of the block; next to a close button, use an xs button so both are the same height. When there is more to say or more than one action, give it a title so the actions go below the text.
+
+Phone: On phones the actions always go below the text, and the close button lines up with the first line.
+
+```tsx
+import { View } from 'nsh'
+import { Alert, Button, TOUCH } from 'nacre-ui'
+
+const truncated = () => 'This export has more than 50,000 rows, so only chats from the last 30 days are included. Download older records by month under Past exports, or narrow the channels and skill groups and export again.'
+
+export function AlertLong() {
+  return (
+    <View class={TOUCH ? 'w-full gap-2' : 'w-105 max-w-full gap-2'}>
+      <Alert tone="warning" testID="alert-long" dismissible onDismiss={() => {}} actions={<Button size={TOUCH ? 'sm' : 'xs'} variant="outline">Export again</Button>}>
+        {truncated()}
+      </Alert>
+      <Alert
+        tone="warning"
+        testID="alert-long-titled"
+        title="Only the last 30 days were exported"
+        dismissible
+        onDismiss={() => {}}
+        actions={
+          <>
+            <Button size="sm" variant="outline">Export again</Button>
+            <Button size="sm" variant="ghost">Past exports</Button>
+          </>
+        }
+      >
+        {truncated()}
+      </Alert>
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
 - announce decides how screen readers announce it: assertive is role="alert" and interrupts right away; polite waits until the reader is idle; off doesn’t announce. destructive defaults to assertive, everything else to polite.
 - Notes that are there as soon as the page opens (unmatched, not linked) use polite or off — don’t steal attention with assertive; failures that appear after a user action use assertive.
 - The icon is decorative; put the meaning in the text. Action buttons and the close button are reachable with Tab; the close button is named “Close” by default.
+- When a keyboard press on Close or an action makes the alert go away, focus moves to the control you name in returnFocus; pick the one people need next. Without it, the next Tab starts at the top of the window.
 
 ## Do / Don’t
 
@@ -225,7 +276,7 @@ export function AlertCompact() {
 - Use it for action results that should fade in seconds (use toast)
 - Ask the user to decide (use a dialog)
 - Explain an empty list (use EmptyState)
-- Put a primary button in an alert (use outline / secondary)
+- Put a primary or gray button in an alert (use outline; gray barely shows on the tinted ground)
 
 ## API
 
@@ -233,21 +284,22 @@ export function AlertCompact() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `tone` | `AlertTone` | `'neutral'` |  |
-| `title` | `string` | — | 一行粗体标题；有标题时正文降为次要色，操作放在正文下面 |
-| `children` | `JSX.Element` | — | 正文：一句话文案，或自己排的文字节点 |
-| `icon` | `IconName` | — | 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info |
-| `actions` | `JSX.Element` | — | 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面；手机上默认在正文下面 |
-| `variant` | `'default' \| 'inline'` | `'default'` | 操作的排法：default 桌面放在正文右侧、手机放在正文下面；inline 手机上也放在正文右侧、整条一行：一句短文案配一个短按钮（吸顶区的状态横幅）， 文案长了照常换行，按钮垂直居中。桌面两者相同；有 title 时操作总在正文下面 |
-| `inline` | `boolean` | — | 已弃用，改用 `variant="inline"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。 |
-| `dismissible` | `boolean` | — | 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 |
-| `onDismiss` | `() => void` | — |  |
-| `dismissLabel` | `string` | — | 关闭钮的读屏名，默认「关闭」 |
-| `announce` | `AlertAnnounce` | — | 出现与内容变化时读屏怎么宣读；默认 destructive 是 assertive，其余 polite |
-| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级 |
-| `surface` | `'default' \| 'inverse'` | — | inverse 放在主色实底上，图标、文字与关闭钮统一使用对应的前景色 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类（外边距、宽度） |
+| `tone` | `AlertTone` | `'neutral'` | Tone, chosen by severity. Do not use warning for every level. |
+| `title` | `string` | — | One line of bold title. With a title, the body drops to the secondary color and actions go below the body. |
+| `children` | `JSX.Element` | — | Body: one sentence of copy, or your own text nodes. Long content wraps. |
+| `icon` | `IconName` | — | Icon at the start of the row. By default it follows the tone, like StatusIcon: an i for notes, a check for success, a triangle for warning and an exclamation mark in a circle for error. |
+| `actions` | `JSX.Element` | — | Action buttons (the library Button, xs for sm and sm for md): on the right without a title, below the body with one. On phones they go below the body by default. |
+| `variant` | `'default' \| 'inline'` | `'default'` | Arrangement of actions: default puts them to the right of the body on desktop and below it on phones. inline keeps them on the right on phones too, all in one row: one short sentence with one short button (a status banner in a sticky area). Long copy still wraps, with the button centered vertically. The two are the same on desktop. With a title, actions always go below the body. |
+| `inline` | `boolean` | — | Deprecated. Use `variant="inline"`. |
+| `dismissible` | `boolean` | `false` | Put a close button at the end of the row that calls onDismiss when pressed. The caller decides whether the alert is shown. |
+| `onDismiss` | `() => void` | — | The close button was pressed. |
+| `dismissLabel` | `string` | — | Accessible name of the close button. Defaults to “Close”. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus when Close or an action is pressed from the keyboard and the alert goes away: the control people need next. Without it the next Tab starts at the top of the window. |
+| `announce` | `AlertAnnounce` | — | How the screen reader announces it on appearing and on content changes. By default destructive is assertive and the rest polite. |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | xs is embedded in a card, with no background or padding; sm is for narrow columns; md is page level. |
+| `surface` | `'default' \| 'inverse'` | `'default'` | inverse sits on a solid primary fill: the icon, text and close button all use the matching foreground color. |
+| `testID` | `string` | — | Test identifier for the root. The title is `${testID}-title`, the body `${testID}-text` and the close button `${testID}-dismiss`. |
+| `class` | `string` | — | Layout classes for the root (margin, width). |
 
 \* required
 

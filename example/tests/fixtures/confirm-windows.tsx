@@ -23,7 +23,7 @@ const request = (name: string) => {
 function Panel(props: { name: string }) {
   const window = useOverlayWindow()
   const name = props.name
-  const actions: RowAction[] = [{ key: 'purge', label: '清空', confirm: { weight: 'dialog', title: '清空？', testID: `purge-${name}` }, run: () => request(name) }]
+  const actions: RowAction[] = [{ key: 'purge', label: '清空', confirm: { variant: 'dialog', title: '清空？', testID: `purge-${name}` }, run: () => request(name) }]
   // 两个窗口问话不一样，用 key 说明是同一件事
   host.on(`keyed-${name}`, () => void confirmDialog({ title: `清空 ${name}`, testID: `keyed-${name}`, key: 'purge:a', window, onConfirm: () => request(name), errorText: (error) => (error as Error).message }).then((ok) => result.set(`${name}:${ok}`)))
   host.on(`replace-${name}`, () => void confirmDialog({ title: '后问的', testID: `next-${name}`, window }))

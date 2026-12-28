@@ -12,7 +12,7 @@ import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 
 ## 用法
 
-left / bottom / width 定面板在窗口里的位置与宽，底边对齐触发行；footer 与触发行同一个内容。
+left、bottom、width 定面板在窗口里的位置和宽，底边对齐触发行；footer 与触发行同一个内容。菜单里有一项带图标或状态点时，别的项也留出同宽的位，文字从同一条竖线起。放不下的长文案截断，指针停上去看全文。
 
 ```tsx
 import { signal } from 'nsh'
@@ -45,7 +45,9 @@ export function GrowMenuUsage() {
           { type: 'heading', label: '在线，4 个会话' },
           { label: '在线', presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: '小休', presence: 'break', onSelect: () => open.set(false) },
+          { label: '培训，要组长先批准', presence: 'offline', disabled: true },
           { type: 'separator' },
+          { label: '把当前会话转给香港热线的值班同事…', icon: 'users', onSelect: () => open.set(false) },
           {
             label: '外观',
             icon: 'sun-moon',
@@ -75,7 +77,7 @@ export function GrowMenuUsage() {
 
 ### 带在线状态或计时的触发行
 
-GrowMenuTrigger 在入口和收起行显示同一份内容。label 提供按钮的读屏名；Tab 聚焦，空格或回车打开菜单。收起行保留 28pt 点击高度，焦点从左右内缩 6pt、上下内缩 4pt。
+GrowMenuTrigger 在入口和收起行显示同一份内容，收起行写 variant="footer"。accessibilityLabel 是按钮的读屏名，要带上看得见的字和计时；Tab 聚焦，空格或回车打开菜单。收起行和入口一样高，悬停、焦点的底四边各内缩 4。
 
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
@@ -92,10 +94,10 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => joinText(['切换状态', currentLabel()])
-  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  const label = () => joinText(['切换状态', `${currentLabel()} ${elapsed()}`])
+  const body = () => <><PresenceDot kind={status()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
-    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
+    <GrowMenuTrigger testID="status-trigger" inset={14} accessibilityLabel={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
       byKeyboard.set(e.clickCount === 0)
       trigger?.measure().then((frame) => {
         if (!frame) return
@@ -112,7 +114,7 @@ export function GrowMenuTriggerUsage() {
           elapsed.set('00:00')
         },
       }]}
-      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
+      footer={<GrowMenuTrigger variant="footer" testID="status-close" accessibilityLabel={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
   </View>
 }
 ```
@@ -186,6 +188,7 @@ export function GrowMenuCollapsed() {
 |---|---|
 | ↑ ↓ | 依次经过可操作项和底部收起行，到头回绕，跳过禁用项；子菜单开着时在子菜单里走 |
 | Home / End | 到首个可操作项 / 底部收起行 |
+| Tab | 先停到底部收起行，再按一次收起菜单。单独停到收起行时画焦点环；方向键走到它时和菜单行一样只铺底 |
 | Space / Return | 选中当前行；带子菜单的行在桌面上打开右侧子菜单并进第一项，手机上原地展开 |
 | → / ← | → 打开右侧子菜单并进第一项；← 收起子菜单、焦点回父行（桌面） |
 | Esc | 子菜单开着时只收子菜单、焦点回父行；否则收起整个菜单，焦点回到入口（returnFocus） |
@@ -194,7 +197,7 @@ export function GrowMenuCollapsed() {
 
 - MenuMark 绘制行首标记，菜单项提供读屏名称。
 - 面板的 role 是 menu；勾选项读作 checked，带子菜单的行读作 expanded / collapsed；右侧子菜单也是 menu，读屏名是父行文字。
-- GrowMenuFooter 是按钮，读屏名默认是 title，可用 accessibilityLabel 换掉。
+- GrowMenuFooter 是按钮，读屏名默认是 title 加下面那一行，可用 accessibilityLabel 换掉。
 - 一定要给 returnFocus：收起后键盘焦点回到入口（WCAG 2.4.3）。
 
 ## 该用 / 不该用
@@ -218,18 +221,18 @@ export function GrowMenuCollapsed() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `open` * | `boolean` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `footer` | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给） |
-| `left` | `number` | — | 面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行； 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出 |
-| `bottom` | `number` | — |  |
-| `top` | `number` | — |  |
-| `right` | `number` | — |  |
-| `width` * | `number` | — |  |
-| `testID` | `string` | — |  |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致） |
-| `focusFirst` | `boolean` | — | 打开后把焦点放到第一个可用行（显示当前行）：键盘（Enter / Space，`PressEvent.clickCount === 0`）打开时给 true， 同 DropdownMenu；指针打开时不给，macOS 菜单不预先高亮（2026-11-27 组件交互复评：键盘打开后看不到当前行） |
+| `open` * | `boolean` | — | 菜单开着没有 |
+| `onClose` * | `() => void` | — | 收起菜单：选了一项、点外面、按 Esc 或 Tab |
+| `items` * | `readonly GrowMenuEntry[]` | — | 菜单的内容。带 `submenu` 的在桌面从右侧弹出，手机上原地展开；组标题写 `type: 'heading'`，分隔线写 `type: 'separator'` |
+| `footer` | `JSX.Element` | — | 面板底部那一行，用 `GrowMenuFooter` 或 `GrowMenuTrigger` 的 `variant="footer"`：和触发行同位同内容，按下收起。向下展开时不给 |
+| `left` | `number` | — | 面板左缘离窗口左边的距离。向上长时和 `bottom` 一起给，底边对齐触发行 |
+| `bottom` | `number` | — | 面板底边离窗口底的距离 |
+| `top` | `number` | — | 面板顶边离窗口顶的距离。向下展开时和 `right` 一起给，子菜单改从左侧弹出 |
+| `right` | `number` | — | 面板右缘离窗口右边的距离 |
+| `width` * | `number` | — | 面板的宽 |
+| `testID` | `string` | — | 面板的 testID；内容区是 `${testID}-content`，滚动区是 `${testID}-scroll`，侧边子菜单是 `${testID}-submenu` |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3） |
+| `focusFirst` | `boolean` | `false` | 打开后把焦点放到第一个能选的行上。键盘打开时（`PressEvent.clickCount === 0`）给 true；指针打开时不给，菜单先不亮哪一行 |
 
 \* 必填
 
@@ -237,13 +240,14 @@ export function GrowMenuCollapsed() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `leading` * | `JSX.Element` | — | 行首：和触发行同一个头像 / 图标（28） |
-| `title` * | `string` | — |  |
-| `subtitle` | `PartedText` | — | 副行（状态与时长）；几段时传数组，段间画分隔圆点 |
-| `subtitleTone` | `'muted' \| 'warning'` | — | 副行的语气：warning 是连接中断这类要注意的状态 |
-| `onPress` * | `() => void` | — | 按下收起菜单 |
-| `accessibilityLabel` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `leading` * | `JSX.Element` | — | 行首，和触发行同一个头像或图标，28 以内；中心和上面各行的图标在同一条竖线上 |
+| `title` * | `string` | — | 名字 |
+| `subtitle` | `PartedText` | — | 名字下面一行（状态与时长）；几段时传数组，段间画分隔圆点 |
+| `subtitleTone` | `'neutral' \| 'warning' \| 'muted'` | `'neutral'` | 那一行的语气，`warning` 是连接中断这类要留意的。`muted` 是 neutral 的旧名 |
+| `onPress` * | `() => void` | — | 按下：收起菜单 |
+| `accessibilityLabel` | `string` | — | 读屏名，要带上看得见的名字；不给用 `title` 和下面那一行 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 整行的 testID；悬停和焦点的那块底是 `${testID}-feedback` |
 
 \* 必填
 
@@ -251,15 +255,19 @@ export function GrowMenuCollapsed() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
-| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
-| `size` | `'sm' \| 'md' \| 'lg'` | — | sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心） |
-| `onPress` * | `(event: PressEvent) => void` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 自定义状态点、文字、计时和箭头；不额外包 Text |
+| `accessibilityLabel` | `string` | — | 读屏名，必须给；要带上看得见的字（「切换状态，在线」） |
+| `label` | `string` | — | 已弃用，用 `accessibilityLabel`：这个名字看不见，只给读屏 |
+| `expanded` | `boolean` | — | 它打开的菜单开着没有：开着时按下的底一直亮着 |
+| `variant` | `'default' \| 'footer'` | `'default'` | `footer` 是放在 `GrowMenu` 底部的收起行：左内缩 12，不带自己的圆角底，焦点提示四边内缩 4 |
+| `footer` | `boolean` | — | 已弃用，用 `variant="footer"` |
+| `inset` | `number` | — | 内容的左内缩。触发行默认 4，收起行默认 12；原地展开时传触发内容的实际偏移，打开时字不挪位 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | sm 28 紧凑的入口、md 32 侧栏行、lg 36 图标栏的格；手机上都是 44 |
+| `disabled` | `boolean` | — | 按不动：整行变淡，读屏报不可用 |
+| `onPress` * | `(event: PressEvent) => void` | — | 按下。`event.clickCount === 0` 是键盘按的，这时给菜单 `focusFirst` |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿到触发行：量位置、收起后归还焦点 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 触发行的 testID；`variant="footer"` 时那块底是 `${testID}-feedback` |
+| `children` | `JSX.Element` | — | 状态点、文字、计时和箭头，横向排开；触发行和收起行给同一份 |
 
 \* 必填
 
@@ -267,7 +275,7 @@ export function GrowMenuCollapsed() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `item` * | `MarkedItem` | — |  |
+| `item` * | `MarkedItem` | — | 菜单项：按 `presence`、`icon`、`swatch`、`mark` 画标识，`checked`、`destructive` 决定颜色 |
 
 \* 必填
 

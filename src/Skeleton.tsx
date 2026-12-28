@@ -21,9 +21,11 @@ export function delayed(when: Accessor<boolean>, delay: number = SKELETON_DELAY)
 }
 
 export type SkeletonProps = {
+  /** 尺寸、圆角这些布局类：`h-3 w-1/2`、`rounded-full` */
   class?: string
   /** 直接给尺寸、位置（按数据算出来的宽度），省掉外面再套一层定宽 View */
   style?: StyleProp<ViewStyle>
+  /** 测试用的标识 */
   testID?: string
   /** 自己脉动（默认）；一组灰条由外层容器统一脉动时传 false，一屏只跑一个动画 */
   pulse?: boolean

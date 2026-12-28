@@ -1,35 +1,46 @@
-import { createDropdownFit, readableWidth } from './dropdownFit'
+import { labelled } from './colon'
+import { createDropdownFit, dropdownRoom, labelWidth, readableWidth } from './dropdownFit'
 import { MenuEmpty } from './MenuEmpty'
 import { withTriggerAnchor } from './selectAnchor'
 import type { TriggerAnchor } from './selectAnchor'
-import { Text, View, effect, keymap, signal, untracked } from 'nsh'
+import { Text, View, computed, effect, inputModality, keymap, signal, untracked } from 'nsh'
 import { useActive } from './Activity'
-import { fieldMenu, fieldTextInset, menuOverflows } from './fieldMenu'
+import { fieldMenu, fieldTextInset, menuBlocks, menuListHeight, menuMatches } from './fieldMenu'
 import { floatStyle } from './surface'
 import { Select } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
 import { COMBOBOX_POPUP_CLASS, COMBOBOX_SEARCH_THRESHOLD } from './Combobox'
-import { estimateTextWidth, textTooltip } from './HelpTip'
-import { labelWidth } from './dropdownFit'
+import { textTooltip } from './HelpTip'
 import { Icon } from './Icon'
 import { ToneDot } from './Tag'
 import type { TagTone } from './Tag'
 import { MENU_CURRENT_TEXT } from './menuRow'
+import { ERROR_SPACE, OptionError } from './optionError'
 import { menuRowClass } from './menuReveal'
 import { TEXT_SIZE } from './textSize'
-import { uiText } from '../text'
+import { joinText, uiText } from '../text'
 import { popupMotion } from './motion'
 import { trackPopup } from './menu'
 import { TOUCH } from './textSize'
 import { TouchComboboxSheet } from './touch/Combobox'
 import { TouchTrigger } from './touch/Sheet'
+import { withTriggerBusy } from './triggerBusy'
 import { usePressBlock } from './pressArea'
 
 /**
  * 选择框的一项。没有 Combobox 的 `keywords`：base Select 的搜索只按标题过滤，要按别名搜用 ComboboxPopover。
  * `tone`：选项是状态（已解决 / 未解决）时给，选项文字和触发器的值前面都有状态点，颜色同列表里的 `Tag` dot
+ * `error`：这一项里有没填对的内容（分语言填的表单），名称后面画一枚出错的图标，读屏念「有错误」。
+ * `disabledReason`：不能选的原因，`disabled` 时悬停看到；手机没有悬停，要让人看到就写在旁边
  */
-export type SelectOption = { value: string; label: string; disabled?: boolean; group?: string; tone?: TagTone }
+export type SelectOption = { value: string; label: string; disabled?: boolean; disabledReason?: string; group?: string; tone?: TagTone; error?: boolean }
+
+/** 不能选的原因：能选的项不说 */
+const blockedReason = (option: SelectOption | undefined) => (option?.disabled ? option.disabledReason : undefined)
+/** 选项的读屏名：名称、有错误、不能选的原因 */
+const spokenOption = (option: SelectOption) => joinText([option.label, option.error ? uiText('ui.segmented.error') : undefined, blockedReason(option)])
+/** 触发器的读屏名：有一项没填对时念出来，是哪一项打开才看得到 */
+const spokenField = (props: SelectMenuProps) => joinText([props.accessibilityLabel, props.options.some((o) => o.error) ? uiText('ui.segmented.error') : undefined])
 
 export type SelectMenuProps = {
   /** 菜单和选项测试标识的前缀。 */
@@ -44,7 +55,7 @@ export type SelectMenuProps = {
   onChange: (value: string) => void
   /** SelectTrigger 自动跟随菜单开合。自定义触发器可用函数接收开合状态。 */
   trigger: JSX.Element | ((open: () => boolean) => JSX.Element)
-  /** 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320 */
+  /** 触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层接着加宽到选项读得全，最宽到窗口两边各留 8 */
   minWidth?: number
   /**
    * 触发器按最长选项留宽（默认 true）。触发器的宽已经由版面定死时（日期行里固定 84 宽的时间框）传 false：
@@ -57,7 +68,7 @@ export type SelectMenuProps = {
   placement?: 'top' | 'bottom'
   /** 禁用时不弹出（触发器自己负责禁用样式） */
   disabled?: boolean
-  /** 触发器撑满所在行（表单里的整行选择框）；触发器自己要写 flex-1 */
+  /** 触发器撑满所在行（表单里的整行选择框）；触发器也要传 block。浮层和它同宽，有选项读不全才加宽 */
   block?: boolean
 }
 
@@ -81,30 +92,35 @@ export function SelectMenu(props: SelectMenuProps) {
   const open = signal(false)
   // 开着时让出表格这类全局方向键 / 回车（menu.ts popupOpen）
   trackPopup(open)
-  const overflow = () => menuOverflows(props.options.length)
   const searchable = () => props.searchable ?? props.options.length > COMBOBOX_SEARCH_THRESHOLD
   const searchHint = () => uiText('ui.select.search_placeholder')
   const toned = () => props.options.some((o) => o.tone)
   const toneOf = (value: string) => props.options.find((o) => o.value === value)?.tone
+  const optionOf = (value: string) => props.options.find((o) => o.value === value)
+  const labelOf = (value: string) => optionOf(value)?.label ?? ''
   // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进
-  // 字段式触发器（SelectTrigger 报上来）：行尾勾要对着上下箭头
+  // 字段式触发器（SelectTrigger 报上来）
   const field = signal(false)
   // 普通字段（包括关键词搜索）用 sm。SelectTrigger 在构建时提供自身尺寸档的读数。
   let textInset = fieldTextInset
   const menu = fieldMenu(() => textInset())
-  // 内容要的宽：最长选项（默认两侧 26 + 行尾勾 24，估宽偏窄再留 4）或搜索提示，最大 320；minWidth 只能再加宽
-  const contentWidth = () => {
-    const label = Math.max(0, ...props.options.map((o) => estimateTextWidth(o.label, 13)))
-    const content = Math.max(label + 26 + 24 + 4 + (toned() ? 14 : 0) + (overflow() ? 10 : 0), searchable() ? estimateTextWidth(searchHint(), 13) + 46 : 0)
-    return Math.ceil(Math.min(320, Math.max(props.minWidth ?? 0, content + menu.extra())))
-  }
-  // 触发器至少这么宽（selectAnchor.ts）：浮层与触发器永远同宽，不会比它宽出去
+  // 选项读得全要多宽，含描边。选项不换就不重扫
+  const optionsWidth = computed(() => readableWidth(props.options) + 2)
+  const readable = () => Math.min(dropdownRoom(), optionsWidth() + menu.extra())
+  // 内容要的宽：最长选项或搜索提示；minWidth 只能再加宽。触发器也照它留宽，值在触发器里可能是中等字重，比选项宽一点，多留 4
+  const contentWidth = () =>
+    Math.min(dropdownRoom(), Math.ceil(Math.max(props.minWidth ?? 0, optionsWidth() + 4 + menu.extra(), searchable() ? labelWidth(searchHint()) + 46 + menu.extra() : 0)))
   // 触发器自己量到的宽（SelectTrigger 报上来）；触发器不是 SelectTrigger 时退回外层容器的宽
   const triggerWidth = signal(0)
   // 触发器按内容留宽到 200 为止：选项特别长时不把工具条上的触发器撑成一长条，浮层再按内容加宽（那时浮层比触发器宽，左沿仍对齐）
   const edge = createDropdownFit()
-  const trigger = renderTrigger(props, {
+  let placeholder: () => string | undefined = () => undefined
+  const triggerBlock = signal(false)
+  const whole = () => props.block === true || triggerBlock()
+  const { trigger, busy } = withTriggerBusy(() => renderTrigger(props, {
     open,
+    onBlock: () => triggerBlock.set(true),
+    onPlaceholder: (read) => (placeholder = read),
     minWidth: () => props.fitTrigger === false ? 0 : Math.min(TRIGGER_FLOOR_MAX, contentWidth()),
     onWidth: (width) => {
       triggerWidth.set(width)
@@ -117,8 +133,8 @@ export function SelectMenu(props: SelectMenuProps) {
       textInset = inset
       field.set(next)
     },
-  })
-  // 选中或 Esc 收起后焦点回到触发器（Select 自己不交还，原 Popover + Combobox 版也是这样补的）；Tab 收起时焦点照常移走
+  }))
+  // 选中、Esc、在搜索框里按 Tab 收起后焦点回到触发器（Select 自己不交还，原 Popover + Combobox 版也是这样补的）；没有搜索框时焦点一直在触发器上，Tab 照常移走
   const returnFocus = () => {
     if (trigger && typeof trigger === 'object' && 'focus' in trigger) (trigger as { focus: () => void }).focus()
   }
@@ -130,47 +146,58 @@ export function SelectMenu(props: SelectMenuProps) {
   })
   const anchorWidth = signal(0)
   const placement = () => props.placement ?? 'bottom'
-  // 宽度口径同 Combobox matchAnchor：与触发器同宽；触发器已按内容留足宽（上面的 contentWidth），这里只在它被外面压窄时兜底加宽。
-  // 行内容外面隔着一层按内容定宽的容器，行宽要写死，勾才落在行尾
+  // 与触发器同宽：触发器已按内容留足宽（上面的 contentWidth），这里只在它被外面压窄时加宽。
   // 比触发器宽、右边又放不下时先收窄；收不动改成右沿对齐（dropdownFit.ts），不让浮层停在两边都不齐的位置
-  const placed = () => {
+  const placed = computed(() => {
     const anchor = triggerWidth() || anchorWidth()
-    // 字段式触发器的宽被版面定死（整行 block，登录页的租户框）：浮层与它同宽，长选项截断、悬停看全文；
-    // 比它宽出去时行尾勾会跟着浮层右移、离开上下箭头（下拉对齐铁规：勾对着箭头）
-    if (field() && props.block && anchor > 0) return edge.place(anchor, anchor)
-    // 右边放不下时最多收到选项读得全（保守估宽 + 描边，出滚动条再加 10），只收掉搜索提示多要的那段；再窄改右沿对齐，不截选项
-    const desired = Math.max(anchor, contentWidth())
-    return edge.place(desired, anchor, () => Math.min(desired, readableWidth(props.options) + 2 + menu.extra() + (overflow() ? 10 : 0)))
-  }
+    // 整行的字段：只为选项加宽，不为搜索提示加宽，多数时候和字段同宽，勾对着上下箭头
+    const desired = Math.max(anchor, field() && whole() && anchor > 0 ? readable() : contentWidth())
+    // 右边放不下时最多收到选项读得全，只收掉搜索提示多要的那段；再窄改右沿对齐
+    return edge.fit(desired, anchor, readable)
+  })
   const width = () => placed().width
-  // 只变左侧，勾与箭头中心始终离右沿 21。行内容宽要扣掉两侧间距和滚动条。
-  const rowWidth = () => width() - 26 - menu.extra() - (overflow() ? 10 : 0)
+  // 行内容外面隔着一层按内容定宽的容器，行宽要写死，勾才落在行尾。勾的中线始终离右沿 21，对着上下箭头：
+  // 滚动条画在离右沿 2 到 8 的地方，勾从 13 起，能滚的列表也不用再让
+  const rowWidth = () => width() - 26 - menu.extra()
+  const query = signal('')
+  const list = computed(() => menuListHeight(menuBlocks(menuMatches(props.options, query()))))
   // 触发器可以是调用方自己写的视图，由外框登记（SelectTrigger 自己也会登记，重复没关系）
   const block = usePressBlock(() => props.disabled === true)
   return (
-    <View ref={(node) => { edge.ref(node); block(node) }} class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'} onLayout={(e) => anchorWidth.set(e.bounds.size.width)}>
+    <View ref={(node) => { edge.ref(node); block(node) }} class={whole() ? 'self-stretch flex-row' : 'flex-row items-center max-w-full'} onLayout={(e) => anchorWidth.set(e.bounds.size.width)}>
       <Select
         testID={`${props.testID}-list`}
-        class={props.block ? 'flex-1 min-w-0 flex-row' : undefined}
-        items={props.options.map((o) => ({ value: o.value, title: o.label, disabled: o.disabled, group: o.group }))}
+        class={whole() ? 'flex-1 min-w-0 flex-row' : 'shrink min-w-0'}
+        items={props.options.map((o) => ({ value: o.value, title: spokenOption(o), disabled: o.disabled, group: o.group }))}
         value={props.value}
         open={open()}
         onOpenChange={(e) => {
           // 打开前先量触发器离窗口右边还有多宽，浮层第一帧就是最终宽度
-          if (e.open && props.disabled !== true) void edge.measure().then(() => open.set(true))
-          else open.set(false)
-          if (!e.open && (e.reason === 'cancel' || e.reason === 'select')) returnFocus()
+          if (e.open && (props.disabled === true || untracked(busy))) return
+          if (e.open) void edge.measure().then(() => open.set(true))
+          else {
+            open.set(false)
+            query.set('')
+          }
+          // 带搜索时焦点在浮层的搜索框里：按 Tab 走开，NSH 先收起浮层（reason 是 focus）、焦点就没了着落，还给触发器，再按一下从它往后走。
+          // 点到别处也是这个 reason，那时焦点已经有去处，不抢
+          const tabbedAway = e.reason === 'focus' && untracked(searchable) && untracked(inputModality) === 'keyboard'
+          if (!e.open && (e.reason === 'cancel' || e.reason === 'select' || tabbedAway)) returnFocus()
         }}
         onChange={(e) => {
           if (e.value !== null && e.value !== props.value) props.onChange(e.value)
         }}
         disabled={props.disabled}
-        accessibilityLabel={props.accessibilityLabel}
+        accessibilityLabel={spokenField(props)}
+        // 没选时读屏把它当当前值念，不然只念字段名
+        placeholder={placeholder()}
         cover={false}
         placement={placement()}
         align={placed().align}
+        margin={placed().margin}
         offset={4}
         searchable={searchable()}
+        onQueryChange={(e) => query.set(e.query)}
         searchPlaceholder={searchHint()}
         searchAccessibilityLabel={props.accessibilityLabel}
         searchTestID={`${props.testID}-list-search`}
@@ -181,18 +208,20 @@ export function SelectMenu(props: SelectMenuProps) {
         searchStyle={{ paddingLeft: menu.search() }}
         searchClass={`h-9 pr-3 mb-1.5 border-b border-border ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
         // 有搜索行时它的下边距已经隔开，列表只留下内边距
-        listClass={`max-h-66 pb-1 ${searchable() ? '' : 'pt-1'}`}
+        listClass={`pb-1 ${searchable() ? '' : 'pt-1'}`}
+        // 没有搜索行时列表自己的上内边距 4 也算在高里
+        listStyle={{ maxHeight: list().scrolls ? list().height + (searchable() ? 0 : 4) : undefined }}
         itemClass={`h-(--menu-item-h) ${SELECT_ITEM_CLASS} ${menuRowClass()}`}
         itemStyle={{ paddingLeft: menu.row() }}
         groupStyle={{ paddingLeft: menu.row() }}
         groupClass="h-7 mx-1 pr-2 justify-center"
-        renderGroup={(group) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{group.title}</Text>}
+        renderGroup={(group) => <Text class={`${TEXT_SIZE.small} leading-7 text-muted-foreground`}>{group.title}</Text>}
         // listClass 的上下内边距（无搜索 4 + 4，有搜索只有下 4）排在空态上面，底下补齐
         empty={<MenuEmpty testID={`${props.testID}-list-empty`} text={uiText('ui.select.no_options')} balance={searchable() ? 4 : 8} />}
         renderItem={(entry) => (
           // 勾在行尾固定 16 宽一列，与筛选下拉（Combobox）同一行样式
-          <View testID={`${props.testID}-list-option-${entry.value}`} class="h-full flex-row items-center gap-2" style={{ width: rowWidth() }}>
-            {/* 选项是用户数据，截断时悬停看全文（component-standard.md §6） */}
+          <View testID={`${props.testID}-list-option-${entry.value}`} class="h-full flex-row items-center gap-2" style={{ width: rowWidth() }} tooltip={textTooltip(blockedReason(optionOf(entry.value)))}>
+            {/* 浮层已经按最长的选项定宽，只有窗口比选项还窄时才截断，悬停看全文 */}
             <View class="flex-1 min-w-0 flex-row items-center gap-2">
               {/* 状态点在文字前面（2026-12-07 用户定：所有状态下拉点在左）。有一项带色就每行都留这一列，没色的行空着，
                   文字仍在同一条竖线上；触发器显示值时留同一列，选项文字与触发器里的值左缘相同（下拉对齐铁规） */}
@@ -201,9 +230,10 @@ export function SelectMenu(props: SelectMenuProps) {
                   {(tone) => <ToneDot testID={`${props.testID}-list-dot-${entry.value}`} tone={tone()} />}
                 </If>
               </If>
-              <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_TEXT}`} tooltip={labelWidth(entry.title) > rowWidth() - 24 - (toned() ? 14 : 0) ? textTooltip(entry.title) : undefined}>
-                {entry.title}
+              <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.body} tabular-nums text-popover-foreground ${MENU_CURRENT_TEXT}`} tooltip={labelWidth(labelOf(entry.value)) > rowWidth() - 24 - (toned() ? 14 : 0) - (optionOf(entry.value)?.error ? ERROR_SPACE : 0) ? textTooltip(labelOf(entry.value)) : undefined}>
+                {labelOf(entry.value)}
               </Text>
+              <If when={optionOf(entry.value)?.error}><OptionError /></If>
             </View>
             <View testID={`${props.testID}-list-check-${entry.value}`} class="w-4 h-4 items-center justify-center opacity-0 group-selected:opacity-100">
               <Icon name="check" size={14} color="selection-indicator" />
@@ -218,20 +248,18 @@ export function SelectMenu(props: SelectMenuProps) {
 
 const SELECT_ITEM_CLASS = `relative pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center`
 
-/** 读屏名里字段名与值之间的冒号：中日文全角，其余半角加空格 */
-function colonOf(label: string): string {
-  return /[\u3000-\u9fff\uff00-\uffef]/.test(label) ? '：' : ': '
-}
-
 /** 触控端：触发器照旧，按下从底部弹出选择面板（touch/Combobox.tsx），标题用字段名 */
 function TouchSelectMenu(props: SelectMenuProps) {
   const open = signal(false)
   let trigger: ViewRef | undefined
+  const chosen = () => props.options.find((o) => o.value === props.value)
+  let placeholder: () => string | undefined = () => undefined
+  const face = renderTrigger(props, { open, tone: () => chosen()?.tone, onPlaceholder: (read) => (placeholder = read) })
   return (
     <View class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'}>
       <TouchTrigger viewRef={(node) => { trigger = node }} block={props.block} disabled={props.disabled} expanded={open()} onPress={() => open.set(true)}
-        label={`${props.accessibilityLabel}${colonOf(props.accessibilityLabel)}${props.options.find((o) => o.value === props.value)?.label ?? ''}`}>
-        {renderTrigger(props, { open, tone: () => props.options.find((o) => o.value === props.value)?.tone })}
+        accessibilityLabel={labelled(spokenField(props), chosen()?.label ?? placeholder())}>
+        {face}
       </TouchTrigger>
       <TouchComboboxSheet
         testID={`${props.testID}-list`}
@@ -239,6 +267,11 @@ function TouchSelectMenu(props: SelectMenuProps) {
         title={props.accessibilityLabel}
         accessibilityLabel={props.accessibilityLabel}
         options={props.options}
+        trailing={(value) => (props.options.find((o) => o.value === value)?.error ? <OptionError /> : undefined)}
+        spokenLabel={(value) => {
+          const option = props.options.find((o) => o.value === value)
+          return option && spokenOption(option)
+        }}
         value={[props.value]}
         searchable={props.searchable}
         onChange={(values) => {

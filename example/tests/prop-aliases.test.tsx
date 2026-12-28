@@ -1,4 +1,4 @@
-// covers: ListRow, ListActionRow, IconBadge, Button, Badge, ToastHost, QueryTable, DescriptionList
+// covers: ListRow, ListActionRow, IconBadge, Button, Badge, ToastHost, QueryTable, DescriptionList, Kbd, PresenceDot, InlineAction, InlineLink, Avatar, MediaButton, RecordDisclosure, FormActions
 // 尺寸与语气参数按组件标准改名（component-standard §1、§2）：新名生效，弃用旧名仍兼容且效果相同
 import { expect, open, test } from 'nsh/test'
 import { touchSlopForHeight } from 'nacre-ui'
@@ -77,9 +77,55 @@ test('Badge tone：destructive 是警示色，计数与圆点都是；旧名 att
   expect(count).toBeDefined()
   expect(app.viewStyle('id:count-attention')?.backgroundColor).toBe(count)
   expect(app.viewStyle('id:count-brand')?.backgroundColor).not.toBe(count)
-  const dot = app.viewStyle('id:dot-destructive')?.backgroundColor
+  const dot = app.viewStyle('id:dot-destructive-fill')?.backgroundColor
   expect(dot).toBeDefined()
-  expect(app.viewStyle('id:dot-attention')?.backgroundColor).toBe(dot)
+  expect(app.viewStyle('id:dot-attention-fill')?.backgroundColor).toBe(dot)
+})
+
+// 收起的图标栏里，只作参考的计数（tone neutral）退成圆点时曾经画成红点，看着像出了错
+test('Badge：neutral 的圆点不是警示色', async () => {
+  const app = await openFixture()
+  await app.waitFor('id:dot-neutral')
+  const color = (id: string) => app.viewStyle(`id:${id}-fill`)?.backgroundColor
+  expect(color('dot-neutral')).toBeDefined()
+  expect(color('dot-neutral')).not.toBe(color('dot-destructive'))
+})
+
+const openNames = () => open('./fixtures/prop-aliases-names.tsx', { platform: 'macos', colorScheme: 'light', width: 480, height: 420 })
+
+test('读屏名改叫 accessibilityLabel：旧名 label 仍读得到', async () => {
+  const app = await openNames()
+  await app.waitFor('id:media-old')
+  const name = (id: string) => app.accessibility(`id:${id}`)?.label
+  for (const [now, old] of [['presence-new', 'presence-old'], ['badge-new', 'badge-old'], ['action-new', 'action-old'], ['avatar-new', 'avatar-old'], ['media-new', 'media-old']]) {
+    expect(name(now!)).toBe('新旧同名')
+    expect(name(old!)).toBe('新旧同名')
+  }
+})
+
+test('SeparatorDot：字号改叫 textSize，旧名 size 画出来一样大', async () => {
+  const app = await openNames()
+  await app.waitFor('id:dot-old')
+  const width = (id: string) => app.layout(`id:${id}`)!.width
+  expect(width('dot-new')).toBeGreaterThan(width('dot-default'))
+  expect(width('dot-old')).toBe(width('dot-new'))
+})
+
+test('旧的 busy、destructive、pending、onToggle 和新名一样起作用', async () => {
+  const app = await openNames()
+  await app.waitFor('id:form-old')
+  for (const id of ['form-new', 'form-old']) {
+    expect(app.accessibility(`id:${id}`)?.busy).toBe(true)
+    await app.press(`id:${id}`)
+  }
+  expect(app.viewStyle('id:form-old')?.backgroundColor).toBe(app.viewStyle('id:form-new')?.backgroundColor)
+  // 忙着时按下不提交
+  expect(app.shows('text:提交 0 次')).toBe(true)
+  for (const id of ['record-new', 'record-old']) {
+    expect(app.accessibility(`id:${id}`)?.busy).toBe(true)
+    await app.press(`id:${id}`)
+  }
+  expect(app.shows('text:展开 2 次')).toBe(true)
 })
 
 test('Toast：tone destructive 是立即宣读、可手动关闭的失败提示；旧参数 kind error 一样', async () => {
@@ -135,4 +181,13 @@ test('FloatSurface variant（触控端）：solid 不透明、mark 是浮标底�
   expect(bg('float-solid-legacy')).toBe(bg('float-solid'))
   expect(bg('float-mark')).not.toBe(bg('float-default'))
   expect(bg('float-mark-legacy')).toBe(bg('float-mark'))
+})
+
+test('新名和旧名一起给、说的相反时听新名的：FormActions、TouchComposer', async () => {
+  const app = await open('./fixtures/prop-aliases-both.tsx', { platform: 'ios', colorScheme: 'light', width: 480, height: 700 })
+  await app.waitFor('id:note-submit')
+  expect(app.accessibility('id:form')?.busy).toBe(false)
+  expect(app.accessibility('id:note-submit')?.busy).toBe(false)
+  // plain 不在输入区上方另写一行名字
+  expect(app.texts('id:note-box')).not.toContain('小记')
 })

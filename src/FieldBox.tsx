@@ -1,6 +1,6 @@
 import { View } from 'nsh'
 import type { JSX } from 'nsh'
-import { FIELD_BOX_BASE } from './surface'
+import { FIELD_BOX_BASE, FIELD_HALO, FIELD_HALO_INVALID } from './surface'
 
 export type FieldBoxProps = {
   /** 出错：红边；同时由外层 Field 的 error 给出文字 */
@@ -16,7 +16,7 @@ export function FieldBox(props: FieldBoxProps) {
     <View
       testID={props.testID}
       class={`${FIELD_BOX_BASE} ${props.class ?? ''}`}
-      classList={{ 'border-destructive': props.invalid === true, 'border-input focus-within:border-ring': props.invalid !== true }}
+      classList={{ [`border-destructive ${FIELD_HALO_INVALID}`]: props.invalid === true, [`border-input focus-within:border-ring ${FIELD_HALO}`]: props.invalid !== true }}
     >
       {props.children}
     </View>

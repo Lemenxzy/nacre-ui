@@ -31,6 +31,8 @@ node ../nacre-ui/theme/theme-import.ts --app . --check
 
 颜色使用语义 token，例如 \`bg-background\` 和 \`text-muted-foreground\`。在应用的 \`themes/app.json\` 中可以覆盖品牌色。
 
+每个窗口的根视图加上 \`antialiased\`，例如 \`<View class="flex-1 bg-background antialiased">\`。macOS 默认的字体平滑会把深色底上的浅色字加粗，中文笔画容易粘连；这个类会继承到窗口里的菜单和对话框，另开的窗口要在它自己的根上再加一次。
+
 ## 第一个界面
 
 \`\`\`tsx
@@ -93,6 +95,8 @@ node ../nacre-ui/theme/theme-import.ts --app . --check
 \`\`\`
 
 Use semantic tokens such as \`bg-background\` and \`text-muted-foreground\`. Override brand colors in the application’s \`themes/app.json\`.
+
+Add \`antialiased\` to the root view of every window, for example \`<View class="flex-1 bg-background antialiased">\`. The default macOS font smoothing thickens light text on dark backgrounds and makes CJK strokes run together. Menus and dialogs in the window inherit the class; add it again at the root of each additional window.
 
 ## A first screen
 

@@ -7,6 +7,16 @@ export function resolveSlot(v: unknown): unknown {
   return Array.isArray(x) ? x.map(resolveSlot) : x
 }
 
+/**
+ * 每个取值函数各缓存一份，一处条件变了只重新取它自己。外面再包一层组件时 `{props.children}` 也是取值函数，每取一次就建一份：
+ * 不分开缓存，旁边随便哪个条件一变，整块内容都跟着重建，焦点和没提交的字一起丢
+ */
+const keep = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(keep) : typeof v === 'function' ? computed(() => keep((v as () => unknown)())) : v
+
+/** 插槽可以写成函数，由组件把状态递进去。先取一次再看是不是函数：直接写 `typeof props.x === 'function' ? props.x(arg) : props.x`，不是函数时会建两份 */
+export const fillSlot = <A, T>(given: T | ((arg: A) => T), arg: A): T => (typeof given === 'function' ? (given as (arg: A) => T)(arg) : given)
+
 /** 取到底之后还有可渲染的内容：false、空串、没渲染的分支、全空的数组都算没有 */
 export const present = (v: unknown): boolean =>
   v !== undefined && v !== null && v !== false && v !== '' && !(Array.isArray(v) && !v.some(present))
@@ -22,6 +32,6 @@ export const present = (v: unknown): boolean =>
  */
 export const slot = (read: () => unknown) => {
   // 调用方换插槽时才重建组件，组件内部 If / Each 的变化只重新取当前内容。
-  const content = computed(read)
+  const content = computed(() => keep(read()))
   return computed(() => resolveSlot(content()))
 }

@@ -1,6 +1,8 @@
 import { signal, Text, View, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
+import { Avatar, Button, GrowMenu, GrowMenuFooter, GrowMenuTrigger, Icon, MenuMark, PresenceDot, TEXT_SIZE, joinText } from 'nacre-ui'
+import type { GrowMenuTriggerProps } from 'nacre-ui'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function GrowMenuUsage() {
@@ -29,7 +31,9 @@ export function GrowMenuUsage() {
           { type: 'heading', label: tx('在线，4 个会话', 'Online, 4 chats', 'オンライン、4 件のチャット', '在線，4 個會話') },
           { label: tx('在线', 'Online', 'オンライン', '在線'), presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: tx('小休', 'Break', '休憩', '小休'), presence: 'break', onSelect: () => open.set(false) },
+          { label: tx('培训，要组长先批准', 'Training, needs approval', '研修（承認が必要）', '培訓，要組長先批准'), presence: 'offline', disabled: true },
           { type: 'separator' },
+          { label: tx('把当前会话转给香港热线的值班同事…', 'Hand the current chats to whoever is on the Hong Kong line…', '現在の会話を香港回線の当番に引き継ぐ…', '把目前會話轉給香港熱線的值班同事…'), icon: 'users', onSelect: () => open.set(false) },
           {
             label: tx('外观', 'Appearance', '外観', '外觀'),
             icon: 'sun-moon',
@@ -117,10 +121,10 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => joinText([tx('切换状态', 'Change status', '状態を変更', '切換狀態'), currentLabel()])
-  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  const label = () => joinText([tx('切换状态', 'Change status', '状態を変更', '切換狀態'), `${currentLabel()} ${elapsed()}`])
+  const body = () => <><PresenceDot kind={status()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
-    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
+    <GrowMenuTrigger testID="status-trigger" inset={14} accessibilityLabel={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
       byKeyboard.set(e.clickCount === 0)
       trigger?.measure().then((frame) => {
         if (!frame) return
@@ -137,6 +141,42 @@ export function GrowMenuTriggerUsage() {
           elapsed.set('00:00')
         },
       }]}
-      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
+      footer={<GrowMenuTrigger variant="footer" testID="status-close" accessibilityLabel={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
   </View>
+}
+
+export function GrowMenuTriggerTable() {
+  const body = () => <><PresenceDot kind="online" /><Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('在线', 'Online', 'オンライン', '在線')}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>02:15</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  const label = () => joinText([tx('切换状态', 'Change status', '状態を変更', '切換狀態'), `${tx('在线', 'Online', 'オンライン', '在線')} 02:15`])
+  const states = (size: GrowMenuTriggerProps['size']) => [
+    () => <GrowMenuTrigger size={size} accessibilityLabel={label()} onPress={() => {}}>{body()}</GrowMenuTrigger>,
+    () => <GrowMenuTrigger size={size} accessibilityLabel={label()} expanded onPress={() => {}}>{body()}</GrowMenuTrigger>,
+    () => <GrowMenuTrigger size={size} accessibilityLabel={label()} disabled onPress={() => {}}>{body()}</GrowMenuTrigger>,
+  ]
+  return (
+    <StateGrid
+      labelWidth={48}
+      cellWidth={160}
+      columns={[tx('平常', 'Default', '通常', '平常'), tx('打开', 'Open', '展開', '打開'), tx('禁用', 'Disabled', '無効', '禁用')]}
+      rows={[{ label: 'sm', cells: states('sm') }, { label: 'md', cells: states('md') }, { label: 'lg', cells: states('lg') }]}
+    />
+  )
+}
+
+export function MenuMarkTable() {
+  const kinds = [
+    { label: 'presence', item: { presence: 'online' as const } },
+    { label: 'icon', item: { icon: 'user' as const } },
+    { label: 'swatch', item: { swatch: '#00a3a3' } },
+    { label: 'mark', item: { mark: tx('中', 'EN', '日', '繁') } },
+  ]
+  const states = [
+    { label: tx('平常', 'Rest', '通常', '平常'), props: {} },
+    { label: tx('选中', 'Checked', '選択', '選中'), props: { checked: true } },
+    { label: tx('危险项', 'Destructive', '危険な項目', '危險項'), props: { destructive: true } },
+  ]
+  return (
+    <StateGrid testID="menu-marks" labelWidth={72} cellWidth={72} columns={states.map((state) => state.label)}
+      rows={kinds.map((kind) => ({ label: kind.label, cells: states.map((state) => () => <MenuMark item={{ ...kind.item, ...state.props }} />) }))} />
+  )
 }

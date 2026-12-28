@@ -44,7 +44,7 @@ export function TimelineUsage() {
 
 ### Stages and the current node
 
-Use marker’s status colors for stages that carry meaning, like a call’s; mark the stage in progress current, which adds a same-color ring around the dot and reports the current step. Text such as “Current” goes in content. md suits detail panels, with one step more spacing.
+Use marker’s status colors for stages that carry meaning, like a call’s; mark the stage in progress current, which adds a same-color ring 1pt away from the dot and reports the current step. Text such as “Current” goes in content. md suits detail panels, with one step more spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -138,6 +138,45 @@ export function TimelineCollapse() {
 }
 ```
 
+### More below
+
+continues: the last item keeps its connector and spacing so it joins the next Timeline. When loading by page, set it while there is another page; in a virtual list with one single-item Timeline per row, set it on every row but the last. Keep the time and dot columns the same width in every row: pass the same timeWidth when time is at the start, and don’t mix step markers with plain dots. It has no effect above a “Show more” row.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Timeline } from 'nacre-ui'
+
+export function TimelineContinues() {
+  const all = [
+    'v5 Lin Jiayi changed the reply tone',
+    'v4 Zhou Ya added two handoff rules',
+    'v3 Zhou Ya turned off night replies',
+    'v2 Lin Jiayi switched the knowledge base',
+  ]
+  const shown = signal(2)
+  return (
+    <View class="w-80 max-w-full gap-3 items-start">
+      <View class="self-stretch">
+        <Each of={all.slice(0, shown())} key={(content) => content}>
+          {(content, index) => (
+            <Timeline
+              size="md"
+              timePlacement="start"
+              timeWidth={36}
+              continues={index() < all.length - 1}
+              items={[{ id: 'row', testID: `timeline-continues-${index()}`, time: `09:${String(40 - index() * 5).padStart(2, '0')}`, marker: index() === 0 ? 'strong' : 'subtle', content: content() }]}
+            />
+          )}
+        </Each>
+      </View>
+      <Button testID="timeline-continues-more" size="sm" variant="secondary" onPress={() => shown.set(shown() === 2 ? all.length : 2)}>
+        {shown() === 2 ? 'Load more' : 'Start over'}
+      </Button>
+    </View>
+  )
+}
+```
+
 ### Approval steps
 
 For ordered steps such as an approval flow: nodes already passed use marker="done" (a solid success circle with a check), the step in progress current (a brand ring with a solid dot, reported as the current step), and the last one end (a hollow circle) for the end of the flow; rejected or terminated nodes and ends use failed (a solid destructive circle with a cross). All four are 14pt square; once any is used, every dot centers in a 14pt column. Put the step name in title and the time or notes in content; the current node’s elapsed time goes in tag (warning soft by default), right after the title, on the first line’s center line.
@@ -192,7 +231,7 @@ export function TimelineSteps() {
 
 ### Horizontal steps
 
-orientation="horizontal": progress from left to right (account opening stages, transfer stages). The dot and the title share a row and content (time, IP) sits under the title, aligned with its left edge; the connector into a reached step (success / done) takes the success color. With content the title is a muted label; without it the title is the step name (foreground when reached, muted when not). connector defaults to fill, stretching across the space between steps with gap written in the middle (how long the step took); use compact in a card header, where each segment is 20 wide and the row wraps.
+orientation="horizontal": progress from left to right (account opening stages, transfer stages). The dot and the title share a row and content (time, IP) sits under the title, aligned with its left edge; the connector into a reached step (success / done) takes the success color. With content the title is a muted label; without it the title is the step name (foreground when reached, muted when not); with no title the content sits on the dot’s row. connector defaults to fill, stretching across the space between steps with gap written in the middle (how long the step took); use compact in a card header, where each segment is 20 wide and the row wraps.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -247,7 +286,7 @@ export function TimelineHorizontal() {
         testID="timeline-horizontal-untitled"
         orientation="horizontal"
         items={[
-          { id: 'a', content: 'Submitted', marker: 'done' },
+          { id: 'a', content: 'Submitted', marker: 'done', testID: 'timeline-untitled-a' },
           { id: 'b', content: 'In review', marker: 'current', tag: { label: 'Waiting 3 hours', testID: 'timeline-untitled-tag' } },
         ]}
       />
@@ -307,6 +346,33 @@ export function TimelineRich() {
 }
 ```
 
+### One item, no items
+
+A single item is just the dot, with no connector. With no items Timeline draws nothing: the section around it shows an EmptyState that says what is missing.
+
+```tsx
+import { View } from 'nsh'
+import { EmptyState, Timeline } from 'nacre-ui'
+import type { TimelineItem } from 'nacre-ui'
+
+export function TimelineFewItems() {
+  const one: TimelineItem[] = [{ id: 'a', time: '2026-11-04 18:45', marker: 'strong', content: 'Customer created the ticket', testID: 'timeline-single-node' }]
+  const none: TimelineItem[] = []
+  return (
+    <View class="flex-row flex-wrap items-start gap-8">
+      <View class="w-60 max-w-full">
+        <Timeline testID="timeline-single" items={one} />
+      </View>
+      <View class="w-60 max-w-full">
+        <If when={none.length > 0} else={<EmptyState testID="timeline-none" size="sm" title="No activity yet" />}>
+          <Timeline items={none} />
+        </If>
+      </View>
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
 - The container is a list; screen readers read each item’s time and content in order.
@@ -320,6 +386,7 @@ export function TimelineRich() {
 - Write the status in the content when status colors carry meaning
 - Fold beyond 5 items with collapseAfter={5}, which expands and collapses again
 - Mark passed, current, final and rejected steps of an approval flow with done / current / end / failed
+- In a long list with one Timeline per row, give continues on every row but the last so the connector runs on
 
 **Don’t**
 
@@ -333,16 +400,17 @@ export function TimelineRich() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `readonly TimelineItem[]` | — | 从上到下的顺序由调用方排（最新在顶或在底） |
-| `size` | `'sm' \| 'md'` | — | sm（默认）：右栏，圆点与正文间 8、节点间 10；md：详情面板，间 12、节点间 12 |
-| `timePlacement` | `'top' \| 'start'` | — | 时间放哪：top（默认）在正文上方一行；start 在圆点左侧一列（右对齐、等宽数字，同后台操作日志的行为时间线），圆点、时间、正文首行在同一条中线上 |
-| `timeWidth` | `number` | — | start 时时间列的宽：不给就取各项时间里最宽的（量出来的，不估） |
-| `collapseAfter` | `number` | — | 超过这么多条就折起来：只排前 N 条，下面一行「展开其余 M 条」，展开后同一处变「收起」（工单处理记录、行为时间线）。 折起时第 N 条下面不画连线。不给不折 |
-| `defaultExpanded` | `boolean` | — | 折叠时一开始是否展开，默认否 |
-| `onExpandedChange` | `(expanded: boolean) => void` | — | 展开 / 收起切换时回调 |
-| `orientation` | `'vertical' \| 'horizontal'` | — | horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐； 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、size 只管竖排 |
-| `connector` | `'fill' \| 'compact'` | — | 横排连线：fill（默认）撑满步骤间的空白，可带 gap 说明；compact 每段 20 宽、放不下就折行（卡片头里的阶段条） |
-| `testID` | `string` | — |  |
+| `items` * | `readonly TimelineItem[]` | — | The caller orders them from top to bottom (newest at the top or the bottom). |
+| `size` | `'sm' \| 'md'` | — | sm (default): for a right column, 8 between dot and body and 10 between nodes. md: for a detail panel, 12 between dot and body and 12 between nodes. |
+| `timePlacement` | `'top' \| 'start'` | — | Where the time goes: top (default) on a line above the body; start in a column left of the dot (right aligned, tabular numbers, like the activity timeline in back-office operation logs), with time, dot and the first line of the body on the same center line. |
+| `timeWidth` | `number` | — | Width of the time column with start. Without it, the widest of the items’ times is used (measured, not estimated). |
+| `collapseAfter` | `number` | — | Collapse when there are more items than this: only the first N are laid out, with a “Show M more” row below that becomes “Collapse” in the same place once expanded (ticket handling history, activity timeline). While collapsed no connector is drawn below item N. Without it nothing collapses. |
+| `continues` | `boolean` | — | More follows the last item: it keeps its connector and spacing so it joins the next `Timeline`. When loading by page, remove it once the last page arrives. In a virtual list with one single-item `Timeline` per row, set it on every row but the last. The time and marker columns must be equally wide in every row: pass the same `timeWidth` when time is at the start, and don’t mix step markers (done, current, end, failed) with plain ones. Vertical only. Ignored when `collapseAfter` can fold the list, because the toggle row comes next. |
+| `defaultExpanded` | `boolean` | — | Whether a collapsed timeline starts expanded. Defaults to no. |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Called when it is expanded or collapsed. |
+| `orientation` | `'vertical' \| 'horizontal'` | — | horizontal: a left-to-right step bar (account opening progress, position transfer stages). Dot and title share a row, and content sits below the title, aligned with its left edge. The connector into a reached step (marker success / done) is drawn in the success color, the rest in hairline gray. Without content the title is the step name: foreground color when reached, gray when not (subtle / end / muted). With content the title is a small gray label with the value below. time, timePlacement, collapseAfter and size apply to vertical only. |
+| `connector` | `'fill' \| 'compact'` | — | Horizontal connectors: fill (default) stretches across the space between steps and can carry a gap note; compact makes each segment 20 wide and wraps when they do not fit (a stage bar in a card header). |
+| `testID` | `string` | — | Test identifier, set on the whole timeline. Each entry uses its own testID. |
 
 \* required
 

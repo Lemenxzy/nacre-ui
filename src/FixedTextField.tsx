@@ -4,15 +4,19 @@ import type { RichNodeViewProps, RichTransactionJSON } from 'nsh/base'
 import { joinText, uiText } from '../text'
 import { EscapeClose } from './Activity'
 import { CONTROL_RADIUS, controlGap, controlHeight } from './controlMetrics'
-import { FieldDetails } from './Field'
+import { FieldDetails, fieldInvalid } from './Field'
+import { warnUnnamed } from './fieldName'
+import { fieldText } from './fieldText'
+import { FirstField } from './firstField'
 import {
   FIXED_NODE, fixedTextDoc, fixedTextEnd, fixedTextLength, fixedTextSteps, guardFixedText, readFixedText, singleLine,
 } from './fixedTextEdit'
 import type { FixedTextValue } from './fixedTextEdit'
 import { createFixedTextReplay, fixedTextRange } from './fixedTextReplay'
-import { noteFieldBlur, noteFieldFocus } from './focusMemory'
-import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
+import { fieldMemory } from './focusMemory'
+import { FIELD_BOX_BASE_SHAPE, FIELD_HALO, FIELD_HALO_INVALID, FIELD_IDLE_BORDER, FIELD_PLACEHOLDER } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { TRANSITION } from './motionTokens'
 import { usePressBlock } from './pressArea'
 
 export type { FixedTextValue } from './fixedTextEdit'
@@ -22,11 +26,13 @@ export type FixedTextFieldProps = {
   fixedText: string
   /** 固定文字前后的两段字；不受控时用 defaultValue */
   value?: FixedTextValue
+  /** 不受控时的初值 */
   defaultValue?: FixedTextValue
+  /** 前后两段的字变了时调用 */
   onChange?: (value: FixedTextValue) => void
   /** 按回车 */
   onSubmit?: (value: FixedTextValue) => void
-  /** 两段都空时跟在固定文字后面的提示 */
+  /** 两段都空时跟在固定文字后面的提示；不算读屏名 */
   placeholder?: string
   /** 前后两段合计的字数上限，不含固定文字；打字和粘贴只收得下的部分 */
   maxLength?: number
@@ -34,18 +40,25 @@ export type FixedTextFieldProps = {
   counter?: boolean
   /** 计数达到此字数时换警示色，不影响输入与校验 */
   counterWarnAt?: number
-  /** 不可编辑，仍可选中和复制整句 */
+  /** 只读，和 TextField 一样：去掉描边、填写底和占位字，字不变淡，仍可选中和复制整句；两段都空时写「未填写」 */
   readOnly?: boolean
+  /** 现在还不能填：整个框降到 40%，不进 Tab 顺序。原因写在旁边 */
   disabled?: boolean
+  /** 填错了：描边换红色，读屏报「无效」。怎么改写在外面 `Field` 的 error 里；不写时跟着那条 error，同一个字段里没错的那个写 false */
   invalid?: boolean
+  /** 出现时就把光标放进来 */
   autoFocus?: boolean
   /** 同 TextField：xs 24 / sm 28（默认）/ md 32 / lg 36；写满一行后换行、框跟着长高 */
   size?: 'xs' | 'sm' | 'md' | 'lg'
   /** 框的宽度、外边距等 */
   class?: string
+  /** 测试用的标识，挂在编辑区上；外框是 `${testID}-box`，固定文字是 `${testID}-fixed` */
   testID?: string
+  /** 读屏名。放在 `Field` 里时读它的标签，可以不给；两样都没有时开发环境会在控制台提醒 */
   accessibilityLabel?: string
+  /** 得到焦点时调用 */
   onFocus?: () => void
+  /** 失去焦点时调用，适合在这时校验 */
   onBlur?: () => void
 }
 
@@ -61,9 +74,15 @@ const text = defineExtension({ name: 'text', node: { group: 'inline' } })
  */
 export function FixedTextField(props: FixedTextFieldProps) {
   const field = FieldDetails()
-  const label = () => props.accessibilityLabel ?? field?.label ?? props.placeholder
+  const invalid = () => fieldInvalid(props.invalid, field)
+  const offerFocus = FirstField()
+  const label = () => props.accessibilityLabel ?? field?.label
+  warnUnnamed('FixedTextField', label, untracked(() => props.testID))
   const size = () => props.size ?? 'sm'
-  const textSize = () => (!TOUCH && (size() === 'md' || size() === 'lg') ? TEXT_SIZE.bodyLg : TEXT_SIZE.body)
+  const textSize = () => fieldText(size())
+  // 只读：没有描边和填写底，占位换成「未填写」（同 TextField）。键盘走到时仍换点缀色描边，焦点看得见
+  const bare = () => props.readOnly === true && !props.disabled
+  const prompt = () => (props.readOnly ? uiText('ui.field.not_filled') : props.placeholder)
   const initial = untracked(() => props.value ?? props.defaultValue ?? EMPTY)
   const value = signal<FixedTextValue>({ before: singleLine(initial.before), after: singleLine(initial.after) })
   const composing = signal(false)
@@ -73,7 +92,9 @@ export function FixedTextField(props: FixedTextFieldProps) {
     <View
       testID={props.testID === undefined ? undefined : `${props.testID}-fixed`}
       accessibilityLabel={uiText('ui.fixedText.label', { text: content() })}
-      class="px-px"
+      // 块和字之间各留 1；块在最前面时左边不留，离框边和 TextField 的字一样是 13
+      class="pr-px"
+      classList={{ 'pl-px': value().before !== '' }}
       onLayout={(e) => chipWidth.set(e.bounds.size.width)}
     >
       <View class="rounded-xs bg-foreground/8 px-1">
@@ -163,6 +184,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
     if (versions.submit(tr, content(), editor.selection, guard, write) && tr.steps.length > 0) report()
   }
   editor.dispatchTransaction = commit
+  if (untracked(() => !props.disabled && !props.readOnly)) offerFocus?.(editor)
   cleanup(() => {
     editor.dispatchTransaction = null
   })
@@ -197,19 +219,27 @@ export function FixedTextField(props: FixedTextFieldProps) {
   const hint = () => joinText([
     field?.required ? uiText('ui.field.required') : '',
     field?.error || field?.description,
-    blank() && props.placeholder !== label() ? props.placeholder : '',
+    blank() && prompt() !== label() ? prompt() : '',
   ]) || undefined
   const placeholder = () => (
-    <If when={blank() && !!props.placeholder && chipWidth() > 0}>
+    <If when={blank() && !!prompt() && chipWidth() > 0}>
       <Text
-        class={`absolute right-0 truncate ${textSize()} ${LEADING} text-text-tertiary`}
+        class={`absolute right-0 truncate ${textSize()} ${LEADING} ${FIELD_PLACEHOLDER}`}
         accessible={false}
-        style={{ left: chipWidth(), top: inset(), pointerEvents: 'none' }}
+        // 块的右边自带 1，再让 3，和块隔 4，不像连在一起的一句话
+        style={{ left: chipWidth() + 3, top: inset(), pointerEvents: 'none' }}
       >
-        {props.placeholder}
+        {prompt()}
       </Text>
     </If>
   )
+
+  /** 描边与光晕，同 TextField：出错优先，其次只读 */
+  const edge = () => {
+    const idle = invalid() ? 'border-destructive' : bare() ? 'border-transparent' : FIELD_IDLE_BORDER
+    if (props.disabled) return idle
+    return invalid() ? `${idle} ${FIELD_HALO_INVALID}` : `${idle} focus-within:border-ring ${FIELD_HALO}`
+  }
 
   // 禁用：编辑器只能设成只读，仍会停 Tab，所以换成同样排版的静态文字
   const inert = () => (
@@ -221,7 +251,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
       role="textbox"
       accessibilityLabel={label()}
       accessibilityHint={hint()}
-      accessibilityState={{ disabled: true, invalid: !!props.invalid }}
+      accessibilityState={{ disabled: true, invalid: invalid() }}
       accessibilityValue={{ text: `${value().before}${props.fixedText}${value().after}` }}
     >
       <Text class={`${textSize()} ${LEADING} text-foreground`}>
@@ -235,10 +265,12 @@ export function FixedTextField(props: FixedTextFieldProps) {
   // 和 TextField 一样只在第一次出现时自动聚焦：从禁用恢复会重建编辑器，不能再抢一次焦点
   let opening = untracked(() => props.disabled !== true)
   let focused = false
+  const memory = fieldMemory()
+  memory.ref(editor)
   const blurred = () => {
     if (!focused) return
     focused = false
-    noteFieldBlur(editor)
+    memory.onBlur()
     props.onBlur?.()
   }
   const input = () => {
@@ -260,7 +292,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
       autoFocus={first && props.autoFocus}
       accessibilityLabel={label()}
       accessibilityHint={hint()}
-      accessibilityState={{ invalid: !!props.invalid }}
+      accessibilityState={{ invalid: invalid() }}
       class="flex-1 min-w-0 self-start"
       classes={{ nodes: { paragraph: `${textSize()} ${LEADING} text-foreground` } }}
       styles={{ content: padding() }}
@@ -268,7 +300,7 @@ export function FixedTextField(props: FixedTextFieldProps) {
       onCompositionChange={(e) => composing.set(e.composing)}
       onFocus={() => {
         focused = true
-        noteFieldFocus(editor)
+        memory.onFocus()
         props.onFocus?.()
       }}
       onBlur={blurred}
@@ -280,16 +312,11 @@ export function FixedTextField(props: FixedTextFieldProps) {
     <View
       ref={block}
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
-      class={`${FIELD_BOX_BASE_SHAPE} flex-row items-end ${CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
+      class={`${bare() ? `border ${TRANSITION.color}` : FIELD_BOX_BASE_SHAPE} ${edge()} flex-row items-end ${CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
       style={{ gap: controlGap(size(), 6), minHeight: controlHeight(size()) }}
       onLayout={(e) => oneLine.set(e.bounds.size.height < controlHeight(size()) + LINE_HEIGHT / 2)}
       classList={{
-        [`${FIELD_IDLE_BORDER} focus-within:border-ring focus-within:ring-ring/20`]: !props.invalid && !props.disabled,
-        [TOUCH ? 'border-transparent' : 'border-input']: !props.invalid && !!props.disabled,
-        'border-destructive focus-within:ring-2 focus-within:ring-destructive/65': props.invalid === true,
         'opacity-40': props.disabled === true,
-        // 只读：去掉可填写的底色，边框和文字不变淡
-        'bg-transparent': props.readOnly === true && !props.disabled,
         'px-(--field-inset-xs)': size() === 'xs',
         'px-(--field-inset-sm)': size() === 'sm',
         'px-(--field-inset-md)': size() === 'md',

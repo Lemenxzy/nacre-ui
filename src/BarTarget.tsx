@@ -1,26 +1,22 @@
 import { Canvas, Text, View, cleanup, computed, createAnimatedValue, effect, reduceMotion, signal, untracked } from 'nsh'
 import { joinText, uiText } from '../text'
 import type { BarListItem, BarListProps, BarTarget } from './BarList'
-import { CHART_LINE, DRAW_IN, chartGap, chartInk, smallTextWidth } from './chartKit'
+import { useSurfaceFill } from './cardSurface'
+import { CHART_DIM_CLASS, CHART_HIT, CHART_LINE, DRAW_IN, barTipRadius, chartFill, chartFillClass, chartGap, chartInk, smallTextWidth } from './chartKit'
+import type { ChartPaint } from './chartKit'
 import { MORPH, createSwap, glide } from './chartMotion'
 import { SeriesLegend } from './chartParts'
 import { TAG_HEIGHT, misses } from './comboGeometry'
 import { themedRadius } from './controlMetrics'
-import { textTooltip } from './HelpTip'
-import { FOCUS_RING } from './motion'
+import { fullText } from './fullText'
+import { FOCUS_OUTLINE } from './motion'
 import { TRANSITION, staggerDelay } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
 
-export const BAR_FILL = {
-  brand: 'bg-brand',
-  /** 主题色淡一档：同一方向上次一级的那档（「满意」之于「超级满意」） */
-  soft: 'bg-brand/40',
-  neutral: 'bg-chart-neutral',
-  warning: 'bg-warning',
-  destructive: 'bg-destructive',
-} as const
-
-const ROW = 28
+/** 一行的高。手机上够手指点，和不带目标线的横条一样疏 */
+const ROW = Math.max(28, CHART_HIT)
+/** 悬停、按下的底上下各收进这么多，相邻两行的底不贴在一起 */
+const INSET = 2
 const BAR = 12
 /** 牌子和第一行之间 */
 const HEAD = TAG_HEIGHT + 6
@@ -46,19 +42,23 @@ export function BarTargetList(props: BarListProps & { target: BarTarget; active:
   const left = () => nameW() + GAP.name
   const track = () => Math.max(0, width() - left() - GAP.value - valueW() - (trailing() ? GAP.value + trailingW() : 0))
   /** 条都用默认色时，图例才说得清「达标」是什么颜色 */
-  const plain = () => props.items.every((item) => !item.color && (item.tone ?? 'brand') === 'brand')
+  const plain = () => props.items.every((item) => !item.color && item.series === undefined && !item.soft && (item.tone ?? 'brand') === 'brand')
+  /** 没达标的整条换警示色；否则颜色只在数值上，图例不用解释条的颜色 */
+  const tinted = () => props.target.missed !== 'value'
   const missName = () => uiText(props.target.goal === 'below' ? 'ui.chart.over' : 'ui.chart.under', { label: props.target.label })
   return (
     <View testID={props.testID} class={props.class} style={{ gap: 8 }} onMouseLeave={() => props.onEnter(null)}>
-      <SeriesLegend
-        testID={props.testID && `${props.testID}-legend`}
-        onToggle={() => {}}
-        items={[
-          ...(plain() ? [{ key: 'met', name: uiText('ui.chart.met'), color: chartInk('brand'), shape: 'bar' as const }] : []),
-          { key: 'missed', name: missName(), color: chartInk('destructive'), shape: 'bar' },
-          { key: 'target', name: `${props.target.label} ${props.target.goal === 'below' ? '≤' : '≥'} ${props.target.value}`, color: chartInk('muted-foreground'), shape: 'dash' },
-        ]}
-      />
+      <If when={props.legend !== false}>
+        <SeriesLegend
+          testID={props.testID && `${props.testID}-legend`}
+          onToggle={() => {}}
+          items={[
+            ...(plain() && tinted() ? [{ key: 'met', name: uiText('ui.chart.met'), color: chartFill({ tone: 'brand' }), shape: 'bar' as const }] : []),
+            ...(tinted() ? [{ key: 'missed', name: missName(), color: chartInk('destructive'), shape: 'bar' as const }] : []),
+            { key: 'target', name: `${props.target.label} ${props.target.goal === 'below' ? '≤' : '≥'} ${props.target.value}`, color: chartInk('muted-foreground'), shape: 'dash' },
+          ]}
+        />
+      </If>
       <View style={{ height: HEAD + props.items.length * ROW }} onLayout={(e) => width.set(e.bounds.size.width)}>
         <Each of={props.items} key={(item) => item.key}>
           {(item, index) => (
@@ -66,6 +66,7 @@ export function BarTargetList(props: BarListProps & { target: BarTarget; active:
               item={item()}
               index={index()}
               bad={missed(props.target, item().ratio)}
+              tinted={tinted()}
               note={missName()}
               mark={props.target.goal === 'below' ? '▲' : '▼'}
               nameW={nameW()}
@@ -90,6 +91,7 @@ type RowProps = {
   item: BarListItem
   index: number
   bad: boolean
+  tinted: boolean
   note: string
   mark: string
   nameW: number
@@ -106,6 +108,8 @@ function TargetRow(props: RowProps) {
   const shift = createAnimatedValue(-10000)
   const y = createAnimatedValue(HEAD + untracked(() => props.index) * ROW)
   const moving = signal(false)
+  const surfaceFill = useSurfaceFill()
+  const name = fullText(() => props.item.label)
   // 数值、记号和颜色一起换：先淡掉，等条走到后半程再以新值出现，不会条还没到就写着新数
   const value = createSwap(
     () => [{ text: props.item.value, bad: props.bad }],
@@ -113,17 +117,21 @@ function TargetRow(props: RowProps) {
     (a, b) => a[0].text === b[0].text && a[0].bad === b[0].bad,
   )
   const shown = () => value.shown()[0] ?? { text: props.item.value, bad: props.bad }
+  /** 条露出来多长。有量就至少露出 4，免得 1 个和 0 个看起来一样 */
+  const length = () => {
+    const ratio = unit(props.item.ratio)
+    return ratio > 0 ? Math.max(4, ratio * props.track) : 0
+  }
   let width = 0
   effect(() => {
     const full = props.track
-    const ratio = unit(props.item.ratio)
+    const shown = length()
     if (full <= 0) return
     untracked(() => {
       const first = width === 0
       const resized = !first && width !== full
       width = full
-      // 有量就至少露出 4，免得 1 个和 0 个看起来一样
-      const to = (ratio > 0 ? Math.max(4, ratio * full) : 0) - full
+      const to = shown - full
       if (reduceMotion() || resized) return shift.set(to)
       if (first) shift.set(-full)
       void shift.timing(to, first ? { ...DRAW_IN, delay: staggerDelay(props.index) } : MORPH)
@@ -142,25 +150,29 @@ function TargetRow(props: RowProps) {
     clearTimeout(settle)
     settle = setTimeout(() => moving.set(false), MORPH.duration * 2)
   })
-  const tone = () => (props.bad ? 'destructive' : props.item.tone ?? 'brand')
-  const own = () => (props.bad ? undefined : props.item.color)
+  const alarm = () => props.bad && props.tinted
+  const paint = (): ChartPaint => (alarm() ? { tone: 'destructive' } : props.item)
+  const own = () => (alarm() ? undefined : props.item.color)
+  const tip = () => barTipRadius(length(), themedRadius(4))
   return (
-    <View class="absolute -left-1 -right-1 top-0" classList={{ 'bg-card': moving() }} style={{ height: ROW, paddingVertical: 2, transform: [{ translateY: y }] }} onMouseEnter={props.onEnter}>
+    <View class="absolute -left-1 -right-1 top-0" style={{ ...(moving() ? surfaceFill() : {}), height: ROW, paddingVertical: INSET, transform: [{ translateY: y }] }} onMouseEnter={props.onEnter}>
       <View
         testID={props.item.testID}
         accessible
         role={props.onOpen ? 'button' : 'text'}
         focusable={props.onOpen !== undefined}
-        accessibilityLabel={joinText([`${props.item.label} ${props.item.value}`, props.item.trailing, props.bad ? props.note : uiText('ui.chart.met')])}
+        accessibilityLabel={joinText([`${props.item.label} ${props.item.value}`, props.item.trailing, props.bad ? props.note : uiText('ui.chart.target_met')])}
         onPress={props.onOpen ? () => props.onOpen!(props.item.key) : undefined}
-        class={`flex-1 flex-row items-center px-1 rounded-(--r-detail-sm) ${TRANSITION.state} ${FOCUS_RING}`}
-        classList={{ 'hover:bg-hover-tint': props.onOpen !== undefined, 'opacity-45': props.dimmed, 'opacity-100': !props.dimmed }}
+        hitSlop={props.onOpen ? { top: INSET, bottom: INSET } : undefined}
+        class={`flex-1 flex-row items-center px-1 rounded-(--r-detail-sm) ${TRANSITION.color} ${FOCUS_OUTLINE}`}
+        classList={{ 'hover:bg-hover-tint active:bg-selected-tint': props.onOpen !== undefined }}
       >
-        <Text class={`shrink-0 truncate ${TEXT_SIZE.small} text-text-secondary`} style={{ width: props.nameW, marginRight: GAP.name }} tooltip={textTooltip(props.item.label)}>
+        <Text class={`shrink-0 truncate ${TEXT_SIZE.small} text-text-secondary`} style={{ width: props.nameW, marginRight: GAP.name }} tooltip={name.tip()} onTextLayout={name.onTextLayout}>
           {props.item.label}
         </Text>
-        <View class="flex-1 overflow-hidden bg-chart-track" style={{ height: BAR, borderRadius: themedRadius(3) }}>
-          <View class={`absolute inset-0 ${TRANSITION.color} ${own() ? '' : BAR_FILL[tone()]}`} style={{ borderRadius: themedRadius(3), backgroundColor: own(), transform: [{ translateX: shift }] }} />
+        {/* 指着别的行时只淡这一块，名称和数值照旧（组件标准 4.1） */}
+        <View testID={props.item.testID && `${props.item.testID}-bar`} class={`flex-1 overflow-hidden bg-chart-track ${TRANSITION.fade}`} classList={{ [CHART_DIM_CLASS]: props.dimmed, 'opacity-100': !props.dimmed }} style={{ height: BAR, borderRadius: themedRadius(4) }}>
+          <View class={`absolute inset-0 ${TRANSITION.color} ${own() ? '' : chartFillClass(paint())}`} style={{ borderRadius: themedRadius(4), borderTopRightRadius: tip(), borderBottomRightRadius: tip(), backgroundColor: own(), transform: [{ translateX: shift }] }} />
         </View>
         <View class="shrink-0 flex-row items-center justify-end" style={{ width: props.valueW, marginLeft: GAP.value, gap: Math.max(2, chartGap() - 2), opacity: value.opacity }}>
           <If when={shown().bad}>
@@ -206,7 +218,7 @@ function TargetLine(props: { x: number; to: number; height: number; text: string
           }}
         />
       </View>
-      <View testID={props.testID} class="absolute left-0 top-0 items-center justify-center border border-border bg-muted" style={{ width: w(), height: TAG_HEIGHT, borderRadius: themedRadius(3), transform: [{ translateX: tag }] }}>
+      <View testID={props.testID} class="absolute left-0 top-0 items-center justify-center border border-border bg-muted" style={{ width: w(), height: TAG_HEIGHT, borderRadius: themedRadius(4), transform: [{ translateX: tag }] }}>
         <Text class={`${TEXT_SIZE.caption} font-medium text-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.text}</Text>
       </View>
     </View>

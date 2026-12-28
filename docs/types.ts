@@ -22,6 +22,11 @@ export type DocExample = {
   touch?: string
   /** 预览区撑满宽度（表格这类没有固有宽度的组件）；默认按内容宽、靠左 */
   wide?: boolean
+  /**
+   * 状态总表（组件标准 §17）：外观、尺寸、状态每种组合摆一格，用 docs/StateGrid.tsx 排。只看长相：
+   * 不给展示代码，Markdown、llms.txt 和 MCP 里也不出；放不下时预览区横向滚
+   */
+  states?: boolean
   /** 消息流主示例沿用消息行自己的边距，从阅读区域顶部铺开。 */
   layout?: 'thread'
 }

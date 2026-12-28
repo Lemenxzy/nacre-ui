@@ -215,7 +215,7 @@ export function glide(value: AnimatedValue, to: number, animate = true) {
   else value.set(to)
 }
 
-/** 悬停的底色、读数、数值标签让位 */
+/** 淡入淡出：默认 150ms，减少动态效果时直接到位。悬停的底色、读数、数值标签让位都用它 */
 export function fade(value: AnimatedValue, to: number, options: { duration?: number; delay?: number } = {}) {
   if (untracked(reduceMotion)) value.set(to)
   else value.timing(to, { duration: DURATION.fast, easing: [...EASE.enter], ...options }).catch(() => {})

@@ -8,7 +8,7 @@ mount(() => {
   const columns = Array.from({ length: 28 }, (_, i) => ({ key: `c${i}`, title: `列 ${i + 1}` }))
   return (
     <View class="flex-1 p-4 bg-background">
-      <ColumnSettingsButton columns={columns} value={settings()} onChange={settings.set} onReset={() => settings.set({})} density={density} onDensity={(next) => density.set(next)} />
+      <ColumnSettingsButton columns={columns} value={settings()} onChange={settings.set} onReset={() => settings.set({})} density={density()} onDensityChange={(next) => density.set(next)} />
     </View>
   )
 })

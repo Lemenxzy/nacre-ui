@@ -1,8 +1,12 @@
-import { Canvas, Image, OffscreenCanvas, View, effect, signal, untracked } from 'nsh'
+import { Canvas, Image, OffscreenCanvas, Text, View, effect, signal, untracked } from 'nsh'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { Icon } from './Icon'
 import { Slider } from './Choice'
 import { avatarRadius } from './avatarShape'
+import { FOCUS_OUTLINE } from './motion'
+import { TEXT_SIZE, TOUCH } from './textSize'
+import { uiText } from '../text'
 
 /** 裁剪区的边长（点）：正方形，里面一个贴边的圆（头像的形状） */
 const VIEW = 280
@@ -11,6 +15,12 @@ const PREVIEWS = [64, 32] as const
 /** 遮罩的圆角：按大预览的圆角等比放大到裁剪区（圆头像即半边长），看到的就是头像最后的样子 */
 const MASK_RADIUS = (VIEW * avatarRadius(PREVIEWS[0]).px) / PREVIEWS[0]
 const MAX_ZOOM = 4
+/** 方向键一次移多少点，按住 Shift 移 10 */
+const NUDGE = 1
+const NUDGE_FAST = 10
+const ARROWS: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+/** 裁剪区自己用掉的键，不让对话框跟着滚 */
+const ARROW_KEYS = ['left', 'right', 'up', 'down', 'shift+left', 'shift+right', 'shift+up', 'shift+down']
 
 /** 裁剪结果：原图像素坐标里的一个正方形 */
 export type CropRect = { x: number; y: number; size: number }
@@ -18,34 +28,44 @@ export type CropRect = { x: number; y: number; size: number }
 export type AvatarCropperProps = {
   /** 要裁的图（`URL.createObjectURL(file)` 或网址）；null 时对话框关着 */
   src: string | null
-  /** 文案由调用方给（库不碰 i18n） */
+  /** 对话框标题。这里的文案都由调用方给，库不碰 i18n */
   title: string
+  /** 确认按钮的字（「使用」） */
   confirmLabel: string
+  /** 取消按钮的字 */
   cancelLabel: string
+  /** 缩放滑条的读屏名（「缩放」） */
   zoomLabel: string
   /** 裁剪区的读屏名（「拖动调整位置」） */
   areaLabel: string
   /** 标题下的一行说明（格式、大小） */
   hint?: string
-  /** 确认后调用方在上传：按钮转圈、不可再关 */
+  /** 确认后调用方在上传：确认钮转圈，图不再跟着动。取消、Esc、点外面照常能用，都走 onCancel，由调用方中断上传 */
+  loading?: boolean
+  /** @deprecated 用 loading */
   busy?: boolean
+  /** 要关掉（取消、Esc、点外面）。上传中也会来：中断上传，再把 src 设成 null */
   onCancel: () => void
+  /** 按了确认：给原图像素里的正方形，交给 `renderCrop` 出图 */
   onConfirm: (crop: CropRect) => void
+  /** 测试用的标识，挂在对话框上；里面是 `${testID}-area`、`-zoom`、`-confirm`、`-cancel`、`-broken` */
   testID?: string
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /**
- * 头像裁剪（上传前）：280 见方的裁剪区里图按短边铺满，拖动调位置、滑条放大（1–4 倍，绕中心缩放），圆形遮罩外压暗；
+ * 头像裁剪（上传前）：280 见方的裁剪区里图按短边铺满，拖动或用方向键调位置、滑条放大（1–4 倍，绕中心缩放），圆形遮罩外压暗；
  * 右边两个预览实际显示大小。确认回调给原图像素里的正方形，交给 `renderCrop` 出图。
  * 图拖不出裁剪区：任何时候遮罩里都没有空白
  */
 export function AvatarCropper(props: AvatarCropperProps) {
   const natural = signal<{ width: number; height: number } | null>(null)
+  const broken = signal(false)
   const zoom = signal(1)
   const offset = signal({ x: 0, y: 0 })
   let grab = { x: 0, y: 0, ox: 0, oy: 0 }
+  const loading = () => (props.loading ?? props.busy) === true
 
   // 短边铺满裁剪区的基础倍率
   const base = () => {
@@ -65,6 +85,7 @@ export function AvatarCropper(props: AvatarCropperProps) {
     const src = props.src
     untracked(() => {
       natural.set(null)
+      broken.set(false)
       zoom.set(1)
       offset.set({ x: 0, y: 0 })
     })
@@ -77,12 +98,22 @@ export function AvatarCropper(props: AvatarCropperProps) {
         const { width, height } = shown()
         place((VIEW - width) / 2, (VIEW - height) / 2)
       },
-      // 读不到尺寸（图坏了）：按正方形处理，确认时仍给整张图
-      () => natural.set({ width: VIEW, height: VIEW }),
+      // 读不到尺寸（图坏了，或者系统不认这种格式）：说一声；按正方形处理，确认时仍给整张图，由服务端判断收不收
+      () => {
+        if (props.src !== src) return
+        broken.set(true)
+        natural.set({ width: VIEW, height: VIEW })
+      },
     )
   })
 
+  /** 用户在调：裁好的那块已经交出去上传了，这时再挪只会让人以为改到了 */
+  const move = (x: number, y: number) => {
+    if (!loading()) place(x, y)
+  }
+
   const setZoom = (next: number) => {
+    if (loading()) return
     const before = zoom()
     const center = VIEW / 2
     const { x, y } = offset()
@@ -120,14 +151,13 @@ export function AvatarCropper(props: AvatarCropperProps) {
       title={props.title}
       description={props.hint}
       width="md"
-      dismissible={props.busy !== true}
       onClose={() => props.onCancel()}
       footer={
         <>
-          <Button size="md" variant="plain" testID={props.testID ? `${props.testID}-cancel` : undefined} disabled={props.busy} onPress={() => props.onCancel()}>
+          <Button size="md" variant="ghost" testID={props.testID ? `${props.testID}-cancel` : undefined} onPress={() => props.onCancel()}>
             {props.cancelLabel}
           </Button>
-          <Button size="md" variant="primary" testID={props.testID ? `${props.testID}-confirm` : undefined} loading={props.busy} onPress={() => props.onConfirm(crop())}>
+          <Button size="md" variant="primary" testID={props.testID ? `${props.testID}-confirm` : undefined} loading={loading()} onPress={() => props.onConfirm(crop())}>
             {props.confirmLabel}
           </Button>
         </>
@@ -137,14 +167,24 @@ export function AvatarCropper(props: AvatarCropperProps) {
         <View class="gap-3">
           <View
             testID={props.testID ? `${props.testID}-area` : undefined}
+            role="group"
             accessibilityLabel={props.areaLabel}
-            class="rounded-lg overflow-hidden bg-muted"
+            accessibilityHint={TOUCH ? undefined : uiText('ui.avatar.crop_keys')}
+            focusable
+            captureKeys={ARROW_KEYS}
+            onKeyDown={(e) => {
+              const arrow = ARROWS[e.key]
+              if (!arrow) return
+              const step = e.modifiers.shift ? NUDGE_FAST : NUDGE
+              move(offset().x + arrow[0] * step, offset().y + arrow[1] * step)
+            }}
+            class={`rounded-lg overflow-hidden bg-muted ${FOCUS_OUTLINE}`}
             style={{ width: VIEW, height: VIEW, cursor: 'grab' }}
             onStartShouldSetResponder={() => true}
             onResponderGrant={(e) => {
               grab = { x: e.pageX, y: e.pageY, ox: offset().x, oy: offset().y }
             }}
-            onResponderMove={(e) => place(grab.ox + e.pageX - grab.x, grab.oy + e.pageY - grab.y)}
+            onResponderMove={(e) => move(grab.ox + e.pageX - grab.x, grab.oy + e.pageY - grab.y)}
           >
             <If when={props.src}>{picture(VIEW)}</If>
             {/* 遮罩外压暗、边上一圈细白线：遮罩画在图上面，不接指针 */}
@@ -165,8 +205,14 @@ export function AvatarCropper(props: AvatarCropperProps) {
                 cx.stroke()
               }}
             />
+            <If when={broken()}>
+              <View class="absolute inset-0 items-center justify-center gap-2 px-6 bg-muted" style={{ pointerEvents: 'none' }}>
+                <Icon name="image" size={20} color="muted-foreground" />
+                <Text testID={props.testID ? `${props.testID}-broken` : undefined} role="alert" class={`${TEXT_SIZE.small} text-center text-muted-foreground`}>{uiText('ui.avatar.crop_broken')}</Text>
+              </View>
+            </If>
           </View>
-          <Slider testID={props.testID ? `${props.testID}-zoom` : undefined} label={props.zoomLabel} min={1} max={MAX_ZOOM} step={0.01} value={zoom()} onChange={setZoom} />
+          <Slider testID={props.testID ? `${props.testID}-zoom` : undefined} accessibilityLabel={props.zoomLabel} min={1} max={MAX_ZOOM} step={0.01} value={zoom()} onChange={setZoom} />
         </View>
         <View class="flex-1 min-w-0 gap-4 items-center pt-2">
           <Each of={[...PREVIEWS]} key={(size) => size}>

@@ -37,7 +37,13 @@ test('触控端：级联逐级下钻，返回回上一级，选叶子写回路�
   await app.press('id:category-option-out')
   await app.waitFor('id:category-sheet', { state: 'gone' })
   await app.waitUntil(() => app.texts().includes('|fund/out|'))
+  // 重新打开停在已选项那一级；退一级，走过的那一行也打着勾，排在箭头前面（原先只有一个圆点）
   await app.press('id:category')
+  await app.waitFor('id:category-back')
+  await app.press('id:category-back')
+  await app.waitFor('id:category-option-fund >> id:category-path')
+  expect(app.count('id:category-path')).toBe(1)
+  expect(app.accessibility('id:category-option-fund')?.role).toBe('button')
   await app.press('id:category-clear')
   await app.waitUntil(() => app.texts().includes('||'))
 })
@@ -54,6 +60,29 @@ test('触控端：多选逐行打勾，「完成」才交，「取消」放弃',
   await app.press('id:tags-option-b')
   await app.press('id:tags-apply')
   await app.waitUntil(() => app.texts().includes('||b'))
+})
+
+// 方框原先在行尾，单选、多选看不出来
+test('触控端：能选几个的行，方框在文字左边，没选的也画，勾前勾后文字不挪；只能选一个的没有方框', async () => {
+  const app = await openAs('ios')
+  await app.press('id:tags-trigger')
+  await app.waitFor('id:tags-option-a')
+  const x = (id: string) => app.layout(`id:tags-option-${id}`)!.x
+  const parts = (id: string, name: string) => [app.layout(`id:tags-option-${id}-box`)!.x, app.layout(`id:tags-option-${id} >> text:${name}`)!.x]
+  const before = [parts('a', '甲'), parts('b', '乙')]
+  expect(before[0]).toEqual(before[1])
+  expect(before[0][0] - x('a')).toBe(16)
+  expect(before[0][1]).toBeGreaterThan(before[0][0] + 22)
+  const paint = () => app.viewStyle('id:tags-option-a-box')?.backgroundColor
+  const empty = paint()
+  await app.press('id:tags-option-a')
+  await app.waitUntil(() => paint() !== empty)
+  expect([parts('a', '甲'), parts('b', '乙')]).toEqual(before)
+  await app.press('id:tags-cancel')
+  await app.waitFor('id:tags', { state: 'gone' })
+  await app.press('id:status-trigger')
+  await app.waitFor('id:status-list-option-done')
+  expect(app.shows('id:status-list-option-done-box')).toBe(false)
 })
 
 test('触控端：多选「清空」只清草稿，确认后才交空值', async () => {
@@ -85,6 +114,21 @@ test('触控端：HelpTip 点一下弹系统提示框显示说明', async () => 
   await app.press('id:help')
   await app.waitUntil(() => app.dialogs().length === 1)
   expect(app.dialogs()[0].message).toBe('近 30 天的平均首响时长')
+})
+
+test('触控端：级联默认撑满一行、有底；variant="ghost" 没有底，按内容收窄，字对齐左缘，按下一样弹面板', async () => {
+  const app = await open('./fixtures/touch-cascader-variants.tsx', { platform: 'ios', width: 390, height: 844 })
+  const field = app.layout('id:field')!
+  expect([field.x, field.width]).toEqual([24, 342])
+  expect(app.viewStyle('id:field')?.backgroundColor).toBeDefined()
+  expect(app.layout('id:ghost')!.width).toBeLessThan(180)
+  expect(app.viewStyle('id:ghost')?.backgroundColor).toBeUndefined()
+  // 底看不见，留白挂到外面去，看到的字和上面那个框的左缘对齐
+  expect(app.layout('id:ghost >> text:资金 / 入金')!.x).toBe(24)
+  // 读屏念的是外面那层：还没选的念占位，没给占位就只念名字
+  expect(['问题分类：资金 / 入金', '处理结果：请选择', '来源渠道'].map((name) => app.count(`label:${name}`))).toEqual([4, 2, 2])
+  await app.press('id:ghost')
+  await app.waitFor('text:出金')
 })
 
 test('触控端：值行点开受控的级联面板，选中写回值行；多行输入到上限为止、计数跟着走', async () => {

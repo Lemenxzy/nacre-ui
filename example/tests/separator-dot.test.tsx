@@ -42,6 +42,18 @@ test('只换文字：圆点不重建，操作数不随段数增加；段数变�
   expect(app.shows(`text:${separatedTextContent(['待回复 3', '最长等待 2 秒', '香港'], true)}`)).toBe(true)
 })
 
+test('放不下会出省略号的文字（计时、胶囊）每秒换字：不拿新字比旧排版，不为它建一次提示再拆掉', async () => {
+  const app = await open('./fixtures/ticking-text.tsx', { platform: 'macos', width: 600, height: 400, clock: {} })
+  await app.waitFor('id:ticking-short')
+  await app.wait(1000)
+  const before = app.workCounts().ops
+  await app.press('id:tick-short')
+  await app.wait(1000)
+  // 两行字各换一次。误判成截断时每行要多建、多拆一个提示，这里是 40 多个操作
+  expect(app.workCounts().ops - before).toBeLessThanOrEqual(12)
+  expect(app.accessibility('id:ticking-short')!.name).toBe('话后处理，剩余 59 秒')
+})
+
 test('读屏：圆点不进读屏树，名字是各段用当前语言的逗号连起来；有元素段时用调用方给的名字', async () => {
   const app = await fixture()
   await app.waitFor('id:skip')

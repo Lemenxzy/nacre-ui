@@ -1,10 +1,10 @@
 import { Text, View, mount, signal } from 'nsh'
 import {
-  Alert, Avatar, Badge, Button, Disclosure, EmptyState, ListRow, MediaButton, Pager, SectionHeader, SelectTrigger, Sidebar, SidebarItem, SidebarStatusEntry,
+  Alert, Avatar, Badge, Button, Disclosure, DropdownMenu, EmptyState, FilterBar, ListRow, MediaButton, PageIntro, Pager, Popover, SectionHeader, SelectTrigger, Sidebar, SidebarItem, SidebarStatusEntry,
   StatCard, StatStrip, Tabs, TextField, ToolbarButton,
 } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
-import { ComposerFrame } from 'nacre-ui/chat'
+import { ChatBubble, ChatMessage, ComposerFrame } from 'nacre-ui/chat'
 
 /** 每个插槽放一个探针：组件函数跑一次记一次。插槽内容只该建一次（`<If when={props.x}>{props.x}</If>` 会读两次、建两份） */
 const counts = signal<Record<string, number>>({})
@@ -24,6 +24,7 @@ function ConditionalAction() {
 mount(() => (
   <View class="p-4 gap-4 flex-1 bg-background">
     <SectionHeader title="section" icon={<Probe name="section-icon" />} extra={<Probe name="section-extra" />} action={<Probe name="section-action" />} />
+    <PageIntro title="intro" leading={<Probe name="intro-leading" />} aside={<Probe name="intro-aside" />}><Probe name="intro-children" /></PageIntro>
     <ListRow title="row" leading={<Probe name="row-leading" />} trailing={<Probe name="row-trailing" />} actions={<Probe name="row-actions" />} />
     <StatStrip items={[{ label: 'a', value: '1' }]} trailing={<Probe name="strip-trailing" />} />
     <EmptyState title="empty" illustration={<Probe name="empty-illustration" />} action={<Probe name="empty-action" />} />
@@ -44,13 +45,24 @@ mount(() => (
       <SelectTrigger value="v" trailing={<Probe name="select-trailing" />} />
     </View>
     <CallPanelHeader title="call" actions={<Probe name="call-actions" />} />
-    <ComposerFrame stacked footer={<Probe name="composer-footer" />} />
+    <ComposerFrame orientation="vertical" accessibilityLabel="消息" footer={<Probe name="composer-footer" />} />
+    {/* 自带编辑器的：给没给只看有没有这个属性，不能为了判断先建一份 */}
+    <ComposerFrame orientation="vertical" accessibilityLabel="消息"><Probe name="composer-children" /></ComposerFrame>
+    <View class="flex-row gap-2">
+      <Popover open={false} onOpenChange={() => {}} trigger={<Button><Probe name="popover-trigger" /></Button>}><Text>popover</Text></Popover>
+      <DropdownMenu items={() => []} trigger={<Button><Probe name="menu-trigger" /></Button>} />
+    </View>
+    <FilterBar variant="collapsed" fields={[{ key: 'id', label: 'ID', type: 'text' }]} values={{}} onChange={() => {}} leading={<Probe name="filter-leading" />} />
     {/* 横排没有底栏：footer 不该建 */}
-    <ComposerFrame footer={<Probe name="composer-inline-footer" />} />
-    <TextField trailing={<Probe name="text-trailing" />} />
-    <TextField multiline trailing={<Probe name="text-m-trailing" />} footer={<Probe name="text-m-footer" />} />
+    <ComposerFrame accessibilityLabel="消息" footer={<Probe name="composer-inline-footer" />} />
+    <ChatMessage side="incoming" first last avatar={<Probe name="chat-avatar" />} leading={<Probe name="chat-leading" />} actions={<Probe name="chat-actions" />} actionsVisible
+      below={<Probe name="chat-below" />} footer={<Probe name="chat-footer" />}>
+      <ChatBubble side="incoming" first last author="Ann" status={<Probe name="bubble-status" />} quote={<Probe name="bubble-quote" />}><Probe name="bubble-children" /></ChatBubble>
+    </ChatMessage>
+    <TextField accessibilityLabel="单行" trailing={<Probe name="text-trailing" />} />
+    <TextField accessibilityLabel="多行" multiline trailing={<Probe name="text-m-trailing" />} footer={<Probe name="text-m-footer" />} />
     {/* 单行没有 footer：不该建 */}
-    <TextField footer={<Probe name="text-single-footer" />} />
+    <TextField accessibilityLabel="单行没有底栏" footer={<Probe name="text-single-footer" />} />
     <Pager page={1} pageSize={20} total={40} onPage={() => {}} leading={<Probe name="pager-leading" />} />
     <View class="flex-row h-24">
       <Sidebar header={<Probe name="sidebar-header" />}>

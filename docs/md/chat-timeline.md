@@ -12,7 +12,7 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ## 日期与未读分界
 
-桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 在打开会话时的首条未读客户消息前显示一行居中的次要文字，两侧留白。分隔后的消息传 first 和 afterSeparator，在组首气泡外写组头并沿用分隔后的间距。
+桌面换天时插入 ChatDatePill，两侧细线夹日期。ChatUnreadDivider 在打开会话时的首条未读客户消息前写一行主题色的字，两边各一段 2pt 短线，扫一眼能和日期分开。分隔后的消息传 first 和 afterSeparator，在组首气泡外写组头并沿用分隔后的间距。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -26,8 +26,8 @@ export function ChatTimelineUsage() {
     <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
       avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
       {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
-      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
-        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label="已读" /> : undefined}>
+      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : '我') : undefined} time={time}
+        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="已读" /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
@@ -52,7 +52,7 @@ export function ChatTimelineUsage() {
 
 ### 首屏与历史分页
 
-空列表等待首次加载时显示 ChatTimelineSkeleton 的三条交错气泡。已有消息时，向上加载让 variant="earlier" 只在列表顶部占一行。首次加载结束且列表仍空时，应用显示空状态。
+空列表等待首次加载时显示 ChatTimelineSkeleton 的三条交错气泡，头像、组头、气泡的位置和真实消息一样，数据到了不跳。已有消息时，向上加载让 variant="earlier" 只在列表顶部占一行。首次加载结束且列表仍空时，应用显示空状态。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -63,7 +63,7 @@ export function ChatTimelineLoading() {
   return (
     <View class="w-full max-w-120 gap-3">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>初次加载</Text>
-      <View class="h-64 rounded-lg border border-border">
+      <View class="h-64 rounded-xl border border-border">
         <ChatTimelineSkeleton testID="demo-timeline-loading" />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>加载更早消息</Text>
@@ -93,19 +93,21 @@ export function ChatTimelineNotice() {
 
 ### 回到最新
 
-在历史位置收到对方消息时，ChatJumpToLatestButton 累加计数。回到底部会清零，再次离开时只有箭头。如果当前仅加载了某条消息附近的记录，应用先重新加载最新一页再滚到底部。
+在历史位置收到对方消息时，ChatJumpToLatestButton 累加计数。字写在 label，按钮做什么写在 accessibilityLabel。回到底部会清零，再次离开时只有箭头，是一颗 32 的圆钮。如果当前仅加载了某条消息附近的记录，应用先重新加载最新一页再滚到底部。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE } from 'nacre-ui'
 import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)
   const fresh = signal(3)
+  let scrollUp: ViewRef | undefined
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-xl border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
           ? '正在看历史消息'
           : '已到最新消息'}</Text>
@@ -113,21 +115,26 @@ export function ChatTimelineJump() {
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
-          label="回到底部"
-          text={fresh() > 0 ? `${fresh()} 条新消息` : undefined}
+          accessibilityLabel="回到底部"
+          label={fresh() > 0 ? `${fresh()} 条新消息` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)
           }}
+          returnFocus={() => scrollUp}
         />
       </View>
       <View class="flex-row gap-2">
-        <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
+        <Button size="xs" testID="demo-jump-away" viewRef={(node) => (scrollUp = node)} onPress={() => away.set(true)}>
           往上翻
         </Button>
         <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           来一条新消息
         </Button>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground mt-2`}>没有新消息时只有箭头</Text>
+      <View class="relative w-full max-w-120 h-14 rounded-xl border border-border bg-background">
+        <ChatJumpToLatestButton testID="demo-jump-arrow" visible accessibilityLabel="回到底部" onPress={() => {}} />
       </View>
     </View>
   )
@@ -143,7 +150,9 @@ export function ChatTimelineJump() {
 ## 无障碍
 
 - 日期、未读分界和系统记录均保留可读取的文字。
-- label 提供按钮的读屏名与悬停提示；text 仅控制可见的计数文案。
+- 有计数时按钮读「3 条新消息，回到底部」，没有计数时读「回到底部」。
+- 用键盘按了「回到底部」，按钮淡出，焦点交给 returnFocus：最后一条消息，或者输入框。
+- 加载占位只报一次「加载中…」，灰条不进读屏。
 
 ## 该用 / 不该用
 
@@ -165,9 +174,10 @@ export function ChatTimelineJump() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `inset` | `number` | `16` |  |
+| `label` * | `string` | — | 日期文字，由应用按时区和语言写好：「今天」「11-23」 |
+| `inset` | `number` | — | 左右内边距，和消息行的 `inset` 一致；手机居中摆，不用给 |
+| `class` | `string` | — | 根节点的布局类（外边距），不改颜色 |
+| `testID` | `string` | — | 整行的 testID |
 
 \* 必填
 
@@ -175,9 +185,9 @@ export function ChatTimelineJump() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `label` * | `string` | — | 提示文字，可以多行：「已创建工单」 |
+| `class` | `string` | — | 根节点的布局类（外边距）；和上下消息的间距由时间线决定，不改颜色 |
+| `testID` | `string` | — | 整块的 testID |
 
 \* 必填
 
@@ -185,9 +195,10 @@ export function ChatTimelineJump() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `inset` | `number` | `16` |  |
+| `label` * | `string` | — | 分界上的字：「以下为新消息」 |
+| `inset` | `number` | — | 左右内边距，和消息行的 `inset` 一致 |
+| `class` | `string` | — | 根节点的布局类（外边距），不改颜色 |
+| `testID` | `string` | — | 整行的 testID |
 
 \* 必填
 
@@ -195,13 +206,16 @@ export function ChatTimelineJump() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `visible` * | `boolean` | — |  |
-| `label` * | `string` | — | 读屏名与悬停提示，如「回到底部」 |
-| `text` | `string` | — | 胶囊文字，如「3 条新消息」；不给时只有箭头 |
-| `onPress` * | `() => void` | — |  |
-| `testID` | `string` | — |  |
-| `labelTestID` | `string` | — | 胶囊文字的 testID |
-| `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
+| `visible` * | `boolean` | — | 离开底部时给 true，出没都淡入淡出 |
+| `label` | `string` | — | 按钮上的字：「3 条新消息」；不给时是一颗只有箭头的圆钮 |
+| `accessibilityLabel` | `string` | — | 按钮做什么：「回到底部」，当读屏名和悬停提示；有 `label` 时读「3 条新消息，回到底部」。 不给时按旧写法认：`label` 是读屏名，`text` 是按钮上的字 |
+| `text` | `string` | — | 已弃用，用 `label`，同时把原来的 `label` 改到 `accessibilityLabel` |
+| `onPress` * | `() => void` | — | 点了：要不要先加载最新一页，由应用在这里决定，再滚到底 |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 用键盘按了、按钮淡出以后，焦点交给谁：最后一条消息，或者输入框。不给的话焦点没了着落，下一次 Tab 从窗口开头走起 |
+| `bottomOffset` | `number` | `12` | 离消息流底边的距离；输入区浮在消息流上时让出它的高度 |
+| `class` | `string` | — | 外层定位容器的布局类（外边距），不改颜色 |
+| `testID` | `string` | — | 按钮的 testID |
+| `labelTestID` | `string` | — | 按钮上的字的 testID |
 
 \* 必填
 
@@ -210,8 +224,9 @@ export function ChatTimelineJump() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `variant` | `'initial' \| 'earlier'` | — | 初次加载显示三条交错消息，加载更早记录时只占一行。 |
+| `class` | `string` | — | 根节点的布局类（外边距），不改颜色 |
 | `style` | `StyleProp<ViewStyle>` | — | 给浮动的标题栏或输入框留出间距。 |
-| `testID` | `string` | — | 占位区的测试标识。 |
+| `testID` | `string` | — | 占位区的 testID；里面几块是 `${testID}-first`、`-outgoing`、`-last`，头像再加 `-avatar`，组头再加 `-header` |
 
 \* 必填
 

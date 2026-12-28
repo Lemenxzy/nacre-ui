@@ -1,3 +1,4 @@
+// covers: QueryTable, RowActionsCell
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { splitActions } from 'nacre-ui'
@@ -12,15 +13,11 @@ test('自带 render 的格子读本行其他字段：翻页后换成新一页的
   expect(app.texts()).not.toContain(separatedTextContent(['T001', '已完结']))
 })
 
-/** 页面上几张示例表有相同的文字：取落在指定表格里的那一个 */
+/** 页面上几张示例表有相同的文字：取指定表格里的那一个 */
 const within = (app: Awaited<ReturnType<typeof openPage>>, table: string, text: string) => {
-  const box = app.layout(table)!
-  for (let n = 0; ; n++) {
-    const hit = app.layout(`text:${text} >> nth=${n}`)
-    if (!hit) break
-    if (hit.y >= box.y && hit.y < box.y + box.height) return hit
-  }
-  throw new Error(`${text} is not in ${table}`)
+  const hit = app.layout(`${table} >> text:${text}`)
+  if (!hit) throw new Error(`${text} is not in ${table}`)
+  return hit
 }
 
 test('合计行：排在最后一行数据之后，数字与本列右缘对齐，不算进记录数', async () => {
@@ -29,8 +26,8 @@ test('合计行：排在最后一行数据之后，数字与本列右缘对齐�
   await app.waitFor(table)
   await app.waitFor('text:合计')
   expect(app.accessibility(table)?.name).toBe('数据表，本页 4 条记录，4 个数据列')
-  const total = within(app, table, '70')
-  const last = within(app, table, '28')
+  const total = within(app, table, '70 分')
+  const last = within(app, table, '28 分')
   expect(Math.round(total.x + total.width)).toBe(Math.round(last.x + last.width))
   expect(total.y).toBeGreaterThan(last.y)
   expect(total.y - last.y).toBeLessThanOrEqual(32)

@@ -69,3 +69,15 @@ test('保活隐藏的页面不参与 F6：切到 b 页后，同名区域落在 b
   await app.waitUntil(() => state(app).endsWith('body-b'))
   expect(state(app).includes('body-a')).toBe(false)
 })
+
+test('区域里又套了一块区域：焦点在里面那块时，F6 接着往后走，不退回外面那块重来', async () => {
+  const app = await open('./fixtures/focus-region-nested.tsx', { platform: 'macos', width: 480, height: 420 })
+  await app.waitFor('id:nav')
+  const visited: string[] = []
+  for (let i = 0; i < 5; i++) {
+    await app.keyboard.press('f6')
+    await app.wait(50)
+    visited.push(app.texts('id:at').join(''))
+  }
+  expect(visited).toEqual(['nav', 'body', 'detail', 'composer', 'nav'])
+})

@@ -8,6 +8,226 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.5.24（2026-12-28）
+
+组合图能指定停在哪一格、读数放哪里，横条的目标线可以只标数值。代码不用改；测试里按英文图例或读屏文字找图表的，要跟着看一下。
+
+### 新增
+
+- \`ComboChart\` 新增 \`current\`：没指着图时看的是哪一格，例如「现在」。底色停在这一格，横轴上的字加粗，图上只写这一格的数值，挤不下的不写，读屏都念得到。指着别的格时先看那一格，移开后回来。
+- \`ComboChart\` 新增 \`readout\`：\`dock\` 把读数固定在图下方；\`none\` 不写读数，页面按 \`onActiveChange\` 写在自己的位置。不给还是放得下就跟着指针，放不下移到图下方。
+- \`ComboChart\` 新增 \`tickCount\`，定纵轴写几个刻度，图矮得放不下时少写几个。\`left\`、\`right\` 新增 \`tick\`，只改刻度怎么写，读数和图上的数值不变。\`references\` 新增 \`tag\`，定线旁边牌子上的字。
+- \`BarList\` 的 \`target\` 新增 \`missed\`：\`value\` 只让没达标的数值和记号变红，条保持自己的颜色。有目标线时可以用 \`legend={false}\` 收起图例。
+
+### 修复
+
+- \`ComboChart\` 指到没达标的那一格时，线上的红圈不再被普通的圆点盖掉。
+- 图例的英文大小写统一：「below Target」改成「Below Target」，「above Limit」改成「Above Limit」。横条图例的「On target」改成「Met」，目标是上限时也说得通；读屏念「Target met」。
+
+## 0.5.23（2026-12-28）
+
+状态图标换成一套实心的，只放在要一眼扫到的地方。对话框标题前、字段报错和加载失败行不再放图标，提示条的字改成中性色。代码不改也能编译，主题要补一个 token，另有几处要看一眼。
+
+### 升级时要改
+
+- \`Dialog\` 的 \`icon\` 和 \`tone\` 弃用，直接去掉。危险操作由确认按钮的 \`tone="destructive"\` 交代，出错和提醒放进正文的 \`Alert\`；头像、标签这类内容用 \`header\`。还给着的照样会画。
+- \`Field\`、\`FormRow\` 有 \`error\` 时，里面的 \`TextField\`、\`FixedTextField\`、\`SearchField\`、\`TimeField\`、\`ComposerFrame\`、\`SelectTrigger\` 没写 \`invalid\` 就跟着描红边，并向读屏报「无效」。一个字段里有几个控件、只错了一个时，给对的那个写 \`invalid={false}\`。
+- \`Field\` 的 \`\${errorTestID}-icon\` 没有了，按它找图标的测试要改。
+- 新增颜色 token \`info-strong\`（中性色文字旁边的说明图标）。用 \`theme-import.ts\` 生成主题的接入方，升级后重跑一次（\`node <组件库>/theme/theme-import.ts --app .\`），否则 \`assertTheme()\` 会报缺这个 token。没重跑的项目照常能运行，但说明图标会变成纯黑，深色下几乎看不见，\`nsh check\` 也会在 \`StatusIcon.tsx\` 报错。自己写皮肤的，在浅深两套里各给一个值，在 \`info\` 的 10% 淡底上对比度 ≥ 3:1。
+- 自己画的 \`warning\`、\`circle-x\`、\`info\` 状态图标换成 \`StatusIcon\`，图标加一句话换成 \`StatusText\`。这三个线性图标还在，菜单、清除按钮和空状态照旧用它们。
+
+### 新增
+
+- \`StatusIcon\`：按 \`tone\` 给图形和颜色。警告是三角，出错是圆圈感叹号，成功是圆圈勾，说明是圆圈 i，只看轮廓也分得开。图标名在 \`STATUS_ICONS\` 里。
+- \`StatusText\`：图标加一句状态，跟在字段、列表行或消息旁边。折行时图标留在首行；\`announce\` 让读屏念出操作之后才出现的结果。
+- 图标 \`warning-filled\`、\`circle-alert-filled\`、\`circle-check-filled\`、\`info-filled\`，和小字旁边用的 \`info-small\`。
+
+### 调整
+
+- \`Alert\`：标题和正文一律是中性色，语气只染底和图标。桌面图标统一成 14，\`sm\` 的图标和文字隔 6 → 8。
+- \`toast\`、\`Alert\`、\`StatCard\` 的 \`attention\`、\`ChatDeliveryIndicator\` 的发送失败换成新图标；出错不再用三角或圆圈叉。\`toast\` 的「说明」（没写 \`tone\` 时就是它）图标由灰改蓝，和 \`Alert\` 一致。手机常驻横幅的图标和文字隔 10 → 8。
+- \`IconBadge\` 的 \`warning\`、\`destructive\` 图标换成更醒目的基础色，\`success\` 换成 \`success-strong\`。
+- \`HelpTip\` 的 ⓘ 从 12 改成 14，换成笔画合适的小号图形。
+- \`Segmented\`、\`SelectMenu\` 选项的 \`error\` 换成出错的圆圈感叹号，大小 12 → 14。
+- \`Field\` 的错误文字、\`RetryRow\` 和筛选里「结束早于开始」「最小大于最大」的原因只剩文字，左边和控件对齐。\`RetryRow\` 出现时读屏会念失败原因。
+
+### 修复
+
+- 从 \`Field\` 里打开的 \`Popover\`、\`Dialog\`、\`Drawer\`、\`FloatingLayer\`、\`TouchSheet\`、\`TouchPageSheet\`，里面的输入框不再把外面那个字段的标签当成自己的读屏名。
+
+## 0.5.22（2026-12-28）
+
+输入框能报光标位置，自己画图也有现成的颜色。代码不用改。
+
+### 新增
+
+- \`TextField\` 新增 \`onSelectionChange\`：报光标或选区的位置，只在有焦点时报。按别的按钮以后，最后报的仍是用户离开时的位置，可以在那里插入内容。类型 \`FieldSelection\` 一并导出。
+- 新增 \`chartClass\`：用 \`nsh/base/plot\` 自己画图时的颜色，和库里的图同一套。语义色写 \`chartClass('success')\`，按次序的系列色写 \`chartClass({ series: 2 })\`，淡一档加 \`soft\`；第二个参数选节点、连线还是折线。类型 \`ChartPart\` 一并导出。
+
+### 修复
+
+- \`Timeline\` 同时给 \`continues\` 和 \`collapseAfter\` 时，「展开其余」上面不再多画一段连线。
+- 直接写在 \`PageIntro\` 的 \`leading\`、\`aside\`、\`children\` 里的组件只建一份。以前建两份，都活着，里面的请求、定时器跟着翻倍。
+
+## 0.5.21（2026-12-28）
+
+全库照新版组件标准过了一遍：状态的颜色、尺寸、圆角、键盘和读屏统一。属性改名的地方旧名都还能用。主题要补几个 token；有截图比对，或按读屏名、\`testID\` 找控件的测试要跟着看一下。
+
+### 升级时要改
+
+- 新增颜色 token \`primary-pressed\`、\`destructive-pressed\`、\`primary-solid-pressed\`、\`destructive-solid-pressed\`（按下时的颜色）和 \`chart-brand\`（图表主色）。用 \`theme-import.ts\` 生成主题的接入方，升级后重跑一次（\`node <组件库>/theme/theme-import.ts --app .\`），否则 \`assertTheme()\` 会报缺这几个 token。自己写皮肤的，在浅深两套里各给一个值；皮肤改了某个颜色，而默认主题里它的悬停或按下档写的是固定色值，那一档也要一起给，否则 \`theme-import.ts\` 报出缺哪个。
+- \`Segmented\` 放不下时自动换成下拉。测试里按 \`<testID>-<值>\` 找选项的，放不下时改成先打开，再找 \`<testID>-list-option-<值>\`。
+- 加载中的 \`Button\`、\`IconButton\` 不再禁用：读屏报忙碌、再按没有反应、焦点留在原处。断言「加载时不可点」的测试改查 \`busy\`。\`RowActionsCell\`、\`SelectionBar\` 里正在执行的按钮也一样，不再变灰，改成转圈。
+- 读屏名写全了，按名字找控件的测试要改：标签的删除钮是「移除某某」，通知的关闭钮是「关闭：标题」，可复制的值是「标签 值，复制」，行尾的「详情」带上行名，能点的 \`StatCard\` 连副指标一起念，\`GrowMenuFooter\` 连着念下面那一行。
+- \`SectionList\`、\`QueryTable\` 的当前行改成跟着记录走，不再记第几行。行里没有 \`id\` 字段的要给 \`rowKey\`，不给的话数据一刷新就没有当前行了。
+- \`Combobox\` 用 \`onSearch\` 远程搜索时，从打字那一刻起 \`loading\` 就要是 true，别等防抖过了才设：等结果时，上一次搜索的选项和「重试」那一行都按不动。
+- \`confirmDialog\` 给了 \`destructive\` 的，打开时焦点在「取消」上：按回车是取消，按一下 Tab 到确认钮。用键盘操作它的测试，按 Tab 的次数要改。
+- 每个窗口的根视图加上 \`antialiased\`（见「快速开始」）。不加时 macOS 会把深色底上的浅色字加粗，中文笔画容易粘连。
+
+### 改名，旧名仍可用
+
+规则统一成四条：看不见、只给读屏的名字叫 \`accessibilityLabel\`；等待中叫 \`loading\`；选中叫 \`selected\`；几种样子用 \`variant\`，不用布尔值。新旧都给时以新名为准。
+
+| 新 | 组件和旧名 |
+|---|---|
+| \`accessibilityLabel\` | \`label\`：\`Avatar\`、\`Badge\`、\`ChatDeliveryIndicator\`、\`CheckBox\`、\`CopyText\`、\`DockIconTab\`、\`GrowMenuTrigger\`、\`IconBadge\`、\`InlineAction\`、\`MediaButton\`、\`PresenceDot\`、\`Progress\`、\`RatioBar\`、\`SegmentBar\`、\`Slider\`、\`TouchAction\`、\`TouchTrigger\` |
+| \`loading\` | \`busy\`：\`AvatarCropper\`、\`FormActions\`、\`RetryRow\`；\`pending\`：\`ChatMessage\`、\`RecordDisclosure\`；\`refreshing\`：\`FilterBar\`；\`submitting\`：\`TouchComposer\`；\`active\`：\`Shimmer\`、\`ShimmerText\`；\`loadingText\`：\`ChoiceList\` |
+| \`selected\` | \`active\`：\`SidebarItem\`、\`TabPanel\`；\`current\`：\`ChatBubble\` |
+| \`variant\` | \`Badge\` 的 \`dot\`、\`ring\`；\`ColumnSettingsButton\` 的 \`iconOnly\`；\`Dock\` 的 \`compact\`；\`FilterBar\` 的 \`mode\`；\`FloatingLayer\` 的 \`surface\`；\`GrowMenuTrigger\` 的 \`footer\`；\`Kbd\` 的 \`bare\`；\`ListRow\` 的 \`flush\`；\`LongPressMenu\` 的 \`scrim\`、\`inverse\`；\`MediaButton\` 的 \`framed\`；\`PresenceDot\` 的 \`ring\`；\`RadioRow\` 的 \`selectedTint\`；\`RevealableValue\` 的 \`indicator\`；\`SectionHeader\` 的 \`size\`；\`Sidebar\` 的 \`rail\`、\`collapsed\`、\`collapsedAs\`；\`SidebarAccount\`、\`SidebarGroup\`、\`SidebarItem\`、\`SidebarStatusEntry\` 的 \`collapsed\`；\`SkeletonRows\` 的 \`shape\`；\`SortMenu\` 的 \`compact\`；\`StatCardGroup\` 的 \`joined\`；\`TouchComposer\` 的 \`titled\`；\`TouchGroup\` 的 \`plain\`；\`RowActionConfirm\` 的 \`weight\` |
+| 回调 | \`RadioRow\` 的 \`onSelect\` → \`onChange\`；\`RecordDisclosure\` 的 \`onToggle\` → \`onPress\`；\`RevealableValue\` 的 \`onToggle\` → \`onChange\`；\`ColumnSettingsButton\` 的 \`onDensity\` → \`onDensityChange\`；\`RowActionsCell\` 的 \`onFocusIn\` → \`onFocusChange\` |
+| 语气和颜色 | \`FormActions\` 的 \`destructive\` → \`tone="destructive"\`；\`ChatBubble\` 的 \`borderClass\` → \`tone\`；\`TouchRow\` 的 \`detailClass\` → \`detailTone\`；\`Avatar\` 的 \`tone\` → \`colors\`；\`ThemePicker\` 的 \`accent\` → \`colors\`；取值 \`muted\`、\`default\` → \`neutral\`；指标变化的 \`good\`、\`bad\` → \`success\`、\`destructive\`；图表 \`tone\` 的 \`chart-1\` 到 \`chart-5\` → \`series={1}\` 到 \`series={5}\`，\`brand-soft\` → \`tone="brand"\` 加 \`soft\` |
+| 其他 | \`Avatar\` 的 \`ringed\` → \`hovered\`；\`Chevron\` 的 \`open\` → \`expanded\`；\`ComposerFrame\` 的 \`stacked\` → \`orientation="vertical"\`；\`RevealableValue\` 的 \`hoverCopy\` → \`reveal\`、\`textClass\` → \`textSize\`；\`SeparatedText\`、\`SeparatorDot\` 的 \`size\` → \`textSize\`；\`SkeletonRows\` 的 \`leading\` → \`leadingShape\`；\`EmptyState\` 的 \`size="inline"\` → \`variant="inline"\`；\`StatStrip\` 的 \`size\` 取 \`xs\`、\`sm\`；\`SidebarItem\`、图标栏 \`Tabs\` 的 \`size="default"\` → \`md\` |
+
+\`ChatJumpToLatestButton\` 的 \`text\` 改叫 \`label\`，原来的 \`label\` 改叫 \`accessibilityLabel\`；\`SidebarStatusEntry\` 的 \`title\` 和 \`label\` 也这样改。不给新名时按旧写法认。\`ListRow\`、\`SectionList\` 的 \`selectOnPress\`、\`Avatar\` 的 \`ring\`、\`Tag\` 的 \`medium\`、\`SidebarAccount\` 的 \`width\` 和 \`rail\`、\`DescriptionItem\` 的 \`copyLabel\` 不用再给。
+
+### 新增
+
+- \`SelectTrigger\` 新增 \`opens\`：打开的是选项（默认，上下双箭头）还是日历、时间段这类面板（\`panel\`，朝下的单箭头）。
+- 新增公开组件 \`LinkedText\`：正文里夹链接，每个链接能用 Tab 停到。\`ToastLayer\` 升为 experimental。
+- 输入类补齐 \`readOnly\`、\`invalid\`、\`disabled\`：\`TextField\`、\`SearchField\`、\`TimeField\`、\`ComposerFrame\`、\`TouchSearchField\`、\`TouchComposer\`。\`TimeField\` 新增 \`size\`。
+- 图片类补齐加载和失败：\`MediaButton\` 新增 \`loading\`、\`failed\`，\`MediaViewer\` 新增 \`onRetry\`，\`AvatarCropper\` 读不出图片时写明原因。
+- \`Shimmer\` 新增 \`radius\`：光带的圆角跟着包住的那块内容，包一整张卡用 \`xl\`，亮光不再从四角漏出去。\`FilterChip\` 新增 \`viewRef\`，\`DateRangeEditor\` 新增 \`clearable\`。
+- \`Avatar\` 新增 \`hovered\`、\`pressed\`、\`disabled\`；\`Card\` 新增 \`selected\`；\`StatCard\`、\`TitleSelect\`、\`CommandTrigger\`、\`ThemePicker\`、\`LanguagePicker\`、\`SwatchPicker\` 新增 \`disabled\`；\`CommandTrigger\` 新增 \`expanded\`。
+- \`Drawer\` 新增 \`accessibilityLabel\`、\`autoFocus\`、\`returnFocus\`、\`level\`；\`Dock\` 的分栏和 \`Drawer\` 的宽度能用键盘调。
+- \`FloatingLayer\` 新增 \`returnFocus\`：按 Tab 走进去以后收起，焦点回到它返回的视图。不给时回到锚点；锚点是选区、或者停靠在窗口边缘的要自己给。
+- 按完自己就收走的控件能写焦点交给谁：\`returnFocus\` 加到 \`Button\`、\`IconButton\`、\`ToolbarButton\`、\`InlineAction\`、\`LoadMore\`、\`Alert\`、\`EmptyState\`、\`ChatReplyReference\`、\`ChatJumpToLatestButton\`、\`CallPanelHeader\`、\`ToastHost\`、\`ToastLayer\`，和 \`PaneHeader\` 的 \`back\`、\`close\`。不写时和原来一样，下一下 Tab 从窗口开头走。
+- \`MediaButton\` 新增 \`focusable\`，\`Disclosure\` 新增 \`viewRef\`。\`focusedField()\` 能指定窗口：传 \`useOverlayWindow()\` 拿到的那个，不传时看最近聚焦的窗口。
+- \`FloatSurface\` 新增 \`onTouchStartCapture\`：按在这块面里的任何地方都会先收到。
+- \`QueryTable\`、\`RowActionsCell\` 新增 \`rowLabel\`：行尾操作的读屏名带上是哪一行。
+- \`SectionList\` 新增 \`rowKey\`：换了数据以后，凭它认出还是哪一条。新增 \`onMovePastStart\`：停在第一行还往上按时调用，上面有搜索框的，把焦点还给它。
+- \`ListRow\` 新增 \`checked\`：只能选一个的列表，选中的那行给 true，在行尾打勾；其余行给 false，这一列照样留着，勾上前后文字不挪。
+- \`ListRow\` 新增 \`onPointerMove\`：指针真的在行上移动时才调用。当前项跟着指针走的建议列表改用它，别再用 \`onHoverChange\`：方向键把列表滚起来以后，停着不动的指针也会报悬停，当前项就被抢走了。
+- \`Button\` 新增 \`autoFocus\`：所在的对话框打开时，焦点先落在它上面。给危险确认里的「取消」用。
+- \`InlineAction\` 新增 \`tone\`，\`InlineLink\` 新增 \`surface\`，\`ToolbarButton\` 新增 \`pressedIcon\`，\`CopyText\` 新增 \`onError\`，\`SkinnedCalendar\` 新增 \`defaultMonth\`，\`TouchTabBar\` 新增 \`action\`，\`SwipeRow\` 新增 \`defaultOpen\`，图表新增 \`series\`、\`soft\`。
+- \`Timeline\` 新增 \`continues\`：长列表一行放一个时，末项也画连线。新增 \`ChromeFillContext\`：图标栏的底色会变时，状态点外面那一圈跟着变。\`ListRow\` 悬停、选中时，行里头像上的状态点和角标外面那一圈也跟着行的底变，不再留一圈浅色。
+- \`ListBox\` 新增 \`variant="framed"\`：边框由它画，圆角和卡片一样，和行同心。
+- 几十个叶子组件补上布局用的 \`class\`。
+- \`Segmented\` 的每一项新增 \`disabled\` 和 \`disabledReason\`：只有这一段不能选。它降到 40%，按不动，方向键跳过，悬停看到原因，读屏跟在名称后面念。放在可按的卡片或列表行里时，按它不会执行整行。
+- \`Segmented\` 的每一项新增 \`error\`：名称后出警示图标，切到别的段也还在，读屏念「有错误」。分语言、分层级填的表单用它标出没填对的那几段。
+- \`Segmented\` 的每一项新增 \`icon\`：画在名称前。
+- \`Segmented\` 新增 \`dropCounts\`：放不下时先去掉计数，名称也放不下才换成下拉，宽了再换回来，读屏一直念得到。计数变短时宽度不缩回去。不给时整条换成下拉，计数跟着进选项。
+- \`SelectMenu\` 的选项新增 \`error\` 和 \`disabledReason\`：这一项里有没填对的内容、为什么不能选。\`Segmented\` 换成下拉以后，这两样照样看得到、读得到。
+
+### 调整
+
+- 按下比悬停再深一档，全库不再用变透明表示按下。列表行的悬停、按下、选中、当前项只铺一层底，不再叠深。
+- 加载中的按钮不再淡到七成，字读得清。没有图标的按钮用圈盖住字，宽度不变，平时也不再给圈留出一截空位。操作在 \`run\` 里自己弹确认（\`confirmDialog\`、\`confirmAt\`、\`confirmNear\`）时，问的时候按钮保持按下，点了确认才转圈。
+- \`confirmDialog\` 的 \`destructive\`：确认按钮从浅红底红字改成实底的红。气泡确认（\`confirmAt\`、\`ConfirmPopover\`）不变。
+- \`Avatar\` 悬停不再画品牌色的圈，改成在头像上盖一层。\`Timeline\` 进行中的那一步有一圈环，没有标题的步骤排在一行。图表里对比用的灰线加深；组合图的柱子、带目标的横条、参考线的牌子圆角 3 → 4。
+- \`PaneHeader\`、\`CallPanelHeader\`、\`Alert\`、\`EmptyState\`、\`ConfirmPopover\` 的标题从中等字重改成半粗。只有一行的 \`ComposerFrame\` 两头是半圆；\`ChatJumpToLatestButton\` 不给文字时是圆形。
+- 未勾的框、未选的圈、滑条没走到的那段加深到 3:1 以上。焦点环统一成 1.5 粗、隔 1。
+- 提示消失快一点：退场 150 → 100 毫秒。
+- \`SidebarGroup\` 换页时选中底直接换到新的一项，不再滑过去；\`slide\` 不用再给。
+- \`ComposerFrame\` 聚焦时换成 1 粗的实色边，不再有半透明的边和光晕；\`ScrollArea\` 里的焦点环也换成实色，都到 3:1 以上。
+- \`ListRow\` 新增 \`selectedTone="accent"\`：选中铺主色的淡底，只给主列表里正打开的那一行。颜色 token \`row-selected\` 换成这个颜色；整行贴边的行选中时改用 \`selected-tint\`，和内缩的行一样。
+- \`Combobox\` 选多个、\`ChoiceList\` 的 \`multiple\` 改成左边放勾选框，没选的也画，一眼看出能选几个；行尾不再打勾。\`TreeEditor\` 的展开箭头挪到最前面，后面是勾选框和文字。手机上 \`TouchRow\` 的 \`checkRole="checkbox"\` 和选几个的面板也把圆框放到左边。只能选一个的不变，仍在行尾打勾。
+- 桌面 \`Switch\` 关着时换成浅底、深边、12 的灰滑块，看得出这里有个开关；开着的和手机上的不变。
+- 桌面 \`Card\` 圆角 16 → 14；勾选行、单选行的字 12 → 13，整行的高不变，\`RadioRow\` 的 \`inline\` 排版高从 16 改成 20，和 \`CheckRow\` 一样；带 \`footer\` 的 \`ListRow\` 高 8，上下留白和别的行一样；最小一档输入框的左右留白 6 → 13；多行输入的文字右移 4。
+- 下拉和最长的选项一样宽，选项再多也停在半行，打开时已选的那项就在眼前；菜单里的字从同一条线开始。
+- \`StatCard\` 的 \`tray\` 从卡里套卡改成一块平的面板；\`tile\` 选中时铺底、右上角打勾，不再描一圈边。给了 \`attention\` 又选中的，描边仍是提醒色。
+- 可按的 \`Card\` 悬停、按下、选中都只换整张卡的底，描边不变；0.5.17 里 \`tile\` 悬停时描边会变深。
+- 页签、图标按钮和收起的侧栏上的提示点，压在选中底上时换成深一档的颜色，外面留一圈所在那一格的底，各套皮肤的深浅色都够 3:1。
+- \`ChatUnreadDivider\` 用主题色的字，两边各一段短线，和日期分隔分得开。\`ChatDeliveryIndicator\` 的「已读」改成实心圆里打勾。
+- \`QueryTable\` 刷新时旧内容不再变淡，超过 0.3 秒才在底栏写「更新中」。骨架和真内容对齐。
+- \`QueryTable\` 勾选的行不再铺底，只看勾选框；打开着的行和键盘当前行各有自己的底。用鼠标勾选不换当前行，方向键从勾的那一行接着走；详情开着时从打开的那一行接着走，不跳回第一行。
+- \`QueryTable\`：焦点落在某一行的勾选框、行尾操作上时，当前行跟到这一行；0.5.11 起是不设当前行。
+- \`QueryTable\` 按 ↑↓ 时，目标行已经看得见就不滚动；看不见时才滚到刚好露出来。原来每按一下整张表都跟着跳一行。
+- \`SelectTrigger\` 的 \`ghost\`（排序、每页条数）也有上下双箭头，紧跟在值后面。
+- \`SidebarItem\` 的当前页不再加粗。侧栏每组、\`SectionList\` 整个列表各占一个 Tab 停靠点，进去以后用方向键走。
+- 没选过值的 \`Combobox\`、\`Cascader\` 用鼠标点开后，第一下 ↑ 到最后一项，原来是第一项。
+- 对话框、浮层打开后焦点落进第一个输入框；\`Popover\` 按 Tab 走出去就收起。通知画在对话框上面。
+- \`DonutChart\`、\`ChartLegend\`、\`BarList\` 指着一项时，其余的只淡图形，名称和数值不变淡；能点的行悬停、按下都有底。折线末端的点、段与段之间的缝跟着图所在的底走，放在选中的卡上不露出一圈白。
+- 图上能点的行（图例、顶替图例的读数表、环形图的清单、横条）至少接住 24 高，手机 44，上下两行的点击区不重叠。桌面上只有读数表看得出来，每行高 2；手机上这几种行都隔开到 44。
+- 「减少动态效果」打开时，浮层只用 0.08 秒淡入淡出。对话框、看大图、命令面板、通知条，进场没放完就关、关到一半又打开，都从当前画面接着走，不再跳一下。
+- \`CopyText\`、可复制的描述项一直显示复制图标，复制失败默认弹提示。
+- \`ColumnSettingsButton\` 的 \`variant="icon"\` 从 28 改成 24，和表头里别的图标钮一样大。
+- \`DateRangeEditor\` 已经选了一段时，打开就停在开始日那个月；原来停在本月。
+- 琥珀浅色的图表主色换成深一档的橙；表示完成、达标的绿在浅色下深一档。中性皮肤改成纯灰，中性、琥珀补齐了悬停、按下、分隔线、提示字的取值，深色里的离线圈亮一档；海蓝、玫瑰补了手机上主按钮按下的颜色。
+- 基础主题、鲸紫、海蓝、玫瑰换了一批取值：提示字、占位字加深到 4.5:1；分隔线改成半透明，在灰底、侧栏上也看得见；悬停、按下、菜单当前行分得开；在线、离线的点在加深的图标栏和选中的行上够 3:1；提示气泡改成不透明；基础主题浅色的图表主色换成深一档的青 \`#007a7a\`。
+
+### 修复
+
+- \`FilterBar\` 的「筛选」面板：按 Tab 就收起，键盘到不了「清空筛选」、每条的 × 和「返回」；第二步是日期时，焦点没有跟过去。
+- \`FilterBar\` 里必填的日期条件，编辑器还能「清空」。
+- \`GrowMenu\` 的子菜单，第一项比父行高 1。
+- \`Highlight\`：一行放不下、又命中十几处时，整个应用会退出（引擎 \`invalid key\`）。命中再多也照常显示，用法不变。
+- \`QueryTable\` 放在 \`Dialog\`、\`Popover\` 里时，按回车也会打开当前行；放在里面的 \`SectionList\` 也能用方向键了。
+- \`QueryTable\` 有自绘按钮或行尾操作时，按 Tab 进来再按 ↓，焦点会丢，回车没反应。
+- 带搜索的 \`Combobox\`、\`SelectMenu\` 选过值以后再打开，停在最上面，选中的那项可能看不见；用键盘打开后直接按回车，会换成第一项。现在停在选中的那项上。手机上的选择面板、\`Cascader\` 和菜单，\`FilterBar\` 里的树，打开时也都看得见选中的那项。选项打开以后才加载完的，到了再停过去。
+- \`SectionList\`、\`QueryTable\` 停在一行上时数据刷新了，上面插进一条、少了一条或换了顺序，按回车会打开别的记录。现在一直停在原来那条；那条没了，停到它的下一条；一条都认不出就没有当前行。
+- \`SectionList\` 的焦点在一行上时数据刷新，焦点会丢，方向键和回车都没反应。
+- \`Combobox\` 远程搜索，打完字马上按回车，选中的是上一次搜索的第一个。
+- \`Dialog\`、\`Popover\` 写在 \`QueryTable\` 的格子里、内容能滚动时，里面的按钮按不动，点到的是底下的行。
+- \`SkinnedCalendar\`：鼠标停在选中的那天上，数字看不见；点开标题里的月份、年份，所有月份挤成一行；选一段时点了第一下没有反应。
+- \`DateRangeEditor\`：结束日落在月末露出来的下月头几天时，数字看不清；鼠标停在日期框上，浅色里几乎看不出变化。
+- \`DateRangeEditor\` 带时间时，同一天里结束早于开始，「应用」变灰却没说原因，没给 \`isValid\` 的还能应用。现在一律不能应用，在「共 N 天」的位置写明原因，两个时间框的边变红。
+- \`FilterBar\` 从「筛选」菜单点进树形条件时，右边空出一条 20 宽的缝，行底和分隔线到不了边。
+- \`SkinnedCalendar\`：日子、箭头、月份、年份按下有反应；星期那一行不能点，指上去不再变底；翻到五周的月份、点开月份表时高度不变。
+- \`Tag\` 能删、能选的，和 \`DocumentTabs\` 的页签，按下时底叠了两层，字偏淡。
+- \`DropdownMenu\` 里禁用的子菜单，指上去仍会变底。
+- \`TouchCascader\` 给了 \`variant="ghost"\` 没有效果，仍是带底、撑满一行的选择框。
+- \`QueryTable\`、\`ListRow\` 打开着的行和键盘当前行、\`TreeEditor\` 的键盘当前行上，没勾的框边线太淡。
+- \`SidebarItem\` 收起时，普通计数的圆点错画成红色。
+- \`DonutChart\` 从深色切到浅色时整圈消失（NSH 的问题，绕开了）。
+- \`BarList\` 很短的条画成两头尖；\`ColumnChart\`、\`LineChart\` 横轴的日期叠在一起。
+- \`MediaViewer\` 的底是半透明的，底下页面的字透上来。开着时外面重建了 \`items\`、图还是那几张，也不会再丢掉放大的倍数、把已经看到的图退回加载中。
+- \`FilterBar\` 的树形条件用方向键走到列表滚起来以后，停着不动的鼠标会把当前行抢走，回车勾错一项。
+- \`LongPressMenu\` 的反色菜单在深色里，组标题和补充说明太淡，加深到 4.5:1 以上。
+- \`Popover\`、\`DropdownMenu\`、\`LongPressMenu\` 的触发器（内容）、\`FilterBar\` 的 \`leading\` 多建了一份看不见的。
+- macOS 上 \`Popover\` 打开后，在 \`onOpen\` 里把焦点放进输入框，字打不进去；输入框用 \`autoFocus\` 的有时也会。
+- \`FloatingLayer\`：按 Tab 走进去，或用鼠标按过里面的按钮以后收起，焦点丢了，下一下 Tab 从窗口开头走。点外面收起的，焦点留在点中的地方。
+- 用键盘按完，按的那个控件变灰或收走了，焦点会丢，下一下 Tab 从窗口开头走。现在自动接上的：\`Button\`、\`IconButton\`、\`ToolbarButton\`、\`InlineAction\` 按完变灰；\`PaneStack\` 进出下一层；\`QueryTable\` 展开另一行、取消选择；\`SelectMenu\` 带搜索时按 Tab；\`SearchField\`、\`Cascader\` 清空；\`FilterBar\` 移除条件，或清空以后被收进「更多」；\`DocumentTabs\` 关掉一页；\`ComposerFrame\` 的按钮换成另一个；连着弹出的对话框；\`MediaViewer\` 翻到头。
+- \`ComposerFrame\`：双击「发送」，第二下会按到换上来的「停止」，刚发出去就停了。
+- 被截断的字，悬停看不到全文：\`DropdownMenu\` 的组标题、\`ListRow\` 的副标题、\`ChatBubble\` 的名字、\`KeywordSearch\` 的字段名、\`QueryTable\` 的合计、\`ColumnSettingsButton\` 的列名、\`FilterBar\` 面板里的标题、\`LanguagePicker\` 的语言名。\`ChoiceChip\` 放在窄的地方，字不再冲出边框。
+- \`Segmented\` 换成下拉以后，外面比下拉按钮还窄时，按钮会盖住右边的内容。现在跟着收，名称出省略号。
+- 同时开着几个窗口，别的窗口的输入框拿过焦点以后，这个窗口的 \`CommandPalette\` 关掉时，焦点会还到那个窗口去。现在每个窗口各记各的。
+- \`MediaViewer\` 的缩略图每张占一个 Tab 停靠点，图多了要按很多下。现在整条只占一站，停在当前项，换了一项焦点跟过去；Home、End 到第一项、最后一项。
+- \`ListRow\` 禁用时，行里的 \`CheckMark\` 仍跟着悬停、按下变深。
+- 手机上的 \`TouchCascader\` 还没选时，读屏只念标签，现在和桌面一样念「标签：占位」；占位和标签是同一句的，只念一次。
+- 设置的齿轮图标偏了、缺一角。
+- 悬停提示折行时把英文单词和数字从中间断开，句号、逗号会落到行首。
+- 弹层开始收起以后还能按：双击里面的按钮、连按两下回车，会执行两遍；连按两下 Esc、连点两下幕布，\`onClose\` 会叫两次。\`Dialog\`、\`MediaViewer\`、\`Drawer\`、\`FloatingLayer\`、\`GrowMenu\`、\`Popover\`，手机的对话框、\`TouchSheet\`、\`TouchPageSheet\` 都有。\`CommandPalette\` 是第二下点到底下的页面，第二下回车进了刚拿回焦点的输入框。现在一开始收起就不再接点按和按键。
+- 双击按钮打开 \`Dialog\`、\`CommandPalette\`、\`MediaViewer\`，第二下落在幕布上，刚打开就关了。
+- \`PaneStack\`：连点两下返回会退两级。
+- \`GrowMenu\`：点外面的输入框收起菜单，焦点又被抢回触发器。
+- 手机的 \`TouchSheet\` 开始收起时，高度会先跳一下。
+- \`TitleSelect\` 和 \`PaneHeader\` 的 \`titleSelect\`：选项比栏头还宽时，盖住箭头和计数。现在标题出省略号。
+- 桌面单行 \`TextField\` 的占位放不下时，最后一个字被切掉一半。现在出省略号，悬停看全文，和 \`SearchField\` 一样。
+- \`DonutChart\` 能指的环，圆心自己放几行字时是左对齐的，短的那行偏在一边。
+- \`CallPanelHeader\`：地方不够时标题先被截掉，旁边的热线名却是全的。现在热线名先让。
+- \`CommandPalette\`：窗口矮于 584 时，列表的最后一行和底下的说明条跑到窗口外面。现在列表跟着窗口收。
+- 英文文案有四句每个词都大写，改成只有句首大写：「Refresh query results」「Clear filters」「Table settings」「Table columns」。
+- \`Dialog\`、\`DialogPanel\` 的 \`header\`、\`children\`、\`footer\` 里直接写的组件只建一份。以前标题行和正文建两份，按钮行建三份，几份都活着，里面的请求、轮询、定时器跟着翻倍。为此把正文写成函数的，可以改回直接写。
+- \`DropdownMenu\` 行尾的长说明，截掉一点就有全文提示，刚好放得下就没有。以前按字数估：行里带 ⌘、⇧ 这类符号时会漏，英文放得下时又会多出来。
+
+## 0.5.20（2026-12-28）
+
+会话消息更新时，头像不再重新加载。代码不用改。
+
+### 修复
+
+- \`ChatMessage\`（桌面和手机）：消息内容、状态更新时，\`avatar\` 传的头像保持不动。以前每次更新都会重建头像、重新加载图片，看着会闪一下。
+
 ## 0.5.19（2026-12-28）
 
 「和 AI 对话」有了自己的图标，和「智能回答」这类入口放在一起时分得开。代码不用改。
@@ -474,6 +694,226 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.5.24 (2026-12-28)
+
+You can now choose the slot a combo chart rests on and where its readout goes, and a target line on a bar list can mark only the values. No code changes needed; tests that find charts by English legend or screen reader text need a look.
+
+### Added
+
+- \`ComboChart\` gains \`current\`: the slot shown while nobody points at the chart, such as “now”. The tint rests there, its x label turns bold, only its values are written on the chart, leaving out any that do not fit, and screen readers read them all. Pointing at another slot shows that one first, and the chart returns when the pointer leaves.
+- \`ComboChart\` gains \`readout\`: \`dock\` keeps the readout under the chart; \`none\` leaves it out, so the page can write it elsewhere from \`onActiveChange\`. Without it the readout still follows the pointer where it fits and moves under the chart where it does not.
+- \`ComboChart\` gains \`tickCount\`, the number of ticks on the y axes, fewer when the chart is too short for them. \`left\` and \`right\` gain \`tick\`, which changes how the ticks are written and leaves the readout and the values on the chart alone. \`references\` gain \`tag\`, the words on the tag beside the line.
+- The \`target\` of \`BarList\` gains \`missed\`: \`value\` turns only the value that misses and its mark red, and the bar keeps its own color. With a target, \`legend={false}\` hides the legend.
+
+### Fixed
+
+- In \`ComboChart\`, pointing at a slot that misses the target no longer covers the red ring on the line with a plain dot.
+- English legend items now all start with a capital letter: “below Target” is “Below Target” and “above Limit” is “Above Limit”. “On target” in the \`BarList\` legend is now “Met”, which also reads right for an upper limit; screen readers say “Target met”.
+
+## 0.5.23 (2026-12-28)
+
+Status icons are now one solid set, used only where the eye has to find them. Dialog titles, field errors and retry rows no longer have an icon, and alert text is neutral. Existing code still compiles; themes need one more token, and a few places are worth a look.
+
+### Changes required when upgrading
+
+- \`icon\` and \`tone\` of \`Dialog\` are deprecated; remove them. The confirm button’s \`tone="destructive"\` carries the danger, errors and warnings go in an \`Alert\` in the body, and an avatar or a tag goes in \`header\`. If you still pass them, they are still drawn.
+- When \`Field\` or \`FormRow\` has an \`error\`, a \`TextField\`, \`FixedTextField\`, \`SearchField\`, \`TimeField\`, \`ComposerFrame\` or \`SelectTrigger\` inside it without \`invalid\` now gets a red border and reports invalid to screen readers. When a field holds several controls and only one is wrong, pass \`invalid={false}\` to the others.
+- \`\${errorTestID}-icon\` of \`Field\` is gone; tests that look for that icon need changing.
+- New color token \`info-strong\`: the info icon next to neutral text. If you generate your theme with \`theme-import.ts\`, run it again after upgrading (\`node <library>/theme/theme-import.ts --app .\`); otherwise \`assertTheme()\` reports the missing token. Without that step the app still runs, but info icons turn pure black, which is almost invisible in dark mode, and \`nsh check\` fails in \`StatusIcon.tsx\`. In your own skins, set it for light and dark, with a contrast of at least 3:1 on the 10% \`info\` fill.
+- Replace status icons you draw yourself with \`warning\`, \`circle-x\` or \`info\` by \`StatusIcon\`, and an icon with one line of text by \`StatusText\`. The three line icons are still there for menus, clear buttons and empty states.
+
+### Added
+
+- \`StatusIcon\` picks the shape and color from \`tone\`: a triangle for warning, an exclamation mark in a circle for error, a check in a circle for success and an i in a circle for info, so the outline alone tells them apart. The icon names are in \`STATUS_ICONS\`.
+- \`StatusText\`: an icon with one line of status, next to a field, a row or a message. When it wraps, the icon stays on the first line; \`announce\` has screen readers say a result that appears after an action.
+- Icons \`warning-filled\`, \`circle-alert-filled\`, \`circle-check-filled\` and \`info-filled\`, plus \`info-small\` for small text.
+
+### Changed
+
+- \`Alert\`: the title and text are always neutral, and the tone colors only the fill and the icon. On desktop every icon is 14, and the gap between icon and text at \`sm\` goes from 6 to 8.
+- \`toast\`, \`Alert\`, \`attention\` of \`StatCard\` and a failed \`ChatDeliveryIndicator\` use the new icons; errors no longer show a triangle or a circled X. The info icon of \`toast\` (also the default when \`tone\` is not set) goes from gray to blue, matching \`Alert\`. The gap between icon and text in the sticky banner on phones goes from 10 to 8.
+- The \`warning\` and \`destructive\` icons of \`IconBadge\` use the stronger base colors, and \`success\` uses \`success-strong\`.
+- The ⓘ of \`HelpTip\` goes from 12 to 14, with a shape drawn for small sizes.
+- The \`error\` mark on \`Segmented\` and \`SelectMenu\` options is now the circled exclamation mark used for errors, and goes from 12 to 14.
+- Error text of \`Field\`, \`RetryRow\` and the reasons shown in filters when a range is reversed are text only, aligned with the control. Screen readers announce the reason when a \`RetryRow\` appears.
+
+### Fixed
+
+- A text field in a \`Popover\`, \`Dialog\`, \`Drawer\`, \`FloatingLayer\`, \`TouchSheet\` or \`TouchPageSheet\` opened from inside a \`Field\` no longer takes that field’s label as its own accessible name.
+
+## 0.5.22 (2026-12-28)
+
+Text fields report the caret, and your own plots have ready-made colors. No code changes are needed.
+
+### Added
+
+- \`TextField\` takes \`onSelectionChange\`, which reports the caret or selection while the field has focus. After another button is pressed, the last report is still where the user left off, so you can insert there. The type \`FieldSelection\` is exported too.
+- New \`chartClass\`: colors for plots you draw yourself with \`nsh/base/plot\`, the same set the library’s charts use. Write \`chartClass('success')\` for a semantic color, \`chartClass({ series: 2 })\` for the series colors in order, and add \`soft\` for a lighter step; the second argument picks nodes, links or lines. The type \`ChartPart\` is exported too.
+
+### Fixed
+
+- With both \`continues\` and \`collapseAfter\`, \`Timeline\` no longer draws an extra connector above the “Show more” row.
+- Components written directly in \`leading\`, \`aside\` or \`children\` of \`PageIntro\` are built once. They used to be built twice, both alive, so requests and timers inside ran twice.
+
+## 0.5.21 (2026-12-28)
+
+The whole library was checked against the new component standard: state colors, sizes, corner radii, keyboard use and accessible names are now consistent. Where a prop was renamed, the old name still works. Themes need a few new tokens. Review tests that compare screenshots or find controls by accessible name or \`testID\`.
+
+### Changes required when upgrading
+
+- New color tokens \`primary-pressed\`, \`destructive-pressed\`, \`primary-solid-pressed\` and \`destructive-solid-pressed\` (pressed colors) and \`chart-brand\` (the main chart color). If you generate the theme with \`theme-import.ts\`, run it again after upgrading (\`node <library>/theme/theme-import.ts --app .\`), or \`assertTheme()\` reports them as missing. For a skin you write yourself, give each a light and a dark value. When a skin changes a color whose hover or pressed step is a fixed color in the default theme, it has to give that step too, or \`theme-import.ts\` names the one that is missing.
+- \`Segmented\` turns into a dropdown when it does not fit. Tests that find an option by \`<testID>-<value>\` need to open the dropdown first and then look for \`<testID>-list-option-<value>\`.
+- A loading \`Button\` or \`IconButton\` is no longer disabled: it is announced as busy, ignores presses and keeps focus. Tests that expect it to be unavailable should check \`busy\` instead. The same goes for a running action in \`RowActionsCell\` and \`SelectionBar\`, which now shows a spinner rather than fading.
+- Accessible names are more complete, so tests that find controls by name need changing: the remove button of a tag is “Remove …”, the close button of a toast includes its title, a copyable value reads its label, its value and “Copy”, a row’s details button includes the row’s name, a pressable \`StatCard\` also reads its secondary figures, and \`GrowMenuFooter\` reads the line below the name too.
+- The current row of \`SectionList\` and \`QueryTable\` now follows its record instead of its position. Rows without an \`id\` field need a \`rowKey\`; without one, no row is current after the data is refreshed.
+- When a \`Combobox\` searches remotely with \`onSearch\`, set \`loading\` to true as soon as the user types, not after the debounce: while it is true, the options of the previous search and the retry row cannot be chosen.
+- A \`confirmDialog\` with \`destructive\` opens with the focus on Cancel: Enter cancels, and one Tab reaches the confirm button. Tests that work it from the keyboard need a different number of Tab presses.
+- Add \`antialiased\` to the root view of every window (see Quick start). Without it macOS thickens light text on dark backgrounds, and the strokes of Chinese characters run together.
+
+### Renamed, old names still work
+
+There are four rules: a name that is not visible is \`accessibilityLabel\`; waiting is \`loading\`; a chosen item is \`selected\`; different looks are a \`variant\`, not a boolean. When both are given, the new one wins.
+
+| New | Components and old names |
+|---|---|
+| \`accessibilityLabel\` | \`label\` of \`Avatar\`, \`Badge\`, \`ChatDeliveryIndicator\`, \`CheckBox\`, \`CopyText\`, \`DockIconTab\`, \`GrowMenuTrigger\`, \`IconBadge\`, \`InlineAction\`, \`MediaButton\`, \`PresenceDot\`, \`Progress\`, \`RatioBar\`, \`SegmentBar\`, \`Slider\`, \`TouchAction\`, \`TouchTrigger\` |
+| \`loading\` | \`busy\` of \`AvatarCropper\`, \`FormActions\`, \`RetryRow\`; \`pending\` of \`ChatMessage\`, \`RecordDisclosure\`; \`refreshing\` of \`FilterBar\`; \`submitting\` of \`TouchComposer\`; \`active\` of \`Shimmer\` and \`ShimmerText\`; \`loadingText\` of \`ChoiceList\` |
+| \`selected\` | \`active\` of \`SidebarItem\`, \`TabPanel\`; \`current\` of \`ChatBubble\` |
+| \`variant\` | \`dot\` and \`ring\` of \`Badge\`; \`iconOnly\` of \`ColumnSettingsButton\`; \`compact\` of \`Dock\`; \`mode\` of \`FilterBar\`; \`surface\` of \`FloatingLayer\`; \`footer\` of \`GrowMenuTrigger\`; \`bare\` of \`Kbd\`; \`flush\` of \`ListRow\`; \`scrim\` and \`inverse\` of \`LongPressMenu\`; \`framed\` of \`MediaButton\`; \`ring\` of \`PresenceDot\`; \`selectedTint\` of \`RadioRow\`; \`indicator\` of \`RevealableValue\`; \`size\` of \`SectionHeader\`; \`rail\`, \`collapsed\` and \`collapsedAs\` of \`Sidebar\`; \`collapsed\` of \`SidebarAccount\`, \`SidebarGroup\`, \`SidebarItem\`, \`SidebarStatusEntry\`; \`shape\` of \`SkeletonRows\`; \`compact\` of \`SortMenu\`; \`joined\` of \`StatCardGroup\`; \`titled\` of \`TouchComposer\`; \`plain\` of \`TouchGroup\`; \`weight\` of \`RowActionConfirm\` |
+| Callbacks | \`onSelect\` → \`onChange\` of \`RadioRow\`; \`onToggle\` → \`onPress\` of \`RecordDisclosure\`; \`onToggle\` → \`onChange\` of \`RevealableValue\`; \`onDensity\` → \`onDensityChange\` of \`ColumnSettingsButton\`; \`onFocusIn\` → \`onFocusChange\` of \`RowActionsCell\` |
+| Tone and color | \`destructive\` → \`tone="destructive"\` of \`FormActions\`; \`borderClass\` → \`tone\` of \`ChatBubble\`; \`detailClass\` → \`detailTone\` of \`TouchRow\`; \`tone\` → \`colors\` of \`Avatar\`; \`accent\` → \`colors\` of \`ThemePicker\`; the values \`muted\` and \`default\` → \`neutral\`; \`good\` and \`bad\` of a metric change → \`success\` and \`destructive\`; the chart tones \`chart-1\` to \`chart-5\` → \`series={1}\` to \`series={5}\`, and \`brand-soft\` → \`tone="brand"\` with \`soft\` |
+| Others | \`ringed\` → \`hovered\` of \`Avatar\`; \`open\` → \`expanded\` of \`Chevron\`; \`stacked\` → \`orientation="vertical"\` of \`ComposerFrame\`; \`hoverCopy\` → \`reveal\` and \`textClass\` → \`textSize\` of \`RevealableValue\`; \`size\` → \`textSize\` of \`SeparatedText\` and \`SeparatorDot\`; \`leading\` → \`leadingShape\` of \`SkeletonRows\`; \`size="inline"\` → \`variant="inline"\` of \`EmptyState\`; \`size\` of \`StatStrip\` takes \`xs\` and \`sm\`; \`size="default"\` → \`md\` of \`SidebarItem\` and rail \`Tabs\` |
+
+In \`ChatJumpToLatestButton\`, \`text\` is now \`label\` and the former \`label\` is \`accessibilityLabel\`; \`title\` and \`label\` of \`SidebarStatusEntry\` change the same way. Without the new names the old meaning applies. These are no longer needed: \`selectOnPress\` of \`ListRow\` and \`SectionList\`, \`ring\` of \`Avatar\`, \`medium\` of \`Tag\`, \`width\` and \`rail\` of \`SidebarAccount\`, \`copyLabel\` of \`DescriptionItem\`.
+
+### Added
+
+- \`SelectTrigger\` gains \`opens\`: whether it opens options (the default, with a double arrow) or a panel such as a calendar or a time range (\`panel\`, with a single arrow pointing down).
+- New public component \`LinkedText\`: text with links in it, each reachable with Tab. \`ToastLayer\` is now experimental.
+- Inputs gain the missing \`readOnly\`, \`invalid\` and \`disabled\`: \`TextField\`, \`SearchField\`, \`TimeField\`, \`ComposerFrame\`, \`TouchSearchField\`, \`TouchComposer\`. \`TimeField\` gains \`size\`.
+- Images gain loading and failed states: \`loading\` and \`failed\` on \`MediaButton\`, \`onRetry\` on \`MediaViewer\`; \`AvatarCropper\` says why when a picture cannot be read.
+- \`Shimmer\` gains \`radius\`: the band of light takes the corner radius of what it wraps. Use \`xl\` around a whole card, so no light shows past its corners. \`viewRef\` on \`FilterChip\` and \`clearable\` on \`DateRangeEditor\`.
+- \`Avatar\` gains \`hovered\`, \`pressed\` and \`disabled\`; \`Card\` gains \`selected\`; \`StatCard\`, \`TitleSelect\`, \`CommandTrigger\`, \`ThemePicker\`, \`LanguagePicker\` and \`SwatchPicker\` gain \`disabled\`; \`CommandTrigger\` gains \`expanded\`.
+- \`Drawer\` gains \`accessibilityLabel\`, \`autoFocus\`, \`returnFocus\` and \`level\`. The splits of a \`Dock\` and the width of a \`Drawer\` can be changed from the keyboard.
+- \`FloatingLayer\` gains \`returnFocus\`: if Tab has moved into the layer by the time it closes, focus goes to the view returned here. It defaults to the anchor. A layer placed at a selection or docked to the window needs one.
+- Controls that go away once pressed can name what takes the focus: \`returnFocus\` on \`Button\`, \`IconButton\`, \`ToolbarButton\`, \`InlineAction\`, \`LoadMore\`, \`Alert\`, \`EmptyState\`, \`ChatReplyReference\`, \`ChatJumpToLatestButton\`, \`CallPanelHeader\`, \`ToastHost\`, \`ToastLayer\`, and on \`back\` and \`close\` of \`PaneHeader\`. Without it nothing changes: the next Tab starts at the top of the window.
+- \`focusable\` on \`MediaButton\` and \`viewRef\` on \`Disclosure\`. \`focusedField()\` can be asked about one window: pass what \`useOverlayWindow()\` returns; without it, the window focused last is used.
+- \`FloatSurface\` gains \`onTouchStartCapture\`: it hears every press inside the surface first.
+- \`QueryTable\` and \`RowActionsCell\` gain \`rowLabel\`, so the accessible name of a row action says which row it belongs to.
+- \`SectionList\` gains \`rowKey\`, which tells it which record is which after the data changes, and \`onMovePastStart\`, called when ↑ is pressed again on the first row, for giving the focus back to a search field above.
+- \`ListRow\` gains \`checked\` for lists where one item can be picked: \`true\` draws a check at the end of the row, \`false\` on the other rows keeps the same space, so text does not move when the choice changes.
+- \`ListRow\` gains \`onPointerMove\`, called only when the pointer really moves over the row. Use it instead of \`onHoverChange\` in suggestion lists whose current item follows the pointer: once arrow keys scroll the list, a pointer at rest reports hover too and would steal the current item.
+- \`Button\` gains \`autoFocus\`: it starts with the focus when the dialog it is in opens. Meant for Cancel in a dangerous confirmation.
+- \`tone\` on \`InlineAction\`, \`surface\` on \`InlineLink\`, \`pressedIcon\` on \`ToolbarButton\`, \`onError\` on \`CopyText\`, \`defaultMonth\` on \`SkinnedCalendar\`, \`action\` on \`TouchTabBar\`, \`defaultOpen\` on \`SwipeRow\`, and \`series\` and \`soft\` on charts.
+- \`Timeline\` gains \`continues\`: the last item also gets a connector, for long lists with one timeline per row. New \`ChromeFillContext\`: the gap around a presence dot follows when the rail’s color changes. Inside a \`ListRow\`, the gap around presence dots and overlaid badges now follows the row’s hovered and selected color.
+- \`ListBox\` gains \`variant="framed"\`: it draws the border itself, with the same corner radius as a card and concentric with the rows.
+- Dozens of leaf components gain \`class\` for layout.
+- \`Segmented\` options take \`disabled\` and \`disabledReason\`, for when just one segment can’t be chosen. It drops to 40%, can’t be pressed, arrow keys skip it, hovering shows the reason, and screen readers read it after the name. Inside a pressable card or list row, pressing it doesn’t trigger the row.
+- \`Segmented\` options take \`error\`: a warning icon follows the name, stays when you switch to another segment, and screen readers say “Has errors”. Use it in forms filled in per language or per level.
+- \`Segmented\` options take \`icon\`, drawn before the name.
+- \`Segmented\` takes \`dropCounts\`: when space runs out, counts go first, and it becomes a dropdown only when the names don’t fit either. Both come back when there is room, and screen readers always read them. The width doesn’t shrink when a count gets shorter. Without it the whole control becomes a dropdown, with the counts inside the options.
+- \`SelectMenu\` options take \`error\` and \`disabledReason\`: something inside the option still needs fixing, and why it can’t be chosen. When a \`Segmented\` becomes a dropdown, both are still shown and read.
+
+### Changed
+
+- Pressed is one shade deeper than hover everywhere; nothing turns transparent when pressed. Hover, pressed, selected and current rows of a list share one fill layer, so they no longer add up.
+- A loading button no longer fades to 70%, so its label stays readable. A button without an icon shows its spinner over the label, so the width stays the same and no gap is kept for it beforehand. When an action opens its own confirmation inside \`run\` (\`confirmDialog\`, \`confirmAt\` or \`confirmNear\`), the button stays pressed while it asks and spins only after it is confirmed.
+- \`destructive\` in \`confirmDialog\` now draws the confirm button in solid red instead of red text on a light red fill. Confirm popovers (\`confirmAt\`, \`ConfirmPopover\`) are unchanged.
+- Hovering an \`Avatar\` no longer draws a brand-colored ring; a light layer covers the picture instead. The step in progress in a \`Timeline\` has a ring around it, and steps without a title sit on one line. The gray comparison line in charts is darker, and the corner radius of \`ComboChart\` columns, \`BarList\` bars with a target and reference tags goes from 3 to 4.
+- Pointing at one item in a \`DonutChart\`, \`ChartLegend\` or \`BarList\` dims only the other shapes; names and values stay as they are, and rows that can be pressed have a hover and a pressed ground. The dot at the end of a line and the seams between segments take the color of the surface the chart is on, so nothing shows a white edge on a selected card.
+- Every row on a chart that can be pressed (legend, the table that replaces the legend, the list beside a donut, horizontal bars) now accepts a press at least 24 high, 44 on phones, without overlapping its neighbors. On desktop only the table looks different, each row 2 taller; on phones all of these rows are 44 apart.
+- Titles in \`PaneHeader\`, \`CallPanelHeader\`, \`Alert\`, \`EmptyState\` and \`ConfirmPopover\` are semibold instead of medium. A single-line \`ComposerFrame\` has round ends, and \`ChatJumpToLatestButton\` without text is a circle.
+- Unchecked boxes, unselected radio circles and the unreached part of a slider are darker, above 3:1. Focus rings are all 1.5 thick with a gap of 1.
+- Tooltips leave a little faster: 150 → 100 ms.
+- When the page changes, the selected fill of a \`SidebarGroup\` moves to the new item at once instead of sliding. \`slide\` is no longer needed.
+- A focused \`ComposerFrame\` has a solid 1 pt edge instead of a translucent edge with a glow, and the focus ring inside \`ScrollArea\` is solid too. Both reach 3:1.
+- \`ListRow\` has \`selectedTone="accent"\`: a light tint of the primary color for the open item in a main list. The color token \`row-selected\` now holds this tint; a flush row that is selected uses \`selected-tint\`, like an inset row.
+- \`Combobox\` with \`multiple\` and \`ChoiceList\` with \`mode="multiple"\` have a checkbox on the left of every row instead of a check at the end, so it is clear that several can be picked. In \`TreeEditor\` the disclosure arrow comes first, then the checkbox and the text. On phones, \`TouchRow\` with \`checkRole="checkbox"\` and sheets with multiple selection have the round box on the left too. Single selection is unchanged, with a check at the end of the row.
+- A desktop \`Switch\` that is off now has a light track, a dark edge and a 12 pt gray thumb, so its outline can be seen. The on state and the phone switch are unchanged.
+- Desktop \`Card\` radius 16 → 14; the text of check and radio rows 12 → 13; full rows keep their height, the \`inline\` \`RadioRow\` is laid out 20 high instead of 16, like \`CheckRow\`; a \`ListRow\` with a \`footer\` is 8 taller, with the same padding as other rows; side padding of the smallest field 6 → 13; text in multiline inputs starts 4 further right.
+- Dropdowns are as wide as their longest option, end at half a row when there are more, and open with the selected option in view. Text in a menu starts on one line.
+- The \`tray\` look of \`StatCard\` is one flat panel instead of a card inside a card. A selected \`tile\` has a fill and a check mark at the top right instead of an outline; with \`attention\` it keeps the warning border.
+- On a pressable \`Card\`, hover, press and selection only change the fill of the whole card and the border stays as it is. In 0.5.17 the border of a \`tile\` darkened on hover.
+- Notice dots on tabs, icon buttons and the collapsed sidebar use a stronger color on the selected fill and keep a ring in the fill of their cell, so they reach 3:1 in every skin, light and dark.
+- \`ChatUnreadDivider\` uses the brand color with a short line on each side, so it stands apart from the date divider. “Read” in \`ChatDeliveryIndicator\` is a check mark in a solid circle.
+- \`QueryTable\` no longer fades its content while refreshing; the footer says so only after 0.3 seconds. Skeletons line up with the real content.
+- A checked row in \`QueryTable\` no longer gets a fill, only its checkbox changes; the open row and the current row for the keyboard each have their own fill. Checking a row with the mouse does not make it current, but the arrow keys continue from it; while a detail is open they continue from the open row instead of jumping to the first one.
+- \`QueryTable\`: when the focus is on the checkbox or an action of a row, that row becomes the current one. Since 0.5.11 no row was made current then.
+- With ↑ and ↓, \`QueryTable\` scrolls only when the next row is out of view, and just far enough to show it. It used to move by one row on every press.
+- The \`ghost\` look of \`SelectTrigger\` (sort, page size) also has the double arrows, right behind the value.
+- The current page in a \`SidebarItem\` is no longer bold. Each sidebar group and each \`SectionList\` takes one Tab stop, with the arrow keys moving inside.
+- After opening a \`Combobox\` or \`Cascader\` without a value by mouse, the first ↑ goes to the last option instead of the first.
+- Dialogs and popovers move focus to their first input when they open; a \`Popover\` closes when Tab leaves it. Toasts are drawn above dialogs.
+- With Reduce Motion on, popovers only fade, in 0.08 seconds. Dialogs, the picture viewer, the command palette and toasts continue from the current frame when closed while opening, or reopened while closing.
+- \`CopyText\` and copyable description items always show the copy icon, and a failed copy shows a toast by default.
+- \`variant="icon"\` of \`ColumnSettingsButton\` is 24 instead of 28, like the other icon buttons in a table header.
+- With a range already chosen, \`DateRangeEditor\` opens on the month of its start date instead of the current month.
+- The main chart color of the amber skin is a deeper orange in light mode, and greens that mean done or on target are one step deeper in light mode. The neutral skin is pure gray, the neutral and amber skins gain values for hover, pressed, dividers and hint text and a brighter offline ring in dark mode, and the ocean and rose skins gain a pressed color for the primary button on phones.
+- The base, whale, ocean and rose skins get new values: hint and placeholder text reaches 4.5:1; dividers are translucent and show on gray and sidebar grounds; hover, pressed and the current menu row can be told apart; online and offline dots reach 3:1 on the darker icon rail and on selected rows; the tooltip bubble is opaque; the main chart color of the base skin is a deeper cyan, \`#007a7a\`, in light mode.
+
+### Fixed
+
+- \`Highlight\`: a dozen or more matches in a line too long to fit closed the whole app (engine \`invalid key\`). Any number of matches now shows as usual. Usage is unchanged.
+- In a \`Dialog\` or \`Popover\`, Enter now opens the current row of a \`QueryTable\`, and the arrow keys work in a \`SectionList\`.
+- In a \`QueryTable\` with buttons in its cells or row actions, pressing ↓ after tabbing in lost the focus, and Enter did nothing.
+- A searchable \`Combobox\` or \`SelectMenu\` with a value opened at the top, so the selected option could be out of view, and Enter right after opening it from the keyboard switched to the first option. It now opens on the selected option. The selection sheets, \`Cascader\` and menus on phones, and the tree in \`FilterBar\`, open there too. When the options arrive after the list is open, it moves there once they do.
+- When the data of a \`SectionList\` or \`QueryTable\` was refreshed and a row was added above, removed or moved, Enter opened a different record. The current row now stays on its record; if that record is gone, it moves to the next one, and if none is recognized, no row is current.
+- A \`SectionList\` lost the focus when its data was refreshed while a row had it, so the arrow keys and Enter did nothing.
+- In a \`Combobox\` with remote search, pressing Enter right after typing chose the first option of the previous search.
+- When a \`Dialog\` or \`Popover\` with scrolling content was drawn in a cell of a \`QueryTable\`, its buttons could not be pressed; the press went to the row underneath.
+- \`SkinnedCalendar\`: the number of the selected day disappeared under the pointer; pressing the month or year in the title squeezed all the months into one line; picking a range showed nothing after the first press.
+- \`DateRangeEditor\`: an end date in the first days of the next month, shown at the end of this one, was hard to read; hovering a date box was barely visible in light mode.
+- \`DateRangeEditor\` with time: when the end was before the start on the same day, Apply was dimmed without a reason, and without \`isValid\` it could still be applied. It can no longer be applied, the reason takes the place of the day count, and both time boxes get a red edge.
+- \`FilterBar\`: Tab closed the Filter panel, so the keyboard could not reach Clear filters, the × of each condition or Back; when the second step was a date, the focus did not follow.
+- The editor of a required date condition in \`FilterBar\` still offered Clear.
+- The first item of a \`GrowMenu\` submenu sat 1 higher than its parent row.
+- \`FilterBar\`: a tree condition opened from the Filter menu left a gap 20 wide on the right, so row fills and dividers stopped short of the edge.
+- \`SkinnedCalendar\`: days, arrows, months and years now react when pressed; the weekday row can’t be pressed and no longer reacts to the pointer; the height stays the same for months of five weeks and when the month table opens.
+- A \`Tag\` that can be removed or selected, and the tabs of \`DocumentTabs\`, had two layers of fill when pressed, which left the text too faint.
+- A disabled submenu in a \`DropdownMenu\` still changed its fill on hover.
+- \`TouchCascader\` ignored \`variant="ghost"\` and stayed a filled, full-width field.
+- The edge of an unchecked box was too faint on the open row and the current row of a \`QueryTable\` or \`ListRow\`, and on the current row of a \`TreeEditor\`.
+- The dot for a plain count in a collapsed \`SidebarItem\` was drawn in red.
+- \`DonutChart\` disappeared when switching from dark to light (an NSH issue, worked around).
+- Very short bars in \`BarList\` had pointed ends; dates under \`ColumnChart\` and \`LineChart\` overlapped.
+- \`MediaViewer\` had a see-through backdrop, so text from the page showed through. Rebuilding \`items\` with the same pictures while it is open no longer resets the zoom or sends a picture that has loaded back to loading.
+- In a tree condition of \`FilterBar\`, once arrow keys scrolled the list, a pointer at rest took over the current row and Enter checked the wrong item.
+- In the inverse menu of \`LongPressMenu\`, group titles and details were too faint in dark mode. They now reach 4.5:1.
+- The trigger of \`Popover\` and \`DropdownMenu\`, the content of \`LongPressMenu\` and \`leading\` of \`FilterBar\` were built twice, one copy never shown.
+- On macOS, a text field focused in \`onOpen\` of a \`Popover\` took no typing. The same could happen with \`autoFocus\`.
+- \`FloatingLayer\` lost the focus when it closed after Tab had moved into it, or after a button in it was clicked, so the next Tab started from the top of the window. When a press outside closes it, the focus stays where the press went.
+- Keyboard focus was lost when the control just pressed turned disabled or went away, so the next Tab started at the top of the window. These now keep it: \`Button\`, \`IconButton\`, \`ToolbarButton\` and \`InlineAction\` that disable themselves; a \`PaneStack\` going in or back; expanding another row or clearing the selection in a \`QueryTable\`; Tab in a searchable \`SelectMenu\`; clearing a \`SearchField\` or \`Cascader\`; removing a condition from a \`FilterBar\`, or clearing one that then folds into More; closing a page in \`DocumentTabs\`; the \`ComposerFrame\` button that turns into another; dialogs that open one after another; a \`MediaViewer\` at its first or last picture.
+- \`ComposerFrame\`: the second half of a double-click on Send landed on Stop, which stopped the reply at once.
+- Truncated text did not show in full on hover: group titles of a \`DropdownMenu\`, the subtitle of a \`ListRow\`, the name on a \`ChatBubble\`, the field name of a \`KeywordSearch\`, the totals of a \`QueryTable\`, column names in \`ColumnSettingsButton\`, titles in the \`FilterBar\` panel, and language names in \`LanguagePicker\`. The label of a \`ChoiceChip\` no longer runs past its border in a tight space.
+- When a \`Segmented\` that had turned into a menu got narrower than the menu button, the button covered what was next to it. It now shrinks and truncates its label.
+- With several windows open, once a text field in another window had taken the focus, closing the \`CommandPalette\` in this one gave the focus to that window. Each window now keeps its own record.
+- Every thumbnail in a \`MediaViewer\` was a Tab stop of its own, a long way through a large set. The filmstrip is now one stop, on the current item, and the focus follows when the item changes; Home and End go to the first and last item.
+- \`CheckMark\` in a disabled \`ListRow\` still darkened on hover and press.
+- A \`TouchCascader\` with nothing chosen was read by its label alone. It now reads “label: placeholder”, as on desktop; a placeholder that repeats the label is read once.
+- The settings gear icon was off center with a missing corner.
+- Tooltips broke English words and numbers in the middle when wrapping, and could start a line with a period or comma.
+- A layer that had started to close still took input. A double click on a button inside ran it twice, as did two quick presses of Enter; two presses of Esc or two clicks on the scrim called \`onClose\` twice. It affected \`Dialog\`, \`MediaViewer\`, \`Drawer\`, \`FloatingLayer\`, \`GrowMenu\` and \`Popover\`, and on phones the dialog, \`TouchSheet\` and \`TouchPageSheet\`. In \`CommandPalette\` the second click reached the page below, and the second Enter went to the field that had just got the focus back. Layers now stop taking input as soon as they start to close.
+- A double click on the button that opens a \`Dialog\`, \`CommandPalette\` or \`MediaViewer\` closed it again at once: the second click landed on the scrim.
+- \`PaneStack\`: a double click on Back went back two levels.
+- \`GrowMenu\`: a press on a text field outside closed the menu, but the trigger took the focus back.
+- On phones, \`TouchSheet\` jumped to another height as it started to close.
+- \`TitleSelect\`, and \`titleSelect\` of \`PaneHeader\`: an option wider than the header covered the arrow and the count. The title now truncates.
+- The placeholder of a single-line \`TextField\` on desktop was cut through its last character when it didn’t fit. It now truncates and shows in full on hover, as in \`SearchField\`.
+- \`DonutChart\`: in a ring that can be pointed at, lines of your own center content were left-aligned, so the shorter one sat to one side.
+- \`CallPanelHeader\` truncated its title first while the hotline name next to it stayed whole. The hotline name now gives way first.
+- \`CommandPalette\`: in a window shorter than 584, the last row and the key hints fell outside the window. The list now shrinks with the window.
+- Four English strings had every word capitalized. They now use sentence case: “Refresh query results”, “Clear filters”, “Table settings” and “Table columns”.
+- Components written directly in \`header\`, \`children\` or \`footer\` of \`Dialog\` and \`DialogPanel\` are built once. The header and body used to be built twice and the footer three times, all of them alive, so requests, polling and timers inside ran that many times. If you wrapped the body in a function to avoid this, you can write it directly again.
+- A long \`detail\` at the end of a \`DropdownMenu\` row shows its full text on hover as soon as any of it is cut, and not when it just fits. It used to be estimated by character count, which missed rows with symbols such as ⌘ or ⇧ and showed it for English that fit.
+
+## 0.5.20 (2026-12-28)
+
+Avatars no longer reload when a chat message updates. No code changes are needed.
+
+### Fixed
+
+- \`ChatMessage\` (desktop and phones): what you pass to \`avatar\` stays in place when the message content or status updates. It used to be rebuilt on every update, so the image loaded again and flickered.
 
 ## 0.5.19 (2026-12-28)
 

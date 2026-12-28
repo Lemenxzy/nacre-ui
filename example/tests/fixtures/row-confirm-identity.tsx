@@ -16,11 +16,11 @@ mount(() => {
   host.on('reply', () => waiting.shift()?.())
   // 后台刷新：第一行换成了另一条记录，位置不变
   host.on('replace', () => rows.set([{ id: 'c', name: '丙组' }, { id: 'b', name: '乙组' }, { id: 'd', name: '丁组' }]))
-  const actionsOf = (id: string, weight?: RowActionConfirm['weight']): RowAction[] =>
+  const actionsOf = (id: string, variant?: RowActionConfirm['variant']): RowAction[] =>
     ['view', 'stop', 'reset'].map((key) => ({
       key,
       label: key,
-      confirm: { title: '是否继续？', description: '影响当前记录。', testID: `${id}-${key}`, weight },
+      confirm: { title: '是否继续？', description: '影响当前记录。', testID: `${id}-${key}`, variant },
       run: () => request(`${id}-${key}`),
     }))
   // 不经过右键，直接选菜单里的一项（快捷键、应用自己的列表）；loose 是没告诉菜单是哪条记录

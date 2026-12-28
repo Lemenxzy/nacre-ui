@@ -1,4 +1,5 @@
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Avatar, Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { ChatBubble, ChatDatePill, ChatDeliveryIndicator, ChatJumpToLatestButton, ChatMessage, ChatSystemPill, ChatTimelineSkeleton, ChatUnreadDivider, chatTextClass } from 'nacre-ui/chat'
 import { tx } from '../i18n'
@@ -10,8 +11,8 @@ export function ChatTimelineUsage() {
     <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
       avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
       {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
-      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
-        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} /> : undefined}>
+      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : tx('我', 'Me', '自分', '我')) : undefined} time={time}
+        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel={tx('已读', 'Read', '既読', '已讀')} /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
@@ -34,9 +35,10 @@ export function ChatTimelineUsage() {
 export function ChatTimelineJump() {
   const away = signal(true)
   const fresh = signal(3)
+  let scrollUp: ViewRef | undefined
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-xl border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
           ? tx('正在看历史消息', 'Reading history', '履歴を表示中', '正在看歷史訊息')
           : tx('已到最新消息', 'At the latest message', '最新のメッセージを表示中', '已到最新訊息')}</Text>
@@ -44,21 +46,26 @@ export function ChatTimelineJump() {
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
-          label={tx('回到底部', 'Back to latest', '最新へ', '回到底部')}
-          text={fresh() > 0 ? `${fresh()} ${tx('条新消息', 'new messages', '件の新着', '條新訊息')}` : undefined}
+          accessibilityLabel={tx('回到底部', 'Back to latest', '最新へ', '回到底部')}
+          label={fresh() > 0 ? `${fresh()} ${tx('条新消息', 'new messages', '件の新着', '條新訊息')}` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)
           }}
+          returnFocus={() => scrollUp}
         />
       </View>
       <View class="flex-row gap-2">
-        <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
+        <Button size="xs" testID="demo-jump-away" viewRef={(node) => (scrollUp = node)} onPress={() => away.set(true)}>
           {tx('往上翻', 'Scroll up', '上へスクロール', '往上翻')}
         </Button>
         <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           {tx('来一条新消息', 'A new message', '新着を追加', '來一條新訊息')}
         </Button>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground mt-2`}>{tx('没有新消息时只有箭头', 'Just the arrow when nothing is new', '新着がないときは矢印だけ', '沒有新訊息時只有箭頭')}</Text>
+      <View class="relative w-full max-w-120 h-14 rounded-xl border border-border bg-background">
+        <ChatJumpToLatestButton testID="demo-jump-arrow" visible accessibilityLabel={tx('回到底部', 'Back to latest', '最新へ', '回到底部')} onPress={() => {}} />
       </View>
     </View>
   )
@@ -77,7 +84,7 @@ export function ChatTimelineLoading() {
   return (
     <View class="w-full max-w-120 gap-3">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('初次加载', 'Initial load', '初回読み込み', '初次載入')}</Text>
-      <View class="h-64 rounded-lg border border-border">
+      <View class="h-64 rounded-xl border border-border">
         <ChatTimelineSkeleton testID="demo-timeline-loading" />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('加载更早消息', 'Loading earlier messages', '過去のメッセージを読み込み中', '載入較早訊息')}</Text>

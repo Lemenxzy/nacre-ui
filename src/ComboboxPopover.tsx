@@ -4,7 +4,8 @@ import { Popover } from 'nsh/base'
 import type { OpenChangeReason } from 'nsh/base'
 import { COMBOBOX_POPUP_CLASS, COMBOBOX_SEARCH_THRESHOLD, Combobox } from './Combobox'
 import type { ComboboxProps } from './Combobox'
-import { createDropdownFit, labelWidth, readableWidth } from './dropdownFit'
+import { labelled } from './colon'
+import { createDropdownFit, dropdownRoom, labelWidth, readableWidth } from './dropdownFit'
 import type { DropdownPlacement } from './dropdownFit'
 import { ComboFieldMenu, fieldMenu, fieldTextInset } from './fieldMenu'
 import { withTriggerAnchor } from './selectAnchor'
@@ -16,6 +17,7 @@ import { slot } from './slot'
 import { TOUCH } from './textSize'
 import { TouchComboboxSheet } from './touch/Combobox'
 import { TouchTrigger } from './touch/Sheet'
+import { withTriggerBusy } from './triggerBusy'
 
 /**
  * 宽度参数（anchorWidth / minWidth / matchAnchor）不开放：桌面浮层的宽由组件按触发器量（createDropdownFit），
@@ -26,6 +28,7 @@ export type ComboboxPopoverProps = Omit<ComboboxProps, 'onDone' | 'anchorWidth' 
   trigger: JSX.Element | ((open: () => boolean) => JSX.Element)
   /** 触控端面板标题：字段名 */
   title: string
+  /** 禁用时不弹出（触发器自己负责禁用样式） */
   disabled?: boolean
   /** 触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开 */
   block?: boolean
@@ -67,14 +70,12 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   // 手机触发器的读屏名：字段名（accessibilityLabel，没有就用面板标题）+ 已选项
   const touchName = () => {
     const name = props.accessibilityLabel ?? props.title
-    const picked = props.options.filter((o) => props.value.includes(o.value)).map((o) => o.label).join('、')
-    if (!picked) return name
-    return `${name}${/[\u3000-\u9fff\uff00-\uffef]/.test(name) ? '：' : ': '}${picked}`
+    return labelled(name, props.options.filter((o) => props.value.includes(o.value)).map((o) => o.label).join('、'))
   }
   if (TOUCH) {
     return (
       <>
-        <TouchTrigger block={props.block} disabled={props.disabled} expanded={open()} label={touchName()} onPress={() => open.set(true)}>
+        <TouchTrigger block={props.block} disabled={props.disabled} expanded={open()} accessibilityLabel={touchName()} onPress={() => open.set(true)}>
           {renderTrigger(props.trigger, open)}
         </TouchTrigger>
         <TouchComboboxSheet
@@ -88,8 +89,11 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
           searchPlaceholder={props.searchPlaceholder}
           accessibilityLabel={props.accessibilityLabel}
           leading={props.leading}
-          leadingWidth={props.leadingWidth}
           trailing={props.trailing}
+          onSearch={props.onSearch}
+          loading={props.loading}
+          status={props.status}
+          renderOption={props.renderOption}
           onChange={(values) => props.onChange(values)}
           onDone={() => open.set(false)}
         />
@@ -98,61 +102,60 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   }
   // 下拉对齐铁规：浮层左沿贴触发器左沿，选项文字离浮层左沿 13（边 1 + 行区内缩 4 + 行内边距 8）= SelectTrigger 里值的左缘（field-px 13），
   // 行尾勾中线离浮层右沿 21 = SelectTrigger 上下箭头的中线。
-  // 浮层外宽 = 组合框宽 + 左右各 1 描边：触发器外宽与内容要的宽取大（最大 322），不设固定下限——「是 / 否」这类短选项不再撑到 222；
-  // 触发器更宽（整行的字段）时与它同宽、两条竖边都对齐。内容宽量不到时（见 content）才按 222 起。
+  // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进。
+  // 浮层外宽 = 组合框宽 + 左右各 1 描边：触发器外宽与内容要的宽取大，最宽到窗口两边各留 8；触发器更宽（整行的字段）时与它同宽、两条竖边都对齐。
   // 右边放不下先收窄，收到选项要截断还放不下改成右沿对齐（dropdownFit.ts），不停在两边都不齐的位置
   const edge = createDropdownFit()
   let textInset = fieldTextInset
   const menu = fieldMenu(() => textInset())
-  // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进
-  // 收窄的下限（浮层外宽）：最长选项 + 行内边距 24 + 勾 24 + 描边 2（+ 状态点）。滚动条落在勾右边的行区内缩 + 行内边距里，不占标签的宽。
-  // 行首附加（leading）、行尾附加（trailing）、文字后缀（suffix）与自定义行（renderOption）的宽由调用方定、量不到：有它们就不收窄，放不下直接右沿对齐保持整宽。
-  // 非即时多选的「清空 / 应用」底栏也要放得下：收窄不窄于两枚按钮（触发器很窄、只有 A / B 两项时，按选项收会把按钮挤坏）。
   // 只在要用时才估（NSH 的 computed 建出来就求值一次：放进 computed 会让每个关着的选择框挂载时都扫一遍标签）：
   // 按选项数组记住上次的结果，重复读位置、宽度时不重扫；逐项比较、不展开成参数（选项上万时展开会超出运行时的参数个数上限）
-  let memo: { options: ComboboxPopoverProps['options']; width: number } | undefined
-  const readable = (): number => {
-    if (props.leading || props.trailing || props.suffix || props.renderOption) return Infinity
+  let memo: { options: ComboboxPopoverProps['options']; width: number; grouped: boolean } | undefined
+  /** 最长选项读得全要多宽，含行首附加（没给 leadingWidth 时同 Combobox 按 24 算）、行尾勾和描边 */
+  const rows = () => {
     const options = props.options
-    if (memo?.options !== options) memo = { options, width: readableWidth(options) + 2 }
-    return Math.max(memo.width + menu.extra(), props.multiple && !props.live ? footerWidth() : 0)
+    if (memo?.options !== options) {
+      memo = { options, width: readableWidth(options, props.leading ? props.leadingWidth ?? (() => 24) : undefined) + 2, grouped: options.some((o) => o.group) }
+    }
+    return memo
   }
   /**
-   * 内容要的浮层外宽：最长选项读得全（保守估宽，同 readable；覆盖式滚动条落在勾右边，不另加）+ 行首附加（给了 leadingWidth 时按它）；出搜索行时搜索提示也要放下（图标与内边距 46）。
-   * 量不到时返回 undefined，按 222 起：自定义行（renderOption）、文字后缀（suffix）、行尾附加（trailing，转接选人的接待量列 84）与没给 leadingWidth 的行首附加，宽由调用方画、量不到；
-   * 分组小标题与非即时多选的「清空 / 应用」底栏不在行宽估算里；远程搜索（onSearch）、加载中或还没有选项时，
-   * 选项还没回来，内容宽不可知——留下限免得结果回来时浮层跳宽
+   * 收窄的下限（浮层外宽）。行首附加（leading）、行尾附加（trailing）、文字后缀（suffix）与自定义行（renderOption）的宽由调用方定、量不到：
+   * 有它们就不收窄，放不下直接右沿对齐保持整宽。
+   * 非即时多选的「清空 / 应用」底栏也要放得下：收窄不窄于两枚按钮（触发器很窄、只有 A / B 两项时，按选项收会把按钮挤坏）
    */
-  let contentMemo: { options: ComboboxPopoverProps['options']; width: number | undefined } | undefined
-  const rowsWidth = (): number | undefined => {
-    const options = props.options
-    if (props.renderOption || props.suffix || props.trailing || (props.leading && !props.leadingWidth) || props.onSearch || props.loading || options.length === 0) return undefined
-    // 非即时多选底下有「清空 / 应用」底栏，不在行宽估算里
-    if (props.multiple && !props.live) return undefined
-    // 同 readable：按选项数组记住，重复求位置不重扫
-    if (contentMemo?.options === options) return contentMemo.width
-    // 分组小标题（group）不在行宽估算里：有分组就按 222 起
-    let grouped = false
-    for (const o of options) if (o.group) grouped = true
-    const rows = readableWidth(options, props.leading ? props.leadingWidth : undefined)
-    const search = (props.searchable ?? options.length > COMBOBOX_SEARCH_THRESHOLD) ? labelWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder')) + 46 : 0
-    contentMemo = { options, width: grouped ? undefined : Math.ceil(Math.max(rows, search)) + 2 }
-    return contentMemo.width
+  const readable = (): number => {
+    if (props.leading || props.trailing || props.suffix || props.renderOption) return Infinity
+    return Math.max(120, rows().width + menu.extra(), props.multiple && !props.live ? footerWidth() : 0)
+  }
+  /** 宽只能估个大概的不低于它：浮层不因为结果回来、行尾附加比估的宽而一再变 */
+  const UNSURE = 222
+  /**
+   * 内容要的浮层外宽：最长选项读得全，出搜索行时搜索提示也放得下（图标与内边距 46，选多个的 48）。自定义行量不到，按 222。
+   * 这几种不低于 222：行尾附加、文字后缀、没给 leadingWidth 的行首附加（宽由调用方画，按 48、14、24 估）；分组小标题、「清空 / 应用」底栏（不在行宽里）；
+   * 远程搜索、加载中、没有选项（选项还没回来）
+   */
+  const natural = (): number => {
+    if (props.renderOption) return UNSURE
+    const { width, grouped } = rows()
+    const lanes = (props.trailing ? 48 : 0) + (props.suffix ? 14 : 0)
+    const searchable = props.onSearch || (props.searchable ?? props.options.length > COMBOBOX_SEARCH_THRESHOLD)
+    const hint = searchable ? Math.ceil(labelWidth(props.searchPlaceholder ?? uiText('ui.select.search_placeholder'))) + (props.multiple ? 50 : 48) : 0
+    const unsure = grouped || lanes > 0 || (props.leading && !props.leadingWidth) || (props.multiple && !props.live) || props.onSearch || props.loading || props.options.length === 0
+    return Math.max(Math.max(width + lanes, hint) + menu.extra(), unsure ? UNSURE : 0)
   }
   // 关着时不重算（不扫选项）：选项换了、值的位置变了都等下次打开前量完再算；退场动画期间沿用打开时的位置与宽，浮层不在消失途中跳宽
-  let last: DropdownPlacement = { width: 222, align: 'start' }
+  let last: DropdownPlacement = { width: UNSURE, align: 'start' }
+  // 远程搜索每次换一批结果：这次打开里只加宽、不变窄
+  let widest = 0
   const placed = computed((): DropdownPlacement => {
     const anchor = edge.anchorWidth()
     // 还没量过（关着、没打开过）：不估宽、不扫选项，浮层打开前一定先量
     if (anchor <= 0 || !open()) return untracked(() => last)
-    // 一次求位置里最多估一遍
-    let once: number | undefined
-    const need = () => (once ??= readable())
-    const natural = rowsWidth()
-    // 触发器更宽（整行的字段）时与它同宽、两条竖边都对齐，不封顶在 322；按内容定的宽最多 322
-    const desired = Math.max(anchor, Math.min(322, natural === undefined ? 222 : natural + menu.extra()))
-    // 下限只在右边确实不够宽时才估（placeDropdown 里求值）
-    last = edge.place(desired, anchor, () => Math.min(desired, Math.max(120, need())))
+    const desired = Math.max(anchor, Math.min(dropdownRoom(), natural()), props.onSearch ? widest : 0)
+    widest = desired
+    // 下限只在右边确实不够宽时才估
+    last = edge.fit(desired, anchor, readable)
     return last
   })
   /** 非即时多选底栏两枚 sm 按钮（「清空」「应用」）要的浮层外宽：文字 + 左右内边距 20 + 两钮间距 8 + 底栏内边距 16 + 描边 2 */
@@ -160,6 +163,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   // 触发器插槽缓存成当前值（slot.ts）：调用方换触发器时跟着换、只建一次；量的是当前挂着的那个触发器（它是一个 View 时），
   // Popover 宿主在纵向容器里会撑满整行、比触发器宽，量它只作兜底
   // SelectTrigger 按这份约定：值前留状态点列（选项带色时）、报上自己的宽（宿主定宽、窗口没变时触发器自己变宽变窄也重新量）
+  let triggerBusy = () => false
   const trigger = slot(() =>
     withTriggerAnchor(
       {
@@ -170,7 +174,11 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
         tone: () => props.options.find((o) => o.value === props.value[0])?.tone,
         toned: () => props.options.some((o) => o.tone),
       },
-      () => renderTrigger(props.trigger, open),
+      () => {
+        const built = withTriggerBusy(() => renderTrigger(props.trigger, open))
+        triggerBusy = built.busy
+        return built.trigger
+      },
     ),
   )
   let host: ViewRef | undefined
@@ -187,7 +195,8 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
   }
   const openMeasured = () => {
     // 禁用的不打开，也不量：量了就会按内容估宽、扫一遍选项（带 defaultOpen 却禁用的选择）
-    if (props.disabled === true) return
+    if (props.disabled === true || untracked(triggerBusy)) return
+    widest = 0
     void measure().then(() => open.set(props.disabled !== true))
   }
   // 开着时窗口缩放、触发器布局变了（整行字段跟着窗口变宽变窄）：重新量，浮层的位置与宽跟着走
@@ -216,6 +225,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
       }}
       placement="bottom"
       align={placed().align}
+      margin={placed().margin}
       offset={4}
       popupClass={`${COMBOBOX_POPUP_CLASS} ${popupMotion('menu').transition}`}
       popupStyle={floatStyle()}

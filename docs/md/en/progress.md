@@ -12,7 +12,7 @@ import { Progress, RatioBar, SegmentBar } from 'nacre-ui'
 
 ## Usage
 
-value / max give the progress (max is 100 by default), and label says what is happening; it fills its parent’s width. Put the specifics (“Item 3 of 8”) in a line of text above it.
+value / max give the progress (max is 100 by default), and accessibilityLabel says what is happening; it fills its parent’s width. Put the specifics (“Item 3 of 8”) in a line of text above it.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -28,7 +28,7 @@ export function ProgressUsage() {
           .replace('{n}', String(Math.min(done() + 1, total)))
           .replace('{total}', String(total))}
       </Text>
-      <Progress testID="progress-usage" value={done()} max={total} label="Environment self-check" />
+      <Progress testID="progress-usage" value={done()} max={total} accessibilityLabel="Environment self-check" />
       <View class="flex-row gap-2">
         <Button testID="progress-usage-next" size="xs" onPress={() => done.update((n) => Math.min(n + 1, total))}>
           Next item
@@ -46,7 +46,7 @@ export function ProgressUsage() {
 
 ### Read-only ratio
 
-Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), this shows a bounded quantity, not task completion. NSH exposes the name and percentage as static text; there are no adjustment keys. Callers choose thresholds, tones and visible labels: success means safe or in effect (it uses success-strong, one step darker than success, so it keeps 3:1 against the track), warning and destructive mean close to the limit and over it.
+Like HTML meter (https://developer.mozilla.org/docs/Web/HTML/Element/meter), this shows a bounded quantity, not task completion. NSH exposes the name and percentage as static text; there are no adjustment keys. Callers choose thresholds, tones and visible labels: success means safe or in effect, warning and destructive mean close to the limit and over it. It writes no text of its own, so its name and value must sit beside it; pointing at it shows the name and the ratio to 0.1%.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -58,21 +58,21 @@ export function RatioReading() {
   return (
     <View class="w-50 gap-3">
       <View class="gap-2">
-        <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${label} 25%`}</Text>
-        <RatioBar testID="ratio-reading" label={label} size="sm" tone="warning" ratio={0.25} />
+        <Text class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>{`${label} 25%`}</Text>
+        <RatioBar testID="ratio-reading" accessibilityLabel={label} size="sm" tone="warning" ratio={0.25} />
       </View>
       <View class="gap-2">
-        <Text class={`${TEXT_SIZE.small} text-foreground`}>{`${validity} 80%`}</Text>
-        <RatioBar testID="ratio-reading-success" label={validity} size="sm" tone="success" ratio={0.8} />
+        <Text class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>{`${validity} 80%`}</Text>
+        <RatioBar testID="ratio-reading-success" accessibilityLabel={validity} size="sm" tone="success" ratio={0.8} />
       </View>
     </View>
   )
 }
 ```
 
-### 分段条 SegmentBar
+### SegmentBar
 
-一个总量由哪几块组成（macOS 存储空间条、预算条）：段宽按 value 占合计的比例，段间 2pt 底色缝，下面一行图例（色点、段名、text）。value 为 0 的段不画、图例照列；合计为 0 只画空轨。单一比例用 RatioBar，任务进度用 Progress。tone 里 brand-soft 是同色相淡一档（算在内、次一级），muted 是不计入的一段。
+What a total is made of (the macOS storage bar, a budget bar): each segment is as wide as its share of the sum, with a 2pt gap between segments and a legend below (dot, name, text). Use RatioBar for a single ratio and Progress for a task. tone="brand" for the segment to emphasize, add soft for one that counts but ranks below it, and tone="neutral" for one that does not count. Pointing at a segment shows its name, value and share; with legend={false} write every segment out beside the bar.
 
 ```tsx
 import { View } from 'nsh'
@@ -82,13 +82,59 @@ export function SegmentComposition() {
   return (
     <View class="w-72">
       <SegmentBar
-        label="Time today"
+        testID="segment-usage"
+        accessibilityLabel="Time today"
         segments={[
-          { label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
-          { label: 'Break', tone: 'brand-soft', value: 22, text: '22m' },
-          { label: 'Away', tone: 'muted', value: 15, text: '15m' },
+          { testID: 'segment-online', label: 'Online', tone: 'brand', value: 290, text: '4h 50m' },
+          { testID: 'segment-break', label: 'Break', tone: 'brand', soft: true, value: 22, text: '22m' },
+          { testID: 'segment-away', label: 'Away', tone: 'neutral', value: 15, text: '15m' },
         ]}
       />
+    </View>
+  )
+}
+```
+
+### SegmentBar: how much data
+
+A segment of 0 is not drawn but stays in the legend; a total of 0 leaves the empty track. The legend wraps when there are many, and even the narrowest segment shows 2pt and can be pointed at for its number.
+
+```tsx
+import { Text, View } from 'nsh'
+import { SegmentBar, TEXT_SIZE } from 'nacre-ui'
+
+export function SegmentStates() {
+  const topics = [
+    'Deposits and withdrawals',
+    'Account opening',
+    'Trading',
+    'Quotes',
+    'Verification',
+    'Promotions',
+    'Other',
+  ]
+  const counts = [420, 260, 180, 90, 40, 12, 4]
+  const groups = [
+    { key: 'empty', title: 'Nothing yet', values: [0, 0, 0], size: 'md' as const },
+    { key: 'one', title: 'Just one', values: [420], size: 'md' as const },
+    { key: 'many', title: 'Seven segments', values: counts, size: 'md' as const },
+    { key: 'small', title: 'Small', values: counts.slice(0, 3), size: 'sm' as const },
+  ]
+  return (
+    <View class="w-72 max-w-full gap-6">
+      <Each of={groups} key={(g) => g.key}>
+        {(group) => (
+          <View class="gap-2">
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{group().title}</Text>
+            <SegmentBar
+              testID={`segment-${group().key}`}
+              accessibilityLabel="By topic"
+              size={group().size}
+              segments={group().values.map((value, i) => ({ testID: `segment-${group().key}-${i}`, label: topics[i], value, text: String(value), ...(i < 5 ? { series: ([1, 2, 3, 4, 5] as const)[i] } : i === 5 ? { series: 1 as const, soft: true } : { tone: 'neutral' as const }) }))}
+            />
+          </View>
+        )}
+      </Each>
     </View>
   )
 }
@@ -101,14 +147,22 @@ sm, 2pt (the default), goes under a line of text in dialogs and cards; md, 4pt, 
 Phone: On phones sm is 4 pt (default) and md 6 pt, like the iOS progress view, with a darker track that stays visible outdoors.
 
 ```tsx
-import { View } from 'nsh'
-import { Progress } from 'nacre-ui'
+import { Text, View } from 'nsh'
+import { Progress, TEXT_SIZE } from 'nacre-ui'
 
 export function ProgressSizes() {
+  const importing = 'Import'
+  const uploading = 'Uploading attachment'
   return (
     <View class="w-70 max-w-full gap-4">
-      <Progress value={40} label="Import" />
-      <Progress testID="progress-md" size="md" value={72} label="Uploading attachment" />
+      <View class="gap-2">
+        <Text class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>{`${importing} 40%`}</Text>
+        <Progress value={40} accessibilityLabel={importing} />
+      </View>
+      <View class="gap-2">
+        <Text class={`${TEXT_SIZE.small} text-foreground tabular-nums`}>{`${uploading} 72%`}</Text>
+        <Progress testID="progress-md" size="md" value={72} accessibilityLabel={uploading} />
+      </View>
     </View>
   )
 }
@@ -126,7 +180,7 @@ export function ProgressIndeterminate() {
   return (
     <View class="w-70 max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Queued, waiting for the server…</Text>
-      <Progress testID="progress-indeterminate" indeterminate value={0} label="Exporting chat records" />
+      <Progress testID="progress-indeterminate" indeterminate value={0} accessibilityLabel="Exporting chat records" />
     </View>
   )
 }
@@ -134,7 +188,8 @@ export function ProgressIndeterminate() {
 
 ## Accessibility
 
-- role="progressbar", reading label and the percentage; when indeterminate it reads “busy” and no value.
+- role="progressbar", reading accessibilityLabel and the percentage; when indeterminate it reads “busy” and no value.
+- RatioBar and SegmentBar are read-only text: RatioBar reads its name and percentage, SegmentBar reads every segment in one go. Neither takes keyboard focus.
 - Progress changes transition over 150ms; with reduced motion it jumps into place, and the indeterminate bar does not breathe.
 
 ## Do / Don’t
@@ -143,7 +198,7 @@ export function ProgressIndeterminate() {
 
 - Tasks that take more than a few seconds and have countable steps (self-check, bulk export)
 - Say which item it is on in text next to it
-- Make label say what is happening (“Environment self-check”)
+- Make accessibilityLabel say what is happening (“Environment self-check”), and write the visible line above the bar
 
 **Don’t**
 
@@ -158,13 +213,14 @@ export function ProgressIndeterminate() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `number` | — | 已完成的量，0..max；超出两端按两端算 |
-| `max` | `number` | — | 总量，默认 100 |
-| `label` * | `string` | — | 读屏名：在做什么（「环境自检」），读屏同时念进度值 |
-| `indeterminate` | `boolean` | — | 不知道总量（等服务端、排队中）：整条缓慢呼吸，不画具体进度；减少动态效果时静止 |
-| `size` | `ProgressSize` | — | sm 2pt（默认，放在对话框、卡片里一行文字下面）；md 4pt（单独一块的上传、导出） |
-| `class` | `string` | — | 布局类（宽度、外边距）；默认横向撑满父容器 |
-| `testID` | `string` | — |  |
+| `value` * | `number` | — | Amount completed, 0..max. Values beyond either end are treated as that end. |
+| `max` | `number` | `100` | Total amount. |
+| `accessibilityLabel` | `string` | — | What is being done (“Environment check”), for screen readers only, which also read the progress value. Put visible explanation above the progress bar. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `indeterminate` | `boolean` | — | The total is unknown (waiting for the server, queued): the whole bar breathes slowly without showing progress. Static when reduced motion is on. |
+| `size` | `ProgressSize` | `'sm'` | Track thickness: sm 2, under a line of text in a dialog or card; md 4, for a standalone upload or export. On phones both are 2. |
+| `class` | `string` | — | Layout classes (width, outer margin). By default it fills the parent horizontally. |
+| `testID` | `string` | — | Test identifier for the root. The fill is `${testID}-fill`. |
 
 \* required
 
@@ -172,12 +228,15 @@ export function ProgressIndeterminate() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `ratio` * | `number` | — | 部分占整体的比例，0–1；超界时裁到轨道内 |
-| `tone` | `RatioTone` | `'neutral'` |  |
-| `label` * | `string` | — | 比例的名称；数值单独提供给读屏 |
-| `size` | `'sm' \| 'md'` | — | sm 6pt，md 8pt |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `ratio` * | `number` | — | Share of the part in the whole, 0–1. Values out of range are clipped to the track. |
+| `tone` | `RatioTone` | `'neutral'` | Semantic color: `success` for safe or in effect, `warning` for near the limit, `destructive` for over the limit, `brand` for the one to emphasize. |
+| `series` | `ChartSeries` | — | Which series color to use when several bars sit side by side, each for its own category. When given, tone is ignored. |
+| `soft` | `boolean` | — | A shade fainter of the same color: for a neutral bar with no conclusion yet. It is below 3:1 against the track, so state it in writing beside it. |
+| `accessibilityLabel` | `string` | — | Name of the ratio, for screen readers only. The value is provided to screen readers separately. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `size` | `'sm' \| 'md'` | `'md'` | Thickness of the track: sm 6, md 8. |
+| `class` | `string` | — | Layout classes for the root (width, margin). Fills the parent by default. |
+| `testID` | `string` | — | Test identifier for the root. |
 
 \* required
 
@@ -185,12 +244,13 @@ export function ProgressIndeterminate() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `segments` * | `SegmentBarItem[]` | — | 各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列 |
-| `label` * | `string` | — | 整条的读屏名（「今日时长构成」） |
-| `legend` | `boolean` | — | 条下列图例：色点、段名、值（默认 true） |
-| `size` | `'sm' \| 'md'` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `segments` * | `SegmentBarItem[]` | — | Segments from left to right in order, each as wide as its value’s share of the sum. A segment with value 0 draws no bar but is still listed in the legend. |
+| `accessibilityLabel` | `string` | — | Name of the whole bar, for screen readers only (“Today’s time breakdown”). |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `legend` | `boolean` | `true` | Legend under the bar: color dot, segment name, value. When false, the name and value of every segment must be written elsewhere nearby. |
+| `size` | `'sm' \| 'md'` | `'md'` | Thickness of the bar: sm 6, md 8. |
+| `class` | `string` | — | Layout classes for the root (width, margin). Fills the parent by default. |
+| `testID` | `string` | — | Test identifier for the root. |
 
 \* required
 

@@ -36,11 +36,13 @@ test('TreeEditor：勾选子节点就生效，没有「应用」（ADR 0036）',
   await app.waitFor('id:filter-chip-ownerTeam')
   const before = chipText(app, 'ownerTeam')
   await app.press('id:filter-chip-ownerTeam')
-  await app.waitFor('id:filter-tree-cs-sg')
+  // 页面上「几种编辑器」里也有一棵同样的树，认浮层里的这棵
+  const team = 'id:filter-editor-ownerTeam >> id:filter-tree-cs-sg'
+  await app.waitFor(team)
   expect(app.shows('id:filter-apply-ownerTeam')).toBe(false)
-  await app.press('id:filter-tree-cs-sg')
+  await app.press(team)
   await app.waitUntil(() => chipText(app, 'ownerTeam') !== before)
-  expect(app.shows('id:filter-tree-cs-sg')).toBe(true)
+  expect(app.shows(team)).toBe(true)
 })
 
 test('DateRangeEditor + SkinnedCalendar：日历出现；预设「今天」直接生效', async () => {

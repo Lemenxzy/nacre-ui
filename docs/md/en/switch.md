@@ -13,43 +13,21 @@ import { Switch } from 'nacre-ui'
 ## Usage
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE } from 'nacre-ui'
+import { signal } from 'nsh'
+import { Field, Switch } from 'nacre-ui'
 
 export function SwitchUsage() {
   const sound = signal(true)
+  const label = () => 'New message sound'
   return (
-    <View class="flex-row items-center gap-3">
-      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel="New message sound" />
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>New message sound</Text>
-    </View>
+    <Field class="w-60 max-w-full" orientation="horizontal" label={label()}>
+      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel={label()} />
+    </Field>
   )
 }
 ```
 
 ## Examples
-
-### States
-
-On, off, disabled on, disabled off. A disabled switch can’t be pressed and is not in the Tab order.
-
-```tsx
-import { View, signal } from 'nsh'
-import { Switch } from 'nacre-ui'
-
-export function SwitchStates() {
-  const on = signal(true)
-  const off = signal(false)
-  return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      <Switch checked={on()} onChange={(checked) => on.set(checked)} accessibilityLabel="On" />
-      <Switch checked={off()} onChange={(checked) => off.set(checked)} accessibilityLabel="Off" />
-      <Switch checked onChange={() => {}} accessibilityLabel="Disabled on" disabled />
-      <Switch checked={false} onChange={() => {}} accessibilityLabel="Disabled off" disabled />
-    </View>
-  )
-}
-```
 
 ### Settings rows
 
@@ -82,19 +60,21 @@ export function SwitchSettings() {
 
 ### Inverse surface
 
-On a solid primary fill, use surface="inverse": a faint foreground track when off, a solid foreground track when on, a primary thumb and a foreground focus ring.
+On a solid primary fill, use surface="inverse": a 70% foreground track when off, at least 3:1 on the primary fill, a solid foreground track when on, a primary thumb and a foreground focus ring.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
 import { Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SwitchInverse() {
-  const online = signal(true)
+  const hk = signal(true)
+  const sg = signal(false)
   return (
     <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
       <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>HK hotline</Text>
-      <Switch surface="inverse" checked={online()} onChange={(checked) => online.set(checked)} accessibilityLabel="HK hotline online" />
-      <Switch surface="inverse" checked={false} onChange={() => {}} disabled accessibilityLabel="Disabled" />
+      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="HK hotline online" />
+      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>SG hotline</Text>
+      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="SG hotline online" />
     </View>
   )
 }
@@ -130,13 +110,13 @@ export function SwitchInverse() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `onChange` * | `(checked: boolean) => void` | — |  |
-| `accessibilityLabel` * | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上；inverse 主色实底上：轨道前景色淡底、开态前景色实底，滑块取主色，焦点环取前景色 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
+| `checked` * | `boolean` | — | Whether it is on, kept by the caller. |
+| `onChange` * | `(checked: boolean) => void` | — | Called when toggled, with the value it should have. It takes effect at once; for choices that count only after pressing Save, use `CheckRow`. |
+| `accessibilityLabel` * | `string` | — | Accessible name: what it controls (“Do not disturb”), matching the visible label beside it. |
+| `disabled` | `boolean` | — | Cannot be toggled: the whole control fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `surface` | `'default' \| 'inverse'` | `'default'` | The background it sits on. default: page, card or popover. inverse: a solid primary fill, where the track takes the foreground color of that fill, the thumb takes the primary color and the focus ring also uses the foreground color. |
+| `testID` | `string` | — | Test identifier, placed on the switch. |
+| `class` | `string` | — | Layout classes (margin, self alignment). |
 
 \* required
 

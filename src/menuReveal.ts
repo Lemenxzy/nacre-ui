@@ -10,13 +10,17 @@ const ENTRY_KEYS = ['up', 'down', 'home', 'end', 'enter'] as const
 export const menuRowClass = (): string => (inputModality() === 'keyboard' ? MENU_CURRENT_ROW : MENU_PLAIN_ROW)
 
 /**
- * 指针点开、列表自己停在一行没画出来的首行上时（`waiting` 为真），第一下方向键或回车只把它亮出来，
- * 不然按 ↓ 会跳过第一行、按回车会选中没看见的行
+ * 指针点开、列表自己停在一行没画出来的首行上时（`waiting` 为真），第一下 ↓、Home、回车只把它亮出来，
+ * 不然按 ↓ 会跳过第一行、按回车会选中没看见的行；第一下 ↑、End 到最后一个能选的（`toLast`，组件标准 9.13）
  */
-export function revealOnFirstKey(waiting: () => boolean): void {
+export function revealOnFirstKey(waiting: () => boolean, toLast: () => void): void {
   const revealed = signal(untracked(inputModality) === 'keyboard')
   effect(() => {
     if (revealed() || !waiting()) return
-    return keymap.bind(Object.fromEntries(ENTRY_KEYS.map((key) => [key, () => revealed.set(true)])), { when: 'always', overFocused: true })
+    const reveal = (key: (typeof ENTRY_KEYS)[number]) => () => {
+      revealed.set(true)
+      if (key === 'up' || key === 'end') toLast()
+    }
+    return keymap.bind(Object.fromEntries(ENTRY_KEYS.map((key) => [key, reveal(key)])), { when: 'always', overFocused: true })
   })
 }

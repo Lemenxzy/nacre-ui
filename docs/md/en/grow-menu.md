@@ -12,7 +12,7 @@ import { GrowMenu, GrowMenuFooter, GrowMenuTrigger, MenuMark } from 'nacre-ui'
 
 ## Usage
 
-left / bottom / width place and size the panel in the window, with its bottom edge aligned to the trigger row; footer shows the same content as the trigger row.
+left, bottom and width place and size the panel in the window, with its bottom edge aligned to the trigger row; footer shows the same content as the trigger row. When any item has an icon or a status dot, the others leave the same space, so all text starts on one line. Text that does not fit is truncated; hover to read it all.
 
 ```tsx
 import { signal } from 'nsh'
@@ -45,7 +45,9 @@ export function GrowMenuUsage() {
           { type: 'heading', label: 'Online, 4 chats' },
           { label: 'Online', presence: 'online', checked: true, onSelect: () => open.set(false) },
           { label: 'Break', presence: 'break', onSelect: () => open.set(false) },
+          { label: 'Training, needs approval', presence: 'offline', disabled: true },
           { type: 'separator' },
+          { label: 'Hand the current chats to whoever is on the Hong Kong line…', icon: 'users', onSelect: () => open.set(false) },
           {
             label: 'Appearance',
             icon: 'sun-moon',
@@ -75,7 +77,7 @@ export function GrowMenuUsage() {
 
 ### Status or timer trigger
 
-Give the trigger and footer the same content. The localized label names the button. Tab focuses it, and Space or Return opens the menu. The footer keeps a 28pt hit area with the focus indicator inset 6pt horizontally and 4pt vertically.
+Give the trigger and the close row the same content, with variant="footer" on the close row. accessibilityLabel names the button and includes the visible text and the timer. Tab focuses it, and Space or Return opens the menu. The close row is as high as the entry, and its hover and focus fill is inset by 4 on every side.
 
 ```tsx
 import { signal, Text, View, windowSize } from 'nsh'
@@ -92,10 +94,10 @@ export function GrowMenuTriggerUsage() {
   const currentLabel = () => status() === 'online' ? online() : resting()
   const anchor = signal({ left: 0, bottom: 0, width: 240 })
   let trigger: ViewRef | undefined
-  const label = () => joinText(['Change status', currentLabel()])
-  const body = () => <><PresenceDot kind={status()} label={currentLabel()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
+  const label = () => joinText(['Change status', `${currentLabel()} ${elapsed()}`])
+  const body = () => <><PresenceDot kind={status()} /><Text class={`${TEXT_SIZE.small} text-foreground`}>{currentLabel()}</Text><Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{elapsed()}</Text><Icon name="chevron-down" size={14} color="muted-foreground" /></>
   return <View>
-    <GrowMenuTrigger testID="status-trigger" inset={14} label={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
+    <GrowMenuTrigger testID="status-trigger" inset={14} accessibilityLabel={label()} expanded={open()} viewRef={(node) => trigger = node} onPress={(e) => {
       byKeyboard.set(e.clickCount === 0)
       trigger?.measure().then((frame) => {
         if (!frame) return
@@ -112,7 +114,7 @@ export function GrowMenuTriggerUsage() {
           elapsed.set('00:00')
         },
       }]}
-      footer={<GrowMenuTrigger footer testID="status-close" label={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
+      footer={<GrowMenuTrigger variant="footer" testID="status-close" accessibilityLabel={label()} onPress={() => open.set(false)}>{body()}</GrowMenuTrigger>} />
   </View>
 }
 ```
@@ -186,6 +188,7 @@ export function GrowMenuCollapsed() {
 |---|---|
 | ↑ ↓ | Move through available menu items and the footer, wrapping at the ends and skipping disabled items; while a submenu is open, move through the submenu |
 | Home / End | Go to the first available item or the footer |
+| Tab | Stop at the footer first; press again to close the menu. Reached with Tab the footer shows a focus ring, reached with the arrow keys it is filled like any other row |
 | Space / Return | Choose the current row; on the desktops a row with a submenu opens it at its right and moves into its first item, on phones it expands in place |
 | → / ← | Right opens the submenu at the row and moves into its first item; Left closes it and returns focus to its row (desktops) |
 | Esc | With a submenu open, close only the submenu and return focus to its row; otherwise close the menu and return focus to the entry point (returnFocus) |
@@ -194,7 +197,7 @@ export function GrowMenuCollapsed() {
 
 - MenuMark draws the leading presence dot, icon, color swatch or language mark. The menu item supplies its accessible name.
 - The panel’s role is menu; checked items read as checked, rows with a submenu read as expanded / collapsed, and the submenu beside it is a menu named after its row.
-- GrowMenuFooter is a button whose screen reader name defaults to title; override it with accessibilityLabel.
+- GrowMenuFooter is a button whose screen reader name defaults to title plus the line under it; override it with accessibilityLabel.
 - Always pass returnFocus: after closing, keyboard focus returns to the entry point (WCAG 2.4.3).
 
 ## Do / Don’t
@@ -218,18 +221,18 @@ export function GrowMenuCollapsed() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `footer` | `JSX.Element` | — | 面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给） |
-| `left` | `number` | — | 面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行； 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出 |
-| `bottom` | `number` | — |  |
-| `top` | `number` | — |  |
-| `right` | `number` | — |  |
-| `width` * | `number` | — |  |
-| `testID` | `string` | — |  |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致） |
-| `focusFirst` | `boolean` | — | 打开后把焦点放到第一个可用行（显示当前行）：键盘（Enter / Space，`PressEvent.clickCount === 0`）打开时给 true， 同 DropdownMenu；指针打开时不给，macOS 菜单不预先高亮（2026-11-27 组件交互复评：键盘打开后看不到当前行） |
+| `open` * | `boolean` | — | Whether the menu is open. |
+| `onClose` * | `() => void` | — | Close the menu: an item was selected, a press outside, or Esc or Tab. |
+| `items` * | `readonly GrowMenuEntry[]` | — | Menu content. An entry with `submenu` pops out to the right on desktop and expands in place on phones. Write group headings as `type: 'heading'` and dividers as `type: 'separator'`. |
+| `footer` | `JSX.Element` | — | Bottom row of the panel, using `GrowMenuFooter` or `GrowMenuTrigger` with `variant="footer"`: same position and content as the trigger row, and pressing it closes the menu. Omit it when expanding downward. |
+| `left` | `number` | — | Distance of the panel’s left edge from the left of the window. Give it with `bottom` when growing upward, so the bottom edge aligns with the trigger row. |
+| `bottom` | `number` | — | Distance of the panel’s bottom edge from the bottom of the window. |
+| `top` | `number` | — | Distance of the panel’s top edge from the top of the window. Give it with `right` when expanding downward; submenus then pop out to the left. |
+| `right` | `number` | — | Distance of the panel’s right edge from the right of the window. |
+| `width` * | `number` | — | Width of the panel. |
+| `testID` | `string` | — | testID of the panel. The content area is `${testID}-content`, the scroll area is `${testID}-scroll` and the side submenu is `${testID}-submenu`. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus back after closing, usually the trigger row (WCAG 2.4.3). |
+| `focusFirst` | `boolean` | `false` | Focus the first selectable row after opening. Pass true when opened by keyboard (`PressEvent.clickCount === 0`). Omit it when opened by pointer, so no row is highlighted at first. |
 
 \* required
 
@@ -237,13 +240,14 @@ export function GrowMenuCollapsed() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `leading` * | `JSX.Element` | — | 行首：和触发行同一个头像 / 图标（28） |
-| `title` * | `string` | — |  |
-| `subtitle` | `PartedText` | — | 副行（状态与时长）；几段时传数组，段间画分隔圆点 |
-| `subtitleTone` | `'muted' \| 'warning'` | — | 副行的语气：warning 是连接中断这类要注意的状态 |
-| `onPress` * | `() => void` | — | 按下收起菜单 |
-| `accessibilityLabel` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `leading` * | `JSX.Element` | — | Start of the row, the same avatar or icon as the trigger row, up to 28. Its center is on the same vertical line as the icons of the rows above. |
+| `title` * | `string` | — | Name. |
+| `subtitle` | `PartedText` | — | Line under the name (status and duration). Pass an array for several parts, drawn with separator dots between them. |
+| `subtitleTone` | `'neutral' \| 'warning' \| 'muted'` | `'neutral'` | Tone of that line. `warning` is for things to watch, such as a lost connection. `muted` is the old name for neutral. |
+| `onPress` * | `() => void` | — | Pressed: close the menu. |
+| `accessibilityLabel` | `string` | — | Accessible name, which must include the visible name. Without it, `title` and the line under it are used. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | testID of the whole row. The hover and focus background is `${testID}-feedback`. |
 
 \* required
 
@@ -251,15 +255,19 @@ export function GrowMenuCollapsed() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `expanded` | `boolean` | — |  |
-| `footer` | `boolean` | — | 菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。 |
-| `inset` | `number` | — | 内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。 |
-| `size` | `'sm' \| 'md' \| 'lg'` | — | sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心） |
-| `onPress` * | `(event: PressEvent) => void` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 自定义状态点、文字、计时和箭头；不额外包 Text |
+| `accessibilityLabel` | `string` | — | Accessible name, required; include the visible text (“Change status, Online”). |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `expanded` | `boolean` | — | Whether the menu it opens is open: while open the pressed fill stays on. |
+| `variant` | `'default' \| 'footer'` | `'default'` | `footer` is the collapse row at the bottom of `GrowMenu`: left indent 12, no rounded fill of its own, and the focus indication is inset 4 on all sides. |
+| `footer` | `boolean` | — | Deprecated. Use `variant="footer"`. |
+| `inset` | `number` | — | Left indent of the content. Defaults to 4 for the trigger row and 12 for the collapse row. When expanding in place, pass the actual offset of the trigger content so the text doesn’t move on open. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'sm'` | sm is 28 for compact entries, md 32 for sidebar rows, lg 36 for rail cells. All are 44 on phones. |
+| `disabled` | `boolean` | — | Can’t be pressed: the whole row is dimmed and announced as unavailable. |
+| `onPress` * | `(event: PressEvent) => void` | — | Called on press. `event.clickCount === 0` means it came from the keyboard; give the menu `focusFirst` then. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the trigger row: measure its position, or return focus after closing. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | Test identifier for the trigger row. With `variant="footer"` the fill is `${testID}-feedback`. |
+| `children` | `JSX.Element` | — | Status dot, text, timer and arrow, laid out horizontally. Give the trigger row and the collapse row the same content. |
 
 \* required
 
@@ -267,7 +275,7 @@ export function GrowMenuCollapsed() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `item` * | `MarkedItem` | — |  |
+| `item` * | `MarkedItem` | — | Menu item: draws the mark from `presence`, `icon`, `swatch` and `mark`; `checked` and `destructive` decide the color. |
 
 \* required
 

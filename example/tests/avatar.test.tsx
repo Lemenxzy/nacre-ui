@@ -81,7 +81,7 @@ test('Avatar colorSeed：同一个种子同一号色、和人名色同号；colo
   expect(authorColor('mid-102', toneIndex('mid-102') + 1)).toBe(AUTHOR_COLORS[(toneIndex('mid-102') + 1) % AUTHOR_COLORS.length])
 })
 
-test('Avatar onPress：是按钮，读 label 与展开态，点一下触发', async () => {
+test('Avatar onPress：是按钮，读名字与展开态，点一下触发', async () => {
   const app = await openPage('avatar')
   await app.waitFor('id:example-AvatarPressable')
   const node = app.accessibility('id:avatar-pressable')!
@@ -99,20 +99,25 @@ test('Avatar onPress：是按钮，读 label 与展开态，点一下触发', as
   await shotOf(app, '/tmp/loc-sync/gaps/avatar-dark.png')
 })
 
-test('Avatar ring：悬停才出环，提示与环的间距等于普通提示与头像的间距', async () => {
+test('Avatar：和名字并排时，按哪一个都打开同一处；头像悬停出提示', async () => {
   const app = await openPage('avatar')
-  await app.waitFor('id:example-AvatarRing')
-  await app.scroll('id:gallery-scroll', Math.max(0, app.layout('id:avatar-ring')!.y - 360))
-  const gapOf = async (id: string, hint: string) => {
-    await app.hover(`id:${id}`)
-    await app.waitFor(`text:${hint}`)
-    const avatar = app.layout(`id:${id}`)!
-    const text = app.layout(`text:${hint}`)!
-    return avatar.y - (text.y + text.height)
-  }
-  const plain = await gapOf('avatar-no-ring', '查看客户详情：黄诗涵')
-  const ringed = await gapOf('avatar-ring', '查看客户详情：陈智源')
-  expect(ringed - plain).toBe(4)
+  await app.waitFor('id:example-AvatarSharedHover')
+  await app.scroll('id:gallery-scroll', Math.max(0, app.layout('id:avatar-shared')!.y - 360))
+  await app.press('id:avatar-shared-name')
+  await app.waitFor('text:已打开客户详情')
+  await app.hover('id:avatar-shared')
+  await app.waitFor('text:查看客户详情：黄诗涵')
+})
+
+test('Avatar：打开着报展开，禁用的按不动', async () => {
+  const app = await open('./fixtures/avatar-states.tsx', { platform: 'macos', width: 300, height: 200 })
+  await app.waitFor('id:off')
+  expect(app.enabled('id:off')).toBe(false)
+  await app.press('id:on')
+  await app.waitFor('text:按了 1 次')
+  expect(app.accessibility('id:on')?.expanded).toBe(true)
+  await app.press('id:off').catch(() => {})
+  expect(app.shows('text:按了 1 次')).toBe(true)
 })
 
 test('Avatar：一个地址加载失败后换了地址，重新加载新图', async () => {

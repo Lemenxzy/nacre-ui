@@ -43,7 +43,7 @@ export function ChoiceChipUsage() {
           )}
         </Each>
       </View>
-      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已选 ${picked().length}`}</Text>
+      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`已选 ${picked().length}`}</Text>
     </View>
   )
 }
@@ -53,7 +53,7 @@ export function ChoiceChipUsage() {
 
 ### 尺寸与状态
 
-xs 24 放在表单里的一组原因，sm 28（默认）独立成行；未选是描边 + 次级字，选中是淡底和勾；disabled 压到 40%、不响应。
+xs 24 放在表单里的一组原因，sm 28（默认）独立成行；未选是描边 + 次级字，选中是淡底和勾，按下再深一档；disabled 压到 40%、不响应，原因写在这组旁边。
 
 手机：手机上默认高度为 xs 28、sm 32，圆角跟随主题，点击区补到 44；未选是描边 + 加号，选中是淡底、点缀色描边和勾；disabled 压到 40%。
 
@@ -64,6 +64,8 @@ import { ChoiceChip } from 'nacre-ui'
 export function ChoiceChipStates() {
   const on = signal(true)
   const off = signal(false)
+  const small = signal(true)
+  const idle = signal(false)
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-1.5">
@@ -73,9 +75,10 @@ export function ChoiceChipStates() {
         <ChoiceChip testID="choice-sm-disabled-on" label="交易" checked disabled onChange={() => {}} />
       </View>
       <View class="flex-row flex-wrap items-center gap-1.5">
-        <ChoiceChip size="xs" label="开户" checked onChange={() => {}} />
-        <ChoiceChip size="xs" label="入金" checked={false} onChange={() => {}} />
+        <ChoiceChip testID="choice-xs-on" size="xs" label="开户" checked={small()} onChange={(next) => small.set(next)} />
+        <ChoiceChip testID="choice-xs-off" size="xs" label="入金" checked={idle()} onChange={(next) => idle.set(next)} />
         <ChoiceChip size="xs" label="出金" checked={false} disabled onChange={() => {}} />
+        <ChoiceChip size="xs" label="交易" checked disabled onChange={() => {}} />
       </View>
     </View>
   )
@@ -116,11 +119,12 @@ export function ChoiceChipStates() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `label` * | `string` | — | 芯片上的字，也是读屏名 |
-| `checked` * | `boolean` | — |  |
+| `checked` * | `boolean` | — | 选中没有，由调用方保管 |
 | `onChange` * | `(checked: boolean) => void` | — | 拿到点击后应有的新值（!checked），与 CheckBox / CheckRow 一致 |
-| `disabled` | `boolean` | — |  |
-| `size` | `'xs' \| 'sm'` | `'sm'` | xs 24（表单里的一组原因、标签）/ sm 28（默认） |
-| `testID` | `string` | — |  |
+| `disabled` | `boolean` | — | 不能点：整枚降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在这组旁边 |
+| `size` | `'xs' \| 'sm'` | `'sm'` | 高：xs 24，放在表单里的一组原因、标签；sm 28，独立成行。手机 28、32 |
+| `class` | `string` | — | 布局类（外边距、限宽、自身对齐）；放不下时文字省略 |
+| `testID` | `string` | — | 测试用的标识，挂在整枚芯片上 |
 
 \* 必填
 

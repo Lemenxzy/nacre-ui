@@ -5,11 +5,13 @@ import type { NavPageProps, SheetDetent } from 'nsh/base'
 import { TouchAction, TouchNavigationBar } from './Navigation'
 import type { TouchNavigationAction } from './Navigation'
 import { EdgeSlotContext } from '../edgeSlot'
-import { FOCUS_RING } from '../motion'
+import { FOCUS_OUTLINE } from '../motion'
 import { PaneStack } from '../PaneStack'
 import { hairline } from './list'
 import { TouchSheetSurface } from './sheetSurface'
+import { SurfaceToneContext, surfaceOfClass } from '../cardSurface'
 import { PressAreaContext } from '../pressArea'
+import { FieldDetails } from '../Field'
 
 type HeaderItem = NonNullable<NonNullable<NavPageProps['ios']>['headerRightItems']>[number]
 
@@ -29,7 +31,9 @@ export type TouchSheetPage = {
 }
 
 export type TouchPageSheetProps = {
+  /** 弹层开着没有，由调用方保管 */
   open: boolean
+  /** 用户往下滑、点遮罩或按返回键时调用，收到新的开合状态。顶栏的取消、完成要在各自的 `onPress` 里关 */
   onOpenChange: (open: boolean) => void
   /** 根页顶栏标题，也是弹层的读屏名称 */
   title: string
@@ -41,12 +45,15 @@ export type TouchPageSheetProps = {
   rootHeader?: boolean
   /** 压在根页上的推入页，从下到上，要配合 detents（按内容定高的弹层不推页）。用户返回（左上返回、右滑）时调 onPop，由调用方去掉最上面一页 */
   pages?: readonly TouchSheetPage[]
+  /** 用户从推入页返回时调用，去掉 `pages` 里最上面一页 */
   onPop?: () => void
   /** 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称） */
   back?: { label: string; testID?: string }
   /** 停靠档位；省略时按内容定高 */
   detents?: SheetDetent[]
+  /** 现在停在哪一档，由调用方保管；按内容定高时不用给 */
   detent?: SheetDetent
+  /** 用户拖到另一档时调用 */
   onDetentChange?: (detent: SheetDetent) => void
   /**
    * 内容是页面式的圆角分组（iOS inset grouped，如客户资料）：组件库的列表、搜索框、输入框按页面画，不平铺在弹层材质上。
@@ -59,7 +66,9 @@ export type TouchPageSheetProps = {
   dismissible?: boolean
   /** 盖在所有页之上的层（提示条、图片查看器） */
   overlay?: JSX.Element
+  /** 测试用的标识，挂在弹层内容上 */
   testID?: string
+  /** 根页内容。没给 `detents` 时弹层跟着它的高走 */
   children?: JSX.Element
 }
 
@@ -87,8 +96,8 @@ function headerItem(action: TouchNavigationAction, side: 'left' | 'right'): Head
  */
 function HeaderStandIn(props: { action: TouchNavigationAction }) {
   return (
-    <TouchAction testID={props.action.testID} label={props.action.label} disabled={props.action.disabled} onPress={() => props.action.onPress()}>
-      <Text>{props.action.label}</Text>
+    <TouchAction testID={props.action.testID} accessibilityLabel={props.action.label} disabled={props.action.disabled} onPress={() => props.action.onPress()}>
+      <Text class="text-foreground">{props.action.label}</Text>
     </TouchAction>
   )
 }
@@ -133,7 +142,7 @@ function NativePageSheet(props: TouchPageSheetProps) {
       accessibilityLabel={props.title}
       onOpenChange={(e) => props.onOpenChange(e.open)}
     >
-      <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}>
+      <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}><FieldDetails.Provider value={undefined}>
         <TouchSheetSurface.Provider value={props.insetGroups !== true}>
           <View class="flex-1">
             <NavStack
@@ -149,7 +158,7 @@ function NativePageSheet(props: TouchPageSheetProps) {
             {props.overlay}
           </View>
         </TouchSheetSurface.Provider>
-      </PressAreaContext.Provider></EdgeSlotContext.Provider>
+      </FieldDetails.Provider></PressAreaContext.Provider></EdgeSlotContext.Provider>
     </Dialog>
   )
 }
@@ -181,7 +190,7 @@ function NativeRoot(props: { sheet: TouchPageSheetProps; fit: boolean; onContent
             if (props.fit && e.bounds.size.height > 0) props.onContentHeight(e.bounds.size.height)
           }}
         >
-          {sheet.children}
+          <SurfaceToneContext.Provider value={surfaceOfClass(surface())}>{sheet.children}</SurfaceToneContext.Provider>
         </View>
       </View>
     </NavPage>
@@ -201,7 +210,9 @@ function NativePage(props: { sheet: TouchPageSheetProps; page: TouchSheetPage | 
       ios={{ headerRightItems: page.right ? [headerItem(page.right, 'right')] : [] }}
       headerRight={page.right ? <HeaderStandIn action={page.right} /> : undefined}
     >
-      <View class={`flex-1 ${surface}`}>{page.render()}</View>
+      <View class={`flex-1 ${surface}`}>
+        <SurfaceToneContext.Provider value={surfaceOfClass(surface)}>{page.render()}</SurfaceToneContext.Provider>
+      </View>
     </NavPage>
   )
 }
@@ -231,12 +242,13 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
     <View class="absolute">
       <Sheet
         open={props.open}
-        onOpenChange={(e) => props.onOpenChange(e.open)}
+        // 收起的途中又点遮罩、又往下滑：一次收起只叫一次
+        onOpenChange={(e) => { if (props.open) props.onOpenChange(e.open) }}
         detents={props.detents}
         detent={props.detent}
         onDetentChange={(e) => props.onDetentChange?.(e.detent)}
         grabber
-        grabberClass={`self-center w-9 h-1 mt-2 mb-1 rounded-full bg-control-border/60 ${FOCUS_RING}`}
+        grabberClass={`self-center w-9 h-1 mt-2 mb-1 rounded-full bg-control-border ${FOCUS_OUTLINE}`}
         grabberAccessibilityLabel={props.title}
         closeOnSwipe={props.dismissible !== false}
         closeOnBackdropPress={props.dismissible !== false}
@@ -248,10 +260,11 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
         accessibilityLabel={props.title}
         // 抓手一截比圆角矮，内容从圆角中段开始：不裁切时内容的直角会顶出圆角
         popupClass={`rounded-t-4xl overflow-hidden ${props.surfaceClass ?? 'bg-card'}`}
-        popupStyle={{ borderCurve: 'continuous' }}
+        // 开始收起以后里面不再接点按，遮罩继续挡着（组件标准 3.18）
+        popupStyle={{ borderCurve: 'continuous', pointerEvents: props.open ? undefined : 'none' }}
         backdropClass="bg-scrim"
       >
-        <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}>
+        <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}><FieldDetails.Provider value={undefined}>
           <TouchSheetSurface.Provider value={props.insetGroups !== true}>
             <View
               testID={props.testID}
@@ -265,14 +278,14 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
                     <If when={props.rootHeader !== false}>
                       <TouchNavigationBar title={props.title} left={props.left} right={props.right} />
                     </If>
-                    {props.children}
+                    <SurfaceToneContext.Provider value={surfaceOfClass(props.surfaceClass ?? 'bg-card')}>{props.children}</SurfaceToneContext.Provider>
                   </View>
                 } pages={pages} />
               </View>
               {props.overlay}
             </View>
           </TouchSheetSurface.Provider>
-        </PressAreaContext.Provider></EdgeSlotContext.Provider>
+        </FieldDetails.Provider></PressAreaContext.Provider></EdgeSlotContext.Provider>
       </Sheet>
     </View>
   )
@@ -303,7 +316,9 @@ function DrawnPage(props: { sheet: TouchPageSheetProps; page: TouchSheetPage }) 
         {/* 底线单独画：外层用 border-b 时 iOS 在上沿也多描一道通栏细线（FINDINGS 111） */}
         <View class="absolute bottom-0 left-0 right-0 bg-separator" style={{ height: hairline(), pointerEvents: 'none' }} />
       </View>
-      <View class={`flex-1 ${props.page.surfaceClass ?? sheetSurface()}`}>{props.page.render()}</View>
+      <View class={`flex-1 ${props.page.surfaceClass ?? sheetSurface()}`}>
+        <SurfaceToneContext.Provider value={surfaceOfClass(props.page.surfaceClass ?? sheetSurface())}>{props.page.render()}</SurfaceToneContext.Provider>
+      </View>
     </View>
   )
 }

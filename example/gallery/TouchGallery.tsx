@@ -37,11 +37,11 @@ export function TouchGallery(props: { initialPage?: string; onNavigate?: (key: s
         <View class="flex-row pr-2 items-center pt-2 pb-2 gap-2" style={{ paddingLeft: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
           <If when={home()}><Image src={brandLogo()} accessible={false} class="w-7 h-7" /></If>
           <Text role="header" class="flex-1 text-foreground" style={touchTextStyle('page')}>{title()}</Text>
-          <TouchAction testID="touch-open-appearance" expanded={appearance()} label={g('外观')} onPress={() => appearance.set(true)}>
+          <TouchAction testID="touch-open-appearance" expanded={appearance()} accessibilityLabel={g('外观')} onPress={() => appearance.set(true)}>
             <View class="w-9 h-9 rounded-full bg-card items-center justify-center"><Icon name="sliders-horizontal" size={20} /></View>
           </TouchAction>
         </View>
-        <If when={home()}><TouchHome active={stack.routes().length === 1 && !appearance()} onOpen={open} onBrowse={browse} /></If>
+        <If when={home()}><TouchHome onOpen={open} onBrowse={browse} /></If>
         <If when={tab() === 'catalog'}><TouchCatalog state={state} onOpen={open} /></If>
         <If when={tab() === 'docs'}><TouchGuides onOpen={open} onBrowse={browse} /></If>
         <TouchTabBar value={tab()} onChange={select} tabs={[

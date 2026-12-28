@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { pages } from '../src/catalog.mjs'
+import { NOTES } from '../../example/gallery/tiles/notes.ts'
 
 test('窄屏页尾让两个链接分行以保留完整单词，前后翻页保持当前语言', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
@@ -127,8 +127,8 @@ test('收藏在双语文档和交互画廊中共用，取消收藏会立即清�
   await page.goto('/zh-cn/playground/')
   const grid = page.locator('.catalog-layout')
   const card = grid.locator('li[data-key=charts]')
-  const count = pages.find(item => item.key === 'charts').examples.length
-  await expect(card.getByRole('link')).toContainText(`展示，${count} 个示例`)
+  const [zh, en] = NOTES.charts
+  await expect(card.getByRole('link')).toContainText(zh)
   const star = card.getByRole('button')
   await star.press('Space')
   await expect(star).toHaveAttribute('aria-pressed', 'true')
@@ -136,9 +136,9 @@ test('收藏在双语文档和交互画廊中共用，取消收藏会立即清�
   await page.goto('/en/components/#favorites')
   await expect(grid.locator('li:visible')).toHaveCount(1)
   await expect(grid.locator('li:visible a')).toHaveAttribute('href', '/en/components/charts/')
-  await expect(card.getByRole('link')).toContainText(`Display, ${count} examples`)
+  await expect(card.getByRole('link')).toContainText(en)
   await expect(star).toHaveAttribute('aria-pressed', 'true')
-  await grid.getByRole('button', { name: 'Favorite Charts' }).click()
+  await grid.getByRole('button', { name: 'Favorite Charts overview' }).click()
   await expect(grid.locator('li:visible')).toHaveCount(0)
   await expect(grid.locator('.catalog-unstarred')).toBeVisible()
 })
@@ -153,7 +153,7 @@ test('触屏点星标保留画廊，点卡片打开对应的触控示例', async
   await expect(page.locator('iframe')).toHaveCount(0)
   await page.locator('[data-category=favorites]').tap()
   const link = card.getByRole('link')
-  await expect(link).toContainText('2 examples, Touch')
+  await expect(link).toContainText(NOTES['touch-sheet'][1])
   await link.tap()
   await expect(page).toHaveURL(/playground\/\?component=touch-sheet&mode=touch/)
   await ctx.close()

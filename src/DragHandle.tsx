@@ -1,7 +1,7 @@
 import { View } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from './HelpTip'
-import { FOCUS_RING } from './motion'
+import { FOCUS_OUTLINE } from './motion'
 import { TRANSITION } from './motionTokens'
 
 export type DragPoint = { x: number; y: number }
@@ -35,7 +35,7 @@ export function DragHandle(props: DragHandleProps) {
       onResponderMove={(e) => props.onDragMove({ x: e.pageX, y: e.pageY })}
       onResponderRelease={() => props.onDragEnd()}
       onResponderTerminate={() => props.onDragEnd()}
-      class={`w-5 h-5 rounded-sm items-center justify-center ${TRANSITION.color} ${FOCUS_RING}`}
+      class={`w-5 h-5 rounded-sm items-center justify-center ${TRANSITION.color} ${FOCUS_OUTLINE}`}
       classList={{ 'bg-accent': props.dragging, 'hover:bg-accent': !props.dragging }}
       style={{ cursor: props.dragging ? 'grabbing' : 'grab' }}
     >

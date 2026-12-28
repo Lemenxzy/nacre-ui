@@ -68,7 +68,7 @@ const askAt = async (id: string) => {
 
 /** 几条记录用同一句话问 */
 const rowActions = (id: string): RowAction[] => [
-  { key: 'drop', label: '移除', confirm: { weight: 'dialog', title: '移除这一条？', testID: `drop-${id}`, errorText }, run: () => request(`drop ${id}`) },
+  { key: 'drop', label: '移除', confirm: { variant: 'dialog', title: '移除这一条？', testID: `drop-${id}`, errorText }, run: () => request(`drop ${id}`) },
 ]
 
 function Trigger(props: { id: string; onPress: () => void }) {

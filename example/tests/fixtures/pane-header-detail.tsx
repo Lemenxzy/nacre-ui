@@ -14,7 +14,7 @@ mount(() => {
       <PaneHeader testID="num" title="服务小记" detail={3} />
       <PaneHeader testID="cond" title="通话详情" detail={<If when={visible()}>CS-0042</If>} />
       <PaneHeader testID="kids" title="会话">{editing() && <SearchField testID="kids-search" value="" onChange={() => {}} />}</PaneHeader>
-      <View class="w-[420px]"><PaneHeader testID="badge" title="服务小记" detail={<Badge count={3} label="3 条" />} /></View>
+      <View class="w-[420px]"><PaneHeader testID="badge" title="服务小记" detail={<Badge count={3} accessibilityLabel="3 条" />} /></View>
       <PaneHeader testID="twoif" title="回退标题">
         <If when={editing()}><Text>甲</Text></If>
         <If when={editing()}><Text>乙</Text></If>

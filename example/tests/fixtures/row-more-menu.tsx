@@ -67,6 +67,7 @@ mount(() => {
           ]),
         ]}
         rows={rows}
+        onOpen={plain ? (row) => last.set(`打开 ${row.id}`) : undefined}
         rowActions={plain ? undefined : actions}
         inlineActions={1}
       />

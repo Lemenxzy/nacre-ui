@@ -36,11 +36,18 @@ export type ColorToken = { [K in keyof Tokens]: Tokens[K] extends string ? K : n
 export type IconRender = (state: { size: number; color: ColorToken }) => JSX.Element
 
 export type IconProps = {
+  /** 图标名 */
   name: IconName
+  /**
+   * 边长。手机上小图标画大一档：10 画成 12，12 画成 14，13 到 16 画成 16，更大的不变
+   * @default 16
+   */
   size?: number
   /** SVG 用 tintColor 着色，`text-*` 类管不到图片，所以颜色走 token 名 */
   color?: ColorToken
+  /** 布局类（外边距）；颜色用 `color` */
   class?: string
+  /** 读屏名。图标旁边已经有同样意思的字就不给，读屏会跳过它 */
   accessibilityLabel?: string
 }
 

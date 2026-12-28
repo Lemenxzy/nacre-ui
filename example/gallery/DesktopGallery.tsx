@@ -1,6 +1,6 @@
 import { Image, Text, View, windowSize } from 'nsh'
 import type { JSX } from 'nsh'
-import { Button, FOCUS_RING, IconButton } from 'nacre-ui'
+import { Button, FOCUS_OUTLINE, IconButton } from 'nacre-ui'
 import { brandLogo } from './brandArt'
 import { tx } from '../../docs/i18n'
 import { Gallery } from '../Gallery'
@@ -47,7 +47,7 @@ function NavigationBar(props: Navigation) {
           label={props.collapsed() ? tx('展开侧栏', 'Expand sidebar', 'サイドバーを展開', '展開側欄') : tx('收起侧栏', 'Collapse sidebar', 'サイドバーを折りたたむ', '收合側欄')} />
       </If>
       <View testID="desktop-home" role="button" accessibilityLabel={g('首页')} onPress={() => props.onNavigate('overview')}
-        class={`flex-row items-center gap-2 rounded-lg pr-2 ${FOCUS_RING}`}>
+        class={`flex-row items-center gap-2 rounded-lg pr-2 ${FOCUS_OUTLINE}`}>
         <Image src={brandLogo()} accessible={false} class="w-7 h-7" />
         <If when={windowSize().width >= 620 && (windowSize().width < 1100 || windowSize().width >= 1180)}>
           <Text class="text-heading font-bold text-foreground">Nacre UI</Text>

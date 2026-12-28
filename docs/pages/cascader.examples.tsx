@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Cascader, TouchCascader } from 'nacre-ui'
+import { Cascader, Field, TouchCascader, TouchCascaderSheet, TouchGroup, TouchValueRow } from 'nacre-ui'
 import type { CascaderNode } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -18,10 +18,34 @@ export function CascaderUsage() {
 }
 
 export function CascaderStates() {
+  const category = tx('分类', 'Category', 'カテゴリ', '分類')
+  const choose = tx('请选择分类', 'Choose a category', 'カテゴリを選択', '請選擇分類')
   return (
-    <View class="w-60 max-w-full gap-2">
-      <Cascader testID="demo-cascader-invalid" label={tx('分类', 'Category', 'カテゴリ', '分類')} tree={categories()} value={[]} onChange={() => {}} placeholder={tx('必填未选', 'Required', '必須・未選択', '必填未選')} invalid />
-      <Cascader testID="demo-cascader-disabled" label={tx('分类', 'Category', 'カテゴリ', '分類')} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
+    <View class="flex-row flex-wrap items-start gap-4">
+      <Field size="sm" class="w-48" required label={category} error={tx('选好分类才能保存', 'Choose a category to save', 'カテゴリを選ぶと保存できます', '選好分類才能儲存')}>
+        <Cascader testID="demo-cascader-invalid" label={category} tree={categories()} value={[]} onChange={() => {}} placeholder={choose} invalid />
+      </Field>
+      <Field size="sm" class="w-48" label={category} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
+        <Cascader testID="demo-cascader-disabled" label={category} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
+      </Field>
+      <Field size="sm" class="w-48" label={category} description={tx('还没有分类，先到设置里添加', 'No categories yet. Add one in Settings', 'カテゴリがありません。設定で追加してください', '還沒有分類，先到設定裏新增')}>
+        <Cascader testID="demo-cascader-empty" label={category} tree={[]} value={[]} onChange={() => {}} placeholder={choose} emptyText={tx('还没有分类', 'No categories', 'カテゴリなし', '還沒有分類')} />
+      </Field>
+    </View>
+  )
+}
+
+export function CascaderVariants() {
+  const path = signal<string[]>(['fund', 'in'])
+  const category = tx('分类', 'Category', 'カテゴリ', '分類')
+  return (
+    <View class="flex-row flex-wrap items-center gap-6">
+      <View class="w-48">
+        <Cascader testID="demo-cascader-field" label={category} tree={categories()} value={path()} onChange={(next) => path.set(next)} />
+      </View>
+      <View class="flex-row">
+        <Cascader testID="demo-cascader-ghost" variant="ghost" label={category} tree={categories()} value={path()} onChange={(next) => path.set(next)} />
+      </View>
     </View>
   )
 }
@@ -76,14 +100,51 @@ export function CascaderSearchText() {
   )
 }
 
+const issues = (): CascaderNode[] => [
+  { value: 'fund', label: tx('资金', 'Funds', '資金', '資金'), children: [
+    { value: 'in', label: tx('入金', 'Deposit', '入金', '入金'), children: [] },
+    { value: 'out', label: tx('出金', 'Withdrawal', '出金', '出金'), children: [] },
+  ] },
+  { value: 'account', label: tx('账户', 'Account', '口座', '帳戶'), children: [] },
+]
+
 export function CascaderTouchPicker() {
   const value = signal<string[]>([])
   return <View><TouchCascader testID="demo-touch-tree" label={tx('问题分类', 'Issue category', '問い合わせ分類', '問題分類')}
-    tree={[
-      { value: 'fund', label: tx('资金', 'Funds', '資金', '資金'), children: [
-        { value: 'in', label: tx('入金', 'Deposit', '入金', '入金'), children: [] },
-        { value: 'out', label: tx('出金', 'Withdrawal', '出金', '出金'), children: [] },
-      ] },
-      { value: 'account', label: tx('账户', 'Account', '口座', '帳戶'), children: [] },
-    ]} value={value()} onChange={(path) => value.set(path)} clearable /></View>
+    tree={issues()} value={value()} onChange={(path) => value.set(path)} clearable /></View>
+}
+
+export function CascaderTouchStates() {
+  const category = tx('问题分类', 'Issue category', '問い合わせ分類', '問題分類')
+  const picked = signal(['fund', 'out'])
+  return (
+    <View class="gap-5">
+      <Field label={category} required error={tx('选好分类才能保存', 'Choose a category to save', '分類を選ぶと保存できます', '選好分類才能儲存')}>
+        <TouchCascader testID="demo-touch-tree-invalid" label={category} tree={issues()} value={[]} onChange={() => {}} placeholder={tx('请选择', 'Select', '選択', '請選擇')} invalid />
+      </Field>
+      <Field label={category} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
+        <TouchCascader testID="demo-touch-tree-disabled" label={category} tree={issues()} value={['fund', 'in']} onChange={() => {}} disabled />
+      </Field>
+      <View class="flex-row">
+        <TouchCascader testID="demo-touch-tree-ghost" variant="ghost" label={category} tree={issues()} value={picked()} onChange={(next) => picked.set(next)} />
+      </View>
+    </View>
+  )
+}
+
+export function CascaderTouchSheet() {
+  const open = signal(false)
+  const path = signal<string[]>(['fund', 'in'])
+  const category = tx('问题分类', 'Issue category', '問い合わせ分類', '問題分類')
+  const labels = () => {
+    const parent = issues().find((node) => node.value === path()[0])
+    return [parent, parent?.children.find((node) => node.value === path()[1])].flatMap((node) => node ? [node.label] : [])
+  }
+  return <View>
+    <TouchGroup>
+      <TouchValueRow testID="demo-touch-tree-row" label={category} value={labels().join(' / ')} placeholder={tx('请选择', 'Select', '選択', '請選擇')} onPress={() => open.set(true)} />
+    </TouchGroup>
+    <TouchCascaderSheet testID="demo-touch-tree-panel" label={category} tree={issues()} value={path()} onChange={(next) => path.set(next)} clearable
+      open={open()} onClose={() => open.set(false)} />
+  </View>
 }

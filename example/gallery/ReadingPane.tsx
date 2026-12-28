@@ -62,9 +62,8 @@ export function ReadingPane(props: {
   return (
     <FocusRegion id="gallery-body" order={4} class="flex-1 min-w-0" entry={() => props.firstControl?.() ?? (() => pane?.focus())}>
       <View testID="gallery-reading-pane" ref={(node) => (pane = node)} onLayout={() => { if (pane) props.nav.paneReady(pane) }}
-        // 焦点环：2pt 实色内环。曾按 component-standard §15 D2 减重为 ring/50，2026-11-30 无障碍审查要求进正文后焦点明显可见，改回实色；
-        // 3pt 内边仍保留，正文在环里滚，环不横切内容（2026-11-27 审查的问题）。role=region 让读屏念出页名
-        role="region" focusable accessibilityLabel={props.label} class="flex-1 min-h-0 p-[3px] rounded-lg focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        // 整块阅读区的焦点环画在里面、用 ring/50（组件标准 §15 D2）；3pt 内边让正文在环里滚，环不横切内容。role=region 让读屏念出页名
+        role="region" focusable accessibilityLabel={props.label} class="flex-1 min-h-0 p-[3px] rounded-lg outline-ring/50 -outline-offset-[1.5px] focus-visible:outline-[1.5px]"
         onFocus={() => {
           release()
           unbind = keymap.bind({ ...(props.scroll?.keys() ?? {}), left: props.nav.backToNav, ...(props.firstControl ? { right: () => props.firstControl?.()?.() } : {}) })

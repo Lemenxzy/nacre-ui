@@ -5,7 +5,7 @@ import type { TipCell } from '../../src/chartTip'
 import { diffOf, sumOf } from '../../src/chartLayout'
 import type { Rect } from '../../src/chartLayout'
 import { bridge } from '../../src/chartMotion'
-import { misses, planCombo, planValueLabels, refitCombo } from '../../src/comboGeometry'
+import { misses, planCombo, planSlotLabels, planValueLabels, refitCombo } from '../../src/comboGeometry'
 import type { ComboInput, ReferenceInput } from '../../src/comboGeometry'
 
 type Series = ComboInput['series'][number]
@@ -181,9 +181,9 @@ test('读数放哪：放得下就浮在图里，窄了放到图下方，系列�
   const at = (rows: number, w: number, h: number, tall = h + 60) => planTip([cell(rows)], { max: w * 0.6, clear: w * 0.5 }, { w, h }, tall)
   expect([at(2, 528, 260).mode, at(12, 900, 260).mode, at(12, 900, 260).cols]).toEqual(['float', 'float', 2])
   expect([at(2, 268, 260).mode, at(12, 700, 140, 260).mode]).toEqual(['dock', 'table'])
-  // 24 个系列：4 栏，图还占一半以上
-  const many = at(24, 900, 250, 330)
-  expect([many.mode, 330 - dockHeight(many) - DOCK_GAP >= 165, many.h <= many.max]).toEqual(['table', true, true])
+  // 24 个系列：4 栏，每行 44 够手指点（逻辑用例按手机的尺寸算），图还占一半以上
+  const many = at(24, 900, 540, 620)
+  expect([many.mode, 620 - dockHeight(many) - DOCK_GAP >= 310, many.h <= many.max]).toEqual(['table', true, true])
   const tiny = at(24, 268, 200, 300)
   expect([tiny.mode, tiny.h > tiny.max, 300 - dockHeight(tiny) - DOCK_GAP]).toEqual(['table', true, 120])
 })
@@ -554,4 +554,65 @@ test('有负数时的常驻数值：写在柱的外端，不压柱、不出图�
   // 柱底正好贴着最低的刻度，数值也写得下
   const edge = input({ ...fixed, series: [series('net', 'bar', [8, -100])] })
   expect(planValueLabels(edge, planCombo(edge)).map((l) => l.text)).toEqual(['8', '-100'])
+})
+
+test('tickCount 定几个刻度，两根轴一样多；tick 只改刻度；不给、给得离谱时照按高度定', () => {
+  const texts = (over: Partial<ComboInput>) => {
+    const p = planCombo(input({ series: [series('a', 'bar', [37, 128, 90]), series('b', 'line', [77, 98, 60], 'right')], left: { ...plain, max: 200 }, right: percent, ...over }))
+    return [p.leftTicks.map((t) => t.text), p.rightTicks.map((t) => t.text)]
+  }
+  expect(texts({ tickCount: 5 })).toEqual([['0', '50', '100', '150', '200'], ['0%', '25%', '50%', '75%', '100%']])
+  expect(texts({ tickCount: 3 })).toEqual([['0', '100', '200'], ['0%', '50%', '100%']])
+  expect(texts({ tickCount: 3, left: { max: 200, text: String, tick: (v) => `${v / 100}百` } })[0]).toEqual(['0百', '1百', '2百'])
+  for (const tickCount of [undefined, Number.NaN]) expect(texts({ tickCount })).toEqual(texts({}))
+})
+
+test('tickCount 给多了：图矮时少写几个，刻度字不叠，两根轴还是一样多；有负数时也不叠', () => {
+  for (const low of [30, -20])
+    for (const h of [120, 160, 220, 320])
+      for (const tickCount of [5, 8, 12, 21, 1000]) {
+        const p = planCombo(input({ series: [series('a', 'bar', [low, 128, 90]), series('b', 'line', [77, 98, 60], 'right')], right: percent, tickCount, box: { w: 400, h } }))
+        for (const ticks of [p.leftTicks, p.rightTicks]) {
+          const ys = ticks.map((t) => t.y).sort((a, b) => a - b)
+          expect(ys.length > 1 && ys.slice(1).every((y, i) => y - ys[i] >= 15.99)).toBe(true)
+        }
+        if (low > 0) expect(p.leftTicks.length).toBe(p.rightTicks.length)
+      }
+})
+
+test('只写一格：堆叠写合计，没达标的数写在离开目标线的一侧，越界和没有数的格不写', () => {
+  const args = input({ stacked: true, left: { ...plain, max: 100 }, series: [series('a', 'bar', [10, 20, null]), series('b', 'bar', [5, 10, null]), series('s', 'line', [92, 70, null], 'right')], right: percent, references: [reference('目标', 85, 'above', { axis: 'right' })] })
+  const p = planCombo(args)
+  const at = (i: number) => planSlotLabels(args, p, i)
+  expect(at(0).map((l) => l.text).sort()).toEqual(['15', '92%'])
+  expect(at(1).map((l) => l.text).sort()).toEqual(['30', '70%'])
+  const low = at(1).find((l) => l.text === '70%')!
+  expect(low.y > p.y('right')(70)).toBe(true)
+  expect([at(2), at(3), at(-1)]).toEqual([[], [], []])
+})
+
+test('只有折线时，当前格的竖线不从数字中间穿过；数字挪到旁边，最右一格挪到左边，图上沿外面的照旧居中', () => {
+  const args = input({ count: 6, series: [series('a', 'line', [10, 20, 30, 40, 30, 20]), series('b', 'line', [5, 10, 15, 20, 15, 10]), series('s', 'line', [90, 92, 88, 80, 91, 95], 'right')], right: percent, references: [reference('目标', 85, 'above', { axis: 'right' })], box: { w: 640, h: 300 } })
+  const p = planCombo(args)
+  /** 竖线占的那一条，从图上沿到 0 */
+  const rule = (i: number) => ({ x: p.cx(i) - 0.5, y: 0, w: 1, h: p.h })
+  for (let i = 0; i < args.count; i++) {
+    const labels = planSlotLabels(args, p, i)
+    expect(labels.map((l) => l.key).sort()).toEqual(['now a', 'now b', 'now s'])
+    for (const l of labels) expect(hit(l, rule(i))).toBe(false)
+  }
+  const at = (i: number, key: string) => planSlotLabels(args, p, i).find((l) => l.key === `now ${key}`)!
+  const middle = (l: Rect) => l.x + l.w / 2
+  // 40 正好顶到图的上沿，写在图外，碰不到竖线
+  expect([Math.round(middle(at(3, 'a')) - p.cx(3)), at(3, 'a').y < 0]).toEqual([0, true])
+  expect(at(3, 's').y > p.y('right')(80)).toBe(true)
+  expect(at(5, 'b').x + at(5, 'b').w < p.cx(5)).toBe(true)
+  // 每个都标时，停着的那一格也绕开；不给当前格，位置和以前一样
+  const every = { ...args, valueLabels: 'all' as const }
+  for (const l of planValueLabels(every, p, 2)) expect(hit(l, rule(2))).toBe(false)
+  expect(planValueLabels(every, p).filter((l) => hit(l, rule(2))).length > 0).toBe(true)
+  // 有柱时那一格是一列底色，数值照旧居中
+  const bars = input({ series: [series('a', 'bar', [10, 20, 30]), series('s', 'line', [90, 60, 95], 'right')], right: percent })
+  const q = planCombo(bars)
+  expect(Math.round(middle(planSlotLabels(bars, q, 1).find((l) => l.key === 'now s')!) - q.cx(1))).toBe(0)
 })

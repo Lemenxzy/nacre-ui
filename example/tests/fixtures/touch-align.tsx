@@ -126,16 +126,16 @@ mount(() => {
       {/* 12 StatCard 一组 / joined / StatStrip */}
       <Box id="box-stat">
         <StatCardGroup>
-          <StatCard testID="stat-a" title="接待量" value="128" delta={{ label: '+28%', trend: 'up', tone: 'good' }}
+          <StatCard testID="stat-a" title="接待量" value="128" delta={{ label: '+28%', trend: 'up', tone: 'success' }}
             viz={spark() ? <Sparkline class="w-16 h-8 mb-1" values={[4, 9, 7, 15, 12, 18]} min={0} accessibilityLabel="走势" /> : undefined} />
-          <StatCard testID="stat-b" title="平均响应" value="38s" delta={{ label: '-6%', trend: 'down', tone: 'good' }} />
+          <StatCard testID="stat-b" title="平均响应" value="38s" delta={{ label: '-6%', trend: 'down', tone: 'success' }} />
         </StatCardGroup>
         <Button testID="stat-spark" size="sm" onPress={() => spark.set(false)}>去掉小图</Button>
         <StatCardGroup>
-          <StatCard testID="stat-ref-a" title="接待量" value="128" delta={{ label: '+28%', trend: 'up', tone: 'good' }} />
-          <StatCard testID="stat-ref-b" title="平均响应" value="38s" delta={{ label: '-6%', trend: 'down', tone: 'good' }} />
+          <StatCard testID="stat-ref-a" title="接待量" value="128" delta={{ label: '+28%', trend: 'up', tone: 'success' }} />
+          <StatCard testID="stat-ref-b" title="平均响应" value="38s" delta={{ label: '-6%', trend: 'down', tone: 'success' }} />
         </StatCardGroup>
-        <StatCardGroup joined>
+        <StatCardGroup variant="joined">
           <StatCard testID="join-a" variant="tray" title="接待量" value="128" />
           <StatCard testID="join-b" variant="tray" title="平均响应" value="38s" />
         </StatCardGroup>
@@ -158,7 +158,7 @@ mount(() => {
       <Box id="box-field">
         <Field label="昵称" orientation="horizontal"><TextField accessibilityLabel="昵称" /></Field>
         <Field label="自动回复" orientation="horizontal" labelWidth="flex"><Button>开</Button></Field>
-        <Field label="备注" error="不能为空" errorTestID="field-error"><TextField accessibilityLabel="备注" invalid /></Field>
+        <Field label="备注" error="不能为空" errorTestID="field-error"><TextField testID="field-error-input" accessibilityLabel="备注" invalid /></Field>
       </Box>
       {/* 17 ListRow */}
       <Box id="box-list" gap={0}>
@@ -172,14 +172,14 @@ mount(() => {
       </Box>
       {/* 20 Composer */}
       <Box id="box-composer">
-        <ComposerFrame testID="composer" placeholder="问点什么" value="" onChange={() => {}} onSend={() => {}} canSend={false} />
-        <ComposerFrame testID="composer-multi" placeholder="问点什么" value={'第一行\n第二行\n第三行'} onChange={() => {}} onSend={() => {}} />
+        <ComposerFrame testID="composer" accessibilityLabel="问题" placeholder="问点什么" value="" onChange={() => {}} onSend={() => {}} canSend={false} />
+        <ComposerFrame testID="composer-multi" accessibilityLabel="多行问题" placeholder="问点什么" value={'第一行\n第二行\n第三行'} onChange={() => {}} onSend={() => {}} />
       </Box>
       {/* 23 RadioGroup 横排 */}
       <Box id="box-radio">
         <RadioGroup direction="row" accessibilityLabel="是否">
-          <RadioRow testID="radio-a" variant="inline" label="是" checked={radio() === 'a'} onSelect={() => radio.set('a')} />
-          <RadioRow testID="radio-b" variant="inline" label="否" checked={radio() === 'b'} onSelect={() => radio.set('b')} />
+          <RadioRow testID="radio-a" variant="inline" label="是" checked={radio() === 'a'} onChange={() => radio.set('a')} />
+          <RadioRow testID="radio-b" variant="inline" label="否" checked={radio() === 'b'} onChange={() => radio.set('b')} />
         </RadioGroup>
       </Box>
       {/* 24 TouchGroup 末行后跟不渲染的 Sheet */}
@@ -202,7 +202,7 @@ mount(() => {
       </Box>
       {/* 28 InlineAction */}
       <Box id="box-inline">
-        <View class="flex-row"><InlineAction testID="ia" label="查看详情" onPress={() => {}}><Text testID="ia-text" class={TEXT_SIZE.small}>查看详情</Text></InlineAction></View>
+        <View class="flex-row"><InlineAction testID="ia" accessibilityLabel="查看详情" onPress={() => {}}><Text testID="ia-text" class={TEXT_SIZE.small}>查看详情</Text></InlineAction></View>
       </Box>
     </View>
   )

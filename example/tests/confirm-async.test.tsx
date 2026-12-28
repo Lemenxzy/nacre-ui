@@ -42,6 +42,32 @@ test('confirmDialog：等接口时转圈、连点只发一次，取消、Esc、�
   await focus(app, 'dialog')
 })
 
+test('confirmDialog：危险操作打开后焦点在取消上，回车就是取消，Tab 一下到确认；不危险的停在卡片上，回车什么也不做', async () => {
+  const app = await fixture()
+  const ask = async (id: string) => {
+    await app.press(`id:${id}`)
+    await app.waitFor('id:ask-confirm')
+    // 焦点隔两帧才放进去
+    await app.wait(150)
+  }
+  await ask('dialog')
+  await app.keyboard.press('enter')
+  await app.waitFor('text:result false')
+  await gone(app, 'ask')
+  expect(requests(app)).toHaveLength(0)
+  await ask('dialog')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await asked(app, 1)
+  await ok(app)
+  await gone(app, 'ask')
+  await ask('dialog-default')
+  await app.keyboard.press('enter')
+  await app.wait(300)
+  expect(app.shows('id:ask')).toBe(true)
+  expect(requests(app)).toHaveLength(1)
+})
+
 test('confirmDialog：失败留在原处写明原因，焦点回到确认钮，回车就能重试；重试成功后关', async () => {
   const app = await fixture()
   await app.press('id:dialog')
@@ -222,6 +248,19 @@ test('confirmNear：气泡在按钮下方、右缘对齐，内容滚动时跟着
   await app.waitFor('text:result false')
   await app.wait(200)
   expect(app.shows('id:pop')).toBe(false)
+})
+
+test('confirmNear：第三个按钮的左缘和标题对齐：没有底的看字，危险的看浅红底', async () => {
+  const app = await fixture()
+  const left = (selector: string) => app.layout(selector)!.x
+  await app.press('id:near-full')
+  await app.waitFor('id:pop-alternative')
+  expect(Math.abs(left('id:pop-alternative >> text:不保存') - left('text:有未保存的修改'))).toBeLessThan(0.5)
+  await app.keyboard.press('escape')
+  await gone(app, 'pop')
+  await app.press('id:near-danger')
+  await app.waitFor('id:pop-alternative')
+  expect(Math.abs(left('id:pop-alternative') - left('text:删除这一条？'))).toBeLessThan(0.5)
 })
 
 test('confirmNear：第三个按钮和勾选项；默认焦点在取消上，Tab 依次走到勾选、第三个按钮、取消、确认', async () => {

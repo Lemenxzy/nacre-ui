@@ -41,6 +41,7 @@ mount(() => {
       cancelTestID="cancel"
       hint={dirty() ? '有未保存的修改' : undefined}
       loading={saving()}
+      cancelDisabled={saving()}
       onCancel={mode() === 'drawer' ? () => close('cancel') : () => dirty.set(false)}
       onSubmit={save}
     />

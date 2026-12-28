@@ -2,6 +2,7 @@
 // 不能选的原因与外链标记：原因看得全、不跟着变淡、读得出；能选的时候不画；外链图标在行尾，和勾同一右缘
 import { expect, open, test } from 'nsh/test'
 import { shot } from 'nacre-ui/testing'
+import { over, ratio, rgba } from './contrast'
 
 const LONG = '这张看板正在被另一位同事编辑，等对方保存或退出之后才能修改。着急的话可以先复制一份，在副本上改好，再请对方合并回来，副本不会影响原来的看板'
 const menus = (platform: 'macos' | 'ios' = 'macos', width = 402) => open('./fixtures/menu-reason.tsx', { platform, colorScheme: 'light', width, height: 640 })
@@ -165,13 +166,29 @@ test('手机长按菜单：原因写在名称下面，折行读得全，这一�
   expect(app.enabled('id:long-recall')).toBe(false)
 })
 
+test('反色的长按菜单：组标题、补充说明、不能选的原因都看得清，浅色深色都不低于 4.5', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const app = await open('./fixtures/menu-reason.tsx', { platform: 'ios', colorScheme, width: 402, height: 640 })
+    // 菜单的底是前景色铺 90%，最差的时候下面垫着页面的底
+    const ground = over(`${app.spanStyle('text:长按反色菜单').color!.slice(0, 7)}e6`, rgba(app.viewStyle('id:page')!.backgroundColor!))
+    await app.longPress('text:长按反色菜单')
+    for (const text of ['可以做的', '3 人已读', '只能改自己发的消息']) {
+      await app.waitFor(`text:${text}`)
+      expect(ratio(over(app.spanStyle(`text:${text}`).color!, ground), ground)).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
 test('正在执行时不可点，但不写置灰的原因：行尾按钮、「更多」、右键菜单都一样；做完又能点', async () => {
   const app = await table()
   await app.press('id:allow')
-  await app.press('label:推送 >> nth=0')
+  await app.press('label:售后 推送')
   await app.waitUntil(() => app.texts().includes('push a'))
-  expect(app.enabled('label:推送 >> nth=0')).toBe(false)
-  await app.hover('label:推送 >> nth=0')
+  // 行尾的按钮正在执行时报忙碌、再按没有反应，不算置灰
+  expect(app.accessibility('label:售后 推送')?.busy).toBe(true)
+  await app.press('label:售后 推送')
+  expect(app.count('text:push a')).toBe(1)
+  await app.hover('label:售后 推送')
   await app.wait(700)
   expect(app.shows('text:没有推送权限')).toBe(false)
   await app.rightClick('text:售后')
@@ -181,11 +198,11 @@ test('正在执行时不可点，但不写置灰的原因：行尾按钮、「�
   await app.keyboard.press('escape')
   await app.waitFor('role:menuitem >> text:推送', { state: 'gone' })
   await app.press('id:finish')
-  await app.waitUntil(() => app.enabled('label:推送 >> nth=0'))
-  await app.press('label:更多 >> nth=0')
+  await app.waitUntil(() => app.accessibility('label:售后 推送')?.busy !== true)
+  await app.press('label:售后 更多')
   await app.press('role:menuitem >> text:编辑')
   await app.waitUntil(() => app.texts().includes('edit a'))
-  await app.press('label:更多 >> nth=0')
+  await app.press('label:售后 更多')
   await app.waitFor('role:menuitem >> text:编辑')
   expect(app.enabled('role:menuitem >> text:编辑')).toBe(false)
   expect(app.shows('text:没有编辑权限')).toBe(false)
@@ -193,7 +210,7 @@ test('正在执行时不可点，但不写置灰的原因：行尾按钮、「�
 
 test('表格行尾：直接显示的按钮悬停看到原因，收进「更多」的写在名称下面；给了权限两处都不再出现', async () => {
   const app = await table()
-  const target = 'label:推送，没有推送权限 >> nth=0'
+  const target = 'label:售后 推送，没有推送权限'
   await app.waitFor(target)
   expect(app.enabled(target)).toBe(false)
   expect(app.shows('text:没有推送权限')).toBe(false)
@@ -201,13 +218,13 @@ test('表格行尾：直接显示的按钮悬停看到原因，收进「更多�
   await app.waitFor('text:没有推送权限')
   await app.hover('id:last')
   await app.waitFor('text:没有推送权限', { state: 'gone' })
-  await app.press('label:更多 >> nth=0')
+  await app.press('label:售后 更多')
   await app.waitFor('text:没有编辑权限')
   await app.keyboard.press('escape')
   await app.waitFor('text:没有编辑权限', { state: 'gone' })
   await app.press('id:allow')
   await app.waitFor(target, { state: 'gone' })
-  await app.press('label:更多 >> nth=0')
+  await app.press('label:售后 更多')
   await app.waitFor('text:编辑')
   expect(app.shows('text:没有编辑权限')).toBe(false)
 })

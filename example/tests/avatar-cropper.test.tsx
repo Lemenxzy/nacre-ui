@@ -1,5 +1,5 @@
 // covers: AvatarCropper
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -11,6 +11,9 @@ test('AvatarCropper：打开、拖动后确认给出原图里的正方形，出�
   const area = app.layout('id:avatar-crop-area')!
   expect([area.width, area.height]).toEqual([280, 280])
   expect(app.texts()).toContain('裁剪头像')
+  // 缩放滑条停在最小：把手不伸到图片左边外面去。量到的 x 是把手的中心
+  const knob = app.layout('label:缩放')!
+  expect(knob.x - knob.width / 2).toBeGreaterThanOrEqual(area.x)
   await app.wait(400)
   await shotOf(app, '.nsh/shots/avatar-crop-light.png')
   await app.setColorScheme('dark')
@@ -30,4 +33,49 @@ test('AvatarCropper：打开、拖动后确认给出原图里的正方形，出�
   await app.waitUntil(() => !app.shows('id:avatar-crop-area'), { timeout: 5000 })
   const headless = await app.window('main').screenshot('.nsh/shots/avatar-crop-done.png').then(() => false, () => true)
   expect(app.texts()).toContain(headless ? '画不了离屏画布，用原图' : '已出图 600×600 PNG')
+})
+
+test('AvatarCropper：上传中确认不会重复提交，取消和 Esc 照常能用', async () => {
+  const app = await open('./fixtures/avatar-crop-upload.tsx', { platform: 'macos', width: 700, height: 600 })
+  await app.waitFor('id:crop-area')
+  await app.press('id:crop-confirm')
+  await app.waitUntil(() => app.accessibility('id:crop-confirm')?.busy === true)
+  await app.press('id:crop-confirm')
+  expect(app.shows('text:提交 1 次')).toBe(true)
+  await app.press('id:crop-cancel')
+  await app.waitFor('text:取消 1 次')
+  await app.keyboard.press('escape')
+  await app.waitFor('text:取消 2 次')
+})
+
+test('AvatarCropper：焦点在图上时方向键挪图，按住 Shift 一次挪 10', async () => {
+  const app = await open('./fixtures/avatar-crop.tsx', { platform: 'macos', width: 700, height: 600 })
+  await app.waitFor('id:crop-area')
+  await app.drag('label:缩放', { x: 60, y: 0 })
+  const x = async () => {
+    await app.press('id:crop-confirm')
+    return Number(app.texts().find((text) => text.startsWith('左 '))!.slice(2))
+  }
+  const start = await x()
+  expect(start).toBeGreaterThan(0)
+  // 无头测试不把按键送给视图（nsh 0.11.0），方向键只在真窗口里查：nsh test --target macos --headless
+  const headless = await app.window('main').screenshot('.nsh/shots/avatar-crop-keys.png').then(() => false, () => true)
+  if (headless) return
+  const press = async (key: string) => { await app.keyboard.press(key); await app.wait(150) }
+  // 从「使用」往后走一圈，下一站就是图
+  await press('tab')
+  await press('tab')
+  for (let i = 0; i < 2; i++) await press('shift+right')
+  const moved = await x()
+  expect(moved).toBeLessThan(start - 10)
+  await press('tab')
+  await press('tab')
+  await press('left')
+  expect(await x()).toBeGreaterThan(moved)
+})
+
+test('AvatarCropper：图片读不出来时说一声，不留一块空白', async () => {
+  const app = await open('./fixtures/avatar-crop.tsx', { platform: 'macos', width: 700, height: 600 })
+  await app.waitFor('id:crop-broken')
+  expect(app.texts()).toContain('这张图打不开，换一张试试')
 })

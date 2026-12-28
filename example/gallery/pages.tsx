@@ -34,6 +34,14 @@ import * as presenceExamples from '../../docs/pages/presence.examples'
 import * as avatarExamples from '../../docs/pages/avatar.examples'
 import * as statCardExamples from '../../docs/pages/stat-card.examples'
 import * as chartsExamples from '../../docs/pages/charts.examples'
+import * as columnChartExamples from '../../docs/pages/column-chart.examples'
+import * as lineChartExamples from '../../docs/pages/line-chart.examples'
+import * as comboChartExamples from '../../docs/pages/combo-chart.examples'
+import * as donutChartExamples from '../../docs/pages/donut-chart.examples'
+import * as barListExamples from '../../docs/pages/bar-list.examples'
+import * as sparklineExamples from '../../docs/pages/sparkline.examples'
+import * as progressRingExamples from '../../docs/pages/progress-ring.examples'
+import * as chartFrameExamples from '../../docs/pages/chart-frame.examples'
 import * as descriptionListExamples from '../../docs/pages/description-list.examples'
 import * as timelineExamples from '../../docs/pages/timeline.examples'
 import * as highlightExamples from '../../docs/pages/highlight.examples'
@@ -112,7 +120,7 @@ export type GalleryPage = {
 
 /**
  * 分类（2026-11-23，与 codex 评审对齐）：分类是查找入口，不反过来决定源码怎么拆。
- * 基础、操作、输入与选择、展示、布局与容器、列表与查询、导航、菜单、浮层、反馈。
+ * 基础、操作、输入与选择、展示、图表、布局与容器、列表与查询、导航、菜单、浮层、反馈。
  * 「总览」把旧的整页 section 全铺开，是库测试、截图与 UI 评分的基线，保留。
  */
 export { GROUPS } from '../../docs/groups'
@@ -170,21 +178,31 @@ export const PAGES: readonly GalleryPage[] = [
   page({ key: 'presence', group: '展示', icon: 'circle-dot', label: '在线状态', summary: '坐席状态：圆点与胶囊。', components: ['PresenceDot', 'Pill'], dos: ['颜色之外圆点形状也区分（离线是空心）'], donts: ['用来表示业务状态（用 Tag）'], sections: [], doc: DOCS['presence'], examples: presenceExamples }),
   page({ key: 'separator-dot', group: '展示', icon: 'minus', label: '分隔圆点 SeparatedText', summary: '几段文字连成一行，段间画分隔圆点；纯文字用 joinText。', components: ['SeparatedText', 'SeparatorDot'], dos: ['元信息行用 SeparatedText'], donts: ['用中点字符拼分隔'], sections: [], doc: DOCS['separator-dot'], examples: separatorDotExamples }),
   page({ key: 'avatar', group: '展示', icon: 'user', label: '头像 Avatar', summary: '人：按名字取色的字头像，人形兜底，右下角叠状态。', components: ['Avatar'], dos: ['自己用 self 区分'], donts: ['放 logo 或图标'], sections: [], doc: DOCS['avatar'], examples: avatarExamples }),
-  page({ key: 'inline-action', group: '展示', icon: 'external-link', label: '行内动作 InlineAction', summary: DOCS['inline-action']!.summary, components: ['InlineAction', 'InlineLink'], dos: ['一句话里的一段可点（工单号、可回拨号码）', '文字样式交给调用处'], donts: ['当普通按钮用（用 Button）', '整行可点（用 ListRow）'], sections: [], doc: DOCS['inline-action'], examples: InlineActionExamples }),
+  page({ key: 'inline-action', group: '展示', icon: 'external-link', label: '行内动作 InlineAction', summary: DOCS['inline-action']!.summary, components: ['InlineAction', 'InlineLink', 'LinkedText'], dos: ['一句话里的一段可点（工单号、可回拨号码）', '文字样式交给调用处'], donts: ['当普通按钮用（用 Button）', '整行可点（用 ListRow）'], sections: [], doc: DOCS['inline-action'], examples: InlineActionExamples }),
   page({ key: 'media-button', group: '展示', icon: 'image', label: '媒体按钮 MediaButton', summary: '图片与视频的可点表面：按下 80% 不缩放，焦点环画在图里，选中有描边。', components: ['MediaButton'], dos: ['label 写文件名', '缩略图条给 selected'], donts: ['在 overlay 里放可点控件', '给媒体加按下缩放'], sections: [], doc: DOCS['media-button'], examples: mediaButtonExamples }),
   page({ key: 'media-viewer', group: '展示', icon: 'image', label: '媒体查看器 MediaViewer', summary: DOCS['media-viewer']!.summary, components: ['MediaViewer'], dos: [], donts: [], sections: [], doc: DOCS['media-viewer'], examples: mediaViewerExamples }),
   page({ key: 'stat-card', group: '展示', icon: 'trending-up', label: '指标卡 StatCard', summary: '看板指标：标题、数值、环比、附加指标；可点可选中。一行统计数字用 StatStrip。', components: ['StatCard', 'StatStrip'], dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone）'], donts: ['在白底上直接放'], sections: [], doc: DOCS['stat-card'], examples: statCardExamples }),
-  page({ key: 'charts', group: '展示', icon: 'trending-up', label: '图表 Charts', summary: DOCS['charts'].summary, components: ['ColumnChart', 'BarList', 'LineChart', 'Sparkline', 'DonutChart', 'ChartLegend', 'ProgressRing'], dos: ['图上方放一行固定高度的读数'], donts: ['柱图上叠第二根纵轴'], sections: [], doc: DOCS['charts'], examples: chartsExamples }),
   page({ key: 'description-list', group: '展示', icon: 'clipboard-list', label: '描述列表 DescriptionList', summary: '只读的 label / value 行：定宽标签、可折行的值、复制钮、空值占位。', components: ['DescriptionList', 'DescriptionItem', 'CopyButton', 'RevealableValue'], dos: ['右栏、详情、预览里的只读字段用它排'], donts: ['当表单用（可编辑的用 Field）'], sections: [], doc: DOCS['description-list'], examples: descriptionListExamples }),
   page({ key: 'timeline', group: '展示', icon: 'history', label: '时间轴 Timeline', summary: '按时间排的节点：圆点、连线、当前节点；正文由调用方给。', components: ['Timeline'], dos: ['正文首行用 text-small，和圆点对齐'], donts: ['当步骤条用'], sections: [], doc: DOCS['timeline'], examples: timelineExamples }),
   page({ key: 'highlight', group: '展示', icon: 'search', label: '高亮 Highlight', summary: '搜索结果里命中的关键字加粗。', components: ['Highlight'], dos: ['只高亮用户输入的关键字'], donts: ['用来强调普通文案'], sections: [], doc: DOCS['highlight'], examples: highlightExamples }),
   page({ key: 'kbd', group: '展示', icon: 'monitor', label: '键帽 Kbd', summary: '快捷键的显示。', components: ['Kbd'], dos: ['用 macOS 符号（⌘ ⇧ ⌥）'], donts: ['把快捷键拼进按钮文字'], sections: [], doc: DOCS['kbd'], examples: kbdExamples }),
 
+  // 图表
+  page({ key: 'charts', group: '图表', icon: 'trending-up', label: '图表总览', summary: DOCS['charts']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['charts'], examples: chartsExamples }),
+  page({ key: 'column-chart', group: '图表', icon: 'kanban', label: '柱图 ColumnChart', summary: DOCS['column-chart']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['column-chart'], examples: columnChartExamples }),
+  page({ key: 'line-chart', group: '图表', icon: 'trending-up', label: '折线图 LineChart', summary: DOCS['line-chart']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['line-chart'], examples: lineChartExamples }),
+  page({ key: 'combo-chart', group: '图表', icon: 'dashboard', label: '组合图 ComboChart', summary: DOCS['combo-chart']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['combo-chart'], examples: comboChartExamples }),
+  page({ key: 'donut-chart', group: '图表', icon: 'circle-dot', label: '环形图 DonutChart', summary: DOCS['donut-chart']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['donut-chart'], examples: donutChartExamples }),
+  page({ key: 'bar-list', group: '图表', icon: 'clipboard-list', label: '横条 BarList', summary: DOCS['bar-list']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['bar-list'], examples: barListExamples }),
+  page({ key: 'sparkline', group: '图表', icon: 'trending-up', label: '迷你趋势线 Sparkline', summary: DOCS['sparkline']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['sparkline'], examples: sparklineExamples }),
+  page({ key: 'progress-ring', group: '图表', icon: 'clock', label: '进度环 ProgressRing', summary: DOCS['progress-ring']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['progress-ring'], examples: progressRingExamples }),
+  page({ key: 'chart-frame', group: '图表', icon: 'loader', label: '图表状态 ChartFrame', summary: DOCS['chart-frame']!.summary, components: [], dos: [], donts: [], sections: [], doc: DOCS['chart-frame'], examples: chartFrameExamples }),
+
   // 布局与容器
   page({ key: 'card', group: '布局与容器', icon: 'copy', label: '卡片 Card', summary: '一块内容装在一个圆角框里；区块标题 SectionHeader 可在卡片外用。', components: ['Card', 'SectionHeader'], dos: ['tile 卡放 plane 上'], donts: ['手写 rounded-* bg-card border'], sections: [], doc: DOCS['card'], examples: cardExamples }),
   page({ key: 'form-group', group: '布局与容器', icon: 'sliders-horizontal', label: '分组设置 FormGroup', summary: '设置页的分组卡与一行一项的设置行。', components: ['FormGroup', 'FormRow'], dos: ['一组只放同一件事'], donts: ['卡里再套卡'], sections: [], doc: DOCS['form-group'], examples: formGroupExamples }),
   page({ key: 'form-pane', group: '布局与容器', icon: 'clipboard-list', label: '表单版面 FormPane', summary: DOCS['form-pane']!.summary, components: ['FormPane'], dos: [], donts: [], sections: [], doc: DOCS['form-pane'], examples: formPaneExamples }),
-  page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、13 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
+  page({ key: 'pane-header', group: '布局与容器', icon: 'columns', label: '栏头 PaneHeader', summary: '一栏或一块面板顶上的标题行：48 高、16 内边、1pt 线。', components: ['PaneHeader'], dos: ['布局里的栏用 pane，浮层与抽屉用 panel'], donts: ['自己写 h-12 px-[13px] 的标题行'], sections: [], doc: DOCS['pane-header'], examples: paneHeaderExamples }),
   page({ key: 'divider', group: '布局与容器', icon: 'minus', label: '分隔线 Divider', summary: '同一块里的分组；块与块之间用留白。', components: ['Divider'], dos: ['横竖两种'], donts: ['每行之间都画线'], sections: [], doc: DOCS['divider'], examples: dividerExamples }),
   page({ key: 'dock', group: '布局与容器', icon: 'columns', label: '面板组 Dock', summary: DOCS['dock']!.summary, components: ['Dock', 'DockTabs', 'DockIconTab', 'DockDragPreview', 'DockDropIndicator'], dos: [], donts: [], sections: [], doc: DOCS['dock'], examples: dockExamples }),
   page({ key: 'scroll-area', group: '布局与容器', icon: 'arrow-down', label: '滚动区 ScrollArea', summary: DOCS['scroll-area']!.summary, components: ['ScrollArea', 'scrollbarTheme'], dos: ['定高列表、弹层正文用 fade'], donts: ['整页滚动加渐隐'], sections: [], doc: DOCS['scroll-area'], examples: scrollAreaExamples }),

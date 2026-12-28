@@ -43,6 +43,7 @@ mount(() => (
         <Badge testID="count-brand" count={3} />
         <Badge testID="dot-destructive" dot tone="destructive" />
         <Badge testID="dot-attention" dot tone="attention" />
+        <Badge testID="dot-neutral" variant="dot" tone="neutral" />
       </View>
       <View class="flex-row gap-2">
         <Button testID="toast-tone" onPress={() => toast.show({ tone: 'destructive', message: '新名失败' })}>新名</Button>

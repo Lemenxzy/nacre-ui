@@ -79,6 +79,32 @@ test('Dock：拖动中出现放置提示与拖动预览并报落点，松手后�
   expect(rect(app, 'dock-demo-panel-knowledge').y).toBeGreaterThan(rect(app, 'dock-demo-panel-quickReply').y)
 })
 
+// 分隔条停不到也按不动，只用键盘的人从组的菜单调宽窄
+test('Dock：组的菜单里加宽、变窄这一组，旁边让出同样多；没有上下分栏的组不列加高、变矮', async () => {
+  const app = await openDock()
+  const width = (id: string) => rect(app, `dock-demo-panel-${id}`).width
+  const before = [width('member'), width('quickReply')]
+  // 总宽是奇数，两格会差 1
+  const moved = (by: number) => Math.max(Math.abs(width('member') - before[0]! - by), Math.abs(width('quickReply') - before[1]! + by))
+  const pick = async (group: string, item: string) => {
+    await app.press(`id:dock-demo-more-${group}`)
+    await app.waitFor('role:menu')
+    const items = all(app.accessibility('role:menu') as A11y).filter((n) => n.role === 'menuitem').map((n) => n.label)
+    await app.press(`text:${item}`)
+    await app.waitFor('role:menu', { state: 'gone' })
+    await app.wait(100)
+    return items
+  }
+  expect(await pick('member', '加宽')).toEqual(['加宽', '变窄', '加高', '变矮'])
+  expect(moved(40)).toBeLessThanOrEqual(1)
+  const high = rect(app, 'dock-demo-panel-member').height
+  await pick('member', '加高')
+  expect(rect(app, 'dock-demo-panel-member').height).toBeGreaterThan(high)
+  expect(await pick('quickReply', '加宽')).toEqual(['加宽', '变窄'])
+  expect(moved(0)).toBeLessThanOrEqual(1)
+  expect(changes(app)).toBe('布局变化 3')
+})
+
 const detached = (app: GalleryApp) => app.texts().find((t) => t.startsWith('拖出'))
 const barTabs = (app: GalleryApp) => all(app.accessibility('id:dock-tabs-demo') as A11y).filter((n) => n.role === 'tab')
 

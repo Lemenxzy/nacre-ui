@@ -34,7 +34,7 @@ export function PanelLoading(props: PanelLoadingProps) {
   const shown = delayed(() => true)
   if (TOUCH)
     return (
-      <View testID={props.testID} accessibilityLabel={props.label || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }} class={`items-center justify-center px-4 py-6 ${props.class ?? ''}`}>
+      <View testID={props.testID} accessible accessibilityLabel={props.label || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }} class={`items-center justify-center px-4 py-6 ${props.class ?? ''}`}>
         <If when={shown()}>
           <FadeIn label={props.label} />
         </If>
@@ -45,10 +45,10 @@ export function PanelLoading(props: PanelLoadingProps) {
   const skeletonID = () => (props.testID ? `${props.testID}-skeleton` : undefined)
   const rowID = (i: number) => (props.testID ? `${props.testID}-skeleton-row-${i}` : undefined)
   return (
-    <View testID={props.testID} accessibilityLabel={props.label || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }} class={`px-4 py-4 ${props.class ?? ''}`}>
+    <View testID={props.testID} accessible accessibilityLabel={props.label || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }} class={`px-4 py-4 ${props.class ?? ''}`}>
       <If
         when={shape() === 'detail'}
-        else={<SkeletonRows testID={skeletonID()} delayed shape={shape() === 'cards' ? 'block' : 'media'} leading="none" count={count()} />}
+        else={<SkeletonRows testID={skeletonID()} delayed variant={shape() === 'cards' ? 'block' : 'media'} leadingShape="none" count={count()} />}
       >
         <View testID={skeletonID()} class="gap-3" classList={{ 'motion-safe:animate-pulse': shown(), 'opacity-0': !shown() }} style={LOOP_STYLE}>
           <Each of={Array.from({ length: count() }, (_, i) => i)} key={(i) => i}>

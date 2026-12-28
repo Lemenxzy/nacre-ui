@@ -8,15 +8,17 @@ test('MenuContent：组标题、项、禁用、危险项都在；选一项回调
   await app.waitFor('id:example-MenuContentUsage')
   await app.press('id:demo-menuc-trigger')
   await app.waitFor('id:demo-menuc')
-  for (const text of ['会话', '标记待处理', '⌘P', '转接', '导出记录', '结束会话']) expect(app.texts()).toContain(text)
+  for (const text of ['会话', '标记待处理', '⌘P', '转接…', '导出记录…（无权限）', '结束会话']) expect(app.texts()).toContain(text)
   expect(app.accessibility('id:demo-menuc')?.role).toBe('menu')
   expect(app.accessibility('id:demo-menuc-item-1')?.role).toBe('menuitem')
+  // 不能打勾的动作不报勾选状态，免得被念成「未勾选」
+  expect(checkedOf(app, 'id:demo-menuc-item-1')).toBe(null)
   expect(app.accessibility('id:demo-menuc-item-3')?.disabled).toBe(true)
   expect(app.accessibility('id:demo-menuc-end')?.role).toBe('menuitem')
   expect(app.shows('id:demo-menuc-item-5')).toBe(false)
   await app.press('id:demo-menuc-item-2')
   await app.waitFor('id:demo-menuc', { state: 'gone' })
-  expect(app.texts()).toContain('上次选择：转接')
+  expect(app.texts()).toContain('上次选择：转接…')
   await app.wait(200)
   // 焦点回到触发器：空格再打开
   await app.keyboard.press('space')
@@ -49,6 +51,12 @@ test('MenuContent：点开时没有当前行，↓ 从第一行起，跳过禁�
   await app.keyboard.press('escape')
   await app.waitFor('id:demo-menuc', { state: 'gone' })
   await app.wait(150)
+  // 用键盘打开：一打开就亮第一行
+  await app.keyboard.press('space')
+  await app.waitUntil(() => fill(1) !== undefined)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-menuc', { state: 'gone' })
+  await app.wait(150)
   // 导出记录禁用：第三下 ↓ 跳过它落在结束会话
   expect(await chooseByKeys(app, ['down', 'down', 'down'])).toBe('结束会话')
   // 第四下回绕到第一行
@@ -65,7 +73,7 @@ test('MenuContent：字母按标签前缀跳行，跳过禁用行（英文界面
   await app.press('text:English')
   await app.waitFor('id:example-MenuContentUsage')
   await app.waitFor('text:Last chosen: --')
-  expect(await chooseByKeys(app, ['t'], 'Last chosen: ')).toBe('Transfer')
+  expect(await chooseByKeys(app, ['t'], 'Last chosen: ')).toBe('Transfer…')
   // e 开头的 Export history 禁用：落在 End chat
   expect(await chooseByKeys(app, ['e'], 'Last chosen: ')).toBe('End chat')
   // 连打拼前缀

@@ -43,7 +43,7 @@ export function ChoiceChipUsage() {
           )}
         </Each>
       </View>
-      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Selected ${picked().length}`}</Text>
+      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`Selected ${picked().length}`}</Text>
     </View>
   )
 }
@@ -53,7 +53,7 @@ export function ChoiceChipUsage() {
 
 ### Sizes and states
 
-xs 24 for a set of reasons inside a form, sm 28 (default) on a row of its own; unchecked is an outline with secondary text, checked adds a checkmark on a subtle tint; disabled drops to 40% and ignores presses.
+xs 24 for a set of reasons inside a form, sm 28 (default) on a row of its own; unchecked is an outline with secondary text, checked adds a checkmark on a subtle tint, one step darker while pressed; disabled drops to 40% and ignores presses, with the reason next to the group.
 
 Phone: On phones the default heights are 28 (xs) and 32 (sm). Corners follow the theme. The tap target is at least 44. Unselected shows an outline and a plus, selected a tint, an accent outline and a check; disabled drops to 40%.
 
@@ -64,6 +64,8 @@ import { ChoiceChip } from 'nacre-ui'
 export function ChoiceChipStates() {
   const on = signal(true)
   const off = signal(false)
+  const small = signal(true)
+  const idle = signal(false)
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-1.5">
@@ -73,9 +75,10 @@ export function ChoiceChipStates() {
         <ChoiceChip testID="choice-sm-disabled-on" label="Trading" checked disabled onChange={() => {}} />
       </View>
       <View class="flex-row flex-wrap items-center gap-1.5">
-        <ChoiceChip size="xs" label="Account opening" checked onChange={() => {}} />
-        <ChoiceChip size="xs" label="Deposit" checked={false} onChange={() => {}} />
+        <ChoiceChip testID="choice-xs-on" size="xs" label="Account opening" checked={small()} onChange={(next) => small.set(next)} />
+        <ChoiceChip testID="choice-xs-off" size="xs" label="Deposit" checked={idle()} onChange={(next) => idle.set(next)} />
         <ChoiceChip size="xs" label="Withdrawal" checked={false} disabled onChange={() => {}} />
+        <ChoiceChip size="xs" label="Trading" checked disabled onChange={() => {}} />
       </View>
     </View>
   )
@@ -115,12 +118,13 @@ export function ChoiceChipStates() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — | 芯片上的字，也是读屏名 |
-| `checked` * | `boolean` | — |  |
-| `onChange` * | `(checked: boolean) => void` | — | 拿到点击后应有的新值（!checked），与 CheckBox / CheckRow 一致 |
-| `disabled` | `boolean` | — |  |
-| `size` | `'xs' \| 'sm'` | `'sm'` | xs 24（表单里的一组原因、标签）/ sm 28（默认） |
-| `testID` | `string` | — |  |
+| `label` * | `string` | — | Text on the chip, also the accessible name. |
+| `checked` * | `boolean` | — | Whether it is selected, kept by the caller. |
+| `onChange` * | `(checked: boolean) => void` | — | Receives the value it should have after the press (!checked), the same as CheckBox / CheckRow. |
+| `disabled` | `boolean` | — | Not pressable: the whole chip fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside the group. |
+| `size` | `'xs' \| 'sm'` | `'sm'` | Height: xs is 24, for a set of reasons or tags inside a form; sm is 28, on its own line. 28 and 32 on phones. |
+| `class` | `string` | — | Layout classes (margin, width limit, self alignment). Text is truncated when it does not fit. |
+| `testID` | `string` | — | Test identifier, placed on the whole chip. |
 
 \* required
 

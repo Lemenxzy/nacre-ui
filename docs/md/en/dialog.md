@@ -12,7 +12,7 @@ import { Dialog, DialogPanel, OverlayScope } from 'nacre-ui'
 
 ## Confirmation
 
-For actions that cannot be undone (ending, deleting): alertdialog with a warning icon, and a red tone="destructive" confirm button that names the outcome.
+For actions that cannot be undone (ending, deleting): alertdialog with a red tone="destructive" confirm button that names the outcome. No icon before the title: the red button carries the danger.
 
 ```tsx
 import { signal } from 'nsh'
@@ -34,13 +34,11 @@ export function DialogConfirm() {
         returnFocus={() => trigger}
         role="alertdialog"
         width="sm"
-        icon="warning"
-        tone="warning"
         title="No summary yet. End the chat anyway?"
         description="The customer will have to start a new chat."
         footer={
           <>
-            <Button onPress={() => open.set(false)}>Cancel</Button>
+            <Button autoFocus onPress={() => open.set(false)}>Cancel</Button>
             <Button variant="primary" tone="destructive" onPress={() => open.set(false)}>
               End chat
             </Button>
@@ -56,9 +54,9 @@ export function DialogConfirm() {
 
 ### Form
 
-The first field has autoFocus, so typing starts at once; the submit button is disabled until the required field is filled, with the reason in footerHint; while submitting dismissible is false, so neither Escape nor the scrim closes it.
+Focus starts in the first field, so typing starts at once; the submit button is disabled until the required field is filled, with the reason in footerHint; while submitting the button spins, and Cancel, Escape and the scrim still close the dialog, with onClose stopping the request. Only when a sent request can’t be stopped, pass dismissible={false} and disable Cancel.
 
-Phone: The first field takes focus and raises the keyboard; submit stays disabled until required fields are filled, with the reason shown above the buttons; while submitting, tapping the scrim does not close it.
+Phone: The first field takes focus and raises the keyboard; submit stays disabled until required fields are filled, with the reason shown above the buttons; you can still cancel while submitting, which stops the request.
 
 ```tsx
 import { signal } from 'nsh'
@@ -70,11 +68,17 @@ export function DialogForm() {
   const reason = signal('')
   const busy = signal(false)
   let trigger: ViewRef | undefined
+  let request: ReturnType<typeof setTimeout> | undefined
+  // 取消、Esc、点遮罩都走这里：提交中就中断这次请求，再关
+  const close = () => {
+    clearTimeout(request)
+    busy.set(false)
+    open.set(false)
+  }
   const submit = () => {
     busy.set(true)
-    setTimeout(() => {
-      busy.set(false)
-      open.set(false)
+    request = setTimeout(() => {
+      close()
       toast.show({ tone: 'success', message: 'Reassigned' })
     }, 900)
   }
@@ -86,25 +90,79 @@ export function DialogForm() {
       <Dialog
         testID="demo-dialog-form"
         open={open()}
-        onClose={() => open.set(false)}
+        onClose={close}
         returnFocus={() => trigger}
-        dismissible={!busy()}
         title="Reassign complaint"
         description="Hand it to another agent; the current owner is notified."
         footerHint={reason().trim() ? undefined : 'Give a reason to reassign'}
         footer={
           <>
-            <Button size="md" disabled={busy()} onPress={() => open.set(false)}>
+            <Button testID="demo-dialog-form-cancel" size="md" onPress={close}>
               Cancel
             </Button>
-            <Button size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
+            <Button testID="demo-dialog-form-submit" size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
               Reassign
             </Button>
           </>
         }
       >
         <Field label="Reason" required>
-          <TextField multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel="Reason" />
+          <TextField testID="demo-dialog-form-reason" size="md" multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel="Reason" />
+        </Field>
+      </Dialog>
+    </>
+  )
+}
+```
+
+### Long content
+
+The body scrolls while the title and buttons stay put; give long forms width="lg". A dialog is at most 85% of the window height.
+
+```tsx
+import { signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, Dialog, Field, TextField } from 'nacre-ui'
+
+export function DialogLong() {
+  const open = signal(false)
+  let trigger: ViewRef | undefined
+  const fields = [
+    { label: 'Customer name', value: 'Chen Zhiyuan' },
+    { label: 'Customer ID', value: 'H10023456' },
+    { label: 'Phone', value: '+852 6123 4567' },
+    { label: 'Category', value: 'Withdrawal / Not received' },
+    { label: 'Amount', value: 'HKD 12,800.00' },
+    { label: 'Bank receipt number', value: 'FT25122400817' },
+  ]
+  return (
+    <>
+      <Button testID="demo-dialog-long-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
+        New ticket
+      </Button>
+      <Dialog
+        testID="demo-dialog-long"
+        open={open()}
+        onClose={() => open.set(false)}
+        returnFocus={() => trigger}
+        width="lg"
+        title="New ticket"
+        footer={
+          <>
+            <Button size="md" onPress={() => open.set(false)}>Cancel</Button>
+            <Button size="md" variant="primary" onPress={() => open.set(false)}>Create</Button>
+          </>
+        }
+      >
+        <Each of={fields}>
+          {(field, i) => (
+            <Field label={field().label}>
+              <TextField size="md" autoFocus={i() === 0} defaultValue={field().value} accessibilityLabel={field().label} />
+            </Field>
+          )}
+        </Each>
+        <Field label="Description" required>
+          <TextField size="md" multiline rows={6} maxLength={500} counter defaultValue="The customer withdrew on December 24. The bank shows it as sent, but it has not arrived." accessibilityLabel="Description" />
         </Field>
       </Dialog>
     </>
@@ -126,7 +184,7 @@ export function DialogWithPresence() {
   let trigger: ViewRef | undefined
   return (
     <>
-      <Button testID="demo-dialog-panel-open" variant="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set('Quick reply A')}>
+      <Button testID="demo-dialog-panel-open" tone="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set('Quick reply A')}>
         Delete quick reply
       </Button>
       <Presence when={doomed()}>
@@ -138,14 +196,12 @@ export function DialogWithPresence() {
             returnFocus={() => trigger}
             role="alertdialog"
             width="sm"
-            icon="trash"
-            tone="destructive"
             title="Delete this quick reply?"
             description={name()}
             footer={
               <>
-                <Button onPress={() => doomed.set(null)}>Cancel</Button>
-                <Button variant="destructive" onPress={() => doomed.set(null)}>
+                <Button autoFocus onPress={() => doomed.set(null)}>Cancel</Button>
+                <Button variant="primary" tone="destructive" onPress={() => doomed.set(null)}>
                   Delete
                 </Button>
               </>
@@ -245,26 +301,27 @@ export function ConfirmDialogAlternative() {
 - role defaults to dialog; confirmations and warnings use alertdialog, which screen readers announce with its title and description at once.
 - title is the accessible name and description the accessible description; with a custom header, still pass title.
 - On close the focus goes back to the control focused before it opened; pass returnFocus to send it elsewhere.
-- Give a form’s first field autoFocus; without it the focus starts on the dialog and Tab enters its first control.
+- With text fields inside, focus starts in the first one; give another field autoFocus to start there. Without a field it starts on the dialog and Tab enters the first control; confirmDialog with destructive starts on Cancel, so Enter does not run the action; in a dangerous confirmation you build yourself, set autoFocus on Cancel. On phones a field raises the keyboard, so only autoFocus moves focus there.
 
 ## Do / Don’t
 
 **Do**
 
 - Name the action and its outcome on the button (“End chat”, not “OK”)
-- Use a destructive primary button for dangerous actions
+- Write variant="primary" tone="destructive" on the confirm button of a dangerous action
 - Give long forms width="lg" and let the body scroll
 - Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.
 - For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.
 - Put the request in confirmDialog’s onConfirm rather than sending it after the promise resolves: when it fails the user is still there and can retry.
 - When several records share the same wording (“Delete this item?”), pass key (such as rule:12:delete) or put the name in the title. Until a request settles, asking for the same operation again resolves as cancelled, and identical wording counts as the same operation.
-- In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session.
+- In an app with several windows, write <OverlayScope focused={focused}><Page /><ContextMenuHost /><ToastHost /></OverlayScope> at the root of each window, adding main on the main one: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session.
 
 **Don’t**
 
+- Put an icon before the title (put errors and warnings in an Alert in the body, which brings its own status icon; use header for an avatar or a tag)
 - Use a dialog for plain information (use a toast or an inline note)
 - Open a dialog from a dialog
-- Allow closing while submitting
+- Lock Cancel and Escape while submitting, unless the request can’t be stopped (confirmDialog’s onConfirm works that way and waits for the result)
 
 ## API
 
@@ -272,22 +329,22 @@ export function ConfirmDialogAlternative() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）。关闭时先播退场（卡片 popOut + 遮罩淡出），播完才卸载 |
-| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
-| `title` * | `string` | — |  |
-| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
-| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
-| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
-| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
-| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
-| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
-| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
-| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里 |
-| `bodyScroll` | `boolean` | — | The dialog scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
+| `open` * | `boolean` | — | Whether it is open (controlled). On close, the exit plays first and it unmounts afterwards. |
+| `onClose` * | `(reason: DialogCloseReason) => void` | — | The user wants to close: pressed Esc (`escape`) or the backdrop (`backdrop`). It also fires while submitting; abort the submission before closing. |
+| `title` * | `string` | — | Title, also used as the accessible name. Provide it even when `header` is given. |
+| `description` | `string` | — | Description line under the title, also the screen reader description. |
+| `icon` | `IconName` | — | Deprecated. Icon before the title. Deprecated: dialogs have no icon before the title; just remove it. The red confirm button carries the danger, errors and warnings go in an `Alert` in the body, which brings its own status icon, and an avatar or a tag goes in `header`. |
+| `tone` | `'neutral' \| 'warning' \| 'destructive' \| 'default'` | `'neutral'` | Deprecated. Colors `icon` only and is deprecated with it; just remove it. Write `variant="primary" tone="destructive"` on a dangerous confirm button yourself. |
+| `width` | `'sm' \| 'md' \| 'lg' \| number` | `'md'` | Width: sm 420 (confirmation), md 480 (short forms), lg 640 (long forms, lists), or a number of points. In a narrow window it shrinks, leaving 16 on each side. |
+| `dismissible` | `boolean` | `true` | Whether Esc and pressing the backdrop can close it. Pass false only for a submission that cannot be stopped once sent, and disable the cancel button too. |
+| `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | Use alertdialog for confirmations and warnings, so the screen reader reads the title and description at once. |
+| `header` | `JSX.Element` | — | Replace the default title row (icon, title, description): use it to put a tag, paging or a countdown next to the title, or for a centered layout such as an About panel. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus back after closing. Without it, focus returns to the control that had it before opening. |
+| `footer` | `JSX.Element` | — | Bottom button row, aligned to the right. Put Cancel first, then confirm. There is no button row without it. |
+| `footerHint` | `string` | — | A line at the left of the button row that says why confirm cannot be pressed: a disabled button does not respond to hover, so a tooltip cannot appear, and the reason goes here. |
+| `bodyScroll` | `boolean` | `true` | The dialog scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
+| `testID` | `string` | — | Identifier of the card. The backdrop is `<testID>-backdrop`, the title is `<testID>-title` and the line at the left of the button row is `<testID>-hint`. |
+| `children` | `JSX.Element` | — | Body. In a short window only the body scrolls; the title and button row stay put, and the side with more content fades out. |
 
 \* required
 
@@ -295,22 +352,22 @@ export function ConfirmDialogAlternative() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `onClose` * | `(reason: DialogCloseReason) => void` | — | 用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关） |
-| `title` * | `string` | — |  |
-| `description` | `string` | — | 标题下一行说明（12 muted），也是读屏的描述 |
-| `icon` | `IconName` | — | 标题前的图标（确认型弹窗的警示）；颜色跟 tone |
-| `tone` | `'default' \| 'warning' \| 'destructive'` | — | 图标语义色：warning 黄、destructive 红；默认 foreground |
-| `width` | `'sm' \| 'md' \| 'lg' \| number` | — | 宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数 |
-| `dismissible` | `boolean` | — | 默认 true；提交中给 false：Esc 与遮罩不关 |
-| `role` | `'dialog' \| 'alertdialog'` | — | 确认、警示类用 alertdialog（读屏会立刻读出标题与说明） |
-| `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
-| `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里 |
-| `bodyScroll` | `boolean` | — | The panel scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
-| `leave` | `Leave` | — | 外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景） |
+| `onClose` * | `(reason: DialogCloseReason) => void` | — | The user wants to close: pressed Esc (`escape`) or the backdrop (`backdrop`). It also fires while submitting; abort the submission before closing. |
+| `title` * | `string` | — | Title, also used as the accessible name. Provide it even when `header` is given. |
+| `description` | `string` | — | Description line under the title, also the screen reader description. |
+| `icon` | `IconName` | — | Deprecated. Icon before the title. Deprecated: dialogs have no icon before the title; just remove it. The red confirm button carries the danger, errors and warnings go in an `Alert` in the body, which brings its own status icon, and an avatar or a tag goes in `header`. |
+| `tone` | `'neutral' \| 'warning' \| 'destructive' \| 'default'` | `'neutral'` | Deprecated. Colors `icon` only and is deprecated with it; just remove it. Write `variant="primary" tone="destructive"` on a dangerous confirm button yourself. |
+| `width` | `'sm' \| 'md' \| 'lg' \| number` | `'md'` | Width: sm 420 (confirmation), md 480 (short forms), lg 640 (long forms, lists), or a number of points. In a narrow window it shrinks, leaving 16 on each side. |
+| `dismissible` | `boolean` | `true` | Whether Esc and pressing the backdrop can close it. Pass false only for a submission that cannot be stopped once sent, and disable the cancel button too. |
+| `role` | `'dialog' \| 'alertdialog'` | `'dialog'` | Use alertdialog for confirmations and warnings, so the screen reader reads the title and description at once. |
+| `header` | `JSX.Element` | — | Replace the default title row (icon, title, description): use it to put a tag, paging or a countdown next to the title, or for a centered layout such as an About panel. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus back after closing. Without it, focus returns to the control that had it before opening. |
+| `footer` | `JSX.Element` | — | Bottom button row, aligned to the right. Put Cancel first, then confirm. There is no button row without it. |
+| `footerHint` | `string` | — | A line at the left of the button row that says why confirm cannot be pressed: a disabled button does not respond to hover, so a tooltip cannot appear, and the reason goes here. |
+| `bodyScroll` | `boolean` | `true` | The panel scrolls its body by default. Set to false when a scroll area or virtual list inside the body owns the viewport. |
+| `testID` | `string` | — | Identifier of the card. The backdrop is `<testID>-backdrop`, the title is `<testID>-title` and the line at the left of the button row is `<testID>-hint`. |
+| `children` | `JSX.Element` | — | Body. In a short window only the body scrolls; the title and button row stay put, and the side with more content fades out. |
+| `leave` | `Leave` | — | Exit handle from the outer `Presence`: on close, the exit plays before unmounting. |
 
 \* required
 
@@ -318,12 +375,12 @@ export function ConfirmDialogAlternative() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `main` | `boolean` | — | 主窗口的根用它，默认 false。主窗口的宿主一直在，只是登记指针进出 |
-| `focused` | `() => boolean` | — | 本窗口是否有键盘焦点（`() => win.state()?.focused !== false`），确认框和提示据此选窗口；不传时沿用外层已提供的 |
-| `onFocusRequest` | `() => void` | — | 右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘 |
-| `class` | `string` | `'flex-1'` |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — | 窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost` |
+| `main` | `boolean` | — | Use it on the root of the main window. Defaults to false. The main window’s host is always present and only records the pointer entering and leaving. |
+| `focused` | `() => boolean` | — | Whether this window has keyboard focus (`() => win.state()?.focused !== false`). Confirm dialogs and toasts choose their window by it. When omitted, the one already provided by an outer layer is used. |
+| `onFocusRequest` | `() => void` | — | Called when a window without focus is right-clicked, so it can take focus (`win.focus()`) and the menu can receive the keyboard. |
+| `class` | `string` | `'flex-1'` | Layout classes for the root. Defaults to `flex-1`. |
+| `testID` | `string` | — | Test identifier. |
+| `children` | `JSX.Element` | — | Contents of the window. Also place a `ContextMenuHost`, and a `ToastHost` if toasts should appear in this window. |
 
 \* required
 

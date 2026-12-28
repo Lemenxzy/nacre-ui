@@ -125,6 +125,59 @@ export function ComboboxTouchForm() {
 }
 ```
 
+### Loading and missing value on a phone
+
+Until something is chosen the field name turns red and the text below the group says what to do. If the list has not arrived when the sheet opens, it shows a few skeleton rows and then swaps in the options.
+
+```tsx
+import { View, signal } from 'nsh'
+import { TouchValueRow, TouchComboboxSheet, TouchGroup } from 'nacre-ui'
+
+const agents = () => {
+  const tier1 = 'Tier 1'
+  const tier2 = 'Tier 2'
+  const tier3 = 'Tier 3'
+  return [
+    { value: 'a', label: 'Lin Jiayi', group: tier1 },
+    { value: 'b', label: 'Chen Zhiyuan', group: tier1 },
+    { value: 'c', label: 'Zhou Kexin', group: tier2 },
+    { value: 'd', label: 'Michael Wong', group: tier2 },
+    { value: 'e', label: 'Former agent', group: tier2, disabled: true },
+    { value: 'f', label: 'Wang Yutong', group: tier3 },
+    { value: 'g', label: 'Huang Zixuan', group: tier3 },
+    { value: 'h', label: 'Christina Lau', group: tier3 },
+    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services, High-net-worth priority line)', group: tier3 },
+    { value: 'j', label: 'Liu Siyuan', group: tier3 },
+    { value: 'k', label: 'Zheng Jiahao', group: tier3 },
+  ]
+}
+
+type Client = { id: string; name: string }
+
+export function ComboboxTouchLoading() {
+  const open = signal(false)
+  const loading = signal(false)
+  const agent = signal<string[]>([])
+  const title = () => 'Transfer to'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // 每次打开都重新取名单：坐席在不在线随时会变
+  const show = () => {
+    open.set(true)
+    loading.set(true)
+    clearTimeout(timer)
+    timer = setTimeout(() => loading.set(false), 1200)
+  }
+  return <View>
+    <TouchGroup hint={agent().length ? undefined : 'Choose an agent to transfer the chat'}>
+      <TouchValueRow testID="demo-touch-agent" invalid={!agent().length} label={title()} value={agents().find((a) => a.value === agent()[0])?.label}
+        placeholder="Select" onPress={show} />
+    </TouchGroup>
+    <TouchComboboxSheet testID="demo-touch-agents" open={open()} title={title()} searchable options={loading() ? [] : agents()} loading={loading()}
+      value={agent()} onChange={(value) => agent.set(value)} onDone={() => open.set(false)} />
+  </View>
+}
+```
+
 ### Responsive selection trigger
 
 Use one trigger for a desktop popover and a bottom sheet on a phone. The selected value is reflected in the trigger and its accessible name.
@@ -151,7 +204,7 @@ export function ComboboxTouchTrigger() {
   const value = signal<string[]>([])
   const title = () => 'Channel'
   return <ComboboxPopover testID="demo-responsive-channel" title={title()} options={channels()} value={value()} onChange={(v) => value.set(v)}
-    trigger={<SelectTrigger accessibilityLabel={title()} placeholder={title()} value={channels().find((c) => c.value === value()[0])?.label} />} />
+    trigger={<SelectTrigger class="w-60" accessibilityLabel={title()} placeholder={title()} value={channels().find((c) => c.value === value()[0])?.label} />} />
 }
 ```
 
@@ -230,10 +283,11 @@ export function ComboboxNoSearch() {
 
 ### Disabled
 
-SelectMenu with disabled no longer opens; the trigger also takes disabled to draw the disabled style.
+SelectMenu and ComboboxPopover with disabled no longer open; the trigger also takes disabled to draw the disabled style, and the text below the field says why it can’t be changed.
 
 ```tsx
-import { SelectMenu, SelectTrigger } from 'nacre-ui'
+import { View } from 'nsh'
+import { Field, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -254,17 +308,104 @@ const agents = () => {
   ]
 }
 
+const channels = () => [
+  { value: 'app', label: 'Acme App', keywords: ['acme', 'app'] },
+  { value: 'web', label: 'Web live chat', keywords: ['web', 'h5'] },
+  { value: 'wechat', label: 'WeChat Official Account', keywords: ['wechat', 'weixin'] },
+  { value: 'whatsapp', label: 'WhatsApp', keywords: ['wa'] },
+  { value: 'email', label: 'Email', keywords: ['email', 'mail'] },
+  { value: 'phone', label: 'Phone callback', keywords: ['phone', 'call'] },
+  { value: 'line', label: 'LINE', keywords: ['line'] },
+  { value: 'telegram', label: 'Telegram', keywords: ['tg'] },
+  { value: 'pc', label: 'Desktop', keywords: ['pc', 'desktop'] },
+  { value: 'pro', label: 'Pro', keywords: ['pro'] },
+  { value: 'api', label: 'Open Platform', keywords: ['openapi', 'api'] },
+]
+
 export function ComboboxDisabled() {
+  const agent = 'Assigned agent'
+  const channel = 'Channel'
   return (
-    <SelectMenu
-      testID="example-combobox-disabled"
-      accessibilityLabel="Assigned agent"
-      options={agents()}
-      value="b"
-      onChange={() => {}}
-      disabled
-      trigger={<SelectTrigger class="w-48" value="Chen Zhiyuan" disabled accessibilityLabel="Assigned agent" />}
-    />
+    <View class="flex-row flex-wrap items-start gap-4">
+      <Field size="sm" class="w-48" label={agent} description="This chat has ended, so the agent can’t be changed">
+        <SelectMenu
+          block
+          testID="example-combobox-disabled"
+          accessibilityLabel={agent}
+          options={agents()}
+          value="b"
+          onChange={() => {}}
+          disabled
+          trigger={<SelectTrigger block value="Chen Zhiyuan" disabled accessibilityLabel={agent} />}
+        />
+      </Field>
+      <Field size="sm" class="w-48" label={channel} description="Set when the chat arrived and can’t be changed">
+        <ComboboxPopover
+          block
+          testID="example-combobox-popover-disabled"
+          title={channel}
+          accessibilityLabel={channel}
+          options={channels()}
+          value={['wechat']}
+          onChange={() => {}}
+          disabled
+          trigger={<SelectTrigger block value="WeChat Official Account" disabled accessibilityLabel={channel} />}
+        />
+      </Field>
+    </View>
+  )
+}
+
+type Client = { id: string; name: string }
+```
+
+### Loading
+
+Pass loading while the options are on their way: a few gray bars appear instead of “No options”, and the options then take their place. Use the button to switch.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, SelectTrigger, ComboboxPopover } from 'nacre-ui'
+
+const agents = () => {
+  const tier1 = 'Tier 1'
+  const tier2 = 'Tier 2'
+  const tier3 = 'Tier 3'
+  return [
+    { value: 'a', label: 'Lin Jiayi', group: tier1 },
+    { value: 'b', label: 'Chen Zhiyuan', group: tier1 },
+    { value: 'c', label: 'Zhou Kexin', group: tier2 },
+    { value: 'd', label: 'Michael Wong', group: tier2 },
+    { value: 'e', label: 'Former agent', group: tier2, disabled: true },
+    { value: 'f', label: 'Wang Yutong', group: tier3 },
+    { value: 'g', label: 'Huang Zixuan', group: tier3 },
+    { value: 'h', label: 'Christina Lau', group: tier3 },
+    { value: 'i', label: 'Ouyang Xiaoqing (HK Institutional Client Services, High-net-worth priority line)', group: tier3 },
+    { value: 'j', label: 'Liu Siyuan', group: tier3 },
+    { value: 'k', label: 'Zheng Jiahao', group: tier3 },
+  ]
+}
+
+export function ComboboxLoading() {
+  const title = () => 'Transfer to'
+  const value = signal<string[]>([])
+  const loaded = signal(false)
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <ComboboxPopover
+        testID="example-combobox-loading"
+        title={title()}
+        accessibilityLabel={title()}
+        options={loaded() ? agents() : []}
+        loading={!loaded()}
+        value={value()}
+        onChange={(values) => value.set(values)}
+        trigger={<SelectTrigger class="w-48" placeholder="Choose an agent" value={agents().find((a) => a.value === value()[0])?.label} accessibilityLabel={title()} />}
+      />
+      <Button testID="example-combobox-loaded" variant="ghost" onPress={() => loaded.set(!loaded())}>
+        {loaded() ? 'Load again' : 'Finish loading'}
+      </Button>
+    </View>
   )
 }
 
@@ -273,7 +414,7 @@ type Client = { id: string; name: string }
 
 ### Server search
 
-onSearch turns off local filtering: every keystroke calls back, the caller debounces, requests and swaps the results into options; loading shows a spinner at the end of the search row. status is a hint row at the top of the list (searching, nothing found); a hint with an action is selectable and ⏎ runs it (retry) without closing. renderOption draws a custom row (highlight matches with Highlight) while the combobox still gives the current-row fill and the trailing check. With no query it lists a “Recent” group. Try typing “Chen” or “500”.
+onSearch turns off local filtering: every keystroke calls back, the caller debounces, requests and swaps the results into options; loading is true from the moment the user types: a spinner shows at the end of the search row, and the options of the previous search are dimmed and cannot be chosen, so Enter never picks the wrong person. status is a hint row at the top of the list (searching, nothing found); a hint with an action is selectable and ⏎ runs it (retry) without closing. renderOption draws a custom row (highlight matches with Highlight) while the combobox still gives the current-row fill and the trailing check. With no query it lists a “Recent” group. Try typing “Chen” or “500”.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -282,9 +423,9 @@ import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectTrigger, TEXT_SI
 type Client = { id: string; name: string }
 
 const directory = (): Client[] => [
-  { id: '18630613', name: 'Chen Siyuan' },
-  { id: '18630777', name: 'Chen Jiayi' },
-  { id: '18631024', name: 'Michael Wong' },
+  { id: '10000001', name: 'Chen Siyuan' },
+  { id: '10000002', name: 'Chen Jiayi' },
+  { id: '10000003', name: 'Michael Wong' },
 ]
 
 export function ComboboxAsync() {
@@ -375,7 +516,7 @@ export function ComboboxAsync() {
 | Key | Action |
 |---|---|
 | 输入 | Filter the options and highlight the first one |
-| ↑ ↓ | Move between options (skipping disabled ones) |
+| ↑ ↓ | Move between options (skipping disabled ones), starting from the selected one; with none selected, the first ↓ goes to the first option and the first ↑ to the last |
 | Return | Select the highlighted option; single selection then closes |
 | Return（提示行） | In async mode, on a hint row with an action: run it (retry) and stay open |
 | Esc | Clear the query first if there is one, then close |
@@ -384,7 +525,7 @@ export function ComboboxAsync() {
 ## Accessibility
 
 - The list’s screen reader name is accessibilityLabel (the field name); a ComboboxPopover trigger’s is “field name: current value”.
-- The selected option gets a checkmark at the end of the row, not just a fill; truncated long options show the full text on hover.
+- With single selection the chosen option gets a checkmark at the end of the row; with multiple selection every row has a checkbox on the left. Neither relies on a fill; the popover is as wide as its longest option, so option text reads in full.
 - In async mode the list is announced busy while searching; the hint row is an item in the list, so “Searching” and “Nothing found” are read out.
 
 ## Do / Don’t
@@ -392,7 +533,7 @@ export function ComboboxAsync() {
 **Do**
 
 - Show a search field above 10 options
-- Truncate long options and show the full text on hover
+- Write option names in full: the popover widens to the longest one, up to 8 from each side of the window
 - Group adjacent options of the same kind under a subheading with group
 - For server search use onSearch + status, and give a retryable hint row on failure
 
@@ -408,29 +549,29 @@ export function ComboboxAsync() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` * | `string` | — |  |
-| `options` * | `readonly ComboboxOption[]` | — |  |
-| `value` * | `readonly string[]` | — |  |
-| `multiple` | `boolean` | — |  |
-| `live` | `boolean` | — | 多选即时生效（筛选条件）：每勾一项就交一次，不出底部「清空 / 应用」，浮层不关；onChange 返回 false 时这一下不算（如超出上限）。 默认多选先落草稿、点「应用」才交（表单里的多选，改完一起提交） |
-| `onChange` * | `(values: string[]) => boolean \| void` | — | 单选点一项即交；多选点「应用」才交（live 时每勾一项就交）。返回 false 时留在浮层（如超出上限） |
-| `onDone` * | `(reason: 'select' \| 'cancel' \| 'tab') => void` | — | Tab 离开时保留正常焦点顺序，确认或取消时可把焦点交还给入口 |
-| `searchPlaceholder` | `string` | — |  |
-| `accessibilityLabel` | `string` | — |  |
-| `anchorWidth` | `number` | `0` | 锚点宽度；给了 minWidth 时浮层取两者较大值，没给时取它与内容要的宽的较大值（远程搜索 / 加载中 / 没有选项时至少 220），最大 320（minWidth 超过 320 时以 minWidth 为准：自定义的宽行） |
-| `minWidth` | `number` | `0` |  |
-| `matchAnchor` | `boolean` | — | 选择框用（SelectMenu）：浮层与触发器同宽，内容放不下才按最长选项加宽（最大 320；触发器本身更宽时随触发器）。 不给时（筛选片这类窄锚点）按锚点与内容要的宽取大，不设固定下限 |
-| `searchable` | `boolean` | — | 是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false） |
-| `leading` | `(value: string) => JSX.Element` | — | 行内 label 左侧（在线点、头像）；宽度由调用方给 |
-| `leadingWidth` | `(value: string) => number` | `24` | 每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24 |
-| `suffix` | `(value: string) => JSX.Element` | — | 紧跟在 label 文字后面的附加元素（不是状态点：状态点用选项的 tone，画在文字前面）；宽度由调用方给 |
-| `trailing` | `(value: string) => JSX.Element` | — | 行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色 |
-| `onSearch` | `(query: string) => void` | — | 异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options` |
-| `loading` | `boolean` | — | 搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」 |
-| `status` | `ComboboxStatus` | — | 列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试） |
-| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | 自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT` |
-| `rowHeight` | `(option: ComboboxOption) => number` | `32` | 自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32 |
-| `focusRef` | `(focus: () => void) => void` | — | 拿到「把键盘焦点放回列表（有搜索行时放回搜索行）」的函数：ComboboxPopover 键盘选中先把焦点交还触发器、onChange 不收（返回 false）时用它还回来 |
+| `testID` * | `string` | — | Test identifier for the list. Clear and Apply in multiple selection append `-clear` and `-apply` to it. |
+| `options` * | `readonly ComboboxOption[]` | — | Options in display order. |
+| `value` * | `readonly string[]` | — | Values of the selected options, an array even for single selection. |
+| `multiple` | `boolean` | — | Multiple selection: pressing an item checks it and the popover stays open. |
+| `live` | `boolean` | — | Multiple selection takes effect at once (filter conditions): each check is submitted, there is no bottom Clear / Apply, and the popover stays open. When onChange returns false, that check does not count (for example over the limit). By default multiple selection goes into a draft and is submitted on Apply (multiple selection in a form, submitted together after editing). |
+| `onChange` * | `(values: string[]) => boolean \| void` | — | Single selection submits on pressing an item. Multiple selection submits on Apply (with live, on each check). Return false to stay in the popover (for example over the limit). |
+| `onDone` * | `(reason: 'select' \| 'cancel' \| 'tab') => void` | — | Keep the normal focus order when leaving with Tab. On confirm or cancel you can return focus to the entry point. |
+| `searchPlaceholder` | `string` | — | Placeholder of the search field. Defaults to “Search by keyword”. |
+| `accessibilityLabel` | `string` | — | Field name, which the screen reader says for the list and search field. |
+| `anchorWidth` | `number` | — | Width of the trigger. Without minWidth, the larger of this and the width the content needs is used: options stay fully readable, up to a width that leaves 8 on each side of the window (at least 220 for remote search, loading or no options). |
+| `minWidth` | `number` | — | Width set by the caller. When given, content no longer widens it; only anchorWidth can, as the larger of the two wins (then capped at 320). |
+| `matchAnchor` | `boolean` | — | Same width as the trigger, widening only when some option can’t be read in full. When minWidth is also given, it is the lower bound. |
+| `searchable` | `boolean` | — | Controls whether the search row is visible. By default it shows when there are more than ten options (pass false for purely numeric lists such as hours or page sizes). |
+| `leading` | `(value: string) => JSX.Element` | — | To the left of the label in a row (presence dot, avatar). The caller sets the width. |
+| `leadingWidth` | `(value: string) => number` | `24` | Width taken by leading on each row (including the gap of 8 to the text; 0 when the row draws no leading): used to tell whether option text will be truncated (the full-text tooltip appears only when truncated) and to estimate the content width. Give it when rows differ (categories indented by level); without it, every row with leading counts as 24 (16 icon + 8). |
+| `suffix` | `(value: string) => JSX.Element` | — | Extra element right after the label text (not a status dot: for that use the option’s tone, drawn before the text). The caller sets the width. |
+| `trailing` | `(value: string) => JSX.Element` | — | To the right of the label in a row, left of the end-of-row check in single selection (conversation load, full). The caller provides a fixed-width lane. Add `MENU_CURRENT_TEXT` to its text so the current row uses the same body text color. |
+| `onSearch` | `(query: string) => void` | — | Async search (answered by the server): when given, the search row always shows and nothing is filtered locally; called on every input (the caller debounces), and the results replace `options`. |
+| `loading` | `boolean` | — | Options are still on the way: a spinner at the end of the search row, the screen reader announces busy, and “No options” is not written. With no items and no status, a few gray placeholder rows are drawn first. |
+| `status` | `ComboboxStatus` | — | A notice line at the top of the list. With an `action`, ↑↓ can move onto it and ⏎ runs it (retry). |
+| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | Custom row content, replacing leading / label / trailing. The combobox still provides the row height (at least 32), padding, the faint fill of the current row and the selection mark. Add `MENU_CURRENT_TEXT` to the text in the row. |
+| `rowHeight` | `(option: ComboboxOption) => number` | `32` | Estimated height of custom rows (pt), used in async mode to work out whether the list will scroll. |
+| `focusRef` | `(focus: () => void) => void` | — | Receives a function that puts keyboard focus back on the list (on the search row when there is one): ComboboxPopover hands focus to the trigger first on keyboard selection, and uses this to take it back when onChange rejects (returns false). |
 
 \* required
 
@@ -444,12 +585,12 @@ export function ComboboxAsync() {
 | `value` * | `string` | — | The currently selected option value. |
 | `onChange` * | `(value: string) => void` | — | Called when a different option is selected. |
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | SelectTrigger follows the menu automatically. A custom trigger function receives the open state. |
-| `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows for long content, up to 320 points. |
+| `minWidth` | `number` | — | Minimum popup width. By default it matches the trigger and grows until every option reads in full, up to 8 points from the window edges. |
 | `fitTrigger` | `boolean` | — | Size the trigger for the longest option (true by default). Pass false when the layout already fixes the trigger width: the trigger keeps its width, a wider popup still lines up on the left, and when space runs out it narrows or aligns to the right edge. |
 | `searchable` | `boolean` | — | Show the search field. By default it appears for more than ten options. |
 | `placement` | `'top' \| 'bottom'` | — | Open below the trigger by default. Use top for a field near the bottom of a window. |
 | `disabled` | `boolean` | — | Prevents the menu from opening. Set disabled on the trigger to show its disabled appearance. |
-| `block` | `boolean` | — | Fill the row. The trigger also needs flexible width. |
+| `block` | `boolean` | — | Fill the row. Pass block to the trigger as well. The popup is as wide as the row and only grows when an option would not fit. |
 
 \* required
 
@@ -457,30 +598,30 @@ export function ComboboxAsync() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` * | `string` | — |  |
-| `options` * | `readonly ComboboxOption[]` | — |  |
-| `value` * | `readonly string[]` | — |  |
-| `multiple` | `boolean` | — |  |
-| `live` | `boolean` | — | 多选即时生效（筛选条件）：每勾一项就交一次，不出底部「清空 / 应用」，浮层不关；onChange 返回 false 时这一下不算（如超出上限）。 默认多选先落草稿、点「应用」才交（表单里的多选，改完一起提交） |
-| `onChange` * | `(values: string[]) => boolean \| void` | — | 单选点一项即交；多选点「应用」才交（live 时每勾一项就交）。返回 false 时留在浮层（如超出上限） |
-| `searchPlaceholder` | `string` | — |  |
-| `accessibilityLabel` | `string` | — |  |
-| `searchable` | `boolean` | — | 是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false） |
-| `leading` | `(value: string) => JSX.Element` | — | 行内 label 左侧（在线点、头像）；宽度由调用方给 |
-| `leadingWidth` | `(value: string) => number` | `24` | 每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24 |
-| `suffix` | `(value: string) => JSX.Element` | — | 紧跟在 label 文字后面的附加元素（不是状态点：状态点用选项的 tone，画在文字前面）；宽度由调用方给 |
-| `trailing` | `(value: string) => JSX.Element` | — | 行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色 |
-| `onSearch` | `(query: string) => void` | — | 异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options` |
-| `loading` | `boolean` | — | 搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」 |
-| `status` | `ComboboxStatus` | — | 列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试） |
-| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | 自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT` |
-| `rowHeight` | `(option: ComboboxOption) => number` | `32` | 自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32 |
-| `focusRef` | `(focus: () => void) => void` | — | 拿到「把键盘焦点放回列表（有搜索行时放回搜索行）」的函数：ComboboxPopover 键盘选中先把焦点交还触发器、onChange 不收（返回 false）时用它还回来 |
-| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器（芯片、按钮、SelectTrigger）；按下开合。要跟着开合变（SelectTrigger 的 `expanded`）就传函数，收到开合状态 |
-| `title` * | `string` | — | 触控端面板标题：字段名 |
-| `disabled` | `boolean` | — |  |
-| `block` | `boolean` | — | 触发器是整行（列表行、设置项）：触控端触发器撑满所在行，不按内容收窄；桌面 Popover 宿主本来就撑开 |
-| `defaultOpen` | `boolean` | — | 挂上就展开（面板里唯一的必填选择，如转接对象）；桌面先量触发器再开，第一帧就是最终位置与宽度 |
+| `testID` * | `string` | — | Test identifier for the list. Clear and Apply in multiple selection append `-clear` and `-apply` to it. |
+| `options` * | `readonly ComboboxOption[]` | — | Options in display order. |
+| `value` * | `readonly string[]` | — | Values of the selected options, an array even for single selection. |
+| `multiple` | `boolean` | — | Multiple selection: pressing an item checks it and the popover stays open. |
+| `live` | `boolean` | — | Multiple selection takes effect at once (filter conditions): each check is submitted, there is no bottom Clear / Apply, and the popover stays open. When onChange returns false, that check does not count (for example over the limit). By default multiple selection goes into a draft and is submitted on Apply (multiple selection in a form, submitted together after editing). |
+| `onChange` * | `(values: string[]) => boolean \| void` | — | Single selection submits on pressing an item. Multiple selection submits on Apply (with live, on each check). Return false to stay in the popover (for example over the limit). |
+| `searchPlaceholder` | `string` | — | Placeholder of the search field. Defaults to “Search by keyword”. |
+| `accessibilityLabel` | `string` | — | Field name, which the screen reader says for the list and search field. |
+| `searchable` | `boolean` | — | Controls whether the search row is visible. By default it shows when there are more than ten options (pass false for purely numeric lists such as hours or page sizes). |
+| `leading` | `(value: string) => JSX.Element` | — | To the left of the label in a row (presence dot, avatar). The caller sets the width. |
+| `leadingWidth` | `(value: string) => number` | `24` | Width taken by leading on each row (including the gap of 8 to the text; 0 when the row draws no leading): used to tell whether option text will be truncated (the full-text tooltip appears only when truncated) and to estimate the content width. Give it when rows differ (categories indented by level); without it, every row with leading counts as 24 (16 icon + 8). |
+| `suffix` | `(value: string) => JSX.Element` | — | Extra element right after the label text (not a status dot: for that use the option’s tone, drawn before the text). The caller sets the width. |
+| `trailing` | `(value: string) => JSX.Element` | — | To the right of the label in a row, left of the end-of-row check in single selection (conversation load, full). The caller provides a fixed-width lane. Add `MENU_CURRENT_TEXT` to its text so the current row uses the same body text color. |
+| `onSearch` | `(query: string) => void` | — | Async search (answered by the server): when given, the search row always shows and nothing is filtered locally; called on every input (the caller debounces), and the results replace `options`. |
+| `loading` | `boolean` | — | Options are still on the way: a spinner at the end of the search row, the screen reader announces busy, and “No options” is not written. With no items and no status, a few gray placeholder rows are drawn first. |
+| `status` | `ComboboxStatus` | — | A notice line at the top of the list. With an `action`, ↑↓ can move onto it and ⏎ runs it (retry). |
+| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | Custom row content, replacing leading / label / trailing. The combobox still provides the row height (at least 32), padding, the faint fill of the current row and the selection mark. Add `MENU_CURRENT_TEXT` to the text in the row. |
+| `rowHeight` | `(option: ComboboxOption) => number` | `32` | Estimated height of custom rows (pt), used in async mode to work out whether the list will scroll. |
+| `focusRef` | `(focus: () => void) => void` | — | Receives a function that puts keyboard focus back on the list (on the search row when there is one): ComboboxPopover hands focus to the trigger first on keyboard selection, and uses this to take it back when onChange rejects (returns false). |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Trigger (chip, button, SelectTrigger); pressing it opens and closes. If it must change with the open state (`expanded` of SelectTrigger), pass a function that receives the open state. |
+| `title` * | `string` | — | Sheet title on touch: the field name. |
+| `disabled` | `boolean` | — | Does not open when disabled (the trigger handles its own disabled style). |
+| `block` | `boolean` | — | The trigger is a whole row (list row, setting): on touch it fills its row instead of shrinking to content. The desktop Popover host already stretches. |
+| `defaultOpen` | `boolean` | — | Open as soon as it mounts (the only required choice in a panel, such as a transfer target). Desktop measures the trigger before opening, so the first frame is already at the final position and width. |
 
 \* required
 
@@ -488,31 +629,32 @@ export function ComboboxAsync() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` * | `string` | — |  |
-| `options` * | `readonly ComboboxOption[]` | — |  |
-| `value` * | `readonly string[]` | — |  |
-| `multiple` | `boolean` | — |  |
-| `live` | `boolean` | — | 多选即时生效（筛选条件）：每勾一项就交一次，不出底部「清空 / 应用」，浮层不关；onChange 返回 false 时这一下不算（如超出上限）。 默认多选先落草稿、点「应用」才交（表单里的多选，改完一起提交） |
-| `onChange` * | `(values: string[]) => boolean \| void` | — | 单选点一项即交；多选点「应用」才交（live 时每勾一项就交）。返回 false 时留在浮层（如超出上限） |
-| `onDone` * | `(reason: 'select' \| 'cancel' \| 'tab') => void` | — | Tab 离开时保留正常焦点顺序，确认或取消时可把焦点交还给入口 |
-| `searchPlaceholder` | `string` | — |  |
-| `accessibilityLabel` | `string` | — |  |
-| `anchorWidth` | `number` | — | 锚点宽度；给了 minWidth 时浮层取两者较大值，没给时取它与内容要的宽的较大值（远程搜索 / 加载中 / 没有选项时至少 220），最大 320（minWidth 超过 320 时以 minWidth 为准：自定义的宽行） |
-| `minWidth` | `number` | — |  |
-| `matchAnchor` | `boolean` | — | 选择框用（SelectMenu）：浮层与触发器同宽，内容放不下才按最长选项加宽（最大 320；触发器本身更宽时随触发器）。 不给时（筛选片这类窄锚点）按锚点与内容要的宽取大，不设固定下限 |
-| `searchable` | `boolean` | — | 是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false） |
-| `leading` | `(value: string) => JSX.Element` | — | 行内 label 左侧（在线点、头像）；宽度由调用方给 |
-| `leadingWidth` | `(value: string) => number` | `24` | 每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24 |
-| `suffix` | `(value: string) => JSX.Element` | — | 紧跟在 label 文字后面的附加元素（不是状态点：状态点用选项的 tone，画在文字前面）；宽度由调用方给 |
-| `trailing` | `(value: string) => JSX.Element` | — | 行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色 |
-| `onSearch` | `(query: string) => void` | — | 异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options` |
-| `loading` | `boolean` | — | 搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」 |
-| `status` | `ComboboxStatus` | — | 列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试） |
-| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | 自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT` |
-| `rowHeight` | `(option: ComboboxOption) => number` | `32` | 自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32 |
-| `focusRef` | `(focus: () => void) => void` | — | 拿到「把键盘焦点放回列表（有搜索行时放回搜索行）」的函数：ComboboxPopover 键盘选中先把焦点交还触发器、onChange 不收（返回 false）时用它还回来 |
-| `open` * | `boolean` | — |  |
-| `title` * | `string` | — | 面板标题：字段名 |
+| `testID` * | `string` | — | Test identifier for the list. Clear and Apply in multiple selection append `-clear` and `-apply` to it. |
+| `options` * | `readonly ComboboxOption[]` | — | Options in display order. |
+| `value` * | `readonly string[]` | — | Values of the selected options, an array even for single selection. |
+| `multiple` | `boolean` | — | Multiple selection: pressing an item checks it and the popover stays open. |
+| `live` | `boolean` | — | Multiple selection takes effect at once (filter conditions): each check is submitted, there is no bottom Clear / Apply, and the popover stays open. When onChange returns false, that check does not count (for example over the limit). By default multiple selection goes into a draft and is submitted on Apply (multiple selection in a form, submitted together after editing). |
+| `onChange` * | `(values: string[]) => boolean \| void` | — | Single selection submits on pressing an item. Multiple selection submits on Apply (with live, on each check). Return false to stay in the popover (for example over the limit). |
+| `onDone` * | `(reason: 'select' \| 'cancel' \| 'tab') => void` | — | Keep the normal focus order when leaving with Tab. On confirm or cancel you can return focus to the entry point. |
+| `searchPlaceholder` | `string` | — | Placeholder of the search field. Defaults to “Search by keyword”. |
+| `accessibilityLabel` | `string` | — | Field name, which the screen reader says for the list and search field. |
+| `anchorWidth` | `number` | — | Width of the trigger. Without minWidth, the larger of this and the width the content needs is used: options stay fully readable, up to a width that leaves 8 on each side of the window (at least 220 for remote search, loading or no options). |
+| `minWidth` | `number` | — | Width set by the caller. When given, content no longer widens it; only anchorWidth can, as the larger of the two wins (then capped at 320). |
+| `matchAnchor` | `boolean` | — | Same width as the trigger, widening only when some option can’t be read in full. When minWidth is also given, it is the lower bound. |
+| `searchable` | `boolean` | — | Controls whether the search row is visible. By default it shows when there are more than ten options (pass false for purely numeric lists such as hours or page sizes). |
+| `leading` | `(value: string) => JSX.Element` | — | To the left of the label in a row (presence dot, avatar). The caller sets the width. |
+| `leadingWidth` | `(value: string) => number` | `24` | Width taken by leading on each row (including the gap of 8 to the text; 0 when the row draws no leading): used to tell whether option text will be truncated (the full-text tooltip appears only when truncated) and to estimate the content width. Give it when rows differ (categories indented by level); without it, every row with leading counts as 24 (16 icon + 8). |
+| `suffix` | `(value: string) => JSX.Element` | — | Extra element right after the label text (not a status dot: for that use the option’s tone, drawn before the text). The caller sets the width. |
+| `trailing` | `(value: string) => JSX.Element` | — | To the right of the label in a row, left of the end-of-row check in single selection (conversation load, full). The caller provides a fixed-width lane. Add `MENU_CURRENT_TEXT` to its text so the current row uses the same body text color. |
+| `onSearch` | `(query: string) => void` | — | Async search (answered by the server): when given, the search row always shows and nothing is filtered locally; called on every input (the caller debounces), and the results replace `options`. |
+| `loading` | `boolean` | — | Options are still on the way: a spinner at the end of the search row, the screen reader announces busy, and “No options” is not written. With no items and no status, a few gray placeholder rows are drawn first. |
+| `status` | `ComboboxStatus` | — | A notice line at the top of the list. With an `action`, ↑↓ can move onto it and ⏎ runs it (retry). |
+| `renderOption` | `(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element` | — | Custom row content, replacing leading / label / trailing. The combobox still provides the row height (at least 32), padding, the faint fill of the current row and the selection mark. Add `MENU_CURRENT_TEXT` to the text in the row. |
+| `rowHeight` | `(option: ComboboxOption) => number` | `32` | Estimated height of custom rows (pt), used in async mode to work out whether the list will scroll. |
+| `focusRef` | `(focus: () => void) => void` | — | Receives a function that puts keyboard focus back on the list (on the search row when there is one): ComboboxPopover hands focus to the trigger first on keyboard selection, and uses this to take it back when onChange rejects (returns false). |
+| `open` * | `boolean` | — | Whether the sheet is open, kept by the caller. Set it to false in `onDone`. |
+| `title` * | `string` | — | Sheet title: the field name. |
+| `spokenLabel` | `(value: string) => string \| undefined` | — | What the screen reader says for an option, when it needs to say a little more than the visible text. Without it, the option text is read. |
 
 \* required
 
@@ -520,14 +662,14 @@ export function ComboboxAsync() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` | `string` | — |  |
-| `label` * | `string` | — |  |
-| `value` | `string` | — | 当前值；空时显示 placeholder（灰） |
-| `placeholder` | `string` | — |  |
-| `labelAccessory` | `JSX.Element` | — | 标签后的小标记（AI 回填） |
-| `invalid` | `boolean` | — |  |
-| `disabled` | `boolean` | — |  |
-| `onPress` | `() => void` | — |  |
+| `testID` | `string` | — | Test identifier, placed on the whole row. |
+| `label` * | `string` | — | Field name, at the start of the row. The screen reader reads “field name: current value”. |
+| `value` | `string` | — | Current value. When empty the placeholder is shown (gray). |
+| `placeholder` | `string` | — | Gray text at the end of the row when there is no value (“Select”). |
+| `labelAccessory` | `JSX.Element` | — | Small mark after the label (AI filled). |
+| `invalid` | `boolean` | — | Missing or wrong: the field name turns red and it is announced as invalid. Say what to change below the group (`hint` of `TouchGroup`). |
+| `disabled` | `boolean` | — | Can’t be changed for now: the content is dimmed and it can’t be opened. State the reason next to it. |
+| `onPress` | `() => void` | — | Called when the row is tapped. Open the picker sheet here. Without it the row is read-only, with no chevron. |
 
 \* required
 

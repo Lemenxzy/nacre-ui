@@ -1,7 +1,8 @@
 import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
 import { textTooltip } from './HelpTip'
-import { Chevron, FOCUS_RING, POINTER } from './motion'
+import { fullText } from './fullText'
+import { Chevron, FOCUS_OUTLINE_INSET, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { touchSlopForHeight } from './style'
@@ -12,10 +13,10 @@ import { usePressBlock } from './pressArea'
 /**
  * 标题行的外观：
  * - `default`：12pt medium 前景色，内容里的小分组（质检结果、备注）
- * - `group`：12pt（caption）medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，淡一档，整行不铺悬停底；
+ * - `group`：12pt（caption）medium 次要色，列表的分组头（会话分组、通话分组、工具箱分类）：macOS 侧栏的分组标题，淡一档；
  *   配 `chevron="end"` 时展开态的箭头只在悬停 / 聚焦时出现，行首放分组图标（一行依次是图标、标题、圆点、条数）
  * - `subtle`：12pt 常规次要色，正文旁的次要说明行（智能回答的推理、来源、工具、引用）
- * - `section`：13pt semibold 前景色，箭头带 20pt 悬停底，面板分区头（右栏分区、快捷语分类）
+ * - `section`：13pt semibold 前景色，箭头占 20 宽，面板分区头（右栏分区、快捷语分类）
  */
 export type DisclosureVariant = 'default' | 'group' | 'subtle' | 'section'
 
@@ -24,8 +25,11 @@ export type DisclosureSize = 'xs' | 'sm' | 'md' | 'lg'
 export type DisclosureProps = {
   /** 分组标题，单行截断；截断了才悬停看全文 */
   title: string
+  /** 现在是不是展开着；由调用方存，内容也由调用方按它显示 */
   expanded: boolean
+  /** 按下标题时调用，在这里切换 `expanded` */
   onPress: () => void
+  /** 不能展开：淡到 40%，按下没有反应，不进 Tab 顺序；原因写在旁边 */
   disabled?: boolean
   /** 外观，默认 `default` */
   variant?: DisclosureVariant
@@ -36,7 +40,7 @@ export type DisclosureProps = {
   size?: DisclosureSize
   /** 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） */
   chevron?: 'start' | 'end'
-  /** 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） */
+  /** 标题前的图标或任意节点（图标 14，`muted-foreground`） */
   leading?: JSX.Element
   /**
    * 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色，
@@ -53,6 +57,9 @@ export type DisclosureProps = {
   accessibilityLabel?: string
   /** 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 */
   tooltip?: string
+  /** 拿到标题这颗按钮的节点。`actions` 里的「清空」按完自己收走时，键盘焦点交给它：`returnFocus={() => header}` */
+  viewRef?: (node: ViewRef) => void
+  /** 测试用的标识 */
   testID?: string
   /** 根节点的布局类（外边距、宽度） */
   class?: string
@@ -72,18 +79,20 @@ const SIZE: Record<DisclosureSize, string> = {
   lg: 'h-(--control-h-lg) px-3',
 }
 
+/** 悬停底左右各往外伸 4，用负外边距抵消：箭头和标题仍对着内容的左缘，底色不贴着字 */
 const BUTTON: Record<DisclosureVariant, string> = {
-  default: 'py-0.5 rounded-sm',
-  group: 'py-0.5 rounded-sm',
-  subtle: 'py-1 rounded-sm',
-  // 点击区向四周外扩 4，与 20pt 箭头底同心
+  default: 'py-0.5 px-1 -mx-1 rounded-sm',
+  group: 'py-0.5 px-1 -mx-1 rounded-sm',
+  subtle: 'py-1 px-1 -mx-1 rounded-sm',
   section: '-m-1 p-1 rounded-md',
 }
+/** 桌面不定高时标题行只有 20 高，上下各补 2 到 24（component-standard.md §2 点得到的最小范围） */
+const ROW_SLOP = { top: 2, bottom: 2, left: 0, right: 0 }
 
 /**
  * 展开收起的标题行：箭头 + 可选前置图标 + 标题 + 紧跟标题的小字 + 行尾附加，整段是一个展开按钮；`actions` 在按钮外、同一行。
- * 没有底，按下文字淡到 70%（文字按钮不缩放），焦点环 2pt，禁用 40%；`section` 变体箭头带 20pt 悬停底。
- * 标题文字前面的箭头、leading 和间距就是正文的缩进（默认变体箭头在行首：桌面 18、手机 21）：展开的内容放进 `DisclosureContent`，
+ * 平常没有底，悬停整行铺 hover-tint、按下 selected-tint，打开着不留底；是行，按下不缩放。焦点环画在里面，禁用 40%。
+ * 标题文字前面的箭头、leading 和间距就是正文的缩进（默认变体箭头在行首：桌面 18、手机 20）：展开的内容放进 `DisclosureContent`，
  * 传同样的 variant / chevron 和 leading 宽，与标题文字左缘对齐。
  * 手机上标题行可见高度照文字，不撑到 44：点击区由 hitSlop 上下补足，和组间距、行尾操作的中线不受影响。
  * 只管标题这一行，内容的开合由调用方用 `Collapsible` 或 `If` 接 `expanded`。
@@ -97,9 +106,7 @@ export function Disclosure(props: DisclosureProps) {
   const actions = slot(() => props.actions)
   // 列表分组头箭头在行尾时：展开着只在悬停或聚焦时露出，收起时常显，提示下面还有内容
   const quietChevron = () => variant() === 'group' && props.chevron === 'end'
-  /** 排出来的文字（截断时只到省略号前）与标题相同就是没截断，悬停不弹和自己一样的提示（component-standard §6）；拿不到排版结果时照旧给提示 */
-  const laidOut = signal<string | null>(null)
-  const truncated = () => laidOut() !== props.title
+  const full = fullText(() => props.title)
   // 手机：按量到的可见高补点击区到 44（布局不变高）
   const height = signal(0)
   const chevron = () => (
@@ -110,12 +117,12 @@ export function Disclosure(props: DisclosureProps) {
           class={`shrink-0 ${TRANSITION.fade}`}
           classList={{ 'opacity-0 group-hover:opacity-100 group-focus:opacity-100': quietChevron() && props.expanded }}
         >
-          <Chevron open={props.expanded} />
+          <Chevron expanded={props.expanded} />
         </View>
       }
     >
-      <View class={`shrink-0 w-5 h-5 items-center justify-center rounded-md ${TRANSITION.color} group-hover:bg-muted`}>
-        <Chevron open={props.expanded} />
+      <View class="shrink-0 w-5 h-5 items-center justify-center">
+        <Chevron expanded={props.expanded} />
       </View>
     </If>
   )
@@ -124,7 +131,10 @@ export function Disclosure(props: DisclosureProps) {
       class={`shrink min-w-0 flex-row items-center gap-2 ${TRANSITION.color} ${!TOUCH && props.size ? SIZE[props.size] : ''} ${props.class ?? ''}`}
     >
       <View
-        ref={block}
+        ref={(node) => {
+          block(node)
+          props.viewRef?.(node)
+        }}
         role="button"
         testID={props.testID}
         accessibilityLabel={props.accessibilityLabel ?? (props.count === undefined ? props.title : `${props.title} ${props.count}`)}
@@ -132,9 +142,9 @@ export function Disclosure(props: DisclosureProps) {
         disabled={props.disabled}
         tooltip={textTooltip(props.tooltip)}
         onPress={() => props.onPress()}
-        hitSlop={TOUCH && height() > 0 ? touchSlopForHeight(height()) : undefined}
+        hitSlop={TOUCH ? (height() > 0 ? touchSlopForHeight(height()) : undefined) : props.size ? undefined : ROW_SLOP}
         onLayout={TOUCH ? (e) => height.set(e.bounds.size.height) : undefined}
-        class={`group grow shrink min-w-0 self-stretch flex-row items-center gap-1.5 ${BUTTON[variant()]} ${TRANSITION.fade} active:opacity-70 disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+        class={`group grow shrink min-w-0 self-stretch flex-row items-center gap-1.5 ${BUTTON[variant()]} ${TRANSITION.color} ${props.disabled ? '' : 'hover:bg-hover-tint active:bg-selected-tint'} disabled:opacity-40 ${FOCUS_OUTLINE_INSET} ${POINTER}`}
       >
         <If when={props.chevron !== 'end'}>{chevron()}</If>
         <If when={present(leading())}>
@@ -142,8 +152,8 @@ export function Disclosure(props: DisclosureProps) {
         </If>
         <Text
           class={`shrink min-w-0 truncate ${TITLE[variant()]}`}
-          tooltip={truncated() ? textTooltip(props.title) : undefined}
-          onTextLayout={(e) => laidOut.set(e.lines.map((line) => line.text).join(''))}
+          tooltip={full.tip()}
+          onTextLayout={full.onTextLayout}
         >
           {props.title}
         </Text>
@@ -176,7 +186,7 @@ export function Disclosure(props: DisclosureProps) {
   )
 }
 
-/** 标题行里排在标题文字前面的宽度，也就是展开内容要缩进的量：行首箭头（section 是 20 的底，其余是箭头本身：桌面 12、手机 15）+ 间距 6，
+/** 标题行里排在标题文字前面的宽度，也就是展开内容要缩进的量：行首箭头（section 是 20 的底，其余是箭头本身：桌面 12、手机 14）+ 间距 6，
  *  有 leading 时再加 leading 宽 + 6；箭头在行尾时只剩 leading 那段 */
 function disclosureIndent(variant: DisclosureVariant, chevron: 'start' | 'end', leading: number | undefined): number {
   const arrow = chevron === 'end' ? 0 : (variant === 'section' ? 20 : iconSize(12)) + 6
@@ -190,8 +200,11 @@ export type DisclosureContentProps = {
   chevron?: 'start' | 'end'
   /** 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 */
   leading?: number
+  /** 布局类（间距、宽度）；左缩进由组件算，不要再写 */
   class?: string
+  /** 测试用的标识 */
   testID?: string
+  /** 展开后的内容 */
   children?: JSX.Element
 }
 
@@ -205,11 +218,17 @@ export function DisclosureContent(props: DisclosureContentProps) {
 }
 
 export type DisclosureRowProps = {
+  /** 现在是不是展开着；由调用方存 */
   expanded: boolean
+  /** 按下这一行时调用，在这里切换 `expanded` */
   onPress: () => void
+  /** 不能展开：淡到 40%，按下没有反应，不进 Tab 顺序 */
   disabled?: boolean
+  /** 展开的内容还在取：向读屏报忙，仍然可以按（再按一下收起） */
+  loading?: boolean
   /** 读屏名；不给时读屏念行内文字 */
   accessibilityLabel?: string
+  /** 测试用的标识 */
   testID?: string
   /** 根节点的布局类 */
   class?: string
@@ -218,8 +237,8 @@ export type DisclosureRowProps = {
 }
 
 /**
- * 整行可点、点开看详情的记录行（通话记录卡的头）：内边距 10 / 8、行间 4，圆角 10 与外面的卡同心。
- * 透明底：悬停 hover-tint、按下 selected-tint；是行，按下不缩放（component-standard.md §3）；焦点环 2pt；禁用 40%。
+ * 整行可点、点开看详情的记录行（通话记录卡的头）：内边距 10 / 8、行间 4，圆角 8。贴着卡片边的，把圆角写成卡片圆角减去边宽（14 的卡写 `rounded-[13px]`），角上才同心。
+ * 透明底：悬停 hover-tint、按下 selected-tint；是行，按下不缩放（component-standard.md §3）；焦点环画在里面；禁用 40%。
  * 行里自己放 chevron（`chevron-right` / `chevron-down`，`muted-foreground`）。
  */
 export function DisclosureRow(props: DisclosureRowProps) {
@@ -230,10 +249,10 @@ export function DisclosureRow(props: DisclosureRowProps) {
       role="button"
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={{ expanded: props.expanded, disabled: props.disabled === true }}
+      accessibilityState={{ expanded: props.expanded, disabled: props.disabled === true, ...(props.loading === undefined ? {} : { busy: props.loading }) }}
       disabled={props.disabled}
       onPress={() => props.onPress()}
-      class={`${TOUCH ? 'min-h-12 justify-center px-3 py-2.5' : 'px-2.5 py-2'} gap-1 rounded-lg ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_RING} ${props.class ?? ''} ${POINTER}`}
+      class={`${TOUCH ? 'min-h-12 justify-center px-3 py-2.5' : 'px-2.5 py-2'} gap-1 rounded-md ${TRANSITION.color} ${props.disabled ? '' : 'hover:bg-hover-tint active:bg-selected-tint'} disabled:opacity-40 ${FOCUS_OUTLINE_INSET} ${props.class ?? ''} ${POINTER}`}
     >
       {props.children}
     </View>

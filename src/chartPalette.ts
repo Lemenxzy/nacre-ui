@@ -1,6 +1,6 @@
 import { effect, signal, token, untracked } from 'nsh'
-import { chartColor } from './chartKit'
-import type { ChartTone } from './chartKit'
+import { chartFill } from './chartKit'
+import type { ChartSeries, ChartTone } from './chartKit'
 
 /** 图表的默认系列色：24 个，顺序固定，换皮肤、换深浅都跟着主题变 */
 
@@ -79,8 +79,11 @@ const plain = (color: string) => {
   return /^#[0-9a-f]{6}ff$/.test(full) ? full.slice(0, 7) : full
 }
 
-/** color 可以是任何颜色写法（报表作者选的），优先于 tone；都不给就自动取 */
-export type SeriesLook = { key: string; tone?: ChartTone; color?: string }
+/** color 可以是任何颜色写法（报表作者选的），优先于 tone、series；都不给就自动取 */
+export type SeriesLook = { key: string; tone?: ChartTone; series?: ChartSeries; soft?: boolean; color?: string }
+
+/** 说了用哪个颜色：语义色、系列色，或者只说淡一档（淡的是品牌色） */
+const toned = (s: SeriesLook) => s.tone !== undefined || s.series !== undefined || s.soft === true
 
 /**
  * 每个系列的颜色。没指定的按出现的先后各占一个默认色，绕开别人指定的；指定了颜色的不占。之后换顺序、增减别的系列都不换色，
@@ -94,8 +97,8 @@ export function createSeriesColors(series: () => readonly SeriesLook[]): (key: s
   effect(() => {
     const all = series()
     const palette = chartPalette().map(plain)
-    const chosen = all.flatMap((s) => (s.color ? [plain(s.color)] : s.tone ? [plain(chartColor(s.tone))] : []))
-    const auto = all.flatMap((s) => (s.color || s.tone ? [] : [s.key]))
+    const chosen = all.flatMap((s) => (s.color ? [plain(s.color)] : toned(s) ? [plain(chartFill(s))] : []))
+    const auto = all.flatMap((s) => (s.color || toned(s) ? [] : [s.key]))
     if (all.length > 1) several = true
     untracked(() => {
       const before = slots()
@@ -124,8 +127,8 @@ export function createSeriesColors(series: () => readonly SeriesLook[]): (key: s
     const all = series()
     const own = all.find((s) => s.key === key)
     if (own?.color) return own.color
-    if (own?.tone) return chartColor(own.tone)
-    if (all.length === 1 && !several) return chartColor('brand')
+    if (own && toned(own)) return chartFill(own)
+    if (all.length === 1 && !several) return chartFill({ tone: 'brand' })
     return chartPalette()[slots().get(key) ?? 0]
   }
 }

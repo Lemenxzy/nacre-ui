@@ -1,8 +1,8 @@
 import { Overlay, Text, View, effect, signal, untracked } from 'nsh'
-import type { Accessor, JSX, ViewRef } from 'nsh'
+import type { Accessor, JSX, Signal, ViewRef } from 'nsh'
 import { WindowFocusContext, useActive, useWindowKeymap } from './Activity'
 import { Button } from './Button'
-import { ConfirmDetails, confirmErrorText, createConfirmFlow, createConfirmRequest, operationOf, operationRunning } from './confirmFlow'
+import { ConfirmDetails, confirmErrorText, createConfirmFlow, createConfirmRequest, operationOf, operationRunning, whileAsking } from './confirmFlow'
 import type { ConfirmAction, ConfirmAlternative, ConfirmAnswer, ConfirmCheckbox, ConfirmChoices, ConfirmFlow, ConfirmHooks, ConfirmRequest, Operation } from './confirmFlow'
 import { IconButton } from './IconButton'
 import type { IconButtonProps } from './IconButton'
@@ -113,7 +113,8 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
     }, 0)
   }
   const confirm = async () => {
-    if (untracked(flow.busy)) return
+    // 收起的途中按钮还在，连按两下回车不能再执行一次（组件标准 3.18）
+    if (untracked(flow.busy) || !untracked(openState)) return
     const errorText = props.errorText
     const done = await flow.run((checked) => props.onConfirm(checked), errorText)
     if (done || !errorText) open.set(false)
@@ -146,6 +147,8 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
           label={props.trigger.label}
           size={props.trigger.size}
           disabled={props.trigger.disabled}
+          // 不弹气泡直接执行（skip）时，转圈在触发器上，做完之前点了不再执行
+          loading={flow.busy() && !state.open()}
           testID={props.trigger.testID}
           viewRef={state.ref}
           pressed={state.open()}
@@ -156,7 +159,7 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
     >
       <View class="gap-3">
         <View class="gap-1">
-          <Text class={`${TEXT_SIZE.body} font-medium text-popover-foreground`}>{props.title}</Text>
+          <Text class={`${TEXT_SIZE.body} font-semibold text-popover-foreground`}>{props.title}</Text>
           <If when={props.description}>
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.description}</Text>
           </If>
@@ -166,16 +169,17 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
           <If when={props.alternative}>
             {(alternative) => (
               <>
-                {/* 无底按钮往外挂出自己的内边距，文字和上面的标题左缘对齐 */}
+                {/* 无底按钮往外挂出自己的内边距，文字和上面的标题左缘对齐；危险的有浅红底，拿底的左缘对齐 */}
                 <Button
                   size="sm"
                   variant="ghost"
                   tone={alternative().destructive ? 'destructive' : undefined}
-                  class="-ml-2.5"
+                  class={alternative().destructive ? undefined : '-ml-2.5'}
                   testID={props.testID ? `${props.testID}-alternative` : undefined}
                   viewRef={(node) => (alternativeButton = node)}
                   disabled={flow.busy()}
                   onPress={() => {
+                    if (!untracked(openState)) return
                     flow.operated()
                     alternative().onPress(untracked(flow.checked))
                     open.set(false)
@@ -202,7 +206,8 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
           </Button>
           <Button
             size="sm"
-            variant={props.destructive === false ? 'primary' : 'destructive'}
+            variant={props.destructive === false ? 'primary' : 'secondary'}
+            tone={props.destructive === false ? undefined : 'destructive'}
             testID={props.testID ? `${props.testID}-confirm` : undefined}
             loading={flow.busy()}
             viewRef={(node) => (confirmButton = node)}
@@ -238,7 +243,7 @@ const confirms = perOverlayWindow(
 let confirmSeq = 0
 
 /** `shown` 返回 false 时，问的那个东西已经看不见了：还没确认的气泡跟着收起 */
-async function ask(box: Box, options: AnyOptions, shown: () => boolean, anchor?: Anchored): Promise<ConfirmAnswer | null | boolean> {
+async function ask(box: Box, options: AnyOptions, asking: Signal<boolean>, shown: () => boolean, anchor?: Anchored): Promise<ConfirmAnswer | null | boolean> {
   const window = overlayTarget(options.window, 'menu')
   const cancelled = options.alternative || options.checkbox ? null : false
   if (!window) return cancelled
@@ -252,7 +257,7 @@ async function ask(box: Box, options: AnyOptions, shown: () => boolean, anchor?:
   const answer = await new Promise<ConfirmAnswer | null>((resolve) => {
     const id = ++confirmSeq
     const flow = createConfirmFlow(() => options.checkbox?.defaultChecked === true)
-    const request = createConfirmRequest(options, operation, window, flow, (result) => {
+    const request = createConfirmRequest(options, operation, window, flow, asking, (result) => {
       // 晚一拍再卸：气泡收起时要先把焦点还回去
       setTimeout(() => {
         if (untracked(pendingConfirm)?.id === id) pendingConfirm.set(null)
@@ -272,12 +277,12 @@ async function ask(box: Box, options: AnyOptions, shown: () => boolean, anchor?:
 export function confirmAt(at: { x: number; y: number }, options: ConfirmAtOptions & ConfirmChoices): Promise<ConfirmAnswer | null>
 export function confirmAt(at: { x: number; y: number }, options: ConfirmAtOptions): Promise<boolean>
 export function confirmAt(at: { x: number; y: number }, options: AnyOptions): Promise<ConfirmAnswer | null | boolean> {
-  return ask({ x: at.x, y: at.y, width: 1, height: 1 }, options, () => true)
+  return confirmAtWhile(at, options)
 }
 
 /** confirmAt，但问的那个东西看不见了（`shown` 变成 false）就按取消处理；库内用：右键的那一行被删、所在页面切走 */
 export const confirmAtWhile = (at: { x: number; y: number }, options: AnyOptions, shown: () => boolean = () => true) =>
-  ask({ x: at.x, y: at.y, width: 1, height: 1 }, options, shown)
+  whileAsking((asking) => ask({ x: at.x, y: at.y, width: 1, height: 1 }, options, asking, shown))
 
 /**
  * 在某个按钮下方弹气泡确认（confirmAt 的按钮版）：菜单项触发的确认（「…」菜单里的删除），气泡挂在菜单的触发钮下，
@@ -286,7 +291,11 @@ export const confirmAtWhile = (at: { x: number; y: number }, options: AnyOptions
  */
 export function confirmNear(anchor: ConfirmAnchor, options: ConfirmAtOptions & ConfirmChoices, align?: 'start' | 'end'): Promise<ConfirmAnswer | null>
 export function confirmNear(anchor: ConfirmAnchor, options: ConfirmAtOptions, align?: 'start' | 'end'): Promise<boolean>
-export async function confirmNear(anchor: ConfirmAnchor, options: AnyOptions, align: 'start' | 'end' = 'end'): Promise<ConfirmAnswer | null | boolean> {
+export function confirmNear(anchor: ConfirmAnchor, options: AnyOptions, align: 'start' | 'end' = 'end'): Promise<ConfirmAnswer | null | boolean> {
+  return whileAsking((asking) => askNear(anchor, options, asking, align))
+}
+
+async function askNear(anchor: ConfirmAnchor, options: AnyOptions, asking: Signal<boolean>, align: 'start' | 'end'): Promise<ConfirmAnswer | null | boolean> {
   const cancelled = options.alternative || options.checkbox ? null : false
   // 量按钮要等一拍，窗口在等之前定下来
   const window = overlayTarget(options.window, 'menu')
@@ -298,7 +307,7 @@ export async function confirmNear(anchor: ConfirmAnchor, options: AnyOptions, al
   const pressed = lastOutside
   lastOutside = undefined
   if (pressed && pressed.view === untracked(view) && pressed.opened === popupsOpened() && Date.now() - pressed.time < TOGGLE_WINDOW && insideBox(pressed.at, box)) return cancelled
-  return ask({ ...box.pagePosition, ...box.bounds.size }, { ...options, window }, () => view() !== undefined, { view, align })
+  return ask({ ...box.pagePosition, ...box.bounds.size }, { ...options, window }, asking, () => view() !== undefined, { view, align })
 }
 
 /** 最近一次点外面收起 confirmNear 气泡的那一下；`opened` 是当时开过的浮层数 */

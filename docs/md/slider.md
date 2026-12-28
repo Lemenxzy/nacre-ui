@@ -21,7 +21,7 @@ export function SliderUsage() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <View class="w-65 max-w-full">
-        <Slider label="进度" value={progress()} max={100} onChange={(value) => progress.set(value)} />
+        <Slider accessibilityLabel="进度" value={progress()} max={100} onChange={(value) => progress.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(progress())}</Text>
     </View>
@@ -49,7 +49,7 @@ export function SliderSeek() {
   return (
     <View class="w-75 max-w-full gap-1">
       <Slider
-        label="通话录音"
+        accessibilityLabel="通话录音"
         value={dragging()}
         max={DURATION}
         onChange={(value) => dragging.set(value)}
@@ -79,7 +79,7 @@ export function SliderStep() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <View class="w-50 max-w-full">
-        <Slider label="提示音音量" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
+        <Slider accessibilityLabel="提示音音量" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${volume()}%`}</Text>
     </View>
@@ -89,18 +89,19 @@ export function SliderStep() {
 
 ### 禁用
 
-不响应拖动与键盘，降到 40% 不透明度。
+不响应拖动与键盘，降到 40% 不透明度；为什么不能拖写在旁边。
 
-手机：不响应拖动，降到 40% 不透明度。
+手机：不响应拖动，降到 40% 不透明度；为什么不能拖写在旁边。
 
 ```tsx
-import { View } from 'nsh'
-import { Slider } from 'nacre-ui'
+import { Text, View } from 'nsh'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (
-    <View class="w-65 max-w-full">
-      <Slider label="禁用" value={30} max={100} disabled />
+    <View class="w-65 max-w-full gap-1">
+      <Slider accessibilityLabel="通话录音，不能播放" value={0} max={100} disabled />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>录音还在转码，稍后再听</Text>
     </View>
   )
 }
@@ -116,7 +117,7 @@ export function SliderDisabled() {
 
 ## 无障碍
 
-- label 必填，是滑块的读屏名；读屏把它读成可调节控件并报当前值。
+- accessibilityLabel 必填，是滑块的读屏名；读屏把它读成可调节控件并报当前值。
 - 旁边显示当前值的文字，不只靠滑块位置。
 
 ## 该用 / 不该用
@@ -137,16 +138,17 @@ export function SliderDisabled() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `value` * | `number` | — |  |
-| `min` | `number` | `0` |  |
-| `max` * | `number` | — |  |
-| `step` | `number` | `1` |  |
-| `label` * | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `testID` | `string` | — |  |
-| `class` | `string` | `'w-full'` |  |
-| `onChange` | `(value: number) => void` | — |  |
-| `onChangeEnd` | `(value: number) => void` | — | 拖完松手（seek 这类只在结束时做的） |
+| `value` * | `number` | — | 当前值，由调用方保管；超出范围的按边界显示 |
+| `min` | `number` | `0` | 最小值 |
+| `max` * | `number` | — | 最大值；这一头总能拖到，不够一个步长也停得下 |
+| `step` | `number` | `1` | 每一格多大，从 min 开始数；给 0 不吸附 |
+| `accessibilityLabel` | `string` | — | 读屏名，写它调的是什么（「提示音音量」）。旁边另外写上看得见的标签和当前值 |
+| `label` | `string` | — | 旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。 |
+| `disabled` | `boolean` | — | 不能拖：整体降到 40%，不进 Tab 顺序，悬停、按住没有反应 |
+| `testID` | `string` | — | 测试用的标识，挂在滑条上；拖动用读屏名找把手 |
+| `class` | `string` | `w-full` | 布局类（宽、flex），默认撑满 |
+| `onChange` | `(value: number) => void` | — | 拖动中每到一个新值、每按一次方向键都调用 |
+| `onChangeEnd` | `(value: number) => void` | — | 拖完松手、按完一次键时调用一次（seek 这类只在结束时做的） |
 
 \* 必填
 

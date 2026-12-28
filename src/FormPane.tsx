@@ -6,11 +6,13 @@ import { ScrollArea } from './ScrollArea'
 import { present, slot } from './slot'
 import { TEXT_SIZE } from './textSize'
 
-/** drawer：抽屉里的表单，字段靠左、间距紧；page：整页表单，字段与按钮行收成同一列居中 */
 export type FormPaneVariant = 'drawer' | 'page'
 
 export type FormPaneProps = {
-  /** @default 'page' */
+  /**
+   * drawer：抽屉里的表单，字段靠左、间距紧；page：整页表单，字段与按钮行收成同一列居中
+   * @default 'page'
+   */
   variant?: FormPaneVariant
   /** 固定在正文上面，不跟着滚：抽屉放 DrawerHeader，整页放页头 */
   header?: JSX.Element

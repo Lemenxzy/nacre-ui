@@ -5,7 +5,7 @@ import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
 const cards = (prefix: string) => (
   <>
     <StatCard variant="tray" testID={`${prefix}-a`} title="接入会话量" value="128"
-      delta={prefix === 'joined' || prefix === 'tight' ? { label: '较昨日 +28.0%', trend: 'up', tone: 'rise', change: '+28.0%', caption: '较昨日' } : undefined}
+      delta={prefix === 'joined' || prefix === 'tight' ? { label: '较昨日 +28.0%', trend: 'up', market: true, change: '+28.0%', caption: '较昨日' } : undefined}
       viz={<Sparkline testID={`${prefix}-spark`} values={[3, 8, 5, 12, 9]} accessibilityLabel="走势" />}
       extra={[
       { testID: `${prefix}-a1`, label: '转接量', value: '6' },
@@ -23,8 +23,8 @@ mount(() => (
   <View class="flex-1 p-4 gap-6 bg-background">
     <View style={{ width: 960 }}><StatCardGroup testID="wide">{cards('wide')}</StatCardGroup></View>
     <View style={{ width: 420 }}><StatCardGroup testID="narrow">{cards('narrow')}</StatCardGroup></View>
-    <View style={{ width: 960 }}><StatCardGroup testID="joined" joined>{cards('joined')}</StatCardGroup></View>
+    <View style={{ width: 960 }}><StatCardGroup testID="joined" variant="joined">{cards('joined')}</StatCardGroup></View>
     {/* 每格 180：数字 + 环比 + 迷你图放不下，迷你图不画 */}
-    <View style={{ width: 360 }}><StatCardGroup testID="tight" joined>{cards('tight')}</StatCardGroup></View>
+    <View style={{ width: 360 }}><StatCardGroup testID="tight" variant="joined">{cards('tight')}</StatCardGroup></View>
   </View>
 ))

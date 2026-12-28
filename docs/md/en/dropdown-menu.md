@@ -23,10 +23,13 @@ export function DropdownMenuUsage() {
   return (
     <View class="flex-row items-center gap-3">
       <DropdownMenu
+        align="start"
         trigger={(open) => <IconButton icon="more" label="Row actions" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
         items={() => [
           { label: 'View', onSelect: () => last.set('View') },
-          { label: 'Assign', onSelect: () => last.set('Assign') },
+          { label: 'Assign…', onSelect: () => last.set('Assign') },
+          { label: 'Copy link', onSelect: () => last.set('Copy link') },
+          { label: 'Archive', onSelect: () => last.set('Archive') },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
@@ -146,7 +149,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
-          { label: 'Group by', disabled: true, submenu: [] },
+          { label: 'Group by (list view only)', disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -177,7 +180,7 @@ export function DropdownMenuConditional() {
         )}
         items={() => [
           { testID: 'demo-conditional-follow', label: 'Mark for follow-up', icon: 'star', onSelect: () => {} },
-          canTransfer() && { testID: 'demo-conditional-transfer', label: 'Transfer to another agent', icon: 'reply', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: 'Transfer to another agent…', icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
           { testID: 'demo-conditional-end', label: 'End chat', icon: 'close', destructive: true, onSelect: () => {} },
         ]}
@@ -191,7 +194,7 @@ export function DropdownMenuConditional() {
 
 ### Long-press menu
 
-LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view's onLongPress.
+LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. Where the whole screen is content (chat messages), pass variant="inverse": nothing dims and the menu inverts its colors. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view's onLongPress.
 
 Phone: Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.
 
@@ -222,7 +225,7 @@ export function DropdownMenuLongPress() {
 
 ### Context menu
 
-openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. Mount ContextMenuHost once at the app root (like ToastHost); in an app with several windows, mount one inside each window’s OverlayScope and the menu opens in the window under the pointer. For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033); for “Delete” in a “…” dropdown, confirmNear(the trigger’s ViewRef, …) shows it under the trigger button.
+openContextMenu(items, e.pagePosition): opens at the right-click, with the same surface, rows, shortcut column and keyboard as DropdownMenu; its top-left corner sits at the pointer and it flips when there is no room. For “Delete” in a context menu, confirmAt(e.pagePosition, …) shows an inline confirmation at the same spot instead of a system dialog (ADR 0033); for “Delete” in a “…” dropdown, confirmNear(the trigger’s ViewRef, …) shows it under the trigger button.
 
 Phone: Phones have no right-click: use LongPressMenu for long presses.
 
@@ -245,7 +248,7 @@ export function ContextMenuUsage() {
               { label: 'Mark as to-do', icon: 'clipboard-list', onSelect: () => last.set('todo') },
               { type: 'separator' },
               {
-                label: 'Delete',
+                label: 'Delete…',
                 icon: 'trash',
                 destructive: true,
                 onSelect: () => {
@@ -261,6 +264,40 @@ export function ContextMenuUsage() {
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
+  )
+}
+```
+
+### One ContextMenuHost per window
+
+ContextMenuHost draws context menus and the confirmations that follow them. Like ToastHost, it sits at the root of the window: once is enough for a single-window app; with several windows, mount one inside each window’s OverlayScope. The menu opens in the window under the pointer, or in the main window when that window has no host.
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { ContextMenuHost, openContextMenu, OverlayScope, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+
+export function ContextMenuHostUsage() {
+  const last = signal('')
+  return (
+    <OverlayScope class="self-stretch gap-2">
+      <View
+        testID="demo-host-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) =>
+          void openContextMenu(
+            [
+              { label: 'Copy ticket number', icon: 'copy', onSelect: () => last.set('Copy ticket number') },
+              { label: 'Open in new window', icon: 'external-link', onSelect: () => last.set('Open in new window') },
+            ],
+            e.pagePosition,
+          )
+        }
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>This block stands in for a window: right-click here</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
+      <ContextMenuHost />
+    </OverlayScope>
   )
 }
 ```
@@ -291,14 +328,103 @@ export function DropdownMenuValue() {
       selectLike
       items={() => [
         { type: 'heading', label: 'Status' },
-        ...PRESENCES.map((p) => ({ label: p.label(), leading: <PresenceDot kind={p.kind} label="" />, checked: value() === p.value, onSelect: () => value.set(p.value) })),
+        ...PRESENCES.map((p) => ({ label: p.label(), leading: <PresenceDot kind={p.kind} />, checked: value() === p.value, onSelect: () => value.set(p.value) })),
       ]}
       trigger={(open) => (
-        <Button variant="ghost" pressed={open()} expanded={open()} icon={() => <PresenceDot kind={current().kind} label="" />} trailingIcon="chevron-down">
+        <Button
+          variant="ghost"
+          pressed={open()}
+          expanded={open()}
+          icon={() => <PresenceDot kind={current().kind} />}
+          trailingIcon="chevron-down"
+          accessibilityLabel={`Status: ${current().label()}`}
+        >
           {current().label()}
         </Button>
       )}
     />
+  )
+}
+```
+
+### A very long menu
+
+When the items don’t fit, the menu scrolls inside and fades the edge that can still scroll. The checked item is in view when it opens, and the arrow keys bring the row they move to into view. A label that doesn’t fit is truncated, with the full text on hover. DropdownMenu, MenuContent and context menus all work this way.
+
+Phone: The menu stays inside the safe area and its rows scroll; in a submenu the back row stays put. Long-press the card for the same menu.
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+const QUEUES: readonly (() => string)[] = [
+  () => 'Account opening',
+  () => 'Identity checks',
+  () => 'Cross-border transfer arrival times (including holiday delays and bank fees)',
+  () => 'Deposits',
+  () => 'Withdrawals',
+  () => 'Currency exchange',
+  () => 'Stocks',
+  () => 'Funds',
+  () => 'Options',
+  () => 'Bonds',
+  () => 'IPOs',
+  () => 'Margin',
+  () => 'Market data',
+  () => 'Statements',
+  () => 'Tax',
+  () => 'Promotions',
+  () => 'Sign-in',
+  () => 'App issues',
+  () => 'Complaints',
+  () => 'Other',
+]
+
+export function DropdownMenuLong() {
+  const open = signal(false)
+  const queue = signal('16')
+  const items = () => QUEUES.map((label, i) => ({ label: label(), checked: queue() === String(i), onSelect: () => queue.set(String(i)) }))
+  const target = () => (
+    <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>{TOUCH ? 'Long-press to transfer' : 'Right-click to transfer'}</Text>
+    </View>
+  )
+  return (
+    <View class="gap-3">
+      <View class="flex-row flex-wrap items-center gap-3">
+        <DropdownMenu
+          testID="demo-long-dropdown"
+          align="start"
+          items={items}
+          trigger={(shown) => (
+            <Button testID="demo-long-dropdown-trigger" variant="outline" trailingIcon="chevron-down" expanded={shown()} pressed={shown()}>
+              Transfer to queue
+            </Button>
+          )}
+        />
+        <Popover
+          open={open()}
+          onOpenChange={(next) => open.set(next)}
+          flush
+          trigger={({ open: shown, ref }) => (
+            <IconButton testID="demo-long-content-trigger" icon="list" label="Choose a queue" pressed={shown()} expanded={shown()} tooltip={shown() ? null : undefined} viewRef={ref} />
+          )}
+        >
+          <MenuContent
+            testID="demo-long-content"
+            width={220}
+            value={queue()}
+            entries={QUEUES.map((label, i) => ({ label: label(), value: String(i) }))}
+            onSelect={(item) => item.value && queue.set(item.value)}
+            onClose={() => open.set(false)}
+          />
+        </Popover>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Queue: ${QUEUES[Number(queue())]()}`}</Text>
+      </View>
+      {TOUCH
+        ? <LongPressMenu testID="demo-long-press" items={items}>{target()}</LongPressMenu>
+        : <View testID="demo-long-context" onContextMenu={(e) => void openContextMenu(items(), e.pagePosition)}>{target()}</View>}
+    </View>
   )
 }
 ```
@@ -317,6 +443,7 @@ export function DropdownMenuHover() {
   return (
     <DropdownMenu
       openOnHover
+      align="start"
       trigger={(open) => <IconButton icon="more" label="More actions" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
       items={() => [
         { label: 'View details', icon: 'eye', onSelect: () => {} },
@@ -357,8 +484,8 @@ export function MenuContentUsage() {
           entries={[
             { type: 'heading', label: 'Chat' },
             { label: 'Mark as pending', icon: 'history', shortcut: '⌘P' },
-            { label: 'Transfer', icon: 'reply' },
-            { label: 'Export history', icon: 'download', disabled: true },
+            { label: 'Transfer…', icon: 'reply' },
+            { label: 'Export history… (no permission)', icon: 'download', disabled: true },
             { type: 'separator' },
             { testID: 'demo-menuc-end', label: 'End chat', icon: 'close', destructive: true },
           ]}
@@ -409,7 +536,7 @@ export function MenuContentCheckable() {
           ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
           { type: 'separator' },
           { type: 'heading', label: 'Accent' },
-          { label: 'Teal', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
+          { label: 'Teal', swatch: '#00a3a3', checked: skin() === 'teal', onSelect: () => skin.set('teal') },
           { label: 'Neutral', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
         ]}
       />
@@ -471,7 +598,7 @@ export function MenuContentValue() {
 
 - The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the action (“Row actions”).
 - MenuContent handles arrow keys and typeahead while mounted in a popover. Its checkable rows have the menuitemcheckbox role and announce their checked state.
-- Checked items read as checked; plain items without onSelect read as disabled.
+- Checked items read as checked, and actions that can’t be checked report no checked state; plain items without onSelect read as disabled.
 - Group titles must set type: 'heading' explicitly; screen readers and the keyboard both skip them.
 
 ## Do / Don’t
@@ -479,7 +606,8 @@ export function MenuContentValue() {
 **Do**
 
 - Mark dangerous items red (destructive), put them last and add a separator before them
-- Say why an item is disabled in disabledReason, not in the label
+- End the name with “…” when the action asks for more input or a confirmation (“Transfer…”, “Delete…”)
+- Say why an item is disabled in disabledReason, not in the label; leave out items that are never available
 - Set heading explicitly for group titles
 - Put shortcuts in shortcut, not in the label
 - For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.
@@ -496,15 +624,15 @@ export function MenuContentValue() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器（一般是一枚 IconButton），按下开合。写成函数时拿到「菜单开着吗」：开着时把触发器的悬停提示收起 （NSH 不会替你收，提示会压在菜单第一行上，FINDINGS 49）。只调用一次，open 是读值函数，不会因开合重建触发器 |
-| `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次打开时取值；`{ type: 'separator' }` 是分隔线，`{ type: 'heading' }` 是组标题；没有 onSelect 的普通项是禁用行 |
-| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | — | 弹层落在触发器哪一侧，默认下 |
-| `align` | `'start' \| 'center' \| 'end'` | — | 与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界 |
-| `offset` | `number` | — |  |
-| `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
-| `selectLike` | `boolean` | — | 触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44 |
-| `valueFontSize` | `number` | `13` | 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16） |
-| `testID` | `string` | — | 菜单行是 `${testID}-item-${n}`（只数可选的行），行区是 `${testID}-list`；触控端同名 |
+| `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | Trigger (usually an IconButton); pressing it opens and closes. As a function it receives “is the menu open”: hide the trigger’s tooltip while open (NSH does not hide it for you, and the tooltip would cover the first menu row). Called only once; open is a getter, so opening and closing do not rebuild the trigger. |
+| `items` * | `() => readonly DropdownEntry[]` | — | Menu items, read on every open. `{ type: 'separator' }` is a divider and `{ type: 'heading' }` is a group heading. A regular item without onSelect is a disabled row. |
+| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | — | Which side of the trigger the popover appears on. Defaults to bottom. |
+| `align` | `'start' \| 'center' \| 'end'` | — | Alignment with the trigger. Defaults to end: these menus are mostly at the right of the window, and aligning right keeps them in bounds. Pass start when the trigger is on the left. |
+| `offset` | `number` | — | Distance of the menu from the trigger. Defaults to 4 (6 on phones). |
+| `openOnHover` | `boolean` | — | Also opens when the pointer rests on the trigger for 150ms (More at the end of a table row). Pressing the trigger while opened by hover does not close it. |
+| `selectLike` | `boolean` | — | Give it when the trigger shows the current value and a selection writes it back (presence status in the top bar), so the menu button behaves like a select: it follows the dropdown alignment rule, with the popover’s left edge at the trigger’s left edge and options laid out from the left of the menu (no indent to line up with the value). The popover is sized to its content (no narrower than the trigger) and options are not narrowed and truncated to stay against the trigger: if the full width does not fit on the right, it aligns right edges instead (dropdownFit.ts), and align no longer applies. Write the trigger as a function containing a Button (it reports its position and width, and reserves width for the longest option; on a field-style button the end-of-row check lines up with the up-down arrows). Don’t pass it for pure action menus (More, Export). Only Button sizes xs–lg, not inline and not accent, are supported; inline / accent warn in development and fall back to align. Desktop only: touch uses a touch menu anchored beside the trigger, with rows 44 tall. |
+| `valueFontSize` | `number` | `13` | Font size of the current value in the trigger, used to estimate the width of the longest option and reserve trigger width (with selectLike, desktop only). Pass it when the trigger text is not size 13 (the panel size of TitleSelect is 16). |
+| `testID` | `string` | — | Menu rows are `${testID}-item-${n}` (counting selectable rows only) and the row area is `${testID}-list`. Touch uses the same names. |
 
 \* required
 
@@ -512,14 +640,14 @@ export function MenuContentValue() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
-| `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
-| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
-| `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
-| `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
-| `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
-| `testID` | `string` | — | 菜单的 testID；行是 `${testID}-item-${序号}`，项自己写了 `testID` 就用它（序号按 entries 里滤掉假值后的位置数，分隔线、组标题也占号） |
-| `accessibilityLabel` | `string` | — | 读屏对这个菜单的称呼 |
+| `entries` * | `readonly MenuContentEntry[]` | — | Entries: regular items, group headings, dividers and checkable items. |
+| `onSelect` | `(item: MenuContentItem) => void` | — | An item was selected (the item’s own `onSelect` runs first). |
+| `closeOnSelect` | `boolean` | — | Whether to close after a selection. Defaults to true: `onClose` is called after selecting. For menus where you try several in a row, such as appearance or accent color, pass false: selecting only moves the check and the menu stays, closing only on Esc, a press outside or pressing the trigger again (handled by the outer Popover). |
+| `onClose` | `() => void` | — | Close after a selection (when `closeOnSelect` is true): usually set the outer Popover’s `open` to false, and Popover returns focus to the trigger. |
+| `value` | `string \| readonly string[]` | — | Checked value: one value for single selection, an array for multiple. An item whose `value` matches is checked. |
+| `width` | `number` | — | Width (pt). Without it, it follows the outer surface. |
+| `testID` | `string` | — | testID of the menu. Rows are `${testID}-item-${index}`, where `index` is the item’s number; an item with its own `testID` uses that (that number is the position in entries after filtering out falsy values, and dividers and group headings take a number too). |
+| `accessibilityLabel` | `string` | — | Accessible name of the menu. |
 
 \* required
 
@@ -527,17 +655,18 @@ export function MenuContentValue() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 |
-| `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
-| `testID` | `string` | — |  |
-| `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
-| `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
-| `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
-| `anchor` | `() => ViewRef \| undefined` | — | 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁 |
-| `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） |
-| `anchorDecor` | `() => JSX.Element \| undefined` | — | 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 |
-| `align` | `'start' \| 'end'` | `'start'` | 菜单与锚点哪条竖边对齐，默认 start（左沿）；右侧的内容（我方消息）给 end |
-| `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | 内容。内容里有自己接点按的视图（行点了进详情）时写成函数，把拿到的 `openMenu` 交给那个视图的 `onLongPress`： 长按只派给最里层接按压的视图，外层收不到；交给它后长按归菜单，松手也不再算一次点按 |
+| `items` * | `() => readonly DropdownEntry[]` | — | Menu items, read on every long press. When all are falsy (nothing selectable), long press does nothing. |
+| `class` | `string` | — | Layout classes for the outer layer: put styles that depend on sibling order (dividers such as `border-b last:border-b-0`) here, not on children. |
+| `testID` | `string` | — | testID of the layer wrapping the content. The menu is `touch-menu`, and the layer outside the menu that closes it on press is `touch-menu-scrim`. |
+| `placement` | `'top' \| 'bottom'` | `'bottom'` | Which side of the content the menu appears on. Defaults to bottom (moves to the top when it does not fit). |
+| `variant` | `'dimmed' \| 'inverse'` | `'dimmed'` | Appearance: `dimmed` dims the screen outside the content, with a glass menu; `inverse` does not dim and inverts the menu colors (dark background with white text in light mode, light background with black text in dark mode), for places where the whole screen is content, such as chat messages, setting the menu apart by inversion against the background. Both close on a press outside. |
+| `scrim` | `boolean` | `true` | Deprecated. Use `variant`. |
+| `inverse` | `boolean` | — | Deprecated. Use `variant="inverse"`. |
+| `anchor` | `() => ViewRef \| undefined` | — | Anchor to keep lit and position against: the whole content by default. When given, position is measured from this view (a chat message lights only the bubble, not the whole row’s spacing, like an iOS context menu). The outer block still takes the long press; the anchor only decides what is lit and what the menu sits against. |
+| `anchorRadius` | `number \| CornerRadii` | — | Corner radius of the lit area (the dimming layer goes around its four corners). Defaults to 0. For bubbles and others with unequal corners, give all four (bubbleRadii from nacre-ui/chat). |
+| `anchorDecor` | `() => JSX.Element \| undefined` | — | Decoration laid over the scrim, at the same position and size as the anchor (parts that stick out of the anchor box and should be lit with it, such as a badge). Read on long press. |
+| `align` | `'start' \| 'end'` | `'start'` | Which vertical edge of the menu and anchor align. Defaults to start (left edge). Pass end for content on the right (our messages). |
+| `children` * | `JSX.Element \| ((openMenu: () => void) => JSX.Element)` | — | Content. When it includes a view that handles presses itself (a row that opens details), write it as a function and pass the `openMenu` it receives to that view’s `onLongPress`: a long press goes only to the innermost pressable view and the outer layer does not get it. Once passed on, the long press belongs to the menu, and releasing no longer counts as a press. |
 
 \* required
 

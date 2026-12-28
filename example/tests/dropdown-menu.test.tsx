@@ -15,9 +15,9 @@ test('DropdownMenu：点触发器展开，选一项执行并收起；禁用项�
   await app.waitFor('text:⌘C', { state: 'gone' })
   expect(app.texts()).toContain('选了：导出')
   await app.press('label:行操作')
-  await app.waitFor('text:分配')
+  await app.waitFor('text:分配…')
   await app.keyboard.press('escape')
-  await app.waitFor('text:分配', { state: 'gone' })
+  await app.waitFor('text:分配…', { state: 'gone' })
 })
 
 test('DropdownMenu 的项 testID：按权限增减一项，其余项的 testID 不变', async () => {

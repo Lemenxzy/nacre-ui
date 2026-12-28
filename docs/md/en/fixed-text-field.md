@@ -44,7 +44,7 @@ export function FixedTextFieldUsage() {
 
 ### States
 
-Empty, read-only, error and disabled. When both sides are empty the placeholder follows the fixed text. Read-only drops the fill and still lets the user select and copy the whole sentence. Disabled leaves the Tab order.
+Empty, read-only, error and disabled. When both sides are empty the placeholder follows the fixed text. Read-only drops the box and still lets the user select and copy the whole sentence; with both sides empty it says “Not filled”. Disabled leaves the Tab order, with the reason next to it.
 
 ```tsx
 import { View } from 'nsh'
@@ -69,7 +69,7 @@ export function FixedTextFieldStates() {
       <Field label="Error" error="Enter a message">
         <FixedTextField testID="example-fixed-error" size="md" invalid fixedText={agent()} />
       </Field>
-      <Field label="Disabled">
+      <Field label="Disabled" description="Turn on live agent hand-off first">
         <FixedTextField testID="example-fixed-disabled" size="md" disabled fixedText={agent()} defaultValue={sample()} />
       </Field>
     </View>
@@ -154,7 +154,7 @@ export function FixedTextFieldSizes() {
 
 - accessibilityLabel is required when there is no visible label; inside a Field it takes the label, description and error from the Field.
 - Screen readers read the whole sentence as the value, fixed text included.
-- Don’t rely on a red border alone for errors: use Field’s error for a warning icon plus text.
+- Don’t rely on a red border alone for errors: say what is wrong in Field’s error. The box turns red and reports invalid to screen readers with it, so you don’t have to pass invalid.
 
 ## Do / Don’t
 
@@ -176,25 +176,25 @@ export function FixedTextFieldSizes() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fixedText` * | `string` | — | 夹在中间、用户改不了也删不掉的字 |
-| `value` | `FixedTextValue` | — | 固定文字前后的两段字；不受控时用 defaultValue |
-| `defaultValue` | `FixedTextValue` | — |  |
-| `onChange` | `(value: FixedTextValue) => void` | — |  |
-| `onSubmit` | `(value: FixedTextValue) => void` | — | 按回车 |
-| `placeholder` | `string` | — | 两段都空时跟在固定文字后面的提示 |
-| `maxLength` | `number` | — | 前后两段合计的字数上限，不含固定文字；打字和粘贴只收得下的部分 |
-| `counter` | `boolean` | — | 行尾显示「已输入 / 上限」（配 maxLength） |
-| `counterWarnAt` | `number` | — | 计数达到此字数时换警示色，不影响输入与校验 |
-| `readOnly` | `boolean` | — | 不可编辑，仍可选中和复制整句 |
-| `disabled` | `boolean` | — |  |
-| `invalid` | `boolean` | — |  |
-| `autoFocus` | `boolean` | — |  |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 同 TextField：xs 24 / sm 28（默认）/ md 32 / lg 36；写满一行后换行、框跟着长高 |
-| `class` | `string` | — | 框的宽度、外边距等 |
-| `testID` | `string` | — |  |
-| `accessibilityLabel` | `string` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
+| `fixedText` * | `string` | — | Text in the middle that the user can’t change or delete. |
+| `value` | `FixedTextValue` | — | The two parts of text before and after the fixed text. Use defaultValue when uncontrolled. |
+| `defaultValue` | `FixedTextValue` | — | Initial value when uncontrolled. |
+| `onChange` | `(value: FixedTextValue) => void` | — | Called when the text of the two parts before and after changes. |
+| `onSubmit` | `(value: FixedTextValue) => void` | — | Called on Enter. |
+| `placeholder` | `string` | — | Hint that follows the fixed text when both parts are empty. It is not an accessible name. |
+| `maxLength` | `number` | — | Character limit for the two parts combined, excluding the fixed text. Typing and pasting take only what fits. |
+| `counter` | `boolean` | — | Show “typed / limit” at the end of the row (with maxLength). |
+| `counterWarnAt` | `number` | — | Switch the counter to the warning color once it reaches this many characters. Input and validation are not affected. |
+| `readOnly` | `boolean` | — | Read-only, like TextField: removes the border, input fill and placeholder without dimming the text, and the whole sentence can still be selected and copied. Shows “Not filled in” when both parts are empty. |
+| `disabled` | `boolean` | — | Can’t be filled in yet: the whole box fades to 40% and leaves the Tab order. State the reason next to it. |
+| `invalid` | `boolean` | — | Filled in wrong: the border turns red and it is announced as invalid. Say how to fix it in the error of the surrounding `Field`; without `invalid`, the field follows that error. Pass false to a control in the same `Field` that is not wrong. |
+| `autoFocus` | `boolean` | — | Put the cursor in it when it appears. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | Same as TextField: xs 24 / sm 28 (default) / md 32 / lg 36. Text wraps once a line is full, and the box grows with it. |
+| `class` | `string` | — | Box width, outer margin and the like. |
+| `testID` | `string` | — | Test identifier, on the editing area. The frame is `${testID}-box` and the fixed text is `${testID}-fixed`. |
+| `accessibilityLabel` | `string` | — | Accessible name. Inside a `Field` its label is read, so this can be omitted. With neither, a warning is logged to the console in development. |
+| `onFocus` | `() => void` | — | Called when focus is gained. |
+| `onBlur` | `() => void` | — | Called on blur; a good time to validate. |
 
 \* required
 

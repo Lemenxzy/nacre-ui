@@ -69,15 +69,19 @@ test('角上的操作和第一行同一条中线；第一行给它让位，不�
   expect(Math.abs(frame.y + frame.height - (last.y + last.height) - (last.x - frame.x))).toBeLessThanOrEqual(1)
 })
 
-test('悬停浮在灰底上的卡片：描边加深，不会和灰底混成一片；不能按的卡片不变', async () => {
+test('悬停：整张铺一层淡底，描边不变，和能点的指标卡一样；不能按的卡片不变', async () => {
   const app = await cards()
   const edge = (id: string) => String(app.viewStyle(id)?.borderColors)
-  const [card, plain] = [edge('id:space-frame'), edge('id:plain')]
+  const fill = () => app.viewStyle('id:space-fill')?.backgroundColor ?? null
+  const [card, plain, face] = [edge('id:space-frame'), edge('id:plain'), app.viewStyle('id:plain')?.backgroundColor]
+  expect(fill()).toBe(null)
   await app.hover('id:space')
-  expect(edge('id:space-frame')).not.toBe(card)
-  await app.hover('id:plain')
+  await app.waitUntil(() => fill() !== null)
   expect(edge('id:space-frame')).toBe(card)
+  await app.hover('id:plain')
+  await app.waitUntil(() => fill() === null)
   expect(edge('id:plain')).toBe(plain)
+  expect(app.viewStyle('id:plain')?.backgroundColor).toBe(face)
 })
 
 test('双击才打开的卡片：单击只拿焦点，双击、回车执行；手机点一下就执行', async () => {
@@ -95,13 +99,15 @@ test('双击才打开的卡片：单击只拿焦点，双击、回车执行；�
 
 test('选中：底色加深，读屏念已选中；再按一次取消', async () => {
   const app = await cards()
-  const rest = app.viewStyle('id:metric')?.backgroundColor
+  const fill = () => app.viewStyle('id:metric-fill')?.backgroundColor ?? null
   await app.press('id:metric')
   expect(app.accessibility('id:metric')?.selected).toBe(true)
   await app.hover('id:log')
-  await app.waitUntil(() => app.viewStyle('id:metric')?.backgroundColor !== rest)
+  await app.waitUntil(() => fill() !== null)
   await app.press('id:metric')
   expect(app.accessibility('id:metric')?.selected).toBe(false)
+  await app.hover('id:log')
+  await app.waitUntil(() => fill() === null)
 })
 
 test('当气泡的触发器：按卡片打开，读屏念已展开；Esc 关掉后焦点回到卡片', async () => {
@@ -158,7 +164,7 @@ test('浅底卡片换成提醒描边：描边出来，内容不挪位置', async
   const place = () => JSON.stringify([app.layout('id:soft-text'), app.layout('id:soft-frame')])
   const before = place()
   await app.press('id:soft')
-  await app.waitUntil(() => (app.viewStyle('id:soft-frame')?.boxShadow?.length ?? 0) > 0)
+  await app.waitFor('id:soft-edge')
   expect(place()).toBe(before)
 })
 
@@ -194,10 +200,16 @@ test('指标卡需要注意：标题前有图标，悬停图标看原因；原�
   expect(app.accessibility('id:calm')?.label).toBe('满意度 96.2%')
   await app.hover('id:waiting-attention')
   await app.waitFor('text:超过上限 10 个')
-  // 选中的描边最先：两种状态都在时看得出选中，图标还在
+  // 选中是整张铺底加一个勾，不动描边：两种状态都在时，提醒的描边和图标还在，也看得出选中
   const edge = (id: string) => String(app.viewStyle(`id:${id}`)?.borderColors)
-  expect(new Set([edge('waiting'), edge('picked'), edge('calm')]).size).toBe(3)
+  expect(edge('picked')).toBe(edge('waiting'))
+  expect(edge('calm')).not.toBe(edge('waiting'))
   expect(app.shows('id:picked-attention')).toBe(true)
+  const tint = (id: string) => app.viewStyle(`id:${id}-tint`)?.backgroundColor ?? null
+  await app.hover('id:tray')
+  await app.waitUntil(() => tint('waiting') === null)
+  expect(tint('picked')).not.toBe(null)
+  expect(app.shows('id:picked-check')).toBe(true)
 })
 
 test('指标卡需要注意，用键盘：走到可点的卡上，或走到不可点的卡的图标上，原因自己弹出，走开就收', async () => {

@@ -1,13 +1,14 @@
 import { Text, View, computed, effect, signal, token, untracked } from 'nsh'
 import type { Tokens } from 'nsh'
 import type { InputRef } from 'nsh'
-import { controlHeight, fieldPadding } from '../controlMetrics'
+import { controlHeight, controlRadius, fieldPadding } from '../controlMetrics'
 import { touchSlopForHeight } from '../style'
+import { ClippedText } from '../ClippedText'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { SearchField } from '../SearchField'
 import { SelectMenu } from '../SelectMenu'
-import { FOCUS_RING, POINTER } from '../motion'
+import { FOCUS_HOST, FOCUS_OUTLINE_PART_INSET, POINTER } from '../motion'
 import { uiText } from '../../text'
 import type { FilterField, FilterValues } from './types'
 import { TRANSITION } from '../motionTokens'
@@ -20,21 +21,24 @@ export type KeywordSearchProps = {
   fields: FilterField[]
   /** 选中的字段 key，空时取第一个；由调用方持久化 */
   field: string
+  /** 换了搜哪个字段时调；焦点随后回到输入框 */
   onField: (key: string) => void
+  /** 生效的条件，同 FilterBar 的 values；选中字段的值显示在框里 */
   values: FilterValues
-  /** 回车、清空时：文本字段只保留选中的那一个 */
+  /** 回车、清空时调，给出整份新的 values：文本字段只保留选中的那一个 */
   onSearch: (values: FilterValues) => void
+  /** 拿到输入框（⌘F 把焦点放进去用） */
   inputRef?: (node: InputRef) => void
   /** 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 */
   compact?: { searchField: string; placeholder: string }
 }
 
-/** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（同网页版） */
-/** 字段名离字段段左沿：field-px（结构 token，sm–lg 13，同菜单文字离浮层左沿） */
+/** 字段名离搜索框外缘：field-px（结构 token，13，同菜单文字离浮层左沿） */
 const fieldPx = () => Number.parseFloat(String(token('field-px-sm' as keyof Tokens))) || 13
 /** 搜索框 sm 档的左内边距：描边是真 border，取 field-inset（field-px − 1） */
 const fieldInset = () => Number.parseFloat(String(token('field-inset-sm' as keyof Tokens))) || 12
 
+/** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（网页版 ComplexInput） */
 export function KeywordSearch(props: KeywordSearchProps) {
   let input: InputRef | null = null
   const field = computed(() => props.fields.find((f) => f.key === props.field) ?? props.fields[0])
@@ -97,10 +101,10 @@ export function KeywordSearch(props: KeywordSearchProps) {
             options={options()}
             value={field()?.key ?? ''}
             onChange={select}
-            trigger={
-              <IconButton testID="filter-search-field" icon="chevron-down" size="xs" class="-mr-1.5"
+            trigger={(open) => (
+              <IconButton testID="filter-search-field" icon="chevron-down" size="xs" class="-mr-1.5" pressed={open()} expanded={open()}
                 label={`${uiText('ui.keyword_search.field')} ${field()?.label ?? ''}`} />
-            }
+            )}
           />
         </If>
       }
@@ -113,30 +117,40 @@ export function KeywordSearch(props: KeywordSearchProps) {
             options={options()}
             value={field()?.key ?? ''}
             onChange={select}
-            trigger={
+            trigger={(open) => (
+              // 这一段和搜索框外缘重合（负外边距抵消搜索框的描边和内边距），下拉就按搜索框定位：左缘贴着框、离框 4。
+              // 字段名离外缘 field-px，选项文字离浮层左缘也是 13（边 1 + 行区内缩 4 + 行内边距 8），两者同一条竖线。
+              // 底、分隔线、焦点环画在里面那一层，缩进 1pt，不压到搜索框的描边
               <View
                 role="button"
                 testID="filter-search-field"
                 onLayout={TOUCH ? (e) => wideField.set(e.bounds.size.width > 72) : undefined}
                 accessibilityLabel={field()?.label}
-                // 对齐（设计四原则）：这一段从搜索框的内缘开始（负外边距抵消搜索框的左内边距 field-inset），字段名再离段左缘 field-px——
-                // 弹层贴着这一段的左缘弹出，选项文字离弹层左缘也是 13（边 1 + 行区内缩 4 + 行内边距 8），所以字段名与展开后的选项文字在同一条竖线上；
-                // 字号与选项同为正文 13。分隔线和按下底色不压到搜索框的边框
+                accessibilityState={{ expanded: open() }}
+                focusable
                 hitSlop={TOUCH ? touchSlopForHeight(controlHeight('sm') - 2) : undefined}
-                style={{ marginLeft: TOUCH ? -fieldPadding('sm', 8) : -fieldInset(), paddingLeft: fieldPx() }}
-                class={`${TRANSITION.color} flex-row items-center gap-1 self-stretch pr-1.5 mr-0.5 rounded-l-(--r-detail-sm) border-r border-border hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+                style={TOUCH ? { marginLeft: -fieldPadding('sm', 8), paddingLeft: fieldPx() }
+                  : { height: controlHeight('sm'), marginTop: -1, marginBottom: -1, marginLeft: -fieldInset() - 1, paddingLeft: fieldPx() }}
+                class={`group ${FOCUS_HOST} flex-row items-center gap-1 pr-1.5 mr-0.5 ${TOUCH ? 'self-stretch' : ''} ${POINTER}`}
               >
+                <View
+                  testID="filter-search-field-face"
+                  class={`absolute top-px bottom-px left-px right-px ${TRANSITION.color} ${FOCUS_OUTLINE_PART_INSET}`}
+                  classList={{ 'bg-selected-tint': open(), 'group-hover:bg-hover-tint group-active:bg-selected-tint': !open() }}
+                  style={{ pointerEvents: 'none', borderTopLeftRadius: controlRadius('sm') - 1, borderBottomLeftRadius: controlRadius('sm') - 1 }}
+                />
+                <View class="absolute top-px bottom-px right-0 w-px bg-border" style={{ pointerEvents: 'none' }} />
                 {/* 宽度按最长的字段名占住（macOS 弹出按钮的做法）：切换字段时这一段不变宽变窄，右边的输入框不跟着动。
                     其余字段名排在同一列里、高 0 不可见，只撑宽度 */}
                 <View class={TOUCH ? 'max-w-20' : 'max-w-24'}>
-                  <Text class={`truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`}>{field()?.label ?? ''}</Text>
+                  <ClippedText class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} text-text-secondary`} text={field()?.label ?? ''} />
                   {props.fields.map((f) => (
                     <Text accessibilityElementsHidden class={`h-0 opacity-0 overflow-hidden truncate ${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body}`}>{f.label}</Text>
                   ))}
                 </View>
                 <Icon name="chevron-down" size={12} color="muted-foreground" />
               </View>
-            }
+            )}
           />
         </If>
       }

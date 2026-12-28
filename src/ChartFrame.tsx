@@ -22,7 +22,9 @@ export type ChartFrameProps = {
   description?: string
   /** 高度要由外面给定（类或父容器），各个状态占同一块地方，切换时页面不跳；默认 flex-1 */
   class?: string
+  /** 根节点的测试标识；各个状态是 `${testID}-loading`、`-error`、`-empty`、`-pending` */
   testID?: string
+  /** 图本身，只在 ready 时建 */
   children: JSX.Element
 }
 
@@ -42,7 +44,7 @@ export function ChartFrame(props: ChartFrameProps) {
       </If>
       <If when={props.state === 'error'}>
         <ChartNote>
-          <RetryRow testID={id('error')} message={props.title ?? uiText('ui.retry.load_failed')} busy={props.retrying} onRetry={props.onRetry} />
+          <RetryRow testID={id('error')} message={props.title ?? uiText('ui.retry.load_failed')} loading={props.retrying} onRetry={props.onRetry} />
         </ChartNote>
       </If>
       <If when={props.state === 'empty' || props.state === 'pending'}>

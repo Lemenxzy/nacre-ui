@@ -1,8 +1,8 @@
 import { View, computed, signal, untracked } from 'nsh'
-import type { ViewRef } from 'nsh'
+import type { Signal, ViewRef } from 'nsh'
 import { AlertDialog } from 'nsh/base'
 import { Button } from './Button'
-import { ConfirmDetails, confirmErrorText, createConfirmFlow, createConfirmRequest, execute, operationOf, operationRunning } from './confirmFlow'
+import { ConfirmDetails, confirmErrorText, createConfirmFlow, createConfirmRequest, execute, operationOf, operationRunning, whileAsking } from './confirmFlow'
 import type { ConfirmAction, ConfirmAlternative, ConfirmAnswer, ConfirmCheckbox, ConfirmChoices, ConfirmFlow, ConfirmHooks, ConfirmRequest, Operation } from './confirmFlow'
 import { Dialog } from './Dialog'
 import { ConfirmSurfaceSlot } from './keyboardHolder'
@@ -21,7 +21,7 @@ export type ConfirmDialogOptions = ConfirmAction & {
   confirmLabel?: string
   /** 取消钮文字，默认「取消」；给 null 时只有确认钮（告知：「无法切换状态」） */
   cancelLabel?: string | null
-  /** 确认是危险操作：确认钮用 destructive，默认 false */
+  /** 确认是危险操作：确认钮是红色实底，打开时焦点停在取消上，按回车不会误执行；默认 false */
   destructive?: boolean
   /** 卡片的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` */
   testID?: string
@@ -47,11 +47,12 @@ let seq = 0
  * 放不下勾选项，checked 一律是 false。
  * 收起之后请求还在，页面上又看不出来，所以同一个操作没结束前不再弹
  */
-async function askSystem(options: AnyOptions): Promise<ConfirmAnswer | null> {
+async function askSystem(options: AnyOptions, asking: Signal<boolean>): Promise<ConfirmAnswer | null> {
   const operation = operationOf(options)
   if (operationRunning(operation)) return null
   let description = options.description
   for (;;) {
+    asking.set(true)
     const result = await AlertDialog.show({
       title: options.title,
       description,
@@ -64,6 +65,7 @@ async function askSystem(options: AnyOptions): Promise<ConfirmAnswer | null> {
     })
     if (result.action === 'alternative') return { action: 'alternative', checked: false }
     if (result.action !== 'ok') return null
+    asking.set(false)
     try {
       const executed = !options.onConfirm || (await execute(operation, () => options.onConfirm?.(false)))
       return executed ? { action: 'confirm', checked: false } : null
@@ -84,12 +86,12 @@ async function askSystem(options: AnyOptions): Promise<ConfirmAnswer | null> {
 export function confirmDialog(options: ConfirmDialogOptions & ConfirmChoices): Promise<ConfirmAnswer | null>
 export function confirmDialog(options: ConfirmDialogOptions): Promise<boolean>
 export async function confirmDialog(options: AnyOptions): Promise<ConfirmAnswer | null | boolean> {
-  const answer = await ask(options)
+  const answer = await whileAsking((asking) => ask(options, asking))
   return options.alternative || options.checkbox ? answer : answer !== null
 }
 
-async function ask(options: AnyOptions): Promise<ConfirmAnswer | null> {
-  if (TOUCH) return askSystem(options).finally(() => options.giveBack?.())
+async function ask(options: AnyOptions, asking: Signal<boolean>): Promise<ConfirmAnswer | null> {
+  if (TOUCH) return askSystem(options, asking).finally(() => options.giveBack?.())
   const window = overlayTarget(options.window, 'menu')
   if (!window) return null
   const { pending, open, surface } = dialogs(window)
@@ -100,7 +102,7 @@ async function ask(options: AnyOptions): Promise<ConfirmAnswer | null> {
   return new Promise<ConfirmAnswer | null>((resolve) => {
     const id = ++seq
     const flow = createConfirmFlow(() => options.checkbox?.defaultChecked === true, surface)
-    const request = createConfirmRequest(options, operation, window, flow, (answer) => {
+    const request = createConfirmRequest(options, operation, window, flow, asking, (answer) => {
       if (untracked(pending)?.id === id) open.set(false)
       resolve(answer)
     })
@@ -135,7 +137,8 @@ export function ConfirmDialogHost() {
   const details = computed(() => current()?.checkbox !== undefined || (flow()?.error() ?? null) !== null)
   const confirmProps = {
     get testID() { return id('confirm') },
-    get variant() { return current()?.destructive ? ('destructive' as const) : ('primary' as const) },
+    variant: 'primary' as const,
+    get tone() { return current()?.destructive ? ('destructive' as const) : undefined },
     viewRef: (node: ViewRef) => { confirmButton = node },
     onPress: () => void confirm(),
     get children() { return current()?.confirmLabel ?? uiText('ui.common.ok') },
@@ -160,7 +163,8 @@ export function ConfirmDialogHost() {
               <>
                 <Button
                   testID={id('alternative')}
-                  variant={alternative().destructive ? 'destructive' : 'secondary'}
+                  variant="secondary"
+                  tone={alternative().destructive ? 'destructive' : undefined}
                   disabled={busy()}
                   onPress={() => dismiss((asked) => ({ action: 'alternative', checked: untracked(asked.flow.checked) }))}
                 >
@@ -171,7 +175,7 @@ export function ConfirmDialogHost() {
             )}
           </If>
           <If when={current()?.cancelLabel !== null}>
-            <Button testID={id('cancel')} variant="secondary" disabled={busy()} onPress={cancel}>
+            <Button testID={id('cancel')} variant="secondary" autoFocus={current()?.destructive === true} disabled={busy()} onPress={cancel}>
               {current()?.cancelLabel ?? uiText('ui.common.cancel')}
             </Button>
           </If>

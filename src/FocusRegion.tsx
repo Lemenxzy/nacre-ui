@@ -13,10 +13,20 @@ type Region = { id: string; order: number; entry: FocusEntry; active: Accessor<b
 const REGIONS = new Set<Region>()
 /** 焦点现在在哪个区域里（onFocusIn / onFocusOut 记的） */
 let current: Region | null = null
+/** 焦点最后离开的那个区域 */
+let last: Region | null = null
+/** 区域套区域时，一次焦点事件从里往外报：最里面那个认下，外面的不再改 */
+let claimed = false
 
 /** 键盘焦点此刻在不在某个区域里。浮层关掉、要把焦点还给打开它的地方时先问一句：用户已经走到别的区域就不要抢 */
 export function regionFocused(): boolean {
   return current !== null
+}
+
+/** 从区域走到外面（提示条）的键盘回去的路：刚才那个区域的入口。区域拆了、所在页面藏起来了、不在这个窗口，就没有 */
+export function lastRegionEntry(): (() => void) | null | undefined {
+  if (!last || !REGIONS.has(last) || !untracked(last.active) || !untracked(last.windowFocused)) return null
+  return last.entry()
 }
 
 /** 按 order 走到下 / 上一个能落焦点的区域，到头回绕；当前不在任何区域时 F6 进第一个、Shift+F6 进最后一个。所在页面失活（保活隐藏）的区域跳过 */
@@ -38,14 +48,17 @@ export function focusRegion(step: 1 | -1): void {
 }
 
 export type FocusRegionProps = {
-  /** 区域的身份（同一时刻激活的区域里唯一；保活隐藏的页面可以有同名的） */
+  /** 区域的名字，同时显示着的区域之间不能重名；保活隐藏的页面里可以有同名的 */
   id: string
-  /** F6 的先后（小的在前） */
+  /** F6 走到它的先后，小的在前；可以写小数，插在两个区域中间 */
   order: number
-  /** 进区域时焦点落在哪（当前页的导航项、选中的分段、第一个示例的页签） */
+  /** 按 F6 进来时焦点落在哪：返回一个把焦点送过去的函数（当前页的导航项、选中的分段）；现在没有可落的地方就返回 null，F6 跳过它 */
   entry: FocusEntry
+  /** 根节点的布局类 */
   class?: string
+  /** 根节点的 testID */
   testID?: string
+  /** 这个区域的内容 */
   children: JSX.Element
 }
 
@@ -63,16 +76,22 @@ export function FocusRegion(props: FocusRegionProps) {
   cleanup(() => {
     REGIONS.delete(region)
     if (current === region) current = null
+    if (last === region) last = null
   })
   return (
     <View
       testID={props.testID}
       class={props.class}
       onFocusIn={() => {
+        if (claimed) return
+        claimed = true
+        queueMicrotask(() => { claimed = false })
         current = region
       }}
       onFocusOut={() => {
-        if (current === region) current = null
+        if (current !== region) return
+        current = null
+        last = region
       }}
     >
       {props.children}

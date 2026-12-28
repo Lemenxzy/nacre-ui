@@ -8,6 +8,7 @@ import { IconButton } from '../IconButton'
 import { joinText, textParts, uiText } from '../../text'
 import { TEXT_SIZE } from '../textSize'
 import { present, slot } from '../slot'
+import { FooterLine } from './FooterLine'
 import { FOOTER_CONTROL, FOOTER_ROW, FooterStatus, updatedText } from './FooterStatus'
 import type { UpdateState } from './FooterStatus'
 
@@ -49,7 +50,14 @@ export function LoadMoreBar(props: LoadMoreProps & { loaded: number; leading?: J
   const details = () => [fullText(), updatedText(props.updatedAt)]
   const status = () => <FooterStatus testID={props.testID} updatedAt={props.updatedAt} updating={props.updating && !compact()} updateFailed={props.updateFailed} />
   return (
-    <View testID={`${props.testID}-load-more`} class={FOOTER_ROW} classList={{ '-mt-px gap-3': !compact(), 'shrink-0 justify-center gap-2': compact() }}>
+    <View
+      testID={`${props.testID}-load-more`}
+      class={FOOTER_ROW}
+      classList={{ '-mt-px pt-px gap-3': !compact(), 'shrink-0 justify-center gap-2 border-t border-border': compact() }}
+    >
+      <If when={!compact()}>
+        <FooterLine />
+      </If>
       <If when={!compact()} else={status()}>
         <View class="flex-1 min-w-0 flex-row items-center">
           <If when={present(leading())} else={status()}>

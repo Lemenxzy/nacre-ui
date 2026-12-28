@@ -15,8 +15,8 @@ test('日期编辑器：打开时不建焦点环，键盘进了日历才补上�
     await app.press('id:filter-chip-createdRange')
     await app.waitFor(EDITOR)
   })
-  // 两个月一共约 2300 项，每格多一层就多两百多项
-  expect(opened).toBeLessThan(2450)
+  // 先显示已选那段的开始月：十一月六周、十二月五周，七十七格。两个月一共约 2440 项，每格多一层就多两百三十项
+  expect(opened).toBeLessThan(2600)
   expect(app.count(`${EDITOR}-calendar >> text:15`)).toBe(2)
   // 开始 → 结束 → 前月，焦点到「前月」就算进了日历；七十格各补两层环
   await app.keyboard.press('tab')

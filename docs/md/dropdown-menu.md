@@ -23,10 +23,13 @@ export function DropdownMenuUsage() {
   return (
     <View class="flex-row items-center gap-3">
       <DropdownMenu
+        align="start"
         trigger={(open) => <IconButton icon="more" label="行操作" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
         items={() => [
           { label: '查看', onSelect: () => last.set('查看') },
-          { label: '分配', onSelect: () => last.set('分配') },
+          { label: '分配…', onSelect: () => last.set('分配') },
+          { label: '复制链接', onSelect: () => last.set('复制链接') },
+          { label: '归档', onSelect: () => last.set('归档') },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
@@ -146,7 +149,7 @@ export function DropdownMenuSubmenu() {
             checked: true,
             submenu: SORTS.map((option) => ({ label: option.label(), checked: sort() === option.value, onSelect: () => sort.set(option.value) })),
           },
-          { label: '分组方式', disabled: true, submenu: [] },
+          { label: '分组方式（列表视图可用）', disabled: true, submenu: [] },
         ]}
       />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
@@ -177,7 +180,7 @@ export function DropdownMenuConditional() {
         )}
         items={() => [
           { testID: 'demo-conditional-follow', label: '标记为待跟进', icon: 'star', onSelect: () => {} },
-          canTransfer() && { testID: 'demo-conditional-transfer', label: '转接给其他坐席', icon: 'reply', onSelect: () => {} },
+          canTransfer() && { testID: 'demo-conditional-transfer', label: '转接给其他坐席…', icon: 'reply', onSelect: () => {} },
           { type: 'separator' },
           { testID: 'demo-conditional-end', label: '结束会话', icon: 'close', destructive: true, onSelect: () => {} },
         ]}
@@ -191,7 +194,7 @@ export function DropdownMenuConditional() {
 
 ### 长按菜单
 
-LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。
+LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。整屏都是内容的地方（聊天消息）给 variant="inverse"：不压暗，菜单反色。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。
 
 手机：长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。
 
@@ -222,7 +225,7 @@ export function DropdownMenuLongPress() {
 
 ### 右键菜单
 
-openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。应用根挂一次 ContextMenuHost（和 ToastHost 一样）；多窗口应用在每个窗口的 OverlayScope 里各挂一次，菜单弹在指针所在的窗口。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
+openContextMenu(items, e.pagePosition)：右键位置弹出，同 DropdownMenu 的面、行、快捷键列与键盘；左上角贴着指针往右下展开，放不下翻到另一侧。右键里的「删除」用 confirmAt(e.pagePosition, …) 在原处弹气泡确认，不弹系统确认框（ADR 0033）；「…」下拉菜单里的「删除」用 confirmNear(触发钮的 ViewRef, …)，气泡挂在触发钮下方。
 
 手机：手机没有右键：长按用 LongPressMenu。
 
@@ -245,7 +248,7 @@ export function ContextMenuUsage() {
               { label: '标记为待办', icon: 'clipboard-list', onSelect: () => last.set('todo') },
               { type: 'separator' },
               {
-                label: '删除',
+                label: '删除…',
                 icon: 'trash',
                 destructive: true,
                 onSelect: () => {
@@ -261,6 +264,40 @@ export function ContextMenuUsage() {
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
+  )
+}
+```
+
+### 每个窗口挂一次 ContextMenuHost
+
+ContextMenuHost 画右键菜单和随后的确认，和 ToastHost 一样挂在窗口的根上。单窗口应用挂一次就够；多窗口应用在每个窗口的 OverlayScope 里各挂一次，菜单弹在指针所在的窗口，窗口没挂时弹在主窗口。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { ContextMenuHost, openContextMenu, OverlayScope, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+
+export function ContextMenuHostUsage() {
+  const last = signal('')
+  return (
+    <OverlayScope class="self-stretch gap-2">
+      <View
+        testID="demo-host-target"
+        class="w-64 px-4 py-3 rounded-xl bg-card border border-border"
+        onContextMenu={(e) =>
+          void openContextMenu(
+            [
+              { label: '复制工单号', icon: 'copy', onSelect: () => last.set('复制工单号') },
+              { label: '在新窗口打开', icon: 'external-link', onSelect: () => last.set('在新窗口打开') },
+            ],
+            e.pagePosition,
+          )
+        }
+      >
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>这一块当作一个窗口，在这里右键</Text>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <ContextMenuHost />
+    </OverlayScope>
   )
 }
 ```
@@ -291,14 +328,103 @@ export function DropdownMenuValue() {
       selectLike
       items={() => [
         { type: 'heading', label: '接待状态' },
-        ...PRESENCES.map((p) => ({ label: p.label(), leading: <PresenceDot kind={p.kind} label="" />, checked: value() === p.value, onSelect: () => value.set(p.value) })),
+        ...PRESENCES.map((p) => ({ label: p.label(), leading: <PresenceDot kind={p.kind} />, checked: value() === p.value, onSelect: () => value.set(p.value) })),
       ]}
       trigger={(open) => (
-        <Button variant="ghost" pressed={open()} expanded={open()} icon={() => <PresenceDot kind={current().kind} label="" />} trailingIcon="chevron-down">
+        <Button
+          variant="ghost"
+          pressed={open()}
+          expanded={open()}
+          icon={() => <PresenceDot kind={current().kind} />}
+          trailingIcon="chevron-down"
+          accessibilityLabel={`接待状态：${current().label()}`}
+        >
           {current().label()}
         </Button>
       )}
     />
+  )
+}
+```
+
+### 很长的菜单
+
+项多到放不下时，菜单在里面滚动，还能往下滚的那一边淡出；打开时已勾选的一项滚到眼前，方向键走到的行跟着滚进来。文字放不下的行省略，悬停看全文。DropdownMenu、MenuContent 和右键菜单都这样。
+
+手机：菜单不超出安全区，行在里面滚动；进了子菜单，返回行不跟着滚。长按卡片打开的是同一份菜单。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, IconButton, LongPressMenu, MenuContent, openContextMenu, Popover, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+const QUEUES: readonly (() => string)[] = [
+  () => '开户咨询',
+  () => '身份核验',
+  () => '跨境汇款到账时间查询（含节假日顺延与中转行扣费说明）',
+  () => '入金',
+  () => '出金',
+  () => '换汇',
+  () => '股票',
+  () => '基金',
+  () => '期权',
+  () => '债券',
+  () => '新股',
+  () => '融资',
+  () => '行情',
+  () => '结单',
+  () => '税务',
+  () => '活动',
+  () => '登录',
+  () => '故障',
+  () => '投诉',
+  () => '其他',
+]
+
+export function DropdownMenuLong() {
+  const open = signal(false)
+  const queue = signal('16')
+  const items = () => QUEUES.map((label, i) => ({ label: label(), checked: queue() === String(i), onSelect: () => queue.set(String(i)) }))
+  const target = () => (
+    <View class="w-64 px-4 py-3 rounded-xl bg-card border border-border">
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>{TOUCH ? '长按转接到队列' : '右键转接到队列'}</Text>
+    </View>
+  )
+  return (
+    <View class="gap-3">
+      <View class="flex-row flex-wrap items-center gap-3">
+        <DropdownMenu
+          testID="demo-long-dropdown"
+          align="start"
+          items={items}
+          trigger={(shown) => (
+            <Button testID="demo-long-dropdown-trigger" variant="outline" trailingIcon="chevron-down" expanded={shown()} pressed={shown()}>
+              转接到队列
+            </Button>
+          )}
+        />
+        <Popover
+          open={open()}
+          onOpenChange={(next) => open.set(next)}
+          flush
+          trigger={({ open: shown, ref }) => (
+            <IconButton testID="demo-long-content-trigger" icon="list" label="选择队列" pressed={shown()} expanded={shown()} tooltip={shown() ? null : undefined} viewRef={ref} />
+          )}
+        >
+          <MenuContent
+            testID="demo-long-content"
+            width={220}
+            value={queue()}
+            entries={QUEUES.map((label, i) => ({ label: label(), value: String(i) }))}
+            onSelect={(item) => item.value && queue.set(item.value)}
+            onClose={() => open.set(false)}
+          />
+        </Popover>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`当前队列：${QUEUES[Number(queue())]()}`}</Text>
+      </View>
+      {TOUCH
+        ? <LongPressMenu testID="demo-long-press" items={items}>{target()}</LongPressMenu>
+        : <View testID="demo-long-context" onContextMenu={(e) => void openContextMenu(items(), e.pagePosition)}>{target()}</View>}
+    </View>
   )
 }
 ```
@@ -316,6 +442,7 @@ export function DropdownMenuHover() {
   return (
     <DropdownMenu
       openOnHover
+      align="start"
       trigger={(open) => <IconButton icon="more" label="更多操作" pressed={open()} expanded={open()} tooltip={open() ? null : undefined} />}
       items={() => [
         { label: '查看详情', icon: 'eye', onSelect: () => {} },
@@ -356,8 +483,8 @@ export function MenuContentUsage() {
           entries={[
             { type: 'heading', label: '会话' },
             { label: '标记待处理', icon: 'history', shortcut: '⌘P' },
-            { label: '转接', icon: 'reply' },
-            { label: '导出记录', icon: 'download', disabled: true },
+            { label: '转接…', icon: 'reply' },
+            { label: '导出记录…（无权限）', icon: 'download', disabled: true },
             { type: 'separator' },
             { testID: 'demo-menuc-end', label: '结束会话', icon: 'close', destructive: true },
           ]}
@@ -408,7 +535,7 @@ export function MenuContentCheckable() {
           ...APPEARANCES.map((a) => ({ label: a.label(), icon: a.icon, checked: appearance() === a.value, onSelect: () => appearance.set(a.value) })),
           { type: 'separator' },
           { type: 'heading', label: '主题色' },
-          { label: '青', swatch: token('brand') as string, checked: skin() === 'teal', onSelect: () => skin.set('teal') },
+          { label: '青', swatch: '#00a3a3', checked: skin() === 'teal', onSelect: () => skin.set('teal') },
           { label: '中性', swatch: token('foreground') as string, checked: skin() === 'neutral', onSelect: () => skin.set('neutral') },
         ]}
       />
@@ -470,7 +597,7 @@ export function MenuContentValue() {
 
 - 触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写动作（「行操作」）。
 - MenuContent 在浮层内用方向键移动，输入首字母可跳到匹配项。可勾选项使用 menuitemcheckbox 角色，读屏会报告 checked 状态。
-- 勾选项读作 checked；没有 onSelect 的普通项读作禁用。
+- 勾选项读作 checked，不能打勾的动作不报勾选状态；没有 onSelect 的普通项读作禁用。
 - 组标题必须显式写 type: 'heading'，读屏与键盘都跳过它。
 
 ## 该用 / 不该用
@@ -478,7 +605,8 @@ export function MenuContentValue() {
 **该用**
 
 - 危险项标红（destructive）放最后，前面加分隔线
-- 暂时不能选的项写 disabledReason，不把原因拼进 label
+- 还要再选、再确认的动作在名字后面加「…」（「转接…」「删除…」）
+- 暂时不能选的项写 disabledReason，不把原因拼进 label；一直用不上的干脆不出现
 - 组标题显式写 heading
 - 快捷键写在 shortcut，不拼进 label
 - 自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT
@@ -498,8 +626,8 @@ export function MenuContentValue() {
 | `trigger` * | `JSX.Element \| ((open: () => boolean) => JSX.Element)` | — | 触发器（一般是一枚 IconButton），按下开合。写成函数时拿到「菜单开着吗」：开着时把触发器的悬停提示收起 （NSH 不会替你收，提示会压在菜单第一行上，FINDINGS 49）。只调用一次，open 是读值函数，不会因开合重建触发器 |
 | `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次打开时取值；`{ type: 'separator' }` 是分隔线，`{ type: 'heading' }` 是组标题；没有 onSelect 的普通项是禁用行 |
 | `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | — | 弹层落在触发器哪一侧，默认下 |
-| `align` | `'start' \| 'center' \| 'end'` | — | 与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界 |
-| `offset` | `number` | — |  |
+| `align` | `'start' \| 'center' \| 'end'` | — | 与触发器对齐，默认 end：这类菜单多在窗口右侧，靠右不出界；触发器在左边时给 start |
+| `offset` | `number` | — | 菜单离触发器多远，默认 4（手机 6） |
 | `openOnHover` | `boolean` | — | 指针停在触发器上 150ms 也展开（表格行尾「更多」）；悬停开着时再点触发器不收起 |
 | `selectLike` | `boolean` | — | 触发器显示当前值、选中写回这个值（顶栏在线状态）时给，让菜单按钮表现得像选择框：按下拉对齐铁规摆——浮层左沿贴触发器左沿，选项从菜单左边排（不为对齐值加缩进）； 浮层按内容定宽（不窄于触发器），不为贴住触发器把选项收窄截断：右边放不下整宽就改右沿对齐（dropdownFit.ts），这时 align 不再起作用。 触发器写成函数、里面是一枚 Button（它报上自己的位置与宽，并按最长的可选项留宽；字段式按钮的行尾勾对着上下箭头）。纯动作菜单（更多、导出）不给。 只承诺 Button 的 xs–lg 尺寸、非 inline、非 accent；inline / accent 开发期提示并退回 align。 只在桌面生效：触控端是锚在触发器旁的触控菜单，行高 44 |
 | `valueFontSize` | `number` | `13` | 触发器里当前值的字号，按它估最长可选项的宽来给触发器留宽（selectLike 时，只在桌面生效）。触发器文字不是 13 号时给（TitleSelect 的 panel 档 16） |
@@ -513,7 +641,7 @@ export function MenuContentValue() {
 |---|---|---|---|
 | `entries` * | `readonly MenuContentEntry[]` | — | 项：普通项、组标题、分隔线、勾选项 |
 | `onSelect` | `(item: MenuContentItem) => void` | — | 选了一项（项自己的 `onSelect` 先跑） |
-| `closeOnSelect` | `boolean` | `true` | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
+| `closeOnSelect` | `boolean` | — | 选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责） |
 | `onClose` | `() => void` | — | 选完收起（`closeOnSelect` 为 true 时）：一般是把外面 Popover 的 `open` 设成 false，焦点由 Popover 交回触发器 |
 | `value` | `string \| readonly string[]` | — | 勾选值：单选给一个值，多选给数组；项的 `value` 命中就打勾 |
 | `width` | `number` | — | 宽度（pt）；不给时随外面的面 |
@@ -528,10 +656,11 @@ export function MenuContentValue() {
 |---|---|---|---|
 | `items` * | `() => readonly DropdownEntry[]` | — | 菜单项，每次长按时取值；全是假值（没有可选项）时长按不响应 |
 | `class` | `string` | — | 外层的布局类：依赖兄弟顺序的样式（`border-b last:border-b-0` 这类分隔线）写在这里，不写在 children 上 |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 包着内容的那一层的 testID；菜单是 `touch-menu`，菜单外面点了收起的那层是 `touch-menu-scrim` |
 | `placement` | `'top' \| 'bottom'` | `'bottom'` | 菜单落在内容哪一侧，默认下（放不下换到上） |
-| `scrim` | `boolean` | `true` | 是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起 |
-| `inverse` | `boolean` | — | 菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开 |
+| `variant` | `'dimmed' \| 'inverse'` | `'dimmed'` | 外观： `dimmed` 压暗内容以外的屏幕，菜单是玻璃面； `inverse` 不压暗，菜单反色（浅色模式深底白字、深色模式浅底黑字），用在聊天消息这类整屏都是内容的地方，靠反色和背景拉开。 两种都是点外面收起 |
+| `scrim` | `boolean` | `true` | 已弃用，用 `variant`：`scrim={false} inverse` 就是 `variant="inverse"` |
+| `inverse` | `boolean` | — | 已弃用，用 `variant="inverse"` |
 | `anchor` | `() => ViewRef \| undefined` | — | 留亮与定位的锚点：默认是整个内容；给了就按这个视图量位置（聊天消息只亮气泡，不亮整行留白，iOS 上下文菜单的样子）。 长按仍由外层整块接，锚点只决定亮哪一块、菜单贴着谁 |
 | `anchorRadius` | `number \| CornerRadii` | — | 留亮那块的圆角（压暗层在它四角绕开），默认 0；气泡这类四角不一的给四个角（nacre-ui/chat 的 bubbleRadii） |
 | `anchorDecor` | `() => JSX.Element \| undefined` | — | 叠在蒙层上、与锚点同位同大的装饰（伸出锚点框外、本该一起亮的部分，如角标），长按时取值 |

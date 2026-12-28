@@ -12,6 +12,7 @@ import { ApiSection } from './gallery/ApiSection'
 import { ComponentDocPage, GuideDocPage } from './gallery/DocPage'
 import type { DocNav } from './gallery/DocPage'
 import { ReadingPane, readingScroll } from './gallery/ReadingPane'
+import { visibleRange } from './gallery/tiles/TileStage'
 import type { ReadingNav } from './gallery/ReadingPane'
 import { GalleryToolbar, type Scheme } from './gallery/GalleryToolbar'
 import { Overview } from './gallery/Overview'
@@ -47,7 +48,7 @@ function Rules(props: { title: string; tone: 'success' | 'destructive'; items: s
         <Tag tone={props.tone} label={props.title} />
       </View>
       <Each of={props.items} key={(item) => item}>
-        {(item) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{item()}</Text></View>}
+        {(item) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{item()}</Text></View>}
       </Each>
     </Card>
   )
@@ -161,7 +162,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
     navigate(key)
   }
   return (
-    <View testID="ui-gallery" class="flex-1 bg-background">
+    <View testID="ui-gallery" class="flex-1 bg-background antialiased">
     {desktop ? <GalleryToolbar scheme={props.scheme} leading={desktop.navigation({
       current, onNavigate: focusPage, collapsed: sidebarCollapsed, toggle: toggleSidebar,
     })} /> : null}
@@ -170,7 +171,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
     }}>
       <If when={narrow()} else={
       <View class={desktop ? 'bg-sidebar border-r border-border' : 'm-2 rounded-xl bg-sidebar border border-border overflow-hidden'}>
-      <Sidebar collapsed={sidebarCollapsed()} testID="gallery-shell-nav">
+      <Sidebar variant={sidebarCollapsed() ? 'collapsed' : 'default'} testID="gallery-shell-nav">
         <FocusRegion id="gallery-nav" order={1} class="flex-1 min-h-0" entry={navEntry}>
         <If when={!!desktop && current() === 'catalog'} else={
         <View class="flex-1 min-h-0">
@@ -185,7 +186,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
               searchNav()
             }}>
               <SearchField testID="gallery-nav-search" inputRef={(node) => (navSearch = node)} size="md" variant="filled"
-                trailing={<If when={!query()}><Kbd bare>⌘ K</Kbd></If>} value={query()} onChange={query.set}
+                trailing={<If when={!query()}><Kbd variant="plain">⌘ K</Kbd></If>} value={query()} onChange={query.set}
                 placeholder={g('搜索组件')} accessibilityLabel={g('搜索组件')} onSubmit={() => {
                   const first = results()[0]
                   if (first) { navigate(first.key); navItems.get(first.key)?.focus() }
@@ -207,7 +208,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
           <Each of={[...GROUPS]} key={(group) => group}>
             {(group) => (
               <If when={PAGES.some((p) => p.group === group() && match(p))}>
-                <SidebarGroup testID={`gallery-group-${group()}`} title={g(group())} collapsed={sidebarCollapsed()}
+                <SidebarGroup testID={`gallery-group-${group()}`} title={g(group())}
                   collapsible={!query().trim()} open={groupOpen(group())} onOpenChange={() => toggleGroup(group())}
                   expandLabel={tx('展开', 'Expand', '展開', '展開') + ' ' + g(group())}
                   collapseLabel={tx('收起', 'Collapse', '折りたたむ', '收合') + ' ' + g(group())}>
@@ -217,7 +218,6 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
                         testID={`gallery-go-${p().key}`}
                         buttonRef={(node) => navItems.set(p().key, node)}
                         icon={p().icon}
-                        collapsed={sidebarCollapsed()}
                         label={pageLabel(p().key, p().label)}
                         selected={highlighted() === p().key}
                         // 画廊：↑↓ 直接切页（像 Finder 侧栏）
@@ -286,7 +286,9 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
                 const reading = readingScroll()
                 return (
                   <ReadingPane nav={navigation} label={pageLabel(p.key, p.label)} scroll={reading}>
-                    <Scroll testID="gallery-scroll" class="flex-1" scrollbar={scrollbarTheme()} ref={reading.ref} onLayout={reading.onLayout} onScroll={reading.onScroll} scrollEventThrottle={50}>
+                    <Scroll testID="gallery-scroll" class="flex-1" scrollbar={scrollbarTheme()} ref={reading.ref} scrollEventThrottle={50}
+                      onLayout={(e) => { reading.onLayout(e); visibleRange.set({ top: 0, height: e.bounds.size.height }) }}
+                      onScroll={(e) => { reading.onScroll(e); visibleRange.set({ top: e.offset.y, height: e.size.height }) }}>
                       <View class="p-5 gap-6">
                         {desktop?.render(p, focusPage, narrow) ?? (p.key === 'overview' ? <Overview onNavigate={focusPage} /> : <PageHeader page={p} />)}
                         <Each of={p.sections} key={(_, index) => index}>

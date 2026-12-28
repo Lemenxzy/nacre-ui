@@ -6,9 +6,10 @@ import { Tag } from './Tag'
 import type { TagTone } from './Tag'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { estimateTextWidth } from './HelpTip'
+import { fullText } from './fullText'
 import { uiText } from '../text'
 
-/** 节点圆点的颜色：default 次要字色；strong 主题强调色 brand-strong（最新一条 / 当前进展，带出主题，对白底 ≥ 3:1，component-standard §15 D3）；muted 三级字色；subtle 空心圈（control-border 描边，对底 ≥ 3:1；不抢眼的历史，靠空心而不是浅色区分）；success / warning / destructive 状态。
+/** 节点圆点的颜色：default 次要字色；strong 主题强调色 brand-strong（最新一条 / 当前进展，带出主题，对白底 ≥ 3:1，component-standard §15 D3）；muted 三级字色；subtle 空心圈（control-border 描边，对底 ≥ 3:1；不抢眼的历史，靠空心而不是浅色区分）；success / warning / destructive 状态，success 和步骤的 done 是同一种绿。
  * 步骤类（审批流程）：done 已完成（实心成功色圆 + 勾）；current 当前所处（品牌色细环 + 实心点，读屏报当前步骤）；end 流程终点（空心圈）；failed 驳回 / 终止（实心危险色圆 + 叉）。四者 14 见方，用了任一个时整列圆点按 14 宽居中，其余圆点不变 */
 export type TimelineMarker = 'default' | 'strong' | 'muted' | 'subtle' | 'success' | 'warning' | 'destructive' | 'done' | 'current' | 'end' | 'failed'
 
@@ -24,7 +25,7 @@ export type TimelineItem = {
   title?: JSX.Element | string
   /** 正文；纯文字按 12pt 前景色排，要多行、标签、强调时传 JSX（首行用 text-small 和圆点对齐）。有 title 时可省 */
   content?: JSX.Element | string
-  /** 正文首行的行高，默认 16（text-small 一行）；首行里有 20 高的标签这类更高的内容时给实际行高，圆点与时间按它居中。时间在上方时不用 */
+  /** 正文首行的行高，默认 16，手机 20（text-small 一行）；首行里有 20 高的标签这类更高的内容时给实际行高，圆点与时间按它居中。时间在上方时不用 */
   firstLineHeight?: number
   /** 进行中 / 当前所处的节点：圆点外加一圈同色细环，读屏报当前步骤（current: step） */
   current?: boolean
@@ -49,6 +50,13 @@ export type TimelineProps = {
    * 折起时第 N 条下面不画连线。不给不折
    */
   collapseAfter?: number
+  /**
+   * 最后一项下面还有：照样画向下的连线、留出两项之间的间距，和下一个 `Timeline` 接上。分页加载时最后一页到了再去掉；
+   * 虚拟列表一行放一个只有一项的 `Timeline` 时，除了最后一行都给。时间列和圆点列各行要一样宽，线才对得上：
+   * 时间在左时给同一个 `timeWidth`，步骤类圆点（done / current / end / failed）和普通圆点不混用。
+   * 只管竖排；超过 `collapseAfter` 能折起时下面是切换行，不起作用
+   */
+  continues?: boolean
   /** 折叠时一开始是否展开，默认否 */
   defaultExpanded?: boolean
   /** 展开 / 收起切换时回调 */
@@ -56,15 +64,23 @@ export type TimelineProps = {
   /**
    * horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐；
    * 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、
-   * 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、size 只管竖排
+   * 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、continues、size 只管竖排
    */
   orientation?: 'vertical' | 'horizontal'
   /** 横排连线：fill（默认）撑满步骤间的空白，可带 gap 说明；compact 每段 20 宽、放不下就折行（卡片头里的阶段条） */
   connector?: 'fill' | 'compact'
+  /** 测试用的标识，挂在整条时间线上；每一条用它自己的 testID */
   testID?: string
 }
 
 const STEP_MARKERS: readonly TimelineMarker[] = ['done', 'current', 'end', 'failed']
+
+/** 正文首行（TEXT_SIZE.small）的行高：竖排时圆点在首行里居中 */
+const LINE = TOUCH ? 20 : 16
+/** 时间（TEXT_SIZE.caption）的行高：时间在上方时圆点在这一行里居中 */
+const TIME_LINE = 16
+/** 横排每一步的首行高 */
+const STEP_LINE = 20
 
 const STEP_CLASS: Partial<Record<TimelineMarker, string>> = {
   done: 'w-3.5 h-3.5 rounded-full items-center justify-center bg-success-strong',
@@ -78,8 +94,8 @@ const DOT: Record<TimelineMarker, string> = {
   strong: 'bg-brand-strong',
   muted: 'bg-text-tertiary',
   subtle: 'bg-transparent border border-control-border',
-  // 成功 / 警示点用状态点色（浅色压深到对白 ≥ 3:1；success / warning 原色只有 2.4 / 1.9:1，2026-11-27 组件交互复评）
-  success: 'bg-presence-online',
+  // 原色对白底只有 2.4:1、1.9:1（2026-11-27 组件交互复评）：成功用和 done 同一个的 success-strong，警示用状态点色
+  success: 'bg-success-strong',
   warning: 'bg-presence-break',
   destructive: 'bg-destructive',
   done: '',
@@ -88,15 +104,13 @@ const DOT: Record<TimelineMarker, string> = {
   failed: '',
 }
 
-/**
- * 当前项：圆点外加一圈同色细环（步骤条的「当前步」）——形状上和普通节点分开；原先的 25% 淡光晕对白底只有 1.24:1，看不出来
- */
+/** 当前项：圆点外 1 的缝、1.5 的同色环，形状上和普通节点分开（原先的 25% 淡光晕对白底只有 1.24:1，看不出来） */
 const CURRENT_RING: Record<TimelineMarker, string> = {
   default: 'border-text-secondary',
   strong: 'border-brand-strong',
   muted: 'border-text-tertiary',
   subtle: 'border-control-border',
-  success: 'border-presence-online',
+  success: 'border-success-strong',
   warning: 'border-presence-break',
   destructive: 'border-destructive',
   done: '',
@@ -104,6 +118,11 @@ const CURRENT_RING: Record<TimelineMarker, string> = {
   end: '',
   failed: '',
 }
+
+/** 当前项的环：6 的圆点、两侧各 1 的缝、1.5 的环，共 11，比 10 宽的列每边出去 0.5，圆点、环、连线仍是一条中线 */
+const RING = { width: 11, height: 11, top: -0.5, left: -0.5 }
+/** 步骤类 current 的点：14 的圆环里留同样 1 的缝 */
+const STEP_DOT = { width: 9, height: 9 }
 
 /** 标签 18 高，放进首行高（16）的槽里居中：首行不被撑高，圆点仍对齐首行中线 */
 function StepTag(props: { tag: TimelineTag; height: number }) {
@@ -120,20 +139,24 @@ function Marker(props: { marker: TimelineMarker; current: boolean; testID?: stri
     <If
       when={step()}
       else={
-        <View testID={props.testID} class="w-2.5 h-2.5 rounded-full items-center justify-center" classList={{ [`border-[1.5px] ${CURRENT_RING[props.marker]}`]: props.current }}>
+        <View testID={props.testID} class="w-2.5 h-2.5 items-center justify-center">
+          <If when={props.current}>
+            <View class={`absolute rounded-full border-[1.5px] ${CURRENT_RING[props.marker]}`} style={RING} />
+          </If>
           <View class={`w-1.5 h-1.5 rounded-full ${DOT[props.marker]}`} />
         </View>
       }
     >
       <View testID={props.testID} class={step()}>
+        {/* 勾和叉用页面底色：深色主题的绿、红偏亮，白字只有 2.2:1，深字 ≥ 4.5:1 */}
         <If when={props.marker === 'done'}>
-          <Icon name="check" size={12} color="primary-solid-foreground" />
+          <Icon name="check" size={12} color="background" />
         </If>
         <If when={props.marker === 'failed'}>
-          <Icon name="close" size={12} color="primary-solid-foreground" />
+          <Icon name="close" size={12} color="background" />
         </If>
         <If when={props.marker === 'current'}>
-          <View class={`w-1.5 h-1.5 rounded-full ${DOT.current}`} />
+          <View class={`rounded-full ${DOT.current}`} style={STEP_DOT} />
         </If>
       </View>
     </If>
@@ -149,7 +172,7 @@ const MIN_LINE = 8
 const CONNECTOR_MARGIN = 12
 
 /**
- * 横排步骤条：圆点 + 标题（+ tag）一行，content 在下；连线在两步之间（fill 撑满并可带 gap 说明，compact 定宽 20、可折行）。
+ * 横排步骤条：圆点 + 标题（+ tag）一行，content 在下，没有标题时 content 就在圆点这一行；连线在两步之间（fill 撑满并可带 gap 说明，compact 定宽 20、可折行）。
  * compact 折行时连线与它后面那一步是一个整体一起换行，不会单独剩一段横线在行首或行尾。
  * fill 在容器放不下（手机宽度）时自动退成折行排法：连线收成短线、说明留在线中间，和后一步一起换行，不溢出容器
  */
@@ -181,9 +204,16 @@ function HorizontalTimeline(props: TimelineProps) {
       <Each of={props.items} key={(item) => item.id}>
         {(item, index) => {
           const marker = () => item().marker ?? 'default'
-          const line = () => (reachedMarker(marker()) ? 'bg-presence-online' : 'bg-border')
+          const line = () => (reachedMarker(marker()) ? 'bg-success-strong' : 'bg-border')
           const gap = () => (index() > 0 ? props.items[index() - 1]?.gap : undefined)
+          const titled = () => item().title !== undefined
           const labelled = () => item().content !== undefined
+          const body = () => (
+            <If when={typeof item().content === 'string'} else={item().content as JSX.Element}>
+              <Text class={`${TEXT_SIZE.small} text-foreground`}>{item().content as string}</Text>
+            </If>
+          )
+          const full = fullText(() => { const title = item().title; return typeof title === 'string' ? title : undefined })
           // 折行排法里只有 fill 退下来的才带说明（compact 本来不放说明）
           const wrapGap = () => (fill() ? gap() : undefined)
           const lineID = (part: string) => (props.testID ? `${props.testID}-line-${index()}-${part}` : undefined)
@@ -195,27 +225,23 @@ function HorizontalTimeline(props: TimelineProps) {
               classList={{ 'shrink-0': spread(), 'shrink min-w-0': !spread() }}
               onLayout={spread() ? (e) => measure(item().id, e.bounds.size.width) : undefined}
             >
-              <View class="h-5 min-w-0 flex-row items-center gap-2">
-                <View class="shrink-0 items-center justify-center" style={{ width: column() }}>
+              <View class="min-w-0 flex-row gap-2" classList={{ 'h-5 items-center': titled(), 'items-start': !titled() }}>
+                <View class="h-5 shrink-0 items-center justify-center" style={{ width: column() }}>
                   <Marker marker={marker()} current={item().current === true} testID={item().testID ? `${item().testID}-dot` : undefined} />
                 </View>
+                {/* 没有标题：正文就在圆点这一行，折行时圆点仍对着第一行 */}
+                <If when={!titled() && labelled()}>
+                  <View class="shrink min-w-0 gap-0.5" style={{ paddingTop: Math.max(0, (STEP_LINE - (item().firstLineHeight ?? LINE)) / 2) }}>{body()}</View>
+                </If>
                 <If when={typeof item().title === 'string'} else={item().title as JSX.Element}>
-                  <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': labelled() || pendingMarker(marker()), 'text-foreground': !labelled() && !pendingMarker(marker()) }}>
+                  <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.small}`} tooltip={full.tip()} onTextLayout={full.onTextLayout} classList={{ 'text-muted-foreground': labelled() || pendingMarker(marker()), 'text-foreground': !labelled() && !pendingMarker(marker()) }}>
                     {item().title as string}
                   </Text>
                 </If>
-                <If when={item().title !== undefined && item().tag}>{(tag) => <StepTag tag={tag() as TimelineTag} height={20} />}</If>
+                <If when={item().tag}>{(tag) => <StepTag tag={tag() as TimelineTag} height={STEP_LINE} />}</If>
               </View>
-              <If when={labelled()}>
-                <View class="flex-row items-start gap-2" style={{ paddingLeft: column() + 8 }}>
-                  <View class="shrink min-w-0 gap-0.5">
-                    <If when={typeof item().content === 'string'} else={item().content as JSX.Element}>
-                      <Text class={`${TEXT_SIZE.small} text-foreground`}>{item().content as string}</Text>
-                    </If>
-                  </View>
-                  {/* 没有标题时标签跟在正文后面（同竖排，TimelineTag 的约定） */}
-                  <If when={item().title === undefined && item().tag}>{(tag) => <StepTag tag={tag() as TimelineTag} height={16} />}</If>
-                </View>
+              <If when={titled() && labelled()}>
+                <View class="min-w-0 gap-0.5" style={{ paddingLeft: column() + 8 }}>{body()}</View>
               </If>
             </View>
           )
@@ -267,7 +293,7 @@ function HorizontalTimeline(props: TimelineProps) {
 }
 
 /**
- * 时间轴：只管节点圆点和连线（末项无连线），正文由调用方给。圆点停在首行（time 在上方时是时间行，否则是正文首行；
+ * 时间轴：只管节点圆点和连线（末项无连线，`continues` 时有），正文由调用方给。圆点停在首行（time 在上方时是时间行，否则是正文首行；
  * timePlacement="start" 时时间在左列，与正文首行同高）的垂直中线上，正文多行时连线跟着拉长。
  */
 export function Timeline(props: TimelineProps) {
@@ -303,9 +329,10 @@ function verticalTimeline(props: TimelineProps, expanded: Signal<boolean>) {
     <View testID={props.testID} role="list">
       <Each of={shown()} key={(item) => item.id}>
         {(item, index) => {
-          const last = () => index() === shown().length - 1
+          // 最后一项：下面没有要接的才不画连线
+          const last = () => index() === shown().length - 1 && (props.continues !== true || foldable())
           const marker = () => item().marker ?? 'default'
-          const line = () => item().firstLineHeight ?? 16
+          const line = () => item().firstLineHeight ?? LINE
           const above = () => !start() && !!item().time
           const current = () => item().current === true || marker() === 'current'
           return (
@@ -323,12 +350,11 @@ function verticalTimeline(props: TimelineProps, expanded: Signal<boolean>) {
                 </View>
               </If>
               <View class="items-center" style={{ width: column() }}>
-                {/* 首行高：时间在上方时是 caption 14，否则 small 16；圆点在其中居中 */}
-                <View class="items-center justify-center" classList={{ 'h-3.5': above() }} style={above() ? { width: column() } : { width: column(), height: line() }}>
+                <View class="items-center justify-center" style={{ width: column(), height: above() ? TIME_LINE : line() }}>
                   <Marker marker={marker()} current={item().current === true} testID={item().testID ? `${item().testID}-dot` : undefined} />
                 </View>
                 <If when={!last()}>
-                  <View class="flex-1 w-px mt-0.5 bg-border" />
+                  <View testID={item().testID ? `${item().testID}-line` : undefined} class="flex-1 w-px mt-0.5 bg-border" />
                 </If>
               </View>
               <View class="flex-1 min-w-0 gap-0.5" classList={{ 'pb-2.5': !last() && !md(), 'pb-3': !last() && md() }}>
@@ -352,7 +378,7 @@ function verticalTimeline(props: TimelineProps, expanded: Signal<boolean>) {
                         <Text class={`${TEXT_SIZE.small} text-foreground`}>{item().content as string}</Text>
                       </If>
                     </View>
-                    <If when={item().title === undefined && item().tag}>{(tag) => <StepTag tag={tag() as TimelineTag} height={above() ? 16 : line()} />}</If>
+                    <If when={item().title === undefined && item().tag}>{(tag) => <StepTag tag={tag() as TimelineTag} height={above() ? LINE : line()} />}</If>
                   </View>
                 </If>
               </View>

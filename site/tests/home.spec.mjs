@@ -19,6 +19,7 @@ for (const en of [false, true]) {
       await expect(page.locator(`.ai-links a[href="/${file}"]`)).toBeVisible()
       expect(await (await request.get('/' + file)).text()).toBe(readFileSync('../docs/' + file, 'utf8'))
     }
+    await expect(page.locator('.home-catalog').getByRole('link', { name: en ? 'All components' : '全部组件' })).toHaveAttribute('href', prefix + '/components/')
     await page.locator('.category-link').first().click()
     await expect(page.locator('.catalog-layout section:target')).toBeVisible()
   })
@@ -220,8 +221,10 @@ test('欢迎语实时预览，撤销区分当前草稿和已保存版本', async
   await agent.fill('Iris')
   await message.fill('Welcome aboard.')
   await save.click()
-  await expect(card.getByTestId('site-button-sample').getByText('2', { exact: true })).toBeVisible()
+  const hint = card.getByTestId('demo-reply-hint')
+  await expect(hint).toHaveText('No new changes')
   await message.fill('Draft')
+  await expect(hint).toHaveText('Saved versions 2')
   await undo.click()
   await expect(message).toHaveValue('Welcome aboard.')
   await expect(agent).toHaveValue('Iris')
@@ -374,33 +377,57 @@ test('浏览器没有 WebGL 时显示静态封面，文档和代码仍可使用'
   await expect(page.locator('.home-lab').getByRole('link', { name: '查看 API' })).toHaveAttribute('href', '/zh-cn/components/select/')
 })
 
-test('精选折线图随指针更新，点流光直接到对应示例', async ({ page }) => {
+test('看板停在 16:00，指针和方向键换小时，图下的读数跟着换，切到昨天整块换数', async ({ page }) => {
   await page.goto('/zh-cn/')
   const featured = page.locator('.home-featured')
-  const hour = featured.locator('.plot-readout text').first()
-  await expect(hour).toHaveText('15:00')
-  await featured.locator('.volume-plot').hover({ position: { x: 2, y: 50 } })
-  await expect(hour).toHaveText('00:00')
-  await expect(featured.locator('[data-ratio]')).toHaveText('61 / 82')
-  await featured.locator('.volume-plot').press('ArrowRight')
-  await expect(hour).toHaveText('01:00')
-  await expect(featured.locator('[data-volume]')).toHaveText('104')
-  await expect(featured.locator('.insight-value b')).toHaveText('23')
-  await featured.getByRole('link', { name: /Shimmer/ }).click()
-  await expect(page.locator('h3:target')).toContainText('Shimmer')
+  const plot = featured.getByRole('slider', { name: '按小时查看会话量与满意度' })
+  const read = featured.locator('.board-read')
+  await expect(read).toContainText('16:00')
+  await expect(read).toContainText('▼ 低于目标 4 个百分点')
+  const box = await plot.boundingBox()
+  await plot.hover({ position: { x: 45, y: box.height / 2 } })
+  await expect(read).toContainText('08:00')
+  await expect(read).toContainText('高于目标 7 个百分点')
+  await plot.press('ArrowRight')
+  await expect(plot).toHaveAttribute('aria-valuetext', '09:00 会话量 48 网页 19 应用内 14 电话 10 邮件 5 满意度 91% 高于目标 6 个百分点')
+  await plot.press('End')
+  await expect(plot).toHaveAttribute('aria-valuenow', '11')
+  await featured.getByRole('button', { name: '昨天' }).click()
+  await expect(featured.locator('[data-kpi=volume] b')).toHaveText('686')
+  await expect(read).toContainText('19:00')
+  await expect(featured.getByRole('img', { name: /渠道占比 网页 39%/ })).toBeVisible()
+  // 名次跟着换：昨天 Leo 第一，只有 Alex 没达标
+  const top = async (name) => (await featured.locator(`[data-agent=${name}]`).boundingBox()).y
+  await expect.poll(async () => await top('Leo') < await top('Maya')).toBe(true)
+  await expect(featured.locator('[data-agent][data-miss]')).toHaveText(/Alex.*80%.*低于目标/)
+  await featured.getByRole('link', { name: '全部图表' }).click()
+  await expect(page).toHaveURL(/\/zh-cn\/components\/#/)
+  await expect(page.locator('[data-key=combo-chart]')).toBeVisible()
+  await expect(page.locator('[data-key=button]')).toBeHidden()
 })
 
-test('减少动态效果时演示默认静止，手动播放后可用键盘接管', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/zh-cn/')
-  const plot = page.getByRole('slider', { name: '按小时查看会话量' })
-  await plot.scrollIntoViewIfNeeded()
-  await expect(plot).toHaveAttribute('aria-valuenow', '15')
-  await page.getByRole('button', { name: '播放演示' }).click()
-  await expect(page.getByRole('button', { name: '暂停演示' })).toBeVisible()
-  await plot.press('End')
-  await expect(plot).toHaveAttribute('aria-valuetext', '23:00, 282')
-  await expect(page.getByRole('button', { name: '播放演示' })).toBeVisible()
+// 四格一排时：半屏窗口、横放平板，和刚放得下右栏的宽度
+test('看板的四个指标在 912、1024、1240 宽时，都在自己的格子里，不挤进留白', async ({ page }) => {
+  for (const locale of ['zh-cn', 'zh-hk', 'en', 'ja']) {
+    await page.goto(`/${locale}/`)
+    const board = page.locator('.home-featured')
+    for (const day of [0, 1]) {
+      await board.locator(`[data-day="${day}"]`).click()
+      await expect(board.locator('[data-kpi=volume] b')).toHaveText(day ? '686' : '776')
+      for (const width of [912, 1024, 1240]) {
+        await page.setViewportSize({ width, height: 900 })
+        const outside = await board.locator('.board-kpi').evaluateAll((cells) => cells.flatMap((cell) => {
+          const edge = cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight)
+          return [...cell.querySelectorAll('.board-label, b, .board-than, .board-spark')].flatMap((part) => {
+            const range = document.createRange()
+            range.selectNodeContents(part)
+            return range.getBoundingClientRect().right > edge + .5 ? [part.textContent || '迷你线'] : []
+          })
+        }))
+        expect(outside, `${locale} ${width} 第 ${day} 天`).toEqual([])
+      }
+    }
+  }
 })
 
 test('主题参数即时改变组件，切换视图、外观和重置都保留输入', async ({ page, context }) => {
@@ -439,7 +466,8 @@ test('主题参数即时改变组件，切换视图、外观和重置都保留�
 })
 
 test('触控主题同时改变分段、开关、表单按钮和多行输入，重置不影响内容', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ baseURL, hasTouch: true })
+  // 窗口要放得下整张卡片：卡片在 iframe 里，点首屏以外的控件时浏览器不会替它滚页面
+  const page = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 1280, height: 1100 } })
   await page.goto('/zh-cn/?mode=touch#workbench')
   const lab = page.locator('.home-lab')
   const card = lab.frameLocator('iframe')
@@ -500,49 +528,62 @@ test('触控与桌面各自保存主题值，未加载时拖动也能启动真�
   await expect(height).toHaveValue('37')
 })
 
-test('精选演示在时间轴尽头往返，点击折线不抢焦点，暂停后保持当前小时', async ({ page }) => {
+test('看板点播放才动，走完三个小时停下，指针接手就停；减少动态效果时没有播放钮', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/zh-cn/')
-  const plot = page.getByRole('slider', { name: '按小时查看会话量' })
-  const dock = page.locator('.feature-dock')
+  const plot = page.getByRole('slider', { name: '按小时查看会话量与满意度' })
+  const play = page.getByRole('button', { name: '播放演示' })
+  const pause = page.getByRole('button', { name: '暂停演示' })
   await plot.scrollIntoViewIfNeeded()
-  await expect(dock.getByRole('button', { name: '暂停演示' })).toBeVisible()
-  await plot.click()
+  await expect(plot).toHaveAttribute('aria-valuenow', '8')
+  await play.click()
+  await expect(plot).toHaveAttribute('aria-valuenow', '7')
+  await expect(pause).toBeVisible()
+  await expect(plot).toHaveAttribute('aria-valuenow', '9')
+  await expect(play).toBeVisible()
+  await play.click()
+  await expect(plot).toHaveAttribute('aria-valuenow', '7')
+  await plot.click({ position: { x: 45, y: 80 } })
   await expect(plot).not.toBeFocused()
-  await plot.press('End')
-  await expect(plot).toHaveAttribute('aria-valuenow', '23')
-  await dock.getByRole('button', { name: '播放演示' }).click()
-  await expect(plot).toHaveAttribute('aria-valuenow', /^(22|21)$/)
-  await expect(plot).toHaveAttribute('aria-valuenow', /^(14|13)$/)
-  await dock.getByRole('button', { name: '暂停演示' }).click()
-  const hour = await plot.getAttribute('aria-valuenow')
+  await expect(plot).toHaveAttribute('aria-valuenow', '0')
+  await expect(play).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(play).toBeHidden()
+})
+
+test('看板的控件只改这一块，页头换配色和深浅时它跟着换', async ({ page }) => {
+  await page.goto('/zh-cn/')
+  const stage = page.locator('.feature-stage')
+  const dock = page.locator('.feature-dock')
+  const bar = stage.locator('.board-plot path[fill]').first()
+  const violet = await bar.evaluate((path) => getComputedStyle(path).fill)
   await dock.getByRole('button', { name: '直角', exact: true }).click()
-  await expect(page.locator('.insight-bars i').first()).toHaveCSS('border-top-left-radius', '0px')
-  await expect(page.locator('.plot-readout rect')).toHaveCSS('rx', '0px')
-  await expect(page.locator('.feature-rate circle').last()).toHaveCSS('stroke-linecap', 'butt')
+  await expect(stage.locator('.board')).toHaveCSS('border-top-left-radius', '0px')
   await dock.getByRole('button', { name: '深色预览' }).click()
   await dock.getByRole('button', { name: '琥珀' }).click()
   await expect(dock.getByRole('button', { name: '琥珀' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await bar.evaluate((path) => getComputedStyle(path).fill)).not.toBe(violet)
   await expect(page.locator('html')).not.toHaveAttribute('data-palette', 'amber')
-  await page.mouse.wheel(0, 1600)
-  await expect(plot).not.toBeInViewport()
-  await plot.scrollIntoViewIfNeeded()
-  await expect(dock.getByRole('button', { name: '播放演示' })).toBeVisible()
-  await expect(plot).toHaveAttribute('aria-valuenow', hour)
+  await page.evaluate(() => { document.documentElement.dataset.palette = 'olo'; document.documentElement.dataset.theme = 'light' })
+  await expect(stage).toHaveAttribute('data-palette', 'olo')
+  await expect(stage).toHaveAttribute('data-theme', 'light')
+  await expect(dock.getByRole('button', { name: '浅色预览' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('窄屏仍可独立点按所有演示选项和三张卡片', async ({ browser, baseURL }) => {
+test('窄屏的看板不横向溢出，每个演示选项都能独立点按', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true })
   const page = await context.newPage()
   await page.goto('/en/')
-  for (const button of await page.locator('.feature-dock button').all()) {
+  for (const button of await page.locator('.board-days button, .feature-dock button').all()) {
+    if (!await button.isVisible()) continue
     await button.tap()
     if (await button.getAttribute('aria-pressed')) await expect(button).toHaveAttribute('aria-pressed', 'true')
   }
-  for (const [name, target] of [['Avatar', 'avatar/'], ['ProgressRing', 'charts/#progress-ring'], ['Shimmer', 'motion/#shimmer']]) {
-    await page.locator('.home-featured').getByRole('link', { name: new RegExp(name) }).tap()
-    await expect(page).toHaveURL(baseURL + '/en/components/' + target)
-    await page.goBack()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const board = await page.locator('.board').boundingBox()
+  for (const part of await page.locator('.board :is(b, strong, .board-than, .share)').all()) {
+    const box = await part.boundingBox()
+    if (box) expect(box.x + box.width).toBeLessThanOrEqual(board.x + board.width)
   }
   await context.close()
 })

@@ -16,7 +16,8 @@
       ],
       "a11y": [
         "标题与热线是文字，读屏照读。",
-        "关闭等操作各有自己的名称。"
+        "关闭等操作各有自己的名称。",
+        "用键盘收起面板以后，焦点交给 returnFocus：打开面板的那颗按钮。"
       ]
     },
     "en": {
@@ -35,123 +36,130 @@
       ],
       "a11y": [
         "The title and hotline are text and are read as is.",
-        "Give the close button and every other action an accessible name."
+        "Give the close button and every other action an accessible name.",
+        "After the panel is closed from the keyboard, focus moves to returnFocus: the button that opened it."
       ]
     }
   },
   "sidebar-status-entry": {
     "zh-CN": {
       "dos": [
-        "外观与侧栏导航项、账号行一致：窗口材质上平铺，不画卡片",
-        "出错状态用 warning-text 的行尾文字",
-        "勾选开关项写 keepOpen"
+        "出错的状态在行尾用 warning-text",
+        "开关项写 keepOpen，选了不收",
+        "收起时状态点用 size=\"sm\"，只压住图标的一个角"
       ],
       "donts": [
-        "在行里嵌套可点控件（用 action）",
-        "为状态铺彩色实底"
+        "在行里再套能点的控件（用 action）",
+        "用计时代替收起时的图标（放不进格子，也认不出是电话）"
       ],
       "keyboard": [
         {
-          "keys": "↑ / ↓ / Home / End",
-          "action": "在可用项和底部收起行之间移动；End 可直接抵达收起行。"
-        },
-        {
           "keys": "Tab",
-          "action": "聚焦入口；行尾操作是下一个停靠点"
+          "action": "停在入口上；行尾操作是下一个停靠点。"
         },
         {
           "keys": "Space / Return",
-          "action": "打开菜单（或触发 onPress）"
+          "action": "打开菜单，没有 menu 时触发 onPress。"
+        },
+        {
+          "keys": "↑ ↓ / Home / End（菜单）",
+          "action": "在能选的项和底部收起行之间走；End 直接到收起行。"
         },
         {
           "keys": "Esc",
-          "action": "收起菜单，焦点回到入口"
+          "action": "收起菜单，焦点回到入口。"
         }
       ],
       "a11y": [
-        "label 必填，读作按钮，写上当前状态；展开态读作 expanded。",
-        "行尾操作是独立按钮，自带读屏名，不嵌在入口里。",
-        "状态点给 label，菜单底行的那份不挂 testID。"
+        "读作按钮，名字取 accessibilityLabel，不给取 label；开着读作展开。",
+        "行尾操作是独立的按钮，有自己的读屏名，不套在入口里。",
+        "状态点给 accessibilityLabel；菜单底行的那一份不再挂 testID。"
       ]
     },
     "en": {
       "dos": [
-        "Match sidebar nav items and the account row: flat on the window material, no card",
         "Use warning-text trailing text for errors",
-        "Set keepOpen on checkable toggles"
+        "Set keepOpen on toggles so the menu stays",
+        "Use size=\"sm\" for the status dot when collapsed, so it covers only one corner of the icon"
       ],
       "donts": [
-        "Nest interactive controls in the row (use action)",
-        "Paint solid status colors behind it"
+        "Nest other controls in the row (use action)",
+        "Replace the collapsed icon with a timer (it does not fit the cell, and nobody can tell it is the phone)"
       ],
       "keyboard": [
         {
-          "keys": "↑ / ↓ / Home / End",
-          "action": "Up, Down, Home and End move between enabled items and the close row. End focuses the close row."
-        },
-        {
           "keys": "Tab",
-          "action": "Focus the entry; the trailing action is the next stop"
+          "action": "Focus the entry; the trailing action is the next stop."
         },
         {
           "keys": "Space / Return",
-          "action": "Open the menu (or run onPress)"
+          "action": "Open the menu, or run onPress without one."
+        },
+        {
+          "keys": "↑ ↓ / Home / End（菜单）",
+          "action": "Move between enabled items and the bottom close row; End goes straight to the close row."
         },
         {
           "keys": "Esc",
-          "action": "Close the menu and return focus to the entry"
+          "action": "Close the menu and return focus to the entry."
         }
       ],
       "a11y": [
-        "label is required, reads as a button and should include the current status; the open state reads as expanded.",
+        "Reads as a button named by accessibilityLabel, or label without it; reads as expanded while open.",
         "The trailing action is its own button with its own name, not nested in the entry.",
-        "Give the status dot a label; the copy in the menu footer carries no testID."
+        "Give the status dot an accessibilityLabel; the copy in the menu’s bottom row carries no testID."
       ]
     }
   },
   "inline-action": {
     "zh-CN": {
       "dos": [
-        "保留业务读屏名",
-        "按下只换底色，不缩放"
+        "不悬停也要看得出能点：加下划线、图标，或者用链接色",
+        "不能用时在旁边写原因"
       ],
       "donts": [
-        "嵌套可点控件"
+        "嵌套可点控件",
+        "给里面的文字写颜色类"
       ],
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "聚焦入口"
+          "action": "聚焦入口；段落里的链接一个停一次"
         },
         {
           "keys": "Space / Return",
-          "action": "触发动作"
+          "action": "触发动作；链接用 Return 打开"
         }
       ],
       "a11y": [
-        "InlineAction 的 label 是按钮名；InlineLink 报 link 角色，独立使用时读完整地址，macOS 段内链接读可见文字。"
+        "InlineAction 默认读里面的字；要补充说明时给 accessibilityLabel，它要包含看得见的字。",
+        "InlineLink 报 link 角色，读看得见的字，不读地址。",
+        "用键盘按完 InlineAction，它自己变灰时焦点先留着，走开以后才停不回来；它自己收走时给 returnFocus，写焦点交给谁。"
       ]
     },
     "en": {
       "dos": [
-        "Keep the accessible name",
-        "Change color on press without scaling"
+        "Make it look pressable without hovering: an underline, an icon or the link color",
+        "Say why next to it when it can’t be used"
       ],
       "donts": [
-        "Nest interactive controls"
+        "Nest interactive controls",
+        "Put a color class on the text inside"
       ],
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "Focus the entry"
+          "action": "Focus the entry. Each link in a paragraph is its own stop"
         },
         {
           "keys": "Space / Return",
-          "action": "Activate"
+          "action": "Activate. Return opens a link"
         }
       ],
       "a11y": [
-        "InlineAction uses label as its button name. InlineLink has a link role: a standalone link is named by its full href, a macOS link inside a paragraph by its visible text."
+        "InlineAction reads the text inside it. Add an accessibilityLabel when it needs more context; it must contain the visible text.",
+        "InlineLink has a link role and is named by its visible text, not its address.",
+        "If a keyboard press turns an InlineAction off, it keeps focus until you leave it. If the press removes it, name in returnFocus what takes the focus."
       ]
     }
   },
@@ -159,7 +167,7 @@
     "zh-CN": {
       "dos": [
         "每个视图 1–2 个主按钮",
-        "危险操作用 destructive，并二次确认",
+        "危险操作写 tone=\"destructive\"，并二次确认",
         "按钮文字写动作（「保存」「转派」）"
       ],
       "donts": [
@@ -179,14 +187,15 @@
       ],
       "a11y": [
         "读屏名是按钮文字；只有图标时用 IconButton（label 必填）。",
-        "loading 读作 busy；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。",
-        "禁用的按钮不进 Tab 序列。"
+        "loading 读作 busy，不读作禁用，键盘焦点留在按钮上；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。",
+        "禁用的按钮不进 Tab 序列。",
+        "用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。"
       ]
     },
     "en": {
       "dos": [
         "One or two primary buttons per view",
-        "Use destructive for dangerous actions, and confirm them",
+        "Write tone=\"destructive\" for dangerous actions, and confirm them",
         "Name the action on the button (“Save”, “Reassign”)"
       ],
       "donts": [
@@ -206,8 +215,9 @@
       ],
       "a11y": [
         "Screen readers read the button text; an icon-only button is an IconButton (label required).",
-        "loading reads as busy; a disclosure button passes expanded, read as expanded / collapsed.",
-        "A disabled button is not in the Tab order."
+        "loading reads as busy, not disabled, and keyboard focus stays on the button; a disclosure button passes expanded, read as expanded / collapsed.",
+        "A disabled button is not in the Tab order.",
+        "When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus."
       ]
     }
   },
@@ -233,7 +243,7 @@
       ],
       "a11y": [
         "role 是 checkbox，勾选态读作 checked / unchecked / mixed。",
-        "CheckBox 的 label 必填（读屏名）；CheckRow 的文字即读屏名。",
+        "CheckBox 旁边没有看得见的字，accessibilityLabel 必填；CheckRow 的 label 看得见，也是读屏名。",
         "禁用项不进 Tab 序列。"
       ]
     },
@@ -258,7 +268,7 @@
       ],
       "a11y": [
         "The role is checkbox, and the state reads as checked / unchecked / mixed.",
-        "CheckBox requires label (the screen reader name); CheckRow’s text is its screen reader name.",
+        "CheckBox has no visible text beside it, so accessibilityLabel is required; CheckRow’s label is visible and is also its screen reader name.",
         "Disabled items are not in the Tab order."
       ]
     }
@@ -336,7 +346,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "在选项间移动"
+          "action": "在选项间移动，选过的从那一项起"
         },
         {
           "keys": "Return",
@@ -352,9 +362,11 @@
         }
       ],
       "a11y": [
+        "单独用 SelectTrigger 时读屏名是「字段名：当前值」，冒号跟着字段名的语言走。",
         "触发器读作组合框：名称是字段名（「语言」），值是当前项（「简体中文」），展开态读作 expanded。",
         "accessibilityLabel 必填，写字段名。",
-        "选项要按别名搜（英文名、拼音）时用组合框页的 ComboboxPopover。"
+        "选项要按别名搜（英文名、拼音）时用组合框页的 ComboboxPopover。",
+        "有搜索框时，按 Tab 收起选项，焦点先回到触发器，再按一下走到下一个控件。"
       ]
     },
     "en": {
@@ -373,7 +385,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "Move between options"
+          "action": "Move between options, starting from the selected one"
         },
         {
           "keys": "Return",
@@ -389,9 +401,11 @@
         }
       ],
       "a11y": [
+        "On its own, SelectTrigger is named “field: current value”; the colon follows the language of the field name.",
         "The trigger reads as a combo box: its name is the field (“Language”), its value the chosen option (“English”), and it reads as expanded while open.",
         "accessibilityLabel is required: the field’s name.",
-        "To search options by alias (an English name, pinyin), use ComboboxPopover from the Combobox page."
+        "To search options by alias (an English name, pinyin), use ComboboxPopover from the Combobox page.",
+        "With a search field, Tab closes the options and puts focus back on the trigger; one more Tab goes to the next control."
       ]
     }
   },
@@ -399,32 +413,34 @@
     "zh-CN": {
       "dos": [
         "尺寸只用 12 / 14 / 16 / 18 / 20",
-        "状态图标配状态色 token",
+        "状态图标用 StatusIcon，只放在要一眼扫到的地方",
         "颜色写 token 名（muted-foreground、warning…）"
       ],
       "donts": [
+        "在对话框标题前、字段报错和加载失败行里放状态图标",
         "用图标代替文字表达唯一含义",
         "图标染品牌色当装饰",
         "用 class 的 text-* 给图标上色（不生效）"
       ],
       "a11y": [
-        "默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，它才会被读出。",
+        "默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，它才会被读出。StatusIcon 用 label，旁边有文字就不给。",
         "可点的图标不要用 Icon 自己包按钮，用 IconButton（label 必填，自动作为提示）。"
       ]
     },
     "en": {
       "dos": [
         "Use only 12 / 14 / 16 / 18 / 20",
-        "Pair status icons with status color tokens",
+        "Use StatusIcon for states, only where the eye has to find them",
         "Write colors as token names (muted-foreground, warning…)"
       ],
       "donts": [
+        "Put a status icon before a dialog title, in a field error or in a retry row",
         "Rely on an icon alone to carry a meaning instead of text",
         "Tint icons with the brand color as decoration",
         "Color icons with text-* classes (it has no effect)"
       ],
       "a11y": [
-        "Not in the accessibility tree by default (decorative); pass accessibilityLabel only when the icon carries meaning on its own, and then it is read.",
+        "Not in the accessibility tree by default (decorative); pass accessibilityLabel only when the icon carries meaning on its own, and then it is read. StatusIcon takes label for this; leave it out when text says the same.",
         "Don’t wrap Icon in a button to make it clickable; use IconButton (label required, also used as the tooltip)."
       ]
     }
@@ -481,7 +497,7 @@
         "字段、行、卡片、标签、弹浮层的触发器按下缩放（只变底色）"
       ],
       "a11y": [
-        "系统「减少动态效果」打开时：Presence 直接卸载，animateLayout 不做，弹簧直接落位，ContentSwap 直接换。",
+        "系统「减少动态效果」打开时：MOTION、popupMotion、presenceMotion 换成只淡 80ms 的一份，ContentSwap 直接撤掉旧的、淡入新的，animateLayout 不做，弹簧直接落位。",
         "ContentSwap 离场期间旧内容不接指针，读屏上报 busy。",
         "动效不改变读屏树：Chevron 所在的触发器自己写 accessibilityState.expanded。"
       ]
@@ -501,7 +517,7 @@
         "Scale fields, rows, cards, tags or popup triggers on press (change their fill only)"
       ],
       "a11y": [
-        "With Reduce Motion: Presence unmounts at once, animateLayout does nothing, springs land directly, ContentSwap swaps at once.",
+        "With Reduce Motion: MOTION, popupMotion and presenceMotion switch to an 80ms fade, ContentSwap drops the old content at once and fades the new in, animateLayout does nothing and springs land directly.",
         "While ContentSwap’s old content leaves it takes no pointer, and reads as busy.",
         "Motion does not change the accessibility tree: the trigger around a Chevron sets accessibilityState.expanded itself."
       ]
@@ -533,7 +549,8 @@
       "a11y": [
         "读屏使用 label。桌面悬停显示操作名称和快捷键。tooltip 可以提供禁用原因等补充说明，传 null 可关闭提示。",
         "pressed 写进读屏的按下态；传了 expanded 时同时报「已展开 / 已收起」。",
-        "disabled 与 loading 时不可点。"
+        "disabled 与 loading 时不可点；loading 读作 busy，键盘焦点留在按钮上。",
+        "用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。"
       ]
     },
     "en": {
@@ -561,7 +578,8 @@
       "a11y": [
         "Screen readers use label. On desktop, hovering shows the action name and its shortcut. Set tooltip to explain a disabled action or pass null to hide the hint.",
         "pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.",
-        "Disabled and loading buttons can’t be pressed."
+        "Disabled and loading buttons can’t be pressed; a loading one reads as busy and keeps keyboard focus.",
+        "When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus."
       ]
     }
   },
@@ -588,9 +606,10 @@
         }
       ],
       "a11y": [
-        "读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有快捷键或显式说明才触发提示。传 tooltip={null} 可以关闭提示。",
+        "读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有字放不下或写了 tooltip 才出提示。传 tooltip={null} 可以关闭提示。",
         "传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。",
-        "禁用时不可点、40% 透明。"
+        "禁用时不可点、40% 透明。",
+        "用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。"
       ]
     },
     "en": {
@@ -615,9 +634,10 @@
         }
       ],
       "a11y": [
-        "Screen readers always use label. Desktop icon buttons show it on hover. Labeled buttons show hints only for shortcuts and explicit tooltips. Pass tooltip={null} to suppress a hint.",
+        "Screen readers always use label. Desktop icon buttons show it on hover. Labeled buttons show one only when the text doesn’t fit or tooltip is set. Pass tooltip={null} to suppress a hint.",
         "With pressed, the pressed state is exposed; with expanded, it reads expanded / collapsed.",
-        "Disabled buttons can’t be pressed and are 40% transparent."
+        "Disabled buttons can’t be pressed and are 40% transparent.",
+        "When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus."
       ]
     }
   },
@@ -627,7 +647,7 @@
         "命令的快捷键在 items 里写出来（只显示，绑定由应用做）",
         "给同义词、英文名写 keywords",
         "入口用 CommandTrigger，快捷键在键帽上",
-        "需要焦点回到入口时传 returnFocus"
+        "传 returnFocus，关闭后焦点回到入口"
       ],
       "donts": [
         "在面板里放表单或多步流程（用 Dialog）",
@@ -645,7 +665,7 @@
         },
         {
           "keys": "Esc",
-          "action": "有搜索词时先清空；搜索词为空时关闭，焦点回到打开前的位置（或 returnFocus）"
+          "action": "有搜索词时先清空；搜索词为空时关闭，焦点交给 returnFocus"
         },
         {
           "keys": "Tab",
@@ -653,9 +673,9 @@
         }
       ],
       "a11y": [
-        "面板是模态对话框：开着时读屏与 Tab 只在面板里，关闭后焦点回到打开前有焦点的视图；给了 returnFocus 就回到它。",
+        "面板是模态对话框：开着时读屏与 Tab 只在面板里。关闭后焦点交给 returnFocus，一般是打开它的按钮。没写时只有一种接得回来：打开前正在库的输入框里打字，就回到那个输入框；打开前停在按钮上的，下一次 Tab 从窗口开头走起。",
         "列表读作 listbox，当前行随方向键宣读；accessibilityLabel 同时是面板与搜索框的读屏名。",
-        "CommandTrigger 是按钮，不是输入框：读屏名默认是 label，标题栏里建议写成「命令面板」。"
+        "CommandTrigger 是按钮，按下才出现搜索框。读屏名默认是 label；另外写 accessibilityLabel 时要包含看得见的字，例如「全局搜索，打开命令面板」。expanded 报给读屏：展开或收起。"
       ]
     },
     "en": {
@@ -663,7 +683,7 @@
         "Write each command’s shortcut in items (shown only; the app binds it)",
         "Add synonyms and English names as keywords",
         "Use CommandTrigger as the entry point, with the shortcut on its keycap",
-        "Pass returnFocus when focus should go back to the entry point"
+        "Pass returnFocus so that focus goes back to the entry point on close"
       ],
       "donts": [
         "Put forms or multi-step flows in the palette (use Dialog)",
@@ -681,7 +701,7 @@
         },
         {
           "keys": "Esc",
-          "action": "Clears the query first; with an empty query closes and returns focus to where it was before opening (or returnFocus)"
+          "action": "Clears the query first; with an empty query closes and moves focus to returnFocus"
         },
         {
           "keys": "Tab",
@@ -689,9 +709,9 @@
         }
       ],
       "a11y": [
-        "The palette is a modal dialog: while open, screen readers and Tab stay inside it, and on close focus returns to the view focused before opening, or to returnFocus when given.",
+        "The palette is a modal dialog: while open, screen readers and Tab stay inside it. On close, focus moves to returnFocus, usually the button that opened it. Without it, focus comes back only when people were typing in one of the library’s inputs; if they were on a button, the next Tab starts at the top of the window.",
         "The list reads as a listbox, announcing the current row as the arrow keys move it; accessibilityLabel names both the palette and its search field.",
-        "CommandTrigger is a button, not a text field: its screen reader name defaults to label; in the title bar, name it “Command palette”."
+        "CommandTrigger is a button; the search field appears once it’s pressed. Its screen reader name defaults to label; an accessibilityLabel of your own should contain the visible text, such as “Search, open command palette”. expanded tells screen readers whether it’s open."
       ]
     }
   },
@@ -719,8 +739,8 @@
         }
       ],
       "a11y": [
-        "没有可见标签时 accessibilityLabel 必填；放在 Field 里时写成和标签同一句（NSH 没有 label-for）。",
-        "出错不只靠红边：配 Field 的 error 给警示图标 + 文字。",
+        "放在 Field 里会自己读标签；没有可见标签时 accessibilityLabel 必填，占位符不算名字。",
+        "出错不只靠红边：用 Field 的 error 写清哪里不对，框会跟着变红并向读屏报「无效」，不用再写 invalid。",
         "禁用：40% 不透明、不可编辑，读屏报 disabled，不进 Tab 序列。"
       ]
     },
@@ -747,8 +767,8 @@
         }
       ],
       "a11y": [
-        "accessibilityLabel is required when there is no visible label; inside a Field, make it match the label (NSH has no label-for).",
-        "Don’t rely on a red border alone for errors: use Field’s error for a warning icon plus text.",
+        "Inside a Field it reads the label by itself; accessibilityLabel is required when there is no visible label, and a placeholder doesn’t count as a name.",
+        "Don’t rely on a red border alone for errors: say what is wrong in Field’s error. The box turns red and reports invalid to screen readers with it, so you don’t have to pass invalid.",
         "Disabled: 40% opacity and not editable; announced as disabled and not in the Tab order."
       ]
     }
@@ -794,7 +814,7 @@
       "a11y": [
         "没有可见标签时 accessibilityLabel 必填；放在 Field 里时自动用它的标签、说明和错误。",
         "读屏读到的值是整句，固定文字包含在内。",
-        "出错不只靠红边：配 Field 的 error 给警示图标 + 文字。"
+        "出错不只靠红边：用 Field 的 error 写清哪里不对，框会跟着变红并向读屏报「无效」，不用再写 invalid。"
       ]
     },
     "en": {
@@ -837,7 +857,7 @@
       "a11y": [
         "accessibilityLabel is required when there is no visible label; inside a Field it takes the label, description and error from the Field.",
         "Screen readers read the whole sentence as the value, fixed text included.",
-        "Don’t rely on a red border alone for errors: use Field’s error for a warning icon plus text."
+        "Don’t rely on a red border alone for errors: say what is wrong in Field’s error. The box turns red and reports invalid to screen readers with it, so you don’t have to pass invalid."
       ]
     }
   },
@@ -867,8 +887,8 @@
         }
       ],
       "a11y": [
-        "读屏名默认是「搜索」，placeholder 不算名字；一页有多个搜索框时用 accessibilityLabel 区分。",
-        "清除钮的读屏名是「清除」。"
+        "读屏名默认是「搜索」，放在 Field 里时读它的标签，placeholder 不算名字；一页有多个搜索框时用 accessibilityLabel 区分。",
+        "清除钮的读屏名是「清除」。清除以后焦点回到输入框，可以接着打字。"
       ]
     },
     "en": {
@@ -896,8 +916,8 @@
         }
       ],
       "a11y": [
-        "The screen reader name defaults to “Search”, and the placeholder doesn’t count as a name; when a page has several search fields, tell them apart with accessibilityLabel.",
-        "The clear button’s screen reader name is “Clear”."
+        "The screen reader name defaults to “Search”, or to the label of the Field around it; the placeholder doesn’t count as a name. When a page has several search fields, tell them apart with accessibilityLabel.",
+        "The clear button’s screen reader name is “Clear”. After clearing, focus goes back to the input so people can keep typing."
       ]
     }
   },
@@ -907,7 +927,7 @@
         "内联表单底部的取消与提交用 FormActions",
         "错误文字写怎么改（「请填写转派原因」）",
         "必填用星号，不写「（必填）」",
-        "控件的 accessibilityLabel 与标签一致"
+        "TextField 以外的控件，accessibilityLabel 与标签一致"
       ],
       "donts": [
         "把说明写进占位符",
@@ -915,8 +935,8 @@
         "在 Field 外面手写标签与错误文字"
       ],
       "a11y": [
-        "NSH 没有 label-for：控件自己的 accessibilityLabel 要写成和标签同一句。",
-        "错误文字带警示图标，不只靠控件红边表示出错；控件同时传 invalid。"
+        "NSH 没有 label-for：TextField、FixedTextField 放进来会自己读标签；别的控件要把 accessibilityLabel 写成和标签同一句。",
+        "出错不只靠颜色：文字写清哪里不对，控件描红边并向读屏报「无效」，文字出现时读屏念一遍。输入框、搜索框、时间框和选择框没写 invalid 时跟着 error；一个字段里有几个控件、只错了一个时，对的那个写 invalid={false}。"
       ]
     },
     "en": {
@@ -924,7 +944,7 @@
         "Use FormActions for cancel and submit at the bottom of an inline form",
         "Say how to fix it in the error (“Enter a reason for reassigning”)",
         "Mark required fields with an asterisk, not “(required)”",
-        "Match the control’s accessibilityLabel to the label"
+        "Match the accessibilityLabel of controls other than TextField to the label"
       ],
       "donts": [
         "Put the description in the placeholder",
@@ -932,8 +952,8 @@
         "Hand-write labels and error text outside Field"
       ],
       "a11y": [
-        "NSH has no label-for: give the control an accessibilityLabel that matches the label.",
-        "Error text carries a warning icon, so errors aren’t shown by the control’s red border alone; also pass invalid to the control."
+        "NSH has no label-for: TextField and FixedTextField read the label by themselves; give other controls an accessibilityLabel that matches it.",
+        "Errors don’t rely on color alone: the text says what is wrong, the control gets a red border and reports invalid to screen readers, and the text is announced when it appears. Text, search and time fields and select triggers follow error when invalid isn’t given; when a field holds several controls and only one is wrong, pass invalid={false} to the others."
       ]
     }
   },
@@ -942,10 +962,11 @@
       "dos": [
         "项数少且都要一眼看到",
         "可带计数（「待处理 3」）",
-        "选项文字短（2–4 个字）"
+        "选项文字短（2–4 个字）",
+        "不能选的那一段写清楚原因"
       ],
       "donts": [
-        "超过 5 项（用选择框）",
+        "超过 5 项，或者大多数时候都放不下（用选择框）",
         "当导航用",
         "用字重表示选中"
       ],
@@ -965,17 +986,18 @@
       ],
       "a11y": [
         "默认是单选组（radio group，nsh/base RadioGroup）：选中态读作 checked；切内容面板（预览 / 代码、页面分区）时给 tabs，是一组页签（nsh/base Tabs），选中态读作 selected。accessibilityLabel 写这组选的是什么（「时间段」）。",
-        "选中段用比轨道亮的底和一层近影。键盘导航另加 1pt 内环，两态字重与宽度相同。"
+        "选中段用比轨道亮的底和一层近影。键盘导航另加 1.5pt 内环，两态字重与宽度相同。"
       ]
     },
     "en": {
       "dos": [
         "A few options that should all be visible at a glance",
         "Add counts if needed (“Pending 3”)",
-        "Keep option text short (2–4 characters)"
+        "Keep option text short (2–4 characters)",
+        "Say why a segment can’t be chosen"
       ],
       "donts": [
-        "Use more than 5 options (use a select)",
+        "Use more than 5 options, or a set that rarely fits (use a select)",
         "Use it as navigation",
         "Show selection with font weight"
       ],
@@ -995,7 +1017,7 @@
       ],
       "a11y": [
         "By default it is a radio group (nsh/base RadioGroup), with the selected state read as checked; when it switches content panels (preview / code, page sections) pass tabs and it becomes a set of tabs (nsh/base Tabs), read as selected. accessibilityLabel says what the group picks (“Time range”).",
-        "A lighter fill and a single contact shadow mark the selected segment. Keyboard focus adds a 1pt inset outline. Segment width and font weight stay fixed."
+        "A lighter fill and a single contact shadow mark the selected segment. Keyboard focus adds a 1.5pt inset outline. Segment width and font weight stay fixed."
       ]
     }
   },
@@ -1105,26 +1127,30 @@
     "zh-CN": {
       "dos": [
         "在内容容器的底部使用 touchTabBarInset() 留出滚动空间。",
-        "每个目的地提供易辨认的短名和图标。"
+        "每个目的地提供易辨认的短名和图标。",
+        "底部有 TouchTabBar 时，圆钮写进它的 action。"
       ],
       "donts": [
         "用底部导航切换某一块内容里的局部视图。"
       ],
       "a11y": [
         "每个目的地提供文字标签。当前项在底部导航的页签组中读作选中。",
+        "有未读数时，读屏名写「会话，3 条未读」。",
         "tab 栏旁的圆钮只有图标，要给 label，读屏读它。"
       ]
     },
     "en": {
       "dos": [
         "Use touchTabBarInset() to leave room below scrollable content.",
-        "Give each destination a short label and a recognizable icon."
+        "Give each destination a short label and a recognizable icon.",
+        "With TouchTabBar at the bottom, put the round button in its action."
       ],
       "donts": [
         "Use a bottom bar to switch between sections of one view."
       ],
       "a11y": [
         "Give each destination a text label. The bottom tab list exposes the current destination as selected.",
+        "With unread items the name reads “Chats, 3 unread”.",
         "The round button beside the tab bar shows only an icon, so give it a label for screen readers."
       ]
     }
@@ -1135,7 +1161,8 @@
         "把列表的 onScrollDragStart 接到 closeSwipeRows()，滚动时收起展开的行",
         "行自己的点按先调 closeSwipeRows()，返回 true 就只收起、不进详情",
         "动作不超过三个，破坏性的放最右",
-        "shift 取行首到文字起点再留出边距，行身只让出头像"
+        "shift 取行首到文字起点再留出边距，行身只让出头像",
+        "底色由外面的卡片或页面给，行身不另铺一层"
       ],
       "donts": [
         "把唯一的操作入口放在左滑里（同一动作在详情或长按菜单里也要能到）",
@@ -1144,7 +1171,8 @@
       "keyboard": [],
       "a11y": [
         "动作同时以读屏自定义动作的形式提供，名字取 label，不依赖手势。",
-        "收起时按钮层对读屏隐藏，展开后才进入读屏树。"
+        "收起时按钮层对读屏隐藏，外接键盘也走不到；展开后才进入读屏树。",
+        "行身自己带 role=\"button\" 和读屏名，名字写清是哪一位。"
       ]
     },
     "en": {
@@ -1152,7 +1180,8 @@
         "Wire the list’s onScrollDragStart to closeSwipeRows() so scrolling closes an open row",
         "Call closeSwipeRows() first in the row’s own press handler and stop if it returns true, so the press only closes",
         "Keep to three actions or fewer, destructive on the right",
-        "Set shift to the distance from the row start to the text start plus a margin, so the row body only gives up its avatar"
+        "Set shift to the distance from the row start to the text start plus a margin, so the row body only gives up its avatar",
+        "Let the card or page behind supply the background instead of filling the row body"
       ],
       "donts": [
         "Make a swipe the only way to reach an action (it must also be in the detail or a long press menu)",
@@ -1161,16 +1190,17 @@
       "keyboard": [],
       "a11y": [
         "The actions are also exposed as screen reader custom actions named by label, so they don’t depend on the gesture.",
-        "While closed, the button layer is hidden from screen readers; it enters the tree once the row is open."
+        "While closed, the button layer is hidden from screen readers and out of reach of an external keyboard. It enters the tree once the row is open.",
+        "Give the row body role=\"button\" and a name that says whose row it is."
       ]
     }
   },
   "media-button": {
     "zh-CN": {
       "dos": [
-        "label 写文件名，没有就写「图片」「视频」",
+        "accessibilityLabel 写文件名，没有就写「图片」「视频」",
         "缩略图条里给每项 selected（boolean）",
-        "浅色图片放在浅底上时给 framed"
+        "浅色图片放在浅底上时给 variant=\"framed\""
       ],
       "donts": [
         "当图标按钮或文字按钮用（用 IconButton / Button）",
@@ -1188,16 +1218,17 @@
         }
       ],
       "a11y": [
-        "读作按钮，读屏名是 label；媒体、播放标记与 overlay 都是装饰，不单独读。",
-        "焦点环画在图片里面：外 2pt ring 色、内 1pt 底色。环在外面会被气泡、滚动区裁掉；单色环落在同色图片上看不见，中间那圈底色保证和任何图片都有对比。",
-        "选中不只靠透明度：当前项有 2pt 前景色描边，读屏读 selected；不在选择组里（不传 selected）时不报选中状态。"
+        "读作按钮，读屏名是 accessibilityLabel；媒体、播放标记与 overlay 都是装饰，不单独读。",
+        "焦点环画在图片里面：外 1.5pt ring 色、内 1pt 底色。环在外面会被气泡、滚动区裁掉；单色环落在同色图片上看不见，中间那圈底色保证和任何图片都有对比。",
+        "选中不只靠透明度：当前项有 1.5pt 前景色描边，读屏读 selected；不在选择组里（不传 selected）时不报选中状态。",
+        "一组图用方向键切换时，只让当前项占一个 Tab 停靠点：其余的给 focusable={false}，换了一项再用 viewRef 把焦点送过去。"
       ]
     },
     "en": {
       "dos": [
-        "Use the file name as label, or “Image” / “Video” when there is none",
+        "Use the file name as accessibilityLabel, or “Image” / “Video” when there is none",
         "Pass selected (a boolean) to every item of a filmstrip",
-        "Pass framed for light images on light backgrounds"
+        "Pass variant=\"framed\" for light images on light backgrounds"
       ],
       "donts": [
         "Use it as an icon or text button (use IconButton / Button)",
@@ -1215,9 +1246,10 @@
         }
       ],
       "a11y": [
-        "Read as a button named by label; the media, the play mark and the overlay are decorative and not read separately.",
-        "The focus ring is drawn inside the image: 2pt in the ring color with a 1pt line of the background color inside it. A ring outside would be clipped by bubbles and scroll areas; a one-color ring vanishes on an image of the same color, and the line in between keeps contrast with any picture.",
-        "Selection doesn’t rely on opacity alone: the current item has a 2pt foreground outline and is read as selected; outside a set (no selected) no selection state is reported."
+        "Read as a button named by accessibilityLabel; the media, the play mark and the overlay are decorative and not read separately.",
+        "The focus ring is drawn inside the image: 1.5pt in the ring color with a 1pt line of the background color inside it. A ring outside would be clipped by bubbles and scroll areas; a one-color ring vanishes on an image of the same color, and the line in between keeps contrast with any picture.",
+        "Selection doesn’t rely on opacity alone: the current item has a 1.5pt foreground outline and is read as selected; outside a set (no selected) no selection state is reported.",
+        "When arrow keys move through a set, only the current item is a Tab stop: pass focusable={false} to the others, and use viewRef to move the focus when the item changes."
       ]
     }
   },
@@ -1236,15 +1268,27 @@
       "keyboard": [
         {
           "keys": "← / →",
-          "action": "上一项 / 下一项"
+          "action": "上一项 / 下一项；图片放大后先移动画面，到边了再切"
+        },
+        {
+          "keys": "Home / End",
+          "action": "第一项 / 最后一项"
+        },
+        {
+          "keys": "↑ / ↓",
+          "action": "图片放大后上下移动画面"
         },
         {
           "keys": "⌘= / ⌘- / ⌘0",
           "action": "放大 / 缩小 / 适合窗口（图片）"
         },
         {
+          "keys": "Tab",
+          "action": "只在查看器里转：顶栏、两侧切换钮、缩略图条。整条缩略图只占一站，停在当前项；换了一项，焦点跟过去"
+        },
+        {
           "keys": "Esc / Space",
-          "action": "关闭"
+          "action": "关闭，焦点回到触发它的图；焦点在某个按钮上时，空格按的是那个按钮"
         },
         {
           "keys": "鼠标拖动",
@@ -1253,8 +1297,10 @@
       ],
       "a11y": [
         "查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。",
+        "打开时键盘焦点落在关闭钮上；翻到头、重试成功这类按钮消失的时候，焦点交给旁边还在的按钮。",
+        "中间的百分比按钮读作「100%，适合窗口」；加载失败的原因和「重试」都能读到。",
         "桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。",
-        "底色固定：桌面顶栏是跟随浅深色的不透明 background，图片舞台与缩略图条是它的半透明遮罩，能隐约看到后面的窗口；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
+        "底色固定，不透出后面的页面：桌面整块是跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
       ]
     },
     "en": {
@@ -1271,15 +1317,27 @@
       "keyboard": [
         {
           "keys": "← / →",
-          "action": "Previous / next item"
+          "action": "Previous / next item; a zoomed image pans first and switches at its edge"
+        },
+        {
+          "keys": "Home / End",
+          "action": "First / last item"
+        },
+        {
+          "keys": "↑ / ↓",
+          "action": "Pan a zoomed image up or down"
         },
         {
           "keys": "⌘= / ⌘- / ⌘0",
           "action": "Zoom in / out / fit to window (images)"
         },
         {
+          "keys": "Tab",
+          "action": "Stays inside the viewer: top bar, side buttons, filmstrip. The whole filmstrip is one stop, on the current item; when the item changes, focus follows it"
+        },
+        {
           "keys": "Esc / Space",
-          "action": "Close"
+          "action": "Close and return focus to the image that opened it; when a button has focus, Space presses that button"
         },
         {
           "keys": "鼠标拖动",
@@ -1288,8 +1346,10 @@
       ],
       "a11y": [
         "The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.",
+        "Focus starts on the close button; when a focused button goes away (the last item, a retry that worked), focus moves to one that is still there.",
+        "The percentage button reads “100%, Fit to window”; the reason an item can’t be opened and its Retry button are both readable.",
         "On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.",
-        "The backdrop is fixed: on desktop the top bar is opaque background (light or dark) and the stage and filmstrip sit on a translucent veil of it so the window behind shows faintly; phones use media-backdrop (black in both) with media-foreground text on it."
+        "The backdrop is fixed and never shows the page behind it: on desktop it is all background, following light and dark; phones use media-backdrop (black in both) with media-foreground text on it."
       ]
     }
   },
@@ -1297,7 +1357,7 @@
     "zh-CN": {
       "dos": [
         "超过 10 项出搜索行",
-        "长选项截断并悬停看全文",
+        "选项写全称：浮层会按最长的一项加宽，最宽到窗口两边各留 8",
         "相邻同组选项用 group 归到小标题下",
         "服务端搜索用 onSearch + status，失败给可重试的提示行"
       ],
@@ -1313,7 +1373,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "在选项间移动（跳过禁用项）"
+          "action": "在选项间移动（跳过禁用项）。选过的从那一项起；没选过的，第一下 ↓ 到第一项，↑ 到最后一项"
         },
         {
           "keys": "Return",
@@ -1334,14 +1394,14 @@
       ],
       "a11y": [
         "列表的读屏名是 accessibilityLabel（字段名）；ComboboxPopover 的触发器读屏名是「字段名：当前值」。",
-        "选中项在行尾打勾，不只靠底色；长选项截断时悬停看全文。",
+        "选一个的在行尾打勾，选多个的左边是勾选框、没选的也画，不靠底色；浮层按最长的选项定宽，选项文字读得全。",
         "异步模式搜索中读屏报忙；提示行是列表里的一项，读屏念出「正在搜索」「没有找到」。"
       ]
     },
     "en": {
       "dos": [
         "Show a search field above 10 options",
-        "Truncate long options and show the full text on hover",
+        "Write option names in full: the popover widens to the longest one, up to 8 from each side of the window",
         "Group adjacent options of the same kind under a subheading with group",
         "For server search use onSearch + status, and give a retryable hint row on failure"
       ],
@@ -1357,7 +1417,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "Move between options (skipping disabled ones)"
+          "action": "Move between options (skipping disabled ones), starting from the selected one; with none selected, the first ↓ goes to the first option and the first ↑ to the last"
         },
         {
           "keys": "Return",
@@ -1378,7 +1438,7 @@
       ],
       "a11y": [
         "The list’s screen reader name is accessibilityLabel (the field name); a ComboboxPopover trigger’s is “field name: current value”.",
-        "The selected option gets a checkmark at the end of the row, not just a fill; truncated long options show the full text on hover.",
+        "With single selection the chosen option gets a checkmark at the end of the row; with multiple selection every row has a checkbox on the left. Neither relies on a fill; the popover is as wide as its longest option, so option text reads in full.",
         "In async mode the list is announced busy while searching; the hint row is an item in the list, so “Searching” and “Nothing found” are read out."
       ]
     }
@@ -1401,7 +1461,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "在当前层的选项间移动，到头回绕"
+          "action": "在当前层的选项间移动，到头回绕。选过的从那一项起；没选过的，第一下 ↓ 到第一项，↑ 到最后一项"
         },
         {
           "keys": "→",
@@ -1418,11 +1478,15 @@
         {
           "keys": "Esc",
           "action": "收起"
+        },
+        {
+          "keys": "Tab / ⇧Tab",
+          "action": "收起并移走焦点"
         }
       ],
       "a11y": [
         "label 必填：是触发器与列表的读屏名，也是面包屑的根。",
-        "可清空时出「清除」钮，读屏名是「清除」。"
+        "可清空时出「清空」钮，读屏名是「清空」。用键盘清空以后，焦点回到触发器。"
       ]
     },
     "en": {
@@ -1442,7 +1506,7 @@
         },
         {
           "keys": "↑ ↓",
-          "action": "Move between options on the current level, wrapping at the ends"
+          "action": "Move between options on the current level, wrapping at the ends, starting from the selected one; with none selected, the first ↓ goes to the first option and the first ↑ to the last"
         },
         {
           "keys": "→",
@@ -1459,11 +1523,15 @@
         {
           "keys": "Esc",
           "action": "Close"
+        },
+        {
+          "keys": "Tab / ⇧Tab",
+          "action": "Close and move focus away"
         }
       ],
       "a11y": [
         "label is required: it names the trigger and list for screen readers, and is the root of the breadcrumb.",
-        "When clearable, a “Clear” button appears, read as “Clear”."
+        "When clearable, a “Clear” button appears, read as “Clear”. After clearing from the keyboard, focus goes back to the trigger."
       ]
     }
   },
@@ -1495,7 +1563,7 @@
       ],
       "a11y": [
         "RadioGroup 的 accessibilityLabel 是组名（「分配方式」），读屏把组内各项读成一组 radio。",
-        "RadioRow 的 label 是读屏名，勾选态读作 checked。"
+        "RadioRow 的 label 看得见，也是读屏名，勾选态读作 checked。"
       ]
     },
     "en": {
@@ -1604,7 +1672,7 @@
         }
       ],
       "a11y": [
-        "label 必填，是滑块的读屏名；读屏把它读成可调节控件并报当前值。",
+        "accessibilityLabel 必填，是滑块的读屏名；读屏把它读成可调节控件并报当前值。",
         "旁边显示当前值的文字，不只靠滑块位置。"
       ]
     },
@@ -1632,7 +1700,7 @@
         }
       ],
       "a11y": [
-        "label is required and is the slider’s accessible name; screen readers read it as an adjustable control and announce the current value.",
+        "accessibilityLabel is required and is the slider’s accessible name; screen readers read it as an adjustable control and announce the current value.",
         "Show the current value as text next to it, not just through the thumb position."
       ]
     }
@@ -1640,7 +1708,8 @@
   "time-field": {
     "zh-CN": {
       "dos": [
-        "在 onChange 中写回 HH:mm 值"
+        "在 onChange 中写回 HH:mm 值",
+        "用 Field 给标签，框宽给 w-24 左右"
       ],
       "donts": [
         "用分钟输入代替只允许整点的选择菜单"
@@ -1656,12 +1725,13 @@
         }
       ],
       "a11y": [
-        "用 accessibilityLabel 区分开始和结束时间。整个字段显示焦点环，正在编辑的段显示淡底和内描边。"
+        "放在 Field 里会自己读标签和错误；没有可见标签时用 accessibilityLabel 区分开始和结束时间。没填时读屏名后面跟「未填写」。整个字段显示焦点环，正在编辑的段显示淡底和内描边。"
       ]
     },
     "en": {
       "dos": [
-        "Write the HH:mm value back in onChange"
+        "Write the HH:mm value back in onChange",
+        "Label it with Field and give the box a width of about w-24"
       ],
       "donts": [
         "Use a minute field when only whole hours are available"
@@ -1677,7 +1747,7 @@
         }
       ],
       "a11y": [
-        "Use accessibilityLabel to distinguish start and end times. The ring surrounds the field and a soft fill and inset stroke mark the active segment."
+        "Inside a Field it reads the label and error by itself; without a visible label, use accessibilityLabel to distinguish start and end times. An empty field adds “Not filled” to its name. The ring surrounds the field and a soft fill and inset stroke mark the active segment."
       ]
     }
   },
@@ -1707,7 +1777,7 @@
       "a11y": [
         "dot 不传 tone 则只显示文字。不是坐席在线标识。",
         "只有可点的标签是 button，读屏名是 label；静态标签只是文字。",
-        "可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认「删除」（removeLabel 可改）。",
+        "可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认是「移除」加标签上的字（removeLabel 可改）。",
         "selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。"
       ]
     },
@@ -1736,7 +1806,7 @@
       "a11y": [
         "Without a tone, dot renders text alone. Agent presence is a different status.",
         "Only pressable tags are buttons, with label as the accessible name; static tags are just text.",
-        "A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Delete” by default (change it with removeLabel).",
+        "A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Remove” plus the tag’s text by default (change it with removeLabel).",
         "selected announces the selected state and expanded the expanded state; selection adds a checkmark instead of relying on color alone."
       ]
     }
@@ -1746,38 +1816,40 @@
       "dos": [
         "0 不显示，超过 99 显示 99+",
         "未读与待处理用同一种徽标",
-        "读屏用 label 写全",
-        "行里只需要「有没有」时用 dot"
+        "读屏名写全",
+        "行里只需要「有没有」时用 variant=\"dot\"",
+        "两种颜色的点同屏出现时，旁边写字"
       ],
       "donts": [
         "放非数字内容（用 Tag）",
         "只想提示「有新结果」时放数字（用 IconButton 的 dot）",
-        "用 dot 表示坐席在线、忙碌（用 PresenceDot）",
+        "用圆点表示坐席在线、忙碌（用 PresenceDot）",
         "自己写 w-2 h-2 rounded-full 的圆点"
       ],
       "a11y": [
-        "默认读数字；在侧栏、标签页里用 label 写成完整说法（「12 条未读消息」）。",
+        "默认读数字；在侧栏、标签页里用 accessibilityLabel 写成完整说法（「12 条未读消息」）。",
         "计数为 0 时不在读屏树里。",
-        "圆点单独传意时读 label（「未读」「录音中」）；旁边有同义文字时省略 label，读屏只读一次。"
+        "圆点单独出现时给 accessibilityLabel（「未读」）；旁边已经写着同样的字就不给，读屏只读一次。"
       ]
     },
     "en": {
       "dos": [
         "Show nothing for 0, and 99+ above 99",
         "Use the same badge for unread and pending",
-        "Spell it out for screen readers with label",
-        "Use dot when a row only needs “there is something”"
+        "Spell it out for screen readers",
+        "Use variant=\"dot\" when a row only needs “there is something”",
+        "Write the meaning next to dots of different colors"
       ],
       "donts": [
         "Put non-numeric content in it (use Tag)",
         "Show a number when you only mean “there’s something new” (use IconButton’s dot)",
-        "Use dot for agent availability (use PresenceDot)",
+        "Use a dot for agent availability (use PresenceDot)",
         "Hand-write a w-2 h-2 rounded-full dot"
       ],
       "a11y": [
-        "Reads the number by default; in the sidebar and tabs, use label for the full phrase (“12 unread messages”).",
+        "Reads the number by default; in the sidebar and tabs, use accessibilityLabel for the full phrase (“12 unread messages”).",
         "A count of 0 is not in the screen reader tree.",
-        "A standalone dot reads its label (“Unread”, “Recording”). Leave it unnamed next to equivalent text so it is read once."
+        "Give a standalone dot an accessibilityLabel (“Unread”). Leave it unnamed next to the same text, so it is read once."
       ]
     }
   },
@@ -1785,30 +1857,30 @@
     "zh-CN": {
       "dos": [
         "颜色之外圆点形状也区分（离线是空心）",
-        "叠在头像上时加 ring",
+        "叠在头像上时用 variant=\"overlay\"",
         "人、技能、分组用 Pill"
       ],
       "donts": [
         "用来表示业务状态（用 Tag）",
-        "不给 label 的孤立圆点"
+        "没有文字、也不给读屏名的孤立圆点"
       ],
       "a11y": [
-        "PresenceDot 是独立的读屏节点，读 label（「在线」）；旁边已有同样的文字时也照样给 label。",
+        "PresenceDot 单独出现、叠在头像上时给 accessibilityLabel（「在线」）；旁边已经写着同样的字就不给，圆点不进读屏树，免得念两遍。",
         "Pill 读它的文字，状态圆点不单独念。"
       ]
     },
     "en": {
       "dos": [
         "Distinguish dots by shape as well as color (offline is hollow)",
-        "Add ring when it sits on an avatar",
+        "Use variant=\"overlay\" when it sits on an avatar",
         "Use Pill for people, skills and groups"
       ],
       "donts": [
         "Use it for business status (use Tag)",
-        "Leave a standalone dot without a label"
+        "Leave a standalone dot with neither text nor a name"
       ],
       "a11y": [
-        "PresenceDot is its own screen reader node and reads its label (“Online”); give it a label even when the same text is next to it.",
+        "Give a PresenceDot an accessibilityLabel (“Online”) when it stands alone or sits on an avatar. When the same text is next to it, leave it unnamed: it stays out of the screen reader tree and nothing is read twice.",
         "A Pill reads its text; the status dot isn’t read separately."
       ]
     }
@@ -1817,7 +1889,7 @@
     "zh-CN": {
       "dos": [
         "业务头像用默认的圆，不传 shape",
-        "按人取色传 colorSeed（客户 member_id、坐席 agent:<id>），不自己拼 tone",
+        "按人取色传 colorSeed（客户 member_id、坐席 agent:<id>），不自己给 colors",
         "自己用 self 区分",
         "客户和坐席一样传名字露首字，空名、纯符号名自己会露人形",
         "状态用 badge 叠 PresenceDot",
@@ -1828,16 +1900,30 @@
         "只放头像不写名字",
         "可点头像按下时缩放"
       ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "停在可点的头像上；裁剪框里停在图上"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "按下可点的头像"
+        },
+        {
+          "keys": "← → ↑ ↓",
+          "action": "裁剪时挪动图片，每次 1；按住 Shift 每次 10"
+        }
+      ],
       "a11y": [
         "头像本身不是读屏节点：名字要在旁边以文字出现。",
-        "叠的 PresenceDot 读它的 label（「在线」）。",
-        "可点头像（给了 onPress）是按钮：读 label（不给读 name），Tab 可达，Enter / 空格触发；给了 expanded 读展开 / 收起。"
+        "叠的 PresenceDot 读它的 accessibilityLabel（「在线」）。",
+        "可点头像（给了 onPress）是按钮：读 accessibilityLabel（不给读 name），Tab 可达，Enter / 空格触发；给了 expanded 读展开 / 收起。"
       ]
     },
     "en": {
       "dos": [
         "Keep the default circle in the app; leave shape out",
-        "Color a person by passing colorSeed (member_id, agent:<id>) rather than building tone yourself",
+        "Color a person by passing colorSeed (member_id, agent:<id>) rather than setting colors yourself",
         "Use self to mark yourself",
         "Pass the name for customers too: initials show, and an empty or symbol-only name falls back to the person glyph by itself",
         "Show status by overlaying a PresenceDot via badge",
@@ -1848,10 +1934,24 @@
         "Show an avatar without the name",
         "Scale a pressable avatar on press"
       ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "Stops on a pressable avatar, and on the picture in the cropper"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "Press a pressable avatar"
+        },
+        {
+          "keys": "← → ↑ ↓",
+          "action": "Move the picture while cropping, by 1 each time, or by 10 with Shift"
+        }
+      ],
       "a11y": [
         "The avatar itself is not a screen reader node: the name must appear as text next to it.",
-        "An overlaid PresenceDot reads its label (“Online”).",
-        "A pressable avatar (with onPress) is a button: it reads label (name if not given), is reachable with Tab, and fires on Enter / Space; with expanded it reads expanded / collapsed."
+        "An overlaid PresenceDot reads its accessibilityLabel (“Online”).",
+        "A pressable avatar (with onPress) is a button: it reads accessibilityLabel (name if not given), is reachable with Tab, and fires on Enter / Space; with expanded it reads expanded / collapsed."
       ]
     }
   },
@@ -1859,8 +1959,9 @@
     "zh-CN": {
       "dos": [
         "放在 plane 上",
-        "环比的好坏由指标方向决定（tone）",
-        "一行的卡用同样的结构（都有或都没有副指标）"
+        "环比的好坏由指标方向决定（tone），行情类的涨跌用 market",
+        "一行的卡用同样的结构（都有或都没有副指标）",
+        "空值写 EMPTY_VALUE 并给 muted，0 照常写"
       ],
       "donts": [
         "在白底上直接放",
@@ -1877,15 +1978,16 @@
         }
       ],
       "a11y": [
-        "读屏名是「标题 数值」。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。可点时 role 是 button，selected 报选中态。",
+        "读屏名是「标题 数值」，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。",
         "环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。"
       ]
     },
     "en": {
       "dos": [
         "Place it on plane",
-        "Let the metric’s direction decide whether a change is good (tone)",
-        "Give cards in a row the same structure (all with or all without secondary metrics)"
+        "Let the metric’s direction decide whether a change is good (tone); use market for price moves",
+        "Give cards in a row the same structure (all with or all without secondary metrics)",
+        "Write empty values as EMPTY_VALUE with muted; write zero as usual"
       ],
       "donts": [
         "Place it directly on a white background",
@@ -1902,7 +2004,7 @@
         }
       ],
       "a11y": [
-        "The accessible name is “title value”. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it. A pressable card has role button, and selected announces the selected state.",
+        "The accessible name is “title value”, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.",
         "Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”)."
       ]
     }
@@ -1910,45 +2012,136 @@
   "charts": {
     "zh-CN": {
       "dos": [
+        "一张图只回答一个问题：看走势用折线图，比大小用柱图，看占比用环形图，看排名用横条，两种单位要逐格对照才用组合图",
+        "同一类在每张图里用同一种颜色：报表作者选过的给 color，没选的不给，图会自动取色并避开已选的；自己排的几类用 series",
+        "只有一个数时不用画图：放指标卡，旁边配一条迷你趋势线"
+      ],
+      "donts": [
+        "用品牌色画所有类别（品牌色只给要强调的那一档）",
+        "把 soft 给折线这种旁边没有数值的图形：淡一档对浅色卡片不到 2 : 1，看不清。第二条线用 series 2 到 5；soft 只给横条、环形图、分段条，名称和数值写在旁边",
+        "自己用 View 拼底轨或进度条当图"
+      ],
+      "a11y": [
+        "每种图都读得出完整数据：只读的图读成一句话，能指向的图逐格读。具体见各页。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Let each chart answer one question: a line for a trend, columns to compare amounts, a donut for shares, a bar list for a ranking, and a combo chart only when two units are compared slot by slot",
+        "Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones; for categories you lay out yourself, use series",
+        "One number needs no chart: use a StatCard with a sparkline beside it"
+      ],
+      "donts": [
+        "Paint every category in the brand color (it is for the one to emphasize)",
+        "Give soft to a shape with no number beside it, such as a line: one step lighter is under 2:1 on a light card. Give the second line series 2 to 5 and keep soft for bar lists, donuts and segment bars, whose names and values are written next to them",
+        "Build tracks or bars out of Views yourself"
+      ],
+      "a11y": [
+        "Every chart can be read in full: read-only ones as one sentence, the others slot by slot. See each page."
+      ]
+    }
+  },
+  "column-chart": {
+    "zh-CN": {
+      "dos": [
+        "图上方放一行固定高度的读数，说出最值得看的一格",
+        "只有一格要强调时用 current（这个小时、今天）",
+        "一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图",
+        "比例和数值由调用方算好、格式化好",
+        "describe 和读数行从画图的同一份数据取，没有数的格说「还没有数据」"
+      ],
+      "donts": [
+        "自己用 View 拼底轨或进度条当图"
+      ],
+      "a11y": [
+        "整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说），不进键盘焦点。",
+        "指向时其余的柱子降到 40%，150ms 淡出淡入，标签不变淡；读数行占固定高度，换字不跳。",
+        "柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。",
+        "换数据后格数变了，改指指针下面的那一格。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Put a fixed-height readout above the chart naming the slot worth reading",
+        "Use current for the one column to emphasize (this hour, today)",
+        "One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot",
+        "Compute and format ratios and values in the caller",
+        "Take describe and the readout from the same data that is drawn, and say “no data yet” for an empty slot"
+      ],
+      "donts": [
+        "Build tracks or bars out of Views yourself"
+      ],
+      "a11y": [
+        "The chart is one read-only screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus.",
+        "Pointing dims the other bars to 40%, fading over 150ms; labels stay as they are. The readout line keeps its height, so changing text does not jump.",
+        "Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.",
+        "When new data has a different number of slots, the chart points at the one now under the pointer."
+      ]
+    }
+  },
+  "line-chart": {
+    "zh-CN": {
+      "dos": [
+        "图上方放一行固定高度的读数，说出最值得看的一格",
+        "一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图",
+        "比例和数值由调用方算好、格式化好",
+        "describe 和读数行从画图的同一份数据取，没有数的格说「还没有数据」"
+      ],
+      "donts": [
+        "把 soft 给折线这种旁边没有数值的图形：淡一档对浅色卡片不到 2 : 1，看不清。第二条线用 series 2 到 5；soft 只给横条、环形图、分段条，名称和数值写在旁边"
+      ],
+      "a11y": [
+        "整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说），不进键盘焦点。",
+        "描出和变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。",
+        "换数据后格数变了，改指指针下面的那一格。",
+        "折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Put a fixed-height readout above the chart naming the slot worth reading",
+        "One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot",
+        "Compute and format ratios and values in the caller",
+        "Take describe and the readout from the same data that is drawn, and say “no data yet” for an empty slot"
+      ],
+      "donts": [
+        "Give soft to a shape with no number beside it, such as a line: one step lighter is under 2:1 on a light card. Give the second line series 2 to 5 and keep soft for bar lists, donuts and segment bars, whose names and values are written next to them"
+      ],
+      "a11y": [
+        "The chart is one read-only screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus.",
+        "It draws in and morphs through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion it appears complete.",
+        "When new data has a different number of slots, the chart points at the one now under the pointer.",
+        "The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line."
+      ]
+    }
+  },
+  "combo-chart": {
+    "zh-CN": {
+      "dos": [
+        "刻度想写得短（「1k」）就给 tick，它只管刻度；format 会连读数和图上的数值一起改",
         "单个指标或同单位的多个指标使用一根纵轴。只有用户需要逐项对照两种单位，且横轴为相同时间格或一一对应的报表行，两侧刻度、图例与读数都清晰时，才使用双轴，例如数量与比率、数量与时长。",
         "柱线图的柱从零起，有负数时往下长，读左轴，折线读右轴。两侧标清指标、单位和范围，刻度线对齐。满意度等有界百分比固定为 0–100%。一侧有负数时，两侧的 0 仍在同一条线上：上限定为 0、只看亏损的一侧，遇到另一侧有正数，0 以上也会留出高度；要让 0 顶到最上面，就分成两张图。用形状和文字说明系列归属，不用两轴的高度或交点判断数值大小。指针、键盘和读屏都能逐格查看所有可见系列的值、单位及可用的同期对比。缺值标明暂无数据，折线在缺值处断开。",
         "超过两种单位、归属不清或空间不足时，分图或分段展示。旧配置保留全部原始数据并提示展示方式变化。仅同单位且可以相加的系列允许堆叠。",
-        "ColumnChart、LineChart 上方放一行固定高度的读数，说出最值得看的一格；ComboChart 自带读数，不用另放",
-        "只有一格要强调时用 current（这个小时、今天）",
-        "同一类在每张图里用同一种颜色：报表作者选过的给 color，没选的不给，图会自动取色并避开已选的",
-        "ColumnChart、LineChart、BarList 的比例和数值由调用方算好、格式化好",
-        "ComboChart 的合计、同期对比和目标判断，BarList 的目标线，都会去掉乘除算出来的尾差，例如 (1 - 95 / 100) * 100 对 5 算正好达标。保证对的范围是金额到万亿、精确到分，比例精确到 0.01%；更细的差不保证精度。数特别小时先换单位，1.9 纳秒传 1.9，不传 0.0000000019",
-        "环形图和图例的 active 由外面给时，onActiveChange 报一次就当场照着改一次；要晚，也要在用户下一次指向或按键之前改完。晚过了头，移开后可能还有一项亮着，再指一下别的、移开就灭；也可能指着却不亮，比如移开后的清空还没改完就又指回同一项，移开再指一次就好。外面改选成图没报过的一项，用户没再指、点或按键，图就不换掉它；换了数据、别的一项到了不动的指针下面也不换，指针移进另一项才换。没答应的那一项，焦点或指针还在图上时外面自己又选了它，失焦或移开时会被清掉",
-        "图例的行给了 onOpen 才点得了。手机上没有指向，只给 onActiveChange 时点了没有反应，要两个都给",
-        "点开一类后要固定住它，就留着 active、撤下 onActiveChange：亮着的那一项算外面选的，图不再清它，按 Esc 直接关图所在的那一层"
+        "读数图里自带，不用在上方另放一行",
+        "合计、同期对比和目标判断会去掉乘除算出来的尾差，例如 (1 - 95 / 100) * 100 对 5 算正好达标。保证对的范围是金额到万亿、精确到分，比例精确到 0.01%；更细的差不保证精度。数特别小时先换单位，1.9 纳秒传 1.9，不传 0.0000000019"
       ],
       "donts": [
         "两种单位只是看走势、不用逐格对照，却画成双轴（分成两张图）",
         "把单位不同或不能相加的系列堆在一起（满意度、平均时长）",
-        "用品牌色画所有类别（品牌色只给要强调的那一档）",
-        "用 brand-soft 画要单独读的线：细线和浅色卡片只有约 1.5 : 1，看不清；第二条线用 chart-2…5，brand-soft 留给横条和环这种粗的图形",
-        "自己用 View 拼底轨或进度条当图"
+        "把 soft 给折线这种旁边没有数值的图形：淡一档对浅色卡片不到 2 : 1，看不清。第二条线用 series 2 到 5；soft 只给横条、环形图、分段条，名称和数值写在旁边"
       ],
       "keyboard": [
         {
           "keys": "← →",
-          "action": "ComboChart、给了 labels 的 Sparkline：从正在看的那一格读上一格、下一格。ComboChart 的读数表顶替图例时，焦点在表的行上也能用"
-        },
-        {
-          "keys": "← → ↑ ↓",
-          "action": "能指向的 DonutChart：移到上一段、下一段"
+          "action": "从正在看的那一格读上一格、下一格。读数表顶替图例时，焦点在表的行上也能用"
         },
         {
           "keys": "Home / End",
-          "action": "移到第一格（段）、最后一格（段）"
-        },
-        {
-          "keys": "Return",
-          "action": "给了 onOpen 的 DonutChart、BarList、ChartLegend：打开选中的那一段或一行"
+          "action": "移到第一格、最后一格"
         },
         {
           "keys": "Space / Return",
-          "action": "在 ComboChart 的图例上：显示或隐藏这个系列，最后一个关不掉"
+          "action": "在图例上：显示或隐藏这个系列，最后一个关不掉"
         },
         {
           "keys": "Esc",
@@ -1956,57 +2149,37 @@
         }
       ],
       "a11y": [
-        "ColumnChart、LineChart 只读：整张图是一个读屏元素，读「名称：第一格；第二格…」（每格用 describe 说），不进键盘焦点。BarList 每行一个读屏元素（「满意 30.8% 4」），有目标线时读出达标还是没达标；给了 onOpen 才进键盘焦点。",
-        "ComboChart 是一个键盘焦点，逐格读出全部可见系列的值、单位、同期对比和离目标差多少，缺数据的格读「暂无数据」。图例每一项是一个开关；有数据的系列都关掉时，图上写「暂无数据」，图例留着，点回来就恢复。",
-        "指向时其余格 / 行降到 40% 左右，150ms 淡出淡入；读数行占固定高度，换字不跳。",
-        "柱子、条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。",
-        "DonutChart 是一个读屏元素（describe 说每一段）；能指向时进键盘焦点，读选中那一段的值、占比和第几段。ProgressRing 和没给 labels 的 Sparkline 只读 accessibilityLabel，数值要写进去；给了 labels 的 Sparkline 读出每一点的时间和数值，手机上也读。",
-        "折线和环形的描出、变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。",
-        "换数据后格数变了，折线和柱图改指指针下面的那一格；横条在指针下面没有行了就取消指向，读数回到默认。",
-        "折线的光标线和圆点在图里移动时滑到下一格（弹簧，不回弹），刚移进来时直接落在那一格；换数据时圆点跟着线走。"
+        "图是一个键盘焦点，逐格读出全部可见系列的值、单位、同期对比和离目标差多少，缺数据的格读「暂无数据」。图例每一项是一个开关；有数据的系列都关掉时，图上写「暂无数据」，图例留着，点回来就恢复。",
+        "指向时那一格铺一层底色，折线上出现圆点；读数占固定高度，换字不跳。",
+        "描出和变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。"
       ]
     },
     "en": {
       "dos": [
+        "For short ticks such as “1k”, give the axis tick, which changes the ticks only; format changes the readout and the values on the chart as well",
         "Use one y axis for a single metric or several metrics in the same unit. Use two axes only when people need to compare two units item by item, the x axis has the same time slots or matching report rows, and the ticks, legend and readout are clear on both sides: an amount and a ratio, or an amount and a duration.",
         "In a bar and line chart, bars start at zero (negative values go down from it) and read on the left axis; the line reads on the right one. Label the metric, unit and range on both sides and align the grid. Bounded percentages such as satisfaction stay at 0–100%. When either side has negative values, both zeros stay on one line: a side capped at 0 to show losses only still gets room above zero if the other side has positive values. Use two charts when zero must sit at the very top. Show which axis a series belongs to with shape and words, and never compare values by height or crossings across axes. Pointer, keyboard and screen reader can all step through every visible series with its value, unit and available comparison. Missing values say “No data”, and the line breaks there.",
         "With more than two units, unclear ownership or too little space, split the chart or show it in sections. Old configurations keep all their original data and tell people that the presentation changed. Stack only series that share a unit and can be added.",
-        "Put a fixed-height readout above a ColumnChart or LineChart naming the slot worth reading; ComboChart brings its own",
-        "Use current for the one column to emphasize (this hour, today)",
-        "Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones",
-        "Compute and format ratios and values for ColumnChart, LineChart and BarList in the caller",
-        "ComboChart totals, comparisons and target checks, and the BarList target, ignore the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019",
-        "When you control active on a donut or a legend, apply each onActiveChange right away, or at least before the next pointer move or key press. Later than that, an item can stay lit after the pointer leaves, until you point at another one and leave; or an item can stay unlit under the pointer, for example when you point at it again before the clear from leaving it was applied, until you leave and point again. When you select a key the chart did not report, the chart keeps it until people point, click or press a key. New data that puts another item under a still pointer does not count; moving into another item does. If you turned a key down and then select it yourself while the pointer or the focus is still on the chart, leaving or losing focus clears it",
-        "Legend rows can be tapped only when onOpen is set. There is no pointing on a phone, so with onActiveChange alone a tap does nothing: pass both",
-        "To pin a segment after it is opened, keep active and drop onActiveChange: the lit one now counts as yours, the chart no longer clears it, and Esc goes straight to the layer the chart is in"
+        "The chart brings its own readout, so do not add another above it",
+        "Totals, comparisons and target checks ignore the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019"
       ],
       "donts": [
         "Use two axes when people only look at two trends and do not compare them slot by slot (make two charts)",
         "Stack series with different units or that cannot be added, such as satisfaction or average durations",
-        "Paint every category in the brand color (it is for the one to emphasize)",
-        "Use brand-soft for a line that must be read on its own: a thin line has only about 1.5:1 against a light card. Give the second line chart-2…5 and keep brand-soft for thick shapes such as bars and rings",
-        "Build tracks or bars out of Views yourself"
+        "Give soft to a shape with no number beside it, such as a line: one step lighter is under 2:1 on a light card. Give the second line series 2 to 5 and keep soft for bar lists, donuts and segment bars, whose names and values are written next to them"
       ],
       "keyboard": [
         {
           "keys": "← →",
-          "action": "ComboChart, and Sparkline with labels: read the slot before or after the one being read. When the ComboChart readout table stands in for the legend, this works on its rows too"
-        },
-        {
-          "keys": "← → ↑ ↓",
-          "action": "A DonutChart that can be pointed at: move to the previous or next segment"
+          "action": "Read the slot before or after the one being read. When the readout table stands in for the legend, this works on its rows too"
         },
         {
           "keys": "Home / End",
-          "action": "Move to the first or last slot (segment)"
-        },
-        {
-          "keys": "Return",
-          "action": "DonutChart, BarList and ChartLegend with onOpen: open the selected segment or row"
+          "action": "Move to the first or last slot"
         },
         {
           "keys": "Space / Return",
-          "action": "On a ComboChart legend item: show or hide that series; the last one stays on"
+          "action": "On a legend item: show or hide that series; the last one stays on"
         },
         {
           "keys": "Esc",
@@ -2014,14 +2187,237 @@
         }
       ],
       "a11y": [
-        "ColumnChart and LineChart are read-only: one screen-reader element reading “name: first slot; second…” (each told by describe), with no keyboard focus. Each BarList row is one element (“Satisfied 30.8% 4”) and, with a target, says whether it meets it; rows take focus only with onOpen.",
-        "ComboChart is one keyboard stop that reads every visible series slot by slot: value, unit, change from the compare period and distance to the target; a slot without data reads “No data”. Each legend item is a switch; when every series with data is off, the chart says “No data” and the legend stays, so it can be switched back.",
-        "Pointing dims the other columns or rows to about 40%, fading over 150ms; the readout line keeps its height, so changing text does not jump.",
+        "The chart is one keyboard stop that reads every visible series slot by slot: value, unit, change from the compare period and distance to the target; a slot without data reads “No data”. Each legend item is a switch; when every series with data is off, the chart says “No data” and the legend stays, so it can be switched back.",
+        "Pointing tints the slot and puts dots on the lines; the readout keeps its height, so changing text does not jump.",
+        "It draws in and morphs through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion it appears complete."
+      ]
+    }
+  },
+  "donut-chart": {
+    "zh-CN": {
+      "dos": [
+        "同一类在每张图里用同一种颜色：报表作者选过的给 color，没选的不给，图会自动取色并避开已选的；自己排的几类用 series",
+        "环形图和图例的 active 由外面给时，onActiveChange 报一次就当场照着改一次；要晚，也要在用户下一次指向或按键之前改完。晚过了头，移开后可能还有一项亮着，再指一下别的、移开就灭；也可能指着却不亮，比如移开后的清空还没改完就又指回同一项，移开再指一次就好。外面改选成图没报过的一项，用户没再指、点或按键，图就不换掉它；换了数据、别的一项到了不动的指针下面也不换，指针移进另一项才换。没答应的那一项，焦点或指针还在图上时外面自己又选了它，失焦或移开时会被清掉",
+        "图例的行给了 onOpen 才点得了。手机上没有指向，只给 onActiveChange 时点了没有反应，要两个都给",
+        "点开一类后要固定住它，就留着 active、撤下 onActiveChange：亮着的那一项算外面选的，图不再清它，按 Esc 直接关图所在的那一层"
+      ],
+      "donts": [
+        "用品牌色画所有类别（品牌色只给要强调的那一档）",
+        "比较大小相近的几类（差几个百分点在环上看不出来，用横条）"
+      ],
+      "keyboard": [
+        {
+          "keys": "← → ↑ ↓",
+          "action": "能指向时：移到上一段、下一段"
+        },
+        {
+          "keys": "Home / End",
+          "action": "移到第一段、最后一段"
+        },
+        {
+          "keys": "Return",
+          "action": "给了 onOpen 的环形图和图例：打开选中的那一段或一行"
+        },
+        {
+          "keys": "Esc",
+          "action": "焦点在图上、正指着时取消指向；图在对话框、抽屉、气泡里时，图最多用掉一下，再按就关外面那层；亮着的是固定住的（只给 active、不给 onActiveChange），图一下也不占。图上面还开着别的层，先关那一层"
+        }
+      ],
+      "a11y": [
+        "环是一个读屏元素（describe 说每一段）；能指向时进键盘焦点，读选中那一段的值、占比和第几段。",
+        "指向时其余的段降到 40%，150ms 淡出淡入，名称和数值不变淡；圆心占固定高度，换字不跳。",
+        "描出和变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Keep one color per category across charts: pass color when the author chose one and leave it out otherwise; the chart then picks colors that avoid the chosen ones; for categories you lay out yourself, use series",
+        "When you control active on a donut or a legend, apply each onActiveChange right away, or at least before the next pointer move or key press. Later than that, an item can stay lit after the pointer leaves, until you point at another one and leave; or an item can stay unlit under the pointer, for example when you point at it again before the clear from leaving it was applied, until you leave and point again. When you select a key the chart did not report, the chart keeps it until people point, click or press a key. New data that puts another item under a still pointer does not count; moving into another item does. If you turned a key down and then select it yourself while the pointer or the focus is still on the chart, leaving or losing focus clears it",
+        "Legend rows can be tapped only when onOpen is set. There is no pointing on a phone, so with onActiveChange alone a tap does nothing: pass both",
+        "To pin a segment after it is opened, keep active and drop onActiveChange: the lit one now counts as yours, the chart no longer clears it, and Esc goes straight to the layer the chart is in"
+      ],
+      "donts": [
+        "Paint every category in the brand color (it is for the one to emphasize)",
+        "Compare categories of similar size (a few points are hard to see on a ring; use a bar list)"
+      ],
+      "keyboard": [
+        {
+          "keys": "← → ↑ ↓",
+          "action": "When it can be pointed at: move to the previous or next segment"
+        },
+        {
+          "keys": "Home / End",
+          "action": "Move to the first or last segment"
+        },
+        {
+          "keys": "Return",
+          "action": "With onOpen on the ring or the legend: open the selected segment or row"
+        },
+        {
+          "keys": "Esc",
+          "action": "Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first"
+        }
+      ],
+      "a11y": [
+        "The ring is one screen-reader element (describe tells each segment); when it can be pointed at it takes focus and reads the selected segment’s value, share and position.",
+        "Pointing dims the other segments to 40%, fading over 150ms; names and values stay as they are. The center keeps its height, so changing text does not jump.",
+        "It draws in and morphs through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion it appears complete."
+      ]
+    }
+  },
+  "bar-list": {
+    "zh-CN": {
+      "dos": [
+        "比例和数值由调用方算好、格式化好",
+        "判断达标时会去掉乘除算出来的尾差，例如 (1 - 95 / 100) * 100 对 5 算正好达标。保证对的范围是金额到万亿、精确到分，比例精确到 0.01%；更细的差不保证精度。数特别小时先换单位，1.9 纳秒传 1.9，不传 0.0000000019"
+      ],
+      "donts": [
+        "用品牌色画所有类别（品牌色只给要强调的那一档）",
+        "自己用 View 拼底轨或进度条当图"
+      ],
+      "keyboard": [
+        {
+          "keys": "Return",
+          "action": "给了 onOpen 时：打开选中的那一行"
+        },
+        {
+          "keys": "Esc",
+          "action": "焦点在图上、正指着时取消指向；图在对话框、抽屉、气泡里时，图最多用掉一下，再按就关外面那层；亮着的是固定住的（只给 active、不给 onActiveChange），图一下也不占。图上面还开着别的层，先关那一层"
+        }
+      ],
+      "a11y": [
+        "每行一个读屏元素（「满意 30.8% 4」），有目标线时读出达标还是没达标；给了 onOpen 才进键盘焦点。",
+        "指向时其余的条降到 40%，150ms 淡出淡入，名称和数值不变淡；读数行占固定高度，换字不跳。",
+        "条的长短用原生变换过渡 300ms（软落定）；减少动态效果时直接落位。",
+        "换数据后指针下面没有行了就取消指向，读数回到默认。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Compute and format ratios and values in the caller",
+        "The target check ignores the rounding residue of computed numbers, so (1 - 95 / 100) * 100 exactly meets a target of 5. They are exact for amounts up to trillions with two decimals and for ratios to 0.01%; anything finer is not guaranteed. Change the unit for very small numbers: pass 1.9 nanoseconds as 1.9, not 0.0000000019"
+      ],
+      "donts": [
+        "Paint every category in the brand color (it is for the one to emphasize)",
+        "Build tracks or bars out of Views yourself"
+      ],
+      "keyboard": [
+        {
+          "keys": "Return",
+          "action": "With onOpen: open the selected row"
+        },
+        {
+          "keys": "Esc",
+          "action": "Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first"
+        }
+      ],
+      "a11y": [
+        "Each row is one element (“Satisfied 30.8% 4”) and, with a target, says whether it meets it; rows take focus only with onOpen.",
+        "Pointing dims the other bars to 40%, fading over 150ms; names and values stay as they are. The readout line keeps its height, so changing text does not jump.",
         "Bars change length with a native transform over 300ms (soft settle); with reduced motion they jump into place.",
-        "A DonutChart is one screen-reader element (describe tells each segment); when it can be pointed at it takes focus and reads the selected segment’s value, share and position. ProgressRing, and Sparkline without labels, read only accessibilityLabel, so put the value in it; with labels a Sparkline reads the time and value of each point, on touch too.",
-        "Lines and rings draw in and morph through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion they appear complete.",
-        "When new data has a different number of slots, line and column charts point at the one now under the pointer; a bar list with no row left under the pointer clears pointing and the readout returns to its default.",
-        "The line chart’s cursor and dots glide to the next slot while the pointer moves inside the chart (a spring without overshoot) and land directly when it enters; when the data changes the dots stay on the line."
+        "With no row left under the pointer after a data change, pointing clears and the readout returns to its default."
+      ]
+    }
+  },
+  "sparkline": {
+    "zh-CN": {
+      "dos": [
+        "数字写在旁边，线只用来看走势",
+        "同一列里的几条线用一样的宽高和点数"
+      ],
+      "donts": [
+        "用来比较两个指标的大小：每条线都按自己的数据撑满"
+      ],
+      "keyboard": [
+        {
+          "keys": "← →",
+          "action": "给了 labels 时：读上一点、下一点"
+        },
+        {
+          "keys": "Home / End",
+          "action": "移到第一点、最后一点"
+        },
+        {
+          "keys": "Esc",
+          "action": "焦点在线上、正指着时取消指向"
+        }
+      ],
+      "a11y": [
+        "没给 labels 时只读 accessibilityLabel，数值要写进去；给了 labels 时读出每一点的时间和数值，手机上也读。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Write the number beside it; the line only shows the trend",
+        "Give the lines in one column the same size and number of points"
+      ],
+      "donts": [
+        "Compare the size of two metrics with it: each line is scaled to its own data"
+      ],
+      "keyboard": [
+        {
+          "keys": "← →",
+          "action": "With labels: read the previous or next point"
+        },
+        {
+          "keys": "Home / End",
+          "action": "Move to the first or last point"
+        },
+        {
+          "keys": "Esc",
+          "action": "Stop pointing, while the line has the focus"
+        }
+      ],
+      "a11y": [
+        "Without labels it reads only accessibilityLabel, so put the value in it; with labels it reads the time and value of each point, on touch too."
+      ]
+    }
+  },
+  "progress-ring": {
+    "zh-CN": {
+      "dos": [
+        "超过 100% 时在圆心写真实的数，环停在一整圈"
+      ],
+      "donts": [
+        "表示几类的占比（用环形图）",
+        "表示正在加载、还要多久（用进度条）"
+      ],
+      "a11y": [
+        "只读 accessibilityLabel，数值要写进去。",
+        "描出和变形用原生动画值驱动 Canvas，播放时 JS 不逐帧重画；减少动态效果时直接画完。"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Past 100%, write the real number in the middle; the ring stays full"
+      ],
+      "donts": [
+        "Show shares across categories (use a donut)",
+        "Show loading or time left (use Progress)"
+      ],
+      "a11y": [
+        "It reads only accessibilityLabel, so put the value in it.",
+        "It draws in and morphs through a native animated value the Canvas reads, so JS does not redraw each frame; with reduced motion it appears complete."
+      ]
+    }
+  },
+  "chart-frame": {
+    "zh-CN": {
+      "dos": [
+        "换筛选、刷新时已经有图，保持 ready，图会从旧数据变到新数据",
+        "没数据和未就绪分开写：未就绪用 description 说清什么时候能看到"
+      ],
+      "donts": [
+        "每次刷新都切回 loading（图会闪一下）"
+      ]
+    },
+    "en": {
+      "dos": [
+        "Stay on ready when a filter changes or data refreshes, so the chart morphs from the old data to the new",
+        "Keep empty and not ready apart, and use description to say when the data will be there"
+      ],
+      "donts": [
+        "Go back to loading on every refresh (the chart flashes)"
       ]
     }
   },
@@ -2049,7 +2445,8 @@
       ],
       "a11y": [
         "标签与值都是文字，读屏按顺序读；值为空时读 emptyText，没给就读「暂无数据」，不读横线。",
-        "复制钮的读屏名默认「复制」，同一屏有多个时传 copyLabel 写清复制什么（「复制会话编号」）。",
+        "能点着复制的行，读屏名默认是「标签 值，复制」（「会话编号 C202611050001，复制」），不用另写。CopyText 单独用时给 accessibilityLabel；一屏有几个 CopyButton 时给 label 写清复制什么（「复制会话编号」）。",
+        "复制成功后桌面播报「已复制」，手机弹提示；没复制成两端都弹「复制失败，请再试一次」。",
         "masked 的值读屏名后补「已脱敏」，不靠星号让人猜。"
       ]
     },
@@ -2076,7 +2473,8 @@
       ],
       "a11y": [
         "Labels and values are text and are read in order; an empty value reads emptyText, or “No data” when none is given, never the dash.",
-        "The copy button’s accessible name is “Copy” by default; with several on one screen, pass copyLabel to say what it copies (“Copy chat ID”).",
+        "A row that copies on press is named after its label and value by default (“Chat ID C202611050001, Copy”), so there is nothing to add. Give a CopyText used by itself an accessibilityLabel, and with several CopyButtons on one screen say what each copies in label (“Copy chat ID”).",
+        "After copying, desktop announces “Copied” and phones show a message; a failed copy shows “Couldn’t copy. Try again.” on both.",
         "A masked value adds “masked” to its accessible name instead of leaving people to guess from asterisks."
       ]
     }
@@ -2087,7 +2485,8 @@
         "正文首行用 text-small，和圆点对齐",
         "用状态色表达阶段的好坏时在正文里写出状态",
         "超过 5 条用 collapseAfter={5} 折起，能展开也能收起",
-        "审批流程用 done / current / end / failed 标出走过的、当前的、终点与驳回"
+        "审批流程用 done / current / end / failed 标出走过的、当前的、终点与驳回",
+        "长列表一行放一个 Timeline 时，除了最后一行都给 continues，连线接着往下画"
       ],
       "donts": [
         "当向导用（可点的步骤切换用 Tabs / 分段控件）",
@@ -2104,7 +2503,8 @@
         "Use text-small for the first line of content so it lines up with the dot",
         "Write the status in the content when status colors carry meaning",
         "Fold beyond 5 items with collapseAfter={5}, which expands and collapses again",
-        "Mark passed, current, final and rejected steps of an approval flow with done / current / end / failed"
+        "Mark passed, current, final and rejected steps of an approval flow with done / current / end / failed",
+        "In a long list with one Timeline per row, give continues on every row but the last so the connector runs on"
       ],
       "donts": [
         "Use it as a wizard (switch steps with Tabs or a segmented control)",
@@ -2183,14 +2583,14 @@
         "outline / muted 放在白底上",
         "窄栏、右栏用 size=\"sm\"",
         "区块标题统一用 SectionHeader（卡片内外同一个）",
-        "卡里的小节标题用 SectionHeader size=\"caption\"，不手写 caption 字",
+        "卡里的小节标题用 SectionHeader variant=\"caption\"，不手写 caption 字",
         "整张可按就给 onPress，角上的操作放 actions",
         "一片可按的卡片一样高：给同一个 height"
       ],
       "donts": [
         "外面包一层 View 再写 onPress、悬停底色和焦点环",
         "在可按的卡片里再放一排按钮（只留角上一两个，其余收进「更多」）",
-        "在可按的卡片里自己写 View disabled 当按钮：置灰后按它会打开卡片，用库的按钮",
+        "在可按的卡片里自己写 View disabled 当按钮：禁用后按它会打开卡片，用库的按钮",
         "手写 rounded-* bg-card border p-*",
         "tile 直接放在白底上（投影不成立）",
         "卡片套卡片"
@@ -2213,7 +2613,7 @@
         "不可按的 Card 是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。",
         "可按的 Card 一定要给 accessibilityLabel，把名称、状态和关键数字连成一句：读屏把它当一个按钮，只念这一句。打开外部页面的写 role=\"link\"。",
         "只给 onContextMenu、没给 onPress 的卡片，Tab 停不上去：菜单里的操作在 actions 里也要有入口（「更多」），用键盘和读屏的人才够得到。",
-        "disabled 只让内容变淡、不能按，actions 和右键照常；角上的操作也要停用时，给它也传 disabled。",
+        "disabled 只让内容变淡、不能按，为什么不能按写在卡里；actions 和右键照常；角上的操作也要停用时，给它也传 disabled。",
         "SectionHeader 的标题是读屏标题，层级默认 3（caption 默认 4）；用在栏或页面级的标题时用 level 改成 2 或 1。"
       ]
     },
@@ -2224,7 +2624,7 @@
         "Put outline / muted on a white background",
         "Use size=\"sm\" in narrow columns and the right panel",
         "Use SectionHeader for every section title (the same one inside and outside cards)",
-        "Use SectionHeader size=\"caption\" for sections inside a card instead of hand-writing caption text",
+        "Use SectionHeader variant=\"caption\" for sections inside a card instead of hand-writing caption text",
         "Give the card onPress when all of it is pressable, and put corner actions in actions",
         "Give pressable cards in a grid the same height"
       ],
@@ -2254,7 +2654,7 @@
         "A card without onPress is a static container. Give it an accessibilityLabel when the group needs a name. Buttons and rows inside it own their interactions.",
         "A pressable card needs an accessibilityLabel that joins the name, status and key number in one phrase: screen readers treat it as one button and read only that. Use role=\"link\" when it opens an external page.",
         "A card with onContextMenu but no onPress takes no Tab stop: offer the menu’s actions in actions too (a More button), so keyboard and screen reader users can reach them.",
-        "disabled only dims the content and stops the press; actions and the context menu keep working. Pass disabled to the corner control as well when it should stop too.",
+        "disabled only dims the content and stops the press, so write the reason in the card; actions and the context menu keep working. Pass disabled to the corner control as well when it should stop too.",
         "SectionHeader’s title is a screen reader heading, level 3 by default (4 for caption); pass level for a pane (2) or page (1) title."
       ]
     }
@@ -2306,7 +2706,8 @@
         "提交按钮放进正文，跟着滚走"
       ],
       "a11y": [
-        "保存中按钮行和抽屉头部的按钮都报给读屏「已禁用」。",
+        "保存中提交按钮报「正在忙」，焦点留在原处；抽屉头部的返回、上一条、下一条和关闭报「已禁用」。",
+        "保存发出去就停不下来的，保存时给 FormActions 传 cancelDisabled：放开会让人以为取消成功了。",
         "hint 出现时读屏会读出来。"
       ]
     },
@@ -2322,7 +2723,8 @@
         "Put the submit button in the body, where it scrolls away"
       ],
       "a11y": [
-        "While saving, the actions and the drawer header’s buttons are announced as disabled.",
+        "While saving, the submit button is announced as busy and keeps the focus. Back, Previous, Next and Close in the drawer header are announced as disabled.",
+        "If a save can’t be stopped once it is sent, pass cancelDisabled to FormActions while saving: leaving Cancel enabled suggests it worked.",
         "Screen readers announce hint when it appears."
       ]
     }
@@ -2364,6 +2766,7 @@
       "dos": [
         "多个可切换的面板组合用 DockTabs，自由分栏用 Dock",
         "布局受控，onLayoutChange 报回的布局原样存回",
+        "组的菜单里放「加宽、变窄」，只用键盘也能调分栏",
         "面板集合固定时给 closable: false、zoomable: false，用不到的面板 visible: false 隐藏页签",
         "每个拖拽动作都给一个菜单入口"
       ],
@@ -2380,11 +2783,15 @@
         },
         {
           "keys": "Tab / Shift+Tab",
-          "action": "焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。拆组、移组没有快捷键，从调用方给的菜单走。"
+          "action": "焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。Dock 的每枚页签各停一次，不用方向键。"
+        },
+        {
+          "keys": "组的菜单",
+          "action": "分隔条停不到，加宽、变窄从组的菜单走（renderToolbar 的第二个参数）。拆组、移组也没有快捷键，同样放进菜单。"
         }
       ],
       "a11y": [
-        "每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。",
+        "每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 accessibilityLabel（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。",
         "分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。",
         "DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。",
         "拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。"
@@ -2394,6 +2801,7 @@
       "dos": [
         "Use DockTabs for switchable panel combinations and Dock for free splitting",
         "Keep the layout controlled and store what onLayoutChange reports as is",
+        "Put wider and narrower in each group’s menu so the splits can be resized from the keyboard",
         "With a fixed set of panels give closable: false and zoomable: false, and hide unused ones with visible: false",
         "Give every drag a menu path"
       ],
@@ -2410,11 +2818,15 @@
         },
         {
           "keys": "Tab / Shift+Tab",
-          "action": "Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Splitting and moving have no shortcuts; they go through the caller’s menus."
+          "action": "Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Each Dock tab is its own stop; arrow keys do not move between them."
+        },
+        {
+          "keys": "组的菜单",
+          "action": "The split handles take no focus: make a group wider or narrower from its menu (renderToolbar’s second argument). Splitting and moving go through menus too."
         }
       ],
       "a11y": [
-        "Each tab bar is a tablist and each tab a tab named by DockIconTab’s label (followed by badge.label when it has a badge), the selected one marked selected; panel content is a tabpanel.",
+        "Each tab bar is a tablist and each tab a tab named by DockIconTab’s accessibilityLabel (followed by badge.label when it has a badge), the selected one marked selected; panel content is a tabpanel.",
         "A DockTabs bar is a tablist and each entry a tab named by its panels’ full names joined with \" + \", the current one marked selected; each icon in it keeps its own name and tooltip.",
         "Split handles are adjustable elements named by handleAccessibilityLabel: say what they resize.",
         "Give every drag a menu path: put split and move actions in the tab context menu or a toolbar menu and run them with the ref’s splitAt and movePanel."
@@ -2463,12 +2875,14 @@
     "zh-CN": {
       "dos": [
         "在限高列表或弹层正文上用 fade 提示还有内容",
-        "给视口一个确定或受限的高度",
+        "给视口一个确定或受限的高度，停在一行中间，让最后一行露一半",
+        "外面有带边的框、又开了 focusable 时，用 class 写上「框的圆角 − 1」，焦点环和框才同心",
         "随输入类型保留原生滚动。虚拟列表可在 List 上传 smoothWheel 和 scrollbar={scrollbarTheme()}"
       ],
       "donts": [
         "整页滚动加渐隐",
-        "在 ScrollArea 里再套同方向的 ScrollArea"
+        "在 ScrollArea 里再套同方向的 ScrollArea",
+        "虚拟列表放进表格的格子，或从格子里打开的对话框、气泡时，还传 scrollbarTheme()：同一格的按钮会按不动，用默认的滚动条。ScrollArea 自己会换，不用管"
       ],
       "a11y": [
         "纯文本滚动区设置 focusable 并用 accessibilityLabel 命名，Tab 可进入阅读区。已有按钮或输入框的列表通常沿用子控件的焦点。",
@@ -2478,12 +2892,14 @@
     "en": {
       "dos": [
         "Use fade for scrollable lists and popover bodies with a limited height",
-        "Give the viewport a definite or maximum height",
+        "Give the viewport a definite or maximum height that ends mid-row, so the last row shows only half",
+        "With focusable inside a bordered frame, set class to the frame’s radius minus 1 so the focus ring stays concentric",
         "Keep scrolling native for each input device. Pass smoothWheel and scrollbar={scrollbarTheme()} to a virtual List."
       ],
       "donts": [
         "Fade a whole-page scroll",
-        "Nest a ScrollArea in another ScrollArea scrolling the same way"
+        "Nest a ScrollArea in another ScrollArea scrolling the same way",
+        "Pass scrollbarTheme() to a virtual List inside a table cell, or inside a dialog or popover opened from one: the buttons in that cell stop responding. Use the default scrollbar there. ScrollArea switches by itself"
       ],
       "a11y": [
         "Give a text-only scroll area focusable and an accessibilityLabel so Tab can reach the reading area. Lists with buttons or inputs usually use the focusable controls already inside.",
@@ -2521,7 +2937,8 @@
         "Disclosure 的读屏名默认是标题；DisclosureRow 不给 accessibilityLabel 时读行内文字，行里内容多时给一个简短的读屏名。",
         "禁用项不进 Tab 序列，40% 透明。",
         "leading、suffix、trailing 在展开按钮里，读屏只念读屏名（count 会自动带进读屏名，自己写在 suffix / trailing 的条数不会）；里面有要单独读的状态（工具失败），把它写进 accessibilityLabel。",
-        "actions 在按钮之外，各自是独立的 Tab 停靠点与读屏元素；不要把可点的控件放进 leading / suffix / trailing。"
+        "actions 在按钮之外，各自是独立的 Tab 停靠点与读屏元素；不要把可点的控件放进 leading / suffix / trailing。",
+        "actions 里的「清空」按完自己收走时，焦点交给标题：用 viewRef 拿到标题的节点，传给那颗按钮的 returnFocus。"
       ]
     },
     "en": {
@@ -2553,7 +2970,8 @@
         "Disclosure’s screen reader name defaults to its heading; without accessibilityLabel, DisclosureRow reads the text in the row, so give a short screen reader name when the row holds a lot.",
         "Disabled items are not in the Tab order, and are 40% transparent.",
         "leading, suffix and trailing sit inside the toggle button, and screen readers read only its name (count is added to the name automatically; a count written in suffix or trailing is not); put a state that must be read (a failed tool) into accessibilityLabel.",
-        "actions sit outside the button, each its own Tab stop and screen reader element; don’t put pressable controls in leading, suffix or trailing."
+        "actions sit outside the button, each its own Tab stop and screen reader element; don’t put pressable controls in leading, suffix or trailing.",
+        "When a Clear in actions goes away once pressed, hand the focus to the heading: take its node with viewRef and pass it to returnFocus of that button."
       ]
     }
   },
@@ -2562,7 +2980,7 @@
       "dos": [
         "同一列表里的记录都用它，一次只展开一条",
         "主行写时间、类型、渠道，元信息写时长、客服",
-        "展开内容要取数时传 pending"
+        "展开内容要取数时传 loading"
       ],
       "donts": [
         "再套一层卡片",
@@ -2584,7 +3002,7 @@
       "dos": [
         "Use it for every record in one list, expanding one at a time",
         "Write time, type and channel on the main line and duration and agent on the meta line",
-        "Pass pending when the content has to load"
+        "Pass loading when the content has to load"
       ],
       "donts": [
         "Wrap it in another card",
@@ -2607,7 +3025,7 @@
     "zh-CN": {
       "dos": [
         "整份数据的切换放进标题（titleSelect），不在栏上方另起一条分段",
-        "一栏、一块浮层或抽屉的顶部都用它，保证 48 高、13 内边、1pt 线一致",
+        "一栏、一块浮层或抽屉的顶部都用它，保证 48 高、16 内边、1pt 线一致",
         "布局里的栏用 pane，浮层与抽屉用 panel",
         "关闭用 close，不放进 actions",
         "testID 给前缀，部件是 -bar（整行）、-return、-title、-detail、-close"
@@ -2636,7 +3054,9 @@
       "a11y": [
         "标题切换是弹出按钮，读屏名是「选的是什么：当前值」（留言来源：在线留言），读出展开态；菜单项报选中。",
         "返回与关闭都是带读屏名的按钮，只显示箭头的返回（variant: \"icon\"）读屏名就是 label。",
-        "标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。"
+        "标题是读屏标题，层级默认 2（栏）；页面标题条是 1，区块标题是 3，不同层级用 level 改。",
+        "PaneStack 推进下一层，焦点进到那一层（有输入框就进输入框，没有就落在这一层上，再按一下 Tab 到「返回」）；返回时回到刚才按的那一行。那一行已经不在了，就落在底层上。",
+        "不用 PaneStack、自己换层的，在「返回」和打开它的按钮上互相写 returnFocus；关闭以后面板收走的，在 close 里写。"
       ]
     },
     "en": {
@@ -2671,7 +3091,9 @@
       "a11y": [
         "The title switch is a pop-up button named \"what is chosen: current value\" (Message source: Online messages) and reports whether it is expanded; menu items report the selected one.",
         "Back and Close are buttons with screen reader names; an icon-only Back (variant: \"icon\") reads its label.",
-        "The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3."
+        "The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3.",
+        "When PaneStack pushes a level, focus moves into it: to its first input, or to the level itself, where one Tab reaches Back. Going back returns focus to the row that opened it, or to the base when that row is gone.",
+        "If you change levels without PaneStack, name each other in returnFocus on Back and on the button that opens the level. For a panel that goes away when closed, set it in close."
       ]
     }
   },
@@ -2695,7 +3117,7 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "在可点的行（以及行尾操作）之间移动"
+          "action": "在可点的行（以及行尾操作）之间移动。SectionList 整个只停一次：停在光标那一行，再按到它的行尾操作，然后走出列表"
         },
         {
           "keys": "Space / Return",
@@ -2710,6 +3132,10 @@
           "action": "SectionList：移动光标（默认焦点在行上时；keyScope=\"page\" 时整页）；有打开的行时直接换打开的那条"
         },
         {
+          "keys": "Home / End",
+          "action": "SectionList：光标到第一行 / 最后一行；有打开的行时直接打开那一行"
+        },
+        {
           "keys": "Return",
           "action": "SectionList：打开光标所在的行"
         }
@@ -2717,11 +3143,12 @@
       "a11y": [
         "给了 onPress 的 ListRow 是 button，selected 读作已选中；没有 onPress 的行只是文字。",
         "ListRow 不给 accessibilityLabel 时读行内文字；ListActionRow 默认读标题。",
-        "ListActionRow 的行尾操作是独立的按钮，要有自己的 label（「删除」）。",
+        "行尾操作是独立的按钮，读屏名写上动作和是哪一行（「删除 有效会话」）：每行都叫「删除」，听不出删的是哪一个。",
         "禁用行不进 Tab 序列，40% 透明。",
         "selected 读作「已选中」，current 读作「当前项」（aria-current），两者外观也不同：selection 底 / highlight 底（currentTone=\"strong\" 时 menu-current 淡品牌底，不被 selected 盖住）。",
         "行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。",
-        "SectionList 的组头是三级标题（header），读屏可按标题跳组；打开的行读作已选中，键盘光标所在的行读作当前项。"
+        "SectionList 的组头是三级标题（header），读屏可按标题跳组；打开的行读作已选中，键盘光标所在的行读作当前项。",
+        "删掉一行，键盘焦点交给顶上来的那一行的删除钮，删的是最后一行就交给上一行；「加载更多」取完收走时，交给新取来的第一条。都用按钮的 returnFocus 写。"
       ]
     },
     "en": {
@@ -2743,7 +3170,7 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "Move between pressable rows (and trailing actions)"
+          "action": "Move between pressable rows (and trailing actions). A SectionList is one stop: the row under the cursor, then its trailing actions, then out of the list"
         },
         {
           "keys": "Space / Return",
@@ -2758,6 +3185,10 @@
           "action": "SectionList: move the cursor; with an opened row, open the next one directly"
         },
         {
+          "keys": "Home / End",
+          "action": "SectionList: move the cursor to the first / last row; with an opened row, open that one"
+        },
+        {
           "keys": "Return",
           "action": "SectionList: open the row under the cursor"
         }
@@ -2765,11 +3196,12 @@
       "a11y": [
         "A ListRow with onPress is a button, and selected reads as selected; a row without onPress is just text.",
         "Without accessibilityLabel, a ListRow reads its text; a ListActionRow reads its title by default.",
-        "A ListActionRow’s trailing action is a separate button and needs its own label (“Delete”).",
+        "A trailing action is a separate button whose label names the action and the row (“Delete Valid chats”); if every row just says “Delete”, a listener can’t tell which one goes.",
         "Disabled rows are not in the Tab order and show at 40% opacity.",
         "selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone=\"strong\", the menu-current brand-tinted fill, which selected doesn’t hide).",
         "Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.",
-        "SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item."
+        "SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item.",
+        "After deleting a row, move keyboard focus to the delete button of the row that takes its place, or of the previous row when it was the last. When “Load more” has nothing left and goes away, move it to the first new row. Both use returnFocus on the button."
       ]
     }
   },
@@ -2792,12 +3224,32 @@
           "action": "在搜索框、芯片、「更多」与刷新 / 清空之间移动"
         },
         {
+          "keys": "Tab / Shift+Tab",
+          "action": "在「筛选」面板里：打开时在搜索框，往回走是每条生效条件的 ×、那一条自己，再到「清空筛选」；第二步往回走到「返回」。从两头走出去就收起"
+        },
+        {
           "keys": "Return",
           "action": "在搜索框、文本编辑器、区间编辑器里：提交"
         },
         {
           "keys": "Backspace / Delete",
           "action": "清除当前聚焦芯片的值（required、disabled 除外）"
+        },
+        {
+          "keys": "↑ ↓ / Home / End",
+          "action": "在树形编辑器里换当前行。用指针点开时没有行先亮，第一下亮出第一行"
+        },
+        {
+          "keys": "← →",
+          "action": "在树形编辑器里收起、展开当前行；已经收起时回到上级，已经展开时进到下级。搜索框里有字时归光标"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "在树形编辑器里勾选当前行；焦点在搜索框里时用 Return"
+        },
+        {
+          "keys": "← → ↑ ↓ / Page Up / Page Down",
+          "action": "在日历里换到前后一天、上下一周、上下一个月，Return 或 Space 选中"
         },
         {
           "keys": "Esc",
@@ -2808,7 +3260,9 @@
         "芯片的读屏名是「标签：值」（「问题类型：入金 +2」），空值时只读标签。",
         "清除钮的读屏名是「清除」；关键字搜索左侧的字段切换读作按钮，名字是当前字段。",
         "编辑器开着时，表格的全局 ↑↓ ⏎ 让给编辑器。",
-        "芯片读作按钮，读屏带「已展开」；禁用时读 disabled，disabledReason 作为悬停提示。"
+        "树形编辑器只占一站 Tab，方向键走到哪一行就读出它的名字和勾没勾选；数值框、时间框的读屏名带上字段名（「排队时长 最小值」「开始 时间」）。",
+        "芯片读作按钮，读屏带「已展开」；禁用时读 disabled，disabledReason 作为悬停提示。",
+        "用键盘清掉一个条件，焦点不丢：芯片还在就留在这颗芯片上；条件整个移走、或放不下被收进「更多」的，落到顶上来的那个，没有就前一个；一个都不剩回到「筛选」，平铺时回到「更多」。"
       ]
     },
     "en": {
@@ -2829,12 +3283,32 @@
           "action": "Move between the search box, chips, “More” and Refresh / Clear"
         },
         {
+          "keys": "Tab / Shift+Tab",
+          "action": "In the Filter panel: focus starts in the search box; going back reaches the × of each active condition, the condition itself, then “Clear filters”, and in the second step “Back”. Moving past either end closes the panel"
+        },
+        {
           "keys": "Return",
           "action": "In the search box, text editor or range editor: submit"
         },
         {
           "keys": "Backspace / Delete",
           "action": "Clear the focused chip’s value (except required and disabled chips)"
+        },
+        {
+          "keys": "↑ ↓ / Home / End",
+          "action": "Change the current row in the tree editor. When opened with the pointer no row is highlighted; the first press highlights the first row"
+        },
+        {
+          "keys": "← →",
+          "action": "Collapse or expand the current row in the tree editor; when already collapsed go to the parent, when already expanded go to the first child. With text in the search box, these move the caret"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "Check the current row in the tree editor; use Return while focus is in the search box"
+        },
+        {
+          "keys": "← → ↑ ↓ / Page Up / Page Down",
+          "action": "In the calendar, move by a day, a week or a month; Return or Space picks the day"
         },
         {
           "keys": "Esc",
@@ -2845,7 +3319,9 @@
         "A chip’s screen reader name is “Label: value” (“Issue type: Deposit +2”); an empty chip reads only its label.",
         "The clear button reads “Clear”; the field switch on the left of the keyword search reads as a button named after the current field.",
         "While an editor is open, the table’s global ↑↓ ⏎ go to the editor.",
-        "A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip."
+        "The tree editor is a single Tab stop and announces each row’s name and checked state as you move. Number and time inputs include the field name (“Queue time Min”, “Start Time”).",
+        "A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip.",
+        "Clearing a condition from the keyboard keeps the focus: on the chip when the chip stays; on the next condition, or the previous one, when it goes away or folds into “More”; and when none are left, on “Filter”, or on “More” in inline mode."
       ]
     }
   },
@@ -2863,15 +3339,27 @@
       "keyboard": [
         {
           "keys": "Tab / Shift+Tab",
-          "action": "向前或向后经过表头、表格正文及行内控件。Tab 进正文时第一行成为当前行（停在过的行就回到那一行）。"
+          "action": "向前或向后经过表头、表格正文及行内控件。Tab 进正文时第一行成为当前行（停在过的行就回到那一行），焦点落在哪一行的勾选框或操作上，当前行就跟到哪一行。"
         },
         {
           "keys": "↑ ↓",
-          "action": "移动当前行。当前行有焦点时是淡品牌底，焦点离开后退成中性灰；不画描边或焦点框。"
+          "action": "移动当前行。焦点在表格里时当前行的底深一档，焦点离开后变淡；不画描边或焦点框。"
+        },
+        {
+          "keys": "Home / End / Page Up / Page Down",
+          "action": "到第一行、最后一行，上翻、下翻一屏"
         },
         {
           "keys": "Return",
           "action": "打开当前行（onOpen）"
+        },
+        {
+          "keys": "Escape",
+          "action": "焦点在正文时清掉当前行，再按一次交出焦点"
+        },
+        {
+          "keys": "⌘C",
+          "action": "复制当前行，各列用制表符隔开"
         },
         {
           "keys": "Space",
@@ -2881,7 +3369,9 @@
       "a11y": [
         "表格的读屏名包含本页记录数与数据列数。",
         "排序按钮读出列名与排序方向，激活后保留焦点。",
-        "分页器读出当前页，行尾菜单按钮读作「更多操作」。"
+        "分页器读出当前页，行尾菜单按钮读作「更多操作」。",
+        "用键盘按「取消选择」，批量操作栏收起，焦点回到表格。",
+        "展开、收起一行时焦点留在按的那颗按钮上，下面的行挪了位置也一样。"
       ]
     },
     "en": {
@@ -2897,15 +3387,27 @@
       "keyboard": [
         {
           "keys": "Tab / Shift+Tab",
-          "action": "Move forward or backward through header controls, the table body and row controls. Tabbing into the body makes the first row current (or returns to the row you left)."
+          "action": "Move forward or backward through header controls, the table body and row controls. Tabbing into the body makes the first row current (or returns to the row you left); focusing a row’s checkbox or action makes that row current."
         },
         {
           "keys": "↑ ↓",
-          "action": "Move the current row. While the table has focus the current row has a soft brand fill, turning neutral gray once focus leaves; no outlines or focus frame."
+          "action": "Move the current row. Its fill is one step darker while focus is in the table and lighter once focus leaves; no outlines or focus frame."
+        },
+        {
+          "keys": "Home / End / Page Up / Page Down",
+          "action": "Go to the first or last row, or move one screen up or down"
         },
         {
           "keys": "Return",
           "action": "Open the current row (onOpen)"
+        },
+        {
+          "keys": "Escape",
+          "action": "With focus in the body, clear the current row; press again to give up focus"
+        },
+        {
+          "keys": "⌘C",
+          "action": "Copy the current row, with tabs between columns"
         },
         {
           "keys": "Space",
@@ -2915,105 +3417,109 @@
       "a11y": [
         "The table name includes the number of records on this page and the number of data columns.",
         "Sort buttons announce their column and sort direction and retain focus after activation.",
-        "Pagination identifies the current page. The row menu button is named “More actions”."
+        "Pagination identifies the current page. The row menu button is named “More actions”.",
+        "Clearing the selection from the keyboard closes the batch bar and puts focus back on the table.",
+        "Expanding or collapsing a row keeps focus on the button you pressed, even when the rows below move."
       ]
     }
   },
   "sidebar": {
     "zh-CN": {
       "dos": [
-        "当前项用 selected（中性底 + 500 字重）",
-        "收起后每项有提示（label 自动当 tooltip）",
-        "页面里有大表格时开合一次切换到位（120fps，FINDINGS 125）"
+        "当前页用 selected",
+        "侧栏放进定高的容器里",
+        "收成图标前后只换 Sidebar 的 variant，组和项不用再写一遍",
+        "页面里有大表格时，开合一次切换到位（120fps，FINDINGS 125）"
       ],
       "donts": [
-        "当前项加粗（宽度会跳）",
+        "给当前页的字加粗（宽度会跳）",
         "在侧栏里放业务内容或筛选",
-        "组标题和导航项混用不同尺寸"
+        "当弹层触发器的项给 selected"
       ],
       "keyboard": [
         {
-          "keys": "F6 / Shift+F6",
-          "action": "在页面的 FocusRegion 之间前后循环。每个区域有唯一 id 和顺序 order，entry 返回聚焦当前导航项的函数，例如 entry={() => item ? () => item.focus() : null}。空区域返回 null，键盘自动跳过。"
-        },
-        {
           "keys": "Tab",
-          "action": "在导航项、可折叠组标题、账号入口之间移动"
-        },
-        {
-          "keys": "Space / Return",
-          "action": "打开导航项；切换分组开合；打开账号菜单"
+          "action": "一组导航项只停一次，停在当前页那一项；再按 Tab 走出这一组。可开合的组标题、状态入口、账号入口各自停一次。"
         },
         {
           "keys": "↑ ↓ / Home / End",
-          "action": "焦点在导航项上时，按显示顺序走到上 / 下一项、首尾（到头停住，跳过折叠分组）；arrowActivates 时直接打开那一项（画廊），否则只移焦点、回车才打开。焦点不在侧栏时方向键不归侧栏"
+          "action": "在导航项之间走，到头停住，跳过收起的分组。默认只移动焦点，回车才打开；给了 arrowActivates，走到哪一项就打开哪一项。"
         },
         {
-          "keys": "→（画廊）",
-          "action": "进入所选页的正文。正文入口按 ← 回当前导航项，组件页再按 → 操作首个示例。进入页签、输入框或菜单后，方向键只操作该控件。"
+          "keys": "Space / Return",
+          "action": "打开导航项；开合分组；打开账号菜单。"
+        },
+        {
+          "keys": "→",
+          "action": "给了 onEnterContent 时，进入这一项对应的正文。"
+        },
+        {
+          "keys": "F6 / Shift+F6",
+          "action": "在页面的 FocusRegion 之间前后循环。区域可以套区域，按最里面那个算。"
         },
         {
           "keys": "↑ ↓ / Home / End（菜单）",
-          "action": "账号菜单开着时在菜单项之间移动，到头回绕"
+          "action": "账号菜单开着时在菜单项之间走，到头回绕。"
         },
         {
           "keys": "Esc",
-          "action": "收起账号菜单，焦点回到账号入口"
+          "action": "收起账号菜单，焦点回到账号入口。"
         }
       ],
       "a11y": [
-        "SidebarItem 是 button，读屏名取 label；当前项（selected）报 aria-current=\"page\"（读作当前页），不报已选中；作弹层触发器时只报 expanded，不算当前页。收起成图标后 label 同时是悬停提示。",
-        "可折叠的组标题是 button，展开态读作 expanded，读屏名取 expandLabel / collapseLabel（库不带文案）。",
-        "SidebarAccount 的 accessibilityLabel 必填（「账号操作」），入口读作 expanded / collapsed；菜单是 role=\"menu\"。",
-        "拖宽条的读屏名由 resizeLabel 给。"
+        "SidebarItem 是按钮，读屏名取 accessibilityLabel，不给取 label。当前页读作「当前页」；当弹层触发器的项只报展开没有，不算当前页。",
+        "收成图标后 label 同时是悬停提示。",
+        "可开合的组标题是按钮，读作展开或收起，名字用 expandLabel、collapseLabel。",
+        "SidebarAccount 的 accessibilityLabel 必填，要带上看得见的名字（「林嘉怡，账号操作」）；菜单的角色是 menu。"
       ]
     },
     "en": {
       "dos": [
-        "Mark the current item with selected (a neutral fill and weight 500)",
-        "Give each item a tooltip when collapsed (label becomes the tooltip automatically)",
+        "Use selected for the current page",
+        "Put the sidebar in a container with a fixed height",
+        "Change only the variant of Sidebar to collapse it; do not repeat it on groups and items",
         "With a large table on the page, toggle in one step (120fps, FINDINGS 125)"
       ],
       "donts": [
-        "Bold the current item (its width jumps)",
+        "Bold the current page (its width jumps)",
         "Put business content or filters in the sidebar",
-        "Mix sizes between group titles and navigation items"
+        "Give selected to an item that opens a popover"
       ],
       "keyboard": [
         {
-          "keys": "F6 / Shift+F6",
-          "action": "Cycle through the page’s FocusRegion boundaries in either direction. Each has a unique id and an order. Use entry={() => item ? () => item.focus() : null} to focus the current destination or skip an empty region."
-        },
-        {
           "keys": "Tab",
-          "action": "Move between navigation items, collapsible group titles and the account entry"
-        },
-        {
-          "keys": "Space / Return",
-          "action": "Open a navigation item; toggle a group; open the account menu"
+          "action": "A group of navigation items takes one stop, on the current page; the next Tab leaves the group. Collapsible group titles, status entries and the account entry each take their own stop."
         },
         {
           "keys": "↑ ↓ / Home / End",
-          "action": "With focus on a navigation item, move to the previous / next item or the first / last in display order (stopping at the ends, skipping collapsed groups); with arrowActivates the item opens at once (the gallery), otherwise focus moves and Return opens it. Arrow keys are not the sidebar’s while focus is elsewhere"
+          "action": "Move between navigation items, stopping at the ends and skipping folded groups. Focus moves and Return opens; with arrowActivates each item opens as you reach it."
         },
         {
-          "keys": "→（画廊）",
-          "action": "Enter the selected page. At the reading pane, Left returns to navigation; on a component page, Right again enters the first example. Tabs, fields and menus keep their own arrow keys."
+          "keys": "Space / Return",
+          "action": "Open a navigation item, fold or unfold a group, open the account menu."
+        },
+        {
+          "keys": "→",
+          "action": "With onEnterContent, move into the content of that item."
+        },
+        {
+          "keys": "F6 / Shift+F6",
+          "action": "Cycle through the page’s FocusRegions in either direction. Regions can be nested; the innermost one counts."
         },
         {
           "keys": "↑ ↓ / Home / End（菜单）",
-          "action": "With the account menu open, move between menu items, wrapping at the ends"
+          "action": "With the account menu open, move between menu items, wrapping at the ends."
         },
         {
           "keys": "Esc",
-          "action": "Close the account menu and return focus to the account entry"
+          "action": "Close the account menu and return focus to the account entry."
         }
       ],
       "a11y": [
-        "SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current=\"page\" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.",
-        "A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).",
-        "SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role=\"menu\".",
-        "resizeLabel gives the resize handle’s screen reader name."
+        "SidebarItem is a button named by accessibilityLabel, or label without it. The current page reads as the current page; an item that opens a popover reports only whether it is expanded and is not the current page.",
+        "Collapsed to an icon, label is also the tooltip.",
+        "A collapsible group title is a button that reads as expanded or collapsed, named by expandLabel and collapseLabel.",
+        "SidebarAccount requires accessibilityLabel, including the visible name (“Lin Jiayi, account actions”); the menu’s role is menu."
       ]
     }
   },
@@ -3021,7 +3527,8 @@
     "zh-CN": {
       "dos": [
         "危险项标红（destructive）放最后，前面加分隔线",
-        "暂时不能选的项写 disabledReason，不把原因拼进 label",
+        "还要再选、再确认的动作在名字后面加「…」（「转接…」「删除…」）",
+        "暂时不能选的项写 disabledReason，不把原因拼进 label；一直用不上的干脆不出现",
         "组标题显式写 heading",
         "快捷键写在 shortcut，不拼进 label",
         "自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT"
@@ -3060,14 +3567,15 @@
       "a11y": [
         "触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写动作（「行操作」）。",
         "MenuContent 在浮层内用方向键移动，输入首字母可跳到匹配项。可勾选项使用 menuitemcheckbox 角色，读屏会报告 checked 状态。",
-        "勾选项读作 checked；没有 onSelect 的普通项读作禁用。",
+        "勾选项读作 checked，不能打勾的动作不报勾选状态；没有 onSelect 的普通项读作禁用。",
         "组标题必须显式写 type: 'heading'，读屏与键盘都跳过它。"
       ]
     },
     "en": {
       "dos": [
         "Mark dangerous items red (destructive), put them last and add a separator before them",
-        "Say why an item is disabled in disabledReason, not in the label",
+        "End the name with “…” when the action asks for more input or a confirmation (“Transfer…”, “Delete…”)",
+        "Say why an item is disabled in disabledReason, not in the label; leave out items that are never available",
         "Set heading explicitly for group titles",
         "Put shortcuts in shortcut, not in the label",
         "For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point."
@@ -3106,7 +3614,7 @@
       "a11y": [
         "The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the action (“Row actions”).",
         "MenuContent handles arrow keys and typeahead while mounted in a popover. Its checkable rows have the menuitemcheckbox role and announce their checked state.",
-        "Checked items read as checked; plain items without onSelect read as disabled.",
+        "Checked items read as checked, and actions that can’t be checked report no checked state; plain items without onSelect read as disabled.",
         "Group titles must set type: 'heading' explicitly; screen readers and the keyboard both skip them."
       ]
     }
@@ -3134,6 +3642,10 @@
           "action": "到首个可操作项 / 底部收起行"
         },
         {
+          "keys": "Tab",
+          "action": "先停到底部收起行，再按一次收起菜单。单独停到收起行时画焦点环；方向键走到它时和菜单行一样只铺底"
+        },
+        {
           "keys": "Space / Return",
           "action": "选中当前行；带子菜单的行在桌面上打开右侧子菜单并进第一项，手机上原地展开"
         },
@@ -3149,7 +3661,7 @@
       "a11y": [
         "MenuMark 绘制行首标记，菜单项提供读屏名称。",
         "面板的 role 是 menu；勾选项读作 checked，带子菜单的行读作 expanded / collapsed；右侧子菜单也是 menu，读屏名是父行文字。",
-        "GrowMenuFooter 是按钮，读屏名默认是 title，可用 accessibilityLabel 换掉。",
+        "GrowMenuFooter 是按钮，读屏名默认是 title 加下面那一行，可用 accessibilityLabel 换掉。",
         "一定要给 returnFocus：收起后键盘焦点回到入口（WCAG 2.4.3）。"
       ]
     },
@@ -3175,6 +3687,10 @@
           "action": "Go to the first available item or the footer"
         },
         {
+          "keys": "Tab",
+          "action": "Stop at the footer first; press again to close the menu. Reached with Tab the footer shows a focus ring, reached with the arrow keys it is filled like any other row"
+        },
+        {
           "keys": "Space / Return",
           "action": "Choose the current row; on the desktops a row with a submenu opens it at its right and moves into its first item, on phones it expands in place"
         },
@@ -3190,7 +3706,7 @@
       "a11y": [
         "MenuMark draws the leading presence dot, icon, color swatch or language mark. The menu item supplies its accessible name.",
         "The panel’s role is menu; checked items read as checked, rows with a submenu read as expanded / collapsed, and the submenu beside it is a menu named after its row.",
-        "GrowMenuFooter is a button whose screen reader name defaults to title; override it with accessibilityLabel.",
+        "GrowMenuFooter is a button whose screen reader name defaults to title plus the line under it; override it with accessibilityLabel.",
         "Always pass returnFocus: after closing, keyboard focus returns to the entry point (WCAG 2.4.3)."
       ]
     }
@@ -3200,9 +3716,9 @@
       "dos": [
         "一列可选的行用 surface=\"menu\"，表单、日历、面板用 card",
         "带标题栏或自带内缩的内容加 flush",
-        "大块日历浮在密集文字上时加 solid",
+        "手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）",
         "触发器写成函数，把 ref 交给 viewRef",
-        "触发器旁边有吃 ⏎ / 方向键的编辑器时，用 onOpen 把焦点移进浮层"
+        "内容比浮层高时放定高的 ScrollArea"
       ],
       "donts": [
         "一列动作（用 DropdownMenu）",
@@ -3222,23 +3738,24 @@
           "action": "关闭（reason 为 cancel），焦点回到触发器"
         },
         {
-          "keys": "Tab",
-          "action": "在浮层内容里的控件之间移动"
+          "keys": "Tab / ⇧Tab",
+          "action": "在浮层内容里的控件之间移动；从最后一个（⇧Tab 是第一个）走出去时收起，焦点回到触发器"
         }
       ],
       "a11y": [
         "触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。",
-        "accessibilityLabel 给浮层本身起名（「客户等级说明」「转接给…」），内容里没有标题时必填。",
-        "关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。"
+        "card 面读作对话框，名字取 accessibilityLabel，不给时用触发器的名字；触发器的名字说不清里面是什么时（「更多」）自己写一句。",
+        "关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。",
+        "FloatingLayer 打开时不动焦点。按 Tab 走进去以后收起，焦点回到锚点的那个视图；锚点是选区、或者停靠在窗口边缘时，用 returnFocus 说回到哪里。"
       ]
     },
     "en": {
       "dos": [
         "Use surface=\"menu\" for a list of choosable rows, card for forms, calendars and panels",
         "Add flush when the content has a header or its own inset",
-        "Add solid for a large calendar over dense text",
+        "On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)",
         "Write the trigger as a function and pass ref to viewRef",
-        "Use onOpen to move focus inside when an editor next to the trigger takes Return and the arrow keys"
+        "Put a fixed-height ScrollArea inside when the content can be taller than the popover"
       ],
       "donts": [
         "A list of actions (use DropdownMenu)",
@@ -3258,14 +3775,15 @@
           "action": "Close (reason cancel) and return focus to the trigger"
         },
         {
-          "keys": "Tab",
-          "action": "Move between the controls inside the popover"
+          "keys": "Tab / ⇧Tab",
+          "action": "Move between the controls inside the popover; leaving the last one (the first with ⇧Tab) closes it and returns focus to the trigger"
         }
       ],
       "a11y": [
         "The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.",
-        "accessibilityLabel names the popover itself (“Customer tier notes”, “Transfer to…”); required when its content has no title.",
-        "Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer."
+        "A card reads as a dialog named by accessibilityLabel, or by the trigger’s name when it is omitted; write one when the trigger’s name does not say what is inside (“More”).",
+        "Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.",
+        "FloatingLayer leaves the focus alone when it opens. If Tab has moved into it by the time it closes, focus goes back to the anchor view; for a selection or a docked position, say where with returnFocus."
       ]
     }
   },
@@ -3273,18 +3791,19 @@
     "zh-CN": {
       "dos": [
         "按钮写动作与后果（「结束会话」而不是「确定」）",
-        "危险动作用 destructive 主按钮",
+        "危险动作的确认按钮写 variant=\"primary\" tone=\"destructive\"",
         "长表单给 width=\"lg\"，正文自己滚",
         "正文自带 ScrollArea 或虚拟列表时传 bodyScroll={false}，让它在页头和页脚之间独立滚动。",
         "只要确认 / 取消、又没有按钮可挂（菜单栏命令、快捷键触发）时用 confirmDialog({ title, description, confirmLabel, destructive })：返回 Promise<boolean>，桌面是应用内确认框，手机退回系统确认框；宿主随 ContextMenuHost 挂在应用根。有按钮可挂时用 ConfirmPopover。",
         "确认后要调接口时把请求放进 confirmDialog 的 onConfirm，不要等它返回 true 再发：失败时用户还在原处，可以直接重试。",
         "几条记录用同一句话问（「删除这一条？」）时给 key（如 rule:12:delete），或把名字写进标题：请求没结束前再问同一个操作会直接按取消返回，问话相同就会被当成同一个。",
-        "多窗口应用在每个窗口的根包一层 OverlayScope，里面各放一个 ContextMenuHost：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。"
+        "多窗口应用在每个窗口的根写 <OverlayScope focused={focused}><Page /><ContextMenuHost /><ToastHost /></OverlayScope>，主窗口另加 main：确认框显示在最近聚焦的窗口，窗口关闭时没回答的 resolve false。等完请求才问的，先用 useOverlayWindow()（组件体）或 activeOverlayWindow()（事件处理函数）拿到窗口，再传给 window；和触发窗口无关的（登录过期）传 window: 'main'。"
       ],
       "donts": [
+        "在标题前放图标（出错和提醒放正文里的 Alert，它自带状态图标；头像、标签这类内容用 header）",
         "用对话框显示纯信息（用 toast 或页内提示）",
         "对话框里再开对话框",
-        "提交中还允许关闭"
+        "提交中把取消和 Esc 锁住，除非这次提交停不下来（confirmDialog 的 onConfirm 就是这样：等到有结果为止）"
       ],
       "keyboard": [
         {
@@ -3300,24 +3819,25 @@
         "role 默认 dialog；确认、警示用 alertdialog，读屏会立刻读出标题与说明。",
         "title 是读屏名，description 是读屏描述；自定义 header 时 title 仍要给。",
         "关闭后焦点回到打开前有焦点的控件；要还给别处时传 returnFocus。",
-        "表单型给第一个字段 autoFocus；不给时打开后焦点在对话框上，按 Tab 进第一个控件。"
+        "里面有输入框时，打开就进第一个；要进别的输入框，给那一个 autoFocus。没有输入框时焦点在对话框上，按 Tab 进第一个控件；confirmDialog 给了 destructive 的，焦点在「取消」上，按回车不会误执行；自己拼的危险确认，给「取消」加 autoFocus。手机上进输入框会顶起键盘，给了 autoFocus 才进。"
       ]
     },
     "en": {
       "dos": [
         "Name the action and its outcome on the button (“End chat”, not “OK”)",
-        "Use a destructive primary button for dangerous actions",
+        "Write variant=\"primary\" tone=\"destructive\" on the confirm button of a dangerous action",
         "Give long forms width=\"lg\" and let the body scroll",
         "Pass bodyScroll={false} when a ScrollArea or virtual list in the body handles scrolling between the fixed header and footer.",
         "For a plain confirm or cancel with no button to anchor to (a menu bar command or a shortcut), call confirmDialog({ title, description, confirmLabel, destructive }): it returns Promise<boolean>, shows an in-app dialog on desktop and falls back to the system alert on phones; its host comes with ContextMenuHost at the app root. When there is a button, use ConfirmPopover.",
         "Put the request in confirmDialog’s onConfirm rather than sending it after the promise resolves: when it fails the user is still there and can retry.",
         "When several records share the same wording (“Delete this item?”), pass key (such as rule:12:delete) or put the name in the title. Until a request settles, asking for the same operation again resolves as cancelled, and identical wording counts as the same operation.",
-        "In an app with several windows, wrap the root of each window in OverlayScope with its own ContextMenuHost: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session."
+        "In an app with several windows, write <OverlayScope focused={focused}><Page /><ContextMenuHost /><ToastHost /></OverlayScope> at the root of each window, adding main on the main one: confirmations show in the most recently focused window and resolve to false when that window closes. To ask after a request, get the window first with useOverlayWindow() (component body) or activeOverlayWindow() (event handler) and pass it as window; pass window: 'main' for questions unrelated to the triggering window, such as an expired session."
       ],
       "donts": [
+        "Put an icon before the title (put errors and warnings in an Alert in the body, which brings its own status icon; use header for an avatar or a tag)",
         "Use a dialog for plain information (use a toast or an inline note)",
         "Open a dialog from a dialog",
-        "Allow closing while submitting"
+        "Lock Cancel and Escape while submitting, unless the request can’t be stopped (confirmDialog’s onConfirm works that way and waits for the result)"
       ],
       "keyboard": [
         {
@@ -3333,7 +3853,7 @@
         "role defaults to dialog; confirmations and warnings use alertdialog, which screen readers announce with its title and description at once.",
         "title is the accessible name and description the accessible description; with a custom header, still pass title.",
         "On close the focus goes back to the control focused before it opened; pass returnFocus to send it elsewhere.",
-        "Give a form’s first field autoFocus; without it the focus starts on the dialog and Tab enters its first control."
+        "With text fields inside, focus starts in the first one; give another field autoFocus to start there. Without a field it starts on the dialog and Tab enters the first control; confirmDialog with destructive starts on Cancel, so Enter does not run the action; in a dangerous confirmation you build yourself, set autoFocus on Cancel. On phones a field raises the keyboard, so only autoFocus moves focus there."
       ]
     }
   },
@@ -3344,6 +3864,7 @@
         "多级时整栈同宽",
         "关闭按钮放在头部最右",
         "Esc 与点外面收起交给 onDismiss；同一窗口叠着几块时只给当前那块",
+        "由按钮或某一行打开时给 returnFocus，收起后键盘还在原处",
         "抽屉里放表单用 FormPane：正文滚动、按钮行固定，保存中（busy）关不掉；自己排版时调 useDrawerLock(() => saving())"
       ],
       "donts": [
@@ -3358,13 +3879,23 @@
           "action": "onDismiss 收到 cancel：调用方退一层，只剩一层时关闭"
         },
         {
+          "keys": "Tab",
+          "action": "从抽屉这块面走到里面第一个控件；抽屉不是模态的，走到头会回到页面"
+        },
+        {
+          "keys": "← / →",
+          "action": "焦点停在左缘时，加宽 / 收窄 16"
+        },
+        {
           "keys": "⌥↑ / ⌥↓",
           "action": "有 stepper 时上一条 / 下一条，由调用方绑定"
         }
       ],
       "a11y": [
+        "整块面读作一个区域，名字是 DrawerHeader 的标题；头部没有标题时用 accessibilityLabel 给。",
+        "打开时焦点落在这块面上，里面有输入框自己拿焦点的不抢；收起时焦点还在里面就交给 returnFocus。",
         "返回、上一条、下一条、关闭都是带读屏名的按钮，悬停有提示。",
-        "拖宽手柄的读屏名由 handleAccessibilityLabel 给。"
+        "左缘的把手读作可调节的控件，默认叫「调整宽度」，读得到当前宽度，要改名用 handleAccessibilityLabel。"
       ]
     },
     "en": {
@@ -3373,6 +3904,7 @@
         "Keep every level of a stack the same width",
         "Put Close at the far right of the header",
         "Leave Escape and presses outside to onDismiss; with several in one window, give it only to the current one",
+        "Give returnFocus when a button or row opens it, so the keyboard returns to the same place",
         "For a form in a drawer use FormPane: the body scrolls, the actions stay put, and busy keeps the drawer open while saving; with a layout of your own, call useDrawerLock(() => saving())"
       ],
       "donts": [
@@ -3387,13 +3919,23 @@
           "action": "onDismiss hears cancel: the caller goes back one level, or closes the last one"
         },
         {
+          "keys": "Tab",
+          "action": "Moves from the drawer to its first control; the drawer is not modal, so Tab leaves it at the end"
+        },
+        {
+          "keys": "← / →",
+          "action": "With focus on the left edge, 16 wider / narrower"
+        },
+        {
           "keys": "⌥↑ / ⌥↓",
           "action": "Previous / next item when there is a stepper; the caller binds them"
         }
       ],
       "a11y": [
+        "The drawer is read as a region named after the DrawerHeader title; without a title, name it with accessibilityLabel.",
+        "Focus lands on the drawer when it opens, unless a field inside takes it; when the drawer closes with focus inside, focus goes to returnFocus.",
         "Back, Previous, Next and Close are buttons with screen reader names and tooltips.",
-        "The resize handle’s screen reader name comes from handleAccessibilityLabel."
+        "The handle on the left edge is an adjustable control called “Resize” with the current width as its value; rename it with handleAccessibilityLabel."
       ]
     }
   },
@@ -3411,8 +3953,9 @@
         "为普通选值重写 SelectMenu 或 ComboboxPopover 已有的交互"
       ],
       "a11y": [
-        "TouchTrigger 的 label 提供字段名和当前值，expanded 跟随面板开合。",
+        "TouchTrigger 的 accessibilityLabel 写字段名和当前值，expanded 跟随面板开合。",
         "TouchSheet 的 title 是面板的读屏名称。",
+        "TouchSearchField 的 accessibilityLabel 写搜什么，不给时读「搜索」；占位字不算名字。",
         "TouchPageSheet 的 left、right 用 label 作读屏名称；iOS 的系统关闭钮与完成钮也读这个名字。"
       ]
     },
@@ -3429,8 +3972,9 @@
         "Reimplement a standard picker already provided by SelectMenu or ComboboxPopover"
       ],
       "a11y": [
-        "Give TouchTrigger a label with the field name and current value, and keep expanded in sync with the sheet.",
+        "Give TouchTrigger an accessibilityLabel with the field name and current value, and keep expanded in sync with the sheet.",
         "TouchSheet uses its title as the accessible name.",
+        "Give TouchSearchField an accessibilityLabel that says what it searches; without one it reads “Search”. The placeholder is not a name.",
         "TouchPageSheet uses the label of left and right as their accessible names, including the system close and done buttons on iOS."
       ]
     }
@@ -3443,7 +3987,8 @@
         "错误给重试动作",
         "同类请求错误用 key 去重",
         "文案写结果（「已转接给陈智源」），不写「操作成功」",
-        "ToastHost 只在应用根上挂一次；多窗口应用在每个窗口的 OverlayScope 里各挂一次，提示显示在最近聚焦的窗口，窗口关闭时移到主窗口"
+        "ToastHost 只在应用根上挂一次；多窗口应用在每个窗口的 OverlayScope 里各挂一次，提示显示在最近聚焦的窗口，窗口关闭时移到主窗口",
+        "自己用 nsh/base 的 Dialog、Sheet 搭弹层时，在内容里放一个 <ToastLayer open={…} />，提示才不会被遮罩盖住；库里的对话框、查看器和手机弹层已经放好"
       ],
       "donts": [
         "为已经看得到的结果再弹一条「操作成功」",
@@ -3454,9 +3999,10 @@
       ],
       "a11y": [
         "错误、警告是 role=\"alert\"，出现时读屏立即播报；成功与普通提示礼貌播报（polite），不打断正在读的内容。",
-        "错误、警告与带动作的提示有关闭按钮；动作是普通按钮，Tab 可达。",
-        "鼠标停在提示上时暂停计时，离开后按剩余时间继续（至少再停 1 秒）。",
-        "手机端的失败横幅不自动消失，关闭键 40pt；轻提示胶囊点一下就收起。"
+        "错误、警告与带动作的提示有关闭按钮，读屏名带上这一条的内容（「关闭：发送失败，请检查网络」），几条叠着时听得出关的是哪一条；动作是普通按钮，Tab 可达。",
+        "鼠标停在提示上、键盘焦点在里面时暂停计时，离开后按剩余时间继续（至少再停 1 秒）。",
+        "用键盘按了「重试」或关闭，提示收起，焦点交给 ToastHost 的 returnFocus；没写就回到刚才所在的 FocusRegion。两样都没有时，下一次 Tab 从窗口开头走起。对话框里的提示收起后，焦点回到对话框。",
+        "手机端的失败横幅不自动消失，关闭键 44pt；轻提示胶囊点一下就收起。"
       ]
     },
     "en": {
@@ -3466,7 +4012,8 @@
         "Give errors a retry action",
         "Deduplicate repeated request errors with key",
         "Write the result (“Transferred to Chen Zhiyuan”), not “Success”",
-        "Mount ToastHost only once, at the app root; in an app with several windows, mount one inside each window’s OverlayScope: toasts show in the most recently focused window and move to the main window when it closes"
+        "Mount ToastHost only once, at the app root; in an app with several windows, mount one inside each window’s OverlayScope: toasts show in the most recently focused window and move to the main window when it closes",
+        "When you build a modal from nsh/base’s Dialog or Sheet yourself, put a <ToastLayer open={…} /> inside it so its backdrop doesn’t cover the toasts; the library’s dialogs, viewer and phone sheets already have one"
       ],
       "donts": [
         "Add a “Success” toast for a result already visible",
@@ -3477,9 +4024,10 @@
       ],
       "a11y": [
         "Errors and warnings are role=\"alert\" and announced immediately; success and info toasts are announced politely without interrupting.",
-        "Error, warning and action toasts have a close button; the action is an ordinary button reachable with Tab.",
-        "The timer pauses while the pointer is over a toast and resumes with the remaining time when it leaves (at least 1 more second).",
-        "On touch devices failure banners never dismiss themselves and have a 40pt close button; a notice pill collapses on tap."
+        "Error, warning and action toasts have a close button whose name includes the message (“Close: Failed to send. Check your network.”), so it is clear which one closes when several are stacked. The action is an ordinary button reachable with Tab.",
+        "The timer pauses while the pointer is over a toast or keyboard focus is inside it, and resumes with the remaining time afterwards (at least 1 more second).",
+        "When Retry or Close is pressed from the keyboard, the toast goes away and focus moves to ToastHost’s returnFocus; without it, back to the FocusRegion people were in. With neither, the next Tab starts at the top of the window. For a toast inside a dialog, focus goes back to the dialog.",
+        "On touch devices failure banners never dismiss themselves and have a 44pt close button; a notice pill collapses on tap."
       ]
     }
   },
@@ -3495,12 +4043,13 @@
         "几秒就该消失的操作结果（用 toast）",
         "要用户做决定（用对话框）",
         "空列表的说明（用 EmptyState）",
-        "在提示条里放主按钮（用 outline / secondary）"
+        "在提示条里放主按钮或灰底按钮（用 outline；灰底在淡语气底上几乎看不出来）"
       ],
       "a11y": [
         "announce 决定读屏怎么宣读：assertive 是 role=\"alert\"、立即打断；polite 等读屏空闲时读；off 不宣读。默认 destructive 是 assertive，其余 polite。",
         "页面一打开就在的说明（未匹配、未绑定）用 polite 或 off，别用 assertive 抢焦点；用户操作后才出现的失败用 assertive。",
-        "图标只是装饰，含义写在文字里；操作按钮与关闭钮 Tab 可达，关闭钮的读屏名默认「关闭」。"
+        "图标只是装饰，含义写在文字里；操作按钮与关闭钮 Tab 可达，关闭钮的读屏名默认「关闭」。",
+        "用键盘按了关闭钮或「重新加载」，提示条自己收掉，焦点交给 returnFocus：写接着要用的那个控件。不写的话，下一次 Tab 从窗口开头走起。"
       ]
     },
     "en": {
@@ -3514,12 +4063,13 @@
         "Use it for action results that should fade in seconds (use toast)",
         "Ask the user to decide (use a dialog)",
         "Explain an empty list (use EmptyState)",
-        "Put a primary button in an alert (use outline / secondary)"
+        "Put a primary or gray button in an alert (use outline; gray barely shows on the tinted ground)"
       ],
       "a11y": [
         "announce decides how screen readers announce it: assertive is role=\"alert\" and interrupts right away; polite waits until the reader is idle; off doesn’t announce. destructive defaults to assertive, everything else to polite.",
         "Notes that are there as soon as the page opens (unmatched, not linked) use polite or off — don’t steal attention with assertive; failures that appear after a user action use assertive.",
-        "The icon is decorative; put the meaning in the text. Action buttons and the close button are reachable with Tab; the close button is named “Close” by default."
+        "The icon is decorative; put the meaning in the text. Action buttons and the close button are reachable with Tab; the close button is named “Close” by default.",
+        "When a keyboard press on Close or an action makes the alert go away, focus moves to the control you name in returnFocus; pick the one people need next. Without it, the next Tab starts at the top of the window."
       ]
     }
   },
@@ -3538,11 +4088,11 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "聚焦到带提示的控件时出现提示"
+          "action": "走到 HelpTip 时弹出说明；别的控件的提示，macOS 上不跟着键盘出，Windows、Linux 和网页上也出"
         },
         {
           "keys": "← →",
-          "action": "在「位置与快捷键」示例中，按 Tab 的顺序前后查看三个文字提示"
+          "action": "在「位置与快捷键」示例中，按 Tab 的顺序前后查看四个文字提示"
         },
         {
           "keys": "Esc",
@@ -3569,11 +4119,11 @@
       "keyboard": [
         {
           "keys": "Tab",
-          "action": "The tooltip appears when a control with a tooltip is focused"
+          "action": "HelpTip opens when it gets the focus. Other tooltips follow only the pointer on macOS; on Windows, Linux and the web they also show on focus."
         },
         {
           "keys": "← →",
-          "action": "In the placement example, visit the three labels in the same order as Tab."
+          "action": "In the placement example, visit the four labels in the same order as Tab."
         },
         {
           "keys": "Esc",
@@ -3615,8 +4165,8 @@
       ],
       "a11y": [
         "给可聚焦的消息行提供能辨认该条消息的 accessibilityLabel。",
-        "可重试时优先读 retryLabel，其余状态读 label，包含无法重试的失败原因。",
-        "只有新消息挂载时传 animate，减少动态效果的系统设置会关闭入场动效。"
+        "可重试时优先读 retryLabel，其余状态读 accessibilityLabel，包含无法重试的失败原因。",
+        "只有新消息挂载时传 animate；系统打开减少动态效果时不上移，只淡入 80ms。"
       ]
     },
     "en": {
@@ -3646,8 +4196,8 @@
       ],
       "a11y": [
         "Give a focusable row an accessibilityLabel that identifies the message.",
-        "Delivery states announce label. When retry is available, the button uses retryLabel if provided.",
-        "Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance."
+        "Delivery states announce accessibilityLabel, including why a message can’t be sent again. When retry is available, the button uses retryLabel if provided.",
+        "Pass animate only when mounting newly arrived messages. With Reduce Motion on, they fade in over 80ms without moving."
       ]
     }
   },
@@ -3674,7 +4224,8 @@
       ],
       "a11y": [
         "有 onPress 的引用才报告为按钮，可用 accessibilityLabel 说明动作。",
-        "输入区摘要默认朗读 prefix 和 author。取消按钮使用 dismissLabel。"
+        "输入区摘要默认朗读 prefix 和 author。取消按钮使用 dismissLabel。",
+        "用键盘取消引用以后，焦点交给 returnFocus，一般是输入框，可以接着打字。"
       ]
     },
     "en": {
@@ -3699,7 +4250,8 @@
       ],
       "a11y": [
         "A reference with onPress is announced as a button. Supply accessibilityLabel to describe its action.",
-        "The composer preview defaults to prefix and author for its name. The dismiss button uses dismissLabel."
+        "The composer preview defaults to prefix and author for its name. The dismiss button uses dismissLabel.",
+        "After the quote is cancelled from the keyboard, focus moves to returnFocus, usually the input, so people can keep typing."
       ]
     }
   },
@@ -3723,7 +4275,9 @@
       ],
       "a11y": [
         "日期、未读分界和系统记录均保留可读取的文字。",
-        "label 提供按钮的读屏名与悬停提示；text 仅控制可见的计数文案。"
+        "有计数时按钮读「3 条新消息，回到底部」，没有计数时读「回到底部」。",
+        "用键盘按了「回到底部」，按钮淡出，焦点交给 returnFocus：最后一条消息，或者输入框。",
+        "加载占位只报一次「加载中…」，灰条不进读屏。"
       ]
     },
     "en": {
@@ -3745,7 +4299,9 @@
       ],
       "a11y": [
         "Dates, unread boundaries and system notices have readable text.",
-        "label supplies the button’s accessible name and tooltip. text supplies the visible count."
+        "With a count the button reads “3 new messages, Back to latest”. Without one it reads “Back to latest”.",
+        "After a keyboard press the button fades out and focus moves to returnFocus: the last message, or the input.",
+        "The placeholder announces “Loading…” once. Its gray bars stay out of the accessibility tree."
       ]
     }
   },
@@ -3762,7 +4318,7 @@
       "keyboard": [],
       "a11y": [
         "默认朗读行里的文字；行内容需要另一种读法时传 accessibilityLabel。",
-        "行内操作（如「重新编辑」）用 Button，单独可聚焦。"
+        "行内操作（如「重新编辑」）用 Button 的 variant=\"link\" size=\"inline\"，单独可聚焦，点了把撤回的字放回输入框。"
       ]
     },
     "en": {
@@ -3777,7 +4333,7 @@
       "keyboard": [],
       "a11y": [
         "Reads the text in the line by default. Pass accessibilityLabel when the line needs a different reading.",
-        "Inline actions such as Edit again use Button and take focus on their own."
+        "Inline actions such as Edit again use Button with variant=\"link\" and size=\"inline\", and take focus on their own. Pressing it puts the recalled text back in the composer."
       ]
     }
   },
@@ -3806,8 +4362,10 @@
         }
       ],
       "a11y": [
-        "内置输入读取 accessibilityLabel，省略时读取 placeholder。内置发送、停止和引用删除按钮各有可本地化的名称。",
-        "自带编辑器时，给编辑器和工具栏按钮提供名称，按会话状态控制它们是否可用。"
+        "内置输入的读屏名用 accessibilityLabel 给，放在 Field 里时读它的标签；占位字不算名字，两样都没有时开发环境会在控制台提醒。内置发送、停止和引用删除按钮各有可本地化的名称。",
+        "自带编辑器时，给编辑器和工具栏按钮提供名称，按会话状态控制它们是否可用。",
+        "用键盘发送、停止、删掉最后一枚引用以后，焦点回到输入框；还有别的引用时，落到顶上来的那枚。自带编辑器时由页面接：header 里的引用条传 returnFocus。",
+        "「停止」不认双击的第二下：双击「发送」只发送，不会马上停掉。"
       ]
     },
     "en": {
@@ -3834,8 +4392,10 @@
         }
       ],
       "a11y": [
-        "The built-in input reads accessibilityLabel, falling back to placeholder. Send, Stop and chip removal each have a localized accessible name.",
-        "With your own editor, provide names for the editor and toolbar controls, and set their availability according to conversation state."
+        "Name the built-in input with accessibilityLabel, or let it read the label of the Field around it; the placeholder doesn’t count as a name, and development builds warn in the console when both are missing. Send, Stop and chip removal each have a localized accessible name.",
+        "With your own editor, provide names for the editor and toolbar controls, and set their availability according to conversation state.",
+        "After Send, Stop or removing the last reference from the keyboard, focus goes back to the input; while other references remain, it moves to the one that takes the place. With your own editor the page does this: pass returnFocus to the reply bar in header.",
+        "Stop ignores the second click of a double-click, so double-clicking Send sends without stopping right away."
       ]
     }
   },
@@ -3855,7 +4415,7 @@
         "加载超过几秒还只有骨架（给错误或重试）"
       ],
       "a11y": [
-        "骨架块不进读屏树；加载中的区域另给读屏可读的状态（例如列表的「加载中」）。"
+        "骨架块不进读屏树。SkeletonRows、PanelLoading 自己报「加载中…」和忙；自己用 Skeleton 拼的，在外框上写 accessible、accessibilityLabel 和 accessibilityState={{ busy: true }}。"
       ]
     },
     "en": {
@@ -3873,7 +4433,7 @@
         "Show only a skeleton after several seconds of loading (show an error or retry)"
       ],
       "a11y": [
-        "Skeleton blocks are not in the accessibility tree; give the loading region a separate readable state (such as the list’s “Loading”)."
+        "Skeleton blocks are not in the accessibility tree. SkeletonRows and PanelLoading report “Loading…” and busy themselves; for a layout built from Skeleton, put accessible, accessibilityLabel and accessibilityState={{ busy: true }} on its container."
       ]
     }
   },
@@ -3882,7 +4442,7 @@
       "dos": [
         "几秒以上、能数清步数的任务（自检、批量导出）",
         "旁边用文字写清做到第几项",
-        "label 写在做什么（「环境自检」）"
+        "accessibilityLabel 写在做什么（「环境自检」），看得见的说明写在上面一行"
       ],
       "donts": [
         "一两秒就完成的请求（用按钮的 loading）",
@@ -3891,7 +4451,8 @@
         "自己写 h-0.5 bg-secondary 的进度条"
       ],
       "a11y": [
-        "role=\"progressbar\"，读 label 和百分比；不定进度读「忙碌」，不读数值。",
+        "role=\"progressbar\"，读 accessibilityLabel 和百分比；不定进度读「忙碌」，不读数值。",
+        "RatioBar、SegmentBar 是只读文字：RatioBar 读名称和百分比，SegmentBar 一次读完每一段。都不进键盘焦点。",
         "进度变化有 150ms 过渡；减少动态效果时直接落位，不定进度不呼吸。"
       ]
     },
@@ -3899,7 +4460,7 @@
       "dos": [
         "Tasks that take more than a few seconds and have countable steps (self-check, bulk export)",
         "Say which item it is on in text next to it",
-        "Make label say what is happening (“Environment self-check”)"
+        "Make accessibilityLabel say what is happening (“Environment self-check”), and write the visible line above the bar"
       ],
       "donts": [
         "Requests that finish in a second or two (use a button’s loading)",
@@ -3908,7 +4469,8 @@
         "Hand-write an h-0.5 bg-secondary progress bar"
       ],
       "a11y": [
-        "role=\"progressbar\", reading label and the percentage; when indeterminate it reads “busy” and no value.",
+        "role=\"progressbar\", reading accessibilityLabel and the percentage; when indeterminate it reads “busy” and no value.",
+        "RatioBar and SegmentBar are read-only text: RatioBar reads its name and percentage, SegmentBar reads every segment in one go. Neither takes keyboard focus.",
         "Progress changes transition over 150ms; with reduced motion it jumps into place, and the indeterminate bar does not breathe."
       ]
     }
@@ -3929,7 +4491,9 @@
       ],
       "a11y": [
         "标题与说明是普通文字，读屏按顺序读；动作是普通按钮，Tab 可达。",
-        "图标只是装饰，含义要写在标题里。"
+        "图标只是装饰，含义要写在标题里。",
+        "「加载更多」失败换成重试行、成功后换回来，键盘焦点都跟过去；焦点已经走到别处就不抢回来。全部取完、按钮收走时，焦点交给 returnFocus，写新取来的第一条。",
+        "用键盘按了「重试」「清空筛选」，按钮跟着空态换走，焦点交给 returnFocus：写换上来的内容，或者「筛选」钮。"
       ]
     },
     "en": {
@@ -3947,7 +4511,9 @@
       ],
       "a11y": [
         "The title and description are plain text, read in order; the action is a regular button, reachable with Tab.",
-        "The icon is decorative; put its meaning in the title."
+        "The icon is decorative; put its meaning in the title.",
+        "When “Load more” turns into a retry row, or back again, keyboard focus follows; if it has already moved elsewhere it is left alone. When everything is loaded and the button goes away, focus moves to what you name in returnFocus: the first new row.",
+        "When a keyboard press on Retry or Clear filters replaces the empty state, focus moves to returnFocus: name the content that takes its place, or the filter button."
       ]
     }
   }

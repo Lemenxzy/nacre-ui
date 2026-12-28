@@ -31,3 +31,17 @@ test('页面开头：标题行放不下 aside 时，aside 落到标题下面一�
   const avatarless = app.layout('id:narrow')!
   expect(Math.abs(aside.x - avatarless.x)).toBeLessThan(1)
 })
+
+test('页面开头：头像占掉的宽刚好让 aside 换行时，头像没了 aside 回到标题行，再出现又换下去', async () => {
+  const app = await open('./fixtures/page-intro-avatar.tsx', { platform: 'macos', width: 900, height: 300 })
+  await app.waitFor('id:intro-aside')
+  const box = (part: string) => app.layout(`id:intro-${part}`)!
+  const below = () => box('aside').y >= box('title').y + box('title').height
+  // 比标题加 aside 宽 20：头像要 28 + 12，放不下
+  await app.host.send('width', { width: Math.ceil(box('title').width + 12 + box('aside').width + 20) })
+  await app.waitUntil(below)
+  await app.host.send('avatar', { shown: false })
+  await app.waitUntil(() => !below())
+  await app.host.send('avatar', { shown: true })
+  await app.waitUntil(below)
+})

@@ -1,10 +1,12 @@
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from './Icon'
-import type { ColorToken, IconName } from './Icon'
+import type { IconName } from './Icon'
+import { STATUS_ICONS, statusIconColor } from './StatusIcon'
 import { IconButton } from './IconButton'
 import { uiText } from '../text'
 import { controlGap, controlHeight, themedRadius } from './controlMetrics'
+import { passFocus } from './focusMemory'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 
@@ -15,12 +17,16 @@ export type AlertTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructiv
 export type AlertAnnounce = 'polite' | 'assertive' | 'off'
 
 export type AlertProps = {
+  /**
+   * 语气，按严重程度选，不同程度别都用 warning
+   * @default 'neutral'
+   */
   tone?: AlertTone
   /** 一行粗体标题；有标题时正文降为次要色，操作放在正文下面 */
   title?: string
-  /** 正文：一句话文案，或自己排的文字节点 */
+  /** 正文：一句话文案，或自己排的文字节点；长了换行 */
   children?: JSX.Element
-  /** 行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info */
+  /** 行首图标，默认按语气取（同 StatusIcon）：说明是 i，成功是勾，警告是三角，出错是圆圈感叹号 */
   icon?: IconName
   /** 操作按钮（库的 Button，sm 用 xs、md 用 sm）：没有标题时在右侧，有标题时在正文下面；手机上默认在正文下面 */
   actions?: JSX.Element
@@ -35,17 +41,30 @@ export type AlertProps = {
    * @deprecated 用 `variant="inline"`
    */
   inline?: boolean
-  /** 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定 */
+  /**
+   * 行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定
+   * @default false
+   */
   dismissible?: boolean
+  /** 点了关闭钮 */
   onDismiss?: () => void
   /** 关闭钮的读屏名，默认「关闭」 */
   dismissLabel?: string
+  /** 用键盘按了关闭钮或操作按钮、提示条跟着收掉时，焦点交给谁：接着要用的那个控件。不给的话焦点没了着落，下一次 Tab 从窗口开头走起 */
+  returnFocus?: () => { focus(): void } | undefined
   /** 出现与内容变化时读屏怎么宣读；默认 destructive 是 assertive，其余 polite */
   announce?: AlertAnnounce
-  /** xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级 */
+  /**
+   * xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级
+   * @default 'md'
+   */
   size?: 'xs' | 'sm' | 'md'
-  /** inverse 放在主色实底上，图标、文字与关闭钮统一使用对应的前景色 */
+  /**
+   * inverse 放在主色实底上，图标、文字与关闭钮统一使用对应的前景色
+   * @default 'default'
+   */
   surface?: 'default' | 'inverse'
+  /** 根节点的测试标识；标题是 `${testID}-title`，正文 `${testID}-text`，关闭钮 `${testID}-dismiss` */
   testID?: string
   /** 根节点的布局类（外边距、宽度） */
   class?: string
@@ -59,33 +78,17 @@ const FILL: Record<AlertTone, string> = {
   destructive: 'bg-destructive/10',
 }
 
-/** 语气色字：在 10% 底上浅深两套都 ≥ 4.5:1（深色 card 上 info 最低 4.8） */
-const TEXT: Record<AlertTone, string> = {
-  neutral: 'text-foreground',
-  info: 'text-info-text',
-  success: 'text-success-text',
-  warning: 'text-warning-text',
-  destructive: 'text-destructive-text',
-}
-
-const ICON: Record<AlertTone, { name: IconName; color: ColorToken }> = {
-  neutral: { name: 'info', color: 'muted-foreground' },
-  info: { name: 'info', color: 'info-text' },
-  success: { name: 'check', color: 'success-text' },
-  warning: { name: 'warning', color: 'warning-text' },
-  // 错误与警告不共用三角：错误是圆圈叉，只看图标也分得开（同 Toast）
-  destructive: { name: 'circle-x', color: 'destructive-text' },
-}
-
 const SIZE = {
-  xs: { gap: 4, frame: '', text: 'text-caption', icon: 12, dismiss: '2xs' },
-  sm: { gap: 6, frame: 'pl-(--control-px-sm) pr-1.5 py-1.5 rounded-(--r-control-sm)', text: 'text-small', icon: 12, dismiss: '2xs' },
-  md: { gap: 8, frame: 'pl-(--control-px-md) pr-2 py-2 rounded-(--r-control-md)', text: 'text-small', icon: 14, dismiss: 'xs' },
+  xs: { gap: 4, frame: '', end: '', dismiss: '2xs' },
+  sm: { gap: 8, frame: 'pl-(--control-px-sm) py-1.5 rounded-(--r-control-sm)', end: 'pr-1.5', dismiss: '2xs' },
+  md: { gap: 8, frame: 'pl-(--control-px-md) py-2 rounded-(--r-control-md)', end: 'pr-2', dismiss: 'xs' },
 } as const
+/** 行尾是带框的按钮时离右边 12：靠得更近，按钮的圆角和条子的圆角会一大一小挤在一起 */
+const ACTION_END = 'pr-3'
 
 /**
  * 状态提示条：放在内容流里、一直在的说明（加载失败、结果被截断、未匹配、冲突、邀评提示）。
- * 淡语气底 + 图标 + 文字 + 可选操作；不浮起、不自动消失。几秒就该消失的结果用 toast，要用户做决定用对话框。
+ * 淡语气底 + 图标 + 文字 + 可选操作。语气只染底和图标，字一律中性色（ADR 0121）；不浮起、不自动消失。几秒就该消失的结果用 toast，要用户做决定用对话框。
  */
 export function Alert(props: AlertProps) {
   const children = slot(() => props.children)
@@ -94,7 +97,7 @@ export function Alert(props: AlertProps) {
   const gap = () => controlGap(props.size ?? 'md', size().gap)
   const inverse = () => props.surface === 'inverse'
   const fill = () => props.size === 'xs' ? '' : inverse() ? 'bg-primary-foreground/15' : FILL[tone()]
-  const foreground = () => inverse() ? 'text-primary-foreground' : TEXT[tone()]
+  const foreground = () => inverse() ? 'text-primary-foreground' : 'text-foreground'
   const announce = (): AlertAnnounce => props.announce ?? (tone() === 'destructive' ? 'assertive' : 'polite')
   const live = () => {
     const mode = announce()
@@ -112,23 +115,36 @@ export function Alert(props: AlertProps) {
     const first = (props.size ?? 'md') === 'md' && !titled() ? 2 + 11 : 12
     return first - controlHeight('sm') / 2
   }
-  const icon = () => ICON[tone()]
+  // 桌面有标题时关闭钮对着标题那一行（行高 18）：钮比行高的挪上去，比行矮的往下让，下沿同样收回，不撑高
+  const titleOffset = () => (18 - (size().dismiss === 'xs' ? 24 : 16)) / 2
+  const dismissShift = () => {
+    if (props.size === 'xs') return undefined
+    if (TOUCH) return inline() ? undefined : dismissOffset()
+    return titled() ? titleOffset() : undefined
+  }
+  const pass = passFocus(() => props.returnFocus?.())
+  const frame = () => {
+    if (props.size === 'xs') return ''
+    if (TOUCH) return `pl-(--control-px-sm) pr-2 ${stacked() ? 'py-3' : 'py-2'}`
+    return `${size().frame} ${!stacked() && present(actions()) && !props.dismissible ? ACTION_END : size().end}`
+  }
   return (
     <View
+      {...pass}
       testID={props.testID}
       role={announce() === 'assertive' ? 'alert' : undefined}
       accessibilityLiveRegion={live()}
       style={TOUCH && props.size !== 'xs' ? { gap: controlGap('sm', 8), borderRadius: themedRadius(14) } : { gap: gap() }}
-      class={`flex-row ${stacked() || (TOUCH && props.size !== 'xs' && !inline()) ? 'items-start' : 'items-center'} ${TOUCH && props.size !== 'xs' ? `pl-(--control-px-sm) pr-2 ${stacked() ? 'py-3' : 'py-2'}` : size().frame} ${fill()} ${props.class ?? ''}`}
+      class={`flex-row ${stacked() || (TOUCH && props.size !== 'xs' && !inline()) ? 'items-start' : 'items-center'} ${frame()} ${fill()} ${props.class ?? ''}`}
     >
       <View class="flex-1 min-w-0 flex-row items-start" style={{ gap: gap() }} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
         <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
-          <Icon name={props.icon ?? icon().name} size={TOUCH ? 18 : size().icon} color={inverse() ? 'primary-foreground' : icon().color} />
+          <Icon name={props.icon ?? STATUS_ICONS[tone()]} size={TOUCH ? 18 : 14} color={inverse() ? 'primary-foreground' : statusIconColor(tone())} />
         </View>
         <View class="flex-1 min-w-0 gap-0.5">
           <If when={props.title}>
             {(title) => (
-              <Text testID={props.testID ? `${props.testID}-title` : undefined} class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.smallLoose} font-medium ${foreground()}`}>
+              <Text testID={props.testID ? `${props.testID}-title` : undefined} class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.smallLoose} font-semibold ${foreground()}`}>
                 {title()}
               </Text>
             )}
@@ -147,7 +163,7 @@ export function Alert(props: AlertProps) {
         <View class="shrink-0 flex-row items-center gap-2">{actions() as JSX.Element}</View>
       </If>
       <If when={props.dismissible}>
-        <View class="shrink-0" style={TOUCH && props.size !== 'xs' && !inline() ? { marginTop: dismissOffset(), marginBottom: dismissOffset() } : undefined}>
+        <View class="shrink-0" style={dismissShift() === undefined ? undefined : { marginTop: dismissShift(), marginBottom: dismissShift() }}>
           <IconButton
             testID={props.testID ? `${props.testID}-dismiss` : undefined}
             icon="close"

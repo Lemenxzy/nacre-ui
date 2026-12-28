@@ -8,7 +8,7 @@ for (const platform of ['ios', 'android'] as const) {
     await app.press('id:touch-tab-catalog')
     await app.press('id:touch-category-input')
     await app.press('id:touch-go-checkbox')
-    const check = 'id:example-CheckboxStates >> label:未选'
+    const check = 'id:example-CheckboxStates >> label:只有框 没勾'
     const row = 'id:example-CheckboxUsage >> label:同时通知协作人'
     // 勾选框手机可见 22 的圆，四周 hitSlop 11 补到 44 的点击区
     expect(app.layout(check)!.width).toBe(22)

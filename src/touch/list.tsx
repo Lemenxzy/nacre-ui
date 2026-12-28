@@ -1,14 +1,16 @@
-import { Image, Text, View, pixelRatio, signal, token } from 'nsh'
+import { Image, Text, View, pixelRatio, signal, token, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
+import { ChosenRow } from '../chosenRow'
 import { Icon } from '../Icon'
 import { CheckMark } from '../Checkbox'
-import { FOCUS_RING_INSET } from '../motion'
+import { FOCUS_OUTLINE_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { PressAreaContext, createPressArea, usePressBlock } from '../pressArea'
 import type { PressArea } from '../pressArea'
 import { present, slot } from '../slot'
 import { touchContentInset, touchPageValue, touchPressOverlay, touchTextStyle } from './page'
 import { TouchSheetSurface } from './sheetSurface'
+import { SurfaceToneContext } from '../cardSurface'
 import { SeparatedText } from '../SeparatorDot'
 import { joinText, textParts, type PartedText } from '../../text'
 
@@ -50,27 +52,53 @@ export const touchCell = (): string => {
 export const hairlineTop = (): string => `border-t-[${hairline()}px] border-separator`
 export const hairlineBottom = (): string => `border-b-[${hairline()}px] border-separator`
 
+export type TouchGroupProps = {
+  /** 组标题；几段时传数组（「小记」「3 条」），段间画分隔圆点 */
+  title?: PartedText
+  /** 组下面的说明，一两句 */
+  hint?: string
+  /**
+   * inset 是左右内缩的圆角块（iOS inset grouped）；plain 通栏，不内缩、不要圆角
+   * @default 'inset'；在 TouchSheet 里是 'plain'，直接铺在面板材质上
+   */
+  variant?: 'inset' | 'plain'
+  /**
+   * 已弃用，改用 `variant="plain"`（component-standard §1：显示形态不用布尔值）；两个都给时以 variant 为准
+   * @deprecated 用 `variant="plain"`
+   */
+  plain?: boolean
+  /** 一组 TouchRow */
+  children?: JSX.Element
+  /** 根节点的测试标识；圆角块是 `${testID}-body` */
+  testID?: string
+  /** 根节点的布局类（外边距、宽），不改颜色 */
+  class?: string
+}
+
 /**
  * 手机的分组列表（iOS inset grouped）：页面底用 `bg-grouped`（iOS systemGroupedBackground），组是无描边的 `bg-card` 圆角块，行间左缩的发丝分隔（`touchSeparator`）。
- * 在 TouchSheet 里，默认平铺在面板材质上；其他容器可传 plain 使用通栏布局。
+ * 在 TouchSheet 里，默认平铺在面板材质上；其他容器要通栏时传 `variant="plain"`。
  * 「我的」、转接弹层、触控选择面板共用；只在手机路径上出现，桌面不用。
  */
-/** title：组标题；几段时传数组（「小记」「3 条」），段间画分隔圆点 */
-export function TouchGroup(props: { testID?: string; title?: PartedText; hint?: string; plain?: boolean; children?: JSX.Element }) {
+export function TouchGroup(props: TouchGroupProps) {
   const sheet = TouchSheetSurface()
-  const plain = () => props.plain ?? sheet
+  const outside = SurfaceToneContext()
+  // variant 优先，没给时兼容已弃用的 plain
+  const plain = () => (props.variant === undefined ? (props.plain ?? sheet) : props.variant === 'plain')
   return (
-    <View testID={props.testID} class="gap-1.5">
+    <View testID={props.testID} class={`gap-1.5 ${props.class ?? ''}`}>
       <If when={textParts(props.title ?? '').length > 0}>
         <Text role="header" accessibilityLabel={joinText(props.title ?? '')} class="text-m-small font-medium text-muted-foreground" style={{ ...touchTextStyle('group'), marginHorizontal: touchContentInset(plain()) }}>
-          <SeparatedText size="small" parts={props.title ?? ''} />
+          <SeparatedText textSize="small" parts={props.title ?? ''} />
         </Text>
       </If>
       {/* iOS 26 的分组列表圆角约 24（Konsta UI v5 同值），连续曲率 */}
       {/* 行的分隔线画在每行下沿、末行靠 last: 去掉；末行后面跟着不渲染的兄弟（关着的 TouchSheet）时 last: 落空，
           所以组底再往里收一根发丝线高并裁掉：不管末行有没有画线，组的下沿都没有多余的线 */}
       <View testID={props.testID ? `${props.testID}-body` : undefined} class="overflow-hidden" classList={{ 'bg-card': !sheet, 'rounded-3xl': !plain() }} style={plain() ? undefined : { marginHorizontal: touchPageValue('m-page-inset'), borderCurve: 'continuous' }}>
-        <View style={{ marginBottom: -hairline() }}>{props.children}</View>
+        <SurfaceToneContext.Provider value={sheet ? outside : 'card'}>
+          <View style={{ marginBottom: -hairline() }}>{props.children}</View>
+        </SurfaceToneContext.Provider>
       </View>
       <If when={props.hint}>
         <Text class="text-m-caption text-muted-foreground" style={{ ...touchTextStyle('caption'), marginHorizontal: touchContentInset(plain()) }}>{props.hint}</Text>
@@ -79,8 +107,14 @@ export function TouchGroup(props: { testID?: string; title?: PartedText; hint?: 
   )
 }
 
+/** 行尾说明文字的颜色 */
+const DETAIL_TONE = { neutral: 'text-muted-foreground', warning: 'text-warning-text', destructive: 'text-destructive-text' } as const
+
 export type TouchRowProps = {
+  /** 给整行（按下、读屏、焦点都在它上面）；能选几个的行，左边的方框是 `${testID}-box` */
   testID?: string
+  /** 根节点的布局类，不改颜色。行自己画分隔线时，根节点是包着行的那一层 */
+  class?: string
   /** 标题；给了 content 时可省 */
   label?: string
   /** 标题下面的说明或所属路径。长文字换行，整行随内容增高。 */
@@ -90,23 +124,31 @@ export type TouchRowProps = {
   /** 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） */
   detail?: string
   /**
-   * 行尾值的文字颜色类
-   * @default 'text-muted-foreground'
+   * 行尾说明文字的颜色，只表达状态：warning 是快满、已满，destructive 是失败、逾期
+   * @default 'neutral'
+   */
+  detailTone?: 'neutral' | 'warning' | 'destructive'
+  /**
+   * 已弃用，改用 `detailTone`（component-standard §1：`class` 不改颜色）
+   * @deprecated 用 `detailTone`
    */
   detailClass?: string
   /** 行尾自定义内容（开关） */
   trailing?: JSX.Element
-  /** 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" */
+  /** 选没选中。单选行选中的在行尾打勾；复选行（`checkRole="checkbox"`）左边是方框，没选的也画 */
   checked?: boolean
   /**
-   * 勾选行的读屏角色
+   * 能选一个还是几个：radio 行尾打勾，checkbox 左边放方框。读屏也按它念单选或复选
    * @default 'radio'
    */
   checkRole?: 'checkbox' | 'radio'
   /** 进入下一级：右侧箭头 */
   chevron?: boolean
+  /** 危险操作（退出登录、删除）：标题用危险色、居中 */
   destructive?: boolean
+  /** 不能点：内容降到 40%，卡片底不变淡 */
   disabled?: boolean
+  /** 点整行。不给就只是一行信息 */
   onPress?: () => void
   /** 长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行 */
   onLongPress?: () => void
@@ -117,6 +159,7 @@ export type TouchRowProps = {
    * 内容自己排版，字号走 TEXT_SIZE；读屏名用 accessibilityLabel 给，不给就念内容里的文字。
    */
   content?: JSX.Element
+  /** 读屏名；不给时念标题和说明 */
   accessibilityLabel?: string
   /**
    * 分隔线与左缩进由外层负责：行被 LongPressMenu 这类包裹层包着时，外层带 `touchSeparator()` 画线并吃掉左 16，行不再画线。
@@ -127,9 +170,9 @@ export type TouchRowProps = {
 
 /** 分组行最少 52pt（iOS 26 设置页），长标题和说明换行；分隔线只出现在相邻两行之间，两端各缩一个组内边距。 */
 export function TouchRow(props: TouchRowProps) {
-  // 行里置灰的控件登记到 area，按它们不执行整行（pressArea.ts）。插槽在 TouchRowBody 里取，取的时候才在 Provider 之下
+  // 行里禁用的控件登记到 area，按它们不执行整行（pressArea.ts）。插槽在 TouchRowBody 里取，取的时候才在 Provider 之下
   const area = createPressArea()
-  // 自己置灰、又放在可按的卡片里：登记给外面那层，要在 Provider 之上取
+  // 自己禁用、又放在可按的卡片里：登记给外面那层，要在 Provider 之上取
   const block = usePressBlock(() => props.disabled === true)
   return <PressAreaContext.Provider value={area}><TouchRowBody {...props} area={area} block={block} /></PressAreaContext.Provider>
 }
@@ -137,12 +180,16 @@ export function TouchRow(props: TouchRowProps) {
 function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: ViewRef) => void }) {
   // content 是 getter，条件渲染给的又是取值函数：缓存取到底的值，判断、渲染、读屏名用同一份，子树只建一次
   const sheet = TouchSheetSurface()
+  const offerChosen = ChosenRow()
+  let row: ViewRef | undefined
   const content = slot(() => props.content)
   const hasContent = () => present(content())
   const leading = slot(() => props.leading)
   const trailing = slot(() => props.trailing)
   // 有说明时行首对齐标题那一行
   const leadingTop = () => !!props.description && !hasContent()
+  /** 能选几个的行：左边放方框 */
+  const boxed = () => props.checked !== undefined && props.checkRole === 'checkbox'
   const pressable = () => !!props.onPress
   const active = () => pressable() && !props.disabled && !props.area.dead()
   const hasRole = () => pressable() || props.checked !== undefined
@@ -153,13 +200,19 @@ function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: Vi
   const rowInset = () => touchPageValue('m-row-inset-y', 14)
   const textOffset = signal(0)
   const selfLine = () => !props.pressedByParent && !props.separatorByParent
-  const inset = () => selfLine() ? contentInset() + (props.leading ? textOffset() : 0) : contentInset()
+  const inset = () => selfLine() ? contentInset() + (boxed() || (present(leading()) && !hasContent()) ? textOffset() : 0) : contentInset()
+  /** 画线的那一层是根节点时，布局类给它；其余时候行自己就是根节点 */
+  const wrapped = () => !sheet && selfLine()
   const cell = (
       <View
-        ref={(node) => props.block(node)}
         style={{ paddingHorizontal: contentInset(), marginLeft: sheet && selfLine() ? 0 : -inset(), marginRight: sheet && selfLine() ? 0 : -contentInset(), minHeight: TOUCH_ROW_MIN_H }}
         role={props.checked !== undefined ? props.checkRole ?? 'radio' : pressable() ? 'button' : undefined}
         testID={props.testID}
+        ref={(view: ViewRef) => {
+          row = view
+          props.block(view)
+        }}
+        onLayout={offerChosen && untracked(() => props.checked) === true ? () => { if (row) offerChosen(row) } : undefined}
         // 调用方给的读屏名总是生效（只读的小记卡也要念状态与分类）；标题 + 说明拼出来的读屏名只给有角色、且显示着标题列的行，
         // content 模式下屏幕上是 content，不念被它替换掉的 label
         accessibilityLabel={props.accessibilityLabel ?? (hasRole() && !hasContent() ? [props.label, props.description].filter(Boolean).join(', ') || undefined : undefined)}
@@ -171,7 +224,7 @@ function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: Vi
         onPressDown={pressable() ? (e) => props.area.down(e) : undefined}
         onPress={pressable() ? () => props.area.press(() => props.onPress?.()) : undefined}
         onLongPress={props.onLongPress}
-        class={`relative flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
+        class={`relative flex-row items-center gap-3 ${FOCUS_OUTLINE_INSET} ${TRANSITION.state} ${wrapped() ? '' : props.class ?? ''}`}
         classList={{
           'bg-card': !sheet,
           group: touchPressOverlay() && !props.pressedByParent && active(),
@@ -183,22 +236,25 @@ function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: Vi
         <If when={touchPressOverlay() && (active() || props.pressedByParent) && !props.disabled}>
           <View accessible={false} class="absolute inset-0 pointer-events-none group-active:bg-touch-press" />
         </If>
-        {/* 选中只靠行尾打勾、不铺底色（iOS 设置页惯例）：底色叠在一组卡片里像按下没松开 */}
+        {/* 选中只靠行尾的勾或左边的方框，不铺底色（iOS 设置页惯例）：底色叠在一组卡片里像按下没松开 */}
         {/* 置灰只淡内容：卡片底半透明会透出外层铺的分隔线色，整组成了灰块（接待状态切换中三行一起灰，像全选了） */}
         <View class="flex-1 min-w-0 flex-row items-center gap-3" classList={{ 'opacity-40': !!props.disabled }}>
           {/* 有说明时行首对齐标题那一行（iOS 惯例）：同字号的不可见占位字撑出标题行高，色点在这一行里居中 */}
-          <If when={present(leading())}>
+          <If when={boxed() || present(leading())}>
             {/* 行首只建一份：对齐方式换成类名切换，不分两个分支各读一次插槽 */}
             <View class="shrink-0 flex-row items-center" style={{ paddingVertical: leadingTop() ? rowInset() : 0 }} classList={{ 'self-start': leadingTop(), 'justify-center': !leadingTop() }}>
               <If when={leadingTop()}>
                 <Text class="w-0 text-m-body opacity-0" style={touchTextStyle('row')} accessible={false}>{'\u200b'}</Text>
+              </If>
+              <If when={boxed()}>
+                <View class={present(leading()) ? 'mr-3' : ''}><CheckMark testID={props.testID ? `${props.testID}-box` : undefined} checked={!!props.checked} /></View>
               </If>
               {leading() as JSX.Element}
             </View>
           </If>
           <If
             when={!hasContent()}
-            else={<View class="flex-1 min-w-0 justify-center" style={{ paddingVertical: rowInset() }}>{content() as JSX.Element}</View>}
+            else={<View class="flex-1 min-w-0 justify-center" style={{ paddingVertical: rowInset() }} onLayout={(e) => textOffset.set(e.bounds.origin.x)}>{content() as JSX.Element}</View>}
           >
             <View class="flex-1 min-w-0 justify-center gap-0.5" style={{ paddingVertical: rowInset() }} onLayout={(e) => textOffset.set(e.bounds.origin.x)}>
               <Text class="text-m-body" style={touchTextStyle('row')} classList={{ 'text-destructive-text text-center': !!props.destructive, 'text-foreground': !props.destructive }}>
@@ -208,16 +264,12 @@ function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: Vi
             </View>
           </If>
           <If when={props.detail}>
-            <Text style={touchTextStyle('body')} class={`max-w-[42%] text-right text-m-body tabular-nums ${props.detailClass ?? 'text-muted-foreground'}`}>{props.detail}</Text>
+            <Text style={touchTextStyle('body')} class={`max-w-[42%] text-right text-m-body tabular-nums ${props.detailTone === undefined && props.detailClass ? props.detailClass : DETAIL_TONE[props.detailTone ?? 'neutral']}`}>{props.detail}</Text>
           </If>
           <If when={present(trailing())}><View class="shrink-0 items-end justify-center">{trailing() as JSX.Element}</View></If>
-          <If when={props.checked !== undefined}>
+          <If when={props.checked !== undefined && !boxed()}>
             <View class="shrink-0 w-5.5 h-5.5 items-center justify-center">
-              <If when={props.checkRole === 'checkbox'} else={
-                <If when={props.checked}><Icon name="check" size={20} color="brand-text" /></If>
-              }>
-                <CheckMark checked={!!props.checked} />
-              </If>
+              <If when={props.checked}><Icon name="check" size={20} color="brand-text" /></If>
             </View>
           </If>
           <If when={props.chevron}>
@@ -232,6 +284,6 @@ function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: Vi
     return <>{cell}<View accessible={false} class="shrink-0 bg-separator last:hidden" style={{ marginLeft: inset(), marginRight: contentInset(), height: hairline() }} /></>
   }
   return selfLine()
-    ? <View class={`bg-separator pb-[${hairline()}px] last:pb-0`} style={{ marginLeft: inset(), marginRight: contentInset() }}>{cell}</View>
+    ? <View class={`bg-separator pb-[${hairline()}px] last:pb-0 ${props.class ?? ''}`} style={{ marginLeft: inset(), marginRight: contentInset() }}>{cell}</View>
     : cell
 }

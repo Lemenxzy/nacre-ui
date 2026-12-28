@@ -1,7 +1,10 @@
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
+import { OnBaseline } from './baseline'
 import { textTooltip } from './HelpTip'
 import { Highlight } from './Highlight'
+import { TRANSITION } from './motionTokens'
+import { RowCoveredContext } from './rowState'
 import { SeparatedText, isTextParts } from './SeparatorDot'
 import { joinText } from '../text'
 import type { PartedText } from '../text'
@@ -16,7 +19,7 @@ export type ListPreviewProps = {
   title: string
   /** 标题后的标记（重大、无效、未读）：一般是 `Tag`，紧跟标题、不被挤掉 */
   marks?: JSX.Element
-  /** 首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分） */
+  /** 首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分）。行尾操作浮出来时它淡掉，不和按钮叠在一起 */
   time?: string
   /** 时间的悬停提示：完整日期时间 */
   timeTooltip?: string
@@ -66,28 +69,31 @@ export function ListPreview(props: ListPreviewProps) {
   const marks = slot(() => props.marks)
   const status = slot(() => props.status)
   const hasSubject = () => !!props.subject
+  const covered = RowCoveredContext()
   return (
     <View testID={props.testID} class={`gap-1 min-w-0 ${props.class ?? ''}`}>
       {/* 标题与标记是一块可收缩的左区，时间独立靠右：两者最少隔 8，没有时间时不留空 */}
       <View class="min-h-5 flex-row items-center gap-2 min-w-0">
         <View class="flex-1 min-w-0 flex-row items-center gap-2">
-          <Highlight testID={sub(props.testID, 'title')} text={props.title} keyword={props.keyword} showFullText
+          <Highlight testID={sub(props.testID, 'title')} text={props.title} keyword={props.keyword}
             class={`shrink min-w-0 ${TEXT_SIZE.bodyLg} font-semibold text-foreground`} />
           <If when={present(marks())}>
             <View class="shrink-0 flex-row items-center gap-1">{marks() as JSX.Element}</View>
           </If>
         </View>
         <If when={props.time}>
-          <Text testID={sub(props.testID, 'time')} class={`shrink-0 ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}
-            tooltip={props.timeTooltip ? textTooltip(props.timeTooltip) : undefined}>
-            {props.time}
-          </Text>
+          <OnBaseline of={`${TEXT_SIZE.bodyLg} font-semibold`} class="shrink-0">
+            <Text testID={sub(props.testID, 'time')} class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums ${TRANSITION.fade}`} classList={{ 'opacity-0': covered() }}
+              tooltip={props.timeTooltip ? textTooltip(props.timeTooltip) : undefined}>
+              {props.time}
+            </Text>
+          </OnBaseline>
         </If>
       </View>
       <If when={hasSubject() || present(status())}>
         <View class="min-h-5 flex-row items-center gap-2 min-w-0">
           <If when={hasSubject()} else={<View class="flex-1" />}>
-            <Highlight testID={sub(props.testID, 'subject')} text={props.subject ?? ''} keyword={props.keyword} showFullText
+            <Highlight testID={sub(props.testID, 'subject')} text={props.subject ?? ''} keyword={props.keyword}
               class={`flex-1 min-w-0 ${TEXT_SIZE.body} font-medium text-foreground`} />
           </If>
           <If when={present(status())}>
@@ -98,7 +104,7 @@ export function ListPreview(props: ListPreviewProps) {
       <If when={props.excerpt}>
         {/* 单行摘要也至少 20 高，和其余各行一致；两行时按宽松行高撑开 */}
         <View class="min-h-5 justify-center min-w-0">
-          <Highlight testID={sub(props.testID, 'excerpt')} text={props.excerpt ?? ''} keyword={props.keyword} showFullText
+          <Highlight testID={sub(props.testID, 'excerpt')} text={props.excerpt ?? ''} keyword={props.keyword}
             lines={props.excerptLines ?? 2} class={`${TEXT_SIZE.smallLoose} text-muted-foreground`} />
         </View>
       </If>

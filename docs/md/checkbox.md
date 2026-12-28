@@ -18,33 +18,11 @@ import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
-  return <CheckRow label="同时通知协作人" checked={notify()} onChange={(checked) => notify.set(checked)} />
+  return <CheckRow class="self-start" label="同时通知协作人" checked={notify()} onChange={(checked) => notify.set(checked)} />
 }
 ```
 
 ## 示例
-
-### 状态
-
-选中、未选、半选（mixed）、禁用。CheckBox 只有框，label 只给读屏。
-
-```tsx
-import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre-ui'
-
-export function CheckboxStates() {
-  const on = signal(true)
-  const off = signal(false)
-  return (
-    <View class="flex-row items-center gap-4">
-      <CheckBox label="选中" checked={on()} onChange={(v) => on.set(v)} />
-      <CheckBox label="未选" checked={off()} onChange={(v) => off.set(v)} />
-      <CheckBox label="半选" checked={false} mixed onChange={() => {}} />
-      <CheckBox label="禁用" checked disabled onChange={() => {}} />
-    </View>
-  )
-}
-```
 
 ### 全选与半选
 
@@ -77,7 +55,7 @@ export function CheckboxIndeterminate() {
 
 ### 整行
 
-CheckRow 整行可点，文字就是读屏名；适合设置项与筛选列表。
+CheckRow 整行可点，文字就是读屏名；适合设置项与筛选列表。悬停的浅底左右各伸出 6，框仍和上面的标签左对齐。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -96,6 +74,33 @@ export function CheckboxRows() {
 }
 ```
 
+### 只画框
+
+整行由自己排、整行可点时，用 CheckMark 画框，和 CheckBox 一个样。它不能单独点，也没有读屏名：点击、角色和名字由外面那一行给，外层挂 group，框会跟着整行的悬停、按下变深。
+
+```tsx
+import { Text, View } from 'nsh'
+import { CheckMark, TEXT_SIZE } from 'nacre-ui'
+
+export function CheckMarkUsage() {
+  const marks = [
+    { label: '没勾', checked: false },
+    { label: '勾上', checked: true },
+    { label: '半选', checked: false, mixed: true },
+  ]
+  return (
+    <View class="flex-row flex-wrap items-center gap-6">
+      {marks.map((mark) => (
+        <View class="flex-row items-center gap-2">
+          <CheckMark checked={mark.checked} mixed={mark.mixed} />
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{mark.label}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -106,7 +111,7 @@ export function CheckboxRows() {
 ## 无障碍
 
 - role 是 checkbox，勾选态读作 checked / unchecked / mixed。
-- CheckBox 的 label 必填（读屏名）；CheckRow 的文字即读屏名。
+- CheckBox 旁边没有看得见的字，accessibilityLabel 必填；CheckRow 的 label 看得见，也是读屏名。
 - 禁用项不进 Tab 序列。
 
 ## 该用 / 不该用
@@ -127,12 +132,14 @@ export function CheckboxRows() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
+| `checked` * | `boolean` | — | 勾上没有，由调用方保管 |
 | `mixed` | `boolean` | — | 半选（全选列表头、树的父节点）：画横杠，读屏报 mixed；点一下的去向由 onChange 决定 |
-| `disabled` | `boolean` | — |  |
-| `label` * | `string` | — | 读屏名（框旁没有可见文字，必须给） |
+| `disabled` | `boolean` | — | 不能点：整体降到 40%，不进 Tab 顺序，悬停、按下没有反应 |
+| `accessibilityLabel` | `string` | — | 读屏名。框旁边没有看得见的字，必须给；一列里的几个写清是哪一行（「选择第 2 行」） |
+| `label` | `string` | — | 旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。 |
 | `onChange` * | `(checked: boolean) => void` | — | 回调与勾选家族一致：拿到点击后应有的新值（!checked；半选时为 true） |
-| `testID` | `string` | — |  |
+| `class` | `string` | — | 布局类（外边距、自身对齐） |
+| `testID` | `string` | — | 测试用的标识，挂在点击区上；看得见的框是 `${testID}-box` |
 
 \* 必填
 
@@ -140,14 +147,14 @@ export function CheckboxRows() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
+| `checked` * | `boolean` | — | 勾上没有，由调用方保管 |
 | `mixed` | `boolean` | — | 半选（父项部分子项勾选）：画横杠，读屏报 mixed |
-| `label` * | `string` | — |  |
-| `onChange` * | `(checked: boolean) => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
-| `children` | `JSX.Element` | — | 文字之外的内容（说明、标签）；不给就只有 label |
+| `label` * | `string` | — | 框后面看得见的字，也是读屏名；给了 children 就只当读屏名 |
+| `onChange` * | `(checked: boolean) => void` | — | 点一下、按空格时调用，拿到应有的新值（!checked；半选时为 true） |
+| `disabled` | `boolean` | — | 不能点：整行降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边 |
+| `testID` | `string` | — | 测试用的标识，挂在整行上 |
+| `class` | `string` | — | 布局类（宽、外边距、flex）。浅底左右各伸出 6，用外边距收回，框和上面的标签照样左对齐；几项横排时间距至少 12，两块点击区才不重叠 |
+| `children` | `JSX.Element` | — | 代替 label 摆在框后面的内容（名称加说明、标签）；不给就显示 label |
 
 \* 必填
 
@@ -155,8 +162,9 @@ export function CheckboxRows() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `mixed` | `boolean` | — |  |
+| `checked` * | `boolean` | — | 勾上：填主色，中间画勾 |
+| `mixed` | `boolean` | — | 半选：填主色，中间画横杠；和 checked 一起给时画横杠 |
+| `testID` | `string` | — | 测试用的标识，挂在框上 |
 
 \* 必填
 

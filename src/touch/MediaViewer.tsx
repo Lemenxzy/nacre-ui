@@ -1,14 +1,17 @@
-import { Image, Overlay, Scroll, Text, Video, View, cleanup, createAnimatedValue, createMotion, effect, safeArea, signal, untracked, windowSize } from 'nsh'
+import { Image, Overlay, Scroll, Text, Video, View, cleanup, createAnimatedValue, effect, safeArea, signal, untracked, windowSize } from 'nsh'
 import type { AnimatedValue, PanEvent, ScrollRef } from 'nsh'
 import { AlertDialog, Carousel, CarouselContent, CarouselItem } from 'nsh/base'
+import { Button } from '../Button'
 import { IconButton } from '../IconButton'
+import { closeOnce } from '../leaveGuard'
 import { holdPopup } from '../menu'
-import { MOTION, Presence, springTo } from '../motion'
+import { MOTION, Presence, presenceMotion, springTo } from '../motion'
 import type { Leave } from '../motion'
+import { Skeleton } from '../Skeleton'
 import { TEXT_SIZE } from '../textSize'
 import { uiText } from '../../text'
-import { videoSrc } from '../MediaViewer'
-import type { MediaViewerItem, MediaViewerProps } from '../MediaViewer'
+import { mediaLoad, placeholderRatio, videoSrc } from '../MediaViewer'
+import type { MediaLoad, MediaViewerItem, MediaViewerProps } from '../MediaViewer'
 
 const ZOOM_MAX = 4
 /** 双击放大到的倍数（微信约 2.5 倍，以点按处为中心） */
@@ -35,6 +38,32 @@ async function showActions(viewer: MediaViewerProps, item: MediaViewerItem): Pro
   }
 }
 
+/** 黑底上的占位和打不开：占位和图同一个宽高比，图或视频画出来就盖住它；打不开时写原因，下面一颗「重试」 */
+function PageState(props: { item: MediaViewerItem; load: MediaLoad; width: number; height: number }) {
+  const box = () => {
+    const ratio = placeholderRatio(props.item)
+    const width = Math.min(props.width, props.height * ratio)
+    return { width, height: width / ratio }
+  }
+  return (
+    <View class="absolute inset-0 items-center justify-center" style={{ pointerEvents: 'box-none' }}>
+      <If when={props.load.loading()}>
+        <View testID="viewer-loading" style={{ pointerEvents: 'none' }}>
+          <Skeleton delayed class="rounded-none bg-media-foreground/15" style={box()} />
+        </View>
+      </If>
+      <If when={props.load.failure()}>
+        {(reason) => (
+          <View testID="viewer-failed" class="items-center gap-3 px-8">
+            <Text class={`${TEXT_SIZE.body} text-center text-media-foreground`}>{reason()}</Text>
+            <Button testID="viewer-retry" size="sm" icon="refresh" loading={props.load.retrying()} onPress={() => props.load.retry()}>{uiText('ui.retry.action')}</Button>
+          </View>
+        )}
+      </If>
+    </View>
+  )
+}
+
 /**
  * 一页图片：铺满屏幕、等比放进去；双指缩放、双击在点按处放大 / 还原，放大后可拖着看；单击关闭；长按弹操作表。
  * 翻到别的页时还原缩放（微信同样）。
@@ -47,12 +76,14 @@ function ImagePage(props: {
   width: number
   height: number
   onZoomed: (zoomed: boolean) => void
+  onClose: () => void
   /** 下拉关闭的拖动量：绑在缩放层里面的图上（手指落在最里层，祖先上的 pan 收不到），放大时不绑 */
   dragY: AnimatedValue
   onDragEnd: (e: PanEvent) => void
 }) {
   let scroll: ScrollRef | null = null
   const zoomed = signal(false)
+  const load = mediaLoad(() => props.item, () => props.viewer.onRetry)
   let lastTap = 0
   let tapTimer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(tapTimer))
@@ -79,7 +110,7 @@ function ImagePage(props: {
     }
     lastTap = now
     clearTimeout(tapTimer)
-    tapTimer = setTimeout(() => props.viewer.onClose(), DOUBLE_TAP_MS)
+    tapTimer = setTimeout(() => props.onClose(), DOUBLE_TAP_MS)
   }
   return (
     <Scroll
@@ -102,7 +133,7 @@ function ImagePage(props: {
         style={{ width: props.width, height: props.height }}
         accessibilityLabel={props.item.title || uiText('ui.media.image')}
         accessibilityActions={[{ name: 'escape', label: uiText('ui.common.close') }]}
-        onAccessibilityAction={() => props.viewer.onClose()}
+        onAccessibilityAction={() => props.onClose()}
         pan={zoomed() ? undefined : { y: props.dragY }}
         panActivation={{ direction: 'down', activeOffsetY: 12 }}
         onPanStart={() => clearTimeout(tapTimer)}
@@ -113,34 +144,38 @@ function ImagePage(props: {
           void showActions(props.viewer, props.item)
         }}
       >
-        <Image src={props.item.src} class="flex-1" style={{ objectFit: 'contain' }} />
+        <Each of={[load.attempt()]} key={(attempt) => attempt}>
+          {() => <Image src={props.item.src} class="flex-1" style={{ objectFit: 'contain' }} onLoad={() => load.loaded()} onError={() => load.broke()} />}
+        </Each>
+        <PageState item={props.item} load={load} width={props.width} height={props.height} />
       </View>
     </Scroll>
   )
 }
 
 /** 一页视频：系统播放控件接点按，所以单击不关；关闭走左上角的钮或下拉 */
-function VideoPage(props: { item: MediaViewerItem }) {
+function VideoPage(props: { viewer: MediaViewerProps; item: MediaViewerItem; width: number; height: number }) {
+  const load = mediaLoad(() => props.item, () => props.viewer.onRetry)
   return (
     <View class="flex-1 justify-center">
-      <Video testID="viewer-video" src={videoSrc(props.item)} controls class="w-full h-full" style={{ objectFit: 'contain' }} />
+      <Each of={[load.attempt()]} key={(attempt) => attempt}>
+        {() => (
+          <If when={videoSrc(props.item) && (!load.failure() || load.retrying())}>
+            <Video testID="viewer-video" src={videoSrc(props.item)} controls onLoad={() => load.loaded()} onError={() => load.broke()} class="w-full h-full" style={{ objectFit: 'contain' }} />
+          </If>
+        )}
+      </Each>
+      <PageState item={props.item} load={load} width={props.width} height={props.height} />
     </View>
   )
 }
 
 function TouchLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
   const v = props.viewer
+  const close = closeOnce(props.leave, () => v.onClose())
   // 开着时背后的弹层不把这里的点按当成点外面
   cleanup(holdPopup())
-  const fade = createMotion({ enter: MOTION.fadeIn })
-  effect(() => {
-    const leave = props.leave
-    if (!leave.leaving()) return
-    fade.play(MOTION.fadeOut).then(
-      () => leave.done(),
-      () => leave.done(),
-    )
-  })
+  const fade = presenceMotion(props.leave, { enter: MOTION.fadeIn, exit: () => MOTION.fadeOut })
   // 关闭动画期间 index 已是 null：停在最后一项上淡出
   let lastIndex = 0
   const index = () => {
@@ -167,12 +202,12 @@ function TouchLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
 
   const onDragEnd = (e: PanEvent) => {
     const projected = (e.value?.y ?? 0) + e.velocity.y * FLING_PROJECTION
-    if (!e.cancelled && projected > DISMISS_DISTANCE) v.onClose()
+    if (!e.cancelled && projected > DISMISS_DISTANCE) close()
     else springTo(dragY, 0, 'glide')
   }
 
   return (
-    <Overlay onCancel={() => v.onClose()} class="inset-0">
+    <Overlay onCancel={close} class="inset-0">
       <View testID="media-viewer" accessibilityLabel={uiText('ui.media.viewer')} class="absolute inset-0" style={fade.style}>
         <View class="absolute inset-0 bg-media-backdrop" style={{ opacity: backdropOpacity() }} />
         <View
@@ -186,8 +221,8 @@ function TouchLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
               <Each of={[...v.items]} key={(media) => media.key}>
                 {(media, i) => (
                   <CarouselItem class="w-full h-full">
-                    <If when={media().kind === 'image'} else={<VideoPage item={media()} />}>
-                      <ImagePage viewer={v} item={media()} page={i()} active={i() === index()} width={width()} height={height()} onZoomed={(z) => zoomed.set(z)} dragY={dragY} onDragEnd={onDragEnd} />
+                    <If when={media().kind === 'image'} else={<VideoPage viewer={v} item={media()} width={width()} height={height()} />}>
+                      <ImagePage viewer={v} onClose={close} item={media()} page={i()} active={i() === index()} width={width()} height={height()} onZoomed={(z) => zoomed.set(z)} dragY={dragY} onDragEnd={onDragEnd} />
                     </If>
                   </CarouselItem>
                 )}
@@ -203,7 +238,7 @@ function TouchLayer(props: { viewer: MediaViewerProps; leave: Leave }) {
         </If>
         <If when={current()?.kind === 'video'}>
           <View class="absolute left-2" style={{ top: safeArea().top + 4 }}>
-            <IconButton testID="viewer-close" icon="close" label={uiText('ui.common.close')} iconColor="media-foreground" size="md" onPress={() => v.onClose()} />
+            <IconButton testID="viewer-close" icon="close" label={uiText('ui.common.close')} iconColor="media-foreground" size="md" onPress={close} />
           </View>
         </If>
       </View>

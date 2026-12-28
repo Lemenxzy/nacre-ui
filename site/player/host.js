@@ -24,6 +24,7 @@ export function createHost(player) {
     params.type = 'application/json'
     params.textContent = JSON.stringify({
       component: query.get('component'), example: query.get('example'), sample: query.get('scene') === 'sample' || query.get('scene') === 'doc', doc: query.get('scene') === 'doc', inline: query.get('inline') === '1',
+      tile: query.get('scene') === 'tile',
       lang: query.get('lang'), scheme: query.get('scheme'), palette: query.get('palette'),
       autofocus: query.get('autofocus') === '1',
     })
@@ -32,6 +33,8 @@ export function createHost(player) {
       if (event.origin !== location.origin || event.source !== parent) return
       const data = event.data
       if (data?.type === 'nacre.scheme') player.hostEvent('nacre.scheme', data.scheme)
+      if (data?.type === 'nacre.tile') player.hostEvent('nacre.tile', data.tile)
+      if (data?.type === 'nacre.step') player.hostEvent('nacre.step', data.step)
       if (data?.type === 'nacre.palette') player.hostEvent('nacre.palette', data.palette)
       if (data?.type === 'nacre.tokens' && query.get('scene') === 'sample') {
         const keys = ['r-control-sm', 'r-control-inner-sm', 'r-pill', 'r-detail-sm', 'r-detail-md', 'r-detail-lg', 'control-h-sm', 'control-gap-sm', 'field-px-sm', 'field-inset-sm']
@@ -48,6 +51,8 @@ export function createHost(player) {
   return {
     call: unsupported,
     post(name, key) {
+      // 目录格子的步骤表，录制脚本从页面上取
+      if (name === 'nacre.tiles') { window.__tiles = key; return }
       if (embedded && (name === 'nacre.page' || name === 'nacre.ready' || name === 'nacre.palette' || name === 'nacre.doc' || name === 'nacre.size')) parent.postMessage({ type: name, key }, location.origin)
     },
   }

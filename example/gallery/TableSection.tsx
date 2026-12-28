@@ -160,14 +160,14 @@ export function TableSection() {
           onColumnMove={(order) => settings.set(weightsFromOrder(order, settings()))}
           headerAccessory={() => (
             <ColumnSettingsButton
-              iconOnly
+              variant="icon"
               columns={allColumns.map((c) => ({ key: c.key, title: c.title }))}
               value={settings()}
               locked={['id']}
               onChange={(next) => settings.set(next)}
               onReset={() => settings.set({})}
-              density={density}
-              onDensity={(next) => density.set(next)}
+              density={density()}
+              onDensityChange={(next) => density.set(next)}
             />
           )}
           onOpen={(row) => opened.set(row.id)}

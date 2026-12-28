@@ -14,7 +14,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 
 ## 用法
 
-整页空态（md，默认）：撑满父容器，父容器要有高度；给了 art 时桌面在标题上方画灰阶插画，标题 16 半粗；动作放 action。
+整页空态（md，默认）：撑满父容器，父容器要有高度。整页和主内容区都给 art，桌面在标题上方画灰阶插画，标题 16 半粗；动作放 action。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -26,6 +26,7 @@ export function EmptyStateUsage() {
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
       <EmptyState
         icon="chat"
+        art="no-data"
         title="暂无会话"
         description={refreshed() ? '已刷新，暂无新会话' : '新的会话接入后会出现在这里'}
         action={<Button size="sm" onPress={() => refreshed.set(true)}>刷新</Button>}
@@ -39,9 +40,9 @@ export function EmptyStateUsage() {
 
 ### 小号
 
-size="sm"：右栏分区、浮层里，不撑满、图标块小一档；一般不放动作。inline 用一行文字标记分区内的空列表。
+size="sm"：右栏分区、浮层里，不撑满，上下边距小一档，只画图标、不给 art；一般不放动作。旁边还有别的内容、只要说一句「没有」时用 variant="inline"，一行小字（旧写法 size="inline" 仍可用）。
 
-手机：size="sm"：放在分区、面板、列表里，不撑满，图标 28；一般不放动作。inline 用一行文字标记分区内的空列表。
+手机：size="sm"：放在分区、面板、列表里，不撑满，图标 28；一般不放动作。旁边还有别的内容时用 variant="inline"，一行小字。
 
 ```tsx
 import { View } from 'nsh'
@@ -67,12 +68,20 @@ export function EmptyStateSmall() {
 
 ```tsx
 import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, EmptyState, TOUCH } from 'nacre-ui'
 
 export function EmptyStateFiltered() {
-  const filters = signal(['渠道：网页', '状态：未解决'])
+  const conditions = ['渠道：网页', '状态：未解决']
+  const filters = signal(conditions)
+  let filter: ViewRef | undefined
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
+      <View class="flex-row px-3 pt-3">
+        <Button size="xs" variant="outline" icon="filter" testID="empty-filter" viewRef={(node) => (filter = node)} onPress={() => filters.set(conditions)}>
+          筛选
+        </Button>
+      </View>
       <EmptyState
         icon="filter"
         art="no-results"
@@ -88,11 +97,12 @@ export function EmptyStateFiltered() {
         }
         action={
           filters().length > 0 ? (
-            <Button size="sm" variant="outline" onPress={() => filters.set([])}>
+            <Button size="sm" variant="outline" testID="empty-filter-clear" onPress={() => filters.set([])}>
               清空筛选
             </Button>
           ) : undefined
         }
+        returnFocus={() => filter}
       />
     </View>
   )
@@ -105,23 +115,33 @@ export function EmptyStateFiltered() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, EmptyState, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function EmptyStateError() {
   const loaded = signal(false)
+  let again: ViewRef | undefined
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
-      <If when={!loaded()} else={<Text class={`${TEXT_SIZE.body} text-foreground`}>客户资料已载入</Text>}>
+      <If when={!loaded()} else={
+        <View class="p-3 flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>客户资料已载入</Text>
+          <Button size="xs" variant="outline" testID="empty-error-reset" viewRef={(node) => (again = node)} onPress={() => loaded.set(false)}>
+            再显示
+          </Button>
+        </View>
+      }>
         <EmptyState
           icon="warning"
           art="error"
           title="加载失败"
           description="网络异常，客户资料没有加载出来"
           action={
-            <Button size="sm" variant="outline" icon="refresh" onPress={() => loaded.set(true)}>
+            <Button size="sm" variant="outline" icon="refresh" testID="empty-error-retry" onPress={() => loaded.set(true)}>
               重试
             </Button>
           }
+          returnFocus={() => again}
         />
       </If>
     </View>
@@ -136,22 +156,41 @@ PanelLoading 是右栏分区、详情面板首次加载的骨架：不画转圈�
 手机：PanelLoading 是分区、面板首次加载的提示：一个 loader 加一行「加载中…」，水平居中。挂上 300ms 内什么都不画，之后淡入。已有数据的刷新不要再显示它。
 
 ```tsx
-import { View, cleanup, signal } from 'nsh'
-import { Button, EmptyState, PanelLoading } from 'nacre-ui'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, PanelLoading, TEXT_SIZE } from 'nacre-ui'
 
 export function PanelLoadingExample() {
   const loading = signal(false)
   let timer: ReturnType<typeof setTimeout> | undefined
   cleanup(() => clearTimeout(timer))
-  const reload = () => {
+  const load = () => {
     loading.set(true)
     timer = setTimeout(() => loading.set(false), 1500)
   }
+  const tickets = [
+    { title: '出金三天还没到账', note: 'T1224，处理中' },
+    { title: '修改绑定手机号', note: 'T1219，已完结' },
+    { title: '开通美股期权', note: 'T1207，已完结' },
+  ]
   return (
     <View class="w-65 max-w-full gap-2">
-      <Button testID="demo-panel-reload" size="sm" onPress={reload}>重新加载</Button>
+      <Button testID="demo-panel-reload" size="sm" class="self-start" onPress={load}>首次加载</Button>
       <View class="rounded-lg border border-border">
-        <If when={loading()} else={<EmptyState size="sm" testID="demo-panel-loaded" title="暂无提单" />}>
+        <If
+          when={loading()}
+          else={
+            <View testID="demo-panel-loaded" class="p-4 gap-2">
+              <Each of={tickets} key={(ticket) => ticket.note}>
+                {(ticket) => (
+                  <View>
+                    <Text class={`${TEXT_SIZE.body} text-foreground`}>{ticket().title}</Text>
+                    <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{ticket().note}</Text>
+                  </View>
+                )}
+              </Each>
+            </View>
+          }
+        >
           <PanelLoading testID="demo-panel-loading" shape="list" />
         </If>
       </View>
@@ -189,7 +228,7 @@ export function PanelLoadingShapes() {
 
 ### 分区加载失败
 
-RetryRow 只占一行，旁边已加载的数据仍然可读。按钮触发 onRetry，busy 期间保持原位并阻止重复提交。次要操作放 actions，排在「重试」左边。
+RetryRow 只占一行、不放图标，一句话说清没加载出来，出现时读屏念一遍；旁边已加载的数据仍然可读。按钮触发 onRetry，loading 期间保持原位并阻止重复提交（旧名 busy 仍可用）。次要操作放 actions，排在「重试」左边；重试也没用的失败不给 onRetry，只留次要操作。
 
 ```tsx
 import { Text, View, cleanup, signal } from 'nsh'
@@ -206,10 +245,10 @@ export function RetryRowExample() {
   }
   return (
     <View class="w-65 max-w-full">
-      <If when={status() !== 'ready'} else={<Text class={TEXT_SIZE.small}>列表已更新</Text>}>
+      <If when={status() !== 'ready'} else={<Text class={`${TEXT_SIZE.small} text-foreground`}>列表已更新</Text>}>
         <RetryRow
           testID="demo-retry-row"
-          busy={status() === 'loading'}
+          loading={status() === 'loading'}
           onRetry={retry}
           actions={<IconButton testID="demo-retry-copy" size="xs" icon={copied() ? 'check' : 'copy'} label="复制错误信息" onPress={() => copied.set(true)} />}
         />
@@ -221,7 +260,7 @@ export function RetryRowExample() {
 
 ### 加载更多
 
-LoadMore 放在列表末尾：平时一个「加载更多」按钮，loading 时转圈，failed 时原位换成 RetryRow，重试仍调 onLoad。要带剩余条数就传 label。滚到底自动加载的列表不放按钮，只在失败时放 RetryRow。
+LoadMore 放在列表末尾：平时一个有底的「加载更多」按钮，loading 时转圈，failed 时原位换成 RetryRow，重试仍调 onLoad。两种样子互换时，键盘焦点跟到新的按钮上。要带剩余条数就传 label。滚到底自动加载的列表不放按钮，只在失败时放 RetryRow。
 
 手机：触屏是撑满一行的次要按钮，便于拇指点按；失败同样原位换成重试行。
 
@@ -250,7 +289,7 @@ export function LoadMoreExample() {
   return (
     <View class="w-65 max-w-full gap-2">
       <Each of={Array.from({ length: count() }, (_, i) => i)} key="index">
-        {(i) => <Text class={TEXT_SIZE.small}>{`记录 ${i() + 1}`}</Text>}
+        {(i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{`记录 ${i() + 1}`}</Text>}
       </Each>
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />
@@ -262,31 +301,29 @@ export function LoadMoreExample() {
 
 ### 灰阶插画
 
-art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限。只有传了 art 才画：md 画 192 宽的整页大号，sm 画 128 宽的小号；不传仍是图标。整页和主内容区的空态用，右栏分区、浮层、窄面板不传。插画用 text-tertiary 着色，浅深两套都成立。
+art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限。整页和主内容区的空态都给，md 画 192 宽；右栏分区、浮层、窄面板用 sm、不给 art，仍是图标（最后一个）。铺满一张表的空态也用 sm，这时给 art 画 128 宽的小号。插画用 text-tertiary 着色，浅深两套都成立。
 
 手机：触控端不画插画，art 不起作用，仍是一个次要色图标。
 
 ```tsx
 import { View } from 'nsh'
 import { EmptyState, TOUCH } from 'nacre-ui'
+import type { EmptyArt } from 'nacre-ui'
 
 export function EmptyStateArt() {
+  const page = (art: EmptyArt, title: string) => (
+    <View class={`${TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border'} min-h-50`}>
+      <EmptyState testID={`demo-art-${art}`} art={art} title={title} />
+    </View>
+  )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-data" size="sm" art="no-data" title="暂无记录" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-results" size="sm" art="no-results" title="找不到匹配的客户" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-error" size="sm" art="error" title="加载失败" />
-      </View>
-      <View class="w-56 rounded-lg border border-border">
-        <EmptyState testID="demo-art-no-access" size="sm" art="no-access" title="没有查看权限" />
-      </View>
-      <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} min-h-50`}>
-        <EmptyState testID="demo-art-off" icon="chat" title="暂无会话" />
+      {page('no-data', '暂无记录')}
+      {page('no-results', '找不到匹配的客户')}
+      {page('error', '加载失败')}
+      {page('no-access', '没有查看权限')}
+      <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
+        <EmptyState testID="demo-art-off" size="sm" icon="chat" title="暂无会话" />
       </View>
     </View>
   )
@@ -295,7 +332,7 @@ export function EmptyStateArt() {
 
 ### 插画
 
-illustration 代替图标徽记放在标题上方（会话区没选会话时的欢迎示意图）。插画是装饰，在应用里画，只用语义 token；库只管位置和间距（md 下方 24、sm 下方 16）。给了插画就不画 icon。
+illustration 代替图标放在标题上方（会话区没选会话时的欢迎示意图）。插画是装饰，在应用里画，只用语义 token；库只管位置和间距（md 下方 24、sm 下方 16）。给了插画就不画 icon。
 
 ```tsx
 import { View } from 'nsh'
@@ -305,8 +342,8 @@ function Sketch() {
   return (
     <View class="flex-row items-end gap-2">
       <View class="gap-1.5 px-3 py-2 rounded-xl rounded-bl-sm bg-card border border-border">
-        <View class="h-1.5 w-11.5 rounded-full bg-border" />
-        <View class="h-1.5 w-7.5 rounded-full bg-border" />
+        <View class="h-1.5 w-11.5 rounded-full bg-muted-foreground/30" />
+        <View class="h-1.5 w-7.5 rounded-full bg-muted-foreground/30" />
       </View>
       <View class="flex-row items-center gap-1 px-3 py-3 rounded-xl rounded-br-sm bg-bubble-self">
         <View class="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -336,6 +373,8 @@ export function EmptyStateIllustration() {
 
 - 标题与说明是普通文字，读屏按顺序读；动作是普通按钮，Tab 可达。
 - 图标只是装饰，含义要写在标题里。
+- 「加载更多」失败换成重试行、成功后换回来，键盘焦点都跟过去；焦点已经走到别处就不抢回来。全部取完、按钮收走时，焦点交给 returnFocus，写新取来的第一条。
+- 用键盘按了「重试」「清空筛选」，按钮跟着空态换走，焦点交给 returnFocus：写换上来的内容，或者「筛选」钮。
 
 ## 该用 / 不该用
 
@@ -359,16 +398,18 @@ export function EmptyStateIllustration() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `variant` | `'block' \| 'inline'` | `'block'` | `block`：一整块，图标或插画、标题、说明、动作；`inline`：只有一行小字的标题，用在旁边还有别的内容的分区里 |
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
-| `iconSize` | `number` | — | 图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40） |
-| `illustration` | `JSX.Element` | — | 插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
+| `iconSize` | `number` | — | 图标边长，缺省 20；触屏随 size，sm 28、md 40 |
+| `illustration` | `JSX.Element` | — | 插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
 | `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
-| `title` * | `string` | — |  |
-| `description` | `string` | — |  |
-| `action` | `JSX.Element` | — |  |
-| `testID` | `string` | — |  |
-| `size` | `'inline' \| 'sm' \| 'md'` | — | md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区 |
-| `class` | `string` | — |  |
+| `title` * | `string` | — | 什么空了（「暂无会话」）；`inline` 只显示它 |
+| `description` | `string` | — | 标题下面一句：下一步做什么，或什么时候会有内容 |
+| `action` | `JSX.Element` | — | 说明下面的动作，一颗按钮（「清空筛选」「重试」） |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 用键盘按了动作、按钮跟着换走时，焦点交给谁：换上来的内容，或者「筛选」钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起 |
+| `testID` | `string` | — | 根节点的测试标识；图标、插画是 `${testID}-icon`、`${testID}-art`、`${testID}-illustration` |
+| `size` | `'sm' \| 'md' \| 'inline'` | `'md'` | `md` 撑满父容器、上下等距居中，给整页和主内容区；`sm` 不撑满、边距小一档，给右栏分区、浮层、列表。 `inline` 是旧写法，改用 `variant="inline"` |
+| `class` | `string` | — | 根节点的布局类（外边距、伸缩） |
 
 \* 必填
 
@@ -388,10 +429,12 @@ export function EmptyStateIllustration() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `message` | `string` | — | 失败原因。缺省时显示当前语言的「加载失败」。 |
-| `busy` | `boolean` | — | 重试正在进行，保留行的位置并禁用重复操作。 |
+| `message` | `string` | — | 失败原因，要让人看得出是没加载出来。缺省时显示当前语言的「加载失败」。 |
+| `loading` | `boolean` | `false` | 正在重试：按钮转圈，再按不重复触发，行的位置不变。 |
+| `busy` | `boolean` | — | 已弃用，用 `loading`；两个都给时以 `loading` 为准 |
 | `onRetry` | `() => void` | — | 用户激活重试按钮时调用。不给就不显示「重试」，`actions` 照样能用。 |
 | `actions` | `JSX.Element` | — | 重试左边的次要操作，如复制错误信息的图标按钮。 |
+| `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给重试按钮」的函数：别的控件失败后换成这一行时，接住它的键盘焦点。 |
 | `testID` | `string` | — | 行的 testID，重试按钮使用同一名称加 -retry。 |
 
 \* 必填
@@ -401,10 +444,11 @@ export function EmptyStateIllustration() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `label` | `string` | — | 按钮文字。缺省时显示当前语言的「加载更多」；要带剩余条数时传完整文字。 |
-| `loading` | `boolean` | — | 下一页正在加载：按钮转圈并禁用；失败行的重试按钮同样转圈。 |
+| `loading` | `boolean` | — | 下一页正在加载：按钮转圈，再按不重复触发；失败行的重试按钮同样。 |
 | `failed` | `boolean` | — | 上一次加载失败：原位换成 RetryRow，重试仍调 onLoad。 |
 | `message` | `string` | — | 失败原因。缺省时显示「加载失败」。 |
 | `onLoad` * | `() => void` | — | 用户点「加载更多」或「重试」时调用。 |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 全部加载完、按钮收走那一刻键盘焦点还在上面，交给它：新加载出来的第一行。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点 |
 | `testID` | `string` | — | 按钮的 testID；失败行用同一名称加 -failed，其重试按钮再加 -retry。 |
 
 \* 必填

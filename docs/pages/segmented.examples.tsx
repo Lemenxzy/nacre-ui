@@ -1,5 +1,6 @@
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { Card, ColumnChart, Field, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, TextField, joinText } from 'nacre-ui'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function SegmentedUsage() {
@@ -40,6 +41,56 @@ export function SegmentedSizes() {
   )
 }
 
+/** 三个长名字放在 200 宽的栏里：排不下，换成下拉 */
+export function SegmentedCrowded() {
+  const tab = signal<'current' | 'pending' | 'closed'>('pending')
+  return (
+    <View class="w-50 max-w-full">
+      <Segmented
+        fill
+        testID="seg-crowded"
+        accessibilityLabel={tx('留言', 'Messages', 'メッセージ', '留言')}
+        value={tab()}
+        onChange={tab.set}
+        options={[
+          { value: 'current', label: tx('我正在跟进的', 'Following up by me', '自分が対応中', '我正在跟進的') },
+          { value: 'pending', label: tx('等待分配的', 'Waiting for assignment', '割り当て待ち', '等待分配的'), count: '3' },
+          { value: 'closed', label: tx('已经结束的', 'Already closed', '終了したもの', '已經結束的') },
+        ]}
+      />
+    </View>
+  )
+}
+
+export function SegmentedTable() {
+  const range = () => [
+    { value: 'today', label: tx('今日', 'Today', '今日', '今日') },
+    { value: 'week', label: tx('本周', 'Week', '今週', '本週') },
+  ]
+  const counted = () => range().map((option, i) => ({ ...option, count: i ? '12' : '3' }))
+  const long = () => [
+    { value: 'today', label: tx('今天收到的会话', 'Chats received today', '今日受けた会話', '今天收到的會話') },
+    { value: 'week', label: tx('本周收到的会话', 'Chats received this week', '今週受けた会話', '本週收到的會話') },
+  ]
+  const name = () => tx('时间段', 'Time range', '期間', '時間段')
+  return (
+    <StateGrid
+      cellWidth={170}
+      columns={[tx('平常', 'Default', '通常', '平常'), tx('带计数', 'With counts', '件数付き', '帶計數'), tx('铺满', 'Filled', '全幅', '鋪滿'), tx('放不下', 'Too narrow', '幅不足', '放不下'), tx('禁用', 'Disabled', '無効', '停用')]}
+      rows={(['xs', 'sm', 'md'] as const).map((size) => ({
+        label: size,
+        cells: [
+          () => <Segmented size={size} accessibilityLabel={name()} options={range()} value="today" onChange={() => {}} />,
+          () => <Segmented size={size} accessibilityLabel={name()} options={counted()} value="today" onChange={() => {}} />,
+          () => <View class="w-40"><Segmented size={size} fill accessibilityLabel={name()} options={range()} value="today" onChange={() => {}} /></View>,
+          () => <View class="w-40"><Segmented size={size} fill accessibilityLabel={name()} options={long()} value="today" onChange={() => {}} /></View>,
+          () => <Segmented size={size} disabled accessibilityLabel={name()} options={range()} value="today" onChange={() => {}} />,
+        ],
+      }))}
+    />
+  )
+}
+
 export function SegmentedDisabled() {
   return (
     <Segmented
@@ -50,6 +101,84 @@ export function SegmentedDisabled() {
       options={[
         { value: 'today', label: tx('今日', 'Today', '今日', '今日') },
         { value: 'week', label: tx('本周', 'This week', '今週', '本週') },
+      ]}
+    />
+  )
+}
+
+/** 只有英文不能选：悬停看到原因 */
+export function SegmentedOptionDisabled() {
+  const lang = signal('zh')
+  return (
+    <Segmented
+      testID="seg-option-disabled"
+      accessibilityLabel={tx('文章语言', 'Article language', '記事の言語', '文章語言')}
+      value={lang()}
+      onChange={(value) => lang.set(value)}
+      options={[
+        { value: 'zh', label: tx('中文', 'Chinese', '中国語', '中文') },
+        { value: 'en', label: tx('英文', 'English', '英語', '英文'), disabled: true, disabledReason: tx('这篇文章没有英文版', 'This article has no English version', 'この記事に英語版はありません', '這篇文章沒有英文版') },
+        { value: 'ja', label: tx('日文', 'Japanese', '日本語', '日文') },
+      ]}
+    />
+  )
+}
+
+/** 分语言填的表单：没填标题的语言标出来，切走也看得到，填上就没有了 */
+export function SegmentedErrors() {
+  const lang = signal<'zh' | 'en'>('zh')
+  const titles = { zh: signal(tx('开户需要哪些材料', 'Documents for opening an account', '口座開設に必要な書類', '開戶需要哪些文件')), en: signal('') }
+  const missing = (value: 'zh' | 'en') => titles[value]().trim() === ''
+  return (
+    <View class="w-72 max-w-full gap-3">
+      <Segmented
+        tabs
+        testID="seg-errors"
+        accessibilityLabel={tx('填写语言', 'Editing language', '入力する言語', '填寫語言')}
+        value={lang()}
+        onChange={(value) => lang.set(value)}
+        options={[
+          { value: 'zh', label: tx('中文', 'Chinese', '中国語', '中文'), error: missing('zh') },
+          { value: 'en', label: tx('英文', 'English', '英語', '英文'), error: missing('en') },
+        ]}
+      />
+      <Field label={tx('标题', 'Title', 'タイトル', '標題')} error={missing(lang()) ? tx('请填写标题', 'Enter a title', 'タイトルを入力してください', '請填寫標題') : undefined}>
+        <TextField testID="seg-errors-title" value={titles[lang()]()} invalid={missing(lang())} onChange={(value) => titles[lang()].set(value)} />
+      </Field>
+    </View>
+  )
+}
+
+/** 同一组筛选放在宽、窄两栏：窄的那栏先去掉计数，名称还是完整的 */
+export function SegmentedDropCounts() {
+  const status = signal('open')
+  const options = [
+    { value: 'open', label: tx('处理中', 'Open', '対応中', '處理中'), count: '12' },
+    { value: 'waiting', label: tx('待回复', 'Waiting', '返信待ち', '待回覆'), count: '5' },
+    { value: 'closed', label: tx('已关闭', 'Closed', '終了', '已關閉'), count: '128' },
+  ]
+  return (
+    <View class="max-w-full gap-3">
+      {['w-80', 'w-52'].map((width) => (
+        <View class={`${width} max-w-full flex-row`}>
+          <Segmented dropCounts testID={`seg-drop-${width}`} accessibilityLabel={tx('会话状态', 'Chat status', '会話の状態', '會話狀態')} value={status()} onChange={(value) => status.set(value)} options={options} />
+        </View>
+      ))}
+    </View>
+  )
+}
+
+export function SegmentedIcons() {
+  const channel = signal('chat')
+  return (
+    <Segmented
+      accessibilityLabel={tx('渠道', 'Channel', 'チャネル', '渠道')}
+      value={channel()}
+      onChange={(value) => channel.set(value)}
+      options={[
+        { value: 'chat', icon: 'chat', label: tx('聊天', 'Chat', 'チャット', '聊天') },
+        { value: 'email', icon: 'mail', label: tx('邮件', 'Email', 'メール', '電郵') },
+        { value: 'phone', icon: 'phone', label: tx('电话', 'Phone', '電話', '電話') },
       ]}
     />
   )
@@ -131,7 +260,7 @@ export function TrafficReport() {
           { value: 'week', label: compact() ? tx('周', 'Week', '週', '週') : tx('本周', 'This week', '今週', '本週') },
           { value: 'month', label: compact() ? tx('月', 'Month', '月', '月') : tx('本月', 'This month', '今月', '本月') },
         ]} />
-      <View class="flex-row items-center justify-between">
+      <View class="flex-row items-baseline justify-between">
         <Text class={`${TEXT_SIZE.heading} font-semibold text-foreground tabular-nums`}>{total()}</Text>
         <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[`${active() === null ? tx('峰值 ', 'Peak ', 'ピーク ', '峰值 ') : ''}${point().label}`, point().value]} />
       </View>

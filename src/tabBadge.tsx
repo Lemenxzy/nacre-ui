@@ -1,5 +1,8 @@
 import { View } from 'nsh'
-import { Badge } from './Badge'
+import { Badge, BadgeOnSelected } from './Badge'
+import { useSurfaceFill } from './cardSurface'
+import { TRANSITION } from './motionTokens'
+import { noticeDot } from './noticeDot'
 import { badgeLength, shownBadge } from './tabFit'
 import { joinText } from '../text'
 
@@ -23,22 +26,31 @@ export const spokenTab = (item: Badged & { count?: string }): string | undefined
 /** 「更多」的读屏名：收起来的页签里有提示的，一项项念出来 */
 export const moreName = (name: string, hidden: readonly Badged[]): string => joinText([name, ...hidden.filter((item) => shownBadge(item.badge)).map((item) => tabName(item.label, item.badge))])
 
-/** 图标右上角 6pt 的点，位置和 IconButton 的 `dot` 一样；放在图标的外框里，页签挪到哪跟到哪 */
-export function IconTabBadge(props: { badge?: TabBadge; testID?: string }) {
+/**
+ * 图标右上角 6pt 的点，位置、颜色和外面那一圈底都和 IconButton 的 `dot` 一样；放在图标的外框里，页签挪到哪跟到哪。
+ * 一圈是页签自己的底（组件标准 5.6）：所在的面，再叠上悬停、按下、选中铺的那一层。外面的页签带 `group`
+ */
+export function IconTabBadge(props: { badge?: TabBadge; selected: boolean; testID?: string }) {
+  const ground = useSurfaceFill()
   return (
     <If when={shownBadge(props.badge)}>
-      <View testID={props.testID} class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-brand-strong" />
+      <View class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full overflow-hidden" style={ground()}>
+        <View testID={props.testID ? `${props.testID}-ring` : undefined} class={`absolute inset-0 ${TRANSITION.color}`} classList={{ 'bg-selected-tint': props.selected, 'group-hover:bg-hover-tint group-active:bg-selected-tint': !props.selected }} />
+      </View>
+      <View testID={props.testID} class={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${noticeDot(props.selected)}`} />
     </If>
   )
 }
 
-/** 文字页签名称后面的数字或点。`onWidth` 报出它的字数和量到的宽 */
-export function TextTabBadge(props: { badge?: TabBadge; testID?: string; onWidth?: (length: number, width: number) => void }) {
+/** 文字页签名称后面的数字或点。`onWidth` 报出它的字数和量到的宽；`filled` 是页签正铺着选中底，数字和点要跟着加深 */
+export function TextTabBadge(props: { badge?: TabBadge; filled?: boolean; testID?: string; onWidth?: (length: number, width: number) => void }) {
   return (
     <If when={shownBadge(props.badge)}>
       {(badge) => (
         <View class="shrink-0" onLayout={props.onWidth ? (e) => props.onWidth?.(badgeLength(badge()), e.bounds.size.width) : undefined}>
-          <Badge testID={props.testID} dot={badge().count === undefined} count={badge().count} />
+          <BadgeOnSelected.Provider value={() => props.filled === true}>
+            <Badge testID={props.testID} variant={badge().count === undefined ? 'dot' : undefined} count={badge().count} />
+          </BadgeOnSelected.Provider>
         </View>
       )}
     </If>

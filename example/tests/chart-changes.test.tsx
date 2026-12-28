@@ -1,6 +1,6 @@
 // covers: LineChart, ColumnChart, BarList, DonutChart, Sparkline
 import { expect, open, test } from 'nsh/test'
-import { chartColor } from '../../src/chartKit'
+import { chartFill, chartFillClass, chartHue, chartLine, chartLineClass } from '../../src/chartKit'
 import { LINE_STRIDE, curveHeights, curveStops, lineCoords, lineShape, refitLines } from '../../src/chartMotion'
 
 const start = async (hover: string) => {
@@ -36,10 +36,10 @@ test('横条：指针下面没有行了就取消指向，不会整列都淡着',
   const { app, read } = await start('id:bar-6')
   expect(read('横条')).toBe('横条：庚')
   await app.wait(300)
-  expect(app.viewStyle('id:bar-0')!.effectiveOpacity).toBeLessThan(0.5)
+  expect(app.viewStyle('id:bar-0-bar')!.effectiveOpacity).toBeLessThan(0.5)
   await app.wait(1200)
   expect(read('横条')).toBe('横条：没有指着')
-  expect(app.viewStyle('id:bar-0')!.effectiveOpacity).toBe(1)
+  expect(app.viewStyle('id:bar-0-bar')!.effectiveOpacity).toBe(1)
 })
 
 const heights = (coords: number[]) => coords.filter((_, i) => i % LINE_STRIDE === 0)
@@ -94,7 +94,23 @@ test('悬停点沿着画出来的曲线走：停靠点落在同一条贝塞尔�
   expect(curveHeights(lineCoords([0.7], true), 0, 1)).toEqual([0.7])
 })
 
-test('次一级的品牌色在画布上是半透明的，和图例的点同一档', () => {
-  expect(chartColor('brand-soft')).toMatch(/^rgba\(.*,0\.4\)$/)
-  expect(chartColor('brand-soft')).not.toBe(chartColor('brand'))
+test('淡一档在画布上是半透明的，和图例的点同一档', () => {
+  expect(chartFill({ tone: 'brand', soft: true })).toMatch(/^rgba\(.*,0\.4\)$/)
+  expect(chartFill({ tone: 'brand', soft: true })).not.toBe(chartFill({ tone: 'brand' }))
+  expect(chartFillClass({ tone: 'brand', soft: true })).toBe('bg-chart-brand/40')
+})
+
+test('陪衬的灰：单独的一条线用深的，旁边写着数值的面用浅的，图例跟着各自的图', () => {
+  expect(chartLine({ tone: 'neutral' })).not.toBe(chartFill({ tone: 'neutral' }))
+  expect(chartLineClass({ tone: 'neutral' })).toBe('bg-control-border')
+  expect(chartFillClass({ tone: 'neutral' })).toBe('bg-chart-neutral')
+})
+
+test('颜色：给了系列色就不看语义色；旧写法和新写法是同一个颜色', () => {
+  expect(chartHue({ tone: 'warning', series: 3 })).toEqual({ hue: 3, soft: false })
+  expect(chartHue({ tone: 'brand-soft' })).toEqual(chartHue({ tone: 'brand', soft: true }))
+  expect(chartHue({ tone: 'soft' })).toEqual(chartHue({ tone: 'brand', soft: true }))
+  expect(chartHue({ tone: 'chart-4' })).toEqual(chartHue({ series: 4 }))
+  expect(chartHue({ tone: 'muted' })).toEqual(chartHue({ tone: 'neutral', soft: true }))
+  expect(chartHue({}, 'neutral').hue).toBe('neutral')
 })

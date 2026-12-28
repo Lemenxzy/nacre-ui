@@ -10,12 +10,12 @@ function Body() {
 export function CardSection() {
   return (
     <Section title="卡片 Card / 区块标题 SectionHeader" testID="gallery-card">
-      <View class="gap-3 p-[21px] rounded-xl bg-plane">
+      <View class="gap-3 p-(--space-section) rounded-xl border border-border bg-plane">
         <Text class="text-caption text-muted-foreground">tile：放在 plane 上</Text>
-        <View class="flex-row flex-wrap gap-[21px]">
+        <View class="flex-row flex-wrap gap-(--space-section)">
           <View class="flex-1">
             <Card variant="tile" testID="card-tile-md">
-              <SectionHeader title="通知方式" hint="新消息到达时如何提醒" action={<Button size="sm" variant="ghost">编辑</Button>} />
+              <SectionHeader title="通知方式" hint="新消息到达时如何提醒" action={<Button size="sm" variant="secondary">编辑</Button>} />
               <Body />
             </Card>
           </View>
@@ -28,7 +28,7 @@ export function CardSection() {
         </View>
       </View>
       <Text class="text-caption text-muted-foreground">outline / muted：放在白底上</Text>
-      <View class="flex-row flex-wrap gap-[21px]">
+      <View class="flex-row flex-wrap gap-(--space-section)">
         <View class="flex-1">
           <Card testID="card-outline-md">
             <SectionHeader title="服务小记" action={<Button size="sm" variant="outline">新建</Button>} />

@@ -1,6 +1,7 @@
 import { View, computed, effect, token, untracked, windowSize } from 'nsh'
 import type { Tokens } from 'nsh'
-import { createDropdownFit, labelWidth, readableWidth } from '../dropdownFit'
+import { controlPadding } from '../controlMetrics'
+import { conservativeTextWidth, createDropdownFit, labelWidth, readableWidth } from '../dropdownFit'
 import { COMBOBOX_SEARCH_THRESHOLD } from '../Combobox'
 import { uiText } from '../../text'
 import { ToneDot } from '../Tag'
@@ -10,12 +11,46 @@ import { TOUCH } from '../textSize'
 import { splitValues } from './options'
 import type { FilterField } from './types'
 
-/** 树形编辑器定宽（editors.tsx 的 w-70） */
+/** 树形编辑器定宽 */
 export const TREE_WIDTH = 280
+/** 区间编辑器里一个数字框的宽 */
+export const NUMBER_WIDTH = 88
+/** 文本编辑器的宽 */
+export const TEXT_WIDTH = 220
+
+/** 日历里一天的方块和方块间距；固定 7 列 */
+export const CELL = 28
+export const CELL_GAP = 4
+export const MONTH_WIDTH = 7 * CELL + 6 * CELL_GAP
+/** 一个月的高：星期一行加六周 */
+export const MONTH_HEIGHT = 7 * CELL + 6 * CELL_GAP
+/** 并排两个月之间 */
+export const MONTH_GAP = 16
+/** 窗口放得下几个月：两个月的宽加浮层内缩 12 和窗口边距 16 */
+export const monthsThatFit = () => (windowSize().width >= 2 * MONTH_WIDTH + MONTH_GAP + 2 * 12 + 2 * 16 ? 2 : 1)
+
+/** 内容卡的外宽（内缩 12、描边 1，左右各一份）：浮层打开前按它定左右对齐。自定义编辑器的宽量不到，给 0 */
+export function cardWidth(field: FilterField): number {
+  if (field.render) return 0
+  const chrome = 2 * (12 + 1)
+  switch (field.type) {
+    case 'dateRange':
+    case 'dateTimeRange':
+      return (monthsThatFit() === 2 ? 2 * MONTH_WIDTH + MONTH_GAP : MONTH_WIDTH) + chrome
+    // 两个数字框、中间 8 宽的短横、「应用」钮，三段间距各 8
+    case 'intRange':
+      return 2 * NUMBER_WIDTH + 8 + Math.ceil(conservativeTextWidth(uiText('ui.common.apply'), 13)) + 2 * controlPadding('sm') + 3 * 8 + chrome
+    case 'text':
+    case 'int':
+      return TEXT_WIDTH + chrome
+    default:
+      return 0
+  }
+}
 
 /**
  * 菜单文字离浮层左沿：边 1 + 行区内缩 4（mx-1）+ 行内边距 8（px-2）。这几样不随密度变（style.ts 的 structureTokens：菜单项只有高随密度，左右内边距不变）；
- * 它与输入类的左内边距 field-px（sm–lg 同为 13、也不随密度变）相等，芯片、胶囊的字段名离外缘也是它
+ * 它与输入类的左内边距 field-px（四档同为 13、也不随密度变）相等，芯片、胶囊的字段名离外缘也是它
  */
 export const MENU_TEXT_INSET = 13
 
@@ -50,9 +85,9 @@ export function ValueDot(props: { field: FilterField; value: string; testID: str
   )
 }
 
-/** 出搜索行时（字段声明了 searchable；不声明时同 Combobox：多于 COMBOBOX_SEARCH_THRESHOLD 项），搜索提示要放下：图标与内边距 46 + 提示文字 */
+/** 出搜索行时（字段声明了 searchable；不声明时同 Combobox：多于 COMBOBOX_SEARCH_THRESHOLD 项），搜索提示要放下：图标与内边距 46（能选几个的 48，图标占勾选框那一格）+ 提示文字 */
 export function menuSearchWidth(field: FilterField): number {
-  return (field.searchable ?? (field.options?.length ?? 0) > COMBOBOX_SEARCH_THRESHOLD) ? Math.ceil(labelWidth(field.searchPlaceholder ?? uiText('ui.select.search_placeholder'))) + 46 : 0
+  return (field.searchable ?? (field.options?.length ?? 0) > COMBOBOX_SEARCH_THRESHOLD) ? Math.ceil(labelWidth(field.searchPlaceholder ?? uiText('ui.select.search_placeholder'))) + (field.type === 'multi' ? 48 : 46) : 0
 }
 
 /**
@@ -87,9 +122,13 @@ export function createFieldMenuFit(opts: {
    * 选项回来前不知道多宽，按触发器定宽会把「名称 +852 2300 1234」这类长选项截断；按选项定宽的菜单不用它
    */
   base: (anchor: number) => number
+  /** 内容卡（日期、区间、文本）的外宽，含描边：右边放不下就改右沿对齐，不收窄。量不到的自定义编辑器给 0，一律左沿对齐 */
+  card: () => number
 }) {
   const edge = createDropdownFit()
   const menu = () => !TOUCH && opts.menu()
+  /** 打开前要先量触发器左右沿的：菜单，和知道多宽的内容卡 */
+  const sized = () => menu() || (!TOUCH && opts.card() > 0)
   // 最长选项估宽：定宽（期望宽）和收窄下限都要用，placed 首次求值（挂载时）就会扫一遍；按选项数组记住上次的结果，选项不换就不再扫
   let memo: { options: FilterField['options']; width: number } | undefined
   const readable = (options: FilterField['options']): number => {
@@ -110,7 +149,7 @@ export function createFieldMenuFit(opts: {
   effect(() => {
     const open = opts.open()
     untracked(() => {
-      if (open && !wasOpen && menu()) {
+      if (open && !wasOpen && sized()) {
         if (premeasured) premeasured = false
         else void measure()
       }
@@ -119,7 +158,7 @@ export function createFieldMenuFit(opts: {
   })
   // 开着时窗口缩放、触发器布局变了：重新量触发器的左右沿，浮层的位置与宽跟着走（同 ComboboxPopover）
   const refit = () => {
-    if (!menu() || !untracked(opts.open)) return
+    if (!sized() || !untracked(opts.open)) return
     void edge.measure()
   }
   effect(() => {
@@ -130,8 +169,9 @@ export function createFieldMenuFit(opts: {
   // 字段的 getter 每次可能新建选项数组（知识库分类按树展开），不缓存时每读一次就扫一遍选项估宽
   const placed = computed((): { width?: number; align: 'start' | 'end' } => {
     const field = opts.field()
-    if (!menu()) return { align: 'start' }
+    if (!sized()) return { align: 'start' }
     const anchor = edge.anchorWidth() || opts.anchorWidth()
+    if (!menu()) return { align: edge.place(opts.card(), anchor, opts.card()).align }
     const custom = !!field.render
     const { tree, unknown, fixed } = menuSizing(field)
     const options = field.options
@@ -150,7 +190,8 @@ export function createFieldMenuFit(opts: {
     ref: edge.ref,
     /** 触发器 onLayout 时调：开着才重新量 */
     refit,
-    menu,
+    /** 打开前要不要先 `measure()` */
+    sized,
     /** 打开前量触发器在窗口里的位置与宽，浮层第一帧就是最终的位置与宽 */
     measure,
     placed: () => placed(),

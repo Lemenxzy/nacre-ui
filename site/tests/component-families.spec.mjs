@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { pageAliases, pages } from '../src/catalog.mjs'
+import { movedAnchors } from '../src/moved-anchors'
 
 test('old component links open their family document in the same language', async ({ page }) => {
   for (const [previous, current] of pageAliases) {
@@ -11,6 +12,35 @@ test('old component links open their family document in the same language', asyn
       await expect(page.locator('h1')).toBeVisible()
     }
   }
+})
+
+test('旧图表页的每个锚点在新页上都有', async ({ request }) => {
+  const moved = Object.entries(movedAnchors('charts'))
+  for (const key of new Set(moved.map(([, page]) => page))) {
+    // 锚点来自标题：中文标题只在中文页上，英文标题只在英文页上，组件名两边都有
+    const html = (await Promise.all(['/zh-cn', '/en'].map(async (prefix) =>
+      (await request.get(prefix + '/components/' + key + '/')).text()))).join('')
+    for (const [anchor, page] of moved) if (page === key) expect(html, key + '#' + anchor).toContain('id="' + anchor + '"')
+  }
+})
+
+test('旧图表页的锚点跳到新页的同一处，后退不会卡在旧页，不认识的锚点留在总览', async ({ page }) => {
+  // 只看地址和标题，不等页里的示例加载完
+  const visit = (path) => page.goto(path, { waitUntil: 'domcontentloaded' })
+  await visit('/zh-cn/')
+  await visit('/zh-cn/components/charts/#' + encodeURIComponent('参考线与达标'))
+  await expect(page).toHaveURL(/\/zh-cn\/components\/combo-chart\/#/)
+  await expect(page.locator('[id="参考线与达标"]')).toBeInViewport()
+  await page.goBack({ waitUntil: 'domcontentloaded' })
+  await expect(page).toHaveURL(/\/zh-cn\/$/)
+  await visit('/ja/components/charts/#stacked-bars')
+  await expect(page).toHaveURL(/\/ja\/components\/combo-chart\/#stacked-bars$/)
+  // 没有语言前缀的旧地址也一样
+  await visit('/components/charts/#donut-chart')
+  await expect(page).toHaveURL(/\/components\/donut-chart\/#donut-chart$/)
+  await visit('/en/components/charts/#nothing-here')
+  await expect(page).toHaveURL(/\/en\/components\/charts\/#nothing-here$/)
+  await expect(page.locator('h1')).toHaveText('Charts overview')
 })
 
 test('old rail playground link opens the Tabs gallery and can switch panels', async ({ page }) => {

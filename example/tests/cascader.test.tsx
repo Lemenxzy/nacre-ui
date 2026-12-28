@@ -18,8 +18,10 @@ test('Cascader：逐级下钻，只能选叶子；选完写回路径并收起；
 test('Cascader：出错与禁用', async () => {
   const app = await openPage('cascader')
   await app.waitFor('id:demo-cascader-invalid')
-  expect(app.texts()).toContain('必填未选')
+  // 红边之外还有一句字，说清楚要做什么；禁用的写明原因
+  expect(app.shows('text:选好分类才能保存')).toBe(true)
   expect(app.enabled('id:demo-cascader-disabled')).toBe(false)
+  expect(app.shows('text:会话已归档，不能再改')).toBe(true)
 })
 
 test('Cascader 换层：旧层换成新层、不叠两份；面包屑返回上一层', async () => {

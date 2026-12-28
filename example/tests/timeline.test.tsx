@@ -1,5 +1,5 @@
 // covers: Timeline
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -25,6 +25,32 @@ test('Timeline：非末项底部留间距接连线，末项不留；当前节点
   expect(last.height).toBe(34)
   // 当前节点圆点外有光晕层（测试树不报 accessibilityState.current，看截图）
   expect(app.shows('id:timeline-current-node')).toBe(true)
+})
+
+test('Timeline continues：长列表一行放一个时，和写成一整条一样，连线接到下一行', async () => {
+  const app = await open('./fixtures/timeline-rows.tsx', { platform: 'macos', width: 600, height: 300 })
+  await app.waitFor('id:row-b')
+  type Node = ReturnType<typeof app.layoutTree>[number]
+  const all = (nodes: readonly Node[]): Node[] => nodes.flatMap((node) => [node, ...all(node.children)])
+  // 连线是圆点列里 1 宽、比 1 高的那一块
+  const lines = (id: string) => all(all(app.layoutTree()).filter((node) => node.testID === id)).filter((node) => node.frame.width === 1 && node.frame.height > 1).map((node) => [node.frame.y, node.frame.height])
+  for (const id of ['a', 'b']) {
+    expect(app.layout(`id:row-${id}`)!.y).toBe(app.layout(`id:whole-${id}`)!.y)
+    expect(app.layout(`id:row-${id}`)!.height).toBe(app.layout(`id:whole-${id}`)!.height)
+    expect(lines(`row-${id}`)).toEqual(lines(`whole-${id}`))
+  }
+  expect([lines('row-a').length, lines('row-b').length]).toEqual([1, 0])
+})
+
+test('Timeline 时间在上方：圆点和时间同一条中线；只有一条时没有给连线留的底距', async () => {
+  const app = await openPage('timeline')
+  await app.waitFor('id:example-TimelineFewItems')
+  const dot = app.layout('id:timeline-single-node-dot')!
+  const time = app.layout('id:timeline-single >> text:2026-11-04 18:45')!
+  expect(Math.abs(dot.y + dot.height / 2 - (time.y + time.height / 2))).toBeLessThanOrEqual(0.5)
+  expect(app.layout('id:timeline-single-node')!.height).toBe(34)
+  // 没有记录时由外面换成空态
+  expect(app.shows('id:timeline-none')).toBe(true)
 })
 
 test('Timeline timePlacement=start：时间右缘在圆点左侧、各行右缘与圆点对齐，圆点与时间、正文首行同一条中线', async () => {
@@ -143,6 +169,12 @@ test('Timeline 横排：各步在一行，content 和标题左缘对齐，gap �
   const untitledTag = app.layout('id:timeline-untitled-tag')!
   expect(untitledTag.x).toBeGreaterThan(body.x + body.width)
   expect(Math.abs(untitledTag.y + untitledTag.height / 2 - (body.y + body.height / 2))).toBeLessThanOrEqual(1)
+  // 不给标题时正文就在圆点这一行，不掉到下一行：同一条中线，连线紧接着正文
+  const submitted = app.layout('id:timeline-horizontal-untitled >> text:已提交')!
+  const submittedDot = app.layout('id:timeline-untitled-a-dot')!
+  expect(Math.abs(submitted.y + submitted.height / 2 - (submittedDot.y + submittedDot.height / 2))).toBeLessThanOrEqual(0.5)
+  expect(submitted.x - (submittedDot.x + submittedDot.width)).toBe(8)
+  expect(app.layout('id:timeline-horizontal-untitled-connector-1')!.x - (submitted.x + submitted.width)).toBeLessThanOrEqual(12.5)
   // 窄到放不下两步：第二步连同它前面的连线一起换到下一行，连线不留在第一行末尾
   const a1 = app.layout('id:timeline-narrow-a-dot')!
   const b1 = app.layout('id:timeline-narrow-b-dot')!

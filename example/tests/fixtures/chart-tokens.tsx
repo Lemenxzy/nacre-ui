@@ -42,10 +42,10 @@ mount(() => {
         { key: 'online', testID: 'legend-0', label: '在线', value: '12h 50m' },
         { key: 'break', testID: 'legend-1', label: '小休', value: '5m' },
       ]} />
-      <RatioBar testID="ratio" ratio={0.67} label="满意度" />
-      <SegmentBar testID="segments" segments={data.map(d => ({ ...d, testID: 'part-' + d.key, tone: 'brand' }))} label="占比" />
+      <RatioBar testID="ratio" ratio={0.67} accessibilityLabel="满意度" />
+      <SegmentBar testID="segments" segments={data.map(d => ({ ...d, testID: 'part-' + d.key, tone: 'brand' }))} accessibilityLabel="占比" />
       <StatStrip variant="inline" items={[{ testID: 'total', label: '总计', value: '209' }, { testID: 'peak', label: '最高', value: '100' }]} />
-      <Progress testID="progress" value={42} label="进度" />
+      <Progress testID="progress" value={42} accessibilityLabel="进度" />
       <View class="w-60">
         <StatCard variant="tray" title="会话量" value="128"
           delta={{ label: '较昨日 +28.0%', change: '+28.0%', caption: '较昨日', trend: 'up' }}

@@ -655,6 +655,8 @@
 :root:not([data-theme='light']) .lab-code .astro-code span { color: var(--shiki-dark) !important; }
 
 
+.nacre-home .home-catalog .home-section-head h2 { margin-inline-end: auto; }
+.nacre-home .home-filter { margin: 0; }
 .home-filter {
   display: flex;
   align-items: center;
@@ -790,7 +792,8 @@
   .nacre-home .hero-actions a { padding-inline: .8rem; min-height: 2.8rem; }
   .lab-code header { padding: .45rem .65rem; }
   .home-lab .sample-list { max-width: none; }
-  .home-filter { width: 100%; min-height: 44px; }
+  /* 标题和「全部组件」一行，筛选框自己占下一行 */
+  .home-filter { order: 3; width: 100%; min-height: 44px; }
   .home-filter input { width: 100%; }
   .nacre-home .category-link, .nacre-home .marquee-track a { min-height: 2.25rem; }
 }

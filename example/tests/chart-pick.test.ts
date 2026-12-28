@@ -461,15 +461,16 @@ test('外面当场照做：指、走、按 Esc、失焦、外面改选、换数�
   expect(count).toBeGreaterThan(50_000)
 })
 
-test('同样这些，加上换数据、图形停下、行的焦点，随机走 20 万次、每次 14 步，也守得住', async () => {
+// 分四条走，每条起点不同：合在一条里慢的机器要二十多秒，离 30 秒的上限太近
+for (const start of [20261225, 20261226, 20261227, 20261228]) test(`同样这些，加上换数据、图形停下、行的焦点，随机走 5 万次、每次 14 步，也守得住（起点 ${start}）`, async () => {
   const walk = walker()
   const all = [...STEPS, ...MORE, ...SHIFTS, ...PASSIVE.slice(2)]
-  let seed = 20261225
+  let seed = start
   const next = () => {
     seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff
     return (seed >>> 8) / 0x800000
   }
-  for (let round = 0; round < 400; round++) {
+  for (let round = 0; round < 100; round++) {
     for (let k = 0; k < 500; k++) walk(next() < 0.5 ? 'a' : null, Array.from({ length: 14 }, () => all[Math.floor(next() * all.length)]!))
     await pause()
   }

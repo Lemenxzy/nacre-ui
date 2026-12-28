@@ -5,7 +5,7 @@ import { ChatBubble } from 'nacre-ui/chat'
 const hit = signal(false)
 mount(() => (
   <View class="p-6 gap-3 flex-1 bg-background items-start">
-    <ChatBubble testID="qc-bubble" side="outgoing" borderClass={hit() ? 'border-destructive' : undefined}>
+    <ChatBubble testID="qc-bubble" side="outgoing" tone={hit() ? 'destructive' : undefined}>
       <Text>稍后我把链接发给您</Text>
     </ChatBubble>
     <View testID="qc-arrive" role="button" onPress={() => hit.set(true)}><Text>arrive</Text></View>

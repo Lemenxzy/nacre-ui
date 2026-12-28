@@ -4,7 +4,8 @@ import { TEXT_SIZE, TOUCH } from '../textSize'
 
 /** 表格底栏的高：桌面是一行注脚，放得下 xs 控件；手机保持 48 */
 export const FOOTER_HEIGHT = TOUCH ? 48 : 28
-export const FOOTER_ROW = `flex-row items-center px-(--space-panel) border-t border-border ${TOUCH ? 'h-12' : 'h-7'}`
+/** 底栏一行的排法，不带顶线：接在表格下面的再加 `-mt-px pt-px` 并放一条 FooterLine，单列列表的那条自己描顶边 */
+export const FOOTER_ROW = `flex-row items-center px-(--space-panel) ${TOUCH ? 'h-12' : 'h-7'}`
 export const FOOTER_CONTROL = TOUCH ? 'sm' : 'xs'
 /** 数据超过这么久没更新，底栏写出更新时间 */
 const STALE_AFTER = 5 * 60_000

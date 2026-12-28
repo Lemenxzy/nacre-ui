@@ -29,7 +29,7 @@ export function ChatMessageUsage() {
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
-  const read = () => <ChatDeliveryIndicator size="sm" status="read" label="已读" />
+  const read = () => <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="已读" />
   const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} />
   const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
     <ChatMessage side={side} first last afterSeparator={afterSeparator} avatar={avatarOf(side)}>
@@ -62,15 +62,15 @@ export function ChatMessageUsage() {
         </ChatBubble>
       </ChatMessage>
       {TOUCH
-        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        ? <LongPressMenu variant="inverse" items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
         : questionRow()}
       <ChatMessage testID="demo-chat-out-1" side="outgoing" first avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} />}>
-        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label="已读" />}>
+        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" accessibilityLabel="已读" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>中签结果一般在上市前一个交易日晚上公布</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" last pending>
-        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" label="发送中" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" last loading>
+        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" accessibilityLabel="发送中" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>稍后我把链接发给您</Text>
         </ChatBubble>
       </ChatMessage>
@@ -99,7 +99,7 @@ export function ChatMessageArrival() {
   const me = () => '我'
   return (
     <View class="w-full">
-      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="林嘉怡" />}>
         <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
             地址已经更新。
@@ -139,7 +139,7 @@ import { Avatar, TEXT_SIZE } from 'nacre-ui'
 import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageTimes() {
-  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label="已读" />
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" accessibilityLabel="已读" />
   const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
     <View testID="demo-times" class="w-full pb-4">
@@ -166,46 +166,143 @@ export function ChatMessageTimes() {
 
 ### 可跳转的当前句
 
-在通话转写中，用 compact 和 current 标示正在播放的一句。气泡可用指针、Return 或 Space 激活，切换句子会保留描边宽度。
+在通话转写中，用 compact 和 selected 标示正在播放的一句，其余句子一直给 selected={false}，切换时不挪字。给了 onPress 的气泡可用指针、Return 或 Space 激活，悬停和按下变深。
 
 手机：点按可选择当前句，compact 保留 1pt 描边。
 
 ```tsx
-import { Text, signal } from 'nsh'
+import { Text, View, signal } from 'nsh'
 import { TEXT_SIZE } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
-  const current = signal(false)
-  const label = () => '我帮您查看记录'
+  const playing = signal(1)
+  const lines = (): { side: 'incoming' | 'outgoing'; text: string }[] => [
+    { side: 'incoming', text: '我的入金还没到账' },
+    { side: 'outgoing', text: '我帮您查看记录' },
+    { side: 'incoming', text: '好的，麻烦了' },
+  ]
   return (
-    <ChatBubble testID="demo-current-bubble" side="outgoing" variant="compact" current={current()}
-      accessibilityLabel={label()} onPress={() => current.update((value) => !value)}>
-      <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing', current())}`}>{label()}</Text>
-    </ChatBubble>
+    <View class="w-full max-w-105 gap-2">
+      <Each of={lines()} key={(_, index) => index}>
+        {(line, index) => (
+          <ChatBubble testID={`demo-current-bubble-${index()}`} class={line().side === 'outgoing' ? 'self-end' : 'self-start'} side={line().side} variant="compact" selected={playing() === index()}
+            accessibilityLabel={line().text} onPress={() => playing.set(index())}>
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass(line().side, playing() === index())}`}>{line().text}</Text>
+          </ChatBubble>
+        )}
+      </Each>
+    </View>
   )
 }
 ```
 
 ### 气泡表面
 
-filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 16pt，组内靠发送人的相邻角为 6pt。正文左右各留 14pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。borderClass 可添加不占位的自定义描边。
+filled 用中性底显示对方消息，用皮肤的回复色显示我方消息。桌面圆角 16pt，组内靠发送人的相邻角为 6pt。正文左右各留 14pt。attachment 直接容纳文件、音视频或业务内容。media 将单张图片裁到气泡边缘。quote 在正文或图片上方。tone 沿气泡边描一圈，不占位；颜色之外再用标签写明是什么。
 
 手机：触控端单行高 44pt，圆角 18pt，组内相邻角 8pt。正文颜色用 chatTextClass(side)。
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre-ui'
+import { Icon, MediaButton, TEXT_SIZE, Tag } from 'nacre-ui'
 import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
-  const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
+  const customer = () => '陈智源'
+  const me = () => '我'
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="陈智源">{text('incoming', '对方，中性灰、靠左')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="已读" />}>{text('outgoing', '我方，主题色、靠右')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', '自定义描边')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment，嵌在气泡里的附件卡', 'attachment')}</ChatBubble>
+    <View class="flex-row flex-wrap items-start gap-x-6 gap-y-5 p-3">
+      <ChatBubble testID="demo-bubble-in" side="incoming" author={customer()} time="10:42">
+        {text('incoming', '开户要准备什么？')}
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" author={me()} time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="已读" />}>
+        {text('outgoing', '身份证和住址证明')}
+      </ChatBubble>
+      <View class="items-end gap-1">
+        <ChatBubble testID="demo-bubble-border" side="outgoing" tone="warning" author={me()} time="10:44">
+          {text('outgoing', '这只基金保本')}
+        </ChatBubble>
+        <Tag label="承诺收益" tone="warning" size="sm" />
+      </View>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" author={customer()} time="10:45">
+        <View class="flex-row items-center gap-2">
+          <Icon name="file" size={20} color="muted-foreground" />
+          <View>
+            <Text class={`${TEXT_SIZE.body} text-foreground`}>住址证明.pdf</Text>
+            <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>1.2 MB</Text>
+          </View>
+        </View>
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-media" variant="media" side="incoming" author={customer()} time="10:46">
+        <MediaButton testID="demo-bubble-image" radius="none" width={160} height={96} accessibilityLabel="银行月结单.png" onPress={() => {}}>
+          <View class="w-full h-full bg-chart-1" />
+        </MediaButton>
+      </ChatBubble>
+    </View>
+  )
+}
+```
+
+### 失败、译文与标签
+
+发送失败时状态换成可以按的重试，原因写在 below。不能重试的只画图标，不能按，原因放在 accessibilityLabel 和 below。译文也放 below，质检标签放 footer，leading 放气泡旁的操作。
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { Avatar, Icon, IconButton, TEXT_SIZE, Tag } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
+
+export function ChatMessageParts() {
+  const customer = () => '陈智源'
+  const agent = () => '林嘉怡'
+  const assistant = () => '小桥'
+  const translated = signal(true)
+  const status = signal<'failed' | 'sending' | 'sent'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('sending')
+    timer = setTimeout(() => status.set('sent'), 900)
+  }
+  const label = () => (status() === 'failed'
+    ? '发送失败，网络断开了'
+    : status() === 'sending' ? '发送中' : '已发送')
+  const expired = () => '文件已过期，不能重新发送'
+  const body = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  const note = (s: string, tone = 'text-muted-foreground', gap = 'mt-1') => <Text class={`${TEXT_SIZE.caption} ${tone} ${gap}`}>{s}</Text>
+  return (
+    <View testID="demo-parts" class="w-full pb-4">
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={assistant()} />}
+        footer={<View class="mt-1"><Tag testID="demo-parts-tag" label="待复核" tone="warning" size="sm" /></View>}>
+        <ChatBubble testID="demo-parts-ai" side="outgoing" first last tone="warning" author={assistant()} authorTag="AI" time="10:40">
+          {body('outgoing', '入金一般当天到账')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" first last avatar={<Avatar size={32} name={customer()} />}
+        leading={<IconButton testID="demo-parts-translate" size="xs" icon="translate" expanded={translated()} label="译文" onPress={() => translated.set(!translated())} />}
+        below={<If when={translated()}>{note('译文：我昨天转的，还没到')}</If>}>
+        <ChatBubble testID="demo-parts-translated" side="incoming" first last author={customer()} time="10:42">
+          {body('incoming', 'Ich habe es gestern überwiesen, es ist noch nicht da')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-failed" side="outgoing" first loading={status() === 'sending'} avatar={<Avatar size={32} name={agent()} />}
+        below={<If when={status() === 'failed'}>{note(label(), 'text-destructive-text', 'mt-1 mb-1')}</If>}>
+        <ChatBubble side="outgoing" first author="我" time="10:43"
+          status={<ChatDeliveryIndicator testID="demo-parts-status" size="sm" status={status()} accessibilityLabel={label()} retryLabel="重试" onRetry={retry} />}>
+          {body('outgoing', '我查一下这笔转账')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-expired" side="outgoing" last below={note(expired(), 'text-destructive-text')}>
+        <ChatBubble side="outgoing" last variant="attachment"
+          status={<ChatDeliveryIndicator testID="demo-parts-expired-status" size="sm" status="failed" retryDisabled accessibilityLabel={expired()} />}>
+          <View class="flex-row items-center gap-2">
+            <Icon name="file" size={16} color="bubble-self-foreground" />
+            {body('outgoing', '转账指引.pdf')}
+          </View>
+        </ChatBubble>
+      </ChatMessage>
     </View>
   )
 }
@@ -224,7 +321,7 @@ export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
     <View class="w-full max-w-105">
-      <ChatBubble side="incoming" first>
+      <ChatBubble side="incoming" first last>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
           open={open()}
@@ -243,47 +340,6 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### 送达与重试
-
-发送中显示加载图标，已发送为单勾，已送达为灰色双勾，已读双勾使用 bubble-self-accent。失败显示红色警告图标；提供 onRetry 且允许重试时可以激活。
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre-ui'
-import { ChatDeliveryIndicator } from 'nacre-ui/chat'
-import type { ChatDeliveryStatus } from 'nacre-ui/chat'
-
-export function ChatMessageDelivery() {
-  const retried = signal(0)
-  const label = (status: ChatDeliveryStatus) =>
-    status === 'sending' ? '发送中' : status === 'sent' ? '已发送' : status === 'delivered' ? '已送达' : '已读'
-  const states: ChatDeliveryStatus[] = ['sending', 'sent', 'delivered', 'read']
-  return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      {states.map((status) => (
-        <View class="flex-row items-center gap-1.5">
-          <ChatDeliveryIndicator testID={`demo-delivery-${status}`} status={status} label={label(status)} />
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label(status)}</Text>
-        </View>
-      ))}
-      <View class="flex-row items-center gap-1.5">
-        <ChatDeliveryIndicator
-          testID="demo-delivery-failed"
-          status="failed"
-          label="发送失败"
-          retryLabel="重试"
-          onRetry={() => retried.update((n) => n + 1)}
-        />
-        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`重试 ${retried()}`}</Text>
-      </View>
-      <Button size="xs" variant="ghost" onPress={() => retried.set(0)}>
-        清零
-      </Button>
-    </View>
-  )
-}
-```
-
 ## 键盘
 
 | 键 | 行为 |
@@ -295,8 +351,8 @@ export function ChatMessageDelivery() {
 ## 无障碍
 
 - 给可聚焦的消息行提供能辨认该条消息的 accessibilityLabel。
-- 可重试时优先读 retryLabel，其余状态读 label，包含无法重试的失败原因。
-- 只有新消息挂载时传 animate，减少动态效果的系统设置会关闭入场动效。
+- 可重试时优先读 retryLabel，其余状态读 accessibilityLabel，包含无法重试的失败原因。
+- 只有新消息挂载时传 animate；系统打开减少动态效果时不上移，只淡入 80ms。
 
 ## 该用 / 不该用
 
@@ -318,7 +374,7 @@ export function ChatMessageDelivery() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `side` * | `ChatSide` | — |  |
+| `side` * | `ChatSide` | — | 哪一方的消息：incoming 对方在左，outgoing 我方在右 |
 | `first` | `boolean` | — | 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 |
 | `last` | `boolean` | — | 一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角 |
 | `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
@@ -326,26 +382,28 @@ export function ChatMessageDelivery() {
 | `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
 | `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
 | `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
-| `actionsTestID` | `string` | — |  |
+| `actionsTestID` | `string` | — | 悬停工具条的 testID |
 | `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 |
-| `leading` | `JSX.Element` | — | 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status |
+| `leading` | `JSX.Element` | — | 气泡左侧的附加内容（一颗 xs 图标钮、一个勾选框），与最后一行居中对齐；对方的气泡往右让一格，下面的译文和页脚跟着让。送达、失败与重试统一用 ChatBubble 的 status |
 | `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
 | `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
 | `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
-| `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
+| `loading` | `boolean` | — | 发送中：读屏报忙碌，长相由气泡旁的 ChatDeliveryIndicator 给 |
+| `pending` | `boolean` | — | 已弃用，用 `loading` |
 | `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
 | `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
-| `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
-| `testID` | `string` | — |  |
+| `inset` | `number` | — | 左右内边距，默认 16（与输入区对齐时由应用给） |
+| `class` | `string` | — | 根节点的布局类（外边距），不改颜色 |
+| `testID` | `string` | — | 整行的 testID；定位时那圈描边是 `${testID}-locate` |
 | `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
-| `focusable` | `boolean` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
+| `focusable` | `boolean` | — | 整行能不能用键盘停上去（停上去才出工具条、才能用快捷键）；同时给 `accessibilityLabel` |
+| `viewRef` | `(node: ViewRef) => void` | — | 整行的视图：定位消息、交还焦点时用 |
 | `bubbleRef` | `(node: ViewRef) => void` | — | 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 |
-| `onHoverChange` | `(hovered: boolean) => void` | — |  |
-| `onContextMenu` | `(e: ContextMenuEvent) => void` | — |  |
+| `onHoverChange` | `(hovered: boolean) => void` | — | 指针进出气泡和工具条这一块：应用据此决定 `actionsVisible` |
+| `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键：应用在 `e.pagePosition` 弹这条消息的菜单 |
 | `onLongPress` | `() => void` | — | 触控端长按（消息菜单的操作表）；桌面不给 |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
+| `onFocus` | `() => void` | — | 整行拿到键盘焦点 |
+| `onBlur` | `() => void` | — | 整行失去键盘焦点 |
 
 \* 必填
 
@@ -353,28 +411,31 @@ export function ChatMessageDelivery() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
-| `last` | `boolean` | — |  |
+| `side` * | `ChatSide` | — | 哪一方的消息：incoming 对方，outgoing 我方；决定底色、字色和收角的一侧 |
+| `first` | `boolean` | — | 一组的第一条：气泡外上方写组头（名字，时间按 timePlacement），组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时是独立的一条，四角完整，也写组头 |
+| `last` | `boolean` | — | 一组的最后一条：下面靠发送人的角恢复完整 |
 | `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
+| `tone` | `ChatBubbleTone` | `'neutral'` | 描边的语气：沿气泡边描一圈，不占位，不改气泡尺寸，结果晚到也不重排（compact 本来就有描边，只换颜色）。 颜色之外还要有文字说明是什么（质检标签放 ChatMessage 的 footer） |
 | `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
-| `authorTestID` | `string` | — |  |
+| `authorTestID` | `string` | — | 组头里名字的 testID |
 | `authorTag` | `string` | — | 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
-| `authorTagTestID` | `string` | — |  |
+| `authorTagTestID` | `string` | — | 角色的 testID |
 | `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距） |
-| `current` | `boolean` | — | 当前句。传入后切换时保留相同的描边宽度 |
-| `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
-| `accessibilityLabel` | `string` | — |  |
-| `tooltip` | `string` | — |  |
-| `borderClass` | `string` | `'border-border'` | 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
+| `selected` | `boolean` | — | 选中（通话转写里正播到的一句、定位到的一句）：底色加深一档，描一圈控件边。会切换的气泡一直给布尔值，描边的位置先留好，切换时不挪字 |
+| `current` | `boolean` | — | 已弃用，用 `selected` |
+| `onPress` | `() => void` | — | 给了气泡就是按钮：悬停、按下变深，鼠标、Return、Space 都能激活 |
+| `accessibilityLabel` | `string` | — | 读屏名；给了 onPress 时写清是哪一句，不给时读里面的文字 |
+| `tooltip` | `string` | — | 气泡的悬停提示；不给时，没写出时间的气泡提示 `timeTooltip` |
+| `borderClass` | `string` | — | 已弃用，用 `tone`：不再收颜色类 |
 | `time` | `string` | — | 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 |
 | `timePlacement` | `'header' \| 'beside'` | — | header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip； beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字 |
 | `timeTooltip` | `string` | — | 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 |
-| `timeTestID` | `string` | — |  |
+| `timeTestID` | `string` | — | 时间的 testID |
 | `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 |
-| `testID` | `string` | — |  |
+| `class` | `string` | — | 最外层的布局类（外边距、self），不改颜色 |
+| `testID` | `string` | — | 气泡面的 testID；组头是 `${testID}-header`，描边是 `${testID}-ring` |
 | `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
-| `children` * | `JSX.Element` | — |  |
+| `children` * | `JSX.Element` | — | 正文、图片或附件；文字颜色用 `chatTextClass(side, selected)` |
 
 \* 必填
 
@@ -382,13 +443,15 @@ export function ChatMessageDelivery() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `status` * | `ChatDeliveryStatus` | — |  |
-| `label` * | `string` | — | 状态说明（读屏名与悬停提示）：「发送中」「已发送」「已读」；失败时是失败原因 |
-| `onRetry` | `() => void` | — | 失败时点了重发；不给或 retryDisabled 时不可点，但红色标识仍是实色（不跟着淡到 40%） |
-| `retryDisabled` | `boolean` | — |  |
-| `retryLabel` | `string` | — | 可重试时的读屏名，如「重试」。未设置或不可重试时读 label |
-| `size` | `'sm' \| 'md'` | — | sm 用在气泡旁（ChatBubble status，气泡内侧对着最后一行，图标 14）；默认 md（图标 16） |
-| `testID` | `string` | — |  |
+| `status` * | `ChatDeliveryStatus` | — | 送达状态，一种一个图形：sending 转圈，sent 单勾，delivered 双勾，read 实心圆里一个勾，failed 红色感叹号 |
+| `accessibilityLabel` | `string` | — | 状态说明，当读屏名和悬停提示：「发送中」「已发送」「已读」；失败时写原因 |
+| `label` | `string` | — | 已弃用，用 `accessibilityLabel`：这段字看不见，只给读屏和悬停提示 |
+| `onRetry` | `() => void` | — | 失败时点了重发：给了才是按钮，不给就是一枚图标 |
+| `retryDisabled` | `boolean` | — | 失败但这次不能重发（消息已过期、没有权限）：画成图标，不能点，原因写在 `accessibilityLabel` |
+| `retryLabel` | `string` | — | 能重发时的读屏名，如「重试」；不给时读 `accessibilityLabel` |
+| `size` | `'sm' \| 'md'` | `'md'` | sm 用在气泡旁（ChatBubble 的 status，图标 14，占 16 见方，手机 20）；md 单独用（图标 16，占 20 见方）。换状态时尺寸不变 |
+| `class` | `string` | — | 根节点的布局类（外边距、self），不改颜色 |
+| `testID` | `string` | — | 根节点的 testID |
 
 \* 必填
 
@@ -397,11 +460,12 @@ export function ChatMessageDelivery() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `open` * | `boolean` | — | 是否展开（受控：应用按消息 key 记住，列表复用格子时不丢） |
-| `onOpenChange` * | `(open: boolean) => void` | — |  |
+| `onOpenChange` * | `(open: boolean) => void` | — | 点了展开、收起：把新值写回 `open` |
 | `maxHeight` | `number` | `240` | 收起时最多露出的高度（pt），默认 240（约 12 行正文）；内容不超过它就不出「展开」 |
 | `showMoreLabel` * | `string` | — | 「展开全文」 |
 | `showLessLabel` * | `string` | — | 「收起」 |
 | `side` | `ChatSide` | — | 所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传 |
+| `class` | `string` | — | 根节点的布局类（外边距、self），不改颜色 |
 | `testID` | `string` | — | 根节点；切换钮是 `${testID}-toggle` |
 | `children` * | `JSX.Element` | — | 正文（纯文本或 Markdown 视图）；不放图片与附件 |
 

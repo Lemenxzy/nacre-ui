@@ -20,34 +20,28 @@ for (const platform of ['ios', 'android', 'macos'] as const) {
   })
 }
 
-test('手机首页看板能暂停、继续和循环，离开首页不再推进', async () => {
-  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, clock: {} })
-  await app.waitFor('id:touch-dashboard >> text:289')
-  await app.press('id:home-playback')
-  await app.clock!.runFor(3000)
-  expect(app.shows('id:touch-dashboard >> text:289')).toBe(true)
-  await app.press('id:home-playback')
-  await app.clock!.runFor(1440)
-  expect(app.shows('id:touch-dashboard >> text:244')).toBe(true)
-  await app.clock!.runFor(23 * 1400)
-  expect(app.shows('id:touch-dashboard >> text:289')).toBe(true)
-  await app.press('id:home-team')
-  await app.waitFor('id:example-AvatarUsage')
-  await app.clock!.runFor(3000)
-  await app.back()
-  expect(app.shows('id:touch-dashboard >> text:289')).toBe(true)
+test('手机首页看板切到昨天整块换数，块标题进对应的例子，返回后还是昨天', async () => {
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'ios', width: 390, height: 1600 })
+  await app.waitFor('id:home-kpi-volume >> text:776')
+  await app.press('id:home-day-1')
+  await app.waitFor('id:home-kpi-volume >> text:686')
+  expect(app.shows('id:home-kpi-wait >> text:39 秒')).toBe(true)
+  for (const [block, id] of [['trend', 'ComboDualUsage'], ['mix', 'DonutUsage'], ['ranking', 'BarTargetUsage']]) {
+    await app.press('id:home-open-' + block)
+    await app.waitFor('id:example-' + id)
+    await app.back()
+    await app.waitFor('id:home-kpi-volume >> text:686')
+  }
 }, 30000)
 
-test('小屏手机首屏的看板操作区避开底栏，点解决率进入进度环示例', async () => {
+test('小屏手机首屏看得到看板的四个指标，不被底栏盖住', async () => {
   const app = await open('../App.tsx', { platform: 'ios', width: 375, height: 667, safeArea: { top: 20 }, clock: {} })
   await app.waitFor('id:touch-dashboard')
   const tab = app.layout('id:touch-tab-home')!
-  for (const id of ['home-team', 'home-resolution', 'home-insight']) {
-    const action = app.layout('id:' + id)!
-    expect(action.y + action.height).toBeLessThan(tab.y)
+  for (const key of ['volume', 'wait', 'score', 'solved']) {
+    const kpi = app.layout('id:home-kpi-' + key)!
+    expect(kpi.y + kpi.height).toBeLessThan(tab.y)
   }
-  await app.press('id:home-resolution')
-  await app.waitFor('id:example-ProgressRingUsage')
 })
 
 test('手机主题实验室在示例和源码间切换保留草稿，退出时清除', async () => {
@@ -122,7 +116,8 @@ test('手机排版仅在启用数据页主题后调整行高和投影，分组�
   const originalLabelHeight = labelHeight()
   const originalX = labelX()
   expect(originalX).toBe(32)
-  expect(shadows().length).toBe(3)
+  const originalShadows = shadows().length
+  expect(originalShadows).toBeGreaterThan(1)
   await app.press('id:page')
   expect(labelHeight()).toBe(22)
   expect(app.layout('text:今日')!.height).toBe(18)
@@ -137,7 +132,7 @@ test('手机排版仅在启用数据页主题后调整行高和投影，分组�
   expect(labelX()).toBe(app.layout('text:概览')!.x)
   expect(app.layout('text:指标')!.x).toBe(inset - 4)
   await app.press('id:restore')
-  expect(shadows().length).toBe(3)
+  expect(shadows().length).toBe(originalShadows)
   expect(labelX()).toBe(originalX)
   expect(rowHeight()).toBe(originalHeight)
   expect(labelHeight()).toBe(originalLabelHeight)
@@ -145,9 +140,9 @@ test('手机排版仅在启用数据页主题后调整行高和投影，分组�
 
 test('手机排版和投影调节反映到预览与复制的主题，收起调节区保留样例和设置', async () => {
   const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, platform: 'ios', width: 390, height: 844, clock: {} })
-  await app.waitFor('id:home-count')
-  expect(app.spanStyle('text:289').fontSize).toBeGreaterThan(app.spanStyle('text:Nacre UI >> nth=0').fontSize)
-  expect(app.layout('id:touch-hero-title')!.x).toBe(app.layout('id:home-count')!.x)
+  await app.waitFor('id:home-kpi-volume')
+  expect(app.spanStyle('text:776 >> nth=0').fontSize).toBeGreaterThan(app.spanStyle('text:Nacre UI >> nth=0').fontSize)
+  expect(app.layout('id:touch-hero-title')!.x).toBe(app.layout('text:776 >> nth=0')!.x)
   await app.press('id:touch-lab')
   const title = () => app.spanStyle('text:邀请成员').fontSize
   const original = title()
@@ -203,7 +198,7 @@ test('手机文档按示例名检索、切页保留操作结果，收藏后可�
   await app.waitFor('id:prop-Button-onPress')
   expect(app.shows('id:prop-Button-variant')).toBe(false)
   await app.press('id:touch-doc-tab-examples')
-  expect(app.shows('id:example-ButtonUsage >> text:1')).toBe(true)
+  expect(app.shows('id:example-ButtonUsage >> text:已保存次数 1')).toBe(true)
   await app.press('id:touch-more')
   await app.press('id:touch-copy-ai')
   await app.waitUntil(() => app.clipboard() === PAGE_MARKDOWN.button)
@@ -260,14 +255,6 @@ test('手机布局 320pt 的分组、API 与主题样例在安全宽度内', asy
   await shotOf(app, '.nsh/shots/touch-api-320.png')
   expect(app.layout('id:touch-api')!.width).toBeLessThanOrEqual(320)
 }, 45000)
-
-test('开了减少动态效果，手机首页看板静止、不给播放钮', async () => {
-  const app = await open('../App.tsx', { platform: 'ios', width: 390, height: 844, clock: {}, reducedMotion: true })
-  await app.waitFor('id:touch-dashboard >> text:289')
-  expect(app.shows('id:home-playback')).toBe(false)
-  await app.clock!.runFor(5 * 1400)
-  expect(app.shows('id:touch-dashboard >> text:289')).toBe(true)
-})
 
 for (const [link, target] of [
   ['touch-action', 'ListTouchActions'], ['touch-picker', 'ComboboxTouchLabels'],

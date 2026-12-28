@@ -141,3 +141,50 @@ test('SectionList 吸顶复位：代码滚回顶部、键盘走回首行、换�
   await app.press('id:swap')
   await released()
 })
+
+test('SectionList 只占一个 Tab 停靠点：停在光标那一行，再按到它行尾的操作，然后走出列表；往回走也回到这一行', async () => {
+  const app = await open('./fixtures/section-list-focus.tsx', { platform: 'macos', width: 480, height: 460 })
+  await app.waitFor('id:s-row-0')
+  const at = () => app.texts('id:at').join('')
+  const step = async (key: string) => {
+    await app.keyboard.press(key)
+    await app.wait(100)
+    return at() || 'row'
+  }
+  expect(await step('tab')).toBe('before')
+  expect(await step('tab')).toBe('row')
+  for (let i = 0; i < 3; i++) await app.keyboard.press('down')
+  expect([await step('tab'), await step('tab'), await step('tab')]).toEqual(['action 3', 'more', 'after'])
+  expect([await step('shift+tab'), await step('shift+tab')]).toEqual(['more', 'row'])
+  await app.keyboard.press('enter')
+  await app.waitUntil(() => app.texts('id:opened').join('') === '3')
+  expect(await step('shift+tab')).toBe('before')
+})
+
+test('SectionList：Home、End 到头尾；焦点走出列表后，光标那一行不再画成当前行', async () => {
+  const app = await open('./fixtures/section-list-focus.tsx', { platform: 'macos', width: 480, height: 460 })
+  await app.waitFor('id:s-row-0')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('tab')
+  await app.wait(100)
+  const current = (index: number) => !!app.accessibility(`id:s-row-${index}`)?.current
+  await app.keyboard.press('end')
+  await app.waitUntil(() => current(29))
+  await app.keyboard.press('home')
+  await app.waitUntil(() => current(0))
+  await app.keyboard.press('tab')
+  await app.keyboard.press('tab')
+  await app.waitUntil(() => app.texts('id:at').join('') === 'more')
+  expect(current(0)).toBe(false)
+})
+
+test('SectionList 放在对话框里：点开一条后，方向键照样换打开的那条', async () => {
+  const app = await open('./fixtures/section-list-dialog.tsx', { platform: 'macos', width: 640, height: 480, reducedMotion: true })
+  await app.press('id:open')
+  await app.waitFor('id:s-row-1')
+  await app.wait(300)
+  await app.press('id:s-row-1')
+  await app.waitUntil(() => app.texts('id:opened').join('') === '1')
+  await app.keyboard.press('down')
+  await app.waitUntil(() => app.texts('id:opened').join('') === '2')
+})

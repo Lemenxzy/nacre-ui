@@ -1,6 +1,7 @@
 import { Text, View, signal } from 'nsh'
 import { Button, Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconTabItem, TabItem } from 'nacre-ui'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
@@ -17,7 +18,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsUsage() {
   const section = signal<Section>('profile')
   return (
-    <View class="rounded-lg border border-border overflow-hidden bg-card">
+    <View class="rounded-xl border border-border overflow-hidden bg-card">
       <Tabs
         testID="tabs-usage"
         accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
@@ -38,7 +39,7 @@ export function TabsUsage() {
 export function TabsOverflow() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 rounded-lg border border-border bg-card">
+    <View class="w-60 rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-overflow"
         size="md"
@@ -60,7 +61,7 @@ export function TabsOverflow() {
 export function TabsPill() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+    <View class="w-60 gap-3 rounded-xl border border-border bg-card p-3">
       <Tabs
         variant="pill"
         testID="tabs-pill"
@@ -97,7 +98,7 @@ export function TabsDocuments() {
   ])
   const home = () => tx('概览', 'Overview', '概要', '概覽')
   return (
-    <View class="rounded-lg overflow-hidden border border-border bg-background">
+    <View class="rounded-xl overflow-hidden border border-border bg-background">
       <Tabs<string> variant="document" testID="tabs-files"
         accessibilityLabel={tx('打开的文档', 'Open documents', '開いている文書', '開啟的文件')}
         items={[
@@ -117,24 +118,24 @@ export function TabsDocuments() {
 }
 
 export function TabsWithPanels() {
-  const active = signal<'profile' | 'note'>('profile')
+  const page = signal<'profile' | 'note'>('profile')
   const items = () => [
     { value: 'profile' as const, label: tx('客户资料', 'Profile', '顧客情報', '客戶資料') },
     { value: 'note' as const, label: tx('备注', 'Notes', 'メモ', '備註') },
   ]
   return (
-    <View class="rounded-lg border border-border bg-card">
+    <View class="rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-panels"
         accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
         items={items()}
-        value={active()}
-        onChange={(value) => active.set(value)}
+        value={page()}
+        onChange={(value) => page.set(value)}
         class="px-2"
       />
       <Each of={items()} key={(item) => item.value}>
         {(item) => (
-          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+          <TabPanel selected={page() === item().value} accessibilityLabel={item().label} class="p-4">
             <If
               when={item().value === 'note'}
               else={<Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('林嘉怡', 'Casey Lin', '林 嘉怡', '林嘉怡')}</Text>}
@@ -161,7 +162,7 @@ export function TabsRail() {
   const panel = signal<Panel | null>('member')
   const current = () => panels().find((p) => p.value === panel())
   return (
-    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+    <View class="flex-row w-110 max-w-full h-60 rounded-xl border border-border overflow-hidden">
       <View class="flex-1 p-3 bg-card">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('会话区', 'Conversation', '会話エリア', '會話區')}</Text>
       </View>
@@ -251,6 +252,56 @@ export function TabsBadge() {
         <Button testID="tabs-badge-confirm" onPress={() => waiting.set(!waiting())}>{waiting() ? tx('确认', 'Confirm', '確認する', '確認') : tx('再来一件', 'Add another', 'もう一件', '再來一件')}</Button>
         <Button testID="tabs-badge-read" onPress={() => unread.set(unread() ? 0 : 3)}>{unread() ? tx('全部已读', 'Mark all read', 'すべて既読', '全部已讀') : tx('来新消息', 'New messages', '新着メッセージ', '來新訊息')}</Button>
       </View>
+    </View>
+  )
+}
+
+/** 每格一条：第一项是当前项，其余是平常的样子 */
+export function TabsTable() {
+  const queue = () => [
+    { value: 'open', label: tx('处理中', 'Open', '対応中', '處理中') },
+    { value: 'waiting', label: tx('待回复', 'Waiting', '返信待ち', '待回覆') },
+    { value: 'closed', label: tx('已结束', 'Closed', '終了', '已結束') },
+  ]
+  const counted = () => queue().map((item, i) => ({ ...item, count: ['12', '3', '48'][i] }))
+  const locked = () => queue().map((item, i) => ({ ...item, disabled: i === 2 }))
+  const dot = () => ({ label: tx('等你确认', 'Waiting for you', '確認待ち', '等你確認') })
+  const unread = () => ({ label: tx('3 条未读', '3 unread', '3 件の未読', '3 條未讀'), count: 3 })
+  const marked = () => queue().map((item, i) => (i === 2 ? item : { ...item, badge: i ? unread() : dot() }))
+  const files = () => [
+    { value: 'home', label: tx('概览', 'Overview', '概要', '概覽'), icon: 'dashboard' as const },
+    ...['104', '105', '106', '107'].map((no) => ({ value: no, label: tx('回访记录', 'Call log', '通話記録', '回訪記錄'), suffix: `#${no}`, closeLabel: `${tx('关闭', 'Close', '閉じる', '關閉')} #${no}` })),
+  ]
+  const queueName = () => tx('会话分区', 'Chat sections', '会話のセクション', '會話分區')
+  const panelName = () => tx('面板', 'Panels', 'パネル', '面板')
+  const fileName = () => tx('打开的文档', 'Open documents', '開いている文書', '開啟的文件')
+  const strip = (look: { variant?: 'pill'; size?: 'sm' | 'md' }, items: () => TabItem<string>[]) => () => (
+    <View class="w-55"><Tabs {...look} accessibilityLabel={queueName()} items={items()} value={items()[0].value} onChange={() => {}} /></View>
+  )
+  const rail = (size: 'md' | 'sm', value: Panel | null, overflow = false, badges = false) => () => (
+    <View classList={{ 'w-24': overflow }}>
+      <Tabs variant="rail" orientation="horizontal" size={size} overflowLabel={overflow ? tx('更多工具', 'More tools', 'その他のツール', '更多工具') : undefined}
+        accessibilityLabel={panelName()} items={badges ? panels().map((item, i) => (i > 1 ? item : { ...item, badge: dot() })) : panels()} value={value} onChange={() => {}} />
+    </View>
+  )
+  const documents = (count: number, value: string) => () => (
+    <View class="w-75"><Tabs<string> variant="document" accessibilityLabel={fileName()} items={files().slice(0, count)} value={value} onChange={() => {}} onClose={() => {}} /></View>
+  )
+  const looks = [{ label: 'underline sm', look: {} }, { label: 'underline md', look: { size: 'md' as const } }, { label: 'pill', look: { variant: 'pill' as const } }]
+  return (
+    <View class="gap-6">
+      <StateGrid cellWidth={220}
+        columns={[tx('平常', 'Default', '通常', '平常'), tx('带计数', 'With counts', '件数付き', '帶計數'), tx('有事要看', 'Needs attention', '要確認', '有事要看'), tx('禁用一项', 'One disabled', '一部無効', '停用一項'), tx('放不下', 'Too narrow', '幅不足', '放不下')]}
+        rows={looks.map(({ label, look }) => ({ label, cells: [strip(look, queue), strip(look, counted), strip(look, marked), strip(look, locked), strip(look, sections)] }))}
+      />
+      <StateGrid cellWidth={220}
+        columns={[tx('平常', 'Default', '通常', '平常'), tx('面板收起', 'Collapsed', 'パネルを閉じた状態', '面板收起'), tx('有事要看', 'Needs attention', '要確認', '有事要看'), tx('放不下', 'Too narrow', '幅不足', '放不下')]}
+        rows={[{ label: 'rail md', cells: [rail('md', 'member'), rail('md', null), rail('md', 'member', false, true)] }, { label: 'rail sm', cells: [rail('sm', 'member'), rail('sm', null), rail('sm', 'member', false, true), rail('sm', 'member', true)] }]}
+      />
+      <StateGrid cellWidth={300}
+        columns={[tx('当前文档', 'Document open', '文書を表示', '目前文件'), tx('当前首页', 'Home open', 'ホームを表示', '目前首頁'), tx('放不下', 'Too narrow', '幅不足', '放不下')]}
+        rows={[{ label: 'document', cells: [documents(2, '104'), documents(2, 'home'), documents(5, '105')] }]}
+      />
     </View>
   )
 }

@@ -19,7 +19,7 @@ const labels: Record<string, { name: string; detail: string }> = {
 const apiLabel = t('查看 API', 'Read API', 'API を見る', '查看 API')
 const total = componentCount
 const icons: Record<string, string> = {
-  基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
+  基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 图表: 'trending-up', 布局与容器: 'columns',
   列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat',
 }
 const svg = import.meta.glob<string>('../../../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
@@ -187,6 +187,7 @@ const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV 
         <span aria-hidden="true" set:html={svg['../../../assets/icons/search.svg']} />
         <input type="search" aria-label={t('筛选组件', 'Filter components', '絞り込み', '篩選元件')} placeholder={t('查找组件或示例', 'Find a component or example', 'コンポーネントや使用例を検索', '搜尋元件或範例')} />
       </label>
+      <a href={url('components')}>{t('全部组件', 'All components', '一覧を見る', '全部元件')} <span aria-hidden="true" set:html={svg['../../../assets/icons/arrow-right.svg']} /></a>
     </header>
     <ul class="category-grid">
       {sections.map(({ group, title, icon, items }) => <li>

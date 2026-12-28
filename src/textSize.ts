@@ -35,16 +35,15 @@ export const TEXT_SIZE = TOUCH
     }
 
 /**
- * 图标尺寸按端取值：桌面原样；手机端小图标随字阶放大，桌面面板里的 12 / 14 号行内图标在手机上不再比文字小一截。
- * 映射必须单调：原来「≤ 14 乘 1.25、其余不动」让 14 变 18、比 16 还大（尺寸示例里 14 号反而最大）。
- * 现在按档补：≤ 12 加 3（12→15）、13–14 加 2（14→16）、15–17 加 1（16→17），18 及以上已是手机尺寸不动；
- * 相邻两档最多并成一档，不会倒挂。Icon、ToolIcon 都过它。
+ * 图标尺寸按端取值：桌面原样；手机端小图标随字阶放大一档，桌面面板里的 12 / 14 号行内图标在手机上不再比文字小一截。
+ * 换算后只落在图标的档位上（组件标准 2.7）：10→12、12→14、14→16；16 及以上已是手机尺寸，不动。
+ * 单调，14 和 16 并成一档，不会倒挂。Icon、ToolIcon 都过它。
  */
 export function iconSize(size: number): number {
   if (!TOUCH) return size
-  if (size <= 12) return size + 3
-  if (size <= 14) return size + 2
-  if (size <= 17) return size + 1
+  if (size <= 10) return 12
+  if (size <= 12) return 14
+  if (size <= 16) return 16
   return size
 }
 

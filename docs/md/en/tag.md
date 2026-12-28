@@ -31,7 +31,7 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (text’s light gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill matches the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm 18 (default) goes inline, md 20 in tables and details.
+dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (soft’s gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill matches the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
 
 Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline, dashed and surface are used as on desktop.
 
@@ -110,7 +110,7 @@ export function TagTones() {
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label="Configured" />
-        <Tag variant="soft" tone="warning" icon="warning" label="Missing callback URL" />
+        <Tag variant="soft" tone="warning" icon="warning-filled" label="Missing callback URL" />
         <Tag variant="soft" tone="info" label="System notice" />
         <Tag variant="soft" tone="brand" label="AI suggestion" />
       </View>
@@ -121,7 +121,7 @@ export function TagTones() {
 
 ### Pressable and expandable
 
-With onPress the tag is pressable (a QA tag jumps to its entry) and darkens one step on hover; tags that control expansion, like “+N / Show less”, pass expanded.
+With onPress the tag is pressable (a QA tag jumps to its entry). A text tag becomes soft, because colored words alone don’t look pressable. Tinted tags get a thin border of the same hue on hover and a stronger one on press; gray ones darken a step. Tags that control expansion, like “+N / Show less”, pass expanded.
 
 Phone: With onPress it is tappable (a QA tag jumps to its entry) and darkens on press; tags that expand or collapse (“+N / Less”) pass expanded.
 
@@ -145,7 +145,7 @@ export function TagPressable() {
 
 ### Selectable, removable, add
 
-Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button, so the keyboard can keep removing.
+Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button, so the keyboard can keep removing. Give a wrapping row a line gap of 8 so taps don’t land on the wrong line.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -173,7 +173,7 @@ export function TagSelectable() {
   }
   return (
     <View class="w-90 max-w-full gap-2">
-      <View class="flex-row flex-wrap items-center gap-1">
+      <View class="flex-row flex-wrap items-center gap-x-1 gap-y-2">
         <Each of={words()} key={(word) => word}>
           {(word) => (
             <Tag
@@ -194,6 +194,36 @@ export function TagSelectable() {
 }
 ```
 
+### Just the dot
+
+ToneDot is the 6 pt dot of a dot tag for rows you lay out yourself. Always put text next to it. Select options with a tone draw it on their own.
+
+```tsx
+import { Text, View } from 'nsh'
+import { TEXT_SIZE, ToneDot } from 'nacre-ui'
+
+export function TagToneDots() {
+  const rows = () => [
+    { tone: 'success' as const, label: 'Online', count: 8 },
+    { tone: 'warning' as const, label: 'On break', count: 2 },
+    { tone: 'neutral' as const, label: 'Offline', count: 5 },
+  ]
+  return (
+    <View class="flex-row items-center gap-4">
+      <Each of={rows()} key={(row) => row.tone}>
+        {(row) => (
+          <View class="flex-row items-center gap-1.5">
+            <ToneDot tone={row().tone} />
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{row().label}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(row().count)}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -205,7 +235,7 @@ export function TagSelectable() {
 
 - Without a tone, dot renders text alone. Agent presence is a different status.
 - Only pressable tags are buttons, with label as the accessible name; static tags are just text.
-- A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Delete” by default (change it with removeLabel).
+- A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Remove” plus the tag’s text by default (change it with removeLabel).
 - selected announces the selected state and expanded the expanded state; selection adds a checkmark instead of relying on color alone.
 
 ## Do / Don’t
@@ -229,22 +259,22 @@ export function TagSelectable() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `tone` | `TagTone` | `'neutral'` |  |
-| `variant` | `TagVariant` | `'text'` |  |
-| `size` | `'sm' \| 'md'` | — | sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态） |
-| `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
-| `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
-| `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |
-| `onPress` | `() => void` | — | 可点（质检标签定位到条目）：悬停加深一档 |
-| `selected` | `boolean` | — | 可选的标签（备注标签）：选中换 selected-tint 底、正文色字，行尾 16 宽的槽里放勾（非颜色指示，不改字重）； 和 `onRemove` 共用这个槽，未选中可删、选中打勾时宽度不变 |
-| `expanded` | `boolean` | — | 控制展开的标签（「+N / 收起」）报给读屏的展开态 |
-| `onRemove` | `() => void` | — | 给了就在行尾放 16 的删除钮（2xs IconButton）；`testID` 落在标签本体上，删除钮是 `${testID}-remove` |
-| `removeLabel` | `string` | — | 删除钮的无障碍名与提示，默认「删除」 |
-| `removeRef` | `(node: ViewRef) => void` | — | 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类 |
-| `medium` | `boolean` | — | dot 的字重跟随所在列：详情属性值是 500，放进去时给 true |
+| `label` * | `string` | — | Text on the tag: a short word or a count. Nothing is drawn for an empty string. |
+| `tone` | `TagTone` | `'neutral'` | Status color. `quiet` is for “default values” (such as a routine complaint): subdued body text with no fill. |
+| `variant` | `TagVariant` | `'text'` | Appearance. See `TagVariant` for what each is for. |
+| `size` | `'sm' \| 'md'` | `'sm'` | sm is 20 high, for inline use; md is 22 high, for statuses in tables and details. On phones they are 20 / 24, and anything that can be pressed or removed is 32. |
+| `icon` | `IconName` | — | Small icon (12) before the text, in a neutral color: use it only when the icon itself carries information, not stacked on a status color. |
+| `truncate` | `boolean` | `false` | Truncate with an ellipsis when it doesn’t fit, showing the full text on hover. Without it the tag keeps its own width. |
+| `tooltip` | `string` | — | Hover tooltip. A truncated tag shows its full text by default. |
+| `onPress` | `() => void` | — | What pressing does (a quality-check tag jumps to the entry). The tag is a button, with hover and pressed states, only when this is given. |
+| `selected` | `boolean` | — | Whether a selectable tag (note tags) is selected: selected gets a darker fill and body-color text, with a check mark in a 16 wide slot at the end; the weight stays the same. The slot is shared with `onRemove`, so the width is the same whether it is unselected and removable or selected and checked. |
+| `expanded` | `boolean` | — | Expanded state reported to screen readers for a tag that controls expansion (“+N / Collapse”). |
+| `onRemove` | `() => void` | — | Remove this tag. When given, a 16 remove button sits at the end. |
+| `removeLabel` | `string` | `「移除」加标签上的字` | Accessible name and tooltip of the remove button. Defaults to “Remove” plus the text of the tag. |
+| `removeRef` | `(node: ViewRef) => void` | — | Node of the remove button: after removing one, move focus to the remove button of the neighboring tag (or the input), so repeated keyboard removal doesn’t lose focus. |
+| `testID` | `string` | — | Test identifier for the tag body. The remove button is `${testID}-remove`. |
+| `class` | `string` | — | Layout only: margin, flex. |
+| `medium` | `boolean` | — | Deprecated. |
 
 \* required
 
@@ -252,8 +282,9 @@ export function TagSelectable() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `tone` * | `TagTone` | — |  |
-| `testID` | `string` | — |  |
+| `tone` * | `TagTone` | — | Status color, the same colors as the dot of `Tag`. |
+| `testID` | `string` | — | Identifier for the dot. |
+| `class` | `string` | — | Layout only: outer margin. |
 
 \* required
 

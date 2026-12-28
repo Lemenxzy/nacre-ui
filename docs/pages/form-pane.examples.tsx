@@ -44,7 +44,7 @@ export function FormPageUsage() {
             hint={dirty() ? tx('有未保存的修改', 'Unsaved changes', '未保存の変更があります', '有未儲存的修改') : undefined}
             loading={saving()}
             submitDisabled={!dirty()}
-            cancelDisabled={!dirty()}
+            cancelDisabled={!dirty() || saving()}
             onCancel={() => name.set(saved())}
             onSubmit={save}
           />
@@ -83,13 +83,34 @@ export function FormDrawerUsage() {
               busy={saving()}
               header={<DrawerHeader testID="demo-form-drawer" title={tx('新建队列', 'New queue', 'キューを作成', '新建隊列')} closeLabel={tx('关闭', 'Close', '閉じる', '關閉')} onClose={() => open.set(false)} />}
               note={tx('创建后立即开始分配会话。', 'Chats are assigned to it as soon as it is created.', '作成するとすぐにチャットの割り当てが始まります。', '建立後立即開始分配會話。')}
-              footer={<FormActions size="md" submitLabel={tx('创建', 'Create', '作成', '建立')} loading={saving()} submitDisabled={!name().trim()} onCancel={() => open.set(false)} onSubmit={save} />}
+              footer={<FormActions size="md" submitLabel={tx('创建', 'Create', '作成', '建立')} loading={saving()} submitDisabled={!name().trim()} cancelDisabled={saving()} onCancel={() => open.set(false)} onSubmit={save} />}
             >
               <QueueFields value={name()} onChange={(value) => name.set(value)} />
             </FormPane>
           </Drawer>
         )}
       </Presence>
+    </View>
+  )
+}
+
+export function FormPaneNarrow() {
+  const name = signal(tx('售后', 'After-sales', 'アフターサービス', '售後'))
+  return (
+    <View class="w-full flex-row flex-wrap gap-4">
+      <Each of={['page', 'drawer'] as const}>
+        {(variant) => (
+          <View class="h-60 rounded-lg border border-border bg-background overflow-hidden" style={{ width: 280 }}>
+            <FormPane
+              variant={variant()}
+              note={tx('保存后立即生效，正在排队的会话会按新的设置重新分配。', 'Takes effect as soon as you save. Chats already waiting are assigned again with the new settings.', '保存するとすぐに反映され、待機中のチャットは新しい設定で割り当て直されます。', '儲存後立即生效，正在排隊的會話會按新的設定重新分配。')}
+              footer={<FormActions size="md" hint={tx('有未保存的修改，离开前先保存', 'Unsaved changes. Save before you leave', '未保存の変更があります。移動する前に保存してください', '有未儲存的修改，離開前先儲存')} onCancel={() => {}} onSubmit={() => {}} />}
+            >
+              <QueueFields value={name()} onChange={(value) => name.set(value)} />
+            </FormPane>
+          </View>
+        )}
+      </Each>
     </View>
   )
 }

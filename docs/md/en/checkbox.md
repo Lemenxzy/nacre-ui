@@ -18,33 +18,11 @@ import { CheckRow } from 'nacre-ui'
 
 export function CheckboxUsage() {
   const notify = signal(true)
-  return <CheckRow label="Also notify collaborators" checked={notify()} onChange={(checked) => notify.set(checked)} />
+  return <CheckRow class="self-start" label="Also notify collaborators" checked={notify()} onChange={(checked) => notify.set(checked)} />
 }
 ```
 
 ## Examples
-
-### States
-
-Checked, unchecked, mixed and disabled. CheckBox is only the box; its label is for screen readers only.
-
-```tsx
-import { View, signal } from 'nsh'
-import { CheckBox } from 'nacre-ui'
-
-export function CheckboxStates() {
-  const on = signal(true)
-  const off = signal(false)
-  return (
-    <View class="flex-row items-center gap-4">
-      <CheckBox label="Checked" checked={on()} onChange={(v) => on.set(v)} />
-      <CheckBox label="Unchecked" checked={off()} onChange={(v) => off.set(v)} />
-      <CheckBox label="Mixed" checked={false} mixed onChange={() => {}} />
-      <CheckBox label="Disabled" checked disabled onChange={() => {}} />
-    </View>
-  )
-}
-```
 
 ### Select all and mixed
 
@@ -77,7 +55,7 @@ export function CheckboxIndeterminate() {
 
 ### Full rows
 
-The whole CheckRow is clickable, and its text is the screen reader name; good for settings and filter lists.
+The whole CheckRow is clickable, and its text is the screen reader name; good for settings and filter lists. The hover fill reaches 6 past each side while the box stays aligned with the label above.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -96,6 +74,33 @@ export function CheckboxRows() {
 }
 ```
 
+### The mark alone
+
+When you lay out the whole clickable row yourself, draw the box with CheckMark; it looks the same as CheckBox. It can’t be pressed on its own and has no screen reader name: the row around it handles presses and provides the role and name. Put group on that row and the box darkens as the row is hovered or pressed.
+
+```tsx
+import { Text, View } from 'nsh'
+import { CheckMark, TEXT_SIZE } from 'nacre-ui'
+
+export function CheckMarkUsage() {
+  const marks = [
+    { label: 'Off', checked: false },
+    { label: 'On', checked: true },
+    { label: 'Mixed', checked: false, mixed: true },
+  ]
+  return (
+    <View class="flex-row flex-wrap items-center gap-6">
+      {marks.map((mark) => (
+        <View class="flex-row items-center gap-2">
+          <CheckMark checked={mark.checked} mixed={mark.mixed} />
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{mark.label}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -106,7 +111,7 @@ export function CheckboxRows() {
 ## Accessibility
 
 - The role is checkbox, and the state reads as checked / unchecked / mixed.
-- CheckBox requires label (the screen reader name); CheckRow’s text is its screen reader name.
+- CheckBox has no visible text beside it, so accessibilityLabel is required; CheckRow’s label is visible and is also its screen reader name.
 - Disabled items are not in the Tab order.
 
 ## Do / Don’t
@@ -127,12 +132,14 @@ export function CheckboxRows() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `mixed` | `boolean` | — | 半选（全选列表头、树的父节点）：画横杠，读屏报 mixed；点一下的去向由 onChange 决定 |
-| `disabled` | `boolean` | — |  |
-| `label` * | `string` | — | 读屏名（框旁没有可见文字，必须给） |
-| `onChange` * | `(checked: boolean) => void` | — | 回调与勾选家族一致：拿到点击后应有的新值（!checked；半选时为 true） |
-| `testID` | `string` | — |  |
+| `checked` * | `boolean` | — | Whether it is checked, kept by the caller. |
+| `mixed` | `boolean` | — | Partially checked (select-all column header, parent node of a tree): draws a dash and the screen reader says mixed. onChange decides where a press leads. |
+| `disabled` | `boolean` | — | Not pressable: the whole control fades to 40%, leaves the Tab order and does not respond to hover or press. |
+| `accessibilityLabel` | `string` | — | Accessible name. Required, since there is no visible text beside the box. When there are several in a column, say which row each is (“Select row 2”). |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `onChange` * | `(checked: boolean) => void` | — | Same callback as the rest of the check family: receives the value it should have after the press (!checked; true when partially checked). |
+| `class` | `string` | — | Layout classes (margin, self alignment). |
+| `testID` | `string` | — | Test identifier, placed on the press area. The visible box is `${testID}-box`. |
 
 \* required
 
@@ -140,14 +147,14 @@ export function CheckboxRows() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `mixed` | `boolean` | — | 半选（父项部分子项勾选）：画横杠，读屏报 mixed |
-| `label` * | `string` | — |  |
-| `onChange` * | `(checked: boolean) => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
-| `children` | `JSX.Element` | — | 文字之外的内容（说明、标签）；不给就只有 label |
+| `checked` * | `boolean` | — | Whether it is checked, kept by the caller. |
+| `mixed` | `boolean` | — | Partially checked (some children of the parent item are checked): draws a dash and the screen reader says mixed. |
+| `label` * | `string` | — | Visible text after the box, also the accessible name. When children is given it is only the accessible name. |
+| `onChange` * | `(checked: boolean) => void` | — | Called on press or Space, with the value it should have (!checked; true when partially checked). |
+| `disabled` | `boolean` | — | Not pressable: the whole row fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `testID` | `string` | — | Test identifier, placed on the whole row. |
+| `class` | `string` | — | Layout classes (width, margin, flex). The light fill extends 6 on each side; pull it back with margin, and the box still lines up with the label above. When several items sit in a row, space them at least 12 apart so their press areas do not overlap. |
+| `children` | `JSX.Element` | — | Content placed after the box instead of label (name with description, tags). Without it label is shown. |
 
 \* required
 
@@ -155,8 +162,9 @@ export function CheckboxRows() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `mixed` | `boolean` | — |  |
+| `checked` * | `boolean` | — | Checked: filled with the primary color, with a check in the middle. |
+| `mixed` | `boolean` | — | Mixed: filled with the primary color, with a horizontal bar in the middle. When given with checked, the bar is drawn. |
+| `testID` | `string` | — | Test identifier, placed on the box. |
 
 \* required
 

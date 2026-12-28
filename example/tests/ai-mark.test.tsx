@@ -59,19 +59,19 @@ test('AiMark：数据更新但状态没变时不重画，完成播完后停住',
   expect(app.workCounts()).toEqual(settled)
 })
 
-test('AiMark：按钮进行中换成动图标，忙碌且点不动，结束后换回来', async () => {
+test('AiMark：按钮进行中换成动图标，报忙、再按没有反应，结束后换回来', async () => {
   const app = await openPage('ai-mark', { clock: {} })
   expect(app.shows('id:ai-mark-loading')).toBe(false)
   await app.press('id:ai-mark-button')
   await app.waitFor('id:ai-mark-loading-playing')
   expect(app.accessibility('id:ai-mark-button')?.busy).toBe(true)
-  expect(app.enabled('id:ai-mark-button')).toBe(false)
+  expect(app.enabled('id:ai-mark-button')).toBe(true)
   await app.wait(4000)
-  await app.waitUntil(() => app.enabled('id:ai-mark-button'))
+  await app.waitUntil(() => app.accessibility('id:ai-mark-button')?.busy !== true)
   expect(app.shows('id:ai-mark-loading')).toBe(false)
 })
 
-test('AiMark 放进 loadingIcon：loader 不出现，忙碌且点不动；减少动态效果时不播', async () => {
+test('AiMark 放进 loadingIcon：loader 不出现，报忙、再按没有反应；减少动态效果时不播', async () => {
   const app = await open('./fixtures/button-loading-icon.tsx', { platform: 'macos', width: 320, height: 240, reducedMotion: true })
   await app.waitFor('id:custom-still')
   const drawn = (testID: string) => {
@@ -89,12 +89,12 @@ test('AiMark 放进 loadingIcon：loader 不出现，忙碌且点不动；减少
     expect(drawn(button)).toContain('canvas')
     expect(drawn(button)).not.toContain('image')
     expect(app.accessibility('id:' + button)?.busy).toBe(true)
-    expect(app.enabled('id:' + button)).toBe(false)
-    await app.press('id:' + button).catch(() => {})
+    expect(app.enabled('id:' + button)).toBe(true)
+    await app.press('id:' + button)
   }
   expect(app.texts('id:presses')).toEqual(['0'])
   await app.press('id:done')
-  await app.waitUntil(() => app.enabled('id:button'))
+  await app.waitUntil(() => app.accessibility('id:button')?.busy !== true)
   expect(app.shows('id:custom-still')).toBe(false)
   expect(drawn('button')).toContain('image')
 })

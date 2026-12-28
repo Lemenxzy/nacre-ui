@@ -74,13 +74,19 @@ test('Sidebar collapsed：收成一列图标，宽 48，项照样能点，名字
   await app.waitUntil(() => app.layout('id:demo-collapsible')?.width === wide)
 })
 
-test('SidebarItem 当前项：selected 与已弃用的 active 一样标出当前项（500 字重），两者都给时以 selected 为准；非当前项是常规字重', async () => {
+test('SidebarItem 当前项：selected 与已弃用的 active 一样铺选中底，两者都给时以 selected 为准；字重和别的项一样', async () => {
   const app = await open('./fixtures/sidebar-selected.tsx', { platform: 'macos', width: 320, height: 280 })
-  expect(app.spanStyle('text:会话').fontWeight).toBe(500)
-  expect(app.spanStyle('text:资料').fontWeight).toBe(500)
-  expect(app.spanStyle('text:通知').fontWeight).toBe(400)
-  // selected={false} 压过 active：不是当前项
-  expect(app.spanStyle('text:档案').fontWeight).toBe(400)
+  // 当前项已经铺着选中底，指针停上去不再叠悬停底
+  const current: boolean[] = []
+  for (const id of ['item-selected', 'item-legacy', 'item-plain', 'item-override']) {
+    const rest = app.viewStyle(`id:${id}`)?.backgroundColor
+    await app.hover(`id:${id}`)
+    await app.wait(200)
+    current.push(app.viewStyle(`id:${id}`)?.backgroundColor === rest)
+  }
+  expect(current).toEqual([true, true, false, false])
+  const weight = app.spanStyle('text:通知').fontWeight
+  for (const text of ['会话', '资料', '档案']) expect(app.spanStyle(`text:${text}`).fontWeight).toBe(weight)
   // 读屏：都是以 label 为名的 button，不报 selected（当前项走 accessibilityState.current='page'；
   // nsh/test 的读屏节点还读不到 current，FINDINGS 151，上游补上后改断言 current）
   for (const [id, name] of [['item-selected', '会话'], ['item-legacy', '资料'], ['item-override', '档案']] as const) {
@@ -96,7 +102,6 @@ test('SidebarItem 弹层触发器展开：只报 expanded、不当成当前项�
   const node = app.accessibility('id:item-expanded')
   expect(node?.expanded).toBe(true)
   expect(node?.selected).toBe(false)
-  expect(app.spanStyle('text:提醒').fontWeight).toBe(400)
   // 按下底与当前项的选中底同为 chrome-press；悬停底（chrome-hover）从普通项上量
   const press = app.viewStyle('id:item-selected-selection')?.backgroundColor
   await app.hover('id:item-plain')
@@ -111,4 +116,36 @@ test('SidebarItem accessibilityLabel：给了就作读屏名，行上仍只显�
   await app.waitFor('id:sidebar-result-nickname')
   expect(app.accessibility('id:sidebar-result-nickname')?.label).toBe('昵称，个人资料')
   expect(app.shows('id:sidebar-result-nickname-label >> text:昵称')).toBe(true)
+})
+
+test('侧栏的 Tab：一组导航项只停一次，停在当前页；夹在中间的组标题自己停一次，再按就走出侧栏', async () => {
+  const app = await open('./fixtures/sidebar-stops.tsx', { platform: 'macos', width: 360, height: 420 })
+  const walk = async (key: string, expected: string) => {
+    await app.keyboard.press(key)
+    await app.waitFor(`text:at ${expected}`)
+  }
+  await walk('tab', 'before')
+  // 当前页在组标题后面：不越过组标题，停在前一组的第一项
+  await walk('tab', 'a1')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.waitFor('id:b1', { state: 'gone' })
+  await app.keyboard.press('enter')
+  await app.waitFor('id:b1')
+  await walk('tab', 'b2')
+  await walk('tab', 'after')
+  await walk('shift+tab', 'b2')
+  // 方向键走到别的项之后，Tab 照样一步走出
+  await walk('up', 'b1')
+  await walk('tab', 'after')
+})
+
+test('侧栏：焦点已经在一项上时，代码仍能把焦点送到别的项', async () => {
+  const app = await open('./fixtures/sidebar-stops.tsx', { platform: 'macos', width: 360, height: 420 })
+  await app.press('id:a1')
+  await app.waitFor('text:at a1')
+  await app.keyboard.press('right')
+  await app.waitFor('text:at b1')
+  await app.keyboard.press('enter')
+  await app.waitFor('text:page b1')
 })

@@ -8,8 +8,8 @@ import type { MorphLeg, MorphShape } from './chartMotion'
 
 export type ComboSide = 'left' | 'right'
 type SeriesInput = { key: string; mark: 'bar' | 'line' | 'area'; axis: ComboSide; values: readonly (number | null)[]; visible: boolean }
-/** text 是刻度和图上数值的写法 */
-type AxisInput = { max?: number; text: (value: number) => string }
+/** text 是图上数值的写法，tick 是刻度的写法，不给就和数值一样 */
+type AxisInput = { max?: number; text: (value: number) => string; tick?: (value: number) => string }
 /** series 不给就管这根轴上的全部系列 */
 export type ReferenceInput = { key: string; value: number; axis: ComboSide; goal: 'above' | 'below'; series?: string; tag: string }
 
@@ -21,6 +21,8 @@ export type ComboInput = {
   right?: AxisInput
   references: ReferenceInput[]
   valueLabels: 'key' | 'all' | 'none'
+  /** 一根轴写几个刻度，0 也算；不给就按高度定 */
+  tickCount?: number
   /** 断口上写的字 */
   gapText: string
   /** 图区（含轴字）的宽高 */
@@ -95,18 +97,22 @@ export function planCombo(input: ComboInput) {
   const h = Math.max(0, input.box.h - PAD.top - PAD.bottom - foot)
   const base = tickSteps(h || 160)
   // 0–100 分三格会出 33.3：上限定死的轴只用 2 / 4 / 5 格
-  const steps = base === 3 && (input.left.max !== undefined || input.right?.max !== undefined) ? 4 : base
+  const auto = base === 3 && (input.left.max !== undefined || input.right?.max !== undefined) ? 4 : base
+  // 一格不能比刻度字矮，再多就叠在一起
+  const most = Math.max(1, Math.min(20, Math.floor((h || 160) / CHART_LINE)))
+  const steps = input.tickCount === undefined ? auto : Math.max(1, Math.min(most, Math.round(input.tickCount) - 1)) || auto
   const { left, right } = axisScales(input, steps, h, false)
   const whole = axisScales(input, steps, h, true)
   /** 写出来的刻度：没有负数的轴跟着另一根轴往下延伸时，0 以下不写 */
   const written = (scale: AxisScale | null) => scale?.ticks.filter((t) => t >= 0 || scale.signed) ?? []
+  const tickText = (axis: AxisInput, value: number) => (axis.tick ?? axis.text)(value)
   /** 参考线的牌子：双轴时贴在自己那根轴一侧，单轴时在右边空着的一侧，不盖刻度 */
   const tagSide = (r: ReferenceInput): ComboSide => (right ? r.axis : 'right')
   // 左右留白按「全部系列都在」时的刻度定：开关图例时绘图区不变宽变窄
   const gutter = (side: ComboSide) => {
     const axis = side === 'left' ? input.left : input.right
     const ticks = [left, right, whole.left, whole.right].flatMap((s) => (s === left || s === whole.left) === (side === 'left') ? written(s) : [])
-    const text = axis ? Math.ceil(Math.max(0, ...ticks.map((t) => chartTextWidth(axis.text(t))))) : 0
+    const text = axis ? Math.ceil(Math.max(0, ...ticks.map((t) => chartTextWidth(tickText(axis, t))))) : 0
     const tag = Math.ceil(Math.max(0, ...references.filter((r) => tagSide(r) === side).map((r) => chartTextWidth(r.tag, 500) + 10)))
     return Math.max(text, tag) + 8
   }
@@ -221,7 +227,7 @@ export function planCombo(input: ComboInput) {
     const scale = side === 'left' ? left : right
     const axis = side === 'left' ? input.left : input.right
     if (!ready || !scale || !axis || !axisOn(side)) return []
-    return written(scale).map((t) => ({ y: y(side)(t), text: axis.text(t) })).filter((t) => clear(side, t.y))
+    return written(scale).map((t) => ({ y: y(side)(t), text: tickText(axis, t) })).filter((t) => clear(side, t.y))
   }
 
   // ——— 没达标：折线上画环，柱换颜色 ———
@@ -279,14 +285,9 @@ export function planCombo(input: ComboInput) {
   }
 }
 
-/**
- * 常驻数值。key 只标关键值，整张图最多 4 个：线标最新、最低、最高（多条线标全图最高和各自最新），柱标全图最高的一根，有负数时再标最低的一根。
- * 数值相同的不重复标；没达标的点只画环不写数，除非它正好是关键值
- */
-export function planValueLabels(input: ComboInput, p: ComboPlan): PlacedLabel[] {
+/** 障碍物：柱、线、参考线、点。常驻数值都绕开它们。只有折线时，at 那一格画的是一根竖线，也要绕开 */
+function obstacles(input: ComboInput, p: ComboPlan, at?: number) {
   const { count } = input
-  if (!p.ready || input.valueLabels === 'none' || !count) return []
-  const all = input.valueLabels === 'all'
   const rects: Rect[] = []
   const strokes: Segment[] = []
   const lines = p.lines.filter((s) => s.visible)
@@ -309,6 +310,7 @@ export function planValueLabels(input: ComboInput, p: ComboPlan): PlacedLabel[] 
   for (const s of lines)
     for (const run of segments(s.values))
       for (let k = 1; k < run.length; k++) strokes.push({ x1: p.cx(run[k - 1].index), y1: p.y(s.axis)(run[k - 1].value), x2: p.cx(run[k].index), y2: p.y(s.axis)(run[k].value) })
+  if (at !== undefined && !p.banded) strokes.push({ x1: p.cx(at), y1: 0, x2: p.cx(at), y2: p.h })
   for (const t of input.references) if (p.tags.find((k) => k.key === t.key)?.on) rects.push({ x: 0, y: p.y(t.axis)(t.value) - 1, w: p.w, h: 2 })
   const dotOwn = new Map<string, Rect>()
   for (const d of p.dots) {
@@ -318,6 +320,46 @@ export function planValueLabels(input: ComboInput, p: ComboPlan): PlacedLabel[] 
     rects.push(r)
     dotOwn.set(`${s.key} ${d.i}`, r)
   }
+  return { rects, strokes, lines, bars, barOwn, dotOwn, text }
+}
+
+/** 写在柱的外端：正数在柱顶上面，负数在柱底下面 */
+const outerEnd = (own: Rect, v: number) => ({
+  x: own.x + own.w / 2,
+  y: v < 0 ? own.y + own.h : own.y,
+  prefer: (v < 0 ? ['bottom', 'bottom-right', 'bottom-left'] : ['top', 'top-right', 'top-left']) as LabelSide[],
+  strict: true,
+  own,
+})
+
+/** 只写一格的数值：每条线一个，每根柱一个，堆叠的写合计。没达标的点写在离开参考线的那一侧；放不下就不写，读数里都有 */
+export function planSlotLabels(input: ComboInput, p: ComboPlan, i: number): PlacedLabel[] {
+  if (!p.ready || input.valueLabels === 'none' || i < 0 || i >= input.count) return []
+  const { rects, strokes, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, i)
+  const wants: LabelWant[] = []
+  // 只有折线时，居中会被竖线穿过，先试同一侧的右边和左边
+  const beside = (side: 'top' | 'bottom'): LabelSide[] => (p.banded ? [] : [`${side}-right`, `${side}-left`, 'right', 'left'])
+  for (const s of lines) {
+    const v = s.values[i]
+    if (v === null) continue
+    const low = input.references.some((r) => governs(r, s) && r.goal === 'above' && misses(r, v))
+    wants.push({ key: `now ${s.key}`, text: text(v, s.axis), x: p.cx(i), y: p.y(s.axis)(v), prefer: low ? ['bottom', ...beside('bottom'), 'top'] : ['top', ...beside('top'), 'bottom'], own: dotOwn.get(`${s.key} ${i}`) })
+  }
+  if (input.stacked) {
+    if (bars.some((s) => s.values[i] !== null)) wants.push({ key: 'now:total', text: text(p.totals[i], bars[0].axis), ...outerEnd(barOwn.get(`total:${i}`)!, p.totals[i]) })
+  } else for (const s of bars) if (s.values[i] !== null) wants.push({ key: `now ${s.key}`, text: text(s.values[i], s.axis), ...outerEnd(barOwn.get(`${s.key} ${i}`)!, s.values[i]) })
+  return placeLabels(wants, { rects, segments: strokes }, { x: 0, y: -PAD.top, w: p.w, h: PAD.top + p.h + p.foot })
+}
+
+/**
+ * 常驻数值。key 只标关键值，整张图最多 4 个：线标最新、最低、最高（多条线标全图最高和各自最新），柱标全图最高的一根，有负数时再标最低的一根。
+ * 数值相同的不重复标；没达标的点只画环不写数，除非它正好是关键值。at 是停着光标的那一格，数值绕开那里的竖线
+ */
+export function planValueLabels(input: ComboInput, p: ComboPlan, at?: number): PlacedLabel[] {
+  const { count } = input
+  if (!p.ready || input.valueLabels === 'none' || !count) return []
+  const all = input.valueLabels === 'all'
+  const { rects, strokes, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, at)
 
   const wants: LabelWant[] = []
   const seen = new Set<string>()
@@ -344,11 +386,7 @@ export function planValueLabels(input: ComboInput, p: ComboPlan): PlacedLabel[] 
       for (const q of latest) mark(q, ['top', 'bottom'])
     }
   }
-  /** 写在柱的外端：正数在柱顶上面，负数在柱底下面 */
-  const barEnd = (key: string, side: ComboSide, v: number) => {
-    const own = barOwn.get(key)!
-    wants.push({ key, text: text(v, side), x: own.x + own.w / 2, y: v < 0 ? own.y + own.h : own.y, prefer: v < 0 ? ['bottom', 'bottom-right', 'bottom-left'] : ['top', 'top-right', 'top-left'], strict: true, own })
-  }
+  const barEnd = (key: string, side: ComboSide, v: number) => wants.push({ key, text: text(v, side), ...outerEnd(barOwn.get(key)!, v) })
   /** 最高的一根；有负数时加上最低的一根 */
   const extremes = <T,>(list: T[], v: (item: T) => number): T[] => {
     if (!list.length) return []

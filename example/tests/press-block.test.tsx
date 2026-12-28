@@ -45,6 +45,9 @@ for (const platform of ['macos', 'ios'] as const) {
           if (log(app) !== before) opened.push(id)
         }
         expect(opened).toEqual([])
+        // 最后一个的动静来得晚，等一下再看
+        await app.wait(250)
+        expect(log(app)).toBe('-')
       })
     }
 
@@ -144,7 +147,8 @@ test('卡片当气泡的触发器：按里面置灰的按钮不弹；按卡片�
 
 test('按住置灰的控件，卡片不画按下的底色；按住卡片空白处照常画', async () => {
   const app = await page()
-  const fill = (id: string) => app.viewStyle(id)?.backgroundColor
+  // 悬停、按下铺在卡面里单独一层，卡面自己的底不变
+  const fill = (id: string) => app.viewStyle(`${id}-fill`)?.backgroundColor
   const hold = async (on: string, card: string) => {
     await app.dragAndHold(on, { x: 1, y: 0 })
     await app.wait(300)

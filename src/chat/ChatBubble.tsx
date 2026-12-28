@@ -1,27 +1,43 @@
 import { Text, View, platform, reduceMotion, token } from 'nsh'
 import type { JSX } from 'nsh'
 import { textTooltip } from '../HelpTip'
+import { ClippedText } from '../ClippedText'
 import type { ColorToken } from '../Icon'
 import { mixHex } from '../surface'
-import { FOCUS_RING, POINTER } from '../motion'
+import { FOCUS_OUTLINE, POINTER } from '../motion'
+import { TRANSITION } from '../motionTokens'
 import type { ChatSide } from './ChatMessage'
 import { TEXT_SIZE, TOUCH } from '../textSize'
+import { present, slot } from '../slot'
 import { SeparatedText } from '../SeparatorDot'
 import { BUBBLE_LINE_BOX, BUBBLE_PX, bubbleCorners, bubbleJoin } from './bubbleMetrics'
 import { BubbleLocateContext } from './bubbleLocate'
-import { LocateRing } from './LocateRing'
+import { LOCATE_OUTSET, LocateRing } from './LocateRing'
 import type { CornerRadii } from '../touch/Menu'
 
 /** compact 气泡四角同一档圆角 */
 const COMPACT_RADIUS = TOUCH ? 14 : 10
 
+/** 描边的语气（component-standard.md §1 的 tone）：neutral 不描边；没有 info，蓝色只给提示和标签用 */
+export type ChatBubbleTone = 'neutral' | 'brand' | 'success' | 'warning' | 'destructive'
+
+const TONE_BORDER: Record<ChatBubbleTone, string> = {
+  neutral: '',
+  brand: 'border-brand-strong',
+  success: 'border-success',
+  warning: 'border-warning',
+  destructive: 'border-destructive',
+}
+
 export type ChatBubbleProps = {
+  /** 哪一方的消息：incoming 对方，outgoing 我方；决定底色、字色和收角的一侧 */
   side: ChatSide
   /**
-   * 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。
-   * 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头
+   * 一组的第一条：气泡外上方写组头（名字，时间按 timePlacement），组内其余气泡不写。
+   * 相邻消息靠发送人的角收小。first、last 都不给时是独立的一条，四角完整，也写组头
    */
   first?: boolean
+  /** 一组的最后一条：下面靠发送人的角恢复完整 */
   last?: boolean
   /**
    * filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色；
@@ -29,29 +45,38 @@ export type ChatBubbleProps = {
    * compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角
    */
   variant?: 'filled' | 'attachment' | 'compact' | 'media'
+  /**
+   * 描边的语气：沿气泡边描一圈，不占位，不改气泡尺寸，结果晚到也不重排（compact 本来就有描边，只换颜色）。
+   * 颜色之外还要有文字说明是什么（质检标签放 ChatMessage 的 footer）
+   * @default 'neutral'
+   */
+  tone?: ChatBubbleTone
   /** 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 */
   author?: string
+  /** 组头里名字的 testID */
   authorTestID?: string
   /**
    * 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的），
    * 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断
    */
   authorTag?: string
+  /** 角色的 testID */
   authorTagTestID?: string
   /**
    * 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距）
    */
   quote?: JSX.Element
-  /** 当前句。传入后切换时保留相同的描边宽度 */
+  /** 选中（通话转写里正播到的一句、定位到的一句）：底色加深一档，描一圈控件边。会切换的气泡一直给布尔值，描边的位置先留好，切换时不挪字 */
+  selected?: boolean
+  /** @deprecated 用 `selected` */
   current?: boolean
-  /** 提供时可用鼠标、Return 或 Space 激活 */
+  /** 给了气泡就是按钮：悬停、按下变深，鼠标、Return、Space 都能激活 */
   onPress?: () => void
+  /** 读屏名；给了 onPress 时写清是哪一句，不给时读里面的文字 */
   accessibilityLabel?: string
+  /** 气泡的悬停提示；不给时，没写出时间的气泡提示 `timeTooltip` */
   tooltip?: string
-  /**
-   * 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位，
-   * 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色
-   */
+  /** @deprecated 用 `tone`：不再收颜色类 */
   borderClass?: string
   /** 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 */
   time?: string
@@ -62,21 +87,26 @@ export type ChatBubbleProps = {
   timePlacement?: 'header' | 'beside'
   /** 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 */
   timeTooltip?: string
+  /** 时间的 testID */
   timeTestID?: string
   /** 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 */
   status?: JSX.Element
+  /** 最外层的布局类（外边距、self），不改颜色 */
+  class?: string
+  /** 气泡面的 testID；组头是 `${testID}-header`，描边是 `${testID}-ring` */
   testID?: string
   /**
    * 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。
    * 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层
    */
   wrapSurface?: (surface: JSX.Element, layoutClass: string) => JSX.Element
+  /** 正文、图片或附件；文字颜色用 `chatTextClass(side, selected)` */
   children: JSX.Element
 }
 
-/** 气泡里文字的颜色：我方跟随 bubble-self 底，当前句用普通前景。variant 保留给调用方传，各变体的字都直接排在气泡底上 */
-export function chatTextClass(side: ChatSide, current = false, _variant?: ChatBubbleProps['variant']): string {
-  if (side !== 'outgoing' || current) return 'text-foreground'
+/** 气泡里文字的颜色：我方跟随 bubble-self 底，选中的气泡用普通前景。variant 保留给调用方传，各变体的字都直接排在气泡底上 */
+export function chatTextClass(side: ChatSide, selected = false, _variant?: ChatBubbleProps['variant']): string {
+  if (side !== 'outgoing' || selected) return 'text-foreground'
   return 'text-bubble-self-foreground'
 }
 
@@ -133,23 +163,28 @@ export function ChatBubble(props: ChatBubbleProps) {
   // 组头：组首，或不成组（first、last 都没给）的单独一条；组内其余气泡不写
   const headed = () => props.first === true || (props.first === undefined && props.last === undefined)
   const showHeader = () => headed() && !!(props.author || (props.time && !beside()))
-  // 自定义描边：沿气泡边画一圈不占位的框（compact 自带描边，直接换颜色）
-  const ring = () => (variant() === 'compact' || props.current ? '' : (props.borderClass ?? ''))
+  const selected = () => props.selected ?? props.current
+  const toneBorder = () => (props.tone ? TONE_BORDER[props.tone] : props.borderClass ?? '')
+  // 描边：沿气泡边画一圈不占位的框（compact 自带描边，直接换颜色）
+  const ring = () => (variant() === 'compact' || selected() ? '' : toneBorder())
   const border = () => {
     // 选中（可选的气泡）：1pt control-border 勾出整个气泡，底色比悬停深一档（2026-11-27 组件交互复评）
-    if (props.current) return 'border border-control-border'
-    if (variant() === 'compact') return `border ${props.borderClass ?? 'border-border'}`
-    return props.current !== undefined ? 'border border-transparent' : ''
+    if (selected()) return 'border border-control-border'
+    if (variant() === 'compact') return `border ${toneBorder() || 'border-border'}`
+    return selected() !== undefined ? 'border border-transparent' : ''
   }
-  const fill = () => (props.current ? 'bg-secondary-pressed' : outgoing() ? 'bg-bubble-self' : 'bg-bubble-other')
+  const fill = () => (selected() ? 'bg-secondary-pressed' : outgoing() ? 'bg-bubble-self' : 'bg-bubble-other')
   const corners = (outset = 0) => variant() === 'compact'
     ? { borderRadius: COMPACT_RADIUS + outset }
     : bubbleCorners(outgoing(), props.first, props.last, outset)
-  const mediaCorners = () => props.quote ? { ...corners(), borderTopLeftRadius: 0, borderTopRightRadius: 0 } : corners()
+  // 插槽只建一次（slot.ts）
+  const quoted = slot(() => props.quote)
+  const status = slot(() => props.status)
+  const mediaCorners = () => present(quoted()) ? { ...corners(), borderTopLeftRadius: 0, borderTopRightRadius: 0 } : corners()
   const liftedByMenu = IOS && !!props.wrapSurface
   const shape = () => {
     // 焦点环和定位圈都在气泡外，不能被过渡轮廓裁掉。
-    if (props.last === undefined || variant() === 'compact' || props.onPress || props.current !== undefined
+    if (props.last === undefined || variant() === 'compact' || props.onPress || selected() !== undefined
       || locate?.flash() || ring() || reduceMotion() || liftedByMenu) return corners()
     return { ...corners(), ...bubbleJoin(outgoing(), props.last) }
   }
@@ -175,9 +210,7 @@ export function ChatBubble(props: ChatBubbleProps) {
       <If when={props.author}>
         {(author) => (
           <View class="flex-row items-center gap-1 min-w-0 shrink">
-            <Text testID={props.authorTestID} class={`${TEXT_SIZE.small} font-medium text-foreground truncate shrink min-w-0`}>
-              {author()}
-            </Text>
+            <ClippedText testID={props.authorTestID} class={`${TEXT_SIZE.small} font-medium text-foreground shrink min-w-0`} text={author()} />
             <If when={props.authorTag}>
               {(tag) => <SeparatedText testID={props.authorTagTestID} leading class={`${TEXT_SIZE.small} shrink-0 text-muted-foreground`} parts={[tag()]} />}
             </If>
@@ -188,19 +221,29 @@ export function ChatBubble(props: ChatBubbleProps) {
     </View>
   )
   const quote = (pad: string) => (
-    <If when={props.quote}>
-      <View class={`self-stretch mb-2 ${pad}`}>{props.quote}</View>
+    <If when={present(quoted())}>
+      <View class={`self-stretch mb-2 ${pad}`}>{quoted() as JSX.Element}</View>
     </If>
   )
   // 没有写出时间的气泡：悬停气泡看完整时间
   const tip = () => props.tooltip ?? (showHeader() || beside() ? undefined : props.timeTooltip)
+  // 能点的气泡：悬停、按下在气泡底上叠一层，和菜单以外的行同两档；图片气泡叠在图片上。描边在框里，圆角跟着小 1
+  const feedback = () => (
+    <If when={props.onPress}>
+      <View
+        class={`absolute inset-0 ${TRANSITION.color} group-hover/bubble:bg-hover-tint group-active/bubble:bg-selected-tint`}
+        style={{ ...corners(border() ? -1 : 0), pointerEvents: 'none' }}
+      />
+    </If>
+  )
   const surfaceView = () => (
     <View testID={props.testID} ref={(node) => locate?.bubbleRef?.(node)} role={props.onPress ? 'button' : undefined}
       focusable={props.onPress ? true : undefined} accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={props.current === undefined ? undefined : { selected: props.current }}
+      accessibilityState={selected() === undefined ? undefined : { selected: selected() }}
       tooltip={textTooltip(tip())} onPress={props.onPress}
       style={shape()}
-      class={`relative ${SURFACE_LAYOUT} ${surface()} ${border()} ${props.onPress ? `${FOCUS_RING} ${POINTER}` : ''}`}>
+      class={`relative ${SURFACE_LAYOUT} ${surface()} ${border()} ${props.onPress ? `group/bubble ${FOCUS_OUTLINE} ${POINTER}` : ''}`}>
+      <If when={variant() !== 'media'}>{feedback()}</If>
       <If when={variant() === 'media'}>
         {quote(`${BUBBLE_PX} ${TOUCH ? 'mt-2.5' : 'mt-2'}`)}
         <View
@@ -209,15 +252,16 @@ export function ChatBubble(props: ChatBubbleProps) {
         >
           {props.children}
           {/* 让浅色截图和页面底分开，描边不占图片尺寸，也不挡预览操作。 */}
-          <View class="absolute inset-0 border border-border/60" style={{ ...mediaCorners(), pointerEvents: 'none' }} />
+          <View class="absolute inset-0 border border-border" style={{ ...mediaCorners(), pointerEvents: 'none' }} />
         </View>
+        {feedback()}
       </If>
       <If when={variant() !== 'media'}>
         {quote('')}
         <View class="min-w-0 max-w-full">{props.children}</View>
       </If>
       <If when={locate?.flash()}>
-        <LocateRing testID={locate?.testID()} hug corners={corners(2)} />
+        <LocateRing testID={locate?.testID()} hug corners={corners(LOCATE_OUTSET)} />
       </If>
       <If when={ring()}>
         <View testID={props.testID ? `${props.testID}-ring` : undefined} class={`absolute border ${ring()}`} style={{ ...corners(), left: 0, right: 0, top: 0, bottom: 0, pointerEvents: 'none' }} />
@@ -225,18 +269,18 @@ export function ChatBubble(props: ChatBubbleProps) {
     </View>
   )
   return (
-    <View class="min-w-0 max-w-full" classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
+    <View class={`min-w-0 max-w-full ${props.class ?? ''}`} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
       <If when={showHeader()}>{header()}</If>
       <View class="relative flex-row items-end gap-1.5 min-w-0 max-w-full" classList={{ 'flex-row-reverse': !outgoing() }}>
         {/* 时间、送达状态在气泡朝消息区中间的一侧，不进气泡；在单行气泡高的盒子里居中贴底，对着气泡最后一行 */}
-        <If when={props.status || (beside() && props.time)}>
+        <If when={present(status()) || (beside() && props.time)}>
           <View
             class="shrink-0 flex-row items-center gap-1.5"
             classList={{ 'flex-row-reverse': !outgoing(), 'absolute bottom-0': outsideAside(), 'pr-1.5': outsideAside() && outgoing(), 'pl-1.5': outsideAside() && !outgoing() }}
             style={{ height: BUBBLE_LINE_BOX, right: outsideAside() && outgoing() ? '100%' : undefined, left: outsideAside() && !outgoing() ? '100%' : undefined }}
           >
             <If when={beside()}>{stamp()}</If>
-            {props.status}
+            {status() as JSX.Element}
           </View>
         </If>
         {props.wrapSurface ? props.wrapSurface(surfaceView(), SURFACE_LAYOUT) : surfaceView()}

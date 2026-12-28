@@ -12,7 +12,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 
 ## Usage
 
-Pass the main line as an array of parts, which the component separates with separator dots; join the meta with joinRecordParts (parts are joined with the locale’s comma); put the status in status (Tag dot) and expand one item at a time.
+Pass title and meta as arrays of parts; the component draws separator dots between them. joinRecordParts is only for building accessibilityLabel, joined with the locale’s comma since dots can’t be read out. Put the status in status (Tag dot) and expand one item at a time.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -51,7 +51,7 @@ export function RecordDisclosureUsage() {
           summary={call.summary}
           status={<Tag variant="dot" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
           expanded={open() === call.id}
-          onToggle={() => open.set(open() === call.id ? null : call.id)}
+          onPress={() => open.set(open() === call.id ? null : call.id)}
         >
           <Text testID={`record-detail-${call.id}`} class={`${TEXT_SIZE.small} text-foreground`}>
             The recording, transcript and notes go here.
@@ -67,7 +67,7 @@ export function RecordDisclosureUsage() {
 
 ### Wait for data
 
-pending: while the details are on their way the item stays closed and the chevron turns into a loader, then it opens at full height in one go instead of growing a skeleton first.
+loading: while the details are on their way the item stays closed and the chevron turns into a loader, then it opens at full height in one go instead of growing a skeleton first.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -83,9 +83,9 @@ export function RecordDisclosurePending() {
         pendingTestID="record-pending-loader"
         title={['12-07 11:20', 'Inbound']}
         status={<Tag variant="dot" tone="success" label="Connected" />}
-        pending={!ready()}
+        loading={!ready()}
         expanded={expanded()}
-        onToggle={() => {
+        onPress={() => {
           expanded.update((v) => !v)
           if (expanded()) setTimeout(() => ready.set(true), 600)
         }}
@@ -116,7 +116,7 @@ export function RecordDisclosurePending() {
 
 - Use it for every record in one list, expanding one at a time
 - Write time, type and channel on the main line and duration and agent on the meta line
-- Pass pending when the content has to load
+- Pass loading when the content has to load
 
 **Don’t**
 
@@ -130,21 +130,23 @@ export function RecordDisclosurePending() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `expanded` * | `boolean` | — |  |
-| `onToggle` * | `() => void` | — |  |
-| `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点 |
-| `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
-| `meta` | `PartedText \| JSX.Element` | — | 主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放 |
-| `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
-| `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
-| `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
-| `accessibilityLabel` | `string` | — | 头部的读屏名；不给时读行内文字 |
-| `testID` | `string` | — |  |
-| `toggleTestID` | `string` | — | 头部（展开按钮）的 testID |
-| `pendingTestID` | `string` | — | 加载图标的 testID |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `class` | `string` | — |  |
-| `classList` | `Record<string, boolean \| null \| undefined>` | — |  |
+| `expanded` * | `boolean` | — | Whether it is expanded now, kept by the caller. |
+| `onPress` | `() => void` | — | Called when the header is pressed: expand or collapse. |
+| `onToggle` | `() => void` | — | Deprecated. Use `onPress`. |
+| `title` * | `readonly RecordPart[] \| JSX.Element` | — | Main line: an array of parts is drawn as small text in the foreground color and regular weight, separated by dots (time, type, channel), with empty parts removed and each part truncating on its own. Pass a node for custom content such as a copyable ticket number. |
+| `status` | `JSX.Element` | — | Status at the end of the row (`Tag variant="dot"`), to the left of the chevron. It does not shrink. |
+| `meta` | `PartedText \| JSX.Element` | — | Metadata under the main line (duration, agent): a string or array of parts is truncated to one line in the muted caption color, with parts joined by dots; a node is placed as is. |
+| `summary` | `string \| JSX.Element` | — | Summary (note, request): a string is truncated to one line in the secondary color (lighter than the main line, darker than the metadata); a node is placed as is. |
+| `loading` | `boolean` | — | The expanded content is waiting for data: stays collapsed, the chevron at the end of the row becomes a loading icon and the screen reader hears it is busy. When the data arrives it expands in one step. |
+| `pending` | `boolean` | — | Deprecated. Use `loading`. |
+| `children` | `JSX.Element` | — | Expanded content: mounted on first expand and kept after collapsing (the player and scroll position survive). |
+| `accessibilityLabel` | `string` | — | Accessible name of the header. Without it the text in the row is read. |
+| `testID` | `string` | — | Test identifier. |
+| `toggleTestID` | `string` | — | Test identifier for the header (the expand button). |
+| `pendingTestID` | `string` | — | Test identifier for the loading icon. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the root node, to scroll to this record. |
+| `class` | `string` | — | Layout classes for the root. |
+| `classList` | `Record<string, boolean \| null \| undefined>` | — | Layout classes added by condition. |
 
 \* required
 

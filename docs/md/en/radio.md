@@ -20,8 +20,8 @@ export function RadioUsage() {
   const notify = signal<'yes' | 'no'>('yes')
   return (
     <RadioGroup direction="row" accessibilityLabel="Notify the customer">
-      <RadioRow variant="inline" label="Yes" checked={notify() === 'yes'} onSelect={() => notify.set('yes')} />
-      <RadioRow variant="inline" label="No" checked={notify() === 'no'} onSelect={() => notify.set('no')} />
+      <RadioRow variant="inline" label="Yes" checked={notify() === 'yes'} onChange={() => notify.set('yes')} />
+      <RadioRow variant="inline" label="No" checked={notify() === 'no'} onChange={() => notify.set('no')} />
     </RadioGroup>
   )
 }
@@ -31,7 +31,7 @@ export function RadioUsage() {
 
 ### Full rows
 
-With the default variant, the whole row is pressable and gets a fill on hover, which suits a vertical group of settings; disabled options drop to 40% and the keyboard skips them.
+With the default variant, the whole row is pressable and gets a fill on hover, which suits a vertical group of settings; disabled options drop to 40%, arrow keys skip them, and the reason is in the name.
 
 Phone: With the default variant the whole row is tappable, for a vertical group of settings; disabled options drop to 40%.
 
@@ -42,11 +42,11 @@ import { RadioGroup, RadioRow, TOUCH } from 'nacre-ui'
 export function RadioRows() {
   const mode = signal<'auto' | 'agent' | 'leader'>('agent')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-lg border border-border p-1'}`}>
+    <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full rounded-xl border border-border p-1.25'}`}>
       <RadioGroup accessibilityLabel="Assignment method">
-        <RadioRow label="Auto-assign" checked={mode() === 'auto'} onSelect={() => mode.set('auto')} />
-        <RadioRow label="Specific agent" checked={mode() === 'agent'} onSelect={() => mode.set('agent')} />
-        <RadioRow label="Transfer to supervisor (no permission)" checked={mode() === 'leader'} onSelect={() => mode.set('leader')} disabled />
+        <RadioRow label="Auto-assign" checked={mode() === 'auto'} onChange={() => mode.set('auto')} />
+        <RadioRow label="Specific agent" checked={mode() === 'agent'} onChange={() => mode.set('agent')} />
+        <RadioRow label="Transfer to supervisor (no permission)" checked={mode() === 'leader'} onChange={() => mode.set('leader')} disabled />
       </RadioGroup>
     </View>
   )
@@ -55,7 +55,7 @@ export function RadioRows() {
 
 ### With a description
 
-children replace the default text with a title plus a one-line description; label is still the screen reader name. For candidate lists with many rows, add selectedTint so the selected row gets the selection fill.
+children replace the default text with a title plus a one-line description; label is still the screen reader name. For candidate lists with many rows, use variant="tinted" so the selected row keeps a light fill.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -66,12 +66,12 @@ export function RadioWithDescription() {
   return (
     <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full'}`}>
       <RadioGroup accessibilityLabel="New chat intake">
-        <RadioRow label="Accept now" checked={reply() === 'now'} onSelect={() => reply.set('now')} selectedTint>
-          <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>Accept now</Text>
+        <RadioRow label="Accept now" checked={reply() === 'now'} onChange={() => reply.set('now')} variant="tinted">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>Accept now</Text>
           <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>Assign directly when an agent is free</Text>
         </RadioRow>
-        <RadioRow label="Queue" checked={reply() === 'queue'} onSelect={() => reply.set('queue')} selectedTint>
-          <Text class={`${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-foreground`}>Queue</Text>
+        <RadioRow label="Queue" checked={reply() === 'queue'} onChange={() => reply.set('queue')} variant="tinted">
+          <Text class={`${TEXT_SIZE.body} text-foreground`}>Queue</Text>
           <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>Queue by priority; turn into a message on timeout</Text>
         </RadioRow>
       </RadioGroup>
@@ -100,7 +100,7 @@ export function RadioMarkOnly() {
 
 ### Theme cards (ThemePicker)
 
-Three cards side by side for light, dark and system: a small window preview on top (it has to show the scheme not in use, so it reads the raw values of both default palettes; accent swaps in the current skin’s primary), with icon, name and radio mark below. It is one radio group, so arrow keys move between cards.
+Three cards side by side for light, dark and system: a small window preview on top in the current skin’s colors, with icon and name below; the selected one gets a check in the preview’s top-right corner. The scheme not in use has to be drawn too: the built-in skins are recognized, and a skin of your own passes both sets through colors. It is one radio group, so arrow keys move between cards.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -125,7 +125,7 @@ export function ThemePickerExample() {
 
 ### Language cards (LanguagePicker)
 
-Radio cards for the interface language, behaving like ThemePicker: a small chat window on top with one incoming and one outgoing bubble written in that language, then the language’s own name with a faint glyph at the end of that line, and its name in the current interface language in gray below (optional; when left out the line stays empty and the cards keep the same height). The caller passes the sentences, names and glyphs. Four cards sit in a row when they fit, otherwise two columns; arrow keys move between cards.
+Radio cards for the interface language, behaving like ThemePicker: a small chat window on top with one incoming and one outgoing bubble written in that language, then the language’s own name with a faint glyph at the end of that line, and its name in the current interface language in gray below; leave it out when it would repeat the name, and the name is centered in that space so the cards keep the same height. The selected card gets the same corner check as ThemePicker. The caller passes the sentences, names and glyphs. Four cards sit in a row when they fit, otherwise two columns; arrow keys move between cards.
 
 ```tsx
 import { signal } from 'nsh'
@@ -152,14 +152,14 @@ export function LanguagePickerExample() {
 
 ### Color swatches (SwatchPicker)
 
-A row of 20-point swatches; the selected one gets a ring in its own color and a white check. Names are in the tooltip and the screen reader name. For choices people pick by color, such as an accent color or a tag color.
+A row of 23-point swatches with a thin edge, so colors close to the background still show; the selected one gets a foreground ring 1 point away and a check that turns black or white to suit the swatch. Names are in the tooltip and the screen reader name. For choices people pick by color, such as an accent color or a tag color.
 
 ```tsx
 import { signal } from 'nsh'
 import { SwatchPicker } from 'nacre-ui'
 
 export function SwatchPickerExample() {
-  const value = signal<'teal' | 'violet' | 'ink'>('violet')
+  const value = signal<'teal' | 'violet' | 'ink' | 'sand'>('violet')
   return (
     <SwatchPicker
       testID="demo-swatch"
@@ -168,10 +168,55 @@ export function SwatchPickerExample() {
         { value: 'teal', label: 'Teal', color: '#00a3a3' },
         { value: 'violet', label: 'Violet', color: '#6e56cf' },
         { value: 'ink', label: 'Ink', color: '#18181b' },
+        { value: 'sand', label: 'Sand', color: '#f2e8cf' },
       ]}
       value={value()}
       onChange={(next) => value.set(next)}
     />
+  )
+}
+```
+
+### Disabled pickers
+
+The whole group drops to 40%, leaves the Tab order and stops reacting to hover and press; say why next to it.
+
+```tsx
+import { Text, View } from 'nsh'
+import { LanguagePicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+
+export function PickersDisabled() {
+  return (
+    <View class="w-140 max-w-full gap-4">
+      <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>Appearance is set by your administrator and can’t be changed here</Text>
+      <ThemePicker
+        disabled
+        accessibilityLabel="Appearance, locked"
+        labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
+        value="dark"
+        onChange={() => {}}
+      />
+      <LanguagePicker
+        disabled
+        accessibilityLabel="Interface language, locked"
+        options={[
+          { value: 'zh-HK', label: '繁體中文', glyph: '繁', sample: { incoming: '你好，在嗎？', outgoing: '在的，請講' } },
+          { value: 'en', label: 'English', glyph: 'Aa', sample: { incoming: 'Hi there', outgoing: 'Sure thing' } },
+        ]}
+        value="zh-HK"
+        onChange={() => {}}
+      />
+      <SwatchPicker
+        disabled
+        accessibilityLabel="Accent color, locked"
+        options={[
+          { value: 'teal', label: 'Teal', color: '#00a3a3' },
+          { value: 'violet', label: 'Violet', color: '#6e56cf' },
+        ]}
+        value="teal"
+        onChange={() => {}}
+      />
+    </View>
   )
 }
 ```
@@ -209,11 +254,11 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `accessibilityLabel` | `string` | — |  |
-| `direction` | `'row' \| 'column'` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `accessibilityLabel` | `string` | — | Name of this group (“Handling mode”), which the screen reader says first on entering the group. Required when there is no visible label beside it. |
+| `direction` | `'row' \| 'column'` | `'column'` | Arrangement. column puts one item per line, stacked; row lays them out horizontally and wraps when they do not fit (inline ones such as “Yes / No”). |
+| `class` | `string` | — | Layout classes (width, margin, spacing between items). |
+| `testID` | `string` | — | Test identifier, placed on the group. |
+| `children` | `JSX.Element` | — | The `RadioRow` items of the group. Other content can go between them. |
 
 \* required
 
@@ -221,16 +266,17 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `onSelect` * | `() => void` | — |  |
-| `label` * | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `variant` | `'default' \| 'inline'` | `'default'` | default 整行：行有内边距、悬停有底，焦点环内描；inline 只有圆点 + 文字，不画行底与内边距，焦点环外描（一行并排的「是 / 否」） |
-| `inline` | `boolean` | — | 已弃用，改用 `variant="inline"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。 |
-| `selectedTint` | `boolean` | — | Fill the whole selected row with the selection tint, for candidate lists where many rows share a screen and the choice must stand out. Without it only the radio dot changes. |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `checked` * | `boolean` | — | Whether it is selected, kept by the caller. |
+| `onChange` | `(checked: boolean) => void` | — | Called when this item is selected, always with true. Pressing an already selected item does not call it. |
+| `onSelect` | `() => void` | — | Deprecated. Use `onChange`. |
+| `label` * | `string` | — | Visible text after the dot, also the accessible name. When children is given it is only the accessible name. |
+| `disabled` | `boolean` | — | Cannot be selected: the whole row fades to 40%, the arrow keys skip it and it does not respond to hover or press. Write the reason beside it. |
+| `variant` | `'default' \| 'tinted' \| 'inline'` | `'default'` | default is a full row with padding, for a vertical list. tinted keeps a light fill on the selected row, for long lists where the choice must stand out. inline hugs its text, for “Yes / No” laid out in a row. |
+| `inline` | `boolean` | — | Deprecated. Use `variant="inline"`. |
+| `selectedTint` | `boolean` | — | Deprecated. Use variant="tinted". When both are given, variant wins. |
+| `testID` | `string` | — | Test identifier, placed on the whole row. |
+| `class` | `string` | — | Layout classes (width, margin, flex). |
+| `children` | `JSX.Element` | — | Content placed after the dot instead of label (name with description). Without it label is shown. |
 
 \* required
 
@@ -238,7 +284,7 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
+| `checked` * | `boolean` | — | Selected: the ring and the center dot switch to the primary color. |
 
 \* required
 
@@ -246,12 +292,15 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `ThemeChoice` | — |  |
-| `onChange` * | `(value: ThemeChoice) => void` | — |  |
-| `labels` * | `Record<ThemeChoice, string>` | — | 三张卡的名字（库不碰 i18n） |
-| `accessibilityLabel` * | `string` | — | 整组的读屏名 |
-| `accent` | `{ light: string; dark: string }` | — | 预览里那颗主按钮的颜色（当前皮肤的浅 / 深主色）；不给用默认主题的 primary |
-| `testID` | `string` | — |  |
+| `value` * | `ThemeChoice` | — | Selected appearance, kept by the caller. |
+| `onChange` * | `(value: ThemeChoice) => void` | — | Called when another card is selected. Changing and saving the appearance are up to the caller. |
+| `labels` * | `Record<ThemeChoice, string>` | — | Names on the three cards, also their accessible names (the component ships no copy). |
+| `accessibilityLabel` * | `string` | — | Accessible name of the whole group (“Appearance”). |
+| `disabled` | `boolean` | — | The whole group cannot be selected: it fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `colors` | `{ light: SkinColors; dark: SkinColors }` | — | Both the light and dark color sets of the current skin; pass the theme’s `cssVars` directly. The preview has to draw the set not in use too. The built-in skins are matched automatically and need nothing; pass it only for a skin you made yourself. |
+| `accent` | `{ light: string; dark: string }` | — | Deprecated. Use `colors`. |
+| `class` | `string` | — | Layout classes (width, margin). |
+| `testID` | `string` | — | Test identifier, placed on the group. The three cards are `${testID}-light`, `-dark` and `-system`, in that order. |
 
 \* required
 
@@ -259,11 +308,13 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` * | `readonly LanguageOption<T>[]` | — |  |
-| `value` * | `T` | — |  |
-| `onChange` * | `(value: T) => void` | — |  |
-| `accessibilityLabel` * | `string` | — | 整组的读屏名 |
-| `testID` | `string` | — |  |
+| `options` * | `readonly LanguageOption<T>[]` | — | Available languages, in display order. They sit in one row when they fit, each at least 128 wide; otherwise they are arranged in two columns. |
+| `value` * | `T` | — | Selected language, kept by the caller. |
+| `onChange` * | `(value: T) => void` | — | Called when another card is selected. Changing the interface language is up to the caller. |
+| `accessibilityLabel` * | `string` | — | Accessible name of the whole group (“Interface language”). |
+| `disabled` | `boolean` | — | The whole group cannot be selected: it fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `class` | `string` | — | Layout classes (width, margin). Fills the width by default. |
+| `testID` | `string` | — | Test identifier, placed on the group. Each card is `${testID}-${value}`. |
 
 \* required
 
@@ -271,11 +322,13 @@ export function SwatchPickerExample() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` * | `readonly SwatchOption<T>[]` | — |  |
-| `value` * | `T` | — |  |
-| `onChange` * | `(value: T) => void` | — |  |
-| `accessibilityLabel` * | `string` | — |  |
-| `testID` | `string` | — |  |
+| `options` * | `readonly SwatchOption<T>[]` | — | Available colors, in display order. |
+| `value` * | `T` | — | Selected color, kept by the caller. |
+| `onChange` * | `(value: T) => void` | — | Called when another swatch is selected. |
+| `accessibilityLabel` * | `string` | — | Accessible name of the whole group (“Accent color”). |
+| `disabled` | `boolean` | — | The whole group cannot be selected: it fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `class` | `string` | — | Layout classes (margin, self alignment). |
+| `testID` | `string` | — | Test identifier, placed on the group. Each swatch is `${testID}-${value}`. |
 
 \* required
 

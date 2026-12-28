@@ -1,4 +1,4 @@
-import { View, signal, untracked } from 'nsh'
+import { signal, untracked } from 'nsh'
 import type { Accessor, Signal, ViewRef } from 'nsh'
 import { Alert } from './Alert'
 import { CheckRow } from './Choice'
@@ -191,6 +191,27 @@ export const operationOf = (options: ConfirmAction & ConfirmHooks & Pick<Operati
   rowAction: options.rowAction,
 })
 
+/** 最近问出口的一次确认：还在等人回答是 true */
+let latest: Accessor<boolean> | undefined
+
+/** 问一次确认。`asking` 从问出口到有了回答都是 true，中间在执行 onConfirm 时是 false */
+export async function whileAsking<T>(ask: (asking: Signal<boolean>) => Promise<T>): Promise<T> {
+  const asking = signal(true)
+  latest = asking
+  try {
+    return await ask(asking)
+  } finally {
+    asking.set(false)
+  }
+}
+
+/** 执行 `action`；它一上来就问了一句的，把「还在等人回答」一起交回。先等过别的再问的认不出来，照样算在执行 */
+export function spotAsking<T>(action: () => T): { result: T; asking?: Accessor<boolean> } {
+  const before = latest
+  const result = action()
+  return { result, asking: latest === before ? undefined : latest }
+}
+
 export type ConfirmRequest = {
   /** 取消或点了第三个按钮；在等接口时不生效 */
   settle(answer: ConfirmAnswer | null): void
@@ -202,8 +223,8 @@ export type ConfirmRequest = {
   ownsKeyboard(): boolean
 }
 
-/** `window` 是弹出确认的窗口：换成别的确认之后才失败，提示也出在这个窗口 */
-export function createConfirmRequest(options: ConfirmAction & ConfirmHooks, operation: Operation, window: OverlayWindow, flow: ConfirmFlow, resolve: (answer: ConfirmAnswer | null) => void): ConfirmRequest {
+/** `window` 是弹出确认的窗口：换成别的确认之后才失败，提示也出在这个窗口。`asking` 见 `whileAsking` */
+export function createConfirmRequest(options: ConfirmAction & ConfirmHooks, operation: Operation, window: OverlayWindow, flow: ConfirmFlow, asking: Signal<boolean>, resolve: (answer: ConfirmAnswer | null) => void): ConfirmRequest {
   let settled = false
   let running = false
   let abandoned = false
@@ -227,6 +248,7 @@ export function createConfirmRequest(options: ConfirmAction & ConfirmHooks, oper
     async confirm(checked) {
       if (settled || running) return
       running = true
+      asking.set(false)
       try {
         const executed = !options.onConfirm || (await execute(operation, () => options.onConfirm?.(checked)))
         finish(executed ? { action: 'confirm', checked } : null)
@@ -236,13 +258,15 @@ export function createConfirmRequest(options: ConfirmAction & ConfirmHooks, oper
         finish(null)
       } finally {
         running = false
+        // 失败了还留着：又在等人决定重试还是取消
+        if (!settled) asking.set(true)
       }
     },
     ownsKeyboard,
   }
 }
 
-/** 正文下面的勾选项与失败原因；重试期间原因留着变淡，高度不跳 */
+/** 正文下面的勾选项与失败原因；重试期间原因照样留着，高度不跳，有没有在跑看确认钮的转圈 */
 export function ConfirmDetails(props: { flow: ConfirmFlow; checkbox?: ConfirmCheckbox; size: 'xs' | 'sm'; testID?: string }) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   return (
@@ -253,11 +277,7 @@ export function ConfirmDetails(props: { flow: ConfirmFlow; checkbox?: ConfirmChe
         )}
       </If>
       <If when={props.flow.error()}>
-        {(reason) => (
-          <View classList={{ 'opacity-50': props.flow.busy() }}>
-            <Alert testID={id('error')} tone="destructive" size={props.size}>{reason()}</Alert>
-          </View>
-        )}
+        {(reason) => <Alert testID={id('error')} tone="destructive" size={props.size}>{reason()}</Alert>}
       </If>
     </>
   )

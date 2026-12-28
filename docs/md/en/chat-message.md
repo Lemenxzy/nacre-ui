@@ -29,7 +29,7 @@ export function ChatMessageUsage() {
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
-  const read = () => <ChatDeliveryIndicator size="sm" status="read" label="Read" />
+  const read = () => <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="Read" />
   const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} />
   const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
     <ChatMessage side={side} first last afterSeparator={afterSeparator} avatar={avatarOf(side)}>
@@ -62,15 +62,15 @@ export function ChatMessageUsage() {
         </ChatBubble>
       </ChatMessage>
       {TOUCH
-        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        ? <LongPressMenu variant="inverse" items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
         : questionRow()}
       <ChatMessage testID="demo-chat-out-1" side="outgoing" first avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} />}>
-        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label="Read" />}>
+        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" accessibilityLabel="Read" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Results usually come out the evening before listing</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" last pending>
-        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" label="Sending" />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" last loading>
+        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" accessibilityLabel="Sending" />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>I’ll send you the link shortly</Text>
         </ChatBubble>
       </ChatMessage>
@@ -99,7 +99,7 @@ export function ChatMessageArrival() {
   const me = () => 'Me'
   return (
     <View class="w-full">
-      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Lin Jiayi" />}>
         <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
             Your address is up to date.
@@ -139,7 +139,7 @@ import { Avatar, TEXT_SIZE } from 'nacre-ui'
 import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageTimes() {
-  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label="Read" />
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" accessibilityLabel="Read" />
   const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
     <View testID="demo-times" class="w-full pb-4">
@@ -166,46 +166,143 @@ export function ChatMessageTimes() {
 
 ### Seekable current line
 
-In a call transcript, use compact and current to identify the playing line. Activate a bubble with a pointer, Return or Space. Switching lines preserves the border width.
+In a call transcript, use compact and selected to identify the playing line. Keep passing selected={false} to the others so the text stays put when the line changes. A bubble with onPress works with a pointer, Return or Space, and darkens on hover and press.
 
 Phone: Tap to select the current line. The compact bubble keeps a 1pt border.
 
 ```tsx
-import { Text, signal } from 'nsh'
+import { Text, View, signal } from 'nsh'
 import { TEXT_SIZE } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatCurrentBubble() {
-  const current = signal(false)
-  const label = () => 'I will check the record'
+  const playing = signal(1)
+  const lines = (): { side: 'incoming' | 'outgoing'; text: string }[] => [
+    { side: 'incoming', text: 'My deposit hasn’t arrived' },
+    { side: 'outgoing', text: 'I will check the record' },
+    { side: 'incoming', text: 'Thank you' },
+  ]
   return (
-    <ChatBubble testID="demo-current-bubble" side="outgoing" variant="compact" current={current()}
-      accessibilityLabel={label()} onPress={() => current.update((value) => !value)}>
-      <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing', current())}`}>{label()}</Text>
-    </ChatBubble>
+    <View class="w-full max-w-105 gap-2">
+      <Each of={lines()} key={(_, index) => index}>
+        {(line, index) => (
+          <ChatBubble testID={`demo-current-bubble-${index()}`} class={line().side === 'outgoing' ? 'self-end' : 'self-start'} side={line().side} variant="compact" selected={playing() === index()}
+            accessibilityLabel={line().text} onPress={() => playing.set(index())}>
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass(line().side, playing() === index())}`}>{line().text}</Text>
+          </ChatBubble>
+        )}
+      </Each>
+    </View>
   )
 }
 ```
 
 ### Bubble surfaces
 
-The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop bubbles use 14pt horizontal padding and 16pt corners, tightening to 6pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use borderClass to flag a bubble without moving its content.
+The filled variant uses a neutral surface for incoming messages and a subtle theme tint for replies. Desktop bubbles use 14pt horizontal padding and 16pt corners, tightening to 6pt where consecutive bubbles meet on the sender side. Use attachment for files, audio, video and other rich content. The media variant clips a single image to the edges of the bubble. Place a quote above the message or image. Use tone to outline a bubble without moving its content, and add a tag that says what the color means.
 
 Phone: On touch devices a single line has a 44pt bubble with an 18pt radius. Adjacent corners use 8pt. Use chatTextClass(side) for the text.
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre-ui'
+import { Icon, MediaButton, TEXT_SIZE, Tag } from 'nacre-ui'
 import { ChatBubble, ChatDeliveryIndicator, chatTextClass } from 'nacre-ui/chat'
 
 export function ChatMessageBubbles() {
-  const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
+  const customer = () => 'Chen Zhiyuan'
+  const me = () => 'Me'
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author="Chen Zhiyuan">{text('incoming', 'Incoming, neutral, on the left')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label="Read" />}>{text('outgoing', 'Outgoing, theme tint on the right')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', 'Custom outline')}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', 'attachment, card inside the bubble', 'attachment')}</ChatBubble>
+    <View class="flex-row flex-wrap items-start gap-x-6 gap-y-5 p-3">
+      <ChatBubble testID="demo-bubble-in" side="incoming" author={customer()} time="10:42">
+        {text('incoming', 'What do I need to open an account?')}
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" author={me()} time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="Read" />}>
+        {text('outgoing', 'Your ID and proof of address')}
+      </ChatBubble>
+      <View class="items-end gap-1">
+        <ChatBubble testID="demo-bubble-border" side="outgoing" tone="warning" author={me()} time="10:44">
+          {text('outgoing', 'This fund is guaranteed')}
+        </ChatBubble>
+        <Tag label="Promised returns" tone="warning" size="sm" />
+      </View>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" author={customer()} time="10:45">
+        <View class="flex-row items-center gap-2">
+          <Icon name="file" size={20} color="muted-foreground" />
+          <View>
+            <Text class={`${TEXT_SIZE.body} text-foreground`}>Proof of address.pdf</Text>
+            <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>1.2 MB</Text>
+          </View>
+        </View>
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-media" variant="media" side="incoming" author={customer()} time="10:46">
+        <MediaButton testID="demo-bubble-image" radius="none" width={160} height={96} accessibilityLabel="Bank statement.png" onPress={() => {}}>
+          <View class="w-full h-full bg-chart-1" />
+        </MediaButton>
+      </ChatBubble>
+    </View>
+  )
+}
+```
+
+### Failures, translations and tags
+
+A failed message turns its status into a retry button and explains the reason in below. When it can’t be sent again the status is just an icon that can’t be pressed, with the reason in accessibilityLabel and below. Translations also go in below, quality tags in footer, and actions beside the bubble in leading.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { Avatar, Icon, IconButton, TEXT_SIZE, Tag } from 'nacre-ui'
+import { ChatBubble, ChatDeliveryIndicator, ChatMessage, chatTextClass } from 'nacre-ui/chat'
+
+export function ChatMessageParts() {
+  const customer = () => 'Chen Zhiyuan'
+  const agent = () => 'Lin Jiayi'
+  const assistant = () => 'Bridge'
+  const translated = signal(true)
+  const status = signal<'failed' | 'sending' | 'sent'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('sending')
+    timer = setTimeout(() => status.set('sent'), 900)
+  }
+  const label = () => (status() === 'failed'
+    ? 'Not sent. The network was lost'
+    : status() === 'sending' ? 'Sending' : 'Sent')
+  const expired = () => 'The file has expired and can’t be sent again'
+  const body = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  const note = (s: string, tone = 'text-muted-foreground', gap = 'mt-1') => <Text class={`${TEXT_SIZE.caption} ${tone} ${gap}`}>{s}</Text>
+  return (
+    <View testID="demo-parts" class="w-full pb-4">
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={assistant()} />}
+        footer={<View class="mt-1"><Tag testID="demo-parts-tag" label="Needs review" tone="warning" size="sm" /></View>}>
+        <ChatBubble testID="demo-parts-ai" side="outgoing" first last tone="warning" author={assistant()} authorTag="AI" time="10:40">
+          {body('outgoing', 'Deposits usually arrive the same day')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" first last avatar={<Avatar size={32} name={customer()} />}
+        leading={<IconButton testID="demo-parts-translate" size="xs" icon="translate" expanded={translated()} label="Translation" onPress={() => translated.set(!translated())} />}
+        below={<If when={translated()}>{note('Translation: I sent it yesterday and it hasn’t arrived')}</If>}>
+        <ChatBubble testID="demo-parts-translated" side="incoming" first last author={customer()} time="10:42">
+          {body('incoming', 'Ich habe es gestern überwiesen, es ist noch nicht da')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-failed" side="outgoing" first loading={status() === 'sending'} avatar={<Avatar size={32} name={agent()} />}
+        below={<If when={status() === 'failed'}>{note(label(), 'text-destructive-text', 'mt-1 mb-1')}</If>}>
+        <ChatBubble side="outgoing" first author="Me" time="10:43"
+          status={<ChatDeliveryIndicator testID="demo-parts-status" size="sm" status={status()} accessibilityLabel={label()} retryLabel="Retry" onRetry={retry} />}>
+          {body('outgoing', 'Let me check this transfer')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-expired" side="outgoing" last below={note(expired(), 'text-destructive-text')}>
+        <ChatBubble side="outgoing" last variant="attachment"
+          status={<ChatDeliveryIndicator testID="demo-parts-expired-status" size="sm" status="failed" retryDisabled accessibilityLabel={expired()} />}>
+          <View class="flex-row items-center gap-2">
+            <Icon name="file" size={16} color="bubble-self-foreground" />
+            {body('outgoing', 'Transfer guide.pdf')}
+          </View>
+        </ChatBubble>
+      </ChatMessage>
     </View>
   )
 }
@@ -224,7 +321,7 @@ export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
     <View class="w-full max-w-105">
-      <ChatBubble side="incoming" first>
+      <ChatBubble side="incoming" first last>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
           open={open()}
@@ -243,47 +340,6 @@ export function ChatMessageCollapsible() {
 }
 ```
 
-### Delivery and retry
-
-Sending shows a loader, sent a single check, delivered two gray checks and read two checks in bubble-self-accent. A red warning marks a failed send. It can be activated when onRetry is provided and retry is enabled.
-
-```tsx
-import { Text, View, signal } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre-ui'
-import { ChatDeliveryIndicator } from 'nacre-ui/chat'
-import type { ChatDeliveryStatus } from 'nacre-ui/chat'
-
-export function ChatMessageDelivery() {
-  const retried = signal(0)
-  const label = (status: ChatDeliveryStatus) =>
-    status === 'sending' ? 'Sending' : status === 'sent' ? 'Sent' : status === 'delivered' ? 'Delivered' : 'Read'
-  const states: ChatDeliveryStatus[] = ['sending', 'sent', 'delivered', 'read']
-  return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      {states.map((status) => (
-        <View class="flex-row items-center gap-1.5">
-          <ChatDeliveryIndicator testID={`demo-delivery-${status}`} status={status} label={label(status)} />
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label(status)}</Text>
-        </View>
-      ))}
-      <View class="flex-row items-center gap-1.5">
-        <ChatDeliveryIndicator
-          testID="demo-delivery-failed"
-          status="failed"
-          label="Not sent"
-          retryLabel="Retry"
-          onRetry={() => retried.update((n) => n + 1)}
-        />
-        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Retry ${retried()}`}</Text>
-      </View>
-      <Button size="xs" variant="ghost" onPress={() => retried.set(0)}>
-        Reset
-      </Button>
-    </View>
-  )
-}
-```
-
 ## Keyboard
 
 | Key | Action |
@@ -295,8 +351,8 @@ export function ChatMessageDelivery() {
 ## Accessibility
 
 - Give a focusable row an accessibilityLabel that identifies the message.
-- Delivery states announce label. When retry is available, the button uses retryLabel if provided.
-- Pass animate only when mounting newly arrived messages. Reduce Motion suppresses their entrance.
+- Delivery states announce accessibilityLabel, including why a message can’t be sent again. When retry is available, the button uses retryLabel if provided.
+- Pass animate only when mounting newly arrived messages. With Reduce Motion on, they fade in over 80ms without moving.
 
 ## Do / Don’t
 
@@ -318,34 +374,36 @@ export function ChatMessageDelivery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 |
-| `last` | `boolean` | — | 一组的最后一条。把同样的 first 和 last 传给 ChatBubble，控制相邻处的圆角 |
-| `afterSeparator` | `boolean` | — | 紧跟在分隔（日期、未读提示、居中的系统行）之后：分隔自带上方留白，这里只补 6，不再叠组间距 |
-| `avatar` | `JSX.Element` | — | 头像（只在 first 时画）：对方在左、我方在右，顶边与组头（名字、时间那一行）对齐（GoMyDesk）。 组内每条都按头像列宽留出同样的边距，气泡外缘对齐。桌面和手机两侧都画，自己的就是自己的头像 |
-| `avatarSize` | `number` | `32` | 头像列宽，默认 32；0 不留头像列（只读的窄消息流），气泡贴内边距 |
-| `actions` | `JSX.Element` | — | 悬停工具条里的操作（xs IconButton，只放图标钮：时间在组头或气泡旁、送达状态在气泡旁，不进工具条）：贴在气泡外侧（对方在右、我方在左），贴气泡底、对着气泡最后一行，排在气泡旁的时间和送达状态外侧（「工具条 18:06 ✓✓ 气泡」一条）； 浮在气泡外侧的空白里，不占位、不挪动任何东西。只在 actionsVisible 时挂载，挂上后量一次：消息区太窄、外侧放不下就不出（操作走右键菜单） |
-| `actionsVisible` | `boolean` | — | 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 |
-| `actionsTestID` | `string` | — |  |
-| `compact` | `boolean` | — | 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 |
-| `leading` | `JSX.Element` | — | 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status |
-| `children` * | `JSX.Element` | — | 气泡（ChatBubble）或撤回占位这类替代内容 |
-| `below` | `JSX.Element` | — | 气泡下方、页脚上方（译文、发送失败说明） |
-| `footer` | `JSX.Element` | — | 最下一行（质检标签这类挂在消息上的标记） |
-| `pending` | `boolean` | — | 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 |
-| `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 |
-| `animate` | `boolean` | — | 新到的消息播一次入场（MOTION.bubble），历史、补页、格子复用都传 false。只在挂载时读一次 |
-| `inset` | `number` | `16` | 左右内边距，默认 16（与输入区对齐时由应用给） |
-| `testID` | `string` | — |  |
-| `accessibilityLabel` | `string` | — | 整行可聚焦时的读屏名（如「林嘉怡 的消息」） |
-| `focusable` | `boolean` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `bubbleRef` | `(node: ViewRef) => void` | — | 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 |
-| `onHoverChange` | `(hovered: boolean) => void` | — |  |
-| `onContextMenu` | `(e: ContextMenuEvent) => void` | — |  |
-| `onLongPress` | `() => void` | — | 触控端长按（消息菜单的操作表）；桌面不给 |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
+| `side` * | `ChatSide` | — | Whose message: incoming is the other party on the left, outgoing is ours on the right. |
+| `first` | `boolean` | — | First of a group: leaves a group gap of 16 above, and the avatar is drawn beside it, top-aligned with the group header. Later messages in the group are only 4 apart. |
+| `last` | `boolean` | — | Last of a group. Pass the same first and last to ChatBubble to control the corners where messages meet. |
+| `afterSeparator` | `boolean` | — | Directly after a separator (date, unread marker, centered system row): the separator has its own space above, so only 6 is added here, without the group gap on top. |
+| `avatar` | `JSX.Element` | — | Avatar (drawn only when first): the other party’s on the left and ours on the right, its top aligned with the group header (the name and time row) (GoMyDesk). Every message in the group reserves the same margin for the avatar column, so the bubbles’ outer edges line up. Drawn on both sides on desktop and phones; your own is your own avatar. |
+| `avatarSize` | `number` | `32` | Width of the avatar column. Defaults to 32. 0 reserves no avatar column (read-only narrow message lists), and bubbles sit against the padding. |
+| `actions` | `JSX.Element` | — | Actions in the hover toolbar (xs IconButton, icon buttons only: the time is in the group header or beside the bubble and the delivery status is beside the bubble, so neither goes in the toolbar): placed outside the bubble (on the right for the other party, on the left for ours), at the bubble’s bottom and level with its last line, outside the time and delivery status beside the bubble (one line of “toolbar 18:06 ✓✓ bubble”). It floats in the blank space outside the bubble, taking no space and moving nothing. Mounted only while actionsVisible and measured once after mounting: if the message area is too narrow to fit it outside, it is not shown (use the context menu). |
+| `actionsVisible` | `boolean` | — | Whether the toolbar is shown (hover, keyboard focus, translation in progress), decided by the app. |
+| `actionsTestID` | `string` | — | testID of the hover toolbar. |
+| `compact` | `boolean` | — | Narrow message list (service records in the right pane): no toolbar (use the context menu), and the time and delivery status beside the bubble go into the margin on the opposite side so the bubble is not squeezed. |
+| `leading` | `JSX.Element` | — | Extra content to the left of the bubble (an xs icon button or a checkbox), centered on the last line. The other party’s bubble moves over to the right, and the translation and footer below move with it. For delivery, failure and retry, always use the status of ChatBubble. |
+| `children` * | `JSX.Element` | — | The bubble (ChatBubble), or replacement content such as a recalled-message placeholder. |
+| `below` | `JSX.Element` | — | Below the bubble and above the footer (translation, send failure explanation). |
+| `footer` | `JSX.Element` | — | Bottom row (marks attached to the message, such as quality-check tags). |
+| `loading` | `boolean` | — | Sending: the screen reader announces busy. The visual comes from the ChatDeliveryIndicator beside the bubble. |
+| `pending` | `boolean` | — | Deprecated. Use `loading`. |
+| `highlighted` | `'flash' \| 'current' \| 'hit' \| null` | — | Jumped to (flash): a brand-colored ring fades in and out around the bubble; current search hit (current) and other hits (hit): background on the whole row. |
+| `animate` | `boolean` | — | Play the entrance once for a newly arrived message (MOTION.bubble). Pass false for history, backfilled pages and reused cells. Read only once, on mount. |
+| `inset` | `number` | — | Left and right padding. Defaults to 16 (the app supplies it to align with the composer). |
+| `class` | `string` | — | Layout classes for the root (margin). They don’t change colors. |
+| `testID` | `string` | — | testID of the whole row. The ring shown when jumping to it is `${testID}-locate`. |
+| `accessibilityLabel` | `string` | — | Accessible name when the whole row is focusable (such as “Message from Jamie Lin”). |
+| `focusable` | `boolean` | — | Whether the keyboard can stop on the whole row (only then do the toolbar appear and shortcuts work). Also give `accessibilityLabel`. |
+| `viewRef` | `(node: ViewRef) => void` | — | View of the whole row, for jumping to a message and returning focus. |
+| `bubbleRef` | `(node: ViewRef) => void` | — | Touch: view of the bubble part (without the row’s spacing and avatar), which the long-press menu keeps lit and opens against. Not passed on desktop. |
+| `onHoverChange` | `(hovered: boolean) => void` | — | The pointer enters or leaves the area of the bubble and toolbar: the app uses it to decide `actionsVisible`. |
+| `onContextMenu` | `(e: ContextMenuEvent) => void` | — | Right click: the app opens this message’s menu at `e.pagePosition`. |
+| `onLongPress` | `() => void` | — | Long press on touch (action sheet of the message menu). Not passed on desktop. |
+| `onFocus` | `() => void` | — | The whole row received keyboard focus. |
+| `onBlur` | `() => void` | — | The whole row lost keyboard focus. |
 
 \* required
 
@@ -353,28 +411,31 @@ export function ChatMessageDelivery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `side` * | `ChatSide` | — |  |
-| `first` | `boolean` | — | 在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头 |
-| `last` | `boolean` | — |  |
-| `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角 |
-| `author` | `string` | — | 组头里的名字（正文色、中等字重），在气泡外上方；只在组首给。自己发的由应用写「我」 |
-| `authorTestID` | `string` | — |  |
-| `authorTag` | `string` | — | 名字后的发送方角色，名字与角色之间画分隔圆点（名字、圆点、AI）：只给靠位置分不出来的角色（AI、系统这类和坐席同在我方一侧、不是真人坐席的）， 客户、坐席由位置区分。只跟着 author 显示；角色由应用按发送方枚举给，不按名字推断 |
-| `authorTagTestID` | `string` | — |  |
-| `quote` | `JSX.Element` | — | 引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距） |
-| `current` | `boolean` | — | 当前句。传入后切换时保留相同的描边宽度 |
-| `onPress` | `() => void` | — | 提供时可用鼠标、Return 或 Space 激活 |
-| `accessibilityLabel` | `string` | — |  |
-| `tooltip` | `string` | — |  |
-| `borderClass` | `string` | `'border-border'` | 自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色 |
-| `time` | `string` | — | 时间（应用格式化，如「18:06」），写在哪由 timePlacement 定 |
-| `timePlacement` | `'header' \| 'beside'` | — | header（默认）写在组头里，只有组首显示，组内其余气泡悬停看 timeTooltip； beside 每条都写在气泡外、朝消息区中间的一侧，对着气泡最后一行，我方排在送达状态外侧（「18:06 ✓✓ 气泡」），组头只留名字 |
-| `timeTooltip` | `string` | — | 完整时间（含秒）：时间的悬停提示；气泡没有写出时间时，悬停气泡本身就提示它 |
-| `timeTestID` | `string` | — |  |
-| `status` | `JSX.Element` | — | 送达状态（ChatDeliveryIndicator size="sm"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息 |
-| `testID` | `string` | — |  |
-| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | 包住气泡面（不含组头、气泡旁的时间和送达状态）的一层，给长按菜单这类要以气泡本身为对象的包装用：iOS 系统上下文菜单只浮起气泡、按气泡的圆角裁剪，名字和时间不跟着浮起。 包装要把收到的 class（气泡面在行里的伸缩约束）放到自己最外层 |
-| `children` * | `JSX.Element` | — |  |
+| `side` * | `ChatSide` | — | Whose message: incoming is the other party, outgoing is ours. Decides the background, text color and which side has the tighter corners. |
+| `first` | `boolean` | — | First of a group: writes the group header above the bubble (name; time according to timePlacement), which the other bubbles in the group omit. Adjacent messages tighten the corner on the sender’s side. With neither first nor last, it is a standalone message with all corners full, and it also writes the header. |
+| `last` | `boolean` | — | Last of a group: the bottom corner on the sender’s side is restored to full. |
+| `variant` | `'filled' \| 'attachment' \| 'compact' \| 'media'` | `'filled'` | filled (default) is the left and right bubbles: the other party uses the neutral bubble-other background, ours uses the skin’s light or dark bubble-self; the message list has no background color. attachment holds file rows, audio, video and card messages: same background and padding as filled, with the content as the bubble content itself (no nested card). compact reduces vertical padding and keeps a 1 pt border. media stretches a single image to the bubble edges and shares the grouped corners with body text. |
+| `tone` | `ChatBubbleTone` | `'neutral'` | Tone of the ring: drawn around the bubble edge, taking no space and not changing the bubble size, so a late result causes no reflow (compact already has a border, so only its color changes). Besides color, text must say what it is (put quality-check tags in the footer of ChatMessage). |
+| `author` | `string` | — | Name in the group header (body text color, medium weight), above the bubble. Give it only at the start of a group. For your own messages the app writes “Me”. |
+| `authorTestID` | `string` | — | testID of the name in the group header. |
+| `authorTag` | `string` | — | Sender role after the name, with a separator dot between them (name, dot, AI): give it only for roles that position cannot tell apart (AI, system and the like, which sit on our side with agents but are not human agents); customers and agents are told apart by position. Shown only along with author. The app supplies the role from the sender enum, not inferred from the name. |
+| `authorTagTestID` | `string` | — | testID of the role. |
+| `quote` | `JSX.Element` | — | Quote block (ChatReplyReference): above the body, on its own row, filling the bubble’s content width. Omit it when there is no quote (passing it leaves a gap to the body). |
+| `selected` | `boolean` | — | Selected (the line now playing in a call transcript, or the one jumped to): the background goes one step darker, with a control-colored ring. Always pass a boolean to bubbles that can toggle, so room for the ring is reserved and the text does not shift. |
+| `current` | `boolean` | — | Deprecated. Use `selected`. |
+| `onPress` | `() => void` | — | When given, the bubble is a button: it darkens on hover and press, and the mouse, Return and Space activate it. |
+| `accessibilityLabel` | `string` | — | Accessible name. With onPress, say which line it is; without it, the text inside is read. |
+| `tooltip` | `string` | — | Tooltip of the bubble. Without it, a bubble with no written time shows `timeTooltip`. |
+| `borderClass` | `string` | — | Deprecated. Use `tone`. |
+| `time` | `string` | — | Time, formatted by the app (such as “18:06”). timePlacement decides where it is written. |
+| `timePlacement` | `'header' \| 'beside'` | — | header (default) writes it in the group header, shown only on the first of a group, and the other bubbles show timeTooltip on hover. beside writes it outside every bubble, on the side facing the middle of the message area, level with the bubble’s last line; on our side it sits outside the delivery status (“18:06 ✓✓ bubble”), and the group header keeps only the name. |
+| `timeTooltip` | `string` | — | Full time (with seconds): the tooltip of the time. When the bubble has no written time, hovering the bubble itself shows it. |
+| `timeTestID` | `string` | — | testID of the time. |
+| `status` | `JSX.Element` | — | Delivery status (`ChatDeliveryIndicator size="sm"`), outside the bubble on the side facing the middle of the message area, level with the bubble’s last line. Only for our messages. |
+| `class` | `string` | — | Layout classes for the outermost element (margin, self). They don’t change colors. |
+| `testID` | `string` | — | testID of the bubble surface. The group header is `${testID}-header` and the ring is `${testID}-ring`. |
+| `wrapSurface` | `(surface: JSX.Element, layoutClass: string) => JSX.Element` | — | A layer wrapping the bubble surface (without the group header, or the time and delivery status beside the bubble), for wrappers that must act on the bubble itself, such as a long-press menu: the iOS system context menu lifts only the bubble and clips to its corner radius, leaving the name and time in place. The wrapper must put the class it receives (the flex constraints of the bubble surface in the row) on its own outermost element. |
+| `children` * | `JSX.Element` | — | Body text, image or attachment. For the text color use `chatTextClass(side, selected)`. |
 
 \* required
 
@@ -382,13 +443,15 @@ export function ChatMessageDelivery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `status` * | `ChatDeliveryStatus` | — |  |
-| `label` * | `string` | — | 状态说明（读屏名与悬停提示）：「发送中」「已发送」「已读」；失败时是失败原因 |
-| `onRetry` | `() => void` | — | 失败时点了重发；不给或 retryDisabled 时不可点，但红色标识仍是实色（不跟着淡到 40%） |
-| `retryDisabled` | `boolean` | — |  |
-| `retryLabel` | `string` | — | 可重试时的读屏名，如「重试」。未设置或不可重试时读 label |
-| `size` | `'sm' \| 'md'` | — | sm 用在气泡旁（ChatBubble status，气泡内侧对着最后一行，图标 14）；默认 md（图标 16） |
-| `testID` | `string` | — |  |
+| `status` * | `ChatDeliveryStatus` | — | Delivery status, one glyph each: sending is a spinner, sent a single check, delivered a double check, read a check in a filled circle, failed a red exclamation mark. |
+| `accessibilityLabel` | `string` | — | Description of the status, used as the accessible name and tooltip: “Sending”, “Sent”, “Read”. On failure, give the reason. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `onRetry` | `() => void` | — | Resend was pressed after a failure: it is a button only when this is given, otherwise just an icon. |
+| `retryDisabled` | `boolean` | — | Failed and cannot be resent this time (the message expired, or no permission): drawn as an icon that cannot be pressed, with the reason in `accessibilityLabel`. |
+| `retryLabel` | `string` | — | Accessible name when resending is possible, such as “Try again”. Without it, `accessibilityLabel` is read. |
+| `size` | `'sm' \| 'md'` | `'md'` | sm is for beside a bubble (the status of ChatBubble: icon 14, occupying a 16 square, 20 on phones); md is for standalone use (icon 16, occupying a 20 square). The size does not change with the status. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change colors. |
+| `testID` | `string` | — | Test identifier for the root. |
 
 \* required
 
@@ -396,14 +459,15 @@ export function ChatMessageDelivery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 是否展开（受控：应用按消息 key 记住，列表复用格子时不丢） |
-| `onOpenChange` * | `(open: boolean) => void` | — |  |
-| `maxHeight` | `number` | `240` | 收起时最多露出的高度（pt），默认 240（约 12 行正文）；内容不超过它就不出「展开」 |
-| `showMoreLabel` * | `string` | — | 「展开全文」 |
-| `showLessLabel` * | `string` | — | 「收起」 |
-| `side` | `ChatSide` | — | 所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传 |
-| `testID` | `string` | — | 根节点；切换钮是 `${testID}-toggle` |
-| `children` * | `JSX.Element` | — | 正文（纯文本或 Markdown 视图）；不放图片与附件 |
+| `open` * | `boolean` | — | Whether it is expanded (controlled: the app remembers it by message key, so it is not lost when the list reuses cells). |
+| `onOpenChange` * | `(open: boolean) => void` | — | Expand or collapse was pressed: write the new value back to `open`. |
+| `maxHeight` | `number` | `240` | Maximum height shown when collapsed (pt). Defaults to 240 (about 12 lines of body text). Content no taller than this gets no Show more. |
+| `showMoreLabel` * | `string` | — | “Show more”. |
+| `showLessLabel` * | `string` | — | “Show less”. |
+| `side` | `ChatSide` | — | Side of the containing bubble: for outgoing (our solid bubble) the toggle follows the bubble foreground color, since the secondary color is hard to read on a solid fill. Omit it outside a bubble. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change colors. |
+| `testID` | `string` | — | Root. The toggle is `${testID}-toggle`. |
+| `children` * | `JSX.Element` | — | Body (plain text or a Markdown view). Don’t put images or attachments here. |
 
 \* required
 

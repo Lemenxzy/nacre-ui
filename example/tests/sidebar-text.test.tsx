@@ -1,4 +1,4 @@
-// 二级导航的纯文字行、行尾的数量与外链标记、整栏收起（Sidebar collapsedAs="hidden"）；组件覆盖登记在 sidebar-account.test.tsx
+// 二级导航的纯文字行、行尾的数量与外链标记、整栏收起（Sidebar variant="hidden"）；组件覆盖登记在 sidebar-account.test.tsx
 import type { App } from 'nsh/test'
 import { expect, open, test } from 'nsh/test'
 

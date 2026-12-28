@@ -27,7 +27,7 @@ export function ChoiceChipUsage() {
           )}
         </Each>
       </View>
-      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('已选', 'Selected', '選択済み', '已選')} ${picked().length}`}</Text>
+      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${tx('已选', 'Selected', '選択済み', '已選')} ${picked().length}`}</Text>
     </View>
   )
 }
@@ -35,6 +35,8 @@ export function ChoiceChipUsage() {
 export function ChoiceChipStates() {
   const on = signal(true)
   const off = signal(false)
+  const small = signal(true)
+  const idle = signal(false)
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-1.5">
@@ -44,9 +46,10 @@ export function ChoiceChipStates() {
         <ChoiceChip testID="choice-sm-disabled-on" label={tx('交易', 'Trading', '取引', '交易')} checked disabled onChange={() => {}} />
       </View>
       <View class="flex-row flex-wrap items-center gap-1.5">
-        <ChoiceChip size="xs" label={tx('开户', 'Account opening', '口座開設', '開戶')} checked onChange={() => {}} />
-        <ChoiceChip size="xs" label={tx('入金', 'Deposit', '入金', '入金')} checked={false} onChange={() => {}} />
+        <ChoiceChip testID="choice-xs-on" size="xs" label={tx('开户', 'Account opening', '口座開設', '開戶')} checked={small()} onChange={(next) => small.set(next)} />
+        <ChoiceChip testID="choice-xs-off" size="xs" label={tx('入金', 'Deposit', '入金', '入金')} checked={idle()} onChange={(next) => idle.set(next)} />
         <ChoiceChip size="xs" label={tx('出金', 'Withdrawal', '出金', '出金')} checked={false} disabled onChange={() => {}} />
+        <ChoiceChip size="xs" label={tx('交易', 'Trading', '取引', '交易')} checked disabled onChange={() => {}} />
       </View>
     </View>
   )

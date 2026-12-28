@@ -1,30 +1,40 @@
-import { List, Text, View, cleanup, colorScheme, computed, effect, signal, token, untracked } from 'nsh'
+import { List, Text, View, cleanup, computed, effect, signal, untracked } from 'nsh'
 import type { JSX, ListRef, Signal, ViewRef } from 'nsh'
 import { useActive, useWindowKeymap } from './Activity'
-import { SurfaceToneContext } from './cardSurface'
+import { SurfaceToneContext, surfaceFill } from './cardSurface'
 import { Divider } from './Divider'
+import { createFocusGroup } from './focusGroup'
+import { focusedField } from './focusMemory'
+import { followRow } from './followRow'
 import { ListRow } from './ListRow'
+import { useOverlayWindow } from './overlayWindow'
 import { RowSelectedContext } from './rowState'
-import { popupOpen } from './menu'
-import { scrollbarTheme } from './scrollbar'
+import { useCovered } from './menu'
+import { useScrollbar } from './scrollbar'
 import { TRANSITION } from './motionTokens'
 import { stuckShadow } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
+import { keyOf } from './table/rowIdentity'
 
 /** 一行要显示的东西；height 不给就用列表的 rowHeight（preview 布局按内容撑高） */
 export type SectionListRow = {
+  /** 读屏名；不给时读屏念行内文字 */
   accessibilityLabel?: string
   /** 行首头像、方向徽记；可以是条件渲染，没渲染出东西时不占位 */
   leading?: JSX.Element
   /** 行内容：在 renderRow 里现建（不要复用建好的元素），Highlight 才读得到这一行的选中态 */
   content: JSX.Element
+  /** 这一行自己的高；不给用列表的 `rowHeight` */
   height?: number
-  /** 行尾的独立操作（ListRow actions）：默认悬停或行内有焦点时浮在内容上 */
+  /** 行尾的独立操作（ListRow actions）：默认悬停或行内有焦点时浮在内容上。焦点在这一行时，Tab 先到它们，再走出列表 */
   actions?: JSX.Element
   /** 最后一行信息（跟进人、标签）：行尾操作排在它右侧，不盖上面的时间和正文。只用于按内容撑高的行 */
   footer?: JSX.Element
-  /** 行尾操作何时显现，同 ListRow：hover（默认）/ always 一直显示，内容给它让出宽度 */
+  /**
+   * 行尾操作何时显现，同 ListRow：`always` 一直显示，内容给它让出宽度
+   * @default 'hover'
+   */
   revealActions?: 'hover' | 'always'
   /** 悬停整行时的提示（ListRow tooltip），如完整时间 */
   tooltip?: string
@@ -38,21 +48,35 @@ export type SectionListHandle = {
   reveal: (index: number) => void
   /** 把焦点给这一行（下一拍，等格子建好） */
   focus: (index: number) => void
+  /** 直接跳回最顶上，不带动画 */
   scrollToTop: () => void
 }
 
 export type SectionListProps<T extends object> = {
+  /** 全部数据，按显示顺序。追加下一批时保留原来的对象，已经画出来的行不重画 */
   items: readonly T[]
+  /**
+   * 一条记录的标识：换了数据以后，当前行凭它找到原来那条，焦点也留在那一行。
+   * 不给时用记录的 id 字段；没有 id 字段的要给，否则后台一刷新就没有当前行了
+   */
+  rowKey?: (item: T) => string | number
+  /** 一项画成一行；滚到附近才调用 */
   renderRow: (item: T, index: number) => SectionListRow
   /** 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 */
   section?: (item: T) => string | undefined
-  /** fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 */
+  /**
+   * `fixed` 是等高行，左右内缩 8；`preview` 是按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线
+   * @default 'fixed'
+   */
   layout?: 'fixed' | 'preview'
   /** 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 */
   dividers?: boolean
-  /** 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 */
+  /**
+   * 行本体高；上下各留 2 的行间隔。preview 布局只用它估算滚动位置
+   * @default 72
+   */
   rowHeight?: number
-  /** 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 */
+  /** 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去。`keyScope` 是 focus 时，焦点离开列表就不画它的淡底，位置还记着 */
   active?: Signal<number | null>
   /** 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 */
   opened?: number | null
@@ -60,28 +84,41 @@ export type SectionListProps<T extends object> = {
   checked?: (item: T, index: number) => boolean
   /** 单击、⏎（enter 为 true），以及 opened 非空时 ↑↓ 换行 */
   onOpen?: (item: T, index: number, enter: boolean) => void
+  /** 右键或 Shift+F10，`at` 是弹菜单的位置（窗口坐标）；勾选模式下不出 */
   onContextMenu?: (item: T, index: number, at: { x: number; y: number }) => void
   /** 滚到底附近，或键盘光标、打开的行走到离末尾 20 行以内时（hasMore 为 true）调用 */
   onLoadMore?: () => void
+  /** 后面还有没有；没有就不再调 `onLoadMore` */
   hasMore?: boolean
+  /** ↑ 已在第一行还往上按：上面有搜索框的，在这里把焦点交还给它 */
+  onMovePastStart?: () => void
   /** ↓ 已在最后一行还往下按：不自动追加、靠「加载更多」翻页的列表在这里取下一页，回来后把 opened 换到新页第一条 */
   onMovePastEnd?: () => void
   /** 列表末尾跟着滚动的内容：「加载更多」、加载下一页的骨架、失败重试 */
   footer?: JSX.Element
   /** 列表收起看不见：不跟着 opened 滚动；展开时滚到打开的那条 */
   hidden?: boolean
-  /** false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接 */
+  /**
+   * false 时不接 ↑↓ ⏎ Home End（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接
+   * @default true
+   */
   keyboard?: boolean
   /**
-   * ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键；
-   * page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件）
+   * ↑↓ ⏎ Home End 在哪儿生效。`focus`：焦点在列表的行上才接，同页放几个列表互不抢键；
+   * `page`：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件）
+   * @default 'focus'
    */
   keyScope?: 'focus' | 'page'
-  /** 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） */
+  /**
+   * 已弃用，传不传都一样：按下底和选中底是同一个颜色，换行时不会闪（同 `ListRow`）
+   * @deprecated 不用传
+   */
   selectOnPress?: boolean
+  /** 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 */
   handle?: (handle: SectionListHandle) => void
   /** 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` */
   testID?: string
+  /** 滚动区的布局类 */
   class?: string
 }
 
@@ -105,24 +142,24 @@ const TOP_SLACK = 1
 /**
  * 带吸顶组头的竖排列表（虚拟滚动）：记录、邮件、审批这类按天分组、可键盘浏览、滚到底追加的列表。
  * 组头吸住时下沿投浅影，停在原位画分隔线，两者交叉淡化；预览行之间也画分隔线，行有底色（悬停、选中、键盘当前行）时两侧隐去；组尾多留 12，组头离自己这组近。
- * 键盘：↑↓ 移动光标（行有焦点时焦点跟着走），⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条。
+ * 键盘：整个列表只占一个 Tab 停靠点，停在光标、打开的那一行，都没有就停在看得见的第一行；里面用 ↑↓、Home、End 移动光标
+ * （行有焦点时焦点跟着走），⏎ 打开；opened 非空时直接换打开的那条。
  */
 export function SectionList<T extends object>(props: SectionListProps<T>) {
   // 外面给的光标可能换一份（换数据源），每次都现读
   // 自己管光标时从打开的那条起步：一进来按 ↓ 就是下一条
   const own = signal<number | null>(untracked(() => (props.opened != null && props.opened >= 0 ? props.opened : null)))
   const cursor = () => props.active ?? own
+  const keyAt = (index: number | null | undefined) => {
+    const item = index == null ? undefined : untracked(() => props.items)[index]
+    return item && keyOf(item, props.rowKey)
+  }
+  followRow(() => props.items, cursor, (item) => keyOf(item, props.rowKey))
   const id = () => props.testID ?? 'section-list'
   const preview = () => props.layout === 'preview'
   const rowHeight = () => props.rowHeight ?? DEFAULT_ROW_HEIGHT
   // 吸顶的组头要垫实底盖住下面滚过的行：用列表所在的面（窗口底、抽屉与浮层的 popover、卡片），不写死窗口底
   const surface = SurfaceToneContext()
-  const headerFill = () => {
-    colorScheme()
-    const solid = (name: string) => `linear-gradient(${token(name as 'card') as string}, ${token(name as 'card') as string})`
-    // 半透明的面（fill-subtle）叠在窗口底上才是实色
-    return surface === 'background' ? solid('background') : `${solid(surface)}, ${solid('background')}`
-  }
 
   // 同一项、同一位置复用同一个条目：格子里的内容按条目身份重建，追加下一批时已显示的行不重画
   const cache = new WeakMap<T, RowItem<T>>()
@@ -183,6 +220,8 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   const rowFocused = signal(false)
   // 有焦点的那一行；它被回收（滚出、换结果）时收不到 blur，跟着清掉，免得默认作用域还在接键
   let focusedRow: ViewRef | null = null
+  /** 整个列表一个 Tab 停靠点：焦点在一行（或它行尾的操作）上时，Tab 停不到别的行 */
+  const stops = createFocusGroup<number>()
   const positionOf = (index: number) => untracked(items).findIndex((item) => item.kind === 'row' && item.index === index)
 
   const reveal = (index: number) => {
@@ -194,28 +233,40 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   }
   const focus = (index: number) => setTimeout(() => rowRefs.get(index)?.focus(), 0)
   props.handle?.({ reveal, focus, scrollToTop: () => list?.scrollToOffset({ offset: 0, animated: false }) })
+  const window = useOverlayWindow()
+  /** 换数据把带着焦点的那一行重建了：等新的行挂好，焦点还给当前行。人已经在输入框里打字、上面盖着浮层就不抢 */
+  const refocus = () => setTimeout(() => {
+    const at = untracked(() => cursor()())
+    if (at === null || focusedField(window) || untracked(covered)) return
+    if (!rowRefs.has(at)) reveal(at)
+    focus(at)
+  }, 0)
 
   const open = (index: number, enter = false) => {
     const item = untracked(() => props.items)[index]
     if (item !== undefined) props.onOpen?.(item, index, enter)
   }
 
-  // 点了别的行、要等确认（未保存的改动）才真换过来：换过来再给焦点，取消就留在原处
-  let pendingFocus: number | null = null
+  // 点了别的行、要等确认（未保存的改动）才真换过来：换过来再给焦点，取消就留在原处。等的是那一条，不是那个位置
+  let pendingFocus: unknown
   effect(() => {
     const opened = props.opened
-    if (pendingFocus === null || opened !== pendingFocus) return
-    pendingFocus = null
+    if (opened == null || pendingFocus === undefined || keyAt(opened) !== pendingFocus) return
+    pendingFocus = undefined
     untracked(() => focus(opened))
   })
   // 旁边翻到别的记录（详情里的「下一条」）时，键盘光标跟到打开的那条，↑↓ 从正在看的这条接着走；列表看得见就滚过去。
-  // 只跟变化，挂载时不动：换了结果、列表重建时 opened 可能还是旧下标
+  // 只跟变化，挂载时不动：换了结果、列表重建时 opened 可能还是旧下标。
+  // 后台刷新后打开的还是那一条、只是换了位置，不算翻到别的：不滚，免得正在看别处的人被拉回来
   let lastOpened = untracked(() => props.opened)
+  let openedKey = keyAt(lastOpened)
   effect(() => {
     const index = props.opened
     if (index === lastOpened) return
+    const before = openedKey
     lastOpened = index
-    if (index == null || index < 0) return
+    openedKey = keyAt(index)
+    if (index == null || index < 0 || (openedKey !== undefined && openedKey === before)) return
     untracked(() => {
       cursor().set(index)
       if (!props.hidden) reveal(index)
@@ -239,6 +290,30 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     return props.hidden && opened != null && opened >= 0 ? opened : cursor()()
   }
 
+  /** 看得见的第一行 */
+  const firstVisible = () => {
+    const row = untracked(items).slice(visible.first).find((item) => item.kind === 'row')
+    return row?.kind === 'row' ? row.index : 0
+  }
+  /** Tab 从外面落到了头一行或末一行：转到该停的那一行 */
+  const land = (index: number) => {
+    const at = untracked(start)
+    const target = at !== null && at >= 0 && at < untracked(() => props.items.length) ? at : firstVisible()
+    if (target === index) return
+    reveal(target)
+    focus(target)
+  }
+
+  const go = (next: number, current: number | null) => {
+    cursor().set(next)
+    reveal(next)
+    if (untracked(rowFocused)) focus(next)
+    if (untracked(() => (props.opened ?? -1) >= 0) && next !== current) open(next)
+  }
+  const jump = (to: 'first' | 'last') => {
+    const count = untracked(() => props.items.length)
+    if (count) go(to === 'first' ? 0 : count - 1, untracked(start))
+  }
   const move = (delta: number) => {
     const count = untracked(() => props.items.length)
     // 一条都没有（这一页全被筛掉）但后面还有：↓ 同样交给 onMovePastEnd 去取
@@ -251,11 +326,11 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       props.onMovePastEnd?.()
       return
     }
-    const next = current === null ? 0 : Math.max(0, Math.min(count - 1, current + delta))
-    cursor().set(next)
-    reveal(next)
-    if (untracked(rowFocused)) focus(next)
-    if (untracked(() => (props.opened ?? -1) >= 0) && next !== current) open(next)
+    if (delta < 0 && current === 0 && untracked(() => props.onMovePastStart) !== undefined) {
+      props.onMovePastStart?.()
+      return
+    }
+    go(current === null ? 0 : Math.max(0, Math.min(count - 1, current + delta)), current)
   }
 
   // 键盘光标、打开的行（详情里的「下一条」）走到末尾附近也追加：List 自己只看滚动位置
@@ -266,11 +341,13 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   })
 
   const windowActive = useActive()
+  const covered = useCovered()
+  const scrollbar = useScrollbar()
   const keys = useWindowKeymap()
   effect(() => {
-    if (props.keyboard === false || popupOpen() || !windowActive()) return
+    if (props.keyboard === false || covered() || !windowActive()) return
     if (props.keyScope !== 'page' && !rowFocused()) return
-    const arrows = keys.bind({ up: () => move(-1), down: () => move(1) }, { when: 'notEditing' })
+    const arrows = keys.bind({ up: () => move(-1), down: () => move(1), home: () => jump('first'), end: () => jump('last') }, { when: 'notEditing' })
     // ⏎ 只在行上优先于原生 onPress；焦点在工具栏时仍然按下按钮
     const enter = keys.bind('enter', () => {
       const index = untracked(start)
@@ -296,7 +373,7 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     return (
       <View class="relative">
         <View testID={stuck() ? `${id()}-pinned-section` : undefined} class={`absolute inset-0 ${TRANSITION.fade}`} classList={{ 'opacity-0': !stuck() }} style={{ boxShadow: stuckShadow() }} />
-        <View testID={`${id()}-section-${item.label}`} role="header" accessibilityLevel={3} class={`${textInset()} justify-center`} style={{ height: SECTION_HEIGHT, backgroundImage: headerFill() }}>
+        <View testID={`${id()}-section-${item.label}`} role="header" accessibilityLevel={3} class={`${textInset()} justify-center`} style={{ height: SECTION_HEIGHT, ...surfaceFill(surface) }}>
           <Text class={`${TEXT_SIZE.small} font-medium text-muted-foreground tabular-nums`}>{item.label}</Text>
         </View>
         {/* 线跟着组头，不归首行：归首行时一滚就被组头盖住，投影还没出来，中间断一拍 */}
@@ -309,7 +386,9 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   const selected = (row: Item<T> | undefined) =>
     row?.kind === 'row' && (props.checked ? props.checked(row.item, row.index) : props.opened === row.index)
   const hovered = signal<number | null>(null)
-  const filled = (row: Item<T> | undefined) => row?.kind === 'row' && (selected(row) || hovered() === row.index || cursor()() === row.index)
+  /** 光标那一行的淡底：方向键只在焦点在行上时管用的列表，焦点走了就不画，免得和悬停分不清 */
+  const marked = (index: number) => cursor()() === index && (props.keyScope === 'page' || rowFocused())
+  const filled = (row: Item<T> | undefined) => row?.kind === 'row' && (selected(row) || hovered() === row.index || marked(row.index))
   const rowView = (row: RowItem<T>, position: () => number) => {
     const view = props.renderRow(row.item, row.index)
     // leading 可能是条件渲染（<If> 返回取值函数，本身恒为真）：取到底再判断有没有，判断与渲染用同一份
@@ -317,8 +396,6 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     const hasLead = () => present(lead())
     const foot = slot(() => view.footer)
     const hasFoot = () => preview() && present(foot())
-    // 有 footer 的 ListRow 上内边少 2，补回来和没有 footer 的行对齐
-    const footTop = () => (hasFoot() ? 2 : 0)
     const contentLeft = () => (hasLead() ? LEAD_GAP_PAD : PREVIEW_PAD)
     // 线放在行间隙里，不改变滚动位置
     const previous = () => items()[position() - 1]
@@ -331,10 +408,20 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
         focusedRow = null
         rowFocused.set(false)
       }
+      // 滚出去回收的不算，那一行的数据没变
+      if (untracked(stops.current) === row.index && untracked(() => props.items)[row.index] !== row.item) refocus()
+      stops.leave(row.index)
       if (untracked(hovered) === row.index) hovered.set(null)
     })
     return (
-      <View class="relative py-0.5" classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup() }}>
+      <View
+        class="relative py-0.5"
+        classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup() }}
+        onFocusIn={() => {
+          if (stops.enter(row.index)) land(row.index)
+        }}
+        onFocusOut={() => stops.leave(row.index)}
+      >
         <If when={divided() && previous()?.kind === 'row'}>
           <View testID={`${id()}-divider-${row.index}`} class={`absolute top-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': filled(row) || filled(previous()) }}><Divider /></View>
         </If>
@@ -343,26 +430,26 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
           tooltip={view.tooltip}
           viewRef={(ref) => {
             node = ref
+            stops.attach(row.index, ref)
             rowRefs.set(row.index, ref)
           }}
-          focusable
+          focusable={stops.focusable(row.index) ?? true}
           accessibilityLabel={view.accessibilityLabel}
           height={view.height ?? (preview() ? undefined : rowHeight())}
           selected={selected(row)}
-          current={cursor()() === row.index && props.opened !== row.index}
-          selectOnPress={props.selectOnPress}
+          current={marked(row.index) && props.opened !== row.index}
           onHoverChange={(over) => {
             if (over) hovered.set(row.index)
             else if (untracked(hovered) === row.index) hovered.set(null)
           }}
           onPress={() => {
             cursor().set(row.index)
-            pendingFocus = null
+            pendingFocus = undefined
             open(row.index)
             // 点击后焦点可能还在别的控件上（分段、搜索框），方向键要从这一行接着走：焦点给它。
             // 换条要先确认时（异步），还开着别的那条就先不动焦点，真换过来再给
             if (props.opened == null || props.opened === row.index) node?.focus()
-            else pendingFocus = row.index
+            else pendingFocus = keyOf(row.item, props.rowKey)
           }}
           onContextMenu={(e) => {
             if (props.checked || !props.onContextMenu) return
@@ -379,11 +466,14 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
             if (focusedRow === node) focusedRow = null
             rowFocused.set(false)
           }}
-          leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD, paddingTop: footTop() }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
-          actions={view.actions}
+          leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
+          actions={view.actions === undefined ? undefined : (
+            // 焦点在别的行上时，藏着的操作不留在 Tab 序列里
+            <View class="flex-row items-center gap-1" classList={{ invisible: view.revealActions !== 'always' && stops.focusable(row.index) === false && hovered() !== row.index }}>{view.actions}</View>
+          )}
           revealActions={view.revealActions}
-          footer={hasFoot() ? <View class="flex-1 min-w-0 min-h-7 py-1 flex-row items-center" style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{foot() as JSX.Element}</View> : undefined}
-          content={preview() ? <View classList={{ 'py-0.5': !hasFoot(), 'pt-0.5': hasFoot() }} style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD, marginTop: footTop() }}>{view.content}</View> : view.content}
+          footer={hasFoot() ? <View class="flex-1 min-w-0 flex-row items-center" style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{foot() as JSX.Element}</View> : undefined}
+          content={preview() ? <View classList={{ 'py-0.5': !hasFoot(), 'pt-0.5': hasFoot() }} style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{view.content}</View> : view.content}
         />
       </View>
     )
@@ -394,7 +484,7 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       ref={(node) => (list = node)}
       testID={`${id()}-scroll`}
       smoothWheel
-      scrollbar={scrollbarTheme()}
+      scrollbar={scrollbar}
       each={items()}
       keyExtractor={(item) => (item.kind === 'section' ? item.key : `r:${item.index}`)}
       estimatedItemSize={rowHeight() + ROW_GAP}

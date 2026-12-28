@@ -1,12 +1,15 @@
 import { Button } from './Button'
 import { DropdownMenu } from './DropdownMenu'
+import { labelled } from './colon'
 import { TEXT_SIZE } from './textSize'
 
 /** 桌面标题的字号（与 TEXT_SIZE.body / title 同值），给菜单按它估最长选项的宽：换成长短不同的数据源时箭头和计数不挪（留宽只在桌面做，同 selectLike） */
 const titleFontSize = (size: TitleSelectProps<string>['size']) => (size === 'panel' ? 16 : 13)
 
 export type TitleSelectOption<T extends string> = {
+  /** 选中后交给 onChange 的值 */
   value: T
+  /** 标题和菜单行里显示的名字，要短到栏头放得下 */
   label: string
 }
 
@@ -20,8 +23,13 @@ export type TitleSelectProps<T extends string> = {
   options: readonly TitleSelectOption<T>[]
   /** 选了另一项才调；选当前项只收起菜单 */
   onChange: (value: T) => void
-  /** 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 */
+  /** 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」，冒号跟着它的语言走 */
   accessibilityLabel: string
+  /**
+   * 暂时不能切换（正在提交、没有权限看别的来源）：整体变淡，按了不展开
+   * @default false
+   */
+  disabled?: boolean
   /**
    * 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头）
    * @default 'pane'
@@ -36,8 +44,8 @@ export type TitleSelectProps<T extends string> = {
 /**
  * 标题即切换：栏头或筛选条最左显示「当前数据源 ⌄」，按下弹单选菜单（当前项打勾），换的是整份数据（在线 / 呼叫留言、热线），
  * 不是同一份数据的筛选（那用 Segmented）。参照 Xcode 的 Scheme、GitHub Desktop 的 Current Repository、Slack 的工作区标题。
- * 外观是标题：无底无边、悬停才出淡底，字号字重与栏头标题相同；按钮内边距向左让出去，文字仍和栏头内边对齐。
- * 菜单按下拉对齐铁规摆（DropdownMenu selectLike）
+ * 外观是标题：无底无边、悬停才出淡底，字号字重与栏头标题相同；左内边距和输入框一样是 13，向左让出去，文字仍和栏头内边对齐。
+ * 菜单按下拉对齐铁规摆（DropdownMenu selectLike）：标题和选项都离左缘 13，打开后在同一条竖线上
  */
 export function TitleSelect<T extends string>(props: TitleSelectProps<T>) {
   const current = () => props.options.find((option) => option.value === props.value)?.label ?? ''
@@ -61,13 +69,16 @@ export function TitleSelect<T extends string>(props: TitleSelectProps<T>) {
           labelTestID={props.testID ? `${props.testID}-label` : undefined}
           variant="ghost"
           size="sm"
+          // 名字太长放不下时从右边裁，标题左缘仍对齐栏头内边
+          align="start"
+          disabled={props.disabled}
           pressed={open()}
           expanded={open()}
-          accessibilityLabel={`${props.accessibilityLabel}：${current()}`}
+          accessibilityLabel={labelled(props.accessibilityLabel, current())}
           trailingIcon="chevron-down"
-          class={`-ml-(--control-px-sm) shrink min-w-0 ${props.class ?? ''}`}
+          class={`pl-(--field-px-sm) -ml-(--field-px-sm) shrink min-w-0 ${props.class ?? ''}`}
           // 字号放在按钮自己的文字上：套一层 16 号的 Text 会被按钮 12 号字的行高（16）夹住，下伸部被裁
-          labelClass={`${props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body} text-foreground`}
+          labelClass={`${props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body} font-semibold text-foreground`}
         >
           {/* 当前值暂时不在选项里（选项还在加载）时给不换行空格：文字节点不消失，最长选项的留宽还在、计数不往左挪 */}
           {current() || '\u00a0'}

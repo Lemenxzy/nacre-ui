@@ -134,7 +134,11 @@ test('行操作按记录认：两条记录用同一句话问，一条还在执�
   await send(app, { id: 'b' })
   await app.press('id:b-cancel')
   await gone(app, 'b')
-  expect(app.enabled('id:row-a-drop')).toBe(false)
+  // 执行中的只报忙、按了没反应；另一条照常
+  expect(app.accessibility('id:row-a-drop')?.busy).toBe(true)
+  await app.press('id:row-a-drop')
+  await app.wait(200)
+  expect(app.shows('id:drop-a-confirm')).toBe(false)
   await app.press('id:row-b-drop')
   await app.waitFor('id:drop-b-confirm')
   await app.wait(200)

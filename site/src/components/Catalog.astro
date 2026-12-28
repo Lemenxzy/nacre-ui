@@ -2,8 +2,8 @@
 import galleryData from '../../../docs/gallery.json'
 import { language } from '../language'
 import { componentLabel, groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
+import { NOTES } from '../../../example/gallery/tiles/notes'
 import TileArt from './TileArt.astro'
-import SepDot from './SepDot.astro'
 import '../styles/catalog.css'
 const { featured } = galleryData
 interface Props { interactive?: boolean }
@@ -12,7 +12,7 @@ const { en, url, t, groupName } = language(Astro.locals.starlightRoute.lang)
 const components = pages.filter(page => page.kind === 'component')
 const icons: Record<string, string> = {
   基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
-  列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat',
+  列表与查询: 'filter', 导航: 'arrow-right', 菜单: 'chevrons-up-down', 浮层: 'copy', 反馈: 'bell', 聊天: 'chat', 图表: 'trending-up',
 }
 const svg = import.meta.glob<string>('../../../assets/icons/*.svg', {query: '?raw', import: 'default', eager: true})
 const icon = (name: string) => svg[`../../../assets/icons/${name}.svg`]
@@ -24,10 +24,6 @@ const title = interactive
   ? t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊')
   : t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄')
 const starred = t('我的收藏', 'Favorites', 'お気に入り', '我的收藏')
-const devices: Record<string, string> = {
-  touch: t('触控', 'Touch', 'タッチ', '觸控'),
-  desktop: t('桌面', 'Desktop', 'デスクトップ', '桌面'),
-}
 const gallery = url('playground')
 const index = url('components')
 const tileUrl = (page: (typeof components)[number]) => interactive
@@ -75,17 +71,14 @@ const tileUrl = (page: (typeof components)[number]) => interactive
             const order = featured.indexOf(page.key)
             const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
             const search = [label, page.key, page.title, page.en, ...page.components, ...page.examples.map(example => example.fn), ...aliases].join(' ').toLowerCase()
-            const count = page.examples.length
-            const examples = t(`${count} 个示例`, `${count} ${count === 1 ? 'example' : 'examples'}`, `使用例 ${count} 件`, `${count} 個範例`)
-            const device = page.device && devices[page.device]
             const name = titleOf(page, en)
             const display = componentLabel(name)
-            return <li data-key={page.key} data-group={group} data-order={order < 0 ? featured.length : order} data-name={page.components[0]} data-search={search}>
-              <a class="tile-link" href={tileUrl(page)} title={en ? page.summaryEn : page.summary}>
-                <TileArt name={page.key} icon={icon} />
+            return <li data-key={page.key} data-group={group} data-order={order === -1 ? featured.length : order} data-name={page.components[0]} data-search={search}>
+              <a class="tile-link" href={tileUrl(page)}>
+                <TileArt name={page.key} />
                 <span class="tile-caption">
                   <strong>{display.label} {display.identifier && <span lang="en">{display.identifier}</span>}</strong>
-                  <small>{label}<SepDot />{examples}{device && <><SepDot />{device}</>}</small>
+                  <small>{t(...NOTES[page.key]!)}</small>
                 </span>
               </a>
               <button hidden class="tile-star" type="button" aria-pressed="false" aria-label={(t('收藏', 'Favorite ', 'お気に入りに追加 ', '收藏')) + name}>

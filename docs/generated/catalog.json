@@ -23,6 +23,11 @@
           "fn": "CallPanelHeaderExample",
           "title": "来电与拨号表头",
           "en": "Incoming and dialing headers"
+        },
+        {
+          "fn": "CallPanelHeaderText",
+          "title": "只有标题，和很长的字",
+          "en": "Title only, and long text"
         }
       ]
     },
@@ -33,8 +38,8 @@
       "groupEn": "Navigation",
       "title": "侧栏状态入口 SidebarStatusEntry",
       "en": "SidebarStatusEntry",
-      "summary": "侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。",
-      "summaryEn": "A sidebar entry that carries a status (phone): expanded it is a 36pt row shaped like a nav item, ending in status text and one persistent action; collapsed it is a 36pt icon with a status dot. Pressing it grows a GrowMenu in place.",
+      "summary": "侧栏里带状态的入口（电话）。展开时和导航项同形，高 32，行尾是状态文字和一个常驻操作；收起时只剩图标，右下角叠状态点。按下从原地长出 GrowMenu。",
+      "summaryEn": "A sidebar entry that carries a status (the phone). Expanded it is a 32-high row shaped like a navigation item, ending in status text and one persistent action; collapsed it is an icon with a status dot at its bottom right. Pressing it grows a GrowMenu in place.",
       "components": [
         "SidebarStatusEntry"
       ],
@@ -54,6 +59,11 @@
           "fn": "SidebarStatusEntryCollapsed",
           "title": "侧栏收起时",
           "en": "With the sidebar collapsed"
+        },
+        {
+          "fn": "SidebarStatusEntryUrgent",
+          "title": "来电和要马上处理的",
+          "en": "Incoming call and urgent"
         }
       ]
     },
@@ -64,11 +74,12 @@
       "groupEn": "Display",
       "title": "行内动作 InlineAction",
       "en": "InlineAction",
-      "summary": "行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。",
-      "summaryEn": "Use InlineAction for commands and InlineLink for destinations in prose.",
+      "summary": "行内操作用 InlineAction；指向地址的文字用 InlineLink。两种都没有底，悬停和按下只变字。",
+      "summaryEn": "Use InlineAction for commands and InlineLink for destinations. Neither has a fill: hover and press only change the text.",
       "components": [
         "InlineAction",
-        "InlineLink"
+        "InlineLink",
+        "LinkedText"
       ],
       "status": "experimental",
       "examples": [
@@ -81,6 +92,11 @@
           "fn": "InlineLinkUsage",
           "title": "段落里的链接",
           "en": "Link in a paragraph"
+        },
+        {
+          "fn": "InlineLinkTones",
+          "title": "单独成行的链接",
+          "en": "Link on its own line"
         }
       ]
     },
@@ -253,11 +269,6 @@
           "en": "Usage"
         },
         {
-          "fn": "CheckboxStates",
-          "title": "状态",
-          "en": "States"
-        },
-        {
           "fn": "CheckboxIndeterminate",
           "title": "全选与半选",
           "en": "Select all and mixed"
@@ -266,6 +277,11 @@
           "fn": "CheckboxRows",
           "title": "整行",
           "en": "Full rows"
+        },
+        {
+          "fn": "CheckMarkUsage",
+          "title": "只画框",
+          "en": "The mark alone"
         }
       ]
     },
@@ -331,6 +347,11 @@
           "en": "States"
         },
         {
+          "fn": "SelectOptions",
+          "title": "选项禁用、没有选项",
+          "en": "Disabled options and no options"
+        },
+        {
           "fn": "SelectTones",
           "title": "状态色",
           "en": "Status colors"
@@ -346,6 +367,12 @@
           "en": "Sizes"
         },
         {
+          "fn": "SelectPanel",
+          "title": "点开是面板",
+          "en": "Opening a panel",
+          "device": "desktop"
+        },
+        {
           "fn": "InviteCard",
           "title": "邀请成员",
           "en": "Invite a member"
@@ -359,10 +386,12 @@
       "groupEn": "Foundations",
       "title": "图标 Icon",
       "en": "Icon",
-      "summary": "线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。",
-      "summaryEn": "Line icons in five sizes (12 / 14 / 16 / 18 / 20, 16 by default); pass a token name for the color. Valid names are the keys of ICONS (IconName). Use IconBadge for leading type indicators. For icon buttons use IconButton, which requires a name.",
+      "summary": "线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。出错、警告、成功、说明这类状态用 StatusIcon，图标加一句话用 StatusText，不自己挑图标。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。",
+      "summaryEn": "Line icons in five sizes (12 / 14 / 16 / 18 / 20, 16 by default); pass a token name for the color. Valid names are the keys of ICONS (IconName). For states such as error, warning, success and info use StatusIcon, or StatusText for an icon with one line of text, rather than picking an icon yourself. Use IconBadge for leading type indicators. For icon buttons use IconButton, which requires a name.",
       "components": [
         "Icon",
+        "StatusIcon",
+        "StatusText",
         "IconBadge"
       ],
       "status": "stable",
@@ -390,6 +419,16 @@
           "fn": "IconColors",
           "title": "颜色",
           "en": "Colors"
+        },
+        {
+          "fn": "IconStatus",
+          "title": "状态图标",
+          "en": "Status icons"
+        },
+        {
+          "fn": "IconStatusText",
+          "title": "图标加一句状态",
+          "en": "Icon with one line of status"
         },
         {
           "fn": "IconCatalog",
@@ -447,8 +486,8 @@
       "groupEn": "Foundations",
       "title": "动效",
       "en": "Motion",
-      "summary": "动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。",
-      "summaryEn": "Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they skip or only fade.",
+      "summary": "动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时去掉位移和缩放，只留 80ms 的淡入淡出。",
+      "summaryEn": "Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they drop movement and scaling and keep an 80ms fade.",
       "components": [
         "ContentSwap",
         "Enter",
@@ -493,9 +532,14 @@
           "en": "Swap with blur"
         },
         {
+          "fn": "MotionContentSwapGlass",
+          "title": "玻璃面上只淡化",
+          "en": "On glass, fade only"
+        },
+        {
           "fn": "MotionSwap",
-          "title": "旧 Swap",
-          "en": "Legacy Swap"
+          "title": "层级导航 Swap",
+          "en": "Swap between levels"
         },
         {
           "fn": "MotionReveal",
@@ -679,6 +723,11 @@
           "fn": "CommandPaletteQuery",
           "title": "外部搜索与高亮预览",
           "en": "External search and highlighted preview"
+        },
+        {
+          "fn": "CommandPaletteLoading",
+          "title": "等服务端的结果",
+          "en": "Results from a server"
         }
       ]
     },
@@ -721,6 +770,12 @@
           "device": "touch"
         },
         {
+          "fn": "TextFieldTouchComposerOpen",
+          "title": "一直展开的编辑卡片",
+          "en": "Always-open composer",
+          "device": "touch"
+        },
+        {
           "fn": "TextFieldDial",
           "title": "拨号输入",
           "en": "Phone input"
@@ -744,6 +799,11 @@
           "fn": "TextFieldAffixes",
           "title": "前后附加",
           "en": "Leading and trailing"
+        },
+        {
+          "fn": "TextFieldSelection",
+          "title": "在光标处插入",
+          "en": "Insert at the caret"
         }
       ]
     },
@@ -826,6 +886,11 @@
           "en": "Borderless (column top)"
         },
         {
+          "fn": "SearchFieldStates",
+          "title": "出错、只读、禁用",
+          "en": "Error, read-only and disabled"
+        },
+        {
           "fn": "SearchFieldKeyword",
           "title": "按字段搜索",
           "en": "Search by field"
@@ -886,6 +951,16 @@
           "fn": "FieldHorizontal",
           "title": "横排",
           "en": "Horizontal"
+        },
+        {
+          "fn": "FieldSettingRow",
+          "title": "设置行",
+          "en": "Setting row"
+        },
+        {
+          "fn": "FieldNarrow",
+          "title": "很窄、很长",
+          "en": "Narrow and long"
         }
       ]
     },
@@ -896,8 +971,8 @@
       "groupEn": "Inputs",
       "title": "分段 Segmented",
       "en": "Segmented",
-      "summary": "在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。",
-      "summaryEn": "Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out).",
+      "summary": "在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。所在的宽放不下全部选项时，整条换成同一档的下拉。",
+      "summaryEn": "Picks one of 2–5 mutually exclusive values, all visible at a glance; controlled value + onChange, the selection slides to the chosen segment (240ms ease-in-out). When its width can’t hold every option, the whole control becomes a dropdown of the same size.",
       "components": [
         "Segmented"
       ],
@@ -928,9 +1003,34 @@
           "en": "Fill"
         },
         {
+          "fn": "SegmentedCrowded",
+          "title": "放不下时换成下拉",
+          "en": "Dropdown when it doesn’t fit"
+        },
+        {
+          "fn": "SegmentedDropCounts",
+          "title": "放不下先去计数",
+          "en": "Drop counts first"
+        },
+        {
+          "fn": "SegmentedIcons",
+          "title": "带图标",
+          "en": "With icons"
+        },
+        {
           "fn": "SegmentedDisabled",
           "title": "禁用",
           "en": "Disabled"
+        },
+        {
+          "fn": "SegmentedOptionDisabled",
+          "title": "单项禁用",
+          "en": "One segment disabled"
+        },
+        {
+          "fn": "SegmentedErrors",
+          "title": "标出没填对的段",
+          "en": "Mark segments with errors"
         },
         {
           "fn": "TrafficReport",
@@ -1013,8 +1113,8 @@
       "groupEn": "Navigation",
       "title": "标题栏与底部导航",
       "en": "Title and tab bars",
-      "summary": "手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地，TouchTabBarAction 是 tab 栏右侧单独的一颗圆钮（如搜索）。底部导航为安全区留白，支持显示未读计数。",
-      "summaryEn": "Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. TouchTabBarAction is a separate round button beside the tab bar, such as search. The bottom bar accounts for the safe area and supports unread counts.",
+      "summary": "手机一级页面用 TouchNavigationBar 显示当前标题，用 TouchTabBar 在底部切换目的地，右侧单独的圆钮（如搜索）给它的 action。底部导航为安全区留白，支持显示未读计数。",
+      "summaryEn": "Use TouchNavigationBar for the current title and TouchTabBar for top-level destinations on phones. Put a separate round button such as search in its action. The bottom bar accounts for the safe area and supports unread counts.",
       "components": [
         "TouchNavigationBar",
         "TouchTabBar",
@@ -1030,6 +1130,26 @@
           "fn": "TouchNavigationUsage",
           "title": "切换一级页面",
           "en": "Switch destinations"
+        },
+        {
+          "fn": "TouchNavigationDetail",
+          "title": "返回和「完成」",
+          "en": "Back and Done"
+        },
+        {
+          "fn": "TouchNavigationLongTitle",
+          "title": "标题很长",
+          "en": "Long title"
+        },
+        {
+          "fn": "TouchNavigationFourTabs",
+          "title": "四个目的地",
+          "en": "Four destinations"
+        },
+        {
+          "fn": "TouchTabBarActionAlone",
+          "title": "单独的圆钮",
+          "en": "A round button on its own"
         }
       ]
     },
@@ -1057,6 +1177,11 @@
           "fn": "SwipeRowUsage",
           "title": "左滑露出动作",
           "en": "Swipe to reveal actions"
+        },
+        {
+          "fn": "SwipeRowOpen",
+          "title": "三种底色与不能用的动作",
+          "en": "Three tones and an unavailable action"
         }
       ]
     },
@@ -1067,8 +1192,8 @@
       "groupEn": "Display",
       "title": "媒体按钮 MediaButton",
       "en": "MediaButton",
-      "summary": "图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。",
-      "summaryEn": "The pressable surface for images and videos: images in messages, album thumbnails, video covers and the viewer’s filmstrip. Pressing drops it to 80% opacity without scaling, the focus ring is drawn inside the image (two-tone, visible on any picture), and the selected item is outlined and read as selected.",
+      "summary": "图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。悬停盖一层中间灰、里侧描一道细边，按下再深一档（手机只有按下），都不缩放；焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。选中和焦点只裁掉画面的边，画面不缩放。",
+      "summaryEn": "The pressable surface for images and videos: images in messages, album thumbnails, video covers and the viewer’s filmstrip. Hovering lays a mid-gray wash and a thin inner edge over it and pressing deepens it (phones have press only); neither scales it; the focus ring is drawn inside the image (two-tone, visible on any picture), and the selected item is outlined and read as selected. Selection and focus only crop the image’s edge; the picture never scales.",
       "components": [
         "MediaButton"
       ],
@@ -1085,7 +1210,7 @@
         },
         {
           "fn": "MediaButtonRetry",
-          "title": "上传失败重试",
+          "title": "上传失败，重试",
           "en": "Retry failed upload"
         },
         {
@@ -1095,8 +1220,8 @@
         },
         {
           "fn": "MediaButtonStates",
-          "title": "描边与禁用",
-          "en": "Framed and disabled"
+          "title": "描边、加载、禁用",
+          "en": "Framed, loading and disabled"
         }
       ]
     },
@@ -1122,6 +1247,21 @@
           "fn": "MediaViewerUsage",
           "title": "用法",
           "en": "Usage"
+        },
+        {
+          "fn": "MediaViewerVideo",
+          "title": "视频",
+          "en": "Video"
+        },
+        {
+          "fn": "MediaViewerLoading",
+          "title": "加载中",
+          "en": "Loading"
+        },
+        {
+          "fn": "MediaViewerFailed",
+          "title": "打不开，重试",
+          "en": "Can’t open, retry"
         }
       ]
     },
@@ -1166,6 +1306,12 @@
           "device": "touch"
         },
         {
+          "fn": "ComboboxTouchLoading",
+          "title": "手机加载与没填",
+          "en": "Loading and missing value on a phone",
+          "device": "touch"
+        },
+        {
           "fn": "ComboboxTouchTrigger",
           "title": "跨端选择入口",
           "en": "Responsive selection trigger"
@@ -1184,6 +1330,11 @@
           "fn": "ComboboxDisabled",
           "title": "禁用",
           "en": "Disabled"
+        },
+        {
+          "fn": "ComboboxLoading",
+          "title": "加载中",
+          "en": "Loading"
         },
         {
           "fn": "ComboboxAsync",
@@ -1225,9 +1376,26 @@
           "device": "touch"
         },
         {
+          "fn": "CascaderTouchStates",
+          "title": "手机出错与禁用",
+          "en": "Invalid and disabled on a phone",
+          "device": "touch"
+        },
+        {
+          "fn": "CascaderTouchSheet",
+          "title": "接在表单行上",
+          "en": "From a form row",
+          "device": "touch"
+        },
+        {
           "fn": "CascaderStates",
           "title": "状态",
           "en": "States"
+        },
+        {
+          "fn": "CascaderVariants",
+          "title": "两种外观",
+          "en": "Two looks"
         },
         {
           "fn": "CascaderDeep",
@@ -1299,6 +1467,11 @@
           "fn": "SwatchPickerExample",
           "title": "色点单选 SwatchPicker",
           "en": "Color swatches (SwatchPicker)"
+        },
+        {
+          "fn": "PickersDisabled",
+          "title": "三种选择卡的禁用",
+          "en": "Disabled pickers"
         }
       ]
     },
@@ -1325,11 +1498,6 @@
           "fn": "SwitchUsage",
           "title": "用法",
           "en": "Usage"
-        },
-        {
-          "fn": "SwitchStates",
-          "title": "状态",
-          "en": "States"
         },
         {
           "fn": "SwitchSettings",
@@ -1391,8 +1559,8 @@
       "groupEn": "Inputs",
       "title": "时间输入 TimeField",
       "en": "TimeField",
-      "summary": "以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。",
-      "summaryEn": "Edit hours and minutes in 24-hour time. Used for quiet hours and date filters.",
+      "summary": "以 24 小时制分段编辑小时和分钟，可以先空着。用于免打扰时段、上下班时间和日期筛选。",
+      "summaryEn": "Edit hours and minutes in 24-hour time, starting empty if needed. Used for quiet hours, working hours and date filters.",
       "components": [
         "TimeField"
       ],
@@ -1408,9 +1576,9 @@
           "en": "Usage"
         },
         {
-          "fn": "TimeFieldDisabled",
-          "title": "禁用",
-          "en": "Disabled"
+          "fn": "TimeFieldStates",
+          "title": "没填、出错、只读、禁用",
+          "en": "Empty, error, read-only and disabled"
         }
       ]
     },
@@ -1458,6 +1626,11 @@
           "fn": "TagSelectable",
           "title": "可选、可删、添加",
           "en": "Selectable, removable, add"
+        },
+        {
+          "fn": "TagToneDots",
+          "title": "只要圆点",
+          "en": "Just the dot"
         }
       ]
     },
@@ -1468,8 +1641,8 @@
       "groupEn": "Display",
       "title": "徽标 Badge",
       "en": "Badge",
-      "summary": "未读与待处理的计数：0 不显示，超过 99 显示 99+；dot 支持 8pt 提醒点和 6pt 录音或通话状态点。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。",
-      "summaryEn": "A count of unread and pending items: 0 shows nothing, and anything over 99 shows 99+; dot supports 8pt attention indicators and 6pt recording and live-call indicators. When you only need the formatted text (window title, Dock badge), use formatBadge(count).",
+      "summary": "未读与待处理的计数：0 不显示，超过 99 显示 99+；也能换成一个圆点，只说有没有，不说几件。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。",
+      "summaryEn": "A count of unread and pending items: 0 shows nothing, and anything over 99 shows 99+. It can also be a single dot that says whether there is something, not how many. When you only need the formatted text (window title, Dock badge), use formatBadge(count).",
       "components": [
         "Badge"
       ],
@@ -1490,6 +1663,11 @@
           "fn": "BadgeCounts",
           "title": "计数",
           "en": "Counts"
+        },
+        {
+          "fn": "BadgeTones",
+          "title": "外观与色调",
+          "en": "Looks and tones"
         },
         {
           "fn": "BadgeRing",
@@ -1614,14 +1792,19 @@
           "en": "Crop before upload (AvatarCropper)"
         },
         {
+          "fn": "AvatarCropperStates",
+          "title": "裁剪框：上传中、图片打不开",
+          "en": "Cropper: uploading and broken picture"
+        },
+        {
           "fn": "AvatarPressable",
           "title": "可点头像",
           "en": "Pressable avatar"
         },
         {
-          "fn": "AvatarRing",
-          "title": "悬停环",
-          "en": "Hover ring"
+          "fn": "AvatarSharedHover",
+          "title": "和名字一起亮",
+          "en": "Light up with the name"
         }
       ]
     },
@@ -1663,13 +1846,23 @@
         },
         {
           "fn": "StatCardTrayGroup",
-          "title": "托盘式一排 StatCardGroup",
-          "en": "A row of tray cards (StatCardGroup)"
+          "title": "上下两截的一排 StatCardGroup",
+          "en": "A row of two-part cards (StatCardGroup)"
         },
         {
           "fn": "StatCardJoinedGroup",
-          "title": "拼接式指标条 StatCardGroup joined",
-          "en": "Joined stat strip (StatCardGroup joined)"
+          "title": "拼接式指标条 StatCardGroup variant=\"joined\"",
+          "en": "Joined stat strip (StatCardGroup variant=\"joined\")"
+        },
+        {
+          "fn": "StatCardStates",
+          "title": "空值与加载",
+          "en": "Empty and loading"
+        },
+        {
+          "fn": "StatCardGroupStates",
+          "title": "一排里的空值、加载和很长的标题",
+          "en": "Empty, loading and long titles in one row"
         },
         {
           "fn": "StatStripUsage",
@@ -1687,11 +1880,6 @@
           "en": "Inline StatStrip"
         },
         {
-          "fn": "StatCardStates",
-          "title": "空值与加载",
-          "en": "Empty and loading"
-        },
-        {
           "fn": "StatCardAttention",
           "title": "需要注意",
           "en": "Needs attention"
@@ -1701,27 +1889,69 @@
     {
       "key": "charts",
       "kind": "component",
-      "group": "展示",
-      "groupEn": "Display",
-      "title": "图表 Charts",
-      "en": "Charts",
-      "summary": "看板和报表里的图。ColumnChart 柱图、LineChart 折线 / 面积图看一个量随时间的变化；ComboChart 是报表用的组合图，柱、折线、堆叠、双轴、参考线和图上的数值都在里面。BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。ChartFrame 包在图外面，加载、没数据、出错、未就绪时占同一块地方。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。",
-      "summaryEn": "Charts for dashboards and reports. ColumnChart and LineChart show one amount over time; ComboChart is the report chart, with bars, lines, stacks, two axes, reference lines and value labels. BarList and DonutChart (with a ChartLegend) show shares across categories, Sparkline a trend beside a number, and ProgressRing one ratio. ChartFrame wraps any of them and keeps the same space while loading, empty, failed or not ready. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "图表总览",
+      "en": "Charts overview",
+      "summary": "看板和报表里该用哪一种图，几张图怎么共用一套颜色。每一种图有自己的一页：柱图、折线图、组合图、环形图、横条、迷你趋势线、进度环，加载和没数据时外面包一层图表状态。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。",
+      "summaryEn": "Which chart to use on a dashboard or in a report, and how several charts share one set of colors. Every kind has its own page: column, line, combo, donut, bar list, sparkline and progress ring, plus a frame for loading and empty states. Theme tokens control color, corners and spacing. Density adjusts default strokes and ring sizes. Explicit sizes take precedence. Reduced motion skips the drawing animation.",
       "components": [
-        "ColumnChart",
-        "LineChart",
-        "ComboChart",
-        "BarList",
-        "DonutChart",
-        "ChartLegend",
-        "Sparkline",
-        "ProgressRing",
-        "ChartFrame"
+        "createSeriesColors",
+        "chartPalette"
       ],
       "status": "experimental",
       "related": [
-        "stat-card",
-        "progress"
+        "column-chart",
+        "line-chart",
+        "combo-chart",
+        "donut-chart",
+        "bar-list",
+        "sparkline",
+        "progress-ring",
+        "chart-frame",
+        "stat-card"
+      ],
+      "examples": [
+        {
+          "fn": "ChartsKinds",
+          "title": "挑一种图",
+          "en": "Pick a chart"
+        },
+        {
+          "fn": "ChartsSharedColors",
+          "title": "几张图共用一套颜色",
+          "en": "One set of colors across charts"
+        },
+        {
+          "fn": "ChartsPalette",
+          "title": "默认的 24 个颜色",
+          "en": "The 24 default colors"
+        },
+        {
+          "fn": "ChartClassUsage",
+          "title": "自己画图时的颜色",
+          "en": "Colors for your own plots"
+        }
+      ]
+    },
+    {
+      "key": "column-chart",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "柱图 ColumnChart",
+      "en": "ColumnChart",
+      "summary": "一个量按时间或类别比大小，例如每小时的会话量、近 30 天的接待数。每格一条淡色底轨，柱子按量升起，current 标出当前这一格。",
+      "summaryEn": "Compare one amount by time or category, such as chats per hour or over the last 30 days. Each column has a faint track, the bar rises to its amount, and current marks the present one.",
+      "components": [
+        "ColumnChart"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "line-chart",
+        "combo-chart",
+        "chart-frame"
       ],
       "examples": [
         {
@@ -1730,10 +1960,37 @@
           "en": "Column chart"
         },
         {
+          "fn": "ColumnChartEmphasis",
+          "title": "实和淡",
+          "en": "Solid and light"
+        },
+        {
           "fn": "ColumnChartDaily",
           "title": "多格与全部强调",
           "en": "Many columns, all emphasized"
-        },
+        }
+      ]
+    },
+    {
+      "key": "line-chart",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "折线图 LineChart",
+      "en": "LineChart",
+      "summary": "看一个量连续的走势，也可以和上一期比。area 在线下铺一层淡色；还没到的时间给 null，线在那里停住。",
+      "summaryEn": "Show how an amount moves over time, or compare it with the previous period. area fills softly under the line; give null for times not reached yet and the line stops there.",
+      "components": [
+        "LineChart"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "sparkline",
+        "combo-chart",
+        "chart-frame"
+      ],
+      "examples": [
         {
           "fn": "LineChartUsage",
           "title": "折线 / 面积图",
@@ -1743,7 +2000,30 @@
           "fn": "LineChartCompare",
           "title": "两条线对比",
           "en": "Two lines compared"
-        },
+        }
+      ]
+    },
+    {
+      "key": "combo-chart",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "组合图 ComboChart",
+      "en": "ComboChart",
+      "summary": "报表用的组合图：柱、折线、堆叠、双轴、参考线和图上的数值都在里面。指针、方向键和读屏都能逐格查看全部系列，图例可以显示或隐藏一个系列。",
+      "summaryEn": "The chart for reports, with bars, lines, stacks, two axes, reference lines and value labels. Pointer, arrow keys and screen readers step through every series, and the legend shows or hides each one.",
+      "components": [
+        "ComboChart"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "column-chart",
+        "line-chart",
+        "bar-list",
+        "chart-frame"
+      ],
+      "examples": [
         {
           "fn": "ComboDualUsage",
           "title": "柱线双轴",
@@ -1760,10 +2040,33 @@
           "en": "Reference lines and targets"
         },
         {
-          "fn": "SparklineUsage",
-          "title": "迷你趋势线",
-          "en": "Sparkline"
-        },
+          "fn": "ComboCurrentUsage",
+          "title": "停在当前这一格",
+          "en": "Resting on the current slot"
+        }
+      ]
+    },
+    {
+      "key": "donut-chart",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "环形图 DonutChart",
+      "en": "DonutChart",
+      "summary": "几类各占多少，圆心放总数。旁边配 ChartLegend 图例，或者用 labels 把名称和占比写在环外；可以指向、点击，也能和旁边的列表联动。",
+      "summaryEn": "Shares across a few categories, with the total in the middle. Put a ChartLegend beside it, or write names and shares outside the ring with labels; it can be pointed at, pressed, and linked with a list.",
+      "components": [
+        "DonutChart",
+        "ChartLegend"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "bar-list",
+        "progress-ring",
+        "chart-frame"
+      ],
+      "examples": [
         {
           "fn": "DonutUsage",
           "title": "环形图",
@@ -1773,12 +2076,29 @@
           "fn": "DonutPickUsage",
           "title": "可以指向和点击的环形图",
           "en": "A donut to point at and press"
-        },
-        {
-          "fn": "ProgressRingUsage",
-          "title": "进度环",
-          "en": "Progress ring"
-        },
+        }
+      ]
+    },
+    {
+      "key": "bar-list",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "横条 BarList",
+      "en": "BarList",
+      "summary": "一类一行的横条，用来看分布、比排名，名称长也放得下。给 target 会画一条贯穿全部行的目标线，没达标的行换警示色。",
+      "summaryEn": "One bar per row, for a distribution or a ranking, with room for long names. Give it a target to draw one line through all the rows; rows that miss it turn to the alert color.",
+      "components": [
+        "BarList"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "donut-chart",
+        "combo-chart",
+        "progress"
+      ],
+      "examples": [
         {
           "fn": "BarListUsage",
           "title": "横条列表",
@@ -1789,6 +2109,95 @@
           "title": "横条与目标线",
           "en": "Bars with a target line"
         },
+        {
+          "fn": "BarTargetValueUsage",
+          "title": "只标没达标的数值",
+          "en": "Mark only the values that miss"
+        }
+      ]
+    },
+    {
+      "key": "sparkline",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "迷你趋势线 Sparkline",
+      "en": "Sparkline",
+      "summary": "放在数字旁边的一小段走势，没有坐标轴，末尾一个点是最新值。给 labels 后可以指着看每一点的时间和数值。",
+      "summaryEn": "A small trend beside a number: no axes, a dot on the latest value. With labels, each point can be pointed at to read its time and value.",
+      "components": [
+        "Sparkline"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "line-chart",
+        "stat-card"
+      ],
+      "examples": [
+        {
+          "fn": "SparklineUsage",
+          "title": "迷你趋势线",
+          "en": "Sparkline"
+        },
+        {
+          "fn": "SparklineSeries",
+          "title": "系列色",
+          "en": "Series colors"
+        }
+      ]
+    },
+    {
+      "key": "progress-ring",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "进度环 ProgressRing",
+      "en": "ProgressRing",
+      "summary": "一个比例，例如解决率、目标完成度。大环圆心写百分比，小环放在文字旁边。",
+      "summaryEn": "One ratio, such as a resolution rate or progress to a goal. Large rings carry the percentage in the middle, small ones sit beside text.",
+      "components": [
+        "ProgressRing"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "donut-chart",
+        "progress",
+        "stat-card"
+      ],
+      "examples": [
+        {
+          "fn": "ProgressRingUsage",
+          "title": "进度环",
+          "en": "Progress ring"
+        },
+        {
+          "fn": "ProgressRingTones",
+          "title": "进度环的颜色",
+          "en": "Ring colors"
+        }
+      ]
+    },
+    {
+      "key": "chart-frame",
+      "kind": "component",
+      "group": "图表",
+      "groupEn": "Charts",
+      "title": "图表状态 ChartFrame",
+      "en": "ChartFrame",
+      "summary": "包在任何一种图外面，加载、没数据、出错、未就绪时占同一块地方，页面不跳。",
+      "summaryEn": "Wrap any chart in it so that loading, empty, failed and not ready take the same space and the page does not jump.",
+      "components": [
+        "ChartFrame"
+      ],
+      "status": "experimental",
+      "related": [
+        "charts",
+        "empty-state",
+        "skeleton"
+      ],
+      "examples": [
         {
           "fn": "ChartFrameUsage",
           "title": "加载、没数据、出错、未就绪",
@@ -1901,6 +2310,11 @@
           "en": "Collapse"
         },
         {
+          "fn": "TimelineContinues",
+          "title": "后面还有",
+          "en": "More below"
+        },
+        {
           "fn": "TimelineSteps",
           "title": "审批步骤",
           "en": "Approval steps"
@@ -1914,6 +2328,11 @@
           "fn": "TimelineRich",
           "title": "长正文",
           "en": "Long content"
+        },
+        {
+          "fn": "TimelineFewItems",
+          "title": "只有一条、没有记录",
+          "en": "One item, no items"
         }
       ]
     },
@@ -1924,8 +2343,8 @@
       "groupEn": "Display",
       "title": "高亮 Highlight",
       "en": "Highlight",
-      "summary": "命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。",
-      "summaryEn": "Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.",
+      "summary": "命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}；截断时悬停显示全文，外面已经有提示的给 showFullText={false}。",
+      "summaryEn": "Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews. Clipped text shows in full on hover; pass showFullText={false} when something around it already has a tooltip.",
       "components": [
         "Highlight"
       ],
@@ -1949,6 +2368,21 @@
           "fn": "HighlightMatches",
           "title": "多处命中与大小写",
           "en": "Multiple matches and case"
+        },
+        {
+          "fn": "HighlightTruncate",
+          "title": "很长，截成一行",
+          "en": "Long text on one line"
+        },
+        {
+          "fn": "HighlightLines",
+          "title": "折成两行",
+          "en": "Wrapping onto two lines"
+        },
+        {
+          "fn": "HighlightTitle",
+          "title": "加粗标题里的命中",
+          "en": "A match in a bold title"
         }
       ]
     },
@@ -1960,7 +2394,7 @@
       "title": "键帽 Kbd",
       "en": "Kbd",
       "summary": "在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。",
-      "summaryEn": "Shows a shortcut in tooltips, help and empty states: a gray keycap 20 tall and at least 20 wide. Icon buttons and menu items use their own shortcut; don’t assemble one by hand.",
+      "summaryEn": "Shows a shortcut in tooltips, help and empty states: a keycap 16 tall and at least 16 wide with a thin edge. Icon buttons and menu items use their own shortcut; don’t assemble one by hand.",
       "components": [
         "Kbd"
       ],
@@ -1988,9 +2422,19 @@
           "en": "In text"
         },
         {
+          "fn": "KbdLong",
+          "title": "很长的组合",
+          "en": "Long combinations"
+        },
+        {
           "fn": "KbdBare",
-          "title": "无底色",
-          "en": "No fill"
+          "title": "没有边",
+          "en": "No edge"
+        },
+        {
+          "fn": "KbdSurfaces",
+          "title": "放在有色底上",
+          "en": "On colored surfaces"
         }
       ]
     },
@@ -2090,6 +2534,11 @@
           "en": "Long labels, descriptions and errors"
         },
         {
+          "fn": "FormGroupNarrow",
+          "title": "窄到 240",
+          "en": "As narrow as 240"
+        },
+        {
           "fn": "FormGroupContent",
           "title": "整行内容与高亮",
           "en": "Full-width content and highlight"
@@ -2126,6 +2575,11 @@
           "fn": "FormDrawerUsage",
           "title": "抽屉表单",
           "en": "Drawer form"
+        },
+        {
+          "fn": "FormPaneNarrow",
+          "title": "很窄、很长",
+          "en": "Narrow and long"
         }
       ]
     },
@@ -2206,6 +2660,11 @@
           "fn": "DockParts",
           "title": "组成部分",
           "en": "Parts"
+        },
+        {
+          "fn": "DockSingle",
+          "title": "窄处并成一组",
+          "en": "One group where space is tight"
         },
         {
           "fn": "DockTabsDemo",
@@ -2298,6 +2757,11 @@
           "fn": "ScrollAreaHorizontal",
           "title": "横向",
           "en": "Horizontal"
+        },
+        {
+          "fn": "ScrollAreaEdges",
+          "title": "停在中间、内容放得下",
+          "en": "Resting halfway, and content that fits"
         },
         {
           "fn": "ScrollAreaOnScroll",
@@ -2406,8 +2870,8 @@
       "groupEn": "Layout",
       "title": "栏头 PaneHeader",
       "en": "PaneHeader",
-      "summary": "一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。",
-      "summaryEn": "The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).",
+      "summary": "一栏或一块面板顶上的标题行：高 48，左右 16，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。",
+      "summaryEn": "The title row at the top of a pane or panel: 48 tall, 16 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).",
       "components": [
         "PaneHeader",
         "TitleSelect",
@@ -2510,8 +2974,8 @@
         },
         {
           "fn": "ListSelectable",
-          "title": "多选与禁用",
-          "en": "Multiple selection and disabled"
+          "title": "选几个、选一个",
+          "en": "Pick several, pick one"
         },
         {
           "fn": "ListActionRows",
@@ -2537,6 +3001,11 @@
           "fn": "ListSections",
           "title": "分组长列表",
           "en": "Grouped long list"
+        },
+        {
+          "fn": "ListSectionsChecked",
+          "title": "在分组列表里勾选",
+          "en": "Checking rows in a grouped list"
         },
         {
           "fn": "ListSelectedCurrent",
@@ -2572,8 +3041,8 @@
       "groupEn": "Lists and queries",
       "title": "筛选栏与条件 FilterBar / FilterChip",
       "en": "FilterBar / FilterChip",
-      "summary": "记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。",
-      "summaryEn": "Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.",
+      "summary": "记录页用 FilterBar 的 collapsed 外观按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。",
+      "summaryEn": "Use FilterBar with variant=\"collapsed\" to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.",
       "components": [
         "FilterBar",
         "FilterChip",
@@ -2619,6 +3088,16 @@
           "en": "Use FilterChip on its own"
         },
         {
+          "fn": "FilterEditors",
+          "title": "几种编辑器",
+          "en": "Editors"
+        },
+        {
+          "fn": "SkinnedCalendarUsage",
+          "title": "日历",
+          "en": "Calendar"
+        },
+        {
           "fn": "KeywordSearchUsage",
           "title": "关键字搜索 KeywordSearch",
           "en": "KeywordSearch"
@@ -2627,6 +3106,11 @@
           "fn": "FilterBarOverflow",
           "title": "放不下时",
           "en": "When chips don’t fit"
+        },
+        {
+          "fn": "FilterBarStates",
+          "title": "条件多和窄容器",
+          "en": "Many filters and narrow containers"
         }
       ]
     },
@@ -2659,6 +3143,11 @@
           "fn": "TableUsage",
           "title": "用法",
           "en": "Usage"
+        },
+        {
+          "fn": "TableComplete",
+          "title": "排序、勾选、列设置与每页条数",
+          "en": "Sorting, selection, column settings and page size"
         },
         {
           "fn": "TableRowActions",
@@ -2701,6 +3190,16 @@
           "en": "Expanded row"
         },
         {
+          "fn": "PagerVariants",
+          "title": "分页条",
+          "en": "Pager"
+        },
+        {
+          "fn": "SortMenuVariants",
+          "title": "排序菜单",
+          "en": "Sort menu"
+        },
+        {
           "fn": "TableAutoFit",
           "title": "按内容定宽",
           "en": "Fit to content"
@@ -2714,8 +3213,8 @@
       "groupEn": "Navigation",
       "title": "侧栏 Sidebar",
       "en": "Sidebar",
-      "summary": "应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，可以不带图标，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。",
-      "summaryEn": "The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons or text only, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).",
+      "summary": "应用的导航（ADR 0029）。Sidebar 有四种样子：default 是内容卡里的一栏，宽 224；collapsed 是同一栏收成一列图标，宽 48；hidden 是整栏收起；rail 是应用的全局图标栏，宽 64，坐在窗口底色上。SidebarGroup 分组，可以开合；SidebarItem 是导航项，高 32、图标 16，也可以不带图标；SidebarAccount 是最底下的账号入口。",
+      "summaryEn": "The app’s navigation (ADR 0029). Sidebar has four shapes: default is a 224-wide column inside the content card, collapsed is the same column folded into 48-wide icons, hidden folds it away completely, and rail is the app-wide icon rail, 64 wide, sitting on the window background. SidebarGroup groups items and can fold, SidebarItem is a navigation item (32 high, 16 icons, or text only), and SidebarAccount is the account entry at the very bottom.",
       "components": [
         "Sidebar",
         "SidebarGroup",
@@ -2726,6 +3225,7 @@
       "status": "stable",
       "device": "desktop",
       "related": [
+        "sidebar-status-entry",
         "grow-menu",
         "avatar",
         "badge"
@@ -2747,6 +3247,11 @@
           "en": "Collapsible groups"
         },
         {
+          "fn": "SidebarNested",
+          "title": "带子页的分组",
+          "en": "Group with pages under it"
+        },
+        {
           "fn": "SidebarCollapsible",
           "title": "收成图标",
           "en": "Collapse to icons"
@@ -2763,13 +3268,18 @@
         },
         {
           "fn": "SidebarAccountMenu",
-          "title": "侧栏底部账号入口",
-          "en": "Account entry at the bottom of the sidebar"
+          "title": "底部的账号入口",
+          "en": "Account entry at the bottom"
         },
         {
           "fn": "SidebarResultLabel",
           "title": "单独给读屏名",
           "en": "Separate screen reader name"
+        },
+        {
+          "fn": "SidebarFocusRegions",
+          "title": "F6 在区域之间走",
+          "en": "Move between regions with F6"
         }
       ]
     },
@@ -2833,9 +3343,20 @@
           "en": "Context menu"
         },
         {
+          "fn": "ContextMenuHostUsage",
+          "title": "每个窗口挂一次 ContextMenuHost",
+          "en": "One ContextMenuHost per window",
+          "device": "desktop"
+        },
+        {
           "fn": "DropdownMenuValue",
           "title": "显示当前值的菜单",
           "en": "Menu showing the current value"
+        },
+        {
+          "fn": "DropdownMenuLong",
+          "title": "很长的菜单",
+          "en": "A very long menu"
         },
         {
           "fn": "DropdownMenuHover",
@@ -2934,6 +3455,21 @@
           "en": "Independent anchor or window dock"
         },
         {
+          "fn": "FloatingPanel",
+          "title": "操作面板 variant=\"panel\"",
+          "en": "Action panel: variant=\"panel\""
+        },
+        {
+          "fn": "FloatingCompact",
+          "title": "选区操作 variant=\"compact\"",
+          "en": "Selection actions: variant=\"compact\""
+        },
+        {
+          "fn": "FloatingDocked",
+          "title": "停靠在窗口边缘",
+          "en": "Docked to the window edge"
+        },
+        {
           "fn": "HoverPreviewUsage",
           "title": "只读悬停预览",
           "en": "Read-only hover preview"
@@ -2962,6 +3498,11 @@
           "fn": "PopoverCard",
           "title": "内容卡型",
           "en": "Content card"
+        },
+        {
+          "fn": "PopoverScroll",
+          "title": "内容很长",
+          "en": "Long content"
         },
         {
           "fn": "PopoverControlled",
@@ -3008,6 +3549,11 @@
           "en": "Form"
         },
         {
+          "fn": "DialogLong",
+          "title": "内容很长",
+          "en": "Long content"
+        },
+        {
           "fn": "DialogWithPresence",
           "title": "DialogPanel",
           "en": "DialogPanel"
@@ -3031,8 +3577,8 @@
       "groupEn": "Overlays",
       "title": "抽屉 Drawer",
       "en": "Drawer",
-      "summary": "浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。",
-      "summaryEn": "A detail surface floating at the right of the page: no dimming, and the page keeps its width; the left edge drags to resize. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.",
+      "summary": "浮在页面右侧的详情面：不压暗、不改页面宽度，给了 onWidthChange 就能从左缘改宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。",
+      "summaryEn": "A detail surface floating at the right of the page: no dimming, and the page keeps its width; with onWidthChange the left edge resizes it. For more levels the caller stacks the next one on the same surface, and DrawerHeader shows “Back to” the previous one.",
       "components": [
         "Drawer",
         "DrawerHeader"
@@ -3059,6 +3605,11 @@
           "fn": "DrawerStack",
           "title": "多级",
           "en": "Levels"
+        },
+        {
+          "fn": "DrawerLong",
+          "title": "内容很长",
+          "en": "Long content"
         },
         {
           "fn": "DrawerNarrow",
@@ -3102,9 +3653,40 @@
           "en": "Search and select"
         },
         {
+          "fn": "TouchSheetConfirm",
+          "title": "长列表加底部确定",
+          "en": "Long list with a bottom Done button"
+        },
+        {
+          "fn": "TouchSheetDetents",
+          "title": "两档高度",
+          "en": "Two heights",
+          "device": "touch"
+        },
+        {
           "fn": "TouchPageSheetForm",
           "title": "带顶栏的表单弹层",
           "en": "Form sheet with a header"
+        },
+        {
+          "fn": "TouchPageSheetPages",
+          "title": "两档高度，推入下一页",
+          "en": "Two heights and a pushed page"
+        },
+        {
+          "fn": "TouchTriggerStates",
+          "title": "触发器",
+          "en": "Trigger"
+        },
+        {
+          "fn": "TouchSearchFieldSurfaces",
+          "title": "搜索框的底和高",
+          "en": "Search field surfaces and heights"
+        },
+        {
+          "fn": "TouchSearchFieldStates",
+          "title": "搜索框的状态",
+          "en": "Search field states"
         }
       ]
     },
@@ -3115,10 +3697,11 @@
       "groupEn": "Feedback",
       "title": "通知 Toast",
       "en": "Toast",
-      "summary": "操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。",
-      "summaryEn": "A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 3 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.",
+      "summary": "操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 4 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。",
+      "summaryEn": "A light notice for action results and errors that doesn’t interrupt work: call toast.show({ tone, message, … }) from anywhere, and mount <ToastHost /> once at the app root to draw it (top center of the window, 356 wide, or up to 480 to fit its content when it has an action and the window is at least 1440 wide; up to 3 stacked, 4 seconds by default and 10 for errors or toasts with an action, timer paused on hover or while keyboard focus is inside). Touch devices follow other rules: success is not shown by default (pass essential: true when the result can’t be seen on screen; it becomes a pill under the status bar for 2 seconds), and destructive / warning become sticky banners with no timer, closed by hand or replaced by the same key.",
       "components": [
-        "ToastHost"
+        "ToastHost",
+        "ToastLayer"
       ],
       "status": "stable",
       "related": [
@@ -3145,6 +3728,17 @@
           "fn": "ToastKeyed",
           "title": "说明与去重",
           "en": "Description and deduplication"
+        },
+        {
+          "fn": "ToastStacked",
+          "title": "三条叠着",
+          "en": "Three at once"
+        },
+        {
+          "fn": "ToastHostUsage",
+          "title": "每个窗口挂一次",
+          "en": "One per window",
+          "device": "desktop"
         }
       ]
     },
@@ -3155,8 +3749,8 @@
       "groupEn": "Feedback",
       "title": "提示条 Alert",
       "en": "Alert",
-      "summary": "放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，可带操作按钮、可关闭；不浮起、不自动消失。",
-      "summaryEn": "A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with an icon and text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.",
+      "summary": "放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，语气只染底和图标，字是中性色；可带操作按钮、可关闭；不浮起、不自动消失。",
+      "summaryEn": "A status note that stays in the content flow: a failed load, truncated results, an unmatched customer, an owner conflict, an invitation hint. A light tone-tinted fill with a tinted icon and neutral text, optionally with actions and a close button; it doesn’t float and doesn’t go away on its own.",
       "components": [
         "Alert"
       ],
@@ -3201,6 +3795,11 @@
           "fn": "AlertCompact",
           "title": "小号与可关闭",
           "en": "Small and dismissible"
+        },
+        {
+          "fn": "AlertLong",
+          "title": "正文很长",
+          "en": "Long text"
         }
       ]
     },
@@ -3211,8 +3810,8 @@
       "groupEn": "Feedback",
       "title": "提示 Tooltip",
       "en": "Tooltip",
-      "summary": "悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。",
-      "summaryEn": "A one-sentence explanation on hover or keyboard focus. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.",
+      "summary": "悬停时的一句说明；键盘走到时，macOS 上不出（和系统自己的提示一样），Windows、Linux 和网页上也出。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。",
+      "summaryEn": "A one-sentence explanation on hover. Keyboard focus shows it too on Windows, Linux and the web, but not on macOS, whose own tooltips follow only the pointer. Button / IconButton take tooltip (and shortcut) directly; other elements wrap text with textTooltip(text, placement, shortcut) into a tooltip bubble set on tooltip; field definitions use HelpTip ⓘ. Long text wraps on its own, and the shortcut sits on the right.",
       "components": [
         "HelpTip",
         "TooltipLabel"
@@ -3300,14 +3899,14 @@
           "en": "Bubble surfaces"
         },
         {
+          "fn": "ChatMessageParts",
+          "title": "失败、译文与标签",
+          "en": "Failures, translations and tags"
+        },
+        {
           "fn": "ChatMessageCollapsible",
           "title": "折叠长正文",
           "en": "Folding long text"
-        },
-        {
-          "fn": "ChatMessageDelivery",
-          "title": "送达与重试",
-          "en": "Delivery and retry"
         }
       ]
     },
@@ -3415,6 +4014,11 @@
           "fn": "ChatSystemLineUsage",
           "title": "系统消息与撤回提示",
           "en": "System messages and recall notices"
+        },
+        {
+          "fn": "ChatSystemLineRecords",
+          "title": "连续、命中与很长的记录",
+          "en": "Consecutive, matched and long records"
         }
       ]
     },
@@ -3425,8 +4029,8 @@
       "groupEn": "Chat",
       "title": "消息输入区",
       "en": "Message composer",
-      "summary": "ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（stacked 竖排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。",
-      "summaryEn": "ComposerFrame is the frame of a conversation composer. With your own editor, pass it as children, quotes and attachments in header, and tools and Send in footer (stacked). Without children it provides a controlled multiline input with reference chips, Send and Stop.",
+      "summary": "ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（orientation=\"vertical\" 上下排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。",
+      "summaryEn": "ComposerFrame is the frame of a conversation composer. With your own editor, pass it as children, quotes and attachments in header, and tools and Send in footer (orientation=\"vertical\"). Without children it provides a controlled multiline input with reference chips, Send and Stop.",
       "components": [
         "ComposerFrame"
       ],
@@ -3456,6 +4060,11 @@
           "fn": "ComposerDisabled",
           "title": "会话结束后重新发起",
           "en": "Restart an ended conversation"
+        },
+        {
+          "fn": "ComposerInvalid",
+          "title": "出错",
+          "en": "Error"
         }
       ]
     },
@@ -3466,8 +4075,8 @@
       "groupEn": "Feedback",
       "title": "骨架 Skeleton",
       "en": "Skeleton",
-      "summary": "首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。",
-      "summaryEn": "A placeholder block for first-load content (muted fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.",
+      "summary": "首屏加载的占位块（fill-strong 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。",
+      "summaryEn": "A placeholder block for first-load content (fill-strong fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.",
       "components": [
         "Skeleton",
         "SkeletonRows"
@@ -3550,7 +4159,12 @@
         {
           "fn": "SegmentComposition",
           "title": "分段条 SegmentBar",
-          "en": "分段条 SegmentBar"
+          "en": "SegmentBar"
+        },
+        {
+          "fn": "SegmentStates",
+          "title": "分段条：数据多少",
+          "en": "SegmentBar: how much data"
         },
         {
           "fn": "ProgressSizes",
@@ -3647,5 +4261,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 183
+  "componentCount": 187
 }

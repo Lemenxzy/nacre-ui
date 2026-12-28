@@ -1,9 +1,12 @@
 import type { InputRef, ViewRef } from 'nsh'
-import { signal, Text, View } from 'nsh'
-import { Button, FOCUS_RING, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem, SeparatedText } from 'nacre-ui'
+import { Text, View, cleanup, effect, lifecycle, reduceMotion, signal } from 'nsh'
+import { Button, EmptyState, FOCUS_OUTLINE, Icon, IconButton, Kbd, ScrollArea, SearchField, Segmented, SidebarGroup, SidebarItem } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { g, pageLabel } from './lang'
-import { TileArt } from './TileArt'
+import { TILE_HEIGHT } from './tiles/scene'
+import { NOTES } from './tiles/notes'
+import { TileStage } from './tiles/TileStage'
+import { createTurns } from './tiles/turns'
 import { catalogFor, componentName, createCatalogState } from './catalogData'
 
 const catalog = catalogFor('desktop')
@@ -31,20 +34,20 @@ export function CatalogSidebar(props: { state: CatalogState; collapsed: boolean 
   return (
     <ScrollArea class="flex-1 min-h-0" fade>
       <View class="gap-2">
-        <SidebarGroup collapsed={props.collapsed}>
-          <SidebarItem icon="dashboard" label={allLabel()} collapsed={props.collapsed} testID="catalog-all" navGroup="categories" arrowActivates
+        <SidebarGroup>
+          <SidebarItem icon="dashboard" label={allLabel()} testID="catalog-all" navGroup="categories" arrowActivates
             buttonRef={node => state.navItems.set('', node)} selected={!state.group()} onPress={state.clear} onEnterContent={state.focusSearch}
             trailing={props.collapsed ? undefined : count(components.length)} />
-          <SidebarItem icon="star" label={savedLabel()} collapsed={props.collapsed} testID="catalog-favorites" navGroup="categories" arrowActivates
+          <SidebarItem icon="star" label={savedLabel()} testID="catalog-favorites" navGroup="categories" arrowActivates
             buttonRef={node => state.navItems.set('*', node)} selected={state.group() === '*'} onPress={() => state.group.set('*')} onEnterContent={state.focusSearch}
             trailing={props.collapsed ? undefined : count(state.saved().length)} />
         </SidebarGroup>
-        <SidebarGroup title={tx('分类', 'Categories', 'カテゴリー', '分類')} collapsed={props.collapsed}>
+        <SidebarGroup title={tx('分类', 'Categories', 'カテゴリー', '分類')}>
           <Each of={categories} key={item => item.group}>
             {item => (
               <SidebarItem testID={`catalog-group-${item().group}`} navGroup="categories" arrowActivates
                 icon={item().items[0]!.icon} label={g(item().group)} selected={state.group() === item().group}
-                collapsed={props.collapsed} buttonRef={node => state.navItems.set(item().group, node)}
+                buttonRef={node => state.navItems.set(item().group, node)}
                 trailing={props.collapsed ? undefined : count(item().items.length)}
                 onPress={() => state.group.set(item().group)} onEnterContent={state.focusSearch} />
             )}
@@ -55,14 +58,31 @@ export function CatalogSidebar(props: { state: CatalogState; collapsed: boolean 
   )
 }
 
+const COLUMN_GAP = 20
+const CAPTION = 56
+/** 正文四周的留白，Gallery 的 p-5 */
+const PAGE_INSET = 20
+const ROW_GAP = 24
+
 export function Catalog(props: { state: CatalogState; compact: boolean; onNavigate: (id: string) => void }) {
   const state = props.state
   const width = signal(800)
-  const columns = () => Math.max(1, Math.min(5, Math.floor((width() + 12) / 212)))
+  const gridTop = signal(0)
+  // 一格至少 320 宽，和文档站的目录同一套；行高固定，滚到哪一行直接算得出
+  const columns = () => Math.max(1, Math.floor((width() + COLUMN_GAP) / (320 + COLUMN_GAP)))
+  const cell = () => Math.floor((width() + COLUMN_GAP) / columns()) - COLUMN_GAP
   const clear = () => state.clear()
   const all = allLabel()
   const saved = savedLabel()
   const count = () => state.results().length
+  // 每格放到第几圈，0 是停着
+  const rounds = signal<Record<string, number>>({})
+  const turns = createTurns({
+    play: (key) => rounds.update((all) => ({ ...all, [key]: (all[key] ?? 0) + 1 })),
+    halt: (key) => rounds.update((all) => ({ ...all, [key]: 0 })),
+  })
+  effect(() => turns.allow(!reduceMotion() && lifecycle() !== 'background'))
+  cleanup(turns.stop)
   const title = () => !state.group() ? all : state.group() === '*' ? saved : g(state.group())
   return (
     <View testID="gallery-page-catalog" class="gap-5" onLayout={e => width.set(e.bounds.size.width)}>
@@ -75,7 +95,7 @@ export function Catalog(props: { state: CatalogState; compact: boolean; onNaviga
       </View>
       <View class="flex-row gap-2 items-center">
         <View class="flex-1 min-w-0">
-          <SearchField testID="catalog-search" inputRef={state.inputRef} trailing={<If when={!state.query()}><Kbd bare>⌘ K</Kbd></If>} placeholder={tx('搜索组件名、导出或示例', 'Find components, exports or examples', '名前・エクスポート・使用例を検索', '搜尋元件名稱、匯出或範例')}
+          <SearchField testID="catalog-search" inputRef={state.inputRef} trailing={<If when={!state.query()}><Kbd variant="plain">⌘ K</Kbd></If>} placeholder={tx('搜索组件名、导出或示例', 'Find components, exports or examples', '名前・エクスポート・使用例を検索', '搜尋元件名稱、匯出或範例')}
             value={state.query()} onChange={state.query.set} onSubmit={() => { const first = state.results()[0]; if (first) props.onNavigate(first.key) }} />
         </View>
         <If when={props.compact}><Button testID="catalog-favorites" icon={state.group() === '*' ? 'star-filled' : 'star'}
@@ -96,33 +116,38 @@ export function Catalog(props: { state: CatalogState; compact: boolean; onNaviga
       </If>
       <Text class="text-small text-muted-foreground">{`${title()}   /   ${count()}`}</Text>
       <If when={!count()}>
-        <View class="items-center gap-3 py-12">
-          <Icon name={state.group() === '*' ? 'star' : 'search'} size={24} color="muted-foreground" />
-          <Text class="text-body text-muted-foreground">{state.group() === '*' && !state.saved().length
+        <EmptyState
+          icon={state.group() === '*' ? 'star' : 'search'}
+          title={state.group() === '*' && !state.saved().length
             ? tx('点选卡片上的星标，收藏常用组件。', 'Star a component to save it here.', '星印でお気に入りに追加できます。', '點選卡片上的星號，收藏常用元件。')
-            : tx('未找到匹配的组件', 'No matching components', '該当するコンポーネントなし', '找不到相符的元件')}</Text>
-          <Button testID="catalog-clear" onPress={clear}>{all}</Button>
-        </View>
+            : tx('未找到匹配的组件', 'No matching components', '該当するコンポーネントなし', '找不到相符的元件')}
+          action={<Button testID="catalog-clear" onPress={clear}>{all}</Button>}
+        />
       </If>
-      <View class="flex-row flex-wrap gap-3">
+      <View class="flex-row flex-wrap" style={{ columnGap: COLUMN_GAP, rowGap: ROW_GAP }} onLayout={(e) => gridTop.set(e.bounds.origin.y)}>
         <Each of={state.results()} key={item => item.key}>
-          {item => {
+          {(item, index) => {
             const page = item()
             const favorite = () => state.favorites().includes(page.key)
             const label = componentName(page)
-            const total = exampleCount(page)
+            let card: ViewRef | undefined
+            let star: ViewRef | undefined
+            let last: 'card' | 'star' = 'star'
             return (
-              <View class="relative" style={{ width: Math.floor((width() + 12) / columns()) - 12 }}>
-                <View role="button" testID={`catalog-open-${page.key}`} accessibilityLabel={label} onPress={() => props.onNavigate(page.key)}
-                  class={`rounded-xl border border-border overflow-hidden hover:border-brand/50 transition-colors duration-150 ${FOCUS_RING}`}>
-                  <TileArt page={page} />
-                  <View class="px-3 py-3 gap-1">
+              <View class="relative" style={{ width: cell() }}>
+                <View role="button" testID={`catalog-open-${page.key}`} accessibilityLabel={label} ref={(node) => (card = node)}
+                  onFocus={() => { last = 'card'; turns.hold(page.key) }} onBlur={() => turns.release(page.key)}
+                  onMouseEnter={() => turns.hold(page.key)} onMouseLeave={() => turns.release(page.key)}
+                  onPress={() => props.onNavigate(page.key)} class={`rounded-2xl ${FOCUS_OUTLINE}`}>
+                  <TileStage page={page.key} top={PAGE_INSET + gridTop() + Math.floor(index() / columns()) * (TILE_HEIGHT + CAPTION + ROW_GAP)}
+                    turns={turns} round={rounds()[page.key] ?? 0} onFocusIn={() => (last === 'card' ? star : card)?.focus()} />
+                  <View class="pl-1 pr-9 pt-3 gap-0.5" style={{ height: CAPTION }}>
                     <Text class="text-body-lg text-foreground font-semibold truncate">{pageLabel(page.key, page.label)}</Text>
-                    <SeparatedText class="text-small text-muted-foreground" parts={[g(page.group), tx(`${total} 个示例`, `${total} examples`, `使用例 ${total} 件`, `${total} 個範例`)]} />
+                    <Text class="text-small text-muted-foreground truncate">{tx(...NOTES[page.key]!)}</Text>
                   </View>
                 </View>
-                <View class="absolute right-2 top-2">
-                  <IconButton icon="star" size="xs" pressed={favorite()} pressedIcon="star-filled" testID={`catalog-star-${page.key}`}
+                <View class="absolute right-0" style={{ top: TILE_HEIGHT + 9 }}>
+                  <IconButton icon="star" size="xs" pressed={favorite()} pressedIcon="star-filled" testID={`catalog-star-${page.key}`} viewRef={(node) => (star = node)} onFocus={() => (last = 'star')}
                     label={(favorite() ? tx('取消收藏', 'Unstar', 'お気に入りから削除', '取消收藏') : tx('收藏', 'Star', 'お気に入りに追加', '收藏')) + ' ' + label}
                     onPress={() => state.toggle(page.key)} />
                 </View>

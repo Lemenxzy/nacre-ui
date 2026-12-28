@@ -12,7 +12,9 @@ export type OverlayScopeProps = {
   focused?: () => boolean
   /** 右键没聚焦的窗口时调用，让这个窗口聚焦（`win.focus()`），菜单才收得到键盘 */
   onFocusRequest?: () => void
+  /** 根节点的布局类，不给时是 `flex-1` */
   class?: string
+  /** 测试用的标识 */
   testID?: string
   /** 窗口的内容；同时放一个 `ContextMenuHost`，要在本窗口出提示再放一个 `ToastHost` */
   children?: JSX.Element

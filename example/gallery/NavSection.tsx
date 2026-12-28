@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Badge, Button, Kbd, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre-ui'
+import { Avatar, Badge, Button, Kbd, PresenceDot, Sidebar, SidebarAccount, SidebarGroup, SidebarItem } from 'nacre-ui'
 import { Section } from './Section'
 
 const ITEMS = [
@@ -24,7 +24,6 @@ export function NavSection() {
                     testID={`demo-nav-${item().key}`}
                     icon={item().icon}
                     label={item().label}
-                   
                     selected={current() === item().key}
                     trailing={item().key === 'chat' ? <Badge count={3} /> : undefined}
                     onPress={() => current.set(item().key)}
@@ -37,20 +36,16 @@ export function NavSection() {
               <SidebarItem testID="demo-nav-notify" icon="bell" label="通知设置" selected={current() === 'notify'} onPress={() => current.set('notify')} />
             </SidebarGroup>
             <View class="flex-1" />
-            {/* 账号菜单按侧栏贴窗口左下定位，画廊里会从窗口左下角长出来 */}
             <SidebarAccount
               testID="demo-account"
               menuTestID="demo-account-menu"
               closeTestID="demo-account-close"
-              accessibilityLabel="账号操作"
+              accessibilityLabel="林嘉怡，账号操作"
               tooltip="林嘉怡"
-              avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={offline() ? 'offline' : 'online'} label={offline() ? '离线' : '在线'} />} />}
+              avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot variant="overlay" size="sm" kind={offline() ? 'offline' : 'online'} accessibilityLabel={offline() ? '离线' : '在线'} />} />}
               name="林嘉怡"
               status={offline() ? '连接已断开，正在重连…' : ['在线', '01:24:08']}
-              statusTone={offline() ? 'warning' : 'muted'}
-              collapsed={false}
-             
-              width={SIDEBAR_WIDTH}
+              statusTone={offline() ? 'warning' : 'neutral'}
               open={account()}
               onPress={() => account.set(true)}
               onClose={() => account.set(false)}
@@ -73,12 +68,12 @@ export function NavSection() {
             <Button size="md" variant="outline">描边</Button>
             <Button size="md" variant="ghost">幽灵</Button>
             <Button size="md" variant="accent" trailingIcon="chevron-right">全部</Button>
-            <Button size="md" variant="destructive">删除</Button>
+            <Button size="md" tone="destructive">删除</Button>
           </View>
           <View class="flex-row items-center gap-2">
             <Text class="text-small text-muted-foreground">搜索</Text>
             <Kbd testID="demo-kbd">⌘K</Kbd>
-            <PresenceDot kind="online" label="在线" />
+            <PresenceDot kind="online" accessibilityLabel="在线" />
           </View>
         </View>
       </View>

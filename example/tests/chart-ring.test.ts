@@ -1,6 +1,6 @@
 // covers: DonutChart
 import { expect, test } from 'nsh/test'
-import { RING_STRIDE, refitRing, ringCoords } from '../../src/chartRing'
+import { RING_STRIDE, refitRing, restArc, ringCoords } from '../../src/chartRing'
 import type { RingPart } from '../../src/chartRing'
 
 type Item = [key: string, value: number]
@@ -97,4 +97,17 @@ test('随机增删、换序、归零，途中反复打断：始终是完整的�
     }
     ring = next
   }
+})
+
+test('底轨只画还没有段的那一截：长出来的途中从最后一段接到 12 点，长满就不画，全为 0 是一整圈', () => {
+  // 按圈数读：0 是 12 点，1 转回 12 点
+  const rest = (items: Item[], p: number) => {
+    const coords = shape(items).to.map((v) => v * p)
+    const arc = restArc((read) => read(coords), items.length)
+    return arc && [arc.from, arc.to].map((angle) => Math.round(((Number(angle) + Math.PI / 2) / (Math.PI * 2)) * 1000) / 1000)
+  }
+  const some: Item[] = [['a', 62], ['b', 23], ['c', 15]]
+  expect([0, 0.25, 1].map((p) => rest(some, p))).toEqual([[0, 1], [0.25, 1], null])
+  expect(rest([['a', 0], ['b', 0]], 1)).toEqual([0, 1])
+  expect(rest([], 1)).toEqual([0, 1])
 })

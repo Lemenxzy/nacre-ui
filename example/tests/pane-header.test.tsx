@@ -209,24 +209,12 @@ test('TitleSelect：标题即切换，文字对齐栏头内边，选另一项换
   expect(app.texts()).not.toContain('1,160')
 })
 
-test('TitleSelect 的间距与留宽：箭头到计数与纯文字标题到计数同为 8；panel 档 16 号标题按最长选项留宽，换成短的箭头和计数不挪', async () => {
+test('TitleSelect 的间距与留宽：焦点环外面还留得出缝才到计数；panel 档 16 号标题按最长选项留宽，换成短的箭头和计数不挪', async () => {
   const app = await openPage('pane-header')
   await app.waitFor('id:demo-source-title')
-  const plainGap = app.layout('id:demo-pane-detail')!.x - (app.layout('id:demo-pane-title')!.x + app.layout('id:demo-pane-title')!.width)
-  // 箭头是按钮里最右边的那个子视图（图标没有 testID，从布局树里取）
-  type Node = { testID?: string; frame: { x: number; y: number; width: number; height: number }; children: Node[] }
-  const find = (nodes: Node[]): Node | undefined => {
-    for (const node of nodes) {
-      if (node.testID === 'demo-source-title') return node
-      const hit = find(node.children)
-      if (hit) return hit
-    }
-  }
-  const leaves = (node: Node): Node[] => (node.children.length ? node.children.flatMap(leaves) : [node])
-  const parts = leaves(find(app.layoutTree() as Node[])!)
-  const chevron = parts.reduce((a, b) => (b.frame.x > a.frame.x ? b : a)).frame
-  const count = app.layout('id:demo-source-detail')!
-  expect(Math.round(count.x - (chevron.x + chevron.width))).toBe(Math.round(plainGap))
+  const source = app.layout('id:demo-source-title')!
+  // 焦点环画在按钮外 2.5（隔 1、粗 1.5），再留至少 2 才到计数
+  expect(app.layout('id:demo-source-detail')!.x - (source.x + source.width)).toBeGreaterThanOrEqual(4.5)
 
   await app.waitFor('id:demo-hotline-title')
   const long = app.layout('id:demo-hotline-title >> text:香港热线')!
@@ -239,4 +227,41 @@ test('TitleSelect 的间距与留宽：箭头到计数与纯文字标题到计�
   await app.waitFor('id:demo-hotline-title >> text:新加坡')
   expect(app.layout('id:demo-hotline-title')!.width).toBe(button.width)
   expect(app.layout('id:demo-hotline-detail')!.x).toBe(before.x)
+})
+
+test('TitleSelect：禁用时按了不展开，读屏报禁用', async () => {
+  const app = await open('./fixtures/title-select-disabled.tsx', { platform: 'macos', width: 420, height: 240 })
+  await app.waitFor('id:source')
+  expect(app.accessibility('id:source')?.disabled).toBe(true)
+  // 点得到的地方只有它：禁用的按不动，键盘也走不到
+  await expect(app.press('id:source')).rejects.toThrow('disabled')
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  await app.wait(200)
+  expect(app.shows('id:source-menu-list')).toBe(false)
+  // 英文名用英文的冒号
+  expect(app.accessibility('id:source')?.label).toBe('Message source: Online')
+})
+
+test('栏头很窄：带字的返回收到只剩箭头，箭头还在原来的位置；只有数字的次要信息不截断', async () => {
+  const app = await openPage('pane-header', { width: 1100, height: 900 })
+  await app.waitFor('id:pane-header-table')
+  const box = (id: string) => app.layout(`id:${id}`)!
+  // 栏头左边 16，返回钮往左让 8：不管多窄，按钮左缘都离栏边 8，宽不小于一颗箭头
+  for (const id of ['narrow-pane', 'narrow-panel']) {
+    expect([id, box(`${id}-return`).x - box(`${id}-bar`).x]).toEqual([id, 8])
+    expect(box(`${id}-return`).width).toBeGreaterThanOrEqual(28)
+  }
+})
+
+test('PaneStack：往回滑的途中又点了一下返回，只报一次', async () => {
+  const app = await open('./fixtures/pane-stack-switch.tsx', { platform: 'macos', width: 400, height: 300, clock: { time: 0 } })
+  await app.press('id:switch')
+  await app.waitFor('id:ready')
+  app.clock!.pause()
+  await app.press('id:back')
+  await app.clock!.runFor(60)
+  await app.press('id:back').catch(() => {})
+  await app.clock!.runFor(600)
+  expect(app.texts('id:backs')).toEqual(['1'])
 })

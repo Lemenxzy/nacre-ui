@@ -1,7 +1,8 @@
-import { Text, View, signal } from 'nsh'
-import { Avatar, Button, IconButton, LongPressMenu, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { Text, View, cleanup, signal } from 'nsh'
+import { Avatar, Button, Icon, IconButton, LongPressMenu, MediaButton, TEXT_SIZE, TOUCH, Tag } from 'nacre-ui'
 import { ChatBubble, ChatCollapsibleMessage, ChatDatePill, ChatDeliveryIndicator, ChatMessage, ChatReplyReference, chatTextClass } from 'nacre-ui/chat'
-import type { ChatDeliveryStatus } from 'nacre-ui/chat'
+import type { ChatBubbleProps, ChatDeliveryStatus } from 'nacre-ui/chat'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function ChatMessageUsage() {
@@ -14,7 +15,7 @@ export function ChatMessageUsage() {
   const hovered = signal(false)
   const focused = signal(false)
   const quoting = signal(false)
-  const read = () => <ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />
+  const read = () => <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel={tx('已读', 'Read', '既読', '已讀')} />
   const avatarOf = (side: 'incoming' | 'outgoing') => <Avatar size={32} name={side === 'incoming' ? customer() : agent()} />
   const earlier = (side: 'incoming' | 'outgoing', time: string, body: string, afterSeparator = false) => (
     <ChatMessage side={side} first last afterSeparator={afterSeparator} avatar={avatarOf(side)}>
@@ -47,15 +48,15 @@ export function ChatMessageUsage() {
         </ChatBubble>
       </ChatMessage>
       {TOUCH
-        ? <LongPressMenu scrim={false} inverse items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
+        ? <LongPressMenu variant="inverse" items={() => [{ label: reply(), icon: 'reply', onSelect: () => quoting.set(true) }]}>{questionRow}</LongPressMenu>
         : questionRow()}
       <ChatMessage testID="demo-chat-out-1" side="outgoing" first avatar={<Avatar testID="demo-chat-out-avatar" size={32} name={agent()} />}>
-        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>
+        <ChatBubble testID="demo-chat-out-1-bubble" side="outgoing" first author={me()} time="10:43" timeTestID="demo-chat-out-1-time" status={<ChatDeliveryIndicator testID="demo-chat-out-1-status" size="sm" status="read" accessibilityLabel={tx('已读', 'Read', '既読', '已讀')} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('中签结果一般在上市前一个交易日晚上公布', 'Results usually come out the evening before listing', '当選結果は通常、上場前営業日の夜に発表されます', '中籤結果一般在上市前一個交易日晚上公佈')}</Text>
         </ChatBubble>
       </ChatMessage>
-      <ChatMessage testID="demo-chat-out-2" side="outgoing" last pending>
-        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" label={tx('发送中', 'Sending', '送信中', '發送中')} />}>
+      <ChatMessage testID="demo-chat-out-2" side="outgoing" last loading>
+        <ChatBubble testID="demo-chat-out-2-bubble" side="outgoing" last time="10:43" status={<ChatDeliveryIndicator size="sm" status="sending" accessibilityLabel={tx('发送中', 'Sending', '送信中', '發送中')} />}>
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('稍后我把链接发给您', 'I’ll send you the link shortly', '後ほどリンクをお送りします', '稍後我把連結發給您')}</Text>
         </ChatBubble>
       </ChatMessage>
@@ -72,7 +73,7 @@ export function ChatMessageArrival() {
   const me = () => tx('我', 'Me', '自分', '我')
   return (
     <View class="w-full">
-      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="Jiayi Lin" />}>
+      <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} />}>
         <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
             {tx('地址已经更新。', 'Your address is up to date.', '住所を更新しました。', '地址已經更新。')}
@@ -100,7 +101,7 @@ export function ChatMessageArrival() {
 }
 
 export function ChatMessageTimes() {
-  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />
+  const read = (id: string) => <ChatDeliveryIndicator testID={id} size="sm" status="read" accessibilityLabel={tx('已读', 'Read', '既読', '已讀')} />
   const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
     <View testID="demo-times" class="w-full pb-4">
@@ -125,44 +126,116 @@ export function ChatMessageTimes() {
 }
 
 export function ChatMessageBubbles() {
-  const text = (side: 'incoming' | 'outgoing', s: string, variant?: 'attachment') => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side, false, variant)}`}>{s}</Text>
+  const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const me = () => tx('我', 'Me', '自分', '我')
+  const text = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
-      <ChatBubble testID="demo-bubble-in" side="incoming" first last author={tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')}>{text('incoming', tx('对方，中性灰、靠左', 'Incoming, neutral, on the left', '相手、ニュートラル・左寄せ', '對方，中性灰、靠左'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-out" side="outgoing" first last time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" label={tx('已读', 'Read', '既読', '已讀')} />}>{text('outgoing', tx('我方，主题色、靠右', 'Outgoing, theme tint on the right', '自分、テーマカラー・右寄せ', '我方，主題色、靠右'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-border" side="outgoing" borderClass="border-brand">{text('outgoing', tx('自定义描边', 'Custom outline', 'カスタムの枠線', '自訂描邊'))}</ChatBubble>
-      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" time="10:44">{text('incoming', tx('attachment，嵌在气泡里的附件卡', 'attachment, card inside the bubble', 'attachment、吹き出し内の添付カード', 'attachment，嵌在氣泡裡的附件卡'), 'attachment')}</ChatBubble>
+    <View class="flex-row flex-wrap items-start gap-x-6 gap-y-5 p-3">
+      <ChatBubble testID="demo-bubble-in" side="incoming" author={customer()} time="10:42">
+        {text('incoming', tx('开户要准备什么？', 'What do I need to open an account?', '口座開設には何が必要ですか？', '開戶要準備甚麼？'))}
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-out" side="outgoing" author={me()} time="10:43" status={<ChatDeliveryIndicator size="sm" status="read" accessibilityLabel={tx('已读', 'Read', '既読', '已讀')} />}>
+        {text('outgoing', tx('身份证和住址证明', 'Your ID and proof of address', '身分証と住所証明です', '身份證和住址證明'))}
+      </ChatBubble>
+      <View class="items-end gap-1">
+        <ChatBubble testID="demo-bubble-border" side="outgoing" tone="warning" author={me()} time="10:44">
+          {text('outgoing', tx('这只基金保本', 'This fund is guaranteed', 'このファンドは元本保証です', '這隻基金保本'))}
+        </ChatBubble>
+        <Tag label={tx('承诺收益', 'Promised returns', '利益の保証', '承諾收益')} tone="warning" size="sm" />
+      </View>
+      <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" author={customer()} time="10:45">
+        <View class="flex-row items-center gap-2">
+          <Icon name="file" size={20} color="muted-foreground" />
+          <View>
+            <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('住址证明.pdf', 'Proof of address.pdf', '住所証明.pdf', '住址證明.pdf')}</Text>
+            <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>1.2 MB</Text>
+          </View>
+        </View>
+      </ChatBubble>
+      <ChatBubble testID="demo-bubble-media" variant="media" side="incoming" author={customer()} time="10:46">
+        <MediaButton testID="demo-bubble-image" radius="none" width={160} height={96} accessibilityLabel={tx('银行月结单.png', 'Bank statement.png', '銀行明細.png', '銀行月結單.png')} onPress={() => {}}>
+          <View class="w-full h-full bg-chart-1" />
+        </MediaButton>
+      </ChatBubble>
+    </View>
+  )
+}
+
+export function ChatMessageParts() {
+  const customer = () => tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const agent = () => tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')
+  const assistant = () => tx('小桥', 'Bridge', 'ブリッジ', '小橋')
+  const translated = signal(true)
+  const status = signal<'failed' | 'sending' | 'sent'>('failed')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const retry = () => {
+    status.set('sending')
+    timer = setTimeout(() => status.set('sent'), 900)
+  }
+  const label = () => (status() === 'failed'
+    ? tx('发送失败，网络断开了', 'Not sent. The network was lost', '送信失敗。接続が切れました', '發送失敗，網絡斷開了')
+    : status() === 'sending' ? tx('发送中', 'Sending', '送信中', '發送中') : tx('已发送', 'Sent', '送信済み', '已發送'))
+  const expired = () => tx('文件已过期，不能重新发送', 'The file has expired and can’t be sent again', 'ファイルの期限が切れたため再送信できません', '檔案已過期，不能重新發送')
+  const body = (side: 'incoming' | 'outgoing', s: string) => <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{s}</Text>
+  const note = (s: string, tone = 'text-muted-foreground', gap = 'mt-1') => <Text class={`${TEXT_SIZE.caption} ${tone} ${gap}`}>{s}</Text>
+  return (
+    <View testID="demo-parts" class="w-full pb-4">
+      <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={assistant()} />}
+        footer={<View class="mt-1"><Tag testID="demo-parts-tag" label={tx('待复核', 'Needs review', '要確認', '待覆核')} tone="warning" size="sm" /></View>}>
+        <ChatBubble testID="demo-parts-ai" side="outgoing" first last tone="warning" author={assistant()} authorTag="AI" time="10:40">
+          {body('outgoing', tx('入金一般当天到账', 'Deposits usually arrive the same day', '入金は通常当日に反映されます', '入金一般即日到賬'))}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage side="incoming" first last avatar={<Avatar size={32} name={customer()} />}
+        leading={<IconButton testID="demo-parts-translate" size="xs" icon="translate" expanded={translated()} label={tx('译文', 'Translation', '翻訳', '譯文')} onPress={() => translated.set(!translated())} />}
+        below={<If when={translated()}>{note(tx('译文：我昨天转的，还没到', 'Translation: I sent it yesterday and it hasn’t arrived', '翻訳：昨日送金しましたが、まだ届いていません', '譯文：我昨天轉的，還沒到'))}</If>}>
+        <ChatBubble testID="demo-parts-translated" side="incoming" first last author={customer()} time="10:42">
+          {body('incoming', 'Ich habe es gestern überwiesen, es ist noch nicht da')}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-failed" side="outgoing" first loading={status() === 'sending'} avatar={<Avatar size={32} name={agent()} />}
+        below={<If when={status() === 'failed'}>{note(label(), 'text-destructive-text', 'mt-1 mb-1')}</If>}>
+        <ChatBubble side="outgoing" first author={tx('我', 'Me', '自分', '我')} time="10:43"
+          status={<ChatDeliveryIndicator testID="demo-parts-status" size="sm" status={status()} accessibilityLabel={label()} retryLabel={tx('重试', 'Retry', '再試行', '重試')} onRetry={retry} />}>
+          {body('outgoing', tx('我查一下这笔转账', 'Let me check this transfer', 'この送金を確認します', '我查一下這筆轉賬'))}
+        </ChatBubble>
+      </ChatMessage>
+      <ChatMessage testID="demo-parts-expired" side="outgoing" last below={note(expired(), 'text-destructive-text')}>
+        <ChatBubble side="outgoing" last variant="attachment"
+          status={<ChatDeliveryIndicator testID="demo-parts-expired-status" size="sm" status="failed" retryDisabled accessibilityLabel={expired()} />}>
+          <View class="flex-row items-center gap-2">
+            <Icon name="file" size={16} color="bubble-self-foreground" />
+            {body('outgoing', tx('转账指引.pdf', 'Transfer guide.pdf', '送金ガイド.pdf', '轉賬指引.pdf'))}
+          </View>
+        </ChatBubble>
+      </ChatMessage>
     </View>
   )
 }
 
 export function ChatMessageDelivery() {
-  const retried = signal(0)
-  const label = (status: ChatDeliveryStatus) =>
-    status === 'sending' ? tx('发送中', 'Sending', '送信中', '發送中') : status === 'sent' ? tx('已发送', 'Sent', '送信済み', '已發送') : status === 'delivered' ? tx('已送达', 'Delivered', '配信済み', '已送達') : tx('已读', 'Read', '既読', '已讀')
-  const states: ChatDeliveryStatus[] = ['sending', 'sent', 'delivered', 'read']
+  const columns: { status: ChatDeliveryStatus; name: string; props?: { onRetry?: () => void; retryLabel?: string } }[] = [
+    { status: 'sending', name: tx('发送中', 'Sending', '送信中', '發送中') },
+    { status: 'sent', name: tx('已发送', 'Sent', '送信済み', '已發送') },
+    { status: 'delivered', name: tx('已送达', 'Delivered', '配信済み', '已送達') },
+    { status: 'read', name: tx('已读', 'Read', '既読', '已讀') },
+    { status: 'failed', name: tx('失败，能重试', 'Failed, retry', '失敗（再試行可）', '失敗，能重試'), props: { onRetry: () => {}, retryLabel: tx('重试', 'Retry', '再試行', '重試') } },
+    { status: 'failed', name: tx('失败，不能重试', 'Failed, final', '失敗（再試行不可）', '失敗，不能重試') },
+  ]
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      {states.map((status) => (
-        <View class="flex-row items-center gap-1.5">
-          <ChatDeliveryIndicator testID={`demo-delivery-${status}`} status={status} label={label(status)} />
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{label(status)}</Text>
-        </View>
-      ))}
-      <View class="flex-row items-center gap-1.5">
-        <ChatDeliveryIndicator
-          testID="demo-delivery-failed"
-          status="failed"
-          label={tx('发送失败', 'Not sent', '送信失敗', '發送失敗')}
-          retryLabel={tx('重试', 'Retry', '再試行', '重試')}
-          onRetry={() => retried.update((n) => n + 1)}
-        />
-        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('重试', 'Retry', '再試行', '重試')} ${retried()}`}</Text>
-      </View>
-      <Button size="xs" variant="ghost" onPress={() => retried.set(0)}>
-        {tx('清零', 'Reset', 'リセット', '清零')}
-      </Button>
-    </View>
+    <StateGrid
+      testID="demo-delivery"
+      labelWidth={TOUCH ? 40 : 56}
+      cellWidth={TOUCH ? 60 : 96}
+      columns={columns.map((column) => column.name)}
+      rows={(['sm', 'md'] as const).map((size) => ({
+        label: size,
+        cells: columns.map((column) => () => (
+          <ChatDeliveryIndicator testID={`demo-delivery-${column.props || column.status !== 'failed' ? column.status : 'final'}-${size}`} size={size} status={column.status} accessibilityLabel={column.name} {...column.props} />
+        )),
+      }))}
+    />
   )
 }
 
@@ -170,7 +243,7 @@ export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
     <View class="w-full max-w-105">
-      <ChatBubble side="incoming" first>
+      <ChatBubble side="incoming" first last>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
           open={open()}
@@ -194,12 +267,50 @@ export function ChatMessageCollapsible() {
 }
 
 export function ChatCurrentBubble() {
-  const current = signal(false)
-  const label = () => tx('我帮您查看记录', 'I will check the record', '記録を確認します', '我幫您查看記錄')
+  const playing = signal(1)
+  const lines = (): { side: 'incoming' | 'outgoing'; text: string }[] => [
+    { side: 'incoming', text: tx('我的入金还没到账', 'My deposit hasn’t arrived', '入金がまだ反映されていません', '我的入金還沒到賬') },
+    { side: 'outgoing', text: tx('我帮您查看记录', 'I will check the record', '記録を確認します', '我幫您查看記錄') },
+    { side: 'incoming', text: tx('好的，麻烦了', 'Thank you', 'お願いします', '好的，麻煩了') },
+  ]
   return (
-    <ChatBubble testID="demo-current-bubble" side="outgoing" variant="compact" current={current()}
-      accessibilityLabel={label()} onPress={() => current.update((value) => !value)}>
-      <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing', current())}`}>{label()}</Text>
+    <View class="w-full max-w-105 gap-2">
+      <Each of={lines()} key={(_, index) => index}>
+        {(line, index) => (
+          <ChatBubble testID={`demo-current-bubble-${index()}`} class={line().side === 'outgoing' ? 'self-end' : 'self-start'} side={line().side} variant="compact" selected={playing() === index()}
+            accessibilityLabel={line().text} onPress={() => playing.set(index())}>
+            <Text class={`${TEXT_SIZE.body} ${chatTextClass(line().side, playing() === index())}`}>{line().text}</Text>
+          </ChatBubble>
+        )}
+      </Each>
+    </View>
+  )
+}
+
+export function ChatBubbleTones() {
+  const customer = tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源')
+  const me = tx('我', 'Me', '自分', '我')
+  const text = tx('入金一般当天到账', 'Deposits arrive the same day', '入金は当日に反映されます', '入金一般即日到賬')
+  const tones = ['neutral', 'brand', 'success', 'warning', 'destructive'] as const
+  const bubble = (props: Omit<ChatBubbleProps, 'children'>) => (
+    <ChatBubble {...props}>
+      <Text class={`${TEXT_SIZE.body} ${chatTextClass(props.side)}`}>{text}</Text>
     </ChatBubble>
+  )
+  return (
+    <StateGrid
+      testID="bubble-tones"
+      labelWidth={88}
+      cellWidth={232}
+      columns={['incoming', 'outgoing', 'compact']}
+      rows={tones.map((tone) => ({
+        label: tone,
+        cells: [
+          () => bubble({ side: 'incoming', tone, author: customer, time: '10:42' }),
+          () => bubble({ side: 'outgoing', tone, author: me, time: '10:43' }),
+          () => bubble({ side: 'incoming', tone, variant: 'compact' }),
+        ],
+      }))}
+    />
   )
 }

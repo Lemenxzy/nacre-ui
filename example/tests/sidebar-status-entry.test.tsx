@@ -1,5 +1,5 @@
 // covers: SidebarStatusEntry
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { separatedTextContent, shot } from 'nacre-ui/testing'
 
@@ -94,4 +94,48 @@ test('电话菜单的最后一个 Tab 停点也能用方向键和 End 收起', a
     await app.keyboard.press('escape')
     await app.waitFor(MENU, { state: 'gone' })
   }
+})
+
+const openFixture = () => open('./fixtures/sidebar-status-entry.tsx', { platform: 'macos', width: 640, height: 420 })
+
+test('SidebarStatusEntry：打开菜单时名字和行尾的状态原地不动', async () => {
+  const app = await openFixture()
+  await app.waitFor('id:entry')
+  const name = app.layout('text:电话')!
+  const status = app.layout('id:entry-status')!
+  await app.press('id:entry')
+  await app.waitFor('id:entry-close')
+  await app.wait(300)
+  const nameInMenu = app.layout('id:entry-menu >> text:电话')!
+  const statusInMenu = app.layout('id:menu-status')!
+  expect([nameInMenu.x, nameInMenu.y]).toEqual([name.x, name.y])
+  expect([statusInMenu.x + statusInMenu.width, statusInMenu.y]).toEqual([status.x + status.width, status.y])
+})
+
+test('SidebarStatusEntry 收起：图标位置上的计时放得下就显示，放不下时换回图标', async () => {
+  const app = await openFixture()
+  await app.waitFor('id:timing')
+  await app.waitUntil(() => app.shows('id:timing-clock'))
+  await app.press('id:timing')
+  await app.waitUntil(() => !app.shows('id:timing-clock'))
+  const cell = app.layout('id:timing')!
+  expect([cell.width, cell.height]).toEqual([36, 36])
+  await app.press('id:timing')
+  await app.waitUntil(() => app.shows('id:timing-clock'))
+})
+
+test('SidebarStatusEntry 当弹层的触发器：点按、回车都能开合，Esc 收起后焦点回到入口', async () => {
+  const app = await openFixture()
+  await app.waitFor('id:dial')
+  await app.press('id:dial')
+  await app.waitFor('id:dial-pad')
+  expect(app.accessibility('id:dial')?.expanded).toBe(true)
+  await app.press('id:dial')
+  await app.waitFor('id:dial-pad', { state: 'gone' })
+  await app.keyboard.press('enter')
+  await app.waitFor('id:dial-pad')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:dial-pad', { state: 'gone' })
+  await app.keyboard.press('space')
+  await app.waitFor('id:dial-pad')
 })

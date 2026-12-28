@@ -10,7 +10,7 @@ mount(() => {
     <View class="flex-1 bg-background p-3">
       <View class="w-68">
         <FilterBar
-          mode="collapsed"
+          variant="collapsed"
           sidebar={{ searchField: 'all', placeholder: '搜索记录', summaryField: 'visibility' }}
           fields={[
             { key: 'all', label: '全部', type: 'text' },
@@ -20,7 +20,7 @@ mount(() => {
           values={values()} onChange={(next) => values.set(next)}
           keywordField={field()} onKeywordField={(key) => field.set(key)}
           controls={
-            <SortMenu compact columns={[{ key: 'created', title: '创建时间' }]} sort={sort()} onChange={(next) => sort.set(next)} />
+            <SortMenu variant="icon" columns={[{ key: 'created', title: '创建时间' }]} sort={sort()} onChange={(next) => sort.set(next)} />
           }
         />
       </View>

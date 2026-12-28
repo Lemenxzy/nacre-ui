@@ -24,14 +24,18 @@ test('RecordDisclosure：点头部展开收起，内容第一次展开才挂载�
   await app.waitUntil(() => !app.shows('id:record-detail-c1'))
 })
 
-test('RecordDisclosure pending：等数据时不展开、箭头换加载图标，到了再展开', async () => {
+test('RecordDisclosure loading：等数据时保持收起并报忙、箭头换加载图标，到了再展开', async () => {
   const app = await openPage('record-disclosure')
   await app.waitFor('id:example-RecordDisclosurePending')
   expect(app.shows('id:record-pending-loader')).toBe(false)
   await app.press('id:record-pending-toggle')
-  expect(app.accessibility('id:record-pending-toggle')?.expanded).toBe(true)
+  const row = () => app.accessibility('id:record-pending-toggle')
+  expect(row()?.busy).toBe(true)
+  expect(row()?.expanded).toBe(false)
   expect(app.shows('id:record-pending-loader')).toBe(true)
   expect(app.shows('id:record-pending-detail')).toBe(false)
   await app.waitFor('id:record-pending-detail')
+  expect(row()?.busy).toBe(false)
+  expect(row()?.expanded).toBe(true)
   expect(app.shows('id:record-pending-loader')).toBe(false)
 })

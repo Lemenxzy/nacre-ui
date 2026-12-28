@@ -12,7 +12,7 @@ import { CommandPalette, CommandTrigger } from 'nacre-ui'
 
 ## Usage
 
-Put CommandTrigger in the middle of the title bar; pressing it opens the palette. CommandPalette is controlled (open + onClose); items carry an id, label, group, keywords and shortcut, and onSelect gets the chosen item back (the app can carry its run function on it). Choosing closes it and returns focus first, then calls back.
+Put CommandTrigger in the middle of the title bar; pressing it opens the palette, and its expanded takes the palette’s open. CommandPalette is controlled (open + onClose); items carry an id, label, group, keywords and shortcut, and onSelect gets the chosen item back (the app can carry its run function on it). Choosing closes it and returns focus first, then calls back.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -37,8 +37,8 @@ export function CommandPaletteUsage() {
       <CommandTrigger
         testID="demo-cmdp-trigger"
         label="Search"
-        accessibilityLabel="Command palette"
         shortcut="mod+k"
+        expanded={open()}
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
@@ -62,16 +62,18 @@ export function CommandPaletteUsage() {
 
 ### Enough commands to scroll
 
-The list is capped at 360pt and scrolls inside the palette; while it scrolls, rows leave 10pt at the end for the overlay scrollbar so the shortcuts stay clear of it.
+The list is at most 420pt tall and scrolls inside the palette. Its bottom edge stops halfway through a row, so half a line shows there is more below; rows leave 10pt at the end for the overlay scrollbar, so the shortcuts stay clear of it.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
 import type { CommandPaletteItem } from 'nacre-ui'
 
 export function CommandPaletteLong() {
   const open = signal(false)
   const last = signal('')
+  let trigger: ViewRef | undefined
   const items: CommandPaletteItem[] = Array.from({ length: 18 }, (_, i) => ({
     id: `cmd.${i + 1}`,
     label: `Command ${i + 1}`,
@@ -80,12 +82,13 @@ export function CommandPaletteLong() {
   }))
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" onPress={() => open.set(true)} width={200} />
+      <CommandTrigger testID="demo-cmdp-long-trigger" label="All commands" expanded={open()} viewRef={(node) => (trigger = node)} onPress={() => open.set(true)} width={200} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
         onClose={() => open.set(false)}
+        returnFocus={() => trigger}
         items={items}
         placeholder="Search commands…"
         accessibilityLabel="All commands"
@@ -102,6 +105,7 @@ Type C001 to find Lin Jiayi by ID and preview the highlighted result. As in cmdk
 
 ```tsx
 import { Text, View, computed, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { CommandPalette, CommandTrigger, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import type { CommandPaletteItem } from 'nacre-ui'
 
@@ -117,6 +121,7 @@ export function CommandPaletteQuery() {
   const open = signal(false)
   const query = signal('')
   const last = signal('')
+  let trigger: ViewRef | undefined
   const chats = [
     { id: 'C001', name: 'Lin Jiayi' },
     { id: 'C002', name: 'Chen Zhiyuan' },
@@ -128,7 +133,7 @@ export function CommandPaletteQuery() {
   })
   return (
     <View class="flex-row flex-wrap items-center gap-3">
-      <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" onPress={() => open.set(true)} width={200} />
+      <CommandTrigger testID="demo-cmdp-query-trigger" label="Search chats" expanded={open()} viewRef={(node) => (trigger = node)} onPress={() => open.set(true)} width={200} />
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last run: ${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
@@ -137,6 +142,7 @@ export function CommandPaletteQuery() {
           open.set(false)
           query.set('')
         }}
+        returnFocus={() => trigger}
         query={query()}
         onQueryChange={(q) => query.set(q)}
         items={items()}
@@ -152,20 +158,86 @@ export function CommandPaletteQuery() {
 }
 ```
 
+### Results from a server
+
+While loading, the search field ends with a spinner and the previous results stay. With no results yet, “Loading…” stands where the list goes, so the palette never claims there are no matches.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { CommandPalette, CommandTrigger, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import type { CommandPaletteItem } from 'nacre-ui'
+
+export function CommandPaletteLoading() {
+  const open = signal(false)
+  const loading = signal(false)
+  const query = signal('')
+  const last = signal('')
+  const found = signal<CommandPaletteItem[]>([])
+  let trigger: ViewRef | undefined
+  const customers = () => [
+    { id: 'C001', label: 'Casey Lin' },
+    { id: 'C002', label: 'Alex Chen' },
+    { id: 'C003', label: 'Jamie Zhou' },
+  ]
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const search = (text: string) => {
+    query.set(text)
+    clearTimeout(timer)
+    const q = text.trim().toLowerCase()
+    if (!q) {
+      loading.set(false)
+      found.set([])
+      return
+    }
+    loading.set(true)
+    timer = setTimeout(() => {
+      found.set(customers().filter((one) => `${one.id} ${one.label}`.toLowerCase().includes(q)))
+      loading.set(false)
+    }, 1200)
+  }
+  return (
+    <View class="flex-row flex-wrap items-center gap-3">
+      <CommandTrigger testID="demo-cmdp-loading-trigger" label="Search customers" expanded={open()} viewRef={(node) => (trigger = node)} onPress={() => open.set(true)} width={200} />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last opened: ${last() || EMPTY_VALUE}`}</Text>
+      <CommandPalette
+        testID="demo-cmdp-loading"
+        open={open()}
+        onClose={() => {
+          open.set(false)
+          search('')
+        }}
+        returnFocus={() => trigger}
+        query={query()}
+        onQueryChange={search}
+        items={found()}
+        shouldFilter={false}
+        loading={loading()}
+        placeholder="Type a customer ID, such as C00"
+        accessibilityLabel="Search customers"
+        emptyText={query().trim() ? 'No such customer' : 'Type an ID or name to search'}
+        onSelect={(item) => last.set(item.label)}
+      />
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | ↑ ↓ | Move the current row between commands, skipping disabled ones and wrapping at the ends |
 | Return | Run the current row: closes first, then calls onSelect |
-| Esc | Clears the query first; with an empty query closes and returns focus to where it was before opening (or returnFocus) |
+| Esc | Clears the query first; with an empty query closes and moves focus to returnFocus |
 | Tab | Stays inside the palette (modal) |
 
 ## Accessibility
 
-- The palette is a modal dialog: while open, screen readers and Tab stay inside it, and on close focus returns to the view focused before opening, or to returnFocus when given.
+- The palette is a modal dialog: while open, screen readers and Tab stay inside it. On close, focus moves to returnFocus, usually the button that opened it. Without it, focus comes back only when people were typing in one of the library’s inputs; if they were on a button, the next Tab starts at the top of the window.
 - The list reads as a listbox, announcing the current row as the arrow keys move it; accessibilityLabel names both the palette and its search field.
-- CommandTrigger is a button, not a text field: its screen reader name defaults to label; in the title bar, name it “Command palette”.
+- CommandTrigger is a button; the search field appears once it’s pressed. Its screen reader name defaults to label; an accessibilityLabel of your own should contain the visible text, such as “Search, open command palette”. expanded tells screen readers whether it’s open.
 
 ## Do / Don’t
 
@@ -174,7 +246,7 @@ export function CommandPaletteQuery() {
 - Write each command’s shortcut in items (shown only; the app binds it)
 - Add synonyms and English names as keywords
 - Use CommandTrigger as the entry point, with the shortcut on its keycap
-- Pass returnFocus when focus should go back to the entry point
+- Pass returnFocus so that focus goes back to the entry point on close
 
 **Don’t**
 
@@ -188,23 +260,23 @@ export function CommandPaletteQuery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）：面板随组件挂上后常驻、平时隐藏，开关只切换可见性 |
-| `query` | `string` | — | 搜索词（受控）；不给时面板自己管，每次打开都是空的 |
-| `onQueryChange` | `(query: string) => void` | — | 输入或 Esc 清空搜索词时回调；受控时在这里改 `query` |
-| `items` * | `readonly T[]` | — | 全部可选项，按显示顺序；面板按标签与 keywords 过滤（不分大小写），没有命中的组整组不显示 |
-| `shouldFilter` | `boolean` | — | false：按调用方给的顺序展示全部结果，不再按搜索词过滤 |
-| `loading` | `boolean` | — | 搜索进行中，搜索框末尾显示加载提示 |
-| `renderItem` | `(item: T) => JSX.Element \| null` | — | 自定义行内容；返回 null 时仍用默认的标签、快捷键 |
-| `renderPreview` | `(item: T, select: () => void) => JSX.Element \| null` | — | 高亮项的预览。调用 select 与选中该行执行相同的动作，返回 null 时不占用预览面。 |
-| `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | 执行前决定最终选项；返回 null 保持打开。换词、另选或关闭会作废先前的等待 |
-| `onSelect` * | `(item: T) => void` | — | 选了一项（回车、点按）：回传 `items` 里的那一项本身（应用可以在项上带执行函数）。 面板在当拍取出这一项，再收起（`onClose`）、焦点归位，最后回调：命令自己挪焦点不会被抢回去，应用也不必在面板卸载后再查条目 |
-| `onClose` * | `() => void` | — | 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点交给谁；不给时交还打开前有焦点的视图（平台的模态层自己还） |
-| `placeholder` | `string` | — | 搜索框的占位 |
-| `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
-| `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 620 |
-| `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
+| `open` * | `boolean` | — | Whether it is open (controlled): the palette stays mounted with the component and is normally hidden; opening and closing only toggle visibility. |
+| `query` | `string` | — | Search query (controlled). Without it the palette manages its own, empty on every open. |
+| `onQueryChange` | `(query: string) => void` | — | Called on input, or when Esc clears the query. When controlled, change `query` here. |
+| `items` * | `readonly T[]` | — | All selectable items, in display order. The palette filters by label and keywords (case-insensitive), and a group with no match is hidden entirely. |
+| `shouldFilter` | `boolean` | — | false: show all results in the caller’s order, without filtering by the query. |
+| `loading` | `boolean` | — | Waiting for results: a spinner at the end of the search field, with the previous results kept. When there are no results yet, the list area reads “Loading…”. |
+| `renderItem` | `(item: T) => JSX.Element \| null` | — | Custom row content. Return null to keep the default label and shortcut. |
+| `renderPreview` | `(item: T, select: () => void) => JSX.Element \| null` | — | Preview of the highlighted item. Calling select does the same as selecting the row. Return null to take up no preview surface. |
+| `resolveSelection` | `(item: T) => T \| null \| Promise<T \| null>` | — | Decide the final option before running it. Return null to stay open. Changing the query, picking another item or closing discards the earlier wait. |
+| `onSelect` * | `(item: T) => void` | — | An item was selected (Return or press): passes back the item from `items` itself (the app can attach a run function to it). The palette takes the item out in the same tick, then closes (`onClose`), restores focus and finally calls this: focus moved by the command is not taken back, and the app need not look up the entry after the palette unmounts. |
+| `onClose` * | `() => void` | — | Wants to close: Esc (with an empty query; with a query, Esc clears it first), pressing outside the palette, or after a selection. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus after closing. Without it, focus returns to the view that had it before opening (the platform’s modal layer returns it). |
+| `placeholder` | `string` | — | Placeholder of the search field. |
+| `accessibilityLabel` | `string` | — | Accessible name of the palette (and of the search field). |
+| `emptyText` | `string` | — | Message when nothing matches. Defaults to “No matching results”. |
+| `width` | `number` | — | Width (pt). Defaults to 620. |
+| `testID` | `string` | — | testID of the palette (typing with `app.type` goes to the search field in the palette). |
 
 \* required
 
@@ -212,13 +284,16 @@ export function CommandPaletteQuery() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — | 框里的提示字（「全局搜索」），也是默认读屏名 |
-| `shortcut` | `string` | — | 右侧键帽显示的快捷键，按 keymap 的写法（`"mod+k"`） |
-| `onPress` * | `() => void` | — | 按下（点按、空格、回车）：打开命令面板 |
-| `width` | `number` | `264` | 宽度（pt），默认 264 |
-| `accessibilityLabel` | `string` | — | 读屏名，默认 label；它其实是打开命令面板的按钮，可以写「命令面板」 |
-| `testID` | `string` | — | 按钮的 testID |
-| `viewRef` | `(node: ViewRef) => void` | — | 关闭命令面板后焦点要回到这里时，把 ref 交给 CommandPalette 的 returnFocus |
+| `label` * | `string` | — | Text in the box (“Search everything”). Truncates when it doesn’t fit, and shows in full on hover. |
+| `shortcut` | `string` | — | Shortcut shown in the key cap on the right, written in keymap form (`"mod+k"`). |
+| `onPress` * | `() => void` | — | Called on press (click, Space, Enter): open the command palette. |
+| `expanded` | `boolean` | `false` | Whether the command palette is open: while open the fill is as dark as when pressed and screen readers hear it is expanded. Pass the `open` of CommandPalette. |
+| `disabled` | `boolean` | `false` | Search is unavailable for now (not signed in, no permission). |
+| `width` | `number` | `264` | Width (pt). Shrinks on its own in narrow windows, down to 128. |
+| `accessibilityLabel` | `string` | `label` | Accessible name. It must include the visible text, for example “Search everything, open command palette”. |
+| `testID` | `string` | — | Test identifier for the button. |
+| `viewRef` | `(node: ViewRef) => void` | — | When focus should return here after the command palette closes, pass the ref to returnFocus of CommandPalette. |
+| `class` | `string` | — | Layout only: margin, flex. |
 
 \* required
 

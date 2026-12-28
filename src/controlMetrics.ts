@@ -42,8 +42,5 @@ export const densityStep = () => Math.round((controlHeight('sm') - (TOUCH ? 36 :
 // 小型选择控件在触控端比常规按钮低 4pt，xs 档保留原高。
 export const choiceHeight = (size: ControlSize) => controlHeight(size) - (TOUCH && size !== 'xs' ? 4 : 0)
 
-// 卡片和子控件保留 6pt 圆角差。直角主题下外层不再保留额外圆角。
-export const tileRadius = () => {
-  const radius = controlRadius('sm')
-  return radius === 0 ? 0 : radius + 6
-}
+// 卡片圆角：桌面 14、手机 18（组件标准 2.3），跟随主题的圆角缩放，直角主题下归零。
+export const tileRadius = () => themedRadius(TOUCH ? 18 : 14)

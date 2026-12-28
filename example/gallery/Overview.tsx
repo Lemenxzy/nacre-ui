@@ -19,7 +19,7 @@ function Volume() {
   return (
     <View class="flex-row gap-3 items-center w-48 max-w-full">
       <View class="flex-1">
-        <Slider value={value()} max={100} label={tx('音量', 'Volume', '音量', '音量')} onChange={(v) => value.set(v)} />
+        <Slider value={value()} max={100} accessibilityLabel={tx('音量', 'Volume', '音量', '音量')} onChange={(v) => value.set(v)} />
       </View>
       <Text class="text-small tabular-nums text-muted-foreground">{`${value()}%`}</Text>
     </View>

@@ -31,7 +31,7 @@ mount(() => {
           { label: '最后一项', onSelect: () => action.set('选择最后一项') },
         ]}
         footer={variant() === 'call'
-          ? <GrowMenuTrigger footer testID="footer" label="收起通话" onPress={footerPress}><Text testID="call-footer-label" class="text-body text-foreground">通话</Text></GrowMenuTrigger>
+          ? <GrowMenuTrigger variant="footer" testID="footer" accessibilityLabel="收起通话" onPress={footerPress}><Text testID="call-footer-label" class="text-body text-foreground">通话</Text></GrowMenuTrigger>
           : <GrowMenuFooter testID="footer" leading={<Text class="text-foreground">号</Text>} title="收起账号" onPress={footerPress} />}
       />
     </View>

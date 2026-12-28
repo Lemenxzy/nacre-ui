@@ -69,7 +69,7 @@ export function apiTables(components: string[], filter?: string, required = fals
 }
 
 function rowsFor(name: string) {
-  return (API[name] ?? []).map((row) => ({ ...row, doc: propertyText(galleryLocale(), name, row.name, row.doc) }))
+  return (API[name] ?? []).map((row) => ({ ...row, doc: propertyText(galleryLocale(), name, row) }))
 }
 
 /** 四列（150 + 200 + 80 + 说明 ≥ 240，列距 3 × 12）放得下的最小表宽；更窄时每个属性改成上下排，不撑出卡片 */

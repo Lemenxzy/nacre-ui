@@ -24,6 +24,25 @@ export function wrapTipText(text: string): string {
   return wrapToWidth(text, TIP_LINE)
 }
 
+const WIDE = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/
+/** 不放在行首的：空格、句读、后括号 */
+const NOT_FIRST = /[\s，。、；：！？）」』】》〉”’…,.;:!?)\]}%]/
+/** 不留在行尾的：前括号 */
+const NOT_LAST = /[（「『【《〈“‘([{]/
+
+/** 按能断行的地方切开：汉字之间、空格之后。西文的词和数字整个带走，句读跟着前一个字 */
+function units(line: string): string[] {
+  const out: string[] = []
+  let prev = ''
+  for (const ch of line) {
+    const fits = prev !== '' && !NOT_FIRST.test(ch) && !NOT_LAST.test(prev) && (/\s/.test(prev) || WIDE.test(prev) || WIDE.test(ch))
+    if (fits || prev === '') out.push(ch)
+    else out[out.length - 1] += ch
+    prev = ch
+  }
+  return out
+}
+
 function wrapToWidth(text: string, width: number): string {
   return text
     .split('\n')
@@ -36,18 +55,24 @@ function wrapToWidth(text: string, width: number): string {
       const out: string[] = []
       let cur = ''
       let w = 0
-      for (const ch of line) {
-        const cw = estimateWidth(ch)
-        // 到了平均行宽就断（最后一行吃剩下的）；任何一行都不超过气泡行宽，超了照断，免得被裁
-        if (cur && ((w + cw > target && out.length < lines - 1) || w + cw > width)) {
-          out.push(cur)
-          cur = ''
-          w = 0
-        }
-        cur += ch
-        w += cw
+      const flush = () => {
+        out.push(cur.trimEnd())
+        cur = ''
+        w = 0
       }
-      if (cur) out.push(cur)
+      for (const unit of units(line)) {
+        const uw = estimateWidth(unit.trimEnd())
+        // 到了平均行宽就断（最后一行吃剩下的）；任何一行都不超过气泡行宽，超了照断，免得被裁
+        if (cur && ((w + uw > target && out.length < lines - 1) || w + uw > width)) flush()
+        // 一个词比整行还长（网址、编号）：只好从中间断
+        for (const piece of uw > width ? unit : [unit]) {
+          const pw = estimateWidth(piece)
+          if (cur && w + estimateWidth(piece.trimEnd()) > width) flush()
+          cur += piece
+          w += pw
+        }
+      }
+      if (cur) flush()
       return out.join('\n')
     })
     .join('\n')
@@ -62,12 +87,12 @@ export function TextHint(props: { text: TooltipContent; placement: TooltipPlacem
     </View>
   )
   // 照 NSH 官方的 Tooltip（elements/tooltip）：开合全交给原生——指针停 500ms 出现，出现过一个之后 300ms 内移到下一个触发器立即出现
-  // （一排图标逐个读过去），离开、按下收起，不接 Esc（同 AppKit 的 toolTip，Esc 留给输入框和浮层），键盘聚焦立即出现；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
+  // （一排图标逐个读过去），离开、按下收起，不接 Esc（同 AppKit 的 toolTip，Esc 留给输入框和浮层）；键盘走到时 macOS 上不出，和系统自己的提示一样，Windows、Linux、网页上立即出；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
   // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
   return (
     <Tooltip placement={props.placement} offset={(props.placement === 'left' || props.placement === 'right' ? 8 : 4) + props.gap} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
       style={{ ...tipStyle(), ...TOOLTIP_TRANSITION_STYLE, pointerEvents: 'none' }}
-      // 进出场：0.95 + 透明 ↔ 1，150ms，标准缓动，原点在挨着触发器的那一边
+      // 进出场：0.95 + 透明 ↔ 1，进 150ms、退 100ms，标准缓动，原点在挨着触发器的那一边
       startingClass={popupMotion('hint', props.placement).starting}
       endingClass={popupMotion('hint').ending}
     >
@@ -79,3 +104,6 @@ export function TextHint(props: { text: TooltipContent; placement: TooltipPlacem
     </Tooltip>
   )
 }
+
+/** 文字会变的提示：传函数，文字变了只换字 */
+export const liveHint = (text: () => string) => <TextHint text={text()} placement="bottom" gap={0} />

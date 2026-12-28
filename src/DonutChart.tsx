@@ -1,23 +1,30 @@
 import { Canvas, View, computed, createAnimatedValue, effect, reduceMotion, untracked } from 'nsh'
-import type { JSX } from 'nsh'
+import type { CanvasNumber, CanvasRenderingContext2D, JSX } from 'nsh'
 import { controlRadius, densityStep } from './controlMetrics'
-import { chartColor, chartGap, chartInk, DRAW_IN } from './chartKit'
-import type { ChartTone } from './chartKit'
+import { chartFill, chartGap, chartInk, chartLine, chartSummary, DRAW_IN } from './chartKit'
+import type { ChartSeries, ChartTone } from './chartKit'
 import { MORPH, createMorph } from './chartMotion'
 import { createSeriesColors } from './chartPalette'
-import { refitRing, ringArc, ringCoords } from './chartRing'
+import { refitRing, restArc, ringArc, ringCoords } from './chartRing'
 import { DonutRing } from './DonutRing'
 
 export type DonutSegment = {
+  /** 稳定的键：换数据时同一段从旧角度转到新角度，指向、点击也按它报 */
   key: string
+  /** 名称，写在环外、清单里，读屏也说 */
   label: string
+  /** 这一段的量，按它占合计的比例画；负数和 0 不画 */
   value: number
   /**
-   * 要强调的那一段 brand，其余 neutral 或 chart-2…5；不好的段 warning / destructive。
-   * 都不给时：只有一段用品牌色，几段按默认系列色依次取，24 段以内不重复
+   * 语义色：要强调的那一段 `brand`，陪衬 `neutral`，不好的段 `warning`、`destructive`。
+   * 颜色都不给时：只有一段用品牌色，几段按默认系列色依次取，24 段以内不重复
    */
   tone?: ChartTone
-  /** 报表作者选的任意颜色，优先于 tone */
+  /** 并列的几类用第几个系列色；给了就不看 tone */
+  series?: ChartSeries
+  /** 同色淡一档：同一方向上次一级的那一段；不给 tone、series 时淡的是品牌色 */
+  soft?: boolean
+  /** 报表作者选的任意颜色，优先于 tone、series */
   color?: string
 }
 
@@ -53,9 +60,11 @@ export type DonutChartProps = {
   unit?: string
   /** 数值怎么写；给了就不再自动加单位 */
   formatValue?: (value: number) => string
-  /** 布局类，只在给了 labels 时用，默认 flex-1 */
-  class?: string
+  /** 图的名称，只给读屏 */
   accessibilityLabel: string
+  /** 根节点的布局类（外边距、flex）。给了 labels 时图占满容器，默认 `flex-1`；没给时尺寸用 size */
+  class?: string
+  /** 根节点的测试标识 */
   testID?: string
 }
 
@@ -65,11 +74,24 @@ const TAU = Math.PI * 2
 const segmentGap = () => 0.04 * chartGap() / 6
 
 /**
- * 环形图：几段占比围成一圈，圆心放总数或要说的那个比例。底下有一圈淡色底轨，全为 0 时只剩底轨。
+ * 平头的一段环，按扇环填充。不用 `lineCap: 'butt'` 描边：角度走过动画的平头弧，换颜色（深浅色、皮肤、语义色）后
+ * 透明度会多乘一次红色分量，#171717 几乎看不见（根目录 FINDINGS 350）
+ */
+function fillArc(cx: CanvasRenderingContext2D, ring: { center: number; radius: number; thickness: number }, from: CanvasNumber, to: CanvasNumber) {
+  const { center, radius, thickness } = ring
+  cx.beginPath()
+  cx.arc(center, center, radius + thickness / 2, from, to)
+  cx.arc(center, center, Math.max(0, radius - thickness / 2), to, from, true)
+  cx.closePath()
+  cx.fill()
+}
+
+/**
+ * 环形图：几段占比围成一圈，圆心放总数或要说的那个比例。还没有段的地方露出淡色底轨，全为 0 时是一整圈底轨。
  * 第一次出现时各段从 12 点钟方向顺时针一起长出来（原生动画，600ms 软落定），之后换数据各段从此刻的位置转到新位置（300ms），任何一帧都是完整的一圈：
  * 删掉的段在原处收到 0，换了顺序的段在旧位置收掉、同时在新位置长出来；减少动态效果时直接到位。
  * 给了 active、onActiveChange 或 onOpen，各段可以指向和点击，和旁边的清单联动；给了 labels，名称和占比由图自己写。
- * 只读的小环超过 5 段读不清：把小的合成「其他」，或者用 labels
+ * 只读的小环超过 5 段读不清：把小的合成「其他」，或者用 labels；占比的数值与图例由调用方放在旁边（ChartLegend 或几行文字）
  */
 export function DonutChart(props: DonutChartProps) {
   // 调用方常把 .map(…) 直接写在属性上，每读一次就重算一遍；这里只算一次
@@ -101,8 +123,8 @@ function StillRing(props: DonutChartProps & { color: (segment: DonutSegment) => 
       testID={props.testID}
       accessible
       role="image"
-      accessibilityLabel={`${props.accessibilityLabel}：${props.segments.map(props.describe).join('；')}`}
-      class="items-center justify-center"
+      accessibilityLabel={chartSummary(props.accessibilityLabel, props.segments.map(props.describe))}
+      class={`items-center justify-center ${props.class ?? ''}`}
       style={{ width: diameter(), height: diameter() }}
     >
       <Canvas
@@ -110,22 +132,20 @@ function StillRing(props: DonutChartProps & { color: (segment: DonutSegment) => 
         class="absolute inset-0"
         draw={(cx) => {
           const d = diameter()
-          const r = (d - thickness()) / 2
-          const c = d / 2
-          cx.lineWidth = thickness()
-          cx.lineCap = 'butt'
-          cx.beginPath()
-          cx.arc(c, c, r, 0, TAU)
-          cx.strokeStyle = chartInk('chart-track')
-          cx.stroke()
-          morph.meta()?.forEach(({ key, look }, i) => {
+          const ring = { center: d / 2, radius: (d - thickness()) / 2, thickness: thickness() }
+          const parts = morph.meta() ?? []
+          // 底轨只画还没有段的那一截（第一次长出来、全为 0）：垫在段下面的话，半透明的段会比图例深一档
+          const rest = restArc(morph.mix, parts.length)
+          if (rest) {
+            cx.fillStyle = chartInk('chart-track')
+            fillArc(cx, ring, rest.from, rest.to)
+          }
+          parts.forEach(({ key, look }, i) => {
             const arc = ringArc(morph.mix, i)
             if (!arc) return
             const live = props.segments.find((s) => s.key === key)
-            cx.beginPath()
-            cx.arc(c, c, r, arc.from, arc.to)
-            cx.strokeStyle = live ? props.color(live) : look
-            cx.stroke()
+            cx.fillStyle = live ? props.color(live) : look
+            fillArc(cx, ring, arc.from, arc.to)
           })
         }}
       />
@@ -137,8 +157,13 @@ function StillRing(props: DonutChartProps & { color: (segment: DonutSegment) => 
 export type ProgressRingProps = {
   /** 0 到 1；超出的截掉 */
   value: number
-  /** 默认品牌色；没达标给 warning */
+  /**
+   * 语义色：没达标给 `warning`，超了给 `destructive`
+   * @default 'brand'
+   */
   tone?: ChartTone
+  /** 几个环并排、各说一类时用第几个系列色；给了就不看 tone */
+  series?: ChartSeries
   /**
    * 直径，标准密度为 40，随密度变化。传入数值可固定直径。
    * @default 40
@@ -149,15 +174,19 @@ export type ProgressRingProps = {
    * @default 4
    */
   thickness?: number
-  /** 圆心里的内容（百分比），调用方排版；小环一般不放 */
+  /** 圆心里的内容（百分比），调用方排版；小环一般不放，名称和数值写在旁边 */
   children?: JSX.Element
   /** 读屏名，连数值一起说（「解决率 82%」） */
   accessibilityLabel: string
+  /** 根节点的布局类（外边距、flex），尺寸用 size */
+  class?: string
+  /** 根节点的测试标识 */
   testID?: string
 }
 
 /**
  * 进度环：一个比例（解决率、目标完成度）。底轨一整圈，进度从 12 点钟方向顺时针、圆头。
+ * 环自己不写字，圆心或旁边必须写着是什么、多少。
  * 第一次出现时从 0 长到值（600ms），之后换值从原位置过渡（300ms），都是原生动画；减少动态效果时直接到位
  */
 export function ProgressRing(props: ProgressRingProps) {
@@ -180,7 +209,7 @@ export function ProgressRing(props: ProgressRingProps) {
       accessible
       role="image"
       accessibilityLabel={props.accessibilityLabel}
-      class="items-center justify-center"
+      class={`items-center justify-center ${props.class ?? ''}`}
       style={{ width: diameter(), height: diameter() }}
     >
       <Canvas
@@ -197,10 +226,13 @@ export function ProgressRing(props: ProgressRingProps) {
           cx.stroke()
           // 退到 0 时最后一小段淡掉：圆头的零长弧会留一个点
           cx.globalAlpha = shown.interpolate({ inputRange: [0, 0.01], outputRange: [0, 1], extrapolate: 'clamp' })
-          cx.lineCap = controlRadius('sm') > 0 ? 'round' : 'butt'
+          const end = shown.mul(TAU).add(TOP)
+          cx.strokeStyle = cx.fillStyle = chartLine(props)
+          // 直角主题是平头
+          if (controlRadius('sm') <= 0) return fillArc(cx, { center: c, radius: r, thickness: thickness() }, TOP, end)
+          cx.lineCap = 'round'
           cx.beginPath()
-          cx.arc(c, c, r, TOP, shown.mul(TAU).add(TOP))
-          cx.strokeStyle = chartColor(props.tone)
+          cx.arc(c, c, r, TOP, end)
           cx.stroke()
         }}
       />

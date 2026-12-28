@@ -1,5 +1,8 @@
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Alert, Button, Card, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import type { AlertTone } from 'nacre-ui'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function AlertUsage() {
@@ -27,15 +30,24 @@ export function AlertTones() {
 export function AlertRetry() {
   const failed = signal(true)
   const attempts = signal(0)
+  let again: ViewRef | undefined
   return (
     <View class="w-105 max-w-full gap-2">
       <If
         when={failed()}
-        else={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('已重新加载', 'Reloaded', '再読み込みしました', '已重新載入')}</Text>}
+        else={
+          <View class="flex-row items-center gap-2">
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('已重新加载', 'Reloaded', '再読み込みしました', '已重新載入')}</Text>
+            <Button size="xs" variant="outline" testID="alert-retry-reset" viewRef={(node) => (again = node)} onPress={() => failed.set(true)}>
+              {tx('再显示', 'Show again', '再表示', '再顯示')}
+            </Button>
+          </View>
+        }
       >
         <Alert
           tone="destructive"
           testID="alert-retry"
+          returnFocus={() => again}
           actions={
             <Button
               size="sm"
@@ -79,17 +91,18 @@ export function AlertTitled() {
 
 export function AlertCompact() {
   const open = signal(true)
+  let again: ViewRef | undefined
   return (
     <View class={TOUCH ? 'w-full gap-2' : 'w-75 max-w-full gap-2'}>
       <If
         when={open()}
         else={
-          <Button size="xs" variant="outline" testID="alert-compact-reset" onPress={() => open.set(true)}>
+          <Button size="xs" variant="outline" testID="alert-compact-reset" viewRef={(node) => (again = node)} onPress={() => open.set(true)}>
             {tx('再显示', 'Show again', '再表示', '再顯示')}
           </Button>
         }
       >
-        <Alert tone="warning" size="sm" testID="alert-compact" announce="off" dismissible onDismiss={() => open.set(false)}>
+        <Alert tone="warning" size="sm" testID="alert-compact" announce="off" dismissible onDismiss={() => open.set(false)} returnFocus={() => again}>
           {tx('陈智源也在处理这张工单', 'Chen Zhiyuan is also handling this ticket', 'Chen Zhiyuan もこのチケットを担当しています', '陳智源也在處理這張工單')}
         </Alert>
       </If>
@@ -112,7 +125,7 @@ export function AlertInverse() {
 
 export function AlertInline() {
   return (
-    <View class={TOUCH ? 'w-full' : 'w-[420px] max-w-full'}>
+    <View class={TOUCH ? 'w-full' : 'w-105 max-w-full'}>
       <Alert
         testID="alert-inline"
         announce="off"
@@ -126,5 +139,66 @@ export function AlertInline() {
         {tx('已挂起，不会分配新会话', 'Suspended — no new chats', '一時停止中。新しい会話は割り当てられません', '已掛起，不會分配新會話')}
       </Alert>
     </View>
+  )
+}
+
+const truncated = () => tx(
+  '这份导出超过 5 万行，只保留了最近 30 天的会话。更早的记录请到「历史导出」里按月份分别下载，或者缩小渠道、技能组的范围后重新导出。',
+  'This export has more than 50,000 rows, so only chats from the last 30 days are included. Download older records by month under Past exports, or narrow the channels and skill groups and export again.',
+  'このエクスポートは 5 万行を超えるため、直近 30 日間のチャットのみ含まれます。それ以前の記録は「エクスポート履歴」から月別にダウンロードするか、チャネルやスキルグループを絞って再度エクスポートしてください。',
+  '這份匯出超過 5 萬行，只保留了最近 30 天的會話。更早的記錄請到「歷史匯出」裡按月份分別下載，或者縮小渠道、技能組的範圍後重新匯出。',
+)
+
+/** 正文三行：图标对着第一行，按钮和关闭钮在整段的中间；有标题时按钮排在正文下面 */
+export function AlertLong() {
+  return (
+    <View class={TOUCH ? 'w-full gap-2' : 'w-105 max-w-full gap-2'}>
+      <Alert tone="warning" testID="alert-long" dismissible onDismiss={() => {}} actions={<Button size={TOUCH ? 'sm' : 'xs'} variant="outline">{tx('重新导出', 'Export again', '再エクスポート', '重新匯出')}</Button>}>
+        {truncated()}
+      </Alert>
+      <Alert
+        tone="warning"
+        testID="alert-long-titled"
+        title={tx('只导出了最近 30 天', 'Only the last 30 days were exported', '直近 30 日間のみエクスポートしました', '只匯出了最近 30 天')}
+        dismissible
+        onDismiss={() => {}}
+        actions={
+          <>
+            <Button size="sm" variant="outline">{tx('重新导出', 'Export again', '再エクスポート', '重新匯出')}</Button>
+            <Button size="sm" variant="ghost">{tx('看历史导出', 'Past exports', 'エクスポート履歴', '看歷史匯出')}</Button>
+          </>
+        }
+      >
+        {truncated()}
+      </Alert>
+    </View>
+  )
+}
+
+/** 状态总表：一行一种语气，一列一档尺寸；md 另摆带按钮的 */
+export function AlertTable() {
+  const tones: { tone: AlertTone; label: string; text: string }[] = [
+    { tone: 'neutral', label: 'neutral', text: tx('会话已归档', 'Chat archived', 'チャットをアーカイブしました', '會話已歸檔') },
+    { tone: 'info', label: 'info', text: tx('正在同步工单', 'Syncing tickets', 'チケットを同期中', '正在同步工單') },
+    { tone: 'success', label: 'success', text: tx('资料已保存', 'Profile saved', 'プロフィールを保存しました', '資料已儲存') },
+    { tone: 'warning', label: 'warning', text: tx('结果不完整', 'Results incomplete', '結果が不完全です', '結果不完整') },
+    { tone: 'destructive', label: 'destructive', text: tx('加载失败', 'Failed to load', '読み込みに失敗しました', '載入失敗') },
+  ]
+  return (
+    <StateGrid
+      testID="alert-table"
+      labelWidth={72}
+      cellWidth={220}
+      columns={['md', tx('md，带按钮', 'md with an action', 'md、ボタン付き', 'md，帶按鈕'), tx('sm，可关闭', 'sm, dismissible', 'sm、閉じるボタン付き', 'sm，可關閉'), tx('xs，放在卡里', 'xs, inside a card', 'xs、カード内', 'xs，放在卡裡')]}
+      rows={tones.map(({ tone, label, text }) => ({
+        label,
+        cells: [
+          () => <Alert class="w-full" announce="off" tone={tone}>{text}</Alert>,
+          () => <Alert class="w-full" announce="off" tone={tone} actions={<Button size="sm" variant="outline">{tx('查看', 'View', '表示', '查看')}</Button>}>{text}</Alert>,
+          () => <Alert class="w-full" announce="off" tone={tone} size="sm" dismissible onDismiss={() => {}}>{text}</Alert>,
+          () => <Card size="sm" class="w-full"><Alert announce="off" tone={tone} size="xs">{text}</Alert></Card>,
+        ],
+      }))}
+    />
   )
 }

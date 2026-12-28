@@ -16,9 +16,9 @@ const right = (app: App, box: string) => { const b = L(app, `id:${box}`); return
 const midY = (app: App, selector: string) => { const b = L(app, selector); return b.y + b.height / 2 }
 const near = (a: number, b: number, tolerance = 1) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tolerance)
 
-test('1 可点、可选的纯文字标签：静止时文字对齐内容左缘，选中出现底色不挪位', async () => {
+test('1 标签：能点的平时就有底，底对齐内容左缘；可选的纯文字标签文字对齐，选中出现底色不挪位', async () => {
   const app = await openAlign()
-  near(L(app, 'id:tag-text >> text:AI 差错').x, left(app, 'box-tag'))
+  near(L(app, 'id:tag-text').x, left(app, 'box-tag'))
   near(L(app, 'id:tag-pick >> text:需回电').x, left(app, 'box-tag'))
   const next = L(app, 'id:tag-next')
   await app.press('id:tag-pick')
@@ -121,7 +121,7 @@ test('7 折叠标题行：不撑到 44，行尾操作和标题同一中线；8 �
 
 test('9 详情列表的行内按钮不撑高行：标签与值同一中线；可复制的值不额外下沉', async () => {
   const app = await openAlign()
-  near(midY(app, 'id:desc-link'), midY(app, 'text:合并的工单'))
+  near(midY(app, 'id:desc-link >> text:T20261101002'), midY(app, 'text:合并的工单'))
   expect(L(app, 'id:desc-link').height).toBeLessThan(44)
   near(L(app, 'text:会话编号').y, L(app, 'id:desc-copy').y)
   expect(L(app, 'text:会话编号').y - L(app, 'id:desc-link').y).toBeLessThan(40)
@@ -160,8 +160,8 @@ test('13 没有操作的手机提示条不竖排；关闭钮对齐首行中线',
 test('14 柱图横轴首末刻度不越出图的左右边', async () => {
   const app = await openAlign()
   const chart = L(app, 'id:cc')
-  const first = L(app, 'id:cc-column-0-label')
-  const last = L(app, 'id:cc-column-9-label')
+  const first = L(app, 'id:cc-label-0')
+  const last = L(app, 'id:cc-label-9')
   near(first.x, chart.x)
   near(last.x + last.width, chart.x + chart.width)
 })
@@ -172,10 +172,10 @@ test('15 返回态标题栏先截断返回标签；返回标签是次级色', as
   expect(app.spanStyle('id:ph-return >> text:返回上一层的会话详情页面').color).toBe(app.spanStyle('text:muted').color)
 })
 
-test('16 横排字段：定宽和 flex 标签同色；19 错误图标对齐错误文字首行中线', async () => {
+test('16 横排字段：定宽和 flex 标签同色；19 错误文字和控件左缘对齐', async () => {
   const app = await openAlign()
   expect(app.spanStyle('id:box-field >> text:自动回复').color).toBe(app.spanStyle('id:box-field >> text:昵称').color)
-  near(midY(app, 'id:field-error-icon'), L(app, 'id:field-error').y + 10)
+  near(L(app, 'id:field-error').x, L(app, 'id:field-error-input-box').x)
 })
 
 test('17 列表行各模式的左缘一致', async () => {
@@ -212,7 +212,8 @@ test('20 输入区多行时发送钮底边贴输入框底：钮的中线对着�
 test('23 横排单选：项与项的间距明显大于圆点到文字', async () => {
   const app = await openAlign()
   const a = L(app, 'id:radio-a')
-  expect(L(app, 'id:radio-b').x - (a.x + a.width)).toBeGreaterThanOrEqual(24)
+  // 项间 24，两块点击区各向外伸 4
+  expect(L(app, 'id:radio-b').x - (a.x + a.width)).toBeGreaterThanOrEqual(16)
 })
 
 test('24 分组末行后面跟着不渲染的面板：末行下面不多一条线', async () => {

@@ -14,9 +14,10 @@ const FIELDS: FilterField[] = [
     ],
   },
   { key: 'created', label: '创建时间', type: 'dateRange' },
+  { key: 'category', label: '咨询分类', type: 'tree', options: [{ value: 'fund', label: '出入金' }, { value: 'fund-in', label: '入金', parent: 'fund' }] },
 ]
 
-/** 「筛选 → 选字段」的第二步按内容定宽：短选项（是 / 否）、长选项、日期（内容卡，仍 300） */
+/** 「筛选 → 选字段」的第二步按内容定宽：短选项（是 / 否）、长选项、日期（内容卡，仍 300）、树形（铺满 300） */
 mount(() => {
   const values = signal<FilterValues>({})
   const count = () => Object.values(values()).filter(Boolean).length

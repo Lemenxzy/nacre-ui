@@ -22,7 +22,7 @@ export function ToolbarButtonUsage() {
   const translating = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-0.5">
-      <ToolbarButton icon="quote" label="快捷语" shortcut="⌘/" />
+      <ToolbarButton icon="zap" label="快捷语" shortcut="⌘/" />
       <ToolbarButton icon="translate" label="自动翻译" pressed={translating()} onPress={() => translating.update((v) => !v)} />
       <ToolbarButton icon="sparkles" label="写作助手" />
     </View>
@@ -48,7 +48,7 @@ export function ToolbarButtonCompact() {
     <View class="flex-row flex-wrap items-center gap-0.5">
       <ToolbarButton display="icon" icon="quote" label="引用" pressed={quoted()} onPress={() => quoted.update((v) => !v)} />
       <ToolbarButton display="icon" icon="pencil" label="编辑" />
-      <ToolbarButton display="icon" icon="quote" label="快捷语" shortcut="⌘/" />
+      <ToolbarButton display="icon" icon="zap" label="快捷语" shortcut="⌘/" />
       <ToolbarButton display="icon" icon="eraser" label="清除格式" />
     </View>
   )
@@ -69,11 +69,12 @@ export function ToolbarButtonStates() {
     <View class="gap-2">
       <View class="flex-row flex-wrap items-center gap-0.5">
         <ToolbarButton display="icon" icon="more" label="更多格式" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
-        <ToolbarButton icon="sparkles" label="写作助手" disabled />
+        <ToolbarButton icon="sparkles" label="写作助手" tooltip="先输入一段文字" disabled />
         <ToolbarButton
           icon="star"
           label="邀请评价"
           tooltip="客户已完成评价"
+          disabled
         />
       </View>
       <If when={open()}>
@@ -86,7 +87,7 @@ export function ToolbarButtonStates() {
 
 ### 自带图标
 
-icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与 color 交给它，用来放应用自己的图标或图标上的叠层（提醒涟漪）。state 是 getter，在 JSX 属性里读才会跟着切换态变。
+icon 除了库图标名，还可以是渲染函数：按钮把该用的 size 与 color 交给它，用来放应用自己的图标或图标上的叠层（右上角的提醒点）。state 是 getter，在 JSX 属性里读才会跟着切换态变。
 
 ```tsx
 import { View } from 'nsh'
@@ -99,8 +100,8 @@ export function ToolbarButtonCustomIcon() {
         label="邀请评价"
         icon={(state) => (
           <View class="items-center justify-center">
-            <View class="absolute w-4 h-4 rounded-full border border-foreground opacity-40" />
             <Icon name="star" size={state.size} color={state.color} />
+            <View class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-primary" />
           </View>
         )}
       />
@@ -136,7 +137,7 @@ export function ToolbarButtonEmoji() {
 
 ### 反色表面
 
-surface="inverse" 放在主色实底上：静止带一层淡底，按下态翻成白底主色字；焦点环改用 primary-foreground。class 只放布局（flex-1）。
+surface="inverse" 放在主色实底上：静止描一道细边，开着翻成白底主色字，悬停和按下与主按钮同色；焦点环改用 primary-foreground。静音这类开关给 pressedIcon，开着时图标也换。class 只放布局（flex-1）。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -146,8 +147,8 @@ export function ToolbarButtonInverse() {
   const muted = signal(false)
   const held = signal(true)
   return (
-    <View class="w-70 max-w-full p-2 rounded-lg bg-primary flex-row gap-1">
-      <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="volume" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
+    <View class="w-70 max-w-full p-1 rounded-xl bg-primary flex-row gap-1">
+      <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="volume" pressedIcon="volume-off" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="pause" label="保持" pressed={held()} onPress={() => held.update((v) => !v)} />
       <ToolbarButton surface="inverse" class="flex-1 min-w-0" icon="phone" label="转接" />
     </View>
@@ -157,7 +158,7 @@ export function ToolbarButtonInverse() {
 
 ### 关键状态切换
 
-variant="control" 给必须一眼看清开关的状态（通话中的静音、保持）：静止就有背景色底 + 描边，按下翻成主色实底、白字；工具栏那种静止无底、按下极淡底的外观在深色下分不清开关。主色实底上（surface="inverse"）两种外观相同。
+variant="control" 给必须一眼看清开关的状态（通话中的静音、保持）：静止就有背景色底 + 描边，开着翻成主色实底、白字，图标用 pressedIcon 一起换；工具栏那种静止无底、按下极淡底的外观在深色下分不清开关。主色实底上（surface="inverse"）两种外观相同。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -167,8 +168,8 @@ export function ToolbarButtonControl() {
   const muted = signal(true)
   const held = signal(false)
   return (
-    <View class="w-70 max-w-full p-2 rounded-lg border border-border bg-secondary flex-row gap-1">
-      <ToolbarButton variant="control" class="flex-1 min-w-0" icon="volume" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
+    <View class="w-70 max-w-full p-[3px] rounded-xl border border-border bg-secondary flex-row gap-1">
+      <ToolbarButton variant="control" class="flex-1 min-w-0" icon="volume" pressedIcon="volume-off" label="静音" pressed={muted()} onPress={() => muted.update((v) => !v)} />
       <ToolbarButton variant="control" class="flex-1 min-w-0" icon="pause" label="保持" pressed={held()} onPress={() => held.update((v) => !v)} />
     </View>
   )
@@ -217,9 +218,10 @@ export function ToolbarButtonKeypad() {
 
 ## 无障碍
 
-- 读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有快捷键或显式说明才触发提示。传 tooltip={null} 可以关闭提示。
+- 读屏名称始终取 label。桌面纯图标按钮悬停时显示名称。已有文字时，只有字放不下或写了 tooltip 才出提示。传 tooltip={null} 可以关闭提示。
 - 传了 pressed 读屏报按下态；传了 expanded 报「已展开 / 已收起」。
 - 禁用时不可点、40% 透明。
+- 用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。
 
 ## 该用 / 不该用
 
@@ -247,19 +249,21 @@ export function ToolbarButtonKeypad() {
 | `display` | `'labeled' \| 'icon'` | `'labeled'` | 显示方式：labeled 图形 + 文字（快捷键跟在文字后）；icon 只显示图标或 children 里的文字图形，宽 = 高。桌面端纯图标悬停显示 label，表情和拨号键保留读屏名。 不叫 variant：variant 已经表示有没有底（toolbar / control） |
 | `compact` | `boolean` | — | 已弃用，改用 `display="icon"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 display 为准。 |
 | `pressed` | `boolean` | — | 切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」 |
+| `pressedIcon` | `IconName` | — | 开着时换的图标（静音 `volume` → `volume-off`）：开关只靠换底色不够，图标也要说明现在是哪种状态 |
 | `expanded` | `boolean` | — | 弹浮层的触发器报给读屏的展开态；给了就不做按下缩放（ADR 0020） |
-| `shortcut` | `string` | — | 快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里 |
-| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示。传 null 关闭提示。已有文字且没有快捷键时默认不显示。 |
-| `disabled` | `boolean` | — |  |
+| `shortcut` | `string` | — | 快捷键（`⌘/`），文字后淡一档显示；只图标时在悬停提示里 |
+| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示，禁用时写原因。传 null 关闭提示。不给时，只图标的显示名称和快捷键，带文字的只在放不下时显示全文。 |
+| `disabled` | `boolean` | — | 不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip` |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'keypad'` | `'sm'` | xs 24 / sm 28（默认）/ md 32；keypad 桌面 40、触控 44 高的拨号键：悬停时显底、children 放数字（title 字号、等宽数字）， 宽度不定，由 class 给（flex-1 均分一行） |
-| `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底 |
-| `variant` | `'toolbar' \| 'control'` | — | toolbar（默认）静止无底、按下极淡底，给不常看的工具；control 是关键状态的切换（通话中的静音、保持）， 静止就有可见底（背景色底 + 描边），按下翻成主色实底，一眼分得清开关。inverse 表面上两者相同（淡底 / 白底） |
+| `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上（静止无底）；inverse 主色实底上，静止描一道细边，悬停、按下和主按钮同色 |
+| `variant` | `'toolbar' \| 'control'` | — | toolbar（默认）静止无底、按下极淡底，给不常看的工具；control 是关键状态的切换（通话中的静音、保持）， 静止就有可见底（背景色底 + 描边），开着翻成主色实底，一眼分得清开关。inverse 表面上两者相同（细边 / 白底） |
 | `class` | `string` | — | 根节点的布局类（flex-1、外边距），不改颜色 |
 | `viewRef` | `(node: ViewRef) => void` | — | 根节点（Tab 焦点邻居、交还焦点） |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
-| `onPress` | `(event: PressEvent) => void` | — |  |
-| `testID` | `string` | — |  |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点 |
+| `onFocus` | `() => void` | — | 得到焦点时调用 |
+| `onBlur` | `() => void` | — | 失去焦点时调用 |
+| `onPress` | `(event: PressEvent) => void` | — | 按下时调用，带按下事件（读修饰键） |
+| `testID` | `string` | — | 测试用的标识 |
 
 \* 必填
 

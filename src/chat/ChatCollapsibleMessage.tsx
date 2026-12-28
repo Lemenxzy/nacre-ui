@@ -8,6 +8,7 @@ import type { ChatSide } from './ChatMessage'
 export type ChatCollapsibleMessageProps = {
   /** 是否展开（受控：应用按消息 key 记住，列表复用格子时不丢） */
   open: boolean
+  /** 点了展开、收起：把新值写回 `open` */
   onOpenChange: (open: boolean) => void
   /** 收起时最多露出的高度（pt），默认 240（约 12 行正文）；内容不超过它就不出「展开」 */
   maxHeight?: number
@@ -17,6 +18,8 @@ export type ChatCollapsibleMessageProps = {
   showLessLabel: string
   /** 所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传 */
   side?: ChatSide
+  /** 根节点的布局类（外边距、self），不改颜色 */
+  class?: string
   /** 根节点；切换钮是 `${testID}-toggle` */
   testID?: string
   /** 正文（纯文本或 Markdown 视图）；不放图片与附件 */
@@ -38,7 +41,7 @@ export function ChatCollapsibleMessage(props: ChatCollapsibleMessageProps) {
     props.onOpenChange(!props.open)
   }
   return (
-    <View testID={props.testID} class="items-start">
+    <View testID={props.testID} class={`items-start ${props.class ?? ''}`}>
       <View class="self-stretch overflow-hidden" style={{ maxHeight: overflowing() && !props.open ? limit() : undefined }}>
         <View class="shrink-0" onLayout={(e) => natural.set(e.bounds.size.height)}>
           {props.children}

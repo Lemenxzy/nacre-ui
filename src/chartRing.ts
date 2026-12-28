@@ -86,3 +86,13 @@ export function ringArc(mix: (read: (coords: number[]) => number) => CanvasNumbe
   if (typeof sweep !== 'number') return { from, to: sweep.add(from) }
   return { from, to: typeof from === 'number' ? from + sweep : from.add(sweep) }
 }
+
+/** 还没有段的那一截的起止弧度：第一次长出来的途中、全为 0 时才有，段铺满一圈后给 null。count 是现在画着几块 */
+export function restArc(mix: (read: (coords: number[]) => number) => CanvasNumber, count: number): { from: CanvasNumber; to: CanvasNumber } | null {
+  const end = (coords: number[]) => (count > 0 ? coords[(count - 1) * RING_STRIDE + 1] : 0)
+  const from = mix((coords) => START + end(coords) * TAU)
+  const sweep = mix((coords) => Math.max(0, 1 - end(coords)) * TAU)
+  if (sweep === 0) return null
+  if (typeof sweep !== 'number') return { from, to: sweep.add(from) }
+  return { from, to: typeof from === 'number' ? from + sweep : from.add(sweep) }
+}

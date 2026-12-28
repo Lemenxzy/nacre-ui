@@ -99,6 +99,9 @@ test('Tabs：tablist 语义，点一项切过去，栏高 40 / md 44', async () 
   expect(app.layout('id:tabs-usage-trading')?.height).toBe(28)
   expect(app.layout('id:tabs-overflow-bar')?.height).toBe(44)
   expect(app.shows('id:tabs-usage-more')).toBe(false)
+  // 指示条贴着页签组的底边画：组的底边和整条栏的底边重合，它才压在底线上，不叠成一条粗线
+  const bottom = (id: string) => { const box = app.layout(`id:${id}`)!; return box.y + box.height }
+  expect(bottom('tabs-usage')).toBe(bottom('tabs-usage-bar'))
 })
 
 test('Tabs：放不下的收进「更多」，从菜单选中的项换到可见末位', async () => {

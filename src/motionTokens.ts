@@ -21,7 +21,13 @@ export type MotionSurface = 'solid' | 'glass'
 export const DURATION = {
   none: 0,
   micro: 80,
+  /** 小浮层和提示退场（回到底部胶囊、停靠的小块） */
+  brief: 100,
+  /** 悬停换色、内容卡退场、徽标出现 */
+  quick: 120,
   fast: 150,
+  /** 内容卡浮层进场（通知、转接、下载中心…） */
+  card: 180,
   normal: 200,
   /** 移到位：选中底滑到新的一项、图标互换（NSH Design Guides 的 `base` 240ms） */
   base: 240,
@@ -71,7 +77,7 @@ export function staggerDelay(index: number, surface: MotionSurface = 'solid'): n
 /** pane：同一面板里前进 / 返回换层（详情 ↔ 列表、二级页）的横移；只移 16，不整屏推，面板窄时整屏推读成跳页 */
 /** 位移刻度：小显现 2–4，浮层 4，换步 8，Toast 12，面板 16–24；位移只是方向提示，不是「飞进来」 */
 export const DISTANCE = { popup: 4, content: 4, message: 4, bubble: 8, row: 2, toast: 12, pane: 16 } as const
-/** toggle：开关类图标（收藏、置顶、静音）换态时从 0.8 弹回，确认「这一下生效了」；hint：提示从 0.95 缩放出现 */
+/** toggle：开关类图标（收藏、置顶、静音）换态时从 0.5 放大到 1、不回弹，确认「这一下生效了」；hint：提示从 0.95 缩放出现 */
 export const SCALE_FROM = { dialog: 0.96, badge: 0.96, card: 0.97, press: 0.97, toggle: 0.5, hint: 0.95 } as const
 
 /** 一段固定时长的过渡：进 / 出各自的时长与曲线 */
@@ -86,13 +92,14 @@ export const MACOS_RECIPES = {
   /** 菜单直接出现、不做进场（高频菜单即时出现，设计选择；实测见 ADR 0020 第 4 条），退场 110 淡出（DURATION.menuExit，与 popupMotion('menu') 同一个值） */
   'popup.menu': { grammar: 'presence', enter: { duration: DURATION.none, easing: 'enter' }, exit: { duration: DURATION.menuExit, easing: 'exit' } },
   // 内容卡浮层：0.97 + 淡入 + 朝触发器 4pt，进 180 软落定、出 120（ADR 0027 §5）
-  'popup.card': { grammar: 'presence', enter: { duration: 180, easing: 'soft' }, exit: { duration: 120, easing: 'exit' }, scaleFrom: SCALE_FROM.card, distance: DISTANCE.popup },
-  // 提示：0.95 + 透明 ↔ 1，进出都是 150ms 标准缓动，从中心缩放（2026-12-02 用户定：提示用反色）
-  'popup.hint': { grammar: 'presence', enter: { duration: DURATION.fast, easing: 'state' }, exit: { duration: DURATION.fast, easing: 'state' }, scaleFrom: SCALE_FROM.hint },
-  'badge': { grammar: 'presence', enter: { duration: 120, easing: 'enter' }, exit: { duration: DURATION.micro, easing: 'exit' }, scaleFrom: SCALE_FROM.badge },
-  'layer.float': { grammar: 'presence', enter: { duration: DURATION.fast, easing: 'enter' }, exit: { duration: 100, easing: 'exit' } },
+  'popup.card': { grammar: 'presence', enter: { duration: DURATION.card, easing: 'soft' }, exit: { duration: DURATION.quick, easing: 'exit' }, scaleFrom: SCALE_FROM.card, distance: DISTANCE.popup },
+  // 提示：0.95 + 透明 ↔ 1，标准缓动，从中心缩放（2026-12-02 用户定：提示用反色）。出现 150ms；消失快一点，100ms，鼠标移开就不该再挡着
+  'popup.hint': { grammar: 'presence', enter: { duration: DURATION.fast, easing: 'state' }, exit: { duration: DURATION.brief, easing: 'state' }, scaleFrom: SCALE_FROM.hint },
+  'badge': { grammar: 'presence', enter: { duration: DURATION.quick, easing: 'enter' }, exit: { duration: DURATION.micro, easing: 'exit' }, scaleFrom: SCALE_FROM.badge },
+  'layer.float': { grammar: 'presence', enter: { duration: DURATION.fast, easing: 'enter' }, exit: { duration: DURATION.brief, easing: 'exit' } },
   'content.swap': { grammar: 'swap', enter: { duration: DURATION.fast, easing: 'enter' }, exit: { duration: DURATION.micro, easing: 'exit' } },
-  'feedback.color': { grammar: 'feedback', enter: { duration: DURATION.fast, easing: 'state' }, exit: { duration: DURATION.fast, easing: 'state' } },
+  // 悬停换色：120，和 TRANSITION.color 一个数（组件标准 §7）
+  'feedback.color': { grammar: 'feedback', enter: { duration: DURATION.quick, easing: 'state' }, exit: { duration: DURATION.quick, easing: 'state' } },
 } as const satisfies Record<string, FadeRecipe>
 
 export type MotionRecipeName = keyof typeof MACOS_RECIPES
@@ -106,19 +113,16 @@ export type MotionRecipeName = keyof typeof MACOS_RECIPES
  */
 export const TRANSITION = {
   /** 悬停底色淡入：120ms ease-out（NSH「Hover brings a translucent wash in (120ms ease-out)」，ADR 0027 第 4 条） */
-  color: 'transition-colors duration-[120ms] ease-out',
-  /** 输入类控件的焦点：边框颜色与外圈光晕（ring 是阴影，不在 transition-colors 里）同一时长一起渐变。
-   *  只过渡颜色时光晕先瞬间亮出、边框再慢慢跟上，两步变化读成一下抖动（2026-12-02 用户：聚焦时有一点点抖） */
-  field: 'transition duration-[120ms] ease-out',
-  press: 'transition duration-150 ease-press',
-  fade: 'transition-opacity duration-150 ease-ui',
-  state: 'transition duration-150 ease-ui',
+  color: `transition-colors duration-[${DURATION.quick}ms] ease-out`,
+  press: `transition duration-[${DURATION.fast}ms] ease-press`,
+  fade: `transition-opacity duration-[${DURATION.fast}ms] ease-ui`,
+  state: `transition duration-[${DURATION.fast}ms] ease-ui`,
 } as const
 
 /**
  * `TRANSITION.press` 的属性范围：类名只有裸 `transition`（含阴影），写不了属性列表（FINDINGS 70），
  * 用内联 `transitionProperty` 收窄到颜色、透明度、变换（内联样式盖在类上，时长与曲线仍取类名）。
- * 阴影不过渡：焦点环（ring / focusShadow）立刻出现，不跟着按下的 150ms 淡入。和 `TRANSITION.press` 一起用。
+ * 阴影不过渡：按下时投影立刻收掉，不拖在底色后面。和 `TRANSITION.press` 一起用。
  */
 export const PRESS_TRANSITION_STYLE = { transitionProperty: 'colors, opacity, transform' } as const
 

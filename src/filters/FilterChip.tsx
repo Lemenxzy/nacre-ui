@@ -1,16 +1,17 @@
 import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
 import { choiceHeight, fieldPadding } from '../controlMetrics'
 import { touchSlopForHeight } from '../style'
-import { FLOAT_INSET } from '../surface'
 import type { JSX, ViewRef } from 'nsh'
 import { useActive } from '../Activity'
+import { colonOf, labelled } from '../colon'
 import { Popover } from '../Popover'
-import { triggerTextPl, ValueDot, createFieldMenuFit } from './menuFit'
+import { cardWidth, triggerTextPl, ValueDot, createFieldMenuFit } from './menuFit'
 import { Combobox } from '../Combobox'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { textTooltip } from '../HelpTip'
-import { FOCUS_RING, POINTER } from '../motion'
+import { fullText } from '../fullText'
+import { FOCUS_OUTLINE, FOCUS_OUTLINE_INSET, POINTER } from '../motion'
 import { uiText } from '../../text'
 import { DateRangeEditor } from './calendar'
 import type { DatePreset } from './calendar'
@@ -23,12 +24,17 @@ import { TEXT_SIZE, TOUCH } from '../textSize'
 import { usePressBlock } from '../pressArea'
 
 export type FilterChipProps = {
+  /** 筛哪个字段、怎么选：类型定编辑器，options 给选项 */
   field: FilterField
   /** 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` */
   value: string
+  /** 编辑器浮层是否开着，由调用方管：一排芯片同时只开一个 */
   open: boolean
+  /** 点芯片、点外面、按 Esc 时调 */
   onOpenChange: (open: boolean) => void
+  /** 编辑器里改了值就调；清空成没有值时给 undefined */
   onChange: (value: string | undefined) => void
+  /** 点 ×、焦点在芯片上按 Backspace / Delete 时调 */
   onRemove: () => void
   /** sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token */
   size?: 'xs' | 'sm'
@@ -38,24 +44,26 @@ export type FilterChipProps = {
   disabledReason?: string
   /** 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` */
   testID?: string
+  /** 芯片本体的 ref：调用方要把键盘焦点交回它时用（旁边一枚收走后） */
+  viewRef?: (node: ViewRef) => void
 }
 
 type Size = NonNullable<FilterChipProps['size']>
 
 /** 两档的几何：xs 高 20（与 Tag / Pill 的行内高度一致）、字 caption；箭头 lane 与 2xs 清除钮同为 16 见方 */
 /** 手机档默认可见 32 / 28，视觉高度、圆角随主题，点击区补足 44 */
-const TOUCH_FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
-  sm: { box: 'gap-1 pr-1 rounded-(--r-pill)', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
-  xs: { box: 'gap-0.5 pr-0.5 rounded-(--r-pill)', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
+const TOUCH_FACE: Record<Size, { box: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
+  sm: { box: 'pr-1 rounded-(--r-pill)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
+  xs: { box: 'pr-0.5 rounded-(--r-pill)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
 }
 /**
  * 桌面两档的文字都离芯片左沿 13（描边 1 + 左内边距 triggerTextPl() 12）= 菜单文字离浮层左沿 13（MENU_TEXT_INSET：边 1 + 行区内缩 4 + 行内边距 8）：
  * 空芯片的字段名与选项文字天然在同一条竖线上，浮层不平移（2026-12-09 用户定，原先 sm 11 / xs 7、浮层靠 translate 左移补差）。
- * 左内边距取 field-px − 描边：field-px（sm–lg）与菜单行左右内边距一样不随密度变，任何密度都在同一竖线
+ * 左内边距取 field-px − 描边：field-px 与菜单行左右内边距一样不随密度变，任何密度都在同一竖线
  */
-const FACE: Record<Size, { box: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
-  sm: { box: 'h-(--control-h-sm) gap-1 pr-1 rounded-(--r-control-sm)', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5', maxValue: 220 },
-  xs: { box: 'gap-0.5 pr-0.5 rounded-(--r-control-inner-xs)', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 8, clear: 'right-0.5', maxValue: 160 },
+const FACE: Record<Size, { box: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
+  sm: { box: 'h-(--control-h-sm) pr-1 rounded-(--r-control-sm)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5', maxValue: 220 },
+  xs: { box: 'pr-0.5 rounded-(--r-control-inner-xs)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 10, clear: 'right-0.5', maxValue: 160 },
 }
 
 export { TREE_WIDTH } from './menuFit'
@@ -108,19 +116,13 @@ type ChipFaceProps = {
   onLayout: (width: number) => void
 }
 
-/** 标签后的冒号按文字取：中日文用全角「：」，其余用半角「: 」（英文界面不出全角冒号） */
-export function colonOf(label: string): string {
-  return /[\u3000-\u9fff\uff00-\uffef]/.test(label) ? '：' : ': '
-}
-
-/** 空值只有 1pt 描边、悬停 hover-tint、打开与按下 selected-tint；有值换成 secondary 填充、去掉描边，悬停 secondary-hover、打开与按下 secondary-pressed；按下不缩放（弹浮层的触发器只变底色）、键盘焦点环（FOCUS_RING）/ 禁用 40%。右侧固定 lane 放下拉箭头，可清除的有值芯片在悬停或键盘焦点时箭头淡出、换成清除钮，宽度不变 */
+/** 空值只有 1pt 描边、悬停 hover-tint、打开与按下 selected-tint；有值换成 secondary 填充、去掉描边，悬停 secondary-hover、打开与按下 secondary-pressed；按下不缩放（弹浮层的触发器只变底色）、键盘焦点环（FOCUS_OUTLINE）/ 禁用 40%。右侧固定 lane 放下拉箭头，可清除的有值芯片在悬停或键盘焦点时箭头淡出、换成清除钮，宽度不变 */
 function ChipFace(props: ChipFaceProps) {
   const summary = () => (props.field.summary && props.value ? props.field.summary(props.value) : summarize(props.field, props.value))
   const hint = () => (props.value ? props.field.hint?.(props.value) : undefined)
   const geo = () => FACE[props.size]
   const maxValue = () => geo().maxValue
-  const laidOut = signal<string | null>(null)
-  const truncated = () => laidOut() !== null && laidOut() !== summary()
+  const full = fullText(() => summary())
   const disabled = () => props.field.disabled === true
   const block = usePressBlock(disabled)
   return (
@@ -132,7 +134,7 @@ function ChipFace(props: ChipFaceProps) {
       onLayout={(e) => props.onLayout(e.bounds.size.width)}
       role="button"
       testID={props.testID}
-      accessibilityLabel={summary() ? `${props.field.label}${colonOf(props.field.label)}${summary()}` : props.field.label}
+      accessibilityLabel={labelled(props.field.label, summary())}
       accessibilityState={{ expanded: props.open, disabled: disabled() }}
       focusable
       disabled={disabled()}
@@ -140,7 +142,7 @@ function ChipFace(props: ChipFaceProps) {
       hitSlop={TOUCH ? touchSlopForHeight(choiceHeight(props.size)) : props.size === 'xs' ? { top: 2, bottom: 2 } : undefined}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={`max-w-full flex-row items-center ${geo().box} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_RING} ${POINTER}`}
+      class={`max-w-full flex-row items-center ${geo().box} ${geo().gap} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_OUTLINE} ${POINTER}`}
       style={TOUCH ? { height: choiceHeight(props.size), paddingLeft: fieldPadding(props.size, props.size === 'xs' ? 10 : 12) } : {
         paddingLeft: triggerTextPl(),
         height: props.size === 'xs' ? Math.max(20, choiceHeight('xs') - 4) : undefined,
@@ -157,23 +159,26 @@ function ChipFace(props: ChipFaceProps) {
         'bg-secondary-pressed': !!summary() && props.open,
       }}
     >
-      {/* 字段名一律 muted，值是 foreground（components.md 筛选芯片：标签 muted、值深一档） */}
-      <Text class={`${geo().text} text-muted-foreground`}>
-        {summary() ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label}
-      </Text>
-      <If when={summary()}>
-        {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示，不可用时让位给芯片上的原因（嵌套的提示只出最里面那个） */}
-        {/* 限宽放在外层 View：只给 Text 写 max-w 时芯片仍按全文宽度排版，截断后留一大段空白尾巴 */}
-        {/* 选项带状态色时值前面有同色的点（同 SelectMenu 的触发器）：点 6 + 间距 8 */}
-        <View class="shrink min-w-0 flex-row items-center gap-2" style={{ maxWidth: maxValue() }}>
-          <ValueDot field={props.field} value={props.value} testID={`${props.testID}-value-dot`} />
-          <Text testID={`${props.testID}-value`} class={`shrink min-w-0 truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open || (disabled() && props.disabledReason) ? undefined : hint() ? textTooltip(hint()) : truncated() ? textTooltip(summary()) : undefined}
-            // 截断按实际排出来的文字判断（同 Disclosure、树形行）：容器被挤得比限宽还窄、点列占去 14 时估宽都会漏判；无头排版不截断（FINDINGS 153）
-            onTextLayout={(e) => laidOut.set(e.lines.map((line) => line.text).join(''))}>
-            {summary()}
-          </Text>
-        </View>
-      </If>
+      {/* 字段名和值按基线对齐：截断的字比不截断的画得高 1（根目录 FINDINGS 220），按中线对齐会一高一低。值往下让的这 1 用 -mb-px 收回来，行高不变、字段名不跟着动 */}
+      <View class={`shrink min-w-0 flex-row items-baseline ${geo().gap}`}>
+        {/* 有值时字段名退到 muted，值用 foreground；没值时字段名自己就是这枚芯片的字，和没选中的页签、侧栏项同一档 */}
+        <Text class={`shrink-0 ${geo().text}`} classList={{ 'text-muted-foreground': !!summary(), 'text-text-secondary': !summary() }}>
+          {summary() ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label}
+        </Text>
+        <If when={summary()}>
+          {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示，不可用时让位给芯片上的原因（嵌套的提示只出最里面那个） */}
+          {/* 限宽放在外层 View：只给 Text 写 max-w 时芯片仍按全文宽度排版，截断后留一大段空白尾巴 */}
+          {/* 选项带状态色时值前面有同色的点（同 SelectMenu 的触发器）：点 6 + 间距 8 */}
+          <View class="shrink min-w-0 -mb-px flex-row items-center gap-2" style={{ maxWidth: maxValue() }}>
+            <ValueDot field={props.field} value={props.value} testID={`${props.testID}-value-dot`} />
+            <Text testID={`${props.testID}-value`} class={`shrink min-w-0 self-baseline truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open || (disabled() && props.disabledReason) ? undefined : hint() ? textTooltip(hint()) : full.tip()}
+              // 按实际排出来的文字判断：容器被挤得比限宽还窄、点列占去 14 时估宽都会漏判
+              onTextLayout={full.onTextLayout}>
+              {summary()}
+            </Text>
+          </View>
+        </If>
+      </View>
       <View class={`${TOUCH && props.revealed ? 'w-8' : geo().lane} shrink-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': props.revealed }}>
         <Icon name="chevron-down" size={geo().chevron} color="muted-foreground" />
       </View>
@@ -266,6 +271,7 @@ export function FieldEditor(props: FieldEditorProps) {
         value={props.value}
         withTime={kind === 'dateTimeRange'}
         presets={datePresets(kind === 'dateTimeRange')}
+        clearable={!props.field.required}
         onApply={(value) => {
           props.onChange(value)
           props.close()
@@ -275,7 +281,7 @@ export function FieldEditor(props: FieldEditorProps) {
       <Editor field={props.field} value={props.value} onChange={change} onDone={props.close} anchorWidth={props.anchorWidth} width={props.width} testID={props.testID} />
     ) : null
   return (
-    <If when={props.field.render} else={surface === 'form' ? <View class={FLOAT_INSET}>{editor()}</View> : editor()}>
+    <If when={props.field.render} else={surface === 'form' ? <View class="p-3">{editor()}</View> : editor()}>
       {/* 交出去的是读取器（getter）：编辑器可能在第一次打开时建好、之后的打开沿用，值与宽（每次打开前重新量）要跟着变 */}
       {(render) =>
         render()({
@@ -323,6 +329,8 @@ export function FilterChip(props: FilterChipProps) {
     if (untracked(active)) offKeys = keymap.bind({ backspace: clear, delete: clear })
   }
   const anchorWidth = signal(0)
+  let face: ViewRef | undefined
+  cleanup(() => { face = undefined })
   const close = () => props.onOpenChange(false)
   // 单选 / 多选 / 树形是菜单（换了编辑器、声明了 menu 的也是），日期、区间等编辑器是内容卡（tokens.md §7）
   const surface = fieldEditorSurface(props.field)
@@ -332,6 +340,7 @@ export function FilterChip(props: FilterChipProps) {
     menu: () => surface === 'menu',
     // 只给没带选项的菜单类自定义编辑器用（选项异步拉取，宽量不到）：按芯片宽取 220..320
     base: (anchor) => Math.min(320, Math.max(220, anchor - 2)),
+    card: () => cardWidth(props.field),
     open: () => props.open,
     anchorWidth,
   })
@@ -348,12 +357,12 @@ export function FilterChip(props: FilterChipProps) {
       onFocusIn={() => focused.set(true)}
       onFocusOut={() => focused.set(false)}
     >
-      {/* 菜单类编辑器（Combobox、树）自带行内缩，面不再内缩；区间、文本这类小表单内缩 6；日历是内容卡，内缩 12 */}
+      {/* 菜单类编辑器（Combobox、树）自带行内缩，面不再内缩；区间、文本这类小表单和日历都是内容卡，内缩 12 */}
       <Popover
         open={props.open}
         onOpenChange={(open) => {
           // 打开前量芯片离窗口右边还有多宽，浮层第一帧就是最终的位置与宽度
-          if (open && fit.menu()) void fit.measure().then(() => props.onOpenChange(true))
+          if (open && fit.sized()) void fit.measure().then(() => props.onOpenChange(true))
           else props.onOpenChange(open)
         }}
         surface={surface === 'menu' ? 'menu' : 'card'}
@@ -372,8 +381,10 @@ export function FilterChip(props: FilterChipProps) {
             onBlur={unbindKeys}
             // fit 量的是能点的芯片面（浮层的触发器），不是外层：外层在 stretch 的列里会撑满整列
             viewRef={(node: ViewRef) => {
+              face = node
               state.ref(node)
               fit.ref(node)
+              props.viewRef?.(node)
             }}
             onLayout={(width) => {
               anchorWidth.set(width)
@@ -395,13 +406,13 @@ export function FilterChip(props: FilterChipProps) {
         />
       </Popover>
       <If when={clearable()}>
-        {/* 叠在芯片箭头 lane 的正中：2xs 16 见方；显隐由外层管，IconButton 的 class 只放布局 */}
+        {/* 叠在芯片箭头 lane 的正中：2xs 16 见方；显隐由外层管。xs 芯片只有 20 高，环画在外面会冒出芯片，换成画在里面 */}
         <View
           class={`absolute top-0 bottom-0 justify-center ${TOUCH ? 'right-0' : FACE[size()].clear} ${TRANSITION.fade}`}
           classList={{ 'opacity-0': !revealed(), 'opacity-100': revealed() }}
-          style={{ pointerEvents: revealed() ? 'auto' : 'none' }}
+          style={{ pointerEvents: revealed() ? undefined : 'none' }}
         >
-          <IconButton testID={`filter-clear-${id}`} icon="circle-x" size={TOUCH ? 'xs' : '2xs'} label={uiText('ui.common.clear')} onPress={clear} />
+          <IconButton testID={`filter-clear-${id}`} icon="circle-x" size={TOUCH ? 'xs' : '2xs'} class={!TOUCH && size() === 'xs' ? FOCUS_OUTLINE_INSET : undefined} label={uiText('ui.common.clear')} returnFocus={() => face} onPress={clear} />
         </View>
       </If>
     </View>

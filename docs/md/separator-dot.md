@@ -35,7 +35,7 @@ export function SeparatedTextUsage() {
 
 ### 跟随字号
 
-圆点放在 Text 里是行内元素，中心落在数字、汉字的中线；直径从 class 里的字阶类推出，也可以用 size 指定。
+圆点放在 Text 里是行内元素，中心落在数字、汉字的中线；直径从 class 里的字阶类推出，也可以用 textSize 指定。
 
 ```tsx
 import { View } from 'nsh'
@@ -72,7 +72,7 @@ export function SeparatedTextTruncate() {
         parts={parts}
       />
       <View class="w-40">
-        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground`} parts={[...parts, '二线支持']} />
+        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground tabular-nums`} parts={[...parts, '二线支持']} />
       </View>
     </View>
   )
@@ -119,8 +119,8 @@ export function SeparatedTextParts() {
       />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>
         已选 3 项
-        <SeparatorDot size="small" color="inherit" />
-        全部清除
+        <SeparatorDot textSize="small" color="inherit" />
+        共 128 项
       </Text>
     </View>
   )
@@ -137,10 +137,11 @@ import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
-    <View class="w-96 max-w-full rounded-lg border border-border">
+    <View class="w-96 max-w-full rounded-xl border border-border">
       <PaneHeader
         testID="demo-separated-header"
         size="panel"
+        divider={false}
         title={['会话详情', '#9002', '陈智源']}
         detail={['网页', '已结束']}
       />
@@ -178,11 +179,13 @@ export function SeparatedTextProps() {
 |---|---|---|---|
 | `parts` * | `string \| readonly SeparatedPart[]` | — | 各段，按顺序用圆点连起来；空串、null、undefined、false 跳过，不会留下相邻的两个圆点。传字符串就是只有一段（库组件收 PartedText 的属性直接交过来） |
 | `class` | `string` | — | 原来那个 Text 的类：字号、颜色、`truncate`、`flex-1 min-w-0` 等原样给；圆点大小按其中的字阶类推出 |
-| `classList` | `Record<string, boolean \| null \| undefined>` | — |  |
+| `classList` | `Record<string, boolean \| null \| undefined>` | — | 按条件加的类，同 Text 的 classList：键是类名，值为真时加上 |
 | `leading` | `boolean` | — | 第一段前面也画一个圆点：这行字接在另一个元素（徽记、可点的号码）后面时用，圆点左侧的留白由所在行的 gap 给 |
-| `size` | `TextSizeName` | — | 字阶；不给时从 class 里的字阶类推出 |
+| `textSize` | `TextSizeName` | — | 字阶，决定圆点大小；不给时从 class 里的字阶类推出 |
+| `size` | `TextSizeName` | — | 已弃用，用 `textSize` |
 | `dotColor` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 圆点颜色，同 SeparatorDot 的 color |
-| `tooltip` | `JSX.Element` | — | 悬停提示（截断时看全文），同 Text 的 tooltip |
+| `tooltip` | `JSX.Element` | — | 悬停提示，同 Text 的 tooltip。不给时，各段都是文字又放不下的，悬停显示全文 |
+| `onTruncate` | `(truncated: boolean) => void` | — | 放不下、出了省略号时报 true。文字所在的那层不接指针、提示要挂在外层控件上时用 |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时各段都是文字就用 joinText 连起来（「a，b」），有元素段时由调用方给 |
 | `role` | `'header'` | — | 读屏角色：标题位置（栏头、抽屉标题）给 `header` |
 | `accessibilityLevel` | `number` | — | 读屏标题层级，配 role="header" |
@@ -194,12 +197,14 @@ export function SeparatedTextProps() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `size` | `TextSizeName` | `'body'` | 所在文字的字阶，决定直径 |
-| `fontSize` | `number` | — | 直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 size |
+| `textSize` | `TextSizeName` | `'body'` | 所在文字的字阶，决定直径 |
+| `size` | `TextSizeName` | `'body'` | 已弃用，用 `textSize`：别处的 size 是控件尺寸，这里收的是字阶名 |
+| `fontSize` | `number` | — | 直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 textSize |
 | `color` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 颜色：语义 token，或 `'inherit'` 跟随所在文字的颜色（圆点要和文字同样醒目时） |
 | `inset` | `'both' \| 'end'` | `'both'` | 左右留白：`both` 两侧各 4；`end` 只留右侧，左侧由所在行的 gap 给（接在另一个元素后面的第一个圆点） |
 | `rowGap` | `number` | `0` | 不在 `<Text>` 里、直接放在 flex 行里时给：这一行 `gap-N` 的 N（没有 gap 给 0）。 圆点自带同字阶的 Text 外壳，并抵掉两侧的 gap，左右留白仍是各 4，不随行的 gap 变 |
-| `testID` | `string` | — |  |
+| `class` | `string` | — | 布局类，挂在最外层 |
+| `testID` | `string` | — | 测试用的标识，挂在圆点上 |
 
 \* 必填
 

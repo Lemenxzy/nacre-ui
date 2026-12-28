@@ -20,11 +20,13 @@ export const relinked = signal(0)
 
 export type RowKey = string | number
 
-/** 没给 rowKey 时用行的 id 字段；没有就按对象认 */
 const idOf = (row: unknown): RowKey | undefined => {
   const id = isObject(row) ? (row as { id?: unknown }).id : undefined
   return typeof id === 'string' || typeof id === 'number' ? id : undefined
 }
+
+/** 认一条记录：调用方给了 rowKey 就用它，没给用行的 id 字段，都没有就按对象认 */
+export const keyOf = <Row>(row: Row, rowKey?: (row: Row) => RowKey | undefined): unknown => rowKey?.(row) ?? idOf(row) ?? row
 
 /**
  * 每张表一份：每次换行先调一次，把同一条记录的新对象接到旧对象上。

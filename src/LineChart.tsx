@@ -1,25 +1,29 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
 import type { Accessor, AnimatedNode } from 'nsh'
-import { estimateTextWidth } from './HelpTip'
 import { TEXT_SIZE } from './textSize'
-import { CHART_DOT, axisTop, chartColor, chartGap, chartGrid, chartInk, chartStroke, chartTextWidth, createDrawIn, legendSpacing } from './chartKit'
-import type { ChartTone } from './chartKit'
+import { AxisLabels } from './ChartAxis'
+import { axisTop, chartGap, chartGrid, chartLine, chartLineClass, chartStroke, chartSummary, chartTextWidth, createDrawIn, fillSurface, legendSpacing } from './chartKit'
+import type { ChartPaint, ChartSeries, ChartTone } from './chartKit'
+import { SurfaceToneContext, surfaceFill } from './cardSurface'
 import { LINE_STRIDE, TRACK, along, createCursor, createMorph, curveHeights, curveStops, drawLine, lineShape, refitLines } from './chartMotion'
 
 export type LineSeries = {
-  /** 稳定的键 */
+  /** 稳定的键，换数据时同一条线从旧形状变到新形状 */
   key: string
   /** 图例与读屏里的名称 */
   label: string
   /** 与 labels 一一对应；null 是这一格没有数据，线在这里断开（不连成 0） */
   values: readonly (number | null)[]
-  /** 默认第一条品牌色、其余按 chart-2…5 */
+  /** 语义色：要看的那条 `brand`，参照的那条 `neutral`。都不给时第一条 `brand`，其余依次用系列色 2 到 5 */
   tone?: ChartTone
+  /** 并列几条线时用第几个系列色；给了就不看 tone */
+  series?: ChartSeries
 }
 
 export type LineChartProps = {
   /** 横轴每一格的标签（「14:00」「11-28」），格数即点数 */
   labels: readonly string[]
+  /** 几条线，按顺序画、按顺序列进图例 */
   series: readonly LineSeries[]
   /** 线下铺一层同色淡底（面积图）；多条线时只建议给一条 */
   area?: boolean
@@ -35,34 +39,32 @@ export type LineChartProps = {
   yAxis?: boolean
   /** 图例（色点 + 名称），默认多于一条线时显示 */
   legend?: boolean
-  /** 读屏里每一格的说法；整张图读成「名称：第一格；第二格…」 */
+  /** 读屏里每一格的说法；整张图读成「名称：第一格；第二格…」。从画图的同一份数据取，空的说「还没有数据」 */
   describe: (index: number) => string
+  /** 图的名称，只给读屏 */
   accessibilityLabel: string
   /** 指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳） */
   onActiveChange?: (index: number | null) => void
   /** 布局类（高度、flex）；默认 flex-1 */
   class?: string
+  /** 根节点的测试标识；绘图区是 `${testID}-plot`，横轴标签是 `${testID}-label-0` */
   testID?: string
 }
 
-/** 横轴相邻两个标签之间至少留的空 */
-const LABEL_GAP = 8
-/** 刻度隔格（同 ColumnChart）：1 / 2 / 3 / 4 / 6 / 8 / 12 */
-const NICE_STEPS = [1, 2, 3, 4, 6, 8, 12]
-/** 横轴标签的字号（caption，两端都是 12），估宽用 */
-const LABEL_FONT = 12
-const DEFAULT_TONES: ChartTone[] = ['brand', 'chart-2', 'chart-3', 'chart-4', 'chart-5']
+const DEFAULT_PAINTS: readonly ChartPaint[] = [{ tone: 'brand' }, { series: 2 }, { series: 3 }, { series: 4 }, { series: 5 }]
 
-const toneOf = (series: readonly LineSeries[], i: number): ChartTone => series[i].tone ?? DEFAULT_TONES[i % DEFAULT_TONES.length]
+const paintOf = (series: readonly LineSeries[], i: number): ChartPaint =>
+  series[i].tone === undefined && series[i].series === undefined ? DEFAULT_PAINTS[i % DEFAULT_PAINTS.length] : series[i]
 
 /**
- * 折线 / 面积图：横轴是时间（每小时、每天），纵轴从 0 起。一条线默认品牌色，几条并列时按 chart-2…5，图例在上方。
+ * 折线 / 面积图：横轴是时间（每小时、每天），纵轴从 0 起。一条线默认品牌色，几条并列时其余的依次用系列色 2 到 5，图例在上方。
  * 网格只有三条发丝线（0、一半、上限），刻度在左侧；指向时一条竖线连着各条线上的点，移到别的格时滑过去，调用方用 onActiveChange 把图上方的读数行换成这一格。
  * 第一次出现时线从左往右描出来（原生动画，600ms 软落定），之后换数据从此刻的形状变到新形状（300ms）；减少动态效果时直接到位。
  * 中间缺数据的地方线断开，断口两端各画一个实心点；末尾还没到的格线只是停住。
  * 只读：整张图是一个读屏元素，读出每一格；不进键盘焦点
  */
 export function LineChart(props: LineChartProps) {
+  const surface = SurfaceToneContext()
   const size = signal({ width: 0, height: 0 })
   /** 指针在图区里的横坐标，移出为 null */
   const pointer = signal<number | null>(null)
@@ -108,51 +110,6 @@ export function LineChart(props: LineChartProps) {
     () => lineShape(props.series.map((s) => ({ key: s.key, heights: heights(s) })), props.labels, props.smooth !== false),
     refitLines,
   )
-  // 横轴标签：首个贴图区左缘左对齐、末个贴右缘右对齐，其余居中压在点下。
-  // 宽先按字估、排出来后用量到的宽；隔格的步长把首末向里收的那段算进去，仍放不下时让倒数第二个让位
-  const measured = signal<Record<number, number>>({})
-  const labelWidth = (i: number) => measured()[i] ?? Math.ceil(estimateTextWidth(props.labels[i] ?? '', LABEL_FONT * 1.1))
-  const step = () => {
-    const width = size().width
-    if (count() <= 1 || width <= 0) return 1
-    const pitch = (width - padX() * 2) / (count() - 1)
-    const widest = Math.max(...props.labels.map((_, i) => labelWidth(i)))
-    const shift = Math.max(0, widest / 2 - padX())
-    const need = Math.ceil((widest + LABEL_GAP + shift) / Math.max(1, pitch))
-    return NICE_STEPS.find((s) => s >= need) ?? need
-  }
-  const labelLeft = (i: number) => {
-    const width = size().width
-    const w = labelWidth(i)
-    if (i === 0) return 0
-    if (i === count() - 1) return Math.max(0, width - w)
-    return Math.max(0, Math.min(width - w, xOf(i, width) - w / 2))
-  }
-  /** 要显示的标签：按步长隔格，当前格总显示；相撞时普通标签让位给首、末与当前格（末格撞上时让倒数第二个让位） */
-  const shownLabels = computed(() => {
-    const n = count()
-    const current = props.current
-    const hasCurrent = current !== undefined && current >= 0 && current < n
-    const candidates: number[] = []
-    for (let i = 0; i < n; i++) {
-      if (hasCurrent && i === current) candidates.push(i)
-      else if (i % step() === 0 && (!hasCurrent || Math.abs(i - current!) >= step())) candidates.push(i)
-    }
-    const pinned = (i: number) => i === 0 || (hasCurrent && i === current)
-    const kept: number[] = []
-    const collides = (a: number, b: number) => labelLeft(b) < labelLeft(a) + labelWidth(a) + LABEL_GAP
-    for (const i of candidates) {
-      const isLast = i === n - 1
-      while (kept.length > 0 && collides(kept[kept.length - 1]!, i)) {
-        const prev = kept[kept.length - 1]!
-        // 末格或当前格撞上前一个普通标签：前一个让位；否则自己让位
-        if ((isLast || pinned(i)) && !pinned(prev)) kept.pop()
-        else break
-      }
-      if (kept.length === 0 || !collides(kept[kept.length - 1]!, i)) kept.push(i)
-    }
-    return new Set(kept)
-  })
   const cursor = createCursor(active)
   // 光标在图上走到哪（0–1000）。竖线和圆点都从它和这一帧的线算出来：滑动时圆点贴着曲线走，换数据时跟着线变
   const spot = cursor.track((i) => (count() <= 1 ? TRACK / 2 : (TRACK * Math.min(i, count() - 1)) / (count() - 1)))
@@ -174,7 +131,7 @@ export function LineChart(props: LineChartProps) {
   effect(() => {
     if (size().width > 0 && count() > 0) untracked(drawIn.start)
   })
-  const label = () => `${props.accessibilityLabel}：${props.labels.map((_, i) => props.describe(i)).join('；')}`
+  const label = () => chartSummary(props.accessibilityLabel, props.labels.map((_, i) => props.describe(i)))
 
   return (
     <View testID={props.testID} accessible role="text" accessibilityLabel={label()} class={props.class ?? 'flex-1'} style={{ gap: chartGap() + 6 }}>
@@ -183,7 +140,7 @@ export function LineChart(props: LineChartProps) {
           <Each of={props.series} key={(s) => s.key}>
             {(series, index) => (
               <View class="flex-row items-center gap-(--control-gap-sm)">
-                <View class={`w-2 h-2 rounded-full ${CHART_DOT[toneOf(props.series, index())]}`} />
+                <View class={`w-2 h-2 rounded-full ${chartLineClass(paintOf(props.series, index()))}`} />
                 <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{series().label}</Text>
               </View>
             )}
@@ -247,24 +204,23 @@ export function LineChart(props: LineChartProps) {
                   values: heights(series),
                   at: at(si),
                   x: (i) => xOf(i, width),
-                  color: chartColor(toneOf(props.series, si)),
+                  color: chartLine(paintOf(props.series, si)),
                   width: stroke(),
                   base: props.area === true ? pixel(0, height) : null,
                   gapDots: true,
                 })
               })
               cx.restore()
-              // 当前格：各条线上的空心点（卡底填心、线色描边）
+              // 当前格：各条线上的空心点（图所在的面填心、线色描边）
               const current = props.current
               if (current === undefined || current < 0 || current >= count()) return
               props.series.forEach((series, si) => {
                 if (valueAt(series, current) === null) return
                 cx.beginPath()
                 cx.arc(xOf(current, width), at(si)(current, 0), marker(), 0, Math.PI * 2)
-                cx.fillStyle = chartInk('card')
-                cx.fill()
+                fillSurface(cx, surface)
                 cx.lineWidth = stroke()
-                cx.strokeStyle = chartColor(toneOf(props.series, si))
+                cx.strokeStyle = chartLine(paintOf(props.series, si))
                 cx.stroke()
               })
             }}
@@ -274,7 +230,7 @@ export function LineChart(props: LineChartProps) {
             {(series, index) => (
               <CursorDot
                 cursor={cursor}
-                color={() => chartColor(toneOf(props.series, index()))}
+                color={() => chartLine(paintOf(props.series, index()))}
                 stroke={stroke}
                 radius={radius}
                 x={() => along(spot, [0, TRACK], [0, count() - 1].map((i) => xOf(i, size().width) - radius()))}
@@ -286,29 +242,8 @@ export function LineChart(props: LineChartProps) {
           </Each>
         </View>
       </View>
-      {/* 横轴标签：首个左对齐、末个右对齐、其余居中压在点下；不显示的透明占位，量宽不受影响 */}
-      <View testID={props.testID ? `${props.testID}-labels` : undefined} class="h-4 relative" style={{ marginLeft: gutter(), marginTop: -4 }}>
-        <Each of={props.labels} key={(_, i) => String(i)}>
-          {(text, index) => (
-            <View
-              testID={props.testID ? `${props.testID}-label-${index()}` : undefined}
-              class="absolute top-0"
-              style={{ left: labelLeft(index()), opacity: shownLabels().has(index()) ? 1 : 0 }}
-              onLayout={(e) => {
-                const w = Math.ceil(e.bounds.size.width)
-                if (w > 0 && untracked(measured)[index()] !== w) measured.update((all) => ({ ...all, [index()]: w }))
-              }}
-            >
-              <Text
-                class={`${TEXT_SIZE.caption} tabular-nums`}
-                classList={{ 'font-semibold text-foreground': props.current === index(), 'text-muted-foreground': props.current !== index() }}
-                style={{ numberOfLines: 1 }}
-              >
-                {text()}
-              </Text>
-            </View>
-          )}
-        </Each>
+      <View style={{ marginLeft: gutter(), marginTop: -4 }}>
+        <AxisLabels testID={props.testID} labels={props.labels} width={size().width} center={(i) => xOf(i, size().width)} current={props.current} />
       </View>
     </View>
   )
@@ -317,10 +252,11 @@ export function LineChart(props: LineChartProps) {
 /** 光标在一条线上的点：跟着光标滑，这一格缺数据时淡掉 */
 function CursorDot(props: { cursor: ReturnType<typeof createCursor>; color: Accessor<string>; stroke: Accessor<number>; radius: Accessor<number>; x: Accessor<AnimatedNode>; y: Accessor<AnimatedNode>; on: (i: number) => boolean }) {
   const on = props.cursor.toggle((i) => props.on(i))
+  const surface = SurfaceToneContext()
   return (
     <View
-      class="absolute left-0 top-0 rounded-full bg-card"
-      style={{ width: props.radius() * 2, height: props.radius() * 2, borderWidth: props.stroke(), borderColor: props.color(), opacity: props.cursor.opacity.mul(on), transform: [{ translateX: props.x() }, { translateY: props.y() }], pointerEvents: 'none' }}
+      class="absolute left-0 top-0 rounded-full"
+      style={{ ...surfaceFill(surface), width: props.radius() * 2, height: props.radius() * 2, borderWidth: props.stroke(), borderColor: props.color(), opacity: props.cursor.opacity.mul(on), transform: [{ translateX: props.x() }, { translateY: props.y() }], pointerEvents: 'none' }}
     />
   )
 }

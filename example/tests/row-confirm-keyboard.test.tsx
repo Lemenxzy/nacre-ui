@@ -78,8 +78,8 @@ for (const [name, answer] of answers) {
       await dialog.wait(250)
       await answer(dialog)
       await dialog.wait(100)
-      // 勾选项、取消
-      for (const key of ['tab', 'tab', 'enter']) await dialog.keyboard.press(key)
+      // 危险确认的焦点一开始就在取消上
+      await dialog.keyboard.press('enter')
       await dialog.waitFor('text:清空「开户」？', { state: 'gone' })
       expect(dialog.shows('text:calls stop a')).toBe(true)
       dialog.dispose()
@@ -190,7 +190,11 @@ test('确认被换掉后就松开它的按钮，不等接口返回；这条记�
   await app.keyboard.press('escape')
   await gone(app, 'row-confirm')
   await app.waitFor('text:asked 0')
-  expect(app.enabled('id:table-action-2-stop')).toBe(false)
+  const busy = () => app.accessibility('id:table-action-2-stop')?.busy === true
+  expect(busy()).toBe(true)
+  await app.press('id:table-action-2-stop')
+  await app.wait(200)
+  expect(app.shows('id:row-confirm')).toBe(false)
   await ok(app)
-  await app.waitUntil(() => app.enabled('id:table-action-2-stop'), { timeout: 1500 })
+  await app.waitUntil(() => !busy(), { timeout: 1500 })
 })

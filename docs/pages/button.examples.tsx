@@ -1,6 +1,7 @@
 import { Text, View, signal, token } from 'nsh'
 import { AiMark, Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function ButtonUsage() {
@@ -10,7 +11,9 @@ export function ButtonUsage() {
       <Button variant="primary" onPress={() => count.update((n) => n + 1)}>
         {tx('保存', 'Save', '保存', '儲存')}
       </Button>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{count()}</Text>
+      <Text testID="demo-button-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+        {count() ? `${tx('已保存次数', 'Times saved', '保存回数', '已儲存次數')} ${count()}` : tx('还没保存过', 'Not saved yet', 'まだ保存していません', '還沒儲存過')}
+      </Text>
     </View>
   )
 }
@@ -23,7 +26,7 @@ export function ButtonVariants() {
       <Button variant="outline">{tx('描边', 'Outline', 'アウトライン', '描邊')}</Button>
       <Button variant="ghost">{tx('幽灵', 'Ghost', 'ゴースト', '幽靈')}</Button>
       <Button variant="subtle">{tx('次要', 'Subtle', '控えめ', '次要')}</Button>
-      <Button variant="destructive">{tx('删除', 'Delete', '削除', '刪除')}</Button>
+      <Button tone="destructive">{tx('删除', 'Delete', '削除', '刪除')}</Button>
       <Button variant="link">{tx('链接', 'Link', 'リンク', '連結')}</Button>
       <Button variant="accent" trailingIcon="chevron-right">{tx('全部', 'All', 'すべて', '全部')}</Button>
     </View>
@@ -34,8 +37,8 @@ export function ButtonTones() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Button tone="warning" icon="pencil">{tx('写小记 00:42', 'Write note 00:42', 'メモを書く 00:42', '寫小記 00:42')}</Button>
-      <Button tone="destructive" variant="primary" size="md" icon="phone">{tx('挂断', 'Hang up', '切断', '掛斷')}</Button>
-      <Button tone="destructive" icon="refresh">{tx('重新连接', 'Reconnect', '再接続', '重新連線')}</Button>
+      <Button tone="destructive" variant="primary" icon="phone-off">{tx('挂断', 'Hang up', '切断', '掛斷')}</Button>
+      <Button tone="destructive" icon="trash">{tx('删除', 'Delete', '削除', '刪除')}</Button>
     </View>
   )
 }
@@ -89,14 +92,50 @@ export function ButtonLoading() {
 
 export function ButtonDisabled() {
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Button variant="primary" disabled>
-        {tx('主按钮', 'Primary', 'プライマリ', '主按鈕')}
-      </Button>
-      <Button disabled>{tx('次按钮', 'Secondary', 'セカンダリ', '次按鈕')}</Button>
-      <Button variant="outline" disabled>
-        {tx('描边', 'Outline', 'アウトライン', '描邊')}
-      </Button>
+    <View class="gap-3">
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="primary" disabled>{tx('发布', 'Publish', '公開', '發佈')}</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('先填写标题', 'Add a title first', '先にタイトルを入力', '先填寫標題')}</Text>
+      </View>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="outline" icon="export" disabled>{tx('导出', 'Export', 'エクスポート', '匯出')}</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('没有可导出的记录', 'Nothing to export', 'エクスポートする記録がありません', '沒有可匯出的記錄')}</Text>
+      </View>
+    </View>
+  )
+}
+
+export function ButtonStates() {
+  const name = tx('保存', 'Save', '保存', '儲存')
+  const looks = [
+    { label: 'primary', variant: 'primary' as const },
+    { label: 'secondary', variant: 'secondary' as const },
+    { label: 'outline', variant: 'outline' as const },
+    { label: 'ghost', variant: 'ghost' as const },
+    { label: 'plain', variant: 'plain' as const },
+    { label: 'subtle', variant: 'subtle' as const },
+    { label: 'float', variant: 'float' as const },
+    { label: 'link', variant: 'link' as const },
+    { label: 'accent', variant: 'accent' as const },
+    { label: 'tone="destructive"', tone: 'destructive' as const },
+    { label: 'primary + destructive', variant: 'primary' as const, tone: 'destructive' as const },
+    { label: 'tone="warning"', tone: 'warning' as const },
+  ]
+  const states = [
+    { label: tx('平常', 'Rest', '通常', '平常'), props: {} },
+    { label: tx('打开着', 'Open', '開いている', '打開著'), props: { pressed: true, expanded: true } },
+    { label: tx('加载', 'Loading', '読み込み中', '載入'), props: { loading: true } },
+    { label: tx('禁用', 'Disabled', '無効', '停用'), props: { disabled: true } },
+    { label: tx('加载又禁用', 'Loading and disabled', '読み込み中かつ無効', '載入又停用'), props: { loading: true, disabled: true } },
+  ]
+  return (
+    <View class="gap-6">
+      <Each of={['xs', 'sm', 'md', 'lg', 'inline'] as const}>
+        {(size) => (
+          <StateGrid labelWidth={160} columns={[size(), ...states.slice(1).map((state) => state.label)]}
+            rows={looks.map((look) => ({ label: look.label, cells: states.map((state) => () => <Button size={size()} variant={look.variant} tone={look.tone} {...state.props}>{name}</Button>) }))} />
+        )}
+      </Each>
     </View>
   )
 }
@@ -146,6 +185,10 @@ export function ReplyEditor() {
     message.set(previous.message)
   }
   const save = () => versions.update(list => [...list, { name: name(), message: message() }])
+  const hint = () => !name().trim() ? tx('先填写客服昵称', 'Add an agent name', '担当者名を入力', '先填寫客服暱稱')
+    : !message().trim() ? tx('先填写消息内容', 'Add a message', '本文を入力', '先填寫訊息內容')
+    : !changed() ? tx('没有新的修改', 'No new changes', '新しい変更はありません', '沒有新的修改')
+    : `${tx('已保存版本', 'Saved versions', '保存済みの版', '已儲存版本')} ${versions().length}`
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title={tx('自动欢迎语', 'Welcome message', 'あいさつメッセージ', '自動歡迎語')}
@@ -166,10 +209,8 @@ export function ReplyEditor() {
         </View>
       </View>
       <View class="flex-row items-center" style={{ gap: gap() + 2 }}>
-        <View class="flex-1 min-w-0 flex-row items-center" style={{ gap: Math.max(2, gap() - 2) }}>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>{tx('版本', 'Version', '版', '版本')}</Text>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{versions().length}</Text>
-        </View>
+        {/* 按钮点不了时，原因写在同一行左边 */}
+        <Text testID="demo-reply-hint" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{hint()}</Text>
         <Button variant="secondary" disabled={!canUndo()} onPress={undo}>
           {tx('撤销', 'Undo', '元に戻す', '復原')}
         </Button>

@@ -43,8 +43,9 @@ export function ScrollAreaUsage() {
     <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
       <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
         label="Fade scrollable edges" />
-      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
-        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel="Inquiry topics" class="flex-1">
+      {/* 高度停在一行中间，最后一行露一半，看得出下面还有 */}
+      <View class={TOUCH ? 'h-45' : 'h-47.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel="Inquiry topics" class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
           <View class="p-3 gap-2">
             {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
           </View>
@@ -71,12 +72,15 @@ const transcript = () => [
   'Customer: The receiving bank is HSBC. Will it take longer?',
   'Agent: HSBC usually credits within 2 business days; if it hasn’t arrived by Thursday, send me a screenshot of your bank statement and I’ll file an urgent ticket for you.',
   'Customer: OK, thanks.',
+  'Agent: You’re welcome. One more thing: the name on the receiving account must match your account name, or the bank will return the funds.',
+  'Customer: The names match.',
+  'Agent: Great. Watch for the credit notification.',
 ]
 
 export function ScrollAreaPlain() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea focusable accessibilityLabel="Call transcript" class="flex-1">
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border'} h-44`}>
+      <ScrollArea testID="demo-transcript" focusable accessibilityLabel="Call transcript" class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -105,8 +109,8 @@ const replies = () => [
 
 export function ScrollAreaHorizontal() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade focusable accessibilityLabel="Quick replies" contentClass="flex-row gap-2 p-3">
+    <View class={TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border'}>
+      <ScrollArea horizontal fade focusable accessibilityLabel="Quick replies" class={TOUCH ? undefined : 'rounded-[13px]'} contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
     </View>
@@ -114,9 +118,67 @@ export function ScrollAreaHorizontal() {
 }
 ```
 
+### Resting halfway, and content that fits
+
+The left area opens where reading stopped, with more content above and below, so 24 pt fades at both ends. The content on the right fits: nothing fades and there is no scrollbar.
+
+```tsx
+import { Text, View } from 'nsh'
+import type { ScrollRef } from 'nsh'
+import { ScrollArea, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+const topics = () => [
+  'Account opening status',
+  'Withdrawal not received',
+  'Change linked phone number',
+  'HK IPO subscription rules',
+  'US pre-market trading',
+  'Account freeze appeal',
+  'Commission plan inquiry',
+  'Fund transfer failed',
+  'Unusual login device',
+  'Document reminder',
+  'Options trading permission',
+  'Statement download',
+  'Currency conversion',
+  'Dividend payment date',
+  'Tax form',
+  'Close account',
+]
+
+export function ScrollAreaEdges() {
+  let list: ScrollRef | undefined
+  let placed = false
+  // 第一次排好就停到上次读到的地方，不带动画；之后不再动它
+  const place = () => {
+    if (placed) return
+    placed = true
+    list?.scrollTo({ y: 68, animated: false })
+  }
+  return (
+    <View class={TOUCH ? 'gap-4' : 'flex-row flex-wrap gap-4'}>
+      <View class={TOUCH ? 'h-42.5' : 'w-50 h-42.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scroll-middle" fade focusable accessibilityLabel="Topics, where you left off" scrollRef={(node) => { list = node }} onLayout={place} class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
+      <View class={TOUCH ? 'h-42.5' : 'w-50 h-42.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scroll-fits" fade focusable accessibilityLabel="Common topics" class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
+          <View class="p-3 gap-2">
+            {topics().slice(0, 4).map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
+    </View>
+  )
+}
+```
+
 ### Scroll events and returning to the top
 
-Scroll down to read the current offset. Back to top requests an animated scroll through scrollRef and jumps immediately when Reduce Motion is on. Pass animated: false to restore a saved reading position immediately.
+Scroll down to read the current offset. Back to top requests an animated scroll through scrollRef and jumps immediately when Reduce Motion is on; it is disabled while already at the top. Pass animated: false to restore a saved reading position immediately.
 
 ```tsx
 import { Text, View, reduceMotion, signal } from 'nsh'
@@ -128,17 +190,19 @@ export function ScrollAreaOnScroll() {
   const offset = signal(0)
   return (
     <View class="w-65 max-w-full gap-2">
-      <View class="h-40 rounded-lg border border-border">
+      <View class="h-41.5 rounded-xl border border-border">
         <ScrollArea testID="demo-offset-list" focusable accessibilityLabel="Chat history" scrollRef={(node) => { scroll = node }}
-          scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
+          scrollEventThrottle={50} fade class="flex-1 rounded-[13px]" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
             {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{'Chat history' + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
-        Back to top
-      </Button>
+      <View class="flex-row">
+        <Button testID="demo-scroll-top" size="sm" disabled={offset() <= 0} onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
+          Back to top
+        </Button>
+      </View>
       <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? 'Scrolled down' + ` ${offset()}pt` : 'At the top'}</Text>
     </View>
   )
@@ -155,13 +219,15 @@ export function ScrollAreaOnScroll() {
 **Do**
 
 - Use fade for scrollable lists and popover bodies with a limited height
-- Give the viewport a definite or maximum height
+- Give the viewport a definite or maximum height that ends mid-row, so the last row shows only half
+- With focusable inside a bordered frame, set class to the frame’s radius minus 1 so the focus ring stays concentric
 - Keep scrolling native for each input device. Pass smoothWheel and scrollbar={scrollbarTheme()} to a virtual List.
 
 **Don’t**
 
 - Fade a whole-page scroll
 - Nest a ScrollArea in another ScrollArea scrolling the same way
+- Pass scrollbarTheme() to a virtual List inside a table cell, or inside a dialog or popover opened from one: the buttons in that cell stop responding. Use the default scrollbar there. ScrollArea switches by itself
 
 ## API
 
@@ -175,16 +241,16 @@ export function ScrollAreaOnScroll() {
 | `scrollRef` | `(node: ScrollRef) => void` | — | Provides the native scroll handle for navigation or restoring a saved position. |
 | `scrollEventThrottle` | `number` | — | Minimum interval between scroll events in milliseconds. |
 | `keyboardShouldPersistTaps` | `ScrollProps['keyboardShouldPersistTaps']` | — | On touch devices, handled lets a control respond to the first tap while the software keyboard is visible. Use always to keep the keyboard open for every tap. |
-| `class` | `string` | — |  |
-| `classList` | `ScrollProps['classList']` | — |  |
-| `style` | `StyleProp<ViewStyle>` | — |  |
+| `class` | `string` | — | Layout classes for the scroll area itself. By default it follows its content; in a fixed-height list pass `flex-1`. |
+| `classList` | `ScrollProps['classList']` | — | Classes added conditionally. |
+| `style` | `StyleProp<ViewStyle>` | — | Size and position computed from data. |
 | `contentClass` | `string` | — | Classes for the content container. Horizontal content defaults to flex-row. |
-| `focusable` | `boolean` | — | Include a text-only viewport in the Tab order and show an inset focus ring. Supply an accessibilityLabel. |
+| `focusable` | `boolean` | — | Put a text-only viewport in the Tab order so the keyboard can scroll it. Supply an accessibilityLabel. The focus ring is drawn on a layer around the viewport, which also takes class and style; its corners default to 8, so inside a bordered frame pass the frame’s radius minus 1 through class. |
 | `accessibilityLabel` | `string` | — | Accessible name of the scroll area, such as “Customer notes”. |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | Test identifier. |
 | `onLayout` | `ScrollProps['onLayout']` | — | Receives the position and size of the scroll viewport after layout. |
 | `onScroll` | `(e: ScrollEvent) => void` | — | Receives the viewport size, content size and scroll offset. |
-| `children` | `JSX.Element` | — |  |
+| `children` | `JSX.Element` | — | Content to scroll. |
 
 \* required
 

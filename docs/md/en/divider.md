@@ -73,7 +73,7 @@ export function DividerFixed() {
 
 ### Metadata row
 
-Vertical lines separate independent groups of metadata in one row (each with its own icon or action); segments of one line of text (person, time, status) use SeparatedText’s separator dots.
+Vertical lines separate independent groups of metadata in one row (each with its own icon or action), 12pt tall with length="sm" beside small text; segments of one line of text (person, time, status) use SeparatedText’s separator dots.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -81,17 +81,17 @@ import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
-    <View class="h-4 flex-row items-center gap-2">
+    <View class="flex-row items-center gap-2">
       <View class="flex-row items-center gap-1">
         <Icon name="history" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
       </View>
-      <Divider vertical />
+      <Divider testID="demo-divider-meta" vertical length="sm" />
       <View class="flex-row items-center gap-1">
         <Icon name="globe" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Web</Text>
       </View>
-      <Divider vertical />
+      <Divider vertical length="sm" />
       <View class="flex-row items-center gap-1">
         <Icon name="user" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Chen Zhiyuan</Text>
@@ -112,12 +112,12 @@ import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from '
 export function DividerInCard() {
   return (
     <Card size="sm">
-      <SectionHeader title="Customer info" action={<Button size="sm" variant="ghost">Edit</Button>} />
+      <SectionHeader title="Customer info" action={<Button testID="demo-divider-edit" size="sm" variant="outline">Edit</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Name: Lin Jiayi</Text>
         <SeparatedText parts={['Accounts: HK stocks', 'US stocks']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
-      <Divider />
+      <Divider testID="demo-divider-card" />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Last visit: 11-22 14:05</Text>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Agent: Chen Zhiyuan</Text>
@@ -151,10 +151,10 @@ export function DividerInCard() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `vertical` | `boolean` | — |  |
-| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `vertical` | `boolean` | — | Draw a vertical line separating groups within a row. Without it the line is horizontal and fills the parent’s width. |
+| `length` | `'sm' \| 'md'` | — | Fixed length of a vertical line: `sm` 12 (small-text metadata rows), `md` 16 (button rows), centered vertically in the parent row. Without it the line fills the parent row’s height. |
+| `class` | `string` | — | Layout classes (outer margin, self). Does not change colors. |
+| `testID` | `string` | — | Test identifier, set on the line. |
 
 \* required
 

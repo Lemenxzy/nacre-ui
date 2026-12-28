@@ -1,7 +1,7 @@
 import { Clipboard, Scroll, Text, View, cleanup, keymap, signal, windowSize } from 'nsh'
 import type { JSX, ScrollRef, ViewRef } from 'nsh'
 import { TextView } from 'nsh/base'
-import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, Divider, FOCUS_RING, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast, SeparatorDot, joinText } from 'nacre-ui'
+import { touchContentInset, touchPageValue, touchTextStyle, Button, Card, CardSurface, SurfaceToneContext, Divider, FOCUS_OUTLINE, FocusRegion, Icon, IconButton, Kbd, PRESS, Segmented, SelectMenu, SelectTrigger, Tag, scrollbarTheme, toast, SeparatorDot, joinText } from 'nacre-ui'
 import manifest from '../../exports.json'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n'
@@ -155,18 +155,22 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
     const layout = props.example.layout === 'thread' ? 'thread' : props.phoneLayout ?? 'padded'
     // 白卡（padded / flush）告诉里面的控件它们铺在卡片色上：手机多行输入框据此退成实底，不和卡同色
     const content = <View class="min-w-0 justify-center" classList={{ 'min-h-[72px]': layout === 'padded' }} style={layout === 'padded' ? { padding: touchPageValue('m-card-inset') } : undefined}>
-      <CardSurface.Provider value={layout === 'padded' || layout === 'flush'}><Render /></CardSurface.Provider>
+      <CardSurface.Provider value={layout === 'padded' || layout === 'flush'}>
+        <SurfaceToneContext.Provider value={layout === 'padded' || layout === 'flush' ? 'card' : layout === 'thread' ? 'background' : 'grouped'}><Render /></SurfaceToneContext.Provider>
+      </CardSurface.Provider>
     </View>
-    const preview = props.pageKey === 'table'
-      ? <Scroll horizontal testID={`phone-pan-${props.example.fn}`}><View class="w-[620px]">{content}</View></Scroll>
+    const preview = props.pageKey === 'table' || props.example.states
+      ? <Scroll horizontal testID={`phone-pan-${props.example.fn}`}><View classList={{ 'w-[620px]': !props.example.states }}>{content}</View></Scroll>
       : content
     const showingCode = () => tab() === 'code'
     return <View testID={`example-${props.example.fn}`} class="gap-1.5">
       <View class="min-h-8 flex-row items-end justify-between" style={{ paddingLeft: touchContentInset(), paddingRight: touchPageValue('m-page-inset'), gap: touchPageValue('m-content-gap') }}>
         <Text role="header" class="flex-1 min-w-0 pb-1 text-muted-foreground" style={touchTextStyle('group')}>{props.example.title}</Text>
-        <Button testID={`example-${props.example.fn}-tab`} variant={showingCode() ? 'ghost' : 'subtle'} size="xs" round pressed={showingCode()}
-          accessibilityLabel={joinText([props.example.title, showingCode() ? c().preview : c().code])}
-          onPress={() => tab.set(showingCode() ? 'preview' : 'code')}>{showingCode() ? c().preview : c().code}</Button>
+        <If when={!props.example.states}>
+          <Button testID={`example-${props.example.fn}-tab`} variant={showingCode() ? 'ghost' : 'subtle'} size="xs" round pressed={showingCode()}
+            accessibilityLabel={joinText([props.example.title, showingCode() ? c().preview : c().code])}
+            onPress={() => tab.set(showingCode() ? 'preview' : 'code')}>{showingCode() ? c().preview : c().code}</Button>
+        </If>
       </View>
       <View testID={`phone-preview-${props.example.fn}`} style={{
         marginHorizontal: (layout === 'bare' || layout === 'thread') && !showingCode() ? 0 : touchPageValue('m-page-inset'),
@@ -183,7 +187,11 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
     </View>
   }
   // 和触控画廊一样，切换到代码时保留表单输入和控件状态。
-  const preview = (
+  const preview = props.example.states ? (
+    <Scroll horizontal testID={`example-${props.example.fn}-pan`} class="bg-background">
+      <View class="p-6"><Render /></View>
+    </Scroll>
+  ) : (
     <View class="min-h-[128px] bg-background" classList={{
       'justify-center p-6': props.example.layout !== 'thread',
       'items-center': props.example.wide !== true && props.example.layout !== 'thread' && windowSize().width >= 720,
@@ -199,25 +207,27 @@ export function ExampleBlock(props: { pageKey: string; example: DocExample; phon
       </If>
       <If when={props.example.description}>{(text) => <Text class="text-small text-muted-foreground">{text()}</Text>}</If>
       <View class="rounded-lg border border-border overflow-hidden">
-        <View class="h-10 px-3 flex-row items-center justify-between border-b border-border bg-plane">
-          <Segmented
-            testID={`example-${props.example.fn}-tab`}
-            // 切的是示例的内容面板：页签语义，方向键切到哪个就显示哪个
-            tabs
-            focusRef={props.focusRef}
-            size="xs"
-            accessibilityLabel={`${props.example.title}: ${c().preview} / ${c().code}`}
-            value={tab()}
-            onChange={(value) => tab.set(value)}
-            options={[
-              { value: 'preview', label: c().preview },
-              { value: 'code', label: c().code },
-            ]}
-          />
-          {/* 预览态 Tab 直达示例。切到代码后 Tab 进入复制按钮。 */}
-          <IconButton icon="copy" size="xs" label={c().copyCode} focusable={tab() === 'code'}
-            testID={`example-${props.example.fn}-${tab()}-copy`} onPress={() => copySource(code())} />
-        </View>
+        <If when={!props.example.states}>
+          <View class="h-10 px-3 flex-row items-center justify-between border-b border-border bg-plane">
+            <Segmented
+              testID={`example-${props.example.fn}-tab`}
+              // 切的是示例的内容面板：页签语义，方向键切到哪个就显示哪个
+              tabs
+              focusRef={props.focusRef}
+              size="xs"
+              accessibilityLabel={`${props.example.title}: ${c().preview} / ${c().code}`}
+              value={tab()}
+              onChange={(value) => tab.set(value)}
+              options={[
+                { value: 'preview', label: c().preview },
+                { value: 'code', label: c().code },
+              ]}
+            />
+            {/* 预览态 Tab 直达示例。切到代码后 Tab 进入复制按钮。 */}
+            <IconButton icon="copy" size="xs" label={c().copyCode} focusable={tab() === 'code'}
+              testID={`example-${props.example.fn}-${tab()}-copy`} onPress={() => copySource(code())} />
+          </View>
+        </If>
         <If when={tab() === 'preview'} else={<CodeBlock embedded code={code()} testID={`example-${props.example.fn}-code`} />}>
           {preview}
         </If>
@@ -300,13 +310,13 @@ function PrevNext(props: { prev: DocNav; next: DocNav; onNavigate: (key: string)
     return (
       <View testID={next ? 'doc-next' : 'doc-prev'} role="button" accessibilityLabel={joinText([direction, page.label])}
         onPress={() => props.onNavigate(page.key)}
-        class={`flex-1 min-w-0 flex-row items-center p-3 gap-2 rounded-xl border border-border hover:bg-hover-tint transition-colors duration-150 ${FOCUS_RING}`}>
-        <If when={!next}><Icon name="arrow-left" color="muted-foreground" size={15} /></If>
+        class={`flex-1 min-w-0 flex-row items-center p-3 gap-2 rounded-xl border border-border hover:bg-hover-tint transition-colors duration-150 ${FOCUS_OUTLINE}`}>
+        <If when={!next}><Icon name="arrow-left" color="muted-foreground" size={16} /></If>
         <View class="flex-1 min-w-0 gap-0.5" classList={{ 'items-end': next }}>
           <Text class="text-caption text-muted-foreground">{direction}</Text>
           <Text class="text-body font-medium text-foreground" classList={{ 'text-right': next }}>{page.label}</Text>
         </View>
-        <If when={next}><Icon name="arrow-right" color="muted-foreground" size={15} /></If>
+        <If when={next}><Icon name="arrow-right" color="muted-foreground" size={16} /></If>
       </View>
     )
   }
@@ -359,7 +369,7 @@ function Toc(props: { anchors: Anchor[]; active: string; onJump: (id: string) =>
             accessibilityState={{ current: props.active === a().id ? 'location' : undefined }}
             onPress={() => props.onJump(a().id)}
             // 左右各留 4：焦点环不贴住文字
-            class={`flex-row items-center py-1 px-2 -mx-2 rounded-md hover:bg-hover-tint ${FOCUS_RING}`}
+            class={`flex-row items-center py-1 px-2 -mx-2 rounded-md hover:bg-hover-tint ${FOCUS_OUTLINE}`}
             classList={{ 'bg-selected-tint': props.active === a().id, 'pl-5': !!a().nested }}
           >
             <Text class="flex-1 min-w-0 text-small" classList={{ 'text-foreground': props.active === a().id, 'text-muted-foreground hover:text-foreground': props.active !== a().id }}>
@@ -510,7 +520,7 @@ export function ComponentDocPage(props: {
               </Card>
             </If>
             <Each of={doc.a11y ?? []} key={(line) => line}>
-              {(line) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{line()}</Text></View>}
+              {(line) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{line()}</Text></View>}
             </Each>
           </If>
           <If when={!slim()}>
@@ -519,13 +529,13 @@ export function ComponentDocPage(props: {
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="success" label={c().dos} />
               <Each of={doc.dos} key={(d) => d}>
-                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
+                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
             </View>
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
               <Tag tone="destructive" label={c().donts} />
               <Each of={doc.donts} key={(d) => d}>
-                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot size="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
+                {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
             </View>
           </View>

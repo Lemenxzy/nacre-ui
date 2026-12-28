@@ -12,7 +12,7 @@ import { DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
 
 ## Usage
 
-Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “--”) by default); copyValue adds a button that appears on row hover or Tab focus on desktop, stays visible on phones, and shows a check for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
+Give plain-text values as value (an empty string shows emptyText, `EMPTY_VALUE` (a faint “--”) by default); copyValue makes the whole value pressable: the copy icon is always there, hovering tints the value and darkens the icon, and a check shows for 1.5 seconds after copying. Set the label width and spacing once on DescriptionList.
 
 ```tsx
 import { View } from 'nsh'
@@ -36,7 +36,7 @@ export function DescriptionListUsage() {
 
 ### Reveal, hide and copy a masked field
 
-Pass the permitted display value and masked state. Loading disables the toggle, and masking removes the copy action. Use indicator for a row controlled from its menu. The application owns permissions, requests and customer changes.
+Pass the permitted display value and masked state; onChange receives the state the user wants. While loading the eye spins and ignores further presses, and masking removes the copy action. When the switch lives in a row menu use variant="indicator", which only shows the state. The application owns permissions, requests and customer changes.
 
 ```tsx
 import { signal } from 'nsh'
@@ -47,10 +47,10 @@ export function RevealableContact() {
   return (
     <RevealableValue
       testID="demo-secret" copyTestID="demo-secret-copy" copyable
-      value={masked() ? '+852 6****42' : '+852 61234542'}
+      value={masked() ? '+852 6****67' : '+852 61234567'}
       masked={masked()}
       toggleLabel={masked() ? 'Show number' : 'Hide number'}
-      onToggle={() => masked.set(!masked())}
+      onChange={(next) => masked.set(next)}
     />
   )
 }
@@ -69,7 +69,7 @@ export function DescriptionListRich() {
     <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label="Status" testID="desc-rich-status">
-          <Tag variant="dot" size="md" label="In progress" tone="info" />
+          <Tag variant="dot" label="In progress" tone="info" />
           <Tag label="Major" tone="destructive" />
         </DescriptionItem>
         <DescriptionItem label="Merged tickets">
@@ -94,22 +94,22 @@ export function DescriptionListRich() {
 
 ### Compact and single-line
 
-density="compact" uses 18pt rows 2pt apart (the default uses 20pt rows 6pt apart, so text rows match rows with tags), for a few plain-text rows in a preview box or card; keep the default for rows with Tags; for long English labels widen labelWidth or use truncateLabel (single line, full text on hover). Use truncate for IDs and numbers that shouldn’t wrap.
+density="compact" uses 18pt rows 2pt apart (the default uses 20pt rows 6pt apart, so text rows match rows with tags), for a few plain-text rows in a preview box or card; keep the default for rows with Tags. Rows that copy on press are also 6pt apart here so their press areas don’t overlap. For long English labels widen labelWidth or use truncateLabel (single line, full text on hover). Use truncate for IDs and numbers that shouldn’t wrap.
 
 ```tsx
 import { View } from 'nsh'
-import { DescriptionItem, DescriptionList } from 'nacre-ui'
+import { Card, DescriptionItem, DescriptionList } from 'nacre-ui'
 
 export function DescriptionListDensity() {
   return (
     <View class="flex-row flex-wrap gap-8">
-      <View class="w-75 max-w-full rounded-lg bg-secondary px-3 py-2.5">
+      <Card variant="muted" size="sm" class="w-75 max-w-full">
         <DescriptionList testID="desc-compact" density="compact" labelWidth={92}>
           <DescriptionItem label="Main ticket" value="T20261101002" />
           <DescriptionItem label="Handler" value="Jiayi Lin" />
           <DescriptionItem label="Related records" value="12" />
         </DescriptionList>
-      </View>
+      </Card>
       <View class="w-65 max-w-full">
         <DescriptionList testID="desc-truncate" labelWidth={96} truncateLabel>
           <DescriptionItem label="Contact center call ID" value="a1b2c3d4-e5f6-7890-abcd-ef1234567890" copyValue="a1b2c3d4-e5f6-7890-abcd-ef1234567890" truncate testID="desc-truncate-value" />
@@ -123,7 +123,7 @@ export function DescriptionListDensity() {
 
 ### Key facts as tiles: layout="tiles"
 
-For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (12pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
+For a few facts people scan, such as the top of a side panel: two columns of light gray tiles, the label (12pt, muted) above the value (13pt, medium), tiles in a row matching heights; span={2} gives a long value the full row. An empty value keeps its tile and shows emptyText. Values stay on one line with the full text on hover; copying and children work as in rows. With more than six items, or when values are compared row by row, keep the default rows.
 
 ```tsx
 import { View } from 'nsh'
@@ -133,8 +133,10 @@ export function DescriptionListTiles() {
   return (
     <View class="w-80 max-w-full">
       <DescriptionList layout="tiles" testID="desc-tiles">
-        <DescriptionItem label="Account" value="12008846" copyValue="12008846" testID="desc-tile-account" />
+        <DescriptionItem label="Account" value="20000001" copyValue="20000001" testID="desc-tile-account" />
         <DescriptionItem label="Legal name" value="陈＊远" testID="desc-tile-name" />
+        <DescriptionItem label="Opened" value="2024-03-18" />
+        <DescriptionItem label="Referrer" value="" testID="desc-tile-empty" />
         <DescriptionItem label="Email" value="c*****@gmail.com" masked span={2} testID="desc-tile-email" />
       </DescriptionList>
     </View>
@@ -165,7 +167,7 @@ export function DescriptionListSpread() {
 
 ### Click-to-copy text: CopyText
 
-IDs and values in fields or cells: the whole text is a button, so clicking the text or the icon copies. Hover tints it, pressing tints it deeper, and the icon turns into a check for 1.5 seconds after copying. Keep other buttons (a reveal eye) outside CopyText.
+IDs and values in fields or cells: the whole text is a button, so clicking the text or the icon copies. The icon is always there; hover tints the text, pressing tints it deeper, a check shows for 1.5 seconds after copying, and a failed copy says so. Say what the value is with accessibilityLabel (“Customer ID”). Keep other buttons (a reveal eye) outside CopyText.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -174,11 +176,11 @@ import { CopyText, TEXT_SIZE } from 'nacre-ui'
 export function CopyTextUsage() {
   return (
     <View class="flex-row items-center gap-4">
-      <CopyText value="1006664209" label="Copy customer ID" testID="copy-text-usage">
-        <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>1006664209</Text>
+      <CopyText value="1000000001" accessibilityLabel="Customer ID" testID="copy-text-usage">
+        <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>1000000001</Text>
       </CopyText>
-      <CopyText value="H17225823" testID="copy-text-account">
-        <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>H17225823</Text>
+      <CopyText value="H10000001" accessibilityLabel="Account number" testID="copy-text-account">
+        <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>H10000001</Text>
       </CopyText>
     </View>
   )
@@ -187,24 +189,29 @@ export function CopyTextUsage() {
 
 ### Standalone CopyButton
 
-Copy next to an ID or in a table cell. Always visible by default; reveal shows it on hover or focus on desktop and keeps it visible on phones. Pass onError to log clipboard failures.
+Copy next to an ID or in a table cell. Always visible by default, in the same size as the buttons beside it; reveal shows it on hover or focus on desktop and keeps it visible on phones. A failed copy says so by itself; pass onError to word it differently.
 
 Phone: On phones the copy button beside IDs and cells is always visible; tap to copy with a confirmation.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Button, CopyButton, Tag } from 'nacre-ui'
+import { Text, View, signal } from 'nsh'
+import { Button, CopyButton, TEXT_SIZE } from 'nacre-ui'
 
 export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
   return (
-    <View class="group flex-row items-center gap-1">
-      <Tag label={chatId()} />
-      <CopyButton value={chatId()} testID="copy-button-usage" />
-      <CopyButton value={chatId()} label="Copy chat ID" reveal testID="copy-button-reveal" />
-      <Button size="sm" variant="ghost" testID="copy-next-chat" onPress={() => chatId.set(chatId().endsWith('1') ? 'C202611050002' : 'C202611050001')}>
-        Switch chat
-      </Button>
+    <View class="gap-3 items-start">
+      <View class="flex-row items-center gap-2">
+        <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>{chatId()}</Text>
+        <CopyButton size="sm" value={chatId()} label="Copy chat ID" testID="copy-button-usage" />
+        <Button size="sm" variant="secondary" testID="copy-next-chat" onPress={() => chatId.set(chatId().endsWith('1') ? 'C202611050002' : 'C202611050001')}>
+          Switch chat
+        </Button>
+      </View>
+      <View class="group flex-row items-center gap-1">
+        <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>H10000001</Text>
+        <CopyButton reveal value="H10000001" label="Copy account number" testID="copy-button-reveal" />
+      </View>
     </View>
   )
 }
@@ -220,7 +227,8 @@ export function CopyButtonUsage() {
 ## Accessibility
 
 - Labels and values are text and are read in order; an empty value reads emptyText, or “No data” when none is given, never the dash.
-- The copy button’s accessible name is “Copy” by default; with several on one screen, pass copyLabel to say what it copies (“Copy chat ID”).
+- A row that copies on press is named after its label and value by default (“Chat ID C202611050001, Copy”), so there is nothing to add. Give a CopyText used by itself an accessibilityLabel, and with several CopyButtons on one screen say what each copies in label (“Copy chat ID”).
+- After copying, desktop announces “Copied” and phones show a message; a failed copy shows “Couldn’t copy. Try again.” on both.
 - A masked value adds “masked” to its accessible name instead of leaving people to guess from asterisks.
 
 ## Do / Don’t
@@ -243,13 +251,13 @@ export function CopyButtonUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `labelWidth` | `number` | — | 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel |
-| `density` | `'default' \| 'compact' \| 'comfortable'` | `'default'` | default（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认）。 `'comfortable'` 是 default 的旧名（已弃用，改用 default），仍可用、效果相同 |
-| `truncateLabel` | `boolean` | — | 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） |
-| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `labelWidth` | `number` | — | Label column width in points, 72 by default. Four-character Chinese labels take 64–72; for long English labels widen it to 96 or use truncateLabel. |
+| `density` | `'default' \| 'compact' \| 'comfortable'` | `'default'` | default: rows 20 high (text rows and rows with `sm` tags are the same height) with 6 between rows, for the right column and details. compact: rows 18 high with 2 between, for a few lines of plain text in preview blocks and cards (use default for rows with a Tag); when there are press-to-copy rows the gap is also 6, so that the hit areas of adjacent rows do not overlap. On phones the two row heights are 24 and 20. `'comfortable'` is the old name of default (deprecated, use default); it still works with the same effect. |
+| `truncateLabel` | `boolean` | — | Truncate labels to one line, with the full text on hover. By default they wrap when they do not fit (long English labels are not cut off). |
+| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows (default): a fixed-width label column on the left and the value on the right, one item per row. tiles: two columns of light gray blocks, label (12, light gray) above and value (13, medium weight) below, with blocks in a row the same height; an item with `span={2}` fills the row. For “a few key facts” such as the top of a right column: looser than a long list of label / value rows and found at a glance. spread: property rows, icon and light gray label on the left, value (12, medium weight) at the right end, wrapping on the right when long. For metadata in right column sections: labels need no fixed width and are not squeezed in two by values in a narrow column. |
+| `testID` | `string` | — | Set on the whole list. |
+| `class` | `string` | — | Layout classes for the root (width, outer margin, flex). Does not change colors. |
+| `children` | `JSX.Element` | — | The DescriptionItem rows. Wrap conditional rows directly in If. |
 
 \* required
 
@@ -257,20 +265,21 @@ export function CopyButtonUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `value` | `string` | — | 纯文字的值：12pt、数字等宽，可折行；空串 / undefined 显示 emptyText（写了这个属性就按文字值排，哪怕值是 undefined）。和 children 二选一 |
-| `children` | `JSX.Element` | — | 自定义的值（标签、链接、多段），横排可折行；给了 value 时不渲染 |
-| `copyValue` | `string` | — | 值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出 |
-| `copyLabel` | `string` | — | 复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开 |
-| `emptyText` | `string` | — | 空值占位，默认 `EMPTY_VALUE`（「--」，淡色） |
-| `masked` | `boolean` | — | 值已脱敏（含 `*`）：不出复制钮，读屏名补「已脱敏」 |
-| `truncate` | `boolean` | — | value 单行截断、悬停看全文（编号、号码这类不该折行的值） |
-| `labelWidth` | `number` | — | 只这一行改标签宽（一般在 DescriptionList 上统一给） |
-| `icon` | `IconName` | — | 标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画 |
-| `detail` | `string` | — | rows、spread 文字值后的次要说明（排队时长、单位等）。窄栏中优先整段换行，不参与复制。空值不显示说明。 |
-| `span` | `1 \| 2` | — | tiles 布局里占几列：1（默认）半行，2 占满一行（长值：邮箱、标签） |
-| `testID` | `string` | — | 值的 testID：value 时在文字上，children 时在值容器上 |
-| `copyTestID` | `string` | — |  |
+| `label` * | `string` | — | Label: what this value is (“Conversation ID”), in light gray. |
+| `value` | `string` | — | Plain text value: 12 pt with tabular numbers, may wrap. An empty string or undefined shows emptyText (writing this prop lays it out as a text value, even when the value is undefined). Use either this or children. |
+| `children` | `JSX.Element` | — | Custom value (tags, links, several parts), laid out horizontally and able to wrap. Not rendered when value is given. |
+| `copyValue` | `string` | — | Content copied when the value is pressed: a copy icon follows the value and turns into a check for 1.5 seconds after copying (see CopyText). The screen reader says “Customer ID 1000000001, Copy”. An empty string cannot be pressed. |
+| `copyLabel` | `string` | — | Deprecated. |
+| `emptyText` | `string` | — | Placeholder for an empty value. Defaults to `EMPTY_VALUE` (“--”, faded). |
+| `masked` | `boolean` | — | The value is masked (contains `*`): no copy button, and “masked” is added to the accessible name. |
+| `truncate` | `boolean` | — | Truncate value to one line, with the full text on hover (for values that should not wrap, such as IDs and numbers). |
+| `labelWidth` | `number` | — | Change the label width for this row only (usually set for all rows on DescriptionList). |
+| `icon` | `IconName` | — | Icon before the label (14, one step fainter than the label): one per row in the spread layout to aid scanning. rows and tiles do not draw it. |
+| `detail` | `string` | — | Secondary note after a text value in rows and spread (queue time, unit and so on). In a narrow column it prefers to wrap as a whole, and it is not included in copying. An empty value shows no note. |
+| `span` | `1 \| 2` | — | Columns taken in the tiles layout: 1 (default) is half a row, 2 fills the row (long values: email, tags). |
+| `testID` | `string` | — | testID of the value: on the text with value, on the value container with children. |
+| `copyTestID` | `string` | — | Set on the press-to-copy part. Absent when copying is not possible. |
+| `class` | `string` | — | Layout classes for the whole row (outer margin, self). Does not change colors. |
 
 \* required
 
@@ -278,13 +287,14 @@ export function CopyButtonUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `string` | — | 写进剪贴板的值；空串不复制 |
-| `label` | `string` | — | 读屏名与悬停提示，默认「复制」 |
-| `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名，手机也是成功 toast 的文案；默认「已复制」 |
-| `onError` | `(error: unknown) => void` | — | 复制失败时通知调用方；不会显示成功对勾 |
-| `testID` | `string` | — |  |
-| `size` | `'2xs' \| 'sm'` | `'2xs'` | 2xs（默认）嵌在一行小字里；sm 与工具栏、页签行里的 IconButton 并排时用，悬停底与它一致。手机同样按这里取，2xs 的点击区由 hitSlop 补足 44 |
-| `reveal` | `boolean` | — | 桌面端所在 `group` 悬停或自己聚焦时出现；复制后的对勾保持可见。手机一直显示 |
+| `value` * | `string` | — | Value written to the clipboard. The button is disabled when it is an empty string. |
+| `label` | `string` | — | Accessible name and hover tooltip, “Copy” by default. When there are several on one screen, say what is copied (“Copy conversation ID”). |
+| `copiedLabel` | `string` | — | Accessible name for 1.5 seconds after a successful copy, also the message announced on desktop and shown on phones. Defaults to “Copied”. |
+| `onError` | `(error: unknown) => void` | — | Called when copying failed, so the caller can tell the user. Without it the component shows “Couldn’t copy. Try again.” |
+| `testID` | `string` | — | Test identifier, placed on the button. |
+| `size` | `'2xs' \| 'sm'` | `'2xs'` | 2xs (the default) sits inside a line of small text. Use sm beside an IconButton in a toolbar or tab row; its hover fill matches. Phones pick from the same values, and hitSlop extends the 2xs press area to 44. |
+| `reveal` | `boolean` | — | On desktop, appears when its `group` is hovered or the button itself is focused. The check mark after copying stays visible. Phones always show it. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change colors. |
 
 \* required
 
@@ -292,20 +302,25 @@ export function CopyButtonUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `string` | — | 当前允许显示的内容。请求与权限由调用方管理。 |
-| `masked` * | `boolean` | — |  |
-| `toggleLabel` | `string` | — |  |
-| `onToggle` | `() => void` | — |  |
-| `indicator` | `boolean` | — | 由行菜单负责切换时，用非交互图标显示当前状态。 |
-| `loading` | `boolean` | — |  |
-| `copyable` | `boolean` | — |  |
+| `value` * | `string` | — | Content currently allowed to be shown (masked or plain). The caller manages requests and permissions. |
+| `masked` * | `boolean` | — | A masked value is being shown: it cannot be copied, and the screen reader adds “masked”. |
+| `onChange` | `(masked: boolean) => void` | — | Called when the eye is pressed, with the state the user wants: false asks to see the real value. Without it the eye is not a button. |
+| `onToggle` | `() => void` | — | Deprecated. Use onChange. When both are given, onChange wins. The old form takes no argument. |
+| `variant` | `'button' \| 'indicator'` | `'button'` | button (the default) makes the eye a button, drawn only when onChange is given. indicator only shows whether the value is masked, for rows whose menu does the switching, and is not drawn without a value. |
+| `indicator` | `boolean` | — | Deprecated. Use variant="indicator". Ignored when variant is given. |
+| `toggleLabel` | `string` | — | Accessible name and hover tooltip of the eye button, changing with `masked` (“Show number”, “Hide number”). Defaults to “Expand” and “Collapse”. |
+| `loading` | `boolean` | — | The plain value is being fetched: the eye turns into a spinner and pressing again does not request again. |
+| `copyable` | `boolean` | — | The plain value can be copied. A masked value never can. |
 | `copyMode` | `'button' \| 'text'` | — | Where copying happens. button (the default) places a copy icon after the eye button; text copies when the value itself is pressed, like CopyText, for field tables where the whole value is pressable. Set when the component is created. |
-| `hoverCopy` | `boolean` | — |  |
+| `reveal` | `boolean` | — | Keep the copy button hidden until this value is hovered or the keyboard reaches it. Phones always show it. Same meaning as reveal on CopyButton. Ignored with copyMode="text". |
+| `hoverCopy` | `boolean` | — | Deprecated. Use reveal. When both are given, reveal wins. |
 | `truncate` | `boolean` | — | By default, only masked values are truncated. Set to false to wrap both masked and revealed values, or true to keep both on one line. |
-| `textClass` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `copyTestID` | `string` | — |  |
-| `copiedLabel` | `string` | — | 复制成功的文案（手机 toast、桌面读屏名），默认「已复制」 |
+| `textSize` | `TextSizeName` | `'small'` | Type step of the value. The component sets the color. Defaults to small. |
+| `textClass` | `string` | — | Deprecated. Use textSize. Ignored when textSize is given. |
+| `testID` | `string` | — | Placed on the text of the value. The eye button is `${testID}-reveal`. |
+| `copyTestID` | `string` | — | testID of the copy entry point: the copy button, or the whole pressable block when `copyMode="text"`. |
+| `copiedLabel` | `string` | — | Copy for a successful copy (message on phones, announcement on desktop and accessible name). Defaults to “Copied”. |
+| `class` | `string` | — | Layout classes for the root (flex, width, margin). They do not change colors. |
 
 \* required
 
@@ -313,13 +328,15 @@ export function CopyButtonUsage() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `string` | — | 写进剪贴板的值；空串时只显示内容、不可点 |
-| `children` * | `JSX.Element` | — | 显示的内容（通常是一段 Text）；字号、颜色、截断由调用方给 |
-| `label` | `string` | — | 读屏名：「复制 客户 ID」；默认「复制」 |
-| `copiedLabel` | `string` | — | 复制成功后 1.5 秒内的读屏名与提示，默认「已复制」 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局逃生口（flex、宽、外边距），不改颜色 |
-| `iconSide` | `'start' \| 'end'` | — | 复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开 |
+| `value` * | `string` | — | Value written to the clipboard. When it is an empty string, the content is only shown and cannot be pressed. |
+| `children` * | `JSX.Element` | — | Content shown (usually a Text). Font size, color and truncation come from the caller. |
+| `accessibilityLabel` | `string` | — | What the value is (“Customer ID”), without the word copy: it is read as “Customer ID 1000000001, Copy”. When the text on screen differs from value, include that text too. A name that already contains value or the word Copy does not repeat it. |
+| `label` | `string` | — | Deprecated. Use accessibilityLabel. When both are given, accessibilityLabel wins. |
+| `copiedLabel` | `string` | — | Accessible name for 1.5 seconds after a successful copy, also the message announced on desktop and shown on phones. Defaults to “Copied”. |
+| `onError` | `(error: unknown) => void` | — | Called when copying failed, so the caller can tell the user. Without it the component shows “Couldn’t copy. Try again.” |
+| `testID` | `string` | — | Placed on the whole pressable block. Not set when there is no value and it cannot be pressed. |
+| `class` | `string` | — | Layout classes for the root (flex, width, margin). They do not change colors. |
+| `iconSide` | `'start' \| 'end'` | `'end'` | Whether the copy icon goes before or after the text. When the value is right-aligned, use `start` so the icon does not push the value off the right edge. |
 
 \* required
 

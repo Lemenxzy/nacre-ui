@@ -44,7 +44,7 @@ export function TimelineUsage() {
 
 ### 阶段与当前节点
 
-通话这类有颜色语义的阶段用 marker 的状态色；进行中所处的阶段 current，圆点外加一圈同色细环、读屏报当前步骤。「当前」这类文字标记由调用方写在 content 里。md 用在详情面板，间距大一档。
+通话这类有颜色语义的阶段用 marker 的状态色；进行中所处的阶段 current，圆点外隔 1 加一圈同色细环、读屏报当前步骤。「当前」这类文字标记由调用方写在 content 里。md 用在详情面板，间距大一档。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -138,6 +138,45 @@ export function TimelineCollapse() {
 }
 ```
 
+### 后面还有
+
+continues：最后一项下面照样画连线、留出间距，和下一个 Timeline 接上。分页加载时，还有下一页就给；虚拟列表一行放一个只有一项的 Timeline，除了最后一行都给。各行的时间列和圆点列要一样宽：时间在左时给同一个 timeWidth，步骤类圆点和普通圆点不混用。下面是「展开其余」时不起作用。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Timeline } from 'nacre-ui'
+
+export function TimelineContinues() {
+  const all = [
+    'v5 林嘉怡 改了自动回复的语气',
+    'v4 周雅 加了两条转人工规则',
+    'v3 周雅 关掉了夜间回复',
+    'v2 林嘉怡 换了知识库',
+  ]
+  const shown = signal(2)
+  return (
+    <View class="w-80 max-w-full gap-3 items-start">
+      <View class="self-stretch">
+        <Each of={all.slice(0, shown())} key={(content) => content}>
+          {(content, index) => (
+            <Timeline
+              size="md"
+              timePlacement="start"
+              timeWidth={36}
+              continues={index() < all.length - 1}
+              items={[{ id: 'row', testID: `timeline-continues-${index()}`, time: `09:${String(40 - index() * 5).padStart(2, '0')}`, marker: index() === 0 ? 'strong' : 'subtle', content: content() }]}
+            />
+          )}
+        </Each>
+      </View>
+      <Button testID="timeline-continues-more" size="sm" variant="secondary" onPress={() => shown.set(shown() === 2 ? all.length : 2)}>
+        {shown() === 2 ? '加载更多' : '重新来'}
+      </Button>
+    </View>
+  )
+}
+```
+
 ### 审批步骤
 
 审批流程这类有先后的步骤：已走过的节点 marker="done"（实心成功色圆 + 勾），当前所处的 current（品牌色细环 + 实心点，读屏报当前步骤），最后一个 end（空心圈）表示流程终点；驳回、终止的节点与终点用 failed（实心危险色圆 + 叉）。四者 14 见方，用了任一个时整列圆点按 14 宽居中。步骤名放 title，时间、说明放 content；当前节点的耗时放 tag（默认 warning 淡底），紧跟在标题后面、和首行同一条中线。
@@ -192,7 +231,7 @@ export function TimelineSteps() {
 
 ### 横排步骤条
 
-orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶段）。圆点与标题一行，content（时间、IP）排在标题下面、和标题左缘对齐；连线到达的一步（success / done）画成功色。给了 content 时标题是灰色小标签，没给时标题就是步骤名（到达前景、未到灰）。connector 默认 fill 撑满步骤间空白，gap 写在连线中间（两步隔了多久）；卡片头里放不下时用 compact，每段 20 宽、可折行。
+orientation="horizontal"：从左到右的进度（开户各阶段、转仓阶段）。圆点与标题一行，content（时间、IP）排在标题下面、和标题左缘对齐；连线到达的一步（success / done）画成功色。给了 content 时标题是灰色小标签，没给时标题就是步骤名（到达前景、未到灰）；没给标题时正文就在圆点这一行。connector 默认 fill 撑满步骤间空白，gap 写在连线中间（两步隔了多久）；卡片头里放不下时用 compact，每段 20 宽、可折行。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -247,7 +286,7 @@ export function TimelineHorizontal() {
         testID="timeline-horizontal-untitled"
         orientation="horizontal"
         items={[
-          { id: 'a', content: '已提交', marker: 'done' },
+          { id: 'a', content: '已提交', marker: 'done', testID: 'timeline-untitled-a' },
           { id: 'b', content: '审核中', marker: 'current', tag: { label: '已等待 3 小时', testID: 'timeline-untitled-tag' } },
         ]}
       />
@@ -307,6 +346,33 @@ export function TimelineRich() {
 }
 ```
 
+### 只有一条、没有记录
+
+只有一条时只画圆点，没有连线。一条都没有时 Timeline 什么也不画，由外面的分区换成 EmptyState，说清还没有什么。
+
+```tsx
+import { View } from 'nsh'
+import { EmptyState, Timeline } from 'nacre-ui'
+import type { TimelineItem } from 'nacre-ui'
+
+export function TimelineFewItems() {
+  const one: TimelineItem[] = [{ id: 'a', time: '2026-11-04 18:45', marker: 'strong', content: '客户创建工单', testID: 'timeline-single-node' }]
+  const none: TimelineItem[] = []
+  return (
+    <View class="flex-row flex-wrap items-start gap-8">
+      <View class="w-60 max-w-full">
+        <Timeline testID="timeline-single" items={one} />
+      </View>
+      <View class="w-60 max-w-full">
+        <If when={none.length > 0} else={<EmptyState testID="timeline-none" size="sm" title="还没有处理记录" />}>
+          <Timeline items={none} />
+        </If>
+      </View>
+    </View>
+  )
+}
+```
+
 ## 无障碍
 
 - 容器是 list，读屏按顺序读每项的时间与正文。
@@ -320,6 +386,7 @@ export function TimelineRich() {
 - 用状态色表达阶段的好坏时在正文里写出状态
 - 超过 5 条用 collapseAfter={5} 折起，能展开也能收起
 - 审批流程用 done / current / end / failed 标出走过的、当前的、终点与驳回
+- 长列表一行放一个 Timeline 时，除了最后一行都给 continues，连线接着往下画
 
 **不该用**
 
@@ -338,11 +405,12 @@ export function TimelineRich() {
 | `timePlacement` | `'top' \| 'start'` | — | 时间放哪：top（默认）在正文上方一行；start 在圆点左侧一列（右对齐、等宽数字，同后台操作日志的行为时间线），圆点、时间、正文首行在同一条中线上 |
 | `timeWidth` | `number` | — | start 时时间列的宽：不给就取各项时间里最宽的（量出来的，不估） |
 | `collapseAfter` | `number` | — | 超过这么多条就折起来：只排前 N 条，下面一行「展开其余 M 条」，展开后同一处变「收起」（工单处理记录、行为时间线）。 折起时第 N 条下面不画连线。不给不折 |
+| `continues` | `boolean` | — | 最后一项下面还有：照样画向下的连线、留出两项之间的间距，和下一个 `Timeline` 接上。分页加载时最后一页到了再去掉； 虚拟列表一行放一个只有一项的 `Timeline` 时，除了最后一行都给。时间列和圆点列各行要一样宽，线才对得上： 时间在左时给同一个 `timeWidth`，步骤类圆点（done / current / end / failed）和普通圆点不混用。 只管竖排；超过 `collapseAfter` 能折起时下面是切换行，不起作用 |
 | `defaultExpanded` | `boolean` | — | 折叠时一开始是否展开，默认否 |
 | `onExpandedChange` | `(expanded: boolean) => void` | — | 展开 / 收起切换时回调 |
-| `orientation` | `'vertical' \| 'horizontal'` | — | horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐； 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、size 只管竖排 |
+| `orientation` | `'vertical' \| 'horizontal'` | — | horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐； 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、continues、size 只管竖排 |
 | `connector` | `'fill' \| 'compact'` | — | 横排连线：fill（默认）撑满步骤间的空白，可带 gap 说明；compact 每段 20 宽、放不下就折行（卡片头里的阶段条） |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 测试用的标识，挂在整条时间线上；每一条用它自己的 testID |
 
 \* 必填
 

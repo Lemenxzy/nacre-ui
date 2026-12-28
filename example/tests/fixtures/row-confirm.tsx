@@ -62,7 +62,7 @@ mount(() => {
       key: 'purge',
       label: '清空',
       destructive: true,
-      confirm: { weight: 'dialog', title: `清空「${row.name}」？`, confirmLabel: '全部清空', checkbox: { label: '同时删除附件' }, errorText },
+      confirm: { variant: 'dialog', title: `清空「${row.name}」？`, confirmLabel: '全部清空', checkbox: { label: '同时删除附件' }, errorText },
       run: (checked) => request(`purge ${row.id} ${String(checked)}`),
     },
     { key: 'sync', label: '同步', run: () => request(`sync ${row.id}`) },

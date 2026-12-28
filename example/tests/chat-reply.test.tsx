@@ -38,7 +38,10 @@ test('ChatReplyReference：浅深色都直接排在气泡底上，悬停不移�
   await app.keyboard.press('tab')
   await app.keyboard.press('enter')
   await app.waitFor('id:demo-reply-original-row-locate')
+  // 描边淡入、停、淡出一共 1920 毫秒，放完才收回；早收会从淡出中间断掉
   await app.clock?.runFor(1600)
+  expect(app.shows('id:demo-reply-original-row-locate')).toBe(true)
+  await app.clock?.runFor(400)
   expect(app.shows('id:demo-reply-original-row-locate')).toBe(false)
   await app.press(quote)
   await app.waitFor('id:demo-reply-original-row-locate')
@@ -47,7 +50,7 @@ test('ChatReplyReference：浅深色都直接排在气泡底上，悬停不移�
 test('ChatReplyReference composer：「回复 作者：」+ 摘要，× 取消', async () => {
   const app = await openPage('chat-reply', { clock: {} })
   await app.waitFor('id:demo-reply-bar')
-  expect(app.texts()).toContain('回复 陈智源:')
+  expect(app.texts()).toContain('回复 陈智源：')
   expect(app.accessibility('id:demo-reply-bar-open')?.label).toBe('回复 陈智源')
   app.clock?.pause()
   await app.press('id:demo-reply-bar-open')
@@ -57,4 +60,11 @@ test('ChatReplyReference composer：「回复 作者：」+ 摘要，× 取消',
   await app.waitFor('id:demo-reply-bar', { state: 'gone' })
   await app.press('id:demo-reply-again')
   await app.waitFor('id:demo-reply-bar')
+})
+
+test('ChatReplyReference：输入区上方的「回复某人」，名字很长时留在条里，不盖住取消钮', async () => {
+  const app = await open('./fixtures/narrow-text.tsx', { platform: 'macos', width: 400, height: 300 })
+  await app.waitFor('id:reply')
+  const who = app.layout('id:reply-open >> text:回复 回复得又快又准确而且很有耐心：')!
+  expect(who.x + who.width).toBeLessThanOrEqual(app.layout('id:reply-dismiss')!.x)
 })

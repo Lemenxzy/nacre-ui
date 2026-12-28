@@ -23,13 +23,13 @@ mount(() => {
           { testID: 'one-line', label: '归档', detail: '下班前处理完确认后才发给客户', onSelect: () => {} },
         ]}
       />
-      {/* 两行一样长：不带外链图标刚好放得下，带了就差一点 */}
+      {/* 带外链图标的放不下，不带的放得下 */}
       <DropdownMenu
         trigger={<Button testID="external-trigger">帮助</Button>}
         align="start"
         items={() => [
-          { testID: 'external-row', label: '指南', detail: '在浏览器里打开需要先登录公司的账号再查看', external: true, onSelect: () => {} },
-          { testID: 'plain-row', label: '公告', detail: '在这个窗口里打开不需要再登录就能直接看完', onSelect: () => {} },
+          { testID: 'external-row', label: '指南', detail: '在浏览器里打开需要先登录公司的账号再查看，没有账号先找管理员开通，开通以后再来看', external: true, onSelect: () => {} },
+          { testID: 'plain-row', label: '公告', detail: '在这个窗口里打开不用再登录', onSelect: () => {} },
         ]}
       />
       <Button testID="grow-trigger" onPress={() => grow.set(true)}>话务状态</Button>

@@ -1,5 +1,5 @@
 // 由 scripts/ui-api.ts 生成，不要手改：改组件的 props 或 JSDoc 后跑 node scripts/ui-api.ts
-export type ApiProp = { name: string; type: string; required: boolean; default?: string; doc?: string }
+export type ApiProp = { name: string; type: string; required: boolean; default?: string; doc?: string; deprecated?: true; use?: string }
 
 export const API: Record<string, ApiProp[]> = {
   "AiMark": [
@@ -7,33 +7,40 @@ export const API: Record<string, ApiProp[]> = {
       "name": "state",
       "type": "'rest' | 'think' | 'search' | 'write' | 'done' | 'fail'",
       "required": false,
-      "doc": "rest（默认）静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住",
-      "default": "'rest'"
+      "default": "'rest'",
+      "doc": "rest 静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
-      "doc": "同 Icon 的 size，默认 16。",
-      "default": "16"
+      "default": "16",
+      "doc": "同 `Icon` 的 size"
     },
     {
       "name": "color",
       "type": "ColorToken",
       "required": false,
-      "doc": "rest 与 fail 的颜色 token，默认 muted-foreground；其余状态固定用 ai 与 ai-dot",
-      "default": "'muted-foreground'"
+      "default": "'muted-foreground'",
+      "doc": "rest 与 fail 的颜色 token；其余状态固定用 ai 与 ai-dot"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self）；不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试标识；画布另带一个写明状态的 `${testID}-playing`、`-still`、`-rest`、`-done`、`-fail`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "图标单独表达含义时给，才会进读屏树。"
+      "doc": "图标单独表达含义时给，才会进读屏树；工作中同时报忙碌"
     }
   ],
   "Alert": [
@@ -41,7 +48,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "AlertTone",
       "required": false,
-      "default": "'neutral'"
+      "default": "'neutral'",
+      "doc": "语气，按严重程度选，不同程度别都用 warning"
     },
     {
       "name": "title",
@@ -53,13 +61,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "正文：一句话文案，或自己排的文字节点"
+      "doc": "正文：一句话文案，或自己排的文字节点；长了换行"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "行首图标，默认按语气（info / check / warning / circle-x）；neutral 默认 info"
+      "doc": "行首图标，默认按语气取（同 StatusIcon）：说明是 i，成功是勾，警告是三角，出错是圆圈感叹号"
     },
     {
       "name": "actions",
@@ -78,24 +86,34 @@ export const API: Record<string, ApiProp[]> = {
       "name": "inline",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 `variant=\"inline\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。"
+      "doc": "已弃用，改用 `variant=\"inline\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"inline\""
     },
     {
       "name": "dismissible",
       "type": "boolean",
       "required": false,
+      "default": "false",
       "doc": "行尾给一个关闭钮，点了调 onDismiss；提示条显不显示由调用方决定"
     },
     {
       "name": "onDismiss",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "点了关闭钮"
     },
     {
       "name": "dismissLabel",
       "type": "string",
       "required": false,
       "doc": "关闭钮的读屏名，默认「关闭」"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "用键盘按了关闭钮或操作按钮、提示条跟着收掉时，焦点交给谁：接着要用的那个控件。不给的话焦点没了着落，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "announce",
@@ -107,19 +125,21 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'xs' | 'sm' | 'md'",
       "required": false,
-      "doc": "xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级",
-      "default": "'md'"
+      "default": "'md'",
+      "doc": "xs 嵌入卡内，无底色和内边距；sm 用在窄栏，md 为页面级"
     },
     {
       "name": "surface",
       "type": "'default' | 'inverse'",
       "required": false,
+      "default": "'default'",
       "doc": "inverse 放在主色实底上，图标、文字与关闭钮统一使用对应的前景色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；标题是 `${testID}-title`，正文 `${testID}-text`，关闭钮 `${testID}-dismiss`"
     },
     {
       "name": "class",
@@ -138,12 +158,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "src",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "图片地址。不给、没加载出来时露首字或人像剪影"
     },
     {
       "name": "size",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "边长；桌面默认 28，手机 40"
     },
     {
       "name": "shape",
@@ -182,10 +204,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "直接指定第几号色（覆盖 colorSeed 取到的号）：会话内两人撞色时顺延用，顺延由调用方算"
     },
     {
-      "name": "tone",
+      "name": "colors",
       "type": "readonly [ColorToken, ColorToken]",
       "required": false,
       "doc": "直接给底色与前景色（优先于 colorSeed / colorIndex），一般不用"
+    },
+    {
+      "name": "tone",
+      "type": "readonly [ColorToken, ColorToken]",
+      "required": false,
+      "doc": "旧名，改用 `colors`：别的组件里 tone 都是语义色。",
+      "deprecated": true,
+      "use": "colors"
     },
     {
       "name": "person",
@@ -197,25 +227,42 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发"
+      "doc": "给了就是可点头像：整个头像是按钮，悬停、按下在脸上盖一层，照片盖中间灰，首字盖 hover-tint / selected-tint， 自己的主色底换深一档；触屏只有按下，都不缩放（ADR 0020）。键盘可聚焦、画焦点环，Enter / 空格触发"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "可点头像的读屏名，也是桌面端的悬停提示（「查看客户详情：黄诗涵」）。不给时读 name，不出提示。"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "可点头像的读屏名和桌面提示。不给时读 name，不出提示。"
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。",
+      "deprecated": true,
+      "use": "accessibilityLabel"
+    },
+    {
+      "name": "hovered",
+      "type": "boolean",
+      "required": false,
+      "doc": "由外部控制悬停的样子：头像和旁边的名字打开同一处、共用一个悬停态时给，名字被悬停时头像一起变。给了就不再跟头像自身的悬停"
     },
     {
       "name": "ring",
       "type": "boolean",
       "required": false,
-      "doc": "可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed`"
+      "doc": "旧写法，现在没有效果：悬停只在脸上盖一层，不再在头像外画环（和键盘焦点环分不开）。 已弃用，去掉即可",
+      "deprecated": true
     },
     {
       "name": "ringed",
       "type": "boolean",
       "required": false,
-      "doc": "由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring`"
+      "doc": "旧名，改用 `hovered`。",
+      "deprecated": true,
+      "use": "hovered"
     },
     {
       "name": "expanded",
@@ -224,9 +271,28 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "可点头像打开的是可收起的面板时给：读屏读展开 / 收起"
     },
     {
+      "name": "pressed",
+      "type": "boolean",
+      "required": false,
+      "doc": "可点头像的打开态：它打开的浮层、面板开着时，脸上一直盖着一层"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "可点头像现在点不了：整个头像压到 40%，不响应按下、不进 Tab 顺序，读屏读 disabled。原因写在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self），不改颜色和尺寸"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "onImageError",
@@ -252,22 +318,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "title",
       "type": "string",
       "required": true,
-      "doc": "文案由调用方给（库不碰 i18n）"
+      "doc": "对话框标题。这里的文案都由调用方给，库不碰 i18n"
     },
     {
       "name": "confirmLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "确认按钮的字（「使用」）"
     },
     {
       "name": "cancelLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "取消按钮的字"
     },
     {
       "name": "zoomLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "缩放滑条的读屏名（「缩放」）"
     },
     {
       "name": "areaLabel",
@@ -282,25 +351,36 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "标题下的一行说明（格式、大小）"
     },
     {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "确认后调用方在上传：确认钮转圈，图不再跟着动。取消、Esc、点外面照常能用，都走 onCancel，由调用方中断上传"
+    },
+    {
       "name": "busy",
       "type": "boolean",
       "required": false,
-      "doc": "确认后调用方在上传：按钮转圈、不可再关"
+      "doc": "已弃用，用 loading",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "onCancel",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "要关掉（取消、Esc、点外面）。上传中也会来：中断上传，再把 src 设成 null"
     },
     {
       "name": "onConfirm",
       "type": "(crop: CropRect) => void",
-      "required": true
+      "required": true,
+      "doc": "按了确认：给原图像素里的正方形，交给 `renderCrop` 出图"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在对话框上；里面是 `${testID}-area`、`-zoom`、`-confirm`、`-cancel`、`-broken`"
     }
   ],
   "Badge": [
@@ -308,63 +388,92 @@ export const API: Record<string, ApiProp[]> = {
       "name": "count",
       "type": "number",
       "required": false,
-      "doc": "计数；0 不显示。dot 时不用",
+      "doc": "计数；0 不显示。`dot` 不看它；`overlay` 给了就在大于 0 时亮，读屏念条数，不给由调用方控制显隐",
       "default": "0"
     },
     {
       "name": "variant",
       "type": "BadgeVariant",
       "required": false,
-      "doc": "计数的样子，默认 soft。叠角（ring）时只亮一个点。"
+      "default": "'soft'",
+      "doc": "计数的样子，或者换成一个圆点。放进收起的侧栏时自动变成 `overlay`"
     },
     {
       "name": "tone",
       "type": "BadgeTone | BadgeDotTone",
       "required": false,
-      "doc": "计数的色调，默认 brand；dot 时这里是圆点颜色（BadgeDotTone，默认 brand）",
-      "default": "'brand'"
+      "default": "'brand'",
+      "doc": "色调。只靠颜色分不清两种圆点，旁边要有字（`success` 只给圆点用，计数写它按 brand 画）"
     },
     {
-      "name": "dot",
-      "type": "boolean",
+      "name": "size",
+      "type": "'xs' | 'sm'",
       "required": false,
-      "doc": "圆点模式，显隐由调用方控制。常规提醒点 8pt，桌面图标栏和进行中状态点 6pt。"
+      "default": "'sm'",
+      "doc": "圆点的大小：sm 是 8pt 提醒点；xs 是 6pt，放在计时、状态文字旁边。计数不看它"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏念的完整说法（「3 条待处理留言」）。计数不给就只念数字；圆点单独出现时必须给，旁边已经写着同样的字就不给，免得念两遍"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "读屏念的完整说法（「3 条待处理留言」），不给就只念数字；dot 单独传意时必给，旁边已有同义文字时省略，避免读屏重复"
+      "doc": "旧写法，效果一样 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "required": false,
+      "doc": "旧写法，效果和 `variant=\"dot\"` 一样；和 `ring` 一起给等于没给条数的 `variant=\"overlay\"` 已弃用，用 `variant=\"dot\"`",
+      "deprecated": true,
+      "use": "variant=\"dot\""
     },
     {
       "name": "ring",
       "type": "boolean",
       "required": false,
-      "doc": "叠在图标上时用。用带 2pt 描边的点表示非零计数，读屏保留条数。桌面图标栏的点移到图形外，省去描边。"
+      "doc": "旧写法，效果和 `variant=\"overlay\"` 一样 已弃用，用 `variant=\"overlay\"`",
+      "deprecated": true,
+      "use": "variant=\"overlay\""
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID；圆点另有 `${testID}-fill`，叠角时外圈是 `${testID}-ring`"
     }
   ],
   "BarList": [
     {
       "name": "items",
       "type": "readonly BarListItem[]",
-      "required": true
+      "required": true,
+      "doc": "各行，从上到下"
     },
     {
       "name": "labelWidth",
       "type": "number",
       "required": false,
-      "doc": "名称列的宽（pt），默认 96；名称放不下截断，悬停看全名"
+      "default": "96",
+      "doc": "名称列的宽（pt）；名称放不下截断，悬停看全名"
     },
     {
       "name": "onActiveChange",
       "type": "(index: number | null) => void",
       "required": false,
-      "doc": "指向的行变了（移出为 null）"
+      "doc": "指向的行变了（移出为 null）：图上方有读数行时据此换字"
     },
     {
       "name": "onOpen",
@@ -376,17 +485,26 @@ export const API: Record<string, ApiProp[]> = {
       "name": "target",
       "type": "BarTarget",
       "required": false,
-      "doc": "目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号，默认色是品牌色； 数值单独一列、右对齐，items 换了顺序时整行滑到新位置"
+      "doc": "目标线：一条竖虚线贯穿全部行，牌子在上方。没达标的行条换警示色、数值前加记号（只想标数值给 missed: 'value'），默认色是品牌色； 数值单独一列、右对齐，items 换了顺序时整行滑到新位置"
+    },
+    {
+      "name": "legend",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "doc": "有目标线时上方的图例；页面别处已经说清楚就关掉"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（宽度、外边距），默认撑满父容器"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "Button": [
@@ -420,13 +538,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "提交中：文字前转 loader，期间不可再点（components.md Button「载」）"
+      "doc": "提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变"
     },
     {
       "name": "loadingIcon",
       "type": "IconRender",
       "required": false,
-      "doc": "loading 时替换 loader 的图标，拿到尺寸与颜色；占同一个图标槽，文字不移位。不传就是 loader"
+      "doc": "loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈"
     },
     {
       "name": "onPress",
@@ -498,7 +616,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tooltip",
       "type": "TooltipContent | null",
       "required": false,
-      "doc": "悬停提示（文字按钮一般不需要；被禁用时说明原因可以用）"
+      "doc": "悬停提示，被禁用时写原因。不给时，按钮的字放不下、出了省略号，悬停显示全文；传 null 一律不显示"
     },
     {
       "name": "shortcut",
@@ -513,16 +631,28 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "控制展开的按钮（展开 / 收起）报给读屏的展开态"
     },
     {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "所在的对话框打开时，焦点先落在它上面：给危险确认里的「取消」，回车不会误执行。里面有输入框时还是先进输入框"
+    },
+    {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
       "required": false,
       "doc": "根节点（交还焦点用）"
     },
     {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点"
+    },
+    {
       "name": "pressed",
       "type": "boolean",
       "required": false,
-      "doc": "打开 / 按下态：它打开的菜单开着时底色常亮（component-standard.md §3 打开）"
+      "doc": "打开 / 按下态：它打开的菜单开着时，停在按下那一档的底色；没有底的 subtle 换成正文色（component-standard.md §3 打开）"
     },
     {
       "name": "children",
@@ -535,37 +665,56 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "表头的标题：来电状态，或拨号用的热线"
     },
     {
       "name": "subtitle",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "标题下面一行小字：外显号码"
     },
     {
       "name": "meta",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "行尾的小字：来电打的是哪条热线。最多占表头的六成，长了自己省略"
     },
     {
       "name": "icon",
-      "type": "IconRender",
-      "required": false
+      "type": "IconName | IconRender",
+      "required": false,
+      "doc": "标题前的图标，14，成功色。给图标名；应用自己的 SVG 传函数，按收到的大小和颜色画"
     },
     {
       "name": "actions",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "行尾的操作（关闭、收起）。给了表头就从 40 加高到 48"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "用键盘按了表头里的操作、面板跟着收起时，焦点交给谁：打开面板的那颗按钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "表头根节点的标识"
     },
     {
       "name": "subtitleTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "小字那一行的标识"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：外边距、伸缩"
     }
   ],
   "Card": [
@@ -574,14 +723,14 @@ export const API: Record<string, ApiProp[]> = {
       "type": "CardVariant",
       "required": false,
       "default": "'outline'",
-      "doc": "tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 dashed 是「新建」那张卡：虚线框、没有底色，内容居中，圆角和 tile 一样，和其他卡排在一起。"
+      "doc": "`tile`：`plane` 上的看板小卡，桌面带细描边，手机带投影。 `outline`：白底上的同层分组，带描边。 `muted`：说明和空数据框，浅灰底、没有边。 `dashed`：「新建」那张：虚线框、没有底色，内容居中，和其他卡排在一起。 圆角桌面都是 14；手机 tile、muted、dashed 18，outline 24"
     },
     {
       "name": "size",
       "type": "CardSize",
       "required": false,
       "default": "'md'",
-      "doc": "md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。"
+      "doc": "内边距：桌面 `md` 21、`sm` 16、`xs` 12 × 8；手机 16、12、8 × 4，手机 md 可用 m-card-inset 调整。`xs` 给一两行字的紧凑状态卡"
     },
     {
       "name": "tone",
@@ -596,6 +745,13 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "default": "'default'",
       "doc": "outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "当前项（打开着的那张、正在播的录音、定位到的那条记录）：整张再铺一层淡底，边和内容不动。可按的卡片读屏念「已选中」"
     },
     {
       "name": "accessibilityLabel",
@@ -613,13 +769,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "flush",
       "type": "boolean",
       "required": false,
+      "default": "false",
       "doc": "不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。 行要裁进圆角时再加 `class=\"overflow-hidden\"`"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "外框的类。可按的卡片里只写大小和位置（`flex-1`、`w-80`），内容怎么排写 contentClass"
+      "doc": "外框的布局类（宽度、外边距、flex），不改颜色。可按的卡片里内容怎么排写 contentClass"
     },
     {
       "name": "contentClass",
@@ -637,19 +794,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "borderTone",
       "type": "'success' | 'warning' | 'destructive'",
       "required": false,
-      "doc": "只换描边的颜色，标出要处理的那张（严重、提醒）；选中时照样画，加上、去掉时内容不挪位置。只靠颜色看不出来，卡片里还要有文字或图标"
+      "doc": "只换描边的颜色，标出要处理的那张（严重、提醒）；选中、悬停时照样画，加上、去掉时内容不挪位置。只靠颜色看不出来，卡片里还要有文字或图标"
     },
     {
       "name": "classList",
       "type": "Record<string, boolean | null | undefined>",
       "required": false,
-      "doc": "随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }`"
+      "doc": "随状态切换的布局类；标出当前项用 `selected`，不在这里换底色"
     },
     {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "整张可按：悬停、按下有底色，Tab 能停，回车和空格执行。内容里放库的控件各管各的，按它们不会触发这里，置灰、加载中也一样； 自己写的 `View disabled` 不在此列（按下会落到卡片上），改用库的控件或放进 actions。 点卡片弹气泡：放进 `Popover` 的 trigger，把它给的 `press` 传进来"
+      "doc": "整张可按：悬停、按下有底色，Tab 能停，回车和空格执行。内容里放库的控件各管各的，按它们不会触发这里，禁用、加载中也一样； 自己写的 `View disabled` 不在此列（按下会落到卡片上），改用库的控件或放进 actions。 点卡片弹气泡：放进 `Popover` 的 trigger，把它给的 `press` 传进来"
     },
     {
       "name": "onDoublePress",
@@ -665,22 +822,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "可按时的角色：button（默认）/ link（打开外部页面）"
     },
     {
-      "name": "selected",
-      "type": "boolean",
-      "required": false,
-      "doc": "持久选中（当前打开的那张）：中性选中底，读屏念「已选中」"
-    },
-    {
       "name": "expanded",
       "type": "boolean",
       "required": false,
+      "default": "false",
       "doc": "卡片弹出的内容开着（`Popover` 的 `open()`）：底色停在按下那一档，读屏念「已展开」"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "doc": "不能按：内容变淡，不响应按下和 Tab。actions 和右键照常，要一起停用就给 actions 里的控件也传 disabled"
+      "default": "false",
+      "doc": "不能按：内容 40%，不响应按下和 Tab。为什么不能按写在卡里。actions 和右键照常，要一起停用就给 actions 里的控件也传 disabled"
     },
     {
       "name": "onContextMenu",
@@ -710,29 +863,31 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tooltip",
       "type": "string",
       "required": false,
-      "doc": "悬停提示：卡片点了会发生什么，或者点不了的原因"
+      "doc": "悬停提示：点了会发生什么，或者点不了的原因。手机没有悬停，原因还要写在卡里"
     },
     {
       "name": "onFocus",
       "type": "() => void",
       "required": false,
-      "doc": "主按压区拿到 / 失去焦点"
+      "doc": "主按压区拿到焦点"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "主按压区失去焦点"
     },
     {
       "name": "onFocusIn",
       "type": "() => void",
       "required": false,
-      "doc": "焦点进到卡片里 / 离开卡片：主按压区、内容里的控件、角上的操作都算，在它们之间移动不重复触发"
+      "doc": "焦点进到卡片里：主按压区、内容里的控件、角上的操作都算，在它们之间移动不重复触发"
     },
     {
       "name": "onFocusOut",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "焦点离开整张卡片"
     },
     {
       "name": "viewRef",
@@ -750,19 +905,21 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "可按的卡片给主按压区（按下、读屏、焦点都在它上面），外框是 `${testID}-frame`"
+      "doc": "根节点的测试标识。可按的卡片给主按压区（按下、读屏、焦点都在它上面），外框是 `${testID}-frame`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "卡里的内容，竖排"
     }
   ],
   "Cascader": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "触发器的测试标识；浮层、搜索框、列表、清除钮在它后面加 `-popup`、`-search`、`-list`、`-clear`"
     },
     {
       "name": "label",
@@ -773,7 +930,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "tree",
       "type": "readonly CascaderNode[]",
-      "required": true
+      "required": true,
+      "doc": "分类树，一项的 children 为空就是叶子"
     },
     {
       "name": "value",
@@ -790,12 +948,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没选时显示的占位文字，默认用字段名"
     },
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "浮层里搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "emptyText",
@@ -806,23 +966,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出错：触发器画红边，并报给读屏；错误文字由 Field 给"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "禁用：点了不弹出，照常显示已选的路径"
     },
     {
       "name": "clearable",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "选了值以后可清空：箭头换成清除钮"
     },
     {
       "name": "variant",
       "type": "'field' | 'ghost'",
       "required": false,
-      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
+      "doc": "`field`（默认）：表单里的选择框，撑满所在行。`ghost`：没有底，悬停才有，按内容收缩（描述列表里就地改值）"
     }
   ],
   "ChartFrame": [
@@ -866,19 +1029,22 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；各个状态是 `${testID}-loading`、`-error`、`-empty`、`-pending`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "图本身，只在 ready 时建"
     }
   ],
   "ChartLegend": [
     {
       "name": "items",
       "type": "readonly ChartLegendItem[]",
-      "required": true
+      "required": true,
+      "doc": "各类，一类一行，顺序同图上的段"
     },
     {
       "name": "active",
@@ -907,25 +1073,28 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "ChatBubble": [
     {
       "name": "side",
       "type": "ChatSide",
-      "required": true
+      "required": true,
+      "doc": "哪一方的消息：incoming 对方，outgoing 我方；决定底色、字色和收角的一侧"
     },
     {
       "name": "first",
       "type": "boolean",
       "required": false,
-      "doc": "在一组里的位置：first 是组首，气泡外上方写组头（名字，时间按 timePlacement）；组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时视为独立消息，四角完整，也写组头"
+      "doc": "一组的第一条：气泡外上方写组头（名字，时间按 timePlacement），组内其余气泡不写。 相邻消息靠发送人的角收小。first、last 都不给时是独立的一条，四角完整，也写组头"
     },
     {
       "name": "last",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "一组的最后一条：下面靠发送人的角恢复完整"
     },
     {
       "name": "variant",
@@ -933,6 +1102,13 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "doc": "filled（默认）是左右气泡：对方用中性底 bubble-other，我方用皮肤的浅色或深色 bubble-self；消息流不铺底色； attachment 放文件行、音视频、卡片消息：同 filled 的底与内边距，内容直接就是气泡内容（不再嵌一层卡片）； compact 缩小纵向内边距并保留 1pt 描边；media 的单张图片铺到气泡边缘，和正文共用成组圆角",
       "default": "'filled'"
+    },
+    {
+      "name": "tone",
+      "type": "ChatBubbleTone",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "描边的语气：沿气泡边描一圈，不占位，不改气泡尺寸，结果晚到也不重排（compact 本来就有描边，只换颜色）。 颜色之外还要有文字说明是什么（质检标签放 ChatMessage 的 footer）"
     },
     {
       "name": "author",
@@ -943,7 +1119,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "authorTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "组头里名字的 testID"
     },
     {
       "name": "authorTag",
@@ -954,7 +1131,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "authorTagTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "角色的 testID"
     },
     {
       "name": "quote",
@@ -963,33 +1141,44 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "引用块（ChatReplyReference）：在正文之上，单独占一行、撑满气泡的内容宽。没有引用时不给（给了就留出与正文的间距）"
     },
     {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "doc": "选中（通话转写里正播到的一句、定位到的一句）：底色加深一档，描一圈控件边。会切换的气泡一直给布尔值，描边的位置先留好，切换时不挪字"
+    },
+    {
       "name": "current",
       "type": "boolean",
       "required": false,
-      "doc": "当前句。传入后切换时保留相同的描边宽度"
+      "doc": "已弃用，用 `selected`",
+      "deprecated": true,
+      "use": "selected"
     },
     {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "提供时可用鼠标、Return 或 Space 激活"
+      "doc": "给了气泡就是按钮：悬停、按下变深，鼠标、Return、Space 都能激活"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名；给了 onPress 时写清是哪一句，不给时读里面的文字"
     },
     {
       "name": "tooltip",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "气泡的悬停提示；不给时，没写出时间的气泡提示 `timeTooltip`"
     },
     {
       "name": "borderClass",
       "type": "string",
       "required": false,
-      "doc": "自定义描边颜色类（如 `border-brand`）：给了就沿气泡边描这一圈。描边画在气泡边上、不占位， 不改气泡尺寸，结果晚到也不重排；compact 本来就有描边，只换颜色",
-      "default": "'border-border'"
+      "doc": "已弃用，用 `tone`：不再收颜色类",
+      "deprecated": true,
+      "use": "tone"
     },
     {
       "name": "time",
@@ -1012,7 +1201,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "timeTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "时间的 testID"
     },
     {
       "name": "status",
@@ -1021,9 +1211,16 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "送达状态（ChatDeliveryIndicator size=\"sm\"），在气泡外朝消息区中间的一侧、对着气泡最后一行，只给我方消息"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "最外层的布局类（外边距、self），不改颜色"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "气泡面的 testID；组头是 `${testID}-header`，描边是 `${testID}-ring`"
     },
     {
       "name": "wrapSurface",
@@ -1034,7 +1231,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "正文、图片或附件；文字颜色用 `chatTextClass(side, selected)`"
     }
   ],
   "ChatCollapsibleMessage": [
@@ -1047,7 +1245,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onOpenChange",
       "type": "(open: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "点了展开、收起：把新值写回 `open`"
     },
     {
       "name": "maxHeight",
@@ -1075,6 +1274,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "所在气泡的一侧：outgoing（我方实色气泡）时切换钮跟气泡前景色，说明色在实色底上读不清；不在气泡里不传"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self），不改颜色"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false,
@@ -1091,108 +1296,158 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string",
-      "required": true
-    },
-    {
-      "name": "testID",
-      "type": "string",
-      "required": false
+      "required": true,
+      "doc": "日期文字，由应用按时区和语言写好：「今天」「11-23」"
     },
     {
       "name": "inset",
       "type": "number",
       "required": false,
-      "default": "16"
+      "doc": "左右内边距，和消息行的 `inset` 一致；手机居中摆，不用给"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "整行的 testID"
     }
   ],
   "ChatDeliveryIndicator": [
     {
       "name": "status",
       "type": "ChatDeliveryStatus",
-      "required": true
+      "required": true,
+      "doc": "送达状态，一种一个图形：sending 转圈，sent 单勾，delivered 双勾，read 实心圆里一个勾，failed 红色感叹号"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "状态说明，当读屏名和悬停提示：「发送中」「已发送」「已读」；失败时写原因"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "状态说明（读屏名与悬停提示）：「发送中」「已发送」「已读」；失败时是失败原因"
+      "required": false,
+      "doc": "已弃用，用 `accessibilityLabel`：这段字看不见，只给读屏和悬停提示",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "onRetry",
       "type": "() => void",
       "required": false,
-      "doc": "失败时点了重发；不给或 retryDisabled 时不可点，但红色标识仍是实色（不跟着淡到 40%）"
+      "doc": "失败时点了重发：给了才是按钮，不给就是一枚图标"
     },
     {
       "name": "retryDisabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "失败但这次不能重发（消息已过期、没有权限）：画成图标，不能点，原因写在 `accessibilityLabel`"
     },
     {
       "name": "retryLabel",
       "type": "string",
       "required": false,
-      "doc": "可重试时的读屏名，如「重试」。未设置或不可重试时读 label"
+      "doc": "能重发时的读屏名，如「重试」；不给时读 `accessibilityLabel`"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 用在气泡旁（ChatBubble status，气泡内侧对着最后一行，图标 14）；默认 md（图标 16）"
+      "default": "'md'",
+      "doc": "sm 用在气泡旁（ChatBubble 的 status，图标 14，占 16 见方，手机 20）；md 单独用（图标 16，占 20 见方）。换状态时尺寸不变"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self），不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID"
     }
   ],
   "ChatJumpToLatestButton": [
     {
       "name": "visible",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "离开底部时给 true，出没都淡入淡出"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "读屏名与悬停提示，如「回到底部」"
+      "required": false,
+      "doc": "按钮上的字：「3 条新消息」；不给时是一颗只有箭头的圆钮"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "按钮做什么：「回到底部」，当读屏名和悬停提示；有 `label` 时读「3 条新消息，回到底部」。 不给时按旧写法认：`label` 是读屏名，`text` 是按钮上的字"
     },
     {
       "name": "text",
       "type": "string",
       "required": false,
-      "doc": "胶囊文字，如「3 条新消息」；不给时只有箭头"
+      "doc": "已弃用，用 `label`，同时把原来的 `label` 改到 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "label"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点了：要不要先加载最新一页，由应用在这里决定，再滚到底"
     },
     {
-      "name": "testID",
-      "type": "string",
-      "required": false
-    },
-    {
-      "name": "labelTestID",
-      "type": "string",
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
       "required": false,
-      "doc": "胶囊文字的 testID"
+      "doc": "用键盘按了、按钮淡出以后，焦点交给谁：最后一条消息，或者输入框。不给的话焦点没了着落，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "bottomOffset",
       "type": "number",
       "required": false,
-      "doc": "离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度",
-      "default": "12"
+      "default": "12",
+      "doc": "离消息流底边的距离；输入区浮在消息流上时让出它的高度"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层定位容器的布局类（外边距），不改颜色"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "按钮的 testID"
+    },
+    {
+      "name": "labelTestID",
+      "type": "string",
+      "required": false,
+      "doc": "按钮上的字的 testID"
     }
   ],
   "ChatMessage": [
     {
       "name": "side",
       "type": "ChatSide",
-      "required": true
+      "required": true,
+      "doc": "哪一方的消息：incoming 对方在左，outgoing 我方在右"
     },
     {
       "name": "first",
@@ -1240,7 +1495,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "actionsTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "悬停工具条的 testID"
     },
     {
       "name": "compact",
@@ -1252,7 +1508,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status"
+      "doc": "气泡左侧的附加内容（一颗 xs 图标钮、一个勾选框），与最后一行居中对齐；对方的气泡往右让一格，下面的译文和页脚跟着让。送达、失败与重试统一用 ChatBubble 的 status"
     },
     {
       "name": "children",
@@ -1273,10 +1529,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "最下一行（质检标签这类挂在消息上的标记）"
     },
     {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "发送中：读屏报忙碌，长相由气泡旁的 ChatDeliveryIndicator 给"
+    },
+    {
       "name": "pending",
       "type": "boolean",
       "required": false,
-      "doc": "发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现"
+      "doc": "已弃用，用 `loading`",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "highlighted",
@@ -1294,13 +1558,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "inset",
       "type": "number",
       "required": false,
-      "doc": "左右内边距，默认 16（与输入区对齐时由应用给）",
-      "default": "16"
+      "doc": "左右内边距，默认 16（与输入区对齐时由应用给）"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整行的 testID；定位时那圈描边是 `${testID}-locate`"
     },
     {
       "name": "accessibilityLabel",
@@ -1311,12 +1581,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "focusable",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "整行能不能用键盘停上去（停上去才出工具条、才能用快捷键）；同时给 `accessibilityLabel`"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "整行的视图：定位消息、交还焦点时用"
     },
     {
       "name": "bubbleRef",
@@ -1327,12 +1599,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onHoverChange",
       "type": "(hovered: boolean) => void",
-      "required": false
+      "required": false,
+      "doc": "指针进出气泡和工具条这一块：应用据此决定 `actionsVisible`"
     },
     {
       "name": "onContextMenu",
       "type": "(e: ContextMenuEvent) => void",
-      "required": false
+      "required": false,
+      "doc": "右键：应用在 `e.pagePosition` 弹这条消息的菜单"
     },
     {
       "name": "onLongPress",
@@ -1343,12 +1617,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "整行拿到键盘焦点"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "整行失去键盘焦点"
     }
   ],
   "ChatReplyReference": [
@@ -1404,7 +1680,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabledHint",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "不可查看的原因：「原消息已过期」；disabled 时当悬停提示，也进读屏名"
     },
     {
       "name": "openHint",
@@ -1415,23 +1692,32 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "点了引用：定位到原消息。message 不给时是一段不能点的文字，composer 不给时只显示不能点"
     },
     {
       "name": "onDismiss",
       "type": "() => void",
       "required": false,
-      "doc": "composer 变体的取消"
+      "doc": "composer 变体的取消；不给就没有取消钮"
     },
     {
       "name": "dismissLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "取消钮的读屏名，默认「取消回复」"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "composer 变体用键盘取消以后，焦点交给谁：一般是输入框。不给的话焦点没了着落，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整块的读屏名；不给时读作者、摘要和 `openHint`（composer 读「回复 某人」）"
     },
     {
       "name": "testID",
@@ -1442,7 +1728,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
     }
   ],
   "ChatSystemLine": [
@@ -1483,26 +1770,36 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "读屏名；不给时读里面的文字"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self），不改颜色"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整行的 testID；定位时那圈描边是 `${testID}-locate`"
     }
   ],
   "ChatSystemPill": [
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "提示文字，可以多行：「已创建工单」"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（外边距）；和上下消息的间距由时间线决定，不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整块的 testID"
     }
   ],
   "ChatTimelineSkeleton": [
@@ -1511,6 +1808,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'initial' | 'earlier'",
       "required": false,
       "doc": "初次加载显示三条交错消息，加载更早记录时只占一行。"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
     },
     {
       "name": "style",
@@ -1522,32 +1825,41 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "占位区的测试标识。"
+      "doc": "占位区的 testID；里面几块是 `${testID}-first`、`-outgoing`、`-last`，头像再加 `-avatar`，组头再加 `-header`"
     }
   ],
   "ChatUnreadDivider": [
     {
       "name": "label",
       "type": "string",
-      "required": true
-    },
-    {
-      "name": "testID",
-      "type": "string",
-      "required": false
+      "required": true,
+      "doc": "分界上的字：「以下为新消息」"
     },
     {
       "name": "inset",
       "type": "number",
       "required": false,
-      "default": "16"
+      "doc": "左右内边距，和消息行的 `inset` 一致"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "整行的 testID"
     }
   ],
   "CheckBox": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "勾上没有，由调用方保管"
     },
     {
       "name": "mixed",
@@ -1558,13 +1870,22 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：整体降到 40%，不进 Tab 顺序，悬停、按下没有反应"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名。框旁边没有看得见的字，必须给；一列里的几个写清是哪一行（「选择第 2 行」）"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "读屏名（框旁没有可见文字，必须给）"
+      "required": false,
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "onChange",
@@ -1573,28 +1894,44 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "回调与勾选家族一致：拿到点击后应有的新值（!checked；半选时为 true）"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（外边距、自身对齐）"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在点击区上；看得见的框是 `${testID}-box`"
     }
   ],
   "CheckMark": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "勾上：填主色，中间画勾"
     },
     {
       "name": "mixed",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "半选：填主色，中间画横杠；和 checked 一起给时画横杠"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在框上"
     }
   ],
   "CheckRow": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "勾上没有，由调用方保管"
     },
     {
       "name": "mixed",
@@ -1605,52 +1942,69 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "框后面看得见的字，也是读屏名；给了 children 就只当读屏名"
     },
     {
       "name": "onChange",
       "type": "(checked: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "点一下、按空格时调用，拿到应有的新值（!checked；半选时为 true）"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：整行降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行上"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（宽、外边距、flex）。浅底左右各伸出 6，用外边距收回，框和上面的标签照样左对齐；几项横排时间距至少 12，两块点击区才不重叠"
     },
     {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "文字之外的内容（说明、标签）；不给就只有 label"
+      "doc": "代替 label 摆在框后面的内容（名称加说明、标签）；不给就显示 label"
     }
   ],
   "Chevron": [
     {
+      "name": "expanded",
+      "type": "boolean",
+      "required": false,
+      "doc": "展开着：箭头朝下；收起时朝右"
+    },
+    {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": false,
+      "doc": "已弃用，用 `expanded`",
+      "deprecated": true,
+      "use": "expanded",
+      "default": "false"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
-      "default": "12"
+      "default": "12",
+      "doc": "图标尺寸，按图标的档位取"
     },
     {
       "name": "color",
       "type": "ColorToken",
       "required": false,
-      "default": "'muted-foreground'"
+      "default": "'muted-foreground'",
+      "doc": "颜色 token 名"
     }
   ],
   "ChoiceChip": [
@@ -1663,7 +2017,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "选中没有，由调用方保管"
     },
     {
       "name": "onChange",
@@ -1674,100 +2029,143 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：整枚降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在这组旁边"
     },
     {
       "name": "size",
       "type": "'xs' | 'sm'",
       "required": false,
-      "doc": "xs 24（表单里的一组原因、标签）/ sm 28（默认）",
-      "default": "'sm'"
+      "default": "'sm'",
+      "doc": "高：xs 24，放在表单里的一组原因、标签；sm 28，独立成行。手机 28、32"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（外边距、限宽、自身对齐）；放不下时文字省略"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整枚芯片上"
     }
   ],
   "ChoiceList": [
     {
       "name": "options",
       "type": "readonly ChoiceListOption[]",
-      "required": true
+      "required": true,
+      "doc": "候选，按给的顺序排"
     },
     {
       "name": "value",
       "type": "readonly string[]",
-      "required": true
+      "required": true,
+      "doc": "已选的值，由调用方保管；单选也用数组，最多一个"
     },
     {
       "name": "onChange",
       "type": "(value: string[]) => void",
-      "required": true
+      "required": true,
+      "doc": "点一项、移除一个标签时调用，拿到新的整组值"
     },
     {
       "name": "mode",
       "type": "'single' | 'multiple' | 'tags'",
       "required": false,
-      "doc": "single 单选、multiple 多选、tags 多选并显示已选标签。默认 single。"
+      "default": "'single'",
+      "doc": "single：点一行就换成它。multiple：逐行增减，左边有勾选框。tags：每行一个勾选框，已选的在下面排成能移除的标签"
     },
     {
       "name": "fallbackNames",
       "type": "Readonly<Record<string, string>>",
-      "required": false
+      "required": false,
+      "doc": "已选、但不在 options 里的值叫什么（离职的坐席），键是 value；都没有时显示 value"
     },
     {
       "name": "placeholder",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "搜索框里的灰字，写搜什么（「搜索坐席」）"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "搜索框的读屏名。不给时读外面 `Field` 的标签，都没有就是「搜索」（placeholder 不算名字）"
     },
     {
       "name": "emptyText",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "一项都没有、搜不到时显示的一句话"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "候选还没取回来：画几行灰条，读屏报忙；已经有候选时照常显示"
     },
     {
       "name": "loadingText",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "旧名，改用 `loading`；给了非空的字就当成正在加载，只念给读屏听。两个都给时以 loading 为准。",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "disabledText",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "不能选的行在行尾写的原因（「已在列表」），两三个字；tags 模式不显示"
     },
     {
       "name": "heading",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "搜索框和列表之间的一行小字（「全部坐席」）"
     },
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "没选对：外框换红色。怎么改写在外面 `Field` 的 error 里"
     },
     {
       "name": "height",
       "type": "number",
       "required": false,
-      "default": "220"
+      "default": "220",
+      "doc": "列表的高（pt），不算搜索框和标签"
     },
     {
       "name": "limit",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "最多列几项，多的靠搜索找；不给就全列"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（宽、外边距、flex）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在最外层；搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading`"
     }
   ],
   "ColumnChart": [
     {
       "name": "data",
       "type": "readonly ColumnDatum[]",
-      "required": true
+      "required": true,
+      "doc": "各格的数据，按时间从左到右"
     },
     {
       "name": "max",
@@ -1784,7 +2182,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "图的名称，只给读屏"
     },
     {
       "name": "onActiveChange",
@@ -1797,7 +2196,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'elapsed' | 'current' | 'all'",
       "required": false,
       "default": "'elapsed'",
-      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色"
+      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档加同色细边，没有当前格时全部实色 （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色"
     },
     {
       "name": "class",
@@ -1809,80 +2208,113 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；第几格是 `${testID}-column-0`（柱子再加 `-bar`），横轴标签是 `${testID}-label-0`"
     }
   ],
   "ColumnSettingsButton": [
     {
       "name": "columns",
       "type": "readonly ColumnInfo[]",
-      "required": true
+      "required": true,
+      "doc": "全部列，按表格的默认顺序；列名就是清单里的字"
     },
     {
       "name": "value",
       "type": "ColumnSettings",
-      "required": true
+      "required": true,
+      "doc": "各列藏没藏、排在第几，由调用方保存"
     },
     {
       "name": "locked",
       "type": "readonly string[]",
-      "required": false
+      "required": false,
+      "doc": "不能藏的列键：清单里带锁，取消不掉"
     },
     {
       "name": "onChange",
       "type": "(next: ColumnSettings) => void",
-      "required": true
+      "required": true,
+      "doc": "勾选变了就调，给出新的整份设置，即时生效"
     },
     {
       "name": "onReset",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按「重置」时调，恢复成什么由调用方定"
     },
     {
-      "name": "density",
-      "type": "Signal<TableDensity>",
+      "name": "variant",
+      "type": "'default' | 'icon'",
       "required": false,
-      "doc": "给了就在脚部上方出「行高」切换：标准（default）/ 紧凑（compact），持久化由调用方做；切换只回调 default / compact"
-    },
-    {
-      "name": "onDensity",
-      "type": "(next: TableDensityValue) => void",
-      "required": false,
-      "doc": "只回调规范值 default / compact，不会给出旧名 dense"
+      "default": "'default'",
+      "doc": "default 图标加「列」字，放在工具行里；icon 只有图标，放在表头右端（QueryTable 的 headerAccessory），悬停提示和读屏名是「列」"
     },
     {
       "name": "iconOnly",
       "type": "boolean",
       "required": false,
-      "doc": "只有图标：放在表头右端（QueryTable headerAccessory）时用，悬停提示与读屏名是「列」"
+      "doc": "已弃用，改用 `variant=\"icon\"`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"icon\""
+    },
+    {
+      "name": "density",
+      "type": "TableDensity | Signal<TableDensity>",
+      "required": false,
+      "doc": "现在的行高。给了就在脚部上方出「行高」切换（标准、紧凑），存在哪由调用方定。传 Signal 是旧写法，仍可用"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(next: TableDensityValue) => void",
+      "required": false,
+      "doc": "切换行高时调，只给 default 或 compact"
+    },
+    {
+      "name": "onDensity",
+      "type": "(next: TableDensityValue) => void",
+      "required": false,
+      "doc": "已弃用，改用 `onDensityChange`；两个都给时只调 onDensityChange。",
+      "deprecated": true,
+      "use": "onDensityChange"
     },
     {
       "name": "open",
-      "type": "Signal<boolean>",
+      "type": "boolean | Signal<boolean>",
       "required": false,
-      "doc": "开合由调用方持有：别处（表头右键菜单）也能打开同一个浮层，浮层仍锚在这个按钮上"
+      "doc": "浮层开没开，由调用方持有时给：别处（表头右键菜单）也能打开同一个浮层，浮层仍锚在这颗按钮上。不给时自己管。传 Signal 是旧写法，仍可用"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "doc": "浮层开合时调"
     }
   ],
   "Combobox": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "列表的测试标识；多选的「清空」「应用」在它后面加 `-clear`、`-apply`"
     },
     {
       "name": "options",
       "type": "readonly ComboboxOption[]",
-      "required": true
+      "required": true,
+      "doc": "按显示顺序排列的备选项"
     },
     {
       "name": "value",
       "type": "readonly string[]",
-      "required": true
+      "required": true,
+      "doc": "已选项的值，单选也传数组"
     },
     {
       "name": "multiple",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "多选：点一项打勾，浮层不关"
     },
     {
       "name": "live",
@@ -1905,37 +2337,38 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "字段名，读屏念列表和搜索框时用"
     },
     {
       "name": "anchorWidth",
       "type": "number",
       "required": false,
-      "doc": "锚点宽度；给了 minWidth 时浮层取两者较大值，没给时取它与内容要的宽的较大值（远程搜索 / 加载中 / 没有选项时至少 220），最大 320（minWidth 超过 320 时以 minWidth 为准：自定义的宽行）",
-      "default": "0"
+      "doc": "触发器的宽。没给 minWidth 时和内容要的宽取大：选项读得全，最宽到窗口两边各留 8（远程搜索、加载中、没有选项时至少 220）"
     },
     {
       "name": "minWidth",
       "type": "number",
       "required": false,
-      "default": "0"
+      "doc": "调用方定好的宽：给了就不再按内容加宽，只和 anchorWidth 取大（那时最大 320）"
     },
     {
       "name": "matchAnchor",
       "type": "boolean",
       "required": false,
-      "doc": "选择框用（SelectMenu）：浮层与触发器同宽，内容放不下才按最长选项加宽（最大 320；触发器本身更宽时随触发器）。 不给时（筛选片这类窄锚点）按锚点与内容要的宽取大，不设固定下限"
+      "doc": "和触发器同宽，有选项读不全才加宽；同时给了 minWidth 时它是下限"
     },
     {
       "name": "searchable",
       "type": "boolean",
       "required": false,
-      "doc": "是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false）"
+      "doc": "控制搜索行是否可见，默认在选项多于十个时显示（小时、页大小这类纯数字列表传 false）"
     },
     {
       "name": "leading",
@@ -1948,7 +2381,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: string) => number",
       "required": false,
       "default": "24",
-      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24"
+      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算"
     },
     {
       "name": "suffix",
@@ -1960,38 +2393,38 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "(value: string) => JSX.Element",
       "required": false,
-      "doc": "行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
+      "doc": "行内 label 右侧，单选时在行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
     },
     {
       "name": "onSearch",
       "type": "(query: string) => void",
       "required": false,
-      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`"
+      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`。 打字的那一刻就把 `loading` 设成 true，别等防抖过了才设：中间这段时间，回车会选到上一次搜索的第一个"
     },
     {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」"
+      "doc": "选项还在路上：搜索行尾转圈，读屏报忙，不写「暂无选项」；一项都没有、也没给 status 时先画几行灰条。 远程搜索时上一次的选项留着，变淡、选不中，结果回来才换掉"
     },
     {
       "name": "status",
       "type": "ComboboxStatus",
       "required": false,
-      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试）"
+      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试），`loading` 时按不动"
     },
     {
       "name": "renderOption",
       "type": "(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element",
       "required": false,
-      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
+      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和勾选的标记仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
     },
     {
       "name": "rowHeight",
       "type": "(option: ComboboxOption) => number",
       "required": false,
       "default": "32",
-      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32"
+      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚"
     },
     {
       "name": "focusRef",
@@ -2004,22 +2437,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "列表的测试标识；多选的「清空」「应用」在它后面加 `-clear`、`-apply`"
     },
     {
       "name": "options",
       "type": "readonly ComboboxOption[]",
-      "required": true
+      "required": true,
+      "doc": "按显示顺序排列的备选项"
     },
     {
       "name": "value",
       "type": "readonly string[]",
-      "required": true
+      "required": true,
+      "doc": "已选项的值，单选也传数组"
     },
     {
       "name": "multiple",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "多选：点一项打勾，浮层不关"
     },
     {
       "name": "live",
@@ -2036,18 +2473,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "字段名，读屏念列表和搜索框时用"
     },
     {
       "name": "searchable",
       "type": "boolean",
       "required": false,
-      "doc": "是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false）"
+      "doc": "控制搜索行是否可见，默认在选项多于十个时显示（小时、页大小这类纯数字列表传 false）"
     },
     {
       "name": "leading",
@@ -2060,7 +2499,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: string) => number",
       "required": false,
       "default": "24",
-      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24"
+      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算"
     },
     {
       "name": "suffix",
@@ -2072,38 +2511,38 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "(value: string) => JSX.Element",
       "required": false,
-      "doc": "行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
+      "doc": "行内 label 右侧，单选时在行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
     },
     {
       "name": "onSearch",
       "type": "(query: string) => void",
       "required": false,
-      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`"
+      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`。 打字的那一刻就把 `loading` 设成 true，别等防抖过了才设：中间这段时间，回车会选到上一次搜索的第一个"
     },
     {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」"
+      "doc": "选项还在路上：搜索行尾转圈，读屏报忙，不写「暂无选项」；一项都没有、也没给 status 时先画几行灰条。 远程搜索时上一次的选项留着，变淡、选不中，结果回来才换掉"
     },
     {
       "name": "status",
       "type": "ComboboxStatus",
       "required": false,
-      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试）"
+      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试），`loading` 时按不动"
     },
     {
       "name": "renderOption",
       "type": "(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element",
       "required": false,
-      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
+      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和勾选的标记仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
     },
     {
       "name": "rowHeight",
       "type": "(option: ComboboxOption) => number",
       "required": false,
       "default": "32",
-      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32"
+      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚"
     },
     {
       "name": "focusRef",
@@ -2126,7 +2565,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "禁用时不弹出（触发器自己负责禁用样式）"
     },
     {
       "name": "block",
@@ -2151,12 +2591,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "series",
       "type": "readonly ComboSeries[]",
-      "required": true
+      "required": true,
+      "doc": "各个系列，图例、读数、并排的柱都按这个顺序"
     },
     {
       "name": "left",
       "type": "ComboAxis",
-      "required": false
+      "required": false,
+      "doc": "左边的纵轴，柱都读它：单位、上限、数值写法"
     },
     {
       "name": "right",
@@ -2167,7 +2609,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "references",
       "type": "readonly ComboReference[]",
-      "required": false
+      "required": false,
+      "doc": "参考线：目标、上限。没达标的数据跟着标出来"
     },
     {
       "name": "stacked",
@@ -2179,7 +2622,27 @@ export const API: Record<string, ApiProp[]> = {
       "name": "valueLabels",
       "type": "'key' | 'all' | 'none'",
       "required": false,
-      "doc": "图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标。默认 key"
+      "default": "'key'",
+      "doc": "图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标"
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "required": false,
+      "doc": "没指着图时看的是哪一格（「现在」、播放到的那一格）：底色停在这里，横轴上的字加粗，key 只写这一格的数值，挤不下的不写，图下方的读数也写它。 指着别的格时先看那一格，移开后回来。越界就当没给"
+    },
+    {
+      "name": "readout",
+      "type": "'auto' | 'dock' | 'none'",
+      "required": false,
+      "default": "'auto'",
+      "doc": "读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到"
+    },
+    {
+      "name": "tickCount",
+      "type": "number",
+      "required": false,
+      "doc": "纵轴写几个刻度，0 也算（5 就是 0、50、100、150、200），两根轴一样多；有负数时是大约，图矮得放不下时少写几个。不给就按高度取 3–6 个"
     },
     {
       "name": "slotLabel",
@@ -2202,7 +2665,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "图的名称，只给读屏"
     },
     {
       "name": "onActiveChange",
@@ -2219,7 +2683,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "CommandPalette": [
@@ -2257,7 +2722,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "搜索进行中，搜索框末尾显示加载提示"
+      "doc": "正在等结果：搜索框末尾转圈，上一次的结果留着；还没有结果时，列表的位置写「加载中…」"
     },
     {
       "name": "renderItem",
@@ -2293,7 +2758,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起后把键盘焦点交给谁；不给时交还打开前有焦点的视图（平台的模态层自己还）"
+      "doc": "收起后把键盘焦点交给谁，一般是打开它的按钮。不给时只有一种接得回来：打开前正在库的输入框里打字，就还给那个输入框"
     },
     {
       "name": "placeholder",
@@ -2331,7 +2796,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "label",
       "type": "string",
       "required": true,
-      "doc": "框里的提示字（「全局搜索」），也是默认读屏名"
+      "doc": "框里的字（「全局搜索」），放不下时省略，悬停看全文"
     },
     {
       "name": "shortcut",
@@ -2346,29 +2811,50 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "按下（点按、空格、回车）：打开命令面板"
     },
     {
+      "name": "expanded",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "命令面板开着吗：开着时底和按下时一样深，读屏报展开。传 CommandPalette 的 `open`"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "暂时不能搜（还没登录、没有权限）"
+    },
+    {
       "name": "width",
       "type": "number",
       "required": false,
-      "doc": "宽度（pt），默认 264",
-      "default": "264"
+      "default": "264",
+      "doc": "宽度（pt）。窗口窄时自己收窄，最窄 128"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "读屏名，默认 label；它其实是打开命令面板的按钮，可以写「命令面板」"
+      "default": "label",
+      "doc": "读屏名，要包含看得见的字，例如「全局搜索，打开命令面板」"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "按钮的 testID"
+      "doc": "按钮的标识"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
       "required": false,
       "doc": "关闭命令面板后焦点要回到这里时，把 ref 交给 CommandPalette 的 returnFocus"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：外边距、伸缩"
     }
   ],
   "ComposerFrame": [
@@ -2376,19 +2862,47 @@ export const API: Record<string, ApiProp[]> = {
       "name": "focused",
       "type": "boolean",
       "required": false,
-      "doc": "编辑器或框里的按钮有焦点：描边换 ring 50% + 15% 光晕。不给时跟内置输入框的焦点走"
+      "doc": "自带编辑器时，编辑器或框里的按钮有没有焦点：有就换聚焦的描边和光晕。用内置输入框时不用给"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "doc": "输入区禁用：底换 secondary、去掉描边，内置输入框不可编辑、chip 不能删、内置发送不可点； leading / trailing / footer 里应用自己的按钮不受影响（会话已结束时的「发起会话」）"
+      "doc": "输入区禁用：底换 secondary、去掉描边，内置输入框不可编辑、引用不能删、内置发送不可点。整体不变淡， leading / trailing / footer 里应用自己的按钮不受影响（会话已结束时的「发起会话」）"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读，内容照样看得清、能选能复制，只是现在不能改（消息正在发）：去掉底、描边和占位字，引用没有删除钮，内置发送不可点； 没有内容时写「未填写」。自带编辑器的，编辑器也要自己锁住"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false,
+      "doc": "出错（超出字数、发送失败）：描边换红色，聚焦时光晕也是红的，读屏报「无效」。旁边再写一句怎么改，放进 `Field` 就用它的 error"
+    },
+    {
+      "name": "orientation",
+      "type": "'horizontal' | 'vertical'",
+      "required": false,
+      "default": "'horizontal'",
+      "doc": "排法。horizontal 一行：leading、输入、trailing、内置发送；vertical 上下排：引用、header、输入、footer， 不显示 leading、trailing 和内置发送，自带编辑器和工具栏的会话输入区用它"
+    },
+    {
+      "name": "stacked",
+      "type": "boolean",
+      "required": false,
+      "doc": "旧写法，改用 `orientation=\"vertical\"`；两个都给时以 orientation 为准。",
+      "deprecated": true,
+      "use": "orientation=\"vertical\""
     },
     {
       "name": "align",
       "type": "'end' | 'center'",
       "required": false,
-      "doc": "一行里各件的纵向对齐：end（默认，输入长高时按钮留在末行）/ center（固定一行高的收起态）"
+      "default": "'end'",
+      "doc": "横排时一行里各件的上下对齐：end 输入长高时按钮留在末行；center 给固定一行高的收起态，上下不留内边距"
     },
     {
       "name": "overlay",
@@ -2400,24 +2914,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "chips",
       "type": "readonly ComposerChip[]",
       "required": false,
-      "doc": "可删的引用 chip，排在输入上方"
+      "doc": "可删的引用，排在输入上方"
     },
     {
       "name": "onRemoveChip",
       "type": "(id: string) => void",
-      "required": false
+      "required": false,
+      "doc": "按引用上的删除钮时调用，拿到那一枚的 id"
     },
     {
       "name": "removeChipLabel",
       "type": "string",
       "required": false,
-      "doc": "chip 删除钮的读屏名，默认「移除」"
+      "doc": "引用删除钮的读屏名，不给时是「移除」"
     },
     {
       "name": "header",
       "type": "JSX.Element",
       "required": false,
-      "doc": "chip 区下方、输入上方的自由内容（引用条、待发附件）"
+      "doc": "引用下方、输入上方的自由内容（引用条、待发附件）"
     },
     {
       "name": "leading",
@@ -2432,12 +2947,6 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "横排时输入后、内置发送钮前（快捷键提示、应用自己的发送）"
     },
     {
-      "name": "stacked",
-      "type": "boolean",
-      "required": false,
-      "doc": "竖排：chip 与 header、输入、footer 上下排，leading / trailing / 内置发送不显示；默认横排一行"
-    },
-    {
       "name": "footer",
       "type": "JSX.Element",
       "required": false,
@@ -2447,7 +2956,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onFooterWidth",
       "type": "(width: number) => void",
       "required": false,
-      "doc": "底部一行的宽（窄时应用可以藏掉发送提示）"
+      "doc": "底部一行的宽变了时调用（窄时应用可以藏掉发送提示）"
     },
     {
       "name": "onPress",
@@ -2459,65 +2968,69 @@ export const API: Record<string, ApiProp[]> = {
       "name": "value",
       "type": "string",
       "required": false,
-      "doc": "内置输入框的值（受控）；给了 children 时不用"
+      "doc": "内置输入框的值，由调用方保管；给了 children 时不用"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": false
+      "required": false,
+      "doc": "内置输入框的内容变了时调用"
     },
     {
       "name": "onSubmit",
       "type": "() => void",
       "required": false,
-      "doc": "Return 提交（Shift+Return 换行）；能不能发由应用判断"
+      "doc": "在内置输入框里按 Return 时调用（Shift+Return 换行）；能不能发由应用判断"
     },
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "内置输入框没有内容时的灰字，写该填什么；不算读屏名，另外给 accessibilityLabel"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "内置输入框的读屏名，默认同 placeholder"
+      "doc": "内置输入框的读屏名（「消息内容」）。放在 `Field` 里时读它的标签，可以不给"
     },
     {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到内置输入框，用来交还焦点"
     },
     {
       "name": "maxHeight",
       "type": "number",
       "required": false,
-      "doc": "内置输入框随内容长高的上限（pt），超过后内部滚动",
-      "default": "108"
+      "default": "108",
+      "doc": "内置输入框随内容长高的上限（pt），超过后在里面滚动"
     },
     {
       "name": "onSend",
       "type": "() => void",
       "required": false,
-      "doc": "给了就在行尾放内置发送钮（主色圆钮）"
+      "doc": "按内置发送钮时调用；给了才有这颗主色圆钮"
     },
     {
       "name": "sendLabel",
       "type": "string",
       "required": false,
-      "doc": "发送钮读屏名，默认「发送」"
+      "doc": "发送钮读屏名，不给时是「发送」"
     },
     {
       "name": "sendIcon",
       "type": "IconName",
       "required": false,
-      "doc": "发送钮图标，默认 send",
-      "default": "'send'"
+      "default": "'send'",
+      "doc": "发送钮图标"
     },
     {
       "name": "canSend",
       "type": "boolean",
       "required": false,
+      "default": "true",
       "doc": "能不能发（有内容、身份就绪）；false 时发送钮禁用"
     },
     {
@@ -2529,13 +3042,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onStop",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "按停止钮时调用"
     },
     {
       "name": "stopLabel",
       "type": "string",
       "required": false,
-      "doc": "停止钮读屏名，默认「停止」"
+      "doc": "停止钮读屏名，不给时是「停止」"
     },
     {
       "name": "class",
@@ -2547,7 +3061,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "根节点；输入 `${testID}-input`、发送 `${testID}-send`、停止 `${testID}-stop`、chip 区 `${testID}-chips`、chip `${testID}-chip`、删除 `${testID}-chip-remove`"
+      "doc": "根节点；输入 `${testID}-input`、发送 `${testID}-send`、停止 `${testID}-stop`、引用区 `${testID}-chips`、每枚引用 `${testID}-chip`、删除 `${testID}-chip-remove`"
     },
     {
       "name": "children",
@@ -2664,7 +3178,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "value",
       "type": "T",
-      "required": true
+      "required": true,
+      "doc": "当前内容"
     },
     {
       "name": "keyOf",
@@ -2675,27 +3190,33 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "effect",
       "type": "'fade' | 'blur'",
-      "required": false
+      "required": false,
+      "default": "'fade'",
+      "doc": "换的时候加不加 4pt 模糊；平台不支持时自动只淡"
     },
     {
       "name": "surface",
       "type": "MotionSurface",
-      "required": false
+      "required": false,
+      "doc": "放在玻璃面上时给 `glass`：不做模糊"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "(shown: Accessor<T>) => JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "画内容：收到正在显示的那一份（离场期间还是旧的）"
     }
   ],
   "ContextMenuHost": [],
@@ -2704,30 +3225,31 @@ export const API: Record<string, ApiProp[]> = {
       "name": "value",
       "type": "string",
       "required": true,
-      "doc": "写进剪贴板的值；空串不复制"
+      "doc": "写进剪贴板的值；空串时按钮是禁用的"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "读屏名与悬停提示，默认「复制」"
+      "doc": "读屏名与悬停提示，默认「复制」；一屏有几个时写清复制什么（「复制会话编号」）"
     },
     {
       "name": "copiedLabel",
       "type": "string",
       "required": false,
-      "doc": "复制成功后 1.5 秒内的读屏名，手机也是成功 toast 的文案；默认「已复制」"
+      "doc": "复制成功后 1.5 秒内的读屏名，也是桌面播报、手机提示的话；默认「已复制」"
     },
     {
       "name": "onError",
       "type": "(error: unknown) => void",
       "required": false,
-      "doc": "复制失败时通知调用方；不会显示成功对勾"
+      "doc": "没复制成时调用，由调用方告诉用户；不给时组件自己提示「复制失败」"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在按钮上"
     },
     {
       "name": "size",
@@ -2741,6 +3263,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "桌面端所在 `group` 悬停或自己聚焦时出现；复制后的对勾保持可见。手机一直显示"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、self），不改颜色"
     }
   ],
   "CopyText": [
@@ -2757,51 +3285,69 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "显示的内容（通常是一段 Text）；字号、颜色、截断由调用方给"
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "这个值是什么（「客户 ID」），不用写「复制」：读屏念「客户 ID 1000000001，复制」。显示的字和 `value` 不一样时，把看得见的那串也写上。 已经写了 `value`、写了「复制」的不再念一遍；不给时念「1000000001，复制」"
+    },
+    {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "读屏名：「复制 客户 ID」；默认「复制」"
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 `accessibilityLabel` 为准",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "copiedLabel",
       "type": "string",
       "required": false,
-      "doc": "复制成功后 1.5 秒内的读屏名与提示，默认「已复制」"
+      "doc": "复制成功后 1.5 秒内的读屏名，也是桌面播报、手机提示的话；默认「已复制」"
+    },
+    {
+      "name": "onError",
+      "type": "(error: unknown) => void",
+      "required": false,
+      "doc": "没复制成时调用，由调用方告诉用户；不给时组件自己提示「复制失败」"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "挂在能点的整段上；没有值、不能点的时候不挂"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局逃生口（flex、宽、外边距），不改颜色"
+      "doc": "根节点的布局类（flex、宽、外边距），不改颜色"
     },
     {
       "name": "iconSide",
       "type": "'start' | 'end'",
       "required": false,
-      "doc": "复制图标在文字前还是后（默认 end）。值靠右对齐时（DescriptionList spread）放 start：平时透明的图标占位不把值从右缘推开"
+      "default": "'end'",
+      "doc": "复制图标在文字前还是后。值靠右对齐时放 `start`，图标不把值从右缘推开"
     }
   ],
   "DateRangeEditor": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "根节点的测试标识；两个端点是 `${testID}-start`、`${testID}-end`，时间框再加 `-time`，按钮是 `${testID}-clear`、`${testID}-apply`，快捷区间是 `${testID}-${id}`"
     },
     {
       "name": "value",
       "type": "string",
       "required": true,
-      "doc": "`start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm`"
+      "doc": "`start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm`；没选是空串。日历先显示开始日那个月"
     },
     {
       "name": "withTime",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "两端各带一个时间"
     },
     {
       "name": "granularity",
@@ -2819,30 +3365,40 @@ export const API: Record<string, ApiProp[]> = {
       "name": "isValid",
       "type": "(draft: string) => boolean",
       "required": false,
-      "doc": "草稿（同 `value` 的格式）不合法时「应用」置灰"
+      "doc": "草稿（同 `value` 的格式）不合法时「应用」置灰。结束早于开始不用在这里判断，组件自己拦下并写明原因"
     },
     {
       "name": "presets",
       "type": "readonly DatePreset[]",
       "required": true,
-      "doc": "空数组时不渲染快捷区间一行"
+      "doc": "快捷区间，点一下直接生效；空数组时不出这一行"
     },
     {
       "name": "onApply",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "按「应用」或点快捷区间时调；按「清空」给 undefined"
     },
     {
       "name": "footnote",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "日历和底部按钮之间的一句说明（「最多查 90 天」）"
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "doc": "有没有「清空」；必填的条件给 false"
     }
   ],
   "DescriptionItem": [
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标签：这个值是什么（「会话编号」），淡灰字"
     },
     {
       "name": "value",
@@ -2860,13 +3416,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "copyValue",
       "type": "string",
       "required": false,
-      "doc": "值后跟一个小复制钮（悬停整行或键盘聚焦才出现，复制后打勾 1.5 秒），复制的是这个值；空串不出"
+      "doc": "点着值就复制的内容：值后面跟复制图标，复制后换成对勾 1.5 秒（见 CopyText）。读屏念「客户 ID 1000000001，复制」。空串不能点"
     },
     {
       "name": "copyLabel",
       "type": "string",
       "required": false,
-      "doc": "复制钮的读屏名，默认「复制 + 标签」（「复制客户 ID」）：同一列表里多个复制钮读屏分得开"
+      "doc": "旧名：读屏名默认是「标签 值，复制」，不用再写。给了就代替标签（「复制号码 +852 9123 4567」） 已弃用，默认的读屏名已经写全",
+      "deprecated": true
     },
     {
       "name": "emptyText",
@@ -2896,7 +3453,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "标签前的图标（13，三级灰，比标签再退一档）：spread 布局里每行一个，帮着扫读；rows / tiles 不画"
+      "doc": "标签前的图标（14，比标签再淡一档）：spread 布局里每行一个，帮着扫读；rows、tiles 不画"
     },
     {
       "name": "detail",
@@ -2919,7 +3476,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "copyTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "挂在能点着复制的那一段上；不能复制的时候没有"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "整行的布局类（外边距、self），不改颜色"
     }
   ],
   "DescriptionList": [
@@ -2934,7 +3498,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'default' | 'compact' | 'comfortable'",
       "required": false,
       "default": "'default'",
-      "doc": "default（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认）。 `'comfortable'` 是 default 的旧名（已弃用，改用 default），仍可用、效果相同"
+      "doc": "default（默认）行高 20（文字行与带 `sm` 标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认）， 有能点着复制的行时行间也是 6，上下两行的命中区才不叠。手机两档行高 24、20。 `'comfortable'` 是 default 的旧名（已弃用，改用 default），仍可用、效果相同"
     },
     {
       "name": "truncateLabel",
@@ -2946,23 +3510,26 @@ export const API: Record<string, ApiProp[]> = {
       "name": "layout",
       "type": "'rows' | 'tiles' | 'spread'",
       "required": false,
-      "doc": "rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截",
+      "doc": "rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（12 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截",
       "default": "'rows'"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "挂在整个列表上"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（宽、外边距、flex），不改颜色"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "各行 DescriptionItem；有条件的行直接用 If 包"
     }
   ],
   "Dialog": [
@@ -2970,95 +3537,104 @@ export const API: Record<string, ApiProp[]> = {
       "name": "open",
       "type": "boolean",
       "required": true,
-      "doc": "开着吗（受控）。关闭时先播退场（卡片 popOut + 遮罩淡出），播完才卸载"
+      "doc": "开着吗（受控）。关闭时先播退场，播完才卸载"
     },
     {
       "name": "onClose",
       "type": "(reason: DialogCloseReason) => void",
       "required": true,
-      "doc": "用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关）"
+      "doc": "用户想关：按了 Esc（`escape`）或点了遮罩（`backdrop`）。提交中也会来，中断这次提交再关"
     },
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标题，也是读屏名；给了 `header` 也要写"
     },
     {
       "name": "description",
       "type": "string",
       "required": false,
-      "doc": "标题下一行说明（12 muted），也是读屏的描述"
+      "doc": "标题下一行说明，也是读屏的描述"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "标题前的图标（确认型弹窗的警示）；颜色跟 tone"
+      "doc": "标题前的图标。对话框标题前不放图标（ADR 0121）：危险由红色的确认按钮交代，出错和提醒用正文里的 `Alert`，它自带状态图标； 标题旁真要放东西（对方头像、标签）时用 `header` 已弃用，直接去掉",
+      "deprecated": true
     },
     {
       "name": "tone",
-      "type": "'default' | 'warning' | 'destructive'",
+      "type": "'neutral' | 'warning' | 'destructive' | 'default'",
       "required": false,
-      "doc": "图标语义色：warning 黄、destructive 红；默认 foreground"
+      "default": "'neutral'",
+      "doc": "只给 `icon` 上色，跟着弃用 已弃用，直接去掉；危险的确认按钮自己写 `variant=\"primary\" tone=\"destructive\"`",
+      "deprecated": true
     },
     {
       "name": "width",
       "type": "'sm' | 'md' | 'lg' | number",
       "required": false,
-      "doc": "宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数"
+      "default": "'md'",
+      "doc": "宽：sm 420（确认）、md 480（短表单）、lg 640（长表单、列表），或点数。窗口窄时留出两侧 16 再收窄"
     },
     {
       "name": "dismissible",
       "type": "boolean",
       "required": false,
-      "doc": "默认 true；提交中给 false：Esc 与遮罩不关"
+      "default": "true",
+      "doc": "Esc 与点遮罩能不能关。只有发出去就停不下来的提交才给 false，这时取消按钮也一起禁掉"
     },
     {
       "name": "role",
       "type": "'dialog' | 'alertdialog'",
       "required": false,
-      "doc": "确认、警示类用 alertdialog（读屏会立刻读出标题与说明）"
+      "default": "'dialog'",
+      "doc": "确认、警示类用 alertdialog，读屏会立刻读出标题与说明"
     },
     {
       "name": "header",
       "type": "JSX.Element",
       "required": false,
-      "doc": "换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它"
+      "doc": "换掉默认的标题行（图标、标题、说明）：标题旁要放标签、翻页、倒计时，或关于面板这种居中排版时用"
     },
     {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还）"
+      "doc": "关闭后把键盘焦点还给谁；不给时还给打开前有焦点的控件"
     },
     {
       "name": "footer",
       "type": "JSX.Element",
       "required": false,
-      "doc": "底部按钮行（右对齐）；不给就没有按钮行"
+      "doc": "底部按钮行，靠右排；先写取消，再写确认。不给就没有按钮行"
     },
     {
       "name": "footerHint",
       "type": "string",
       "required": false,
-      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里"
+      "doc": "按钮行左侧的一句话，写「确认」为什么点不了：禁用的按钮不响应悬停，提示出不来，所以写在这里"
     },
     {
       "name": "bodyScroll",
       "type": "boolean",
       "required": false,
-      "doc": "正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。"
+      "default": "true",
+      "doc": "正文是否由对话框滚动。正文已经有自己的滚动容器时给 false，标题与按钮仍固定"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐"
+      "doc": "正文。窗口矮时只有它滚，标题与按钮行不动，还有内容的一边淡出"
     }
   ],
   "DialogPanel": [
@@ -3066,95 +3642,104 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onClose",
       "type": "(reason: DialogCloseReason) => void",
       "required": true,
-      "doc": "用户想关（Esc、点遮罩）；`dismissible` 为 false 时不会调用（提交中不可关）"
+      "doc": "用户想关：按了 Esc（`escape`）或点了遮罩（`backdrop`）。提交中也会来，中断这次提交再关"
     },
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标题，也是读屏名；给了 `header` 也要写"
     },
     {
       "name": "description",
       "type": "string",
       "required": false,
-      "doc": "标题下一行说明（12 muted），也是读屏的描述"
+      "doc": "标题下一行说明，也是读屏的描述"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "标题前的图标（确认型弹窗的警示）；颜色跟 tone"
+      "doc": "标题前的图标。对话框标题前不放图标（ADR 0121）：危险由红色的确认按钮交代，出错和提醒用正文里的 `Alert`，它自带状态图标； 标题旁真要放东西（对方头像、标签）时用 `header` 已弃用，直接去掉",
+      "deprecated": true
     },
     {
       "name": "tone",
-      "type": "'default' | 'warning' | 'destructive'",
+      "type": "'neutral' | 'warning' | 'destructive' | 'default'",
       "required": false,
-      "doc": "图标语义色：warning 黄、destructive 红；默认 foreground"
+      "default": "'neutral'",
+      "doc": "只给 `icon` 上色，跟着弃用 已弃用，直接去掉；危险的确认按钮自己写 `variant=\"primary\" tone=\"destructive\"`",
+      "deprecated": true
     },
     {
       "name": "width",
       "type": "'sm' | 'md' | 'lg' | number",
       "required": false,
-      "doc": "宽：sm 420（确认）、md 480（默认，短表单）、lg 640（长表单、列表）；或点数"
+      "default": "'md'",
+      "doc": "宽：sm 420（确认）、md 480（短表单）、lg 640（长表单、列表），或点数。窗口窄时留出两侧 16 再收窄"
     },
     {
       "name": "dismissible",
       "type": "boolean",
       "required": false,
-      "doc": "默认 true；提交中给 false：Esc 与遮罩不关"
+      "default": "true",
+      "doc": "Esc 与点遮罩能不能关。只有发出去就停不下来的提交才给 false，这时取消按钮也一起禁掉"
     },
     {
       "name": "role",
       "type": "'dialog' | 'alertdialog'",
       "required": false,
-      "doc": "确认、警示类用 alertdialog（读屏会立刻读出标题与说明）"
+      "default": "'dialog'",
+      "doc": "确认、警示类用 alertdialog，读屏会立刻读出标题与说明"
     },
     {
       "name": "header",
       "type": "JSX.Element",
       "required": false,
-      "doc": "换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它"
+      "doc": "换掉默认的标题行（图标、标题、说明）：标题旁要放标签、翻页、倒计时，或关于面板这种居中排版时用"
     },
     {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还）"
+      "doc": "关闭后把键盘焦点还给谁；不给时还给打开前有焦点的控件"
     },
     {
       "name": "footer",
       "type": "JSX.Element",
       "required": false,
-      "doc": "底部按钮行（右对齐）；不给就没有按钮行"
+      "doc": "底部按钮行，靠右排；先写取消，再写确认。不给就没有按钮行"
     },
     {
       "name": "footerHint",
       "type": "string",
       "required": false,
-      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里"
+      "doc": "按钮行左侧的一句话，写「确认」为什么点不了：禁用的按钮不响应悬停，提示出不来，所以写在这里"
     },
     {
       "name": "bodyScroll",
       "type": "boolean",
       "required": false,
-      "doc": "正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。"
+      "default": "true",
+      "doc": "正文是否由对话框滚动。正文已经有自己的滚动容器时给 false，标题与按钮仍固定"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐"
+      "doc": "正文。窗口矮时只有它滚，标题与按钮行不动，还有内容的一边淡出"
     },
     {
       "name": "leave",
       "type": "Leave",
       "required": false,
-      "doc": "外层 Presence 给的退场句柄：调用方自己用 Presence 挂载时传（值在关闭期间仍要显示的场景）"
+      "doc": "外层 `Presence` 给的退场句柄，关闭时播完退场再卸载"
     }
   ],
   "Disclosure": [
@@ -3167,17 +3752,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "expanded",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "现在是不是展开着；由调用方存，内容也由调用方按它显示"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按下标题时调用，在这里切换 `expanded`"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能展开：淡到 40%，按下没有反应，不进 Tab 顺序；原因写在旁边"
     },
     {
       "name": "variant",
@@ -3202,7 +3790,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "标题前的图标或任意节点（图标 13 / 14，`muted-foreground`）"
+      "doc": "标题前的图标或任意节点（图标 14，`muted-foreground`）"
     },
     {
       "name": "count",
@@ -3241,9 +3829,16 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文"
     },
     {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "拿到标题这颗按钮的节点。`actions` 里的「清空」按完自己收走时，键盘焦点交给它：`returnFocus={() => header}`"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "class",
@@ -3276,34 +3871,46 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（间距、宽度）；左缩进由组件算，不要再写"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "展开后的内容"
     }
   ],
   "DisclosureRow": [
     {
       "name": "expanded",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "现在是不是展开着；由调用方存"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按下这一行时调用，在这里切换 `expanded`"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能展开：淡到 40%，按下没有反应，不进 Tab 顺序"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "展开的内容还在取：向读屏报忙，仍然可以按（再按一下收起）"
     },
     {
       "name": "accessibilityLabel",
@@ -3314,7 +3921,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "class",
@@ -3333,23 +3941,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "vertical",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "画竖线，隔开一行里的几组；不给是横线，撑满父容器的宽"
     },
     {
       "name": "length",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度"
+      "doc": "竖线的定长：`sm` 12（小字的元信息行）、`md` 16（按钮行），在父行里垂直居中；不给就撑满父行的高"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（外边距、self），不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在线上"
     }
   ],
   "Dock": [
@@ -3391,9 +4002,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "renderToolbar",
-      "type": "DockAreaProps['renderToolbar']",
+      "type": "(tab: DockTab, group: DockGroupSize) => JSX.Element",
       "required": false,
-      "doc": "页签栏末尾的工具栏，贴页签栏右端，不跟着页签走"
+      "doc": "页签栏末尾的工具栏，贴页签栏右端，不跟着页签走。第二个参数用来调这个组的大小：分隔条只能拖， 组的菜单里放「加宽、变窄」，只用键盘的人才调得了"
     },
     {
       "name": "renderTabBarPrefix",
@@ -3414,10 +4025,19 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "中心区域空了时显示的内容"
     },
     {
+      "name": "variant",
+      "type": "'auto' | 'split' | 'single'",
+      "required": false,
+      "default": "'auto'",
+      "doc": "怎么摆：split 一直分栏；single 不分栏，各组的页签并成一排，一次看一个面板；auto 自身宽度不足 600 时按 single 摆，宽了再分栏。 工作台传 split"
+    },
+    {
       "name": "compact",
       "type": "DockAreaProps['compact']",
       "required": false,
-      "doc": "true 时只显示一个组；默认宽度不足 600 时自动进入。工作台传 false"
+      "doc": "已弃用，用 `variant`：true 是 single，false 是 split。两个都给时以 `variant` 为准",
+      "deprecated": true,
+      "use": "variant"
     },
     {
       "name": "locked",
@@ -3458,12 +4078,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类，一般是 `flex-1`"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID"
     }
   ],
   "DockDragPreview": [
@@ -3477,20 +4099,34 @@ export const API: Record<string, ApiProp[]> = {
       "name": "label",
       "type": "string",
       "required": true,
-      "doc": "面板全称"
+      "doc": "面板全称，写在图标后面"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
+      "doc": "根节点的 testID，默认 `dock-drag-preview`",
       "default": "'dock-drag-preview'"
     }
   ],
   "DockDropIndicator": [
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类，默认撑满落点（`flex-1`）"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false,
+      "doc": "根节点的 testID，默认 `dock-drop-indicator`",
       "default": "'dock-drop-indicator'"
     }
   ],
@@ -3502,10 +4138,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "图标名或应用自己的 SVG 资源（按 token 着色）"
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "面板全称：读屏名与悬停提示"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "面板全称：读屏名与悬停提示"
+      "required": false,
+      "doc": "已弃用，用 `accessibilityLabel`；两个都给时以 `accessibilityLabel` 为准",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "selected",
@@ -3517,18 +4161,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "badge",
       "type": "TabBadge",
       "required": false,
-      "doc": "图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面"
-    },
-    {
-      "name": "testID",
-      "type": "string",
-      "required": false
+      "doc": "有事要看：图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面"
     },
     {
       "name": "onContextMenu",
       "type": "(event: ContextMenuEvent) => void",
       "required": false,
       "doc": "页签的右键菜单"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的 testID"
     }
   ],
   "DockTabs": [
@@ -3559,22 +4210,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onItemContextMenu",
       "type": "(value: T, event: ContextMenuEvent) => void",
-      "required": false
+      "required": false,
+      "doc": "右键某枚图标，报它的面板"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "整条页签栏的读屏名"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "页签栏的 testID"
     },
     {
       "name": "itemTestID",
       "type": "(value: T) => string",
-      "required": false
+      "required": false,
+      "doc": "每枚图标的 testID，参数是它的面板"
     },
     {
       "name": "groupTestID",
@@ -3659,20 +4314,22 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "数值怎么写；给了就不再自动加单位"
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true,
+      "doc": "图的名称，只给读屏"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "布局类，只在给了 labels 时用，默认 flex-1"
-    },
-    {
-      "name": "accessibilityLabel",
-      "type": "string",
-      "required": true
+      "doc": "根节点的布局类（外边距、flex）。给了 labels 时图占满容器，默认 `flex-1`；没给时尺寸用 size"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "Drawer": [
@@ -3686,39 +4343,72 @@ export const API: Record<string, ApiProp[]> = {
       "name": "room",
       "type": "number",
       "required": false,
-      "doc": "所在区域的宽度（调用方量好传进来）；0 表示还没量到",
-      "default": "0"
+      "default": "0",
+      "doc": "所在区域的宽度，调用方量好传进来；0 表示还没量到"
     },
     {
       "name": "onWidthChange",
       "type": "(width: number) => void",
-      "required": false
+      "required": false,
+      "doc": "用户改了宽度：拖左缘松手时，或焦点停在左缘按左右方向键（每次 16）。把新宽度存下来，再从 `width` 传回来。 不给就不能改宽，左缘没有把手"
     },
     {
       "name": "minWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "default": "480",
+      "doc": "最窄多少"
     },
     {
       "name": "pageMin",
       "type": "number",
       "required": false,
+      "default": "360",
       "doc": "左侧至少给页面留的宽度"
     },
     {
       "name": "handleAccessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "default": "'调整宽度'",
+      "doc": "拖宽把手的读屏名"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏对这块面的称呼。不给时用里面 DrawerHeader 的标题"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "default": "true",
+      "doc": "打开时把键盘焦点移进抽屉：里面有输入框进第一个输入框，没有就落在抽屉这块面上。页面一进来就开着的抽屉给 false"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => ViewRef | undefined",
+      "required": false,
+      "doc": "收起时焦点还在抽屉里，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上"
+    },
+    {
+      "name": "level",
+      "type": "number",
+      "required": false,
+      "doc": "现在是第几层，从 1 数。进下一层、返回上一层时焦点重新交给抽屉，读屏读新一层的标题；只有一层时不用给"
     },
     {
       "name": "leave",
       "type": "Leave",
-      "required": false
+      "required": false,
+      "doc": "外面 `Presence` 给的退场句柄：给了，收起时先滑出再卸载"
     },
     {
       "name": "surfaceRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "抽屉面板的节点，要量它、往里滚动时用"
     },
     {
       "name": "onDismiss",
@@ -3729,12 +4419,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的标识；拖宽把手是 `<testID>-grip`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "抽屉里的内容：DrawerHeader，加一块自己滚动的正文"
     }
   ],
   "DrawerHeader": [
@@ -3765,22 +4457,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "actions",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "翻页和关闭之前的操作，按 sm 档放 Button、IconButton"
     },
     {
       "name": "stepper",
       "type": "DrawerStepper",
-      "required": false
+      "required": false,
+      "doc": "上一条、下一条两个箭头，悬停提示里写 ⌥↑、⌥↓，按键由调用方绑"
     },
     {
       "name": "closeLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "关闭钮的读屏名与悬停提示"
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按了关闭：收起整个抽屉，多级时整栈一起收"
     },
     {
       "name": "testID",
@@ -3812,12 +4508,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "align",
       "type": "'start' | 'center' | 'end'",
       "required": false,
-      "doc": "与触发器对齐，默认 end：这些菜单都在窗口右侧，靠右不出界"
+      "doc": "与触发器对齐，默认 end：这类菜单多在窗口右侧，靠右不出界；触发器在左边时给 start"
     },
     {
       "name": "offset",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "菜单离触发器多远，默认 4（手机 6）"
     },
     {
       "name": "openOnHover",
@@ -3847,6 +4544,13 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "EmptyState": [
     {
+      "name": "variant",
+      "type": "'block' | 'inline'",
+      "required": false,
+      "default": "'block'",
+      "doc": "`block`：一整块，图标或插画、标题、说明、动作；`inline`：只有一行小字的标题，用在旁边还有别的内容的分区里"
+    },
+    {
       "name": "icon",
       "type": "IconName | ImageAsset",
       "required": false,
@@ -3856,13 +4560,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "iconSize",
       "type": "number",
       "required": false,
-      "doc": "图标边长，缺省随 size 档（sm 20、md 28；触屏 28、40）"
+      "doc": "图标边长，缺省 20；触屏随 size，sm 28、md 40"
     },
     {
       "name": "illustration",
       "type": "JSX.Element",
       "required": false,
-      "doc": "插画：代替图标徽记放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon"
+      "doc": "插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon"
     },
     {
       "name": "art",
@@ -3873,55 +4577,71 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "什么空了（「暂无会话」）；`inline` 只显示它"
     },
     {
       "name": "description",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "标题下面一句：下一步做什么，或什么时候会有内容"
     },
     {
       "name": "action",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "说明下面的动作，一颗按钮（「清空筛选」「重试」）"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "用键盘按了动作、按钮跟着换走时，焦点交给谁：换上来的内容，或者「筛选」钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；图标、插画是 `${testID}-icon`、`${testID}-art`、`${testID}-illustration`"
     },
     {
       "name": "size",
-      "type": "'inline' | 'sm' | 'md'",
+      "type": "'sm' | 'md' | 'inline'",
       "required": false,
-      "doc": "md 整页（默认，撑满、上下等距居中）；sm 放在右栏分区、浮层、列表里——不撑满、边距小一档，图标块小一档。inline 只显示一行标题，放在还有其它内容的列表分区"
+      "default": "'md'",
+      "doc": "`md` 撑满父容器、上下等距居中，给整页和主内容区；`sm` 不撑满、边距小一档，给右栏分区、浮层、列表。 `inline` 是旧写法，改用 `variant=\"inline\"`"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（外边距、伸缩）"
     }
   ],
   "Enter": [
     {
       "name": "spec",
       "type": "MotionSpec",
-      "required": true
+      "required": true,
+      "doc": "挂载时播的那一段，取 `MOTION` 里的配方"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "跟着这一段入场的内容"
     }
   ],
   "Field": [
@@ -3947,7 +4667,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "error",
       "type": "string | null",
       "required": false,
-      "doc": "错误文字：警示图标 + 红字，不只靠控件的红边（HIG：不只靠颜色）；空串 / undefined 不显示"
+      "doc": "错误文字，写清哪里不对、怎么改；空串 / undefined 不显示。里面的输入框、搜索框、时间框和选择框没写 `invalid` 时跟着描红边， 并向读屏报「无效」和这句话；一个字段里有几个控件、只错了一个时，对的那个写 `invalid={false}`"
     },
     {
       "name": "labelAccessory",
@@ -3965,7 +4685,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "orientation",
       "type": "'vertical' | 'horizontal'",
       "required": false,
-      "doc": "vertical（默认）：标签在上，表单与右栏 horizontal：标签在左定宽（默认 96）。手机放不下 160pt 控件时标签移到上方"
+      "doc": "vertical（默认）：标签在上，表单与右栏 horizontal：标签在左定宽（默认 96）。窄到标签旁边放不下 160 宽的控件时，标签自动移到上方"
     },
     {
       "name": "labelWidth",
@@ -3983,7 +4703,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt）"
+      "doc": "标签字号。sm：右栏、浮层里，桌面 12；md（默认）：对话框、设置页，桌面 13"
     },
     {
       "name": "labelWeight",
@@ -4000,35 +4720,48 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（宽、外边距、flex）"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "控件，只放一个。TextField、SelectTrigger 这些会自己取标签、说明、错误给读屏"
     }
   ],
   "FilterBar": [
     {
       "name": "fields",
       "type": "FilterField[]",
-      "required": true
+      "required": true,
+      "doc": "能筛的字段，按顺序排；text、int 并进关键词框（`chip: true` 的除外），其余各一枚芯片"
     },
     {
       "name": "values",
       "type": "FilterValues",
-      "required": true
+      "required": true,
+      "doc": "生效的条件：字段 key 到字符串值，多选逗号拼接，区间写 `start,end`；没有的键就是没筛"
     },
     {
       "name": "onChange",
       "type": "(values: FilterValues) => void",
-      "required": true
+      "required": true,
+      "doc": "任何一个条件变了就调，给出整份新的 values"
+    },
+    {
+      "name": "variant",
+      "type": "'inline' | 'collapsed'",
+      "required": false,
+      "doc": "inline（默认）平铺字段，放不下的芯片收进「更多」；collapsed 用两步选择器添加条件，只显示生效的条件。 两种都可以带关键词搜索。创建时读一次"
     },
     {
       "name": "mode",
       "type": "'inline' | 'collapsed'",
       "required": false,
-      "doc": "inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。 两种模式都可提供关键词搜索。模式在创建时读取。"
+      "doc": "已弃用，改用 `variant`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant"
     },
     {
       "name": "sidebar",
@@ -4046,17 +4779,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "keywordField",
       "type": "string",
       "required": false,
-      "doc": "关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。"
+      "doc": "关键词框选中的字段，由调用方保存。collapsed 还需提供 onKeywordField 才显示关键词框。"
     },
     {
       "name": "onKeywordField",
       "type": "(key: string) => void",
-      "required": false
+      "required": false,
+      "doc": "换了搜哪个字段时调"
     },
     {
       "name": "keywordRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到关键词输入框（⌘F 把焦点放进去用）"
     },
     {
       "name": "memoryKey",
@@ -4067,22 +4802,34 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onRefresh",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "给了就出刷新按钮"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "正在刷新：刷新按钮转圈、按了没反应"
     },
     {
       "name": "refreshing",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "已弃用，改用 `loading`；两个都给时以 loading 为准。",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "onClear",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "给了就出「清空筛选」（平铺时是行尾的重置钮），回到哪组默认值由调用方定"
     },
     {
       "name": "leading",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "最左边的内容（分段、标题），在关键词框前面"
     },
     {
       "name": "controls",
@@ -4107,7 +4854,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "field",
       "type": "FilterField",
-      "required": true
+      "required": true,
+      "doc": "筛哪个字段、怎么选：类型定编辑器，options 给选项"
     },
     {
       "name": "value",
@@ -4118,22 +4866,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "编辑器浮层是否开着，由调用方管：一排芯片同时只开一个"
     },
     {
       "name": "onOpenChange",
       "type": "(open: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "点芯片、点外面、按 Esc 时调"
     },
     {
       "name": "onChange",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "编辑器里改了值就调；清空成没有值时给 undefined"
     },
     {
       "name": "onRemove",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点 ×、焦点在芯片上按 Backspace / Delete 时调"
     },
     {
       "name": "size",
@@ -4159,6 +4911,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options`"
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "芯片本体的 ref：调用方要把键盘焦点交回它时用（旁边一枚收走后）"
     }
   ],
   "FixedTextField": [
@@ -4177,12 +4935,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "defaultValue",
       "type": "FixedTextValue",
-      "required": false
+      "required": false,
+      "doc": "不受控时的初值"
     },
     {
       "name": "onChange",
       "type": "(value: FixedTextValue) => void",
-      "required": false
+      "required": false,
+      "doc": "前后两段的字变了时调用"
     },
     {
       "name": "onSubmit",
@@ -4194,7 +4954,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "placeholder",
       "type": "string",
       "required": false,
-      "doc": "两段都空时跟在固定文字后面的提示"
+      "doc": "两段都空时跟在固定文字后面的提示；不算读屏名"
     },
     {
       "name": "maxLength",
@@ -4218,22 +4978,25 @@ export const API: Record<string, ApiProp[]> = {
       "name": "readOnly",
       "type": "boolean",
       "required": false,
-      "doc": "不可编辑，仍可选中和复制整句"
+      "doc": "只读，和 TextField 一样：去掉描边、填写底和占位字，字不变淡，仍可选中和复制整句；两段都空时写「未填写」"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "现在还不能填：整个框降到 40%，不进 Tab 顺序。原因写在旁边"
     },
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "填错了：描边换红色，读屏报「无效」。怎么改写在外面 `Field` 的 error 里；不写时跟着那条 error，同一个字段里没错的那个写 false"
     },
     {
       "name": "autoFocus",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出现时就把光标放进来"
     },
     {
       "name": "size",
@@ -4251,22 +5014,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在编辑区上；外框是 `${testID}-box`，固定文字是 `${testID}-fixed`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名。放在 `Field` 里时读它的标签，可以不给；两样都没有时开发环境会在控制台提醒"
     },
     {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "得到焦点时调用"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "失去焦点时调用，适合在这时校验"
     }
   ],
   "FloatingLayer": [
@@ -4277,47 +5044,68 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "原生选区、点或视图锚点（自动避边），或距窗口左、下缘的停靠位置"
     },
     {
-      "name": "surface",
-      "type": "'glass' | 'panel' | 'compact'",
+      "name": "variant",
+      "type": "FloatingLayerVariant",
       "required": false,
-      "doc": "glass 通知卡；panel 不透明的操作面板；compact 单个选区操作"
+      "default": "'glass'",
+      "doc": "面的结构：glass 通知卡（桌面实底、手机玻璃）；panel 不透明的操作面板，圆角和投影同对话框；compact 单个选区操作，小圆角，只淡入淡出。"
+    },
+    {
+      "name": "surface",
+      "type": "FloatingLayerVariant",
+      "required": false,
+      "doc": "旧名，改用 `variant`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant",
+      "default": "'glass'"
     },
     {
       "name": "leave",
       "type": "Leave",
       "required": true,
-      "doc": "与 Presence 共用退场生命周期"
+      "doc": "外层 `Presence` 给的退场句柄：播完退场才卸载"
     },
     {
       "name": "onCancel",
       "type": "() => void",
       "required": false,
-      "doc": "只在传入时监听；来电卡不接管 Esc 或点外事件"
+      "doc": "按了 Esc。只在传入时监听；来电卡不接管 Esc 或点外事件"
     },
     {
       "name": "onPressOutside",
       "type": "(event: { pagePosition: Point }) => void",
-      "required": false
+      "required": false,
+      "doc": "点了浮层外面。只在传入时监听"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => ViewRef | undefined",
+      "required": false,
+      "doc": "收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏对浮层的称呼"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（内边距、宽度）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "浮层里的内容"
     }
   ],
   "FocusRegion": [
@@ -4325,34 +5113,37 @@ export const API: Record<string, ApiProp[]> = {
       "name": "id",
       "type": "string",
       "required": true,
-      "doc": "区域的身份（同一时刻激活的区域里唯一；保活隐藏的页面可以有同名的）"
+      "doc": "区域的名字，同时显示着的区域之间不能重名；保活隐藏的页面里可以有同名的"
     },
     {
       "name": "order",
       "type": "number",
       "required": true,
-      "doc": "F6 的先后（小的在前）"
+      "doc": "F6 走到它的先后，小的在前；可以写小数，插在两个区域中间"
     },
     {
       "name": "entry",
       "type": "FocusEntry",
       "required": true,
-      "doc": "进区域时焦点落在哪（当前页的导航项、选中的分段、第一个示例的页签）"
+      "doc": "按 F6 进来时焦点落在哪：返回一个把焦点送过去的函数（当前页的导航项、选中的分段）；现在没有可落的地方就返回 null，F6 跳过它"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "这个区域的内容"
     }
   ],
   "FormActions": [
@@ -4371,13 +5162,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "submitTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "提交按钮的测试标识"
     },
     {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "提交中：提交按钮转圈，两个按钮都不可点"
+      "doc": "提交中：提交按钮转圈、忽略按下，焦点留在原处。取消照常能点，按下走 onCancel，由调用方停下这次提交；停不下来的给 cancelDisabled"
     },
     {
       "name": "submitDisabled",
@@ -4389,7 +5181,9 @@ export const API: Record<string, ApiProp[]> = {
       "name": "busy",
       "type": "boolean",
       "required": false,
-      "doc": "两个按钮都禁用（保存中、但不想转圈时）"
+      "doc": "已弃用，用 loading",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "quietWhenDisabled",
@@ -4398,10 +5192,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "提交不可点时用 secondary 外观、可点时才是主色（嵌在输入框底栏里的表单：空着或没改动时不抢眼）"
     },
     {
+      "name": "tone",
+      "type": "'destructive'",
+      "required": false,
+      "doc": "提交是删除、驳回这类不可逆动作：浅红底红字"
+    },
+    {
       "name": "destructive",
       "type": "boolean",
       "required": false,
-      "doc": "提交是删除、驳回这类不可逆动作：红色主按钮"
+      "doc": "已弃用，用 tone=\"destructive\"",
+      "deprecated": true,
+      "use": "tone=\"destructive\""
     },
     {
       "name": "onCancel",
@@ -4418,13 +5220,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "cancelTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "取消按钮的测试标识"
     },
     {
       "name": "cancelDisabled",
       "type": "boolean",
       "required": false,
-      "doc": "只禁取消（没有改动时取消无意义）"
+      "doc": "只禁取消：没有改动时取消无意义；或者提交发出去就停不下来，放开会让人以为取消成功了"
     },
     {
       "name": "hint",
@@ -4448,34 +5251,40 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（外边距、宽）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行上"
     }
   ],
   "FormGroup": [
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整组上；卡是 `${testID}-card`"
     },
     {
       "name": "title",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "卡上面的小标题，写这一组管的事（「通知」）"
     },
     {
       "name": "hint",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "卡下面的一句说明，说整组都适用的事（「改了即生效」）；只说一行的写在那一行的 description"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "一行一个 `FormRow`，行间的细线自动画，末行没有"
     }
   ],
   "FormPane": [
@@ -4484,7 +5293,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "FormPaneVariant",
       "required": false,
       "default": "'page'",
-      "doc": ""
+      "doc": "drawer：抽屉里的表单，字段靠左、间距紧；page：整页表单，字段与按钮行收成同一列居中"
     },
     {
       "name": "header",
@@ -4527,128 +5336,149 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行上；行下的线是 `${testID}-line`，高亮层是 `${testID}-highlight`"
     },
     {
       "name": "label",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "左边的标签（设置项的名字）。行尾控件的读屏名写同一句，TextField 自动读它"
     },
     {
       "name": "description",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "标签下面的灰字说明；有 error 时让给 error"
     },
     {
       "name": "detail",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "控件左边的只读值（「agent@example.com」），也可以单独用"
     },
     {
       "name": "trailing",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "行尾的控件：开关、选择框、输入框、按钮。放两个以上时自己包一行，间距 12"
     },
     {
       "name": "content",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "占满整行的内容（预览卡、色点），画在标签和说明下面；给了它，detail、trailing、error 不显示"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "只有 content、没有 label 时必须给：这块内容的读屏名"
     },
     {
       "name": "error",
       "type": "string | null",
-      "required": false
+      "required": false,
+      "doc": "错误文字，换掉 description 的位置；行尾的输入框、选择框没写 `invalid` 时跟着描红边"
     },
     {
       "name": "errorTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "错误文字的 testID"
     },
     {
       "name": "required",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "必填：标签前一个红星"
     },
     {
       "name": "highlighted",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "叠一层高亮底，用来指给人看「就是这一项」（从别处跳过来时）；何时去掉由调用方定"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到这一行的视图，用来滚动到它"
     }
   ],
   "GrowMenu": [
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "菜单开着没有"
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "收起菜单：选了一项、点外面、按 Esc 或 Tab"
     },
     {
       "name": "items",
       "type": "readonly GrowMenuEntry[]",
-      "required": true
+      "required": true,
+      "doc": "菜单的内容。带 `submenu` 的在桌面从右侧弹出，手机上原地展开；组标题写 `type: 'heading'`，分隔线写 `type: 'separator'`"
     },
     {
       "name": "footer",
       "type": "JSX.Element",
       "required": false,
-      "doc": "面板底部那一行：与触发行同一个位置、同一个内容，按下收起（向上长时用；向下展开时不给）"
+      "doc": "面板底部那一行，用 `GrowMenuFooter` 或 `GrowMenuTrigger` 的 `variant=\"footer\"`：和触发行同位同内容，按下收起。向下展开时不给"
     },
     {
       "name": "left",
       "type": "number",
       "required": false,
-      "doc": "面板在窗口里的位置与宽度。向上长（侧栏底部的账号行）：给 left + bottom，底边对齐触发行； 向下展开（工具栏右侧的坐席入口，ADR 0028）：给 top + right，顶边落在触发器下方、右缘对齐触发器，子菜单改从面板左侧弹出"
+      "doc": "面板左缘离窗口左边的距离。向上长时和 `bottom` 一起给，底边对齐触发行"
     },
     {
       "name": "bottom",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "面板底边离窗口底的距离"
     },
     {
       "name": "top",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "面板顶边离窗口顶的距离。向下展开时和 `right` 一起给，子菜单改从左侧弹出"
     },
     {
       "name": "right",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "面板右缘离窗口右边的距离"
     },
     {
       "name": "width",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "面板的宽"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "面板的 testID；内容区是 `${testID}-content`，滚动区是 `${testID}-scroll`，侧边子菜单是 `${testID}-submenu`"
     },
     {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起后把键盘焦点交还的触发元素（WCAG 2.4.3：焦点回到触发点，与 DropdownMenu 一致）"
+      "doc": "收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3）"
     },
     {
       "name": "focusFirst",
       "type": "boolean",
       "required": false,
-      "doc": "打开后把焦点放到第一个可用行（显示当前行）：键盘（Enter / Space，`PressEvent.clickCount === 0`）打开时给 true， 同 DropdownMenu；指针打开时不给，macOS 菜单不预先高亮（2026-11-27 组件交互复评：键盘打开后看不到当前行）"
+      "default": "false",
+      "doc": "打开后把焦点放到第一个能选的行上。键盘打开时（`PressEvent.clickCount === 0`）给 true；指针打开时不给，菜单先不亮哪一行"
     }
   ],
   "GrowMenuFooter": [
@@ -4656,137 +5486,196 @@ export const API: Record<string, ApiProp[]> = {
       "name": "leading",
       "type": "JSX.Element",
       "required": true,
-      "doc": "行首：和触发行同一个头像 / 图标（28）"
+      "doc": "行首，和触发行同一个头像或图标，28 以内；中心和上面各行的图标在同一条竖线上"
     },
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "名字"
     },
     {
       "name": "subtitle",
       "type": "PartedText",
       "required": false,
-      "doc": "副行（状态与时长）；几段时传数组，段间画分隔圆点"
+      "doc": "名字下面一行（状态与时长）；几段时传数组，段间画分隔圆点"
     },
     {
       "name": "subtitleTone",
-      "type": "'muted' | 'warning'",
+      "type": "'neutral' | 'warning' | 'muted'",
       "required": false,
-      "doc": "副行的语气：warning 是连接中断这类要注意的状态"
+      "default": "'neutral'",
+      "doc": "那一行的语气，`warning` 是连接中断这类要留意的。`muted` 是 neutral 的旧名"
     },
     {
       "name": "onPress",
       "type": "() => void",
       "required": true,
-      "doc": "按下收起菜单"
+      "doc": "按下：收起菜单"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名，要带上看得见的名字；不给用 `title` 和下面那一行"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整行的 testID；悬停和焦点的那块底是 `${testID}-feedback`"
     }
   ],
   "GrowMenuTrigger": [
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，必须给；要带上看得见的字（「切换状态，在线」）"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": false,
+      "doc": "已弃用，用 `accessibilityLabel`：这个名字看不见，只给读屏",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "expanded",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "它打开的菜单开着没有：开着时按下的底一直亮着"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'footer'",
+      "required": false,
+      "default": "'default'",
+      "doc": "`footer` 是放在 `GrowMenu` 底部的收起行：左内缩 12，不带自己的圆角底，焦点提示四边内缩 4"
     },
     {
       "name": "footer",
       "type": "boolean",
       "required": false,
-      "doc": "菜单内的收起行，焦点提示左右各内缩 4pt、上下各 4pt。"
+      "doc": "已弃用，用 `variant=\"footer\"`",
+      "deprecated": true,
+      "use": "variant=\"footer\""
     },
     {
       "name": "inset",
       "type": "number",
       "required": false,
-      "doc": "内容左内缩，触发行默认 4pt，菜单底行默认 12pt（行区内缩 4 + 行内边距 8）。原地展开时可传触发内容的实际偏移。"
+      "doc": "内容的左内缩。触发行默认 4，收起行默认 12；原地展开时传触发内容的实际偏移，打开时字不挪位"
     },
     {
       "name": "size",
       "type": "'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "sm 28 紧凑入口、md 32 侧栏行、lg 36（图标栏的格：菜单底行与 36 格同高同心）"
+      "default": "'sm'",
+      "doc": "sm 28 紧凑的入口、md 32 侧栏行、lg 36 图标栏的格；手机上都是 44"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "按不动：整行变淡，读屏报不可用"
     },
     {
       "name": "onPress",
       "type": "(event: PressEvent) => void",
-      "required": true
+      "required": true,
+      "doc": "按下。`event.clickCount === 0` 是键盘按的，这时给菜单 `focusFirst`"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到触发行：量位置、收起后归还焦点"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "触发行的 testID；`variant=\"footer\"` 时那块底是 `${testID}-feedback`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "自定义状态点、文字、计时和箭头；不额外包 Text"
+      "doc": "状态点、文字、计时和箭头，横向排开；触发行和收起行给同一份"
     }
   ],
   "HelpTip": [
     {
       "name": "text",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "说明文字，也是读屏名"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（外边距），不改颜色和尺寸"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "Highlight": [
     {
       "name": "text",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "原文，照原样显示，大小写不变"
     },
     {
       "name": "keyword",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "要找的字，直接接搜索框的值：不分大小写，每一处命中都高亮；空串或不给时整行没有高亮"
     },
     {
       "name": "lines",
       "type": "1 | 2",
       "required": false,
-      "doc": "最多显示的行数，默认 1 行。"
+      "default": "1",
+      "doc": "最多显示几行"
     },
     {
       "name": "showFullText",
       "type": "boolean",
       "required": false,
-      "doc": "文字截断时，悬停显示全文。已有整行预览时无需开启。"
+      "default": "true",
+      "doc": "文字截断时，悬停显示全文。所在的行自己会弹出整条预览时传 false。"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "整行文字的类：字号、颜色、字重和布局。命中段的颜色、字重由组件定，字重按这里写的加一档"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行文字上"
     }
   ],
   "HoverPreview": [
@@ -4800,35 +5689,41 @@ export const API: Record<string, ApiProp[]> = {
       "name": "placement",
       "type": "PopoverPlacement",
       "required": false,
-      "default": "'bottom'"
+      "default": "'bottom'",
+      "doc": "开在触发区的哪一边"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "预览的读屏名（「客户资料预览」）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "预览的内容，只给看，不放要填的东西"
     }
   ],
   "Icon": [
     {
       "name": "name",
       "type": "IconName",
-      "required": true
+      "required": true,
+      "doc": "图标名"
     },
     {
       "name": "size",
       "type": "number",
       "required": false,
-      "default": "16"
+      "default": "16",
+      "doc": "边长。手机上小图标画大一档：10 画成 12，12 画成 14，13 到 16 画成 16，更大的不变"
     },
     {
       "name": "color",
@@ -4840,25 +5735,29 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（外边距）；颜色用 `color`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名。图标旁边已经有同样意思的字就不给，读屏会跳过它"
     }
   ],
   "IconBadge": [
     {
       "name": "icon",
       "type": "IconName | IconRender",
-      "required": true
+      "required": true,
+      "doc": "图标名；库里没有的图标给一个函数，它拿到该用的尺寸和颜色"
     },
     {
       "name": "tone",
       "type": "IconBadgeTone",
       "required": false,
-      "default": "'neutral'"
+      "default": "'neutral'",
+      "doc": "颜色只表达状态：中性灰底，或成功、警告、危险的淡底"
     },
     {
       "name": "size",
@@ -4870,23 +5769,34 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "round",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "圆形底座（来电、系统消息的头像位）；不给是圆角方块"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名。和文字并排时是装饰，不用给；图标单独表达意思时才给"
     },
     {
       "name": "label",
       "type": "string",
       "required": false,
-      "doc": "与文字并排时作装饰；独立表达含义时给读屏名"
+      "doc": "已弃用，改用 `accessibilityLabel`（component-standard §1：`label` 只叫看得见的字）；两个都给时以 `accessibilityLabel` 为准",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（外边距、定位），不改颜色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "IconButton": [
@@ -4918,7 +5828,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "pressed",
       "type": "boolean",
       "required": false,
-      "doc": "按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效）"
+      "doc": "按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效）"
     },
     {
       "name": "pressedIcon",
@@ -4935,7 +5845,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip`"
     },
     {
       "name": "loading",
@@ -4952,7 +5863,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "iconColor",
       "type": "ColorToken",
-      "required": false
+      "required": false,
+      "doc": "图标的颜色，给了就一直是它；不给时跟着 `variant` 和按下状态走"
     },
     {
       "name": "onPress",
@@ -4963,13 +5875,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "dot",
       "type": "boolean",
       "required": false,
-      "doc": "右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge"
+      "doc": "右上角 6pt 的提示点（有新结果待看，如导出完成），和图标隔一圈钮自己的底；`2xs` 上 4pt。不带数字，数字用 Badge"
     },
     {
       "name": "size",
@@ -4982,22 +5895,31 @@ export const API: Record<string, ApiProp[]> = {
       "name": "focusable",
       "type": "boolean",
       "required": false,
-      "doc": "不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮）"
+      "doc": "给 false 就不进 Tab 顺序：工具栏里由方向键走的项、悬停才出现的钮"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到这个按钮的节点，用来把焦点交还给它"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点"
     },
     {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "得到焦点时调用"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "失去焦点时调用"
     },
     {
       "name": "variant",
@@ -5027,51 +5949,79 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "InlineAction": [
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名。不给就读里面的字；给的话要包含看得见的字，同一组里不要重名"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "读屏名；内容可以有分段字重与外部字阶"
+      "required": false,
+      "doc": "旧写法，效果一样 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "tooltip",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "悬停时的说明；键盘走到时，macOS 上不出，别的平台也出"
+    },
+    {
+      "name": "tone",
+      "type": "'neutral' | 'quiet' | 'brand'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "字色，悬停加下划线，按下换一档。neutral 是正文色，quiet 是次要色，brand 是品牌链接色。 里面的文字不要再写颜色类：自己写了颜色的字，按下时不会跟着变"
     },
     {
       "name": "padded",
       "type": "boolean",
       "required": false,
-      "doc": "默认左右各 6pt 底色内边距、向外挂出（文字与上下文字对齐）；整块自己排版时关闭"
+      "doc": "默认左右各 6pt 点击区、向外挂出（文字与上下文字对齐）；整块自己排版时关闭"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能用：整体淡到 40%，按下没有反应；原因写在旁边"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "按下时调用"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类；里面有图标时用它排成一行"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到这个按钮的节点，用来把焦点交给它"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "可按的内容：文字，可以带图标"
     }
   ],
   "InlineLink": [
@@ -5090,45 +6040,76 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onOpen",
       "type": "(href: string) => void",
-      "required": true
+      "required": true,
+      "doc": "按下时调用，参数是 `href`；在这里打开浏览器或应用里的页面"
     },
     {
       "name": "tone",
       "type": "'brand' | 'neutral' | 'inverse'",
       "required": false,
-      "doc": "默认品牌链接色；次要资料用正文色，品牌实底用反色，始终保留下划线"
+      "default": "'brand'",
+      "doc": "字色。brand 是品牌链接色；次要资料用 neutral。都带下划线，悬停时字色换成正文色 （`'inverse'` 是旧写法，已弃用，改用 `surface=\"inverse\"`，效果一样）"
+    },
+    {
+      "name": "surface",
+      "type": "'default' | 'inverse'",
+      "required": false,
+      "default": "'default'",
+      "doc": "放在哪种底上。`inverse` 是主色底（`bg-primary`）：字用 `primary-foreground`，悬停时下划线加粗，按下时底色深一档"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "字号和布局类；颜色用 `tone`、`surface` 选"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "Kbd": [
     {
       "name": "children",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "键名，用 macOS 符号；一个组合写在一枚键帽里（⇧⌘E）"
     },
     {
-      "name": "testID",
-      "type": "string",
-      "required": false
+      "name": "variant",
+      "type": "KbdVariant",
+      "required": false,
+      "default": "'outlined'",
+      "doc": "`outlined` 是 1pt 细边。`plain` 没有边，放在自己已经有边界的控件里（搜索框右端）"
+    },
+    {
+      "name": "surface",
+      "type": "'default' | 'inverse' | 'raised' | 'chrome'",
+      "required": false,
+      "default": "'default'",
+      "doc": "放在哪种底上。`default` 是页面、卡片和浮层。`inverse` 是主色实底，边和字用按钮的前景色，不铺底。 `raised` 是浮起的键帽，高 24，自己带卡片底和近影。`chrome` 用在铺着半透明底、悬停和按下还会再加深的控件里 （CommandTrigger），字深一档，底最深时也读得清"
     },
     {
       "name": "bare",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "旧写法，效果和 `variant=\"plain\"` 一样 已弃用，用 `variant=\"plain\"`",
+      "deprecated": true,
+      "use": "variant=\"plain\""
     },
     {
-      "name": "surface",
-      "type": "'default' | 'inverse' | 'raised'",
-      "required": false
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在键帽上"
     }
   ],
   "KeywordSearch": [
@@ -5147,23 +6128,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onField",
       "type": "(key: string) => void",
-      "required": true
+      "required": true,
+      "doc": "换了搜哪个字段时调；焦点随后回到输入框"
     },
     {
       "name": "values",
       "type": "FilterValues",
-      "required": true
+      "required": true,
+      "doc": "生效的条件，同 FilterBar 的 values；选中字段的值显示在框里"
     },
     {
       "name": "onSearch",
       "type": "(values: FilterValues) => void",
       "required": true,
-      "doc": "回车、清空时：文本字段只保留选中的那一个"
+      "doc": "回车、清空时调，给出整份新的 values：文本字段只保留选中的那一个"
     },
     {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到输入框（⌘F 把焦点放进去用）"
     },
     {
       "name": "compact",
@@ -5176,28 +6160,44 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "options",
       "type": "readonly LanguageOption<T>[]",
-      "required": true
+      "required": true,
+      "doc": "可选的语言，按显示顺序。放得下就横排，每张至少 128 宽；放不下排成两列"
     },
     {
       "name": "value",
       "type": "T",
-      "required": true
+      "required": true,
+      "doc": "选中的语言，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: T) => void",
-      "required": true
+      "required": true,
+      "doc": "选中另一张卡时调用；换界面语言由调用方做"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "整组的读屏名"
+      "doc": "整组的读屏名（「界面语言」）"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（宽、外边距），默认撑满"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在组上；每张卡是 `${testID}-${value}`"
     }
   ],
   "LineChart": [
@@ -5210,7 +6210,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "series",
       "type": "readonly LineSeries[]",
-      "required": true
+      "required": true,
+      "doc": "几条线，按顺序画、按顺序列进图例"
     },
     {
       "name": "area",
@@ -5258,12 +6259,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "describe",
       "type": "(index: number) => string",
       "required": true,
-      "doc": "读屏里每一格的说法；整张图读成「名称：第一格；第二格…」"
+      "doc": "读屏里每一格的说法；整张图读成「名称：第一格；第二格…」。从画图的同一份数据取，空的说「还没有数据」"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "图的名称，只给读屏"
     },
     {
       "name": "onActiveChange",
@@ -5280,25 +6282,48 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；绘图区是 `${testID}-plot`，横轴标签是 `${testID}-label-0`"
+    }
+  ],
+  "LinkedText": [
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "段落的内容：文字和 `InlineLink` 混着写"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "段落的字号、颜色和布局类"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "ListActionRow": [
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标题，单行；放不下时截断，悬停看全文"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点整行、在行上按空格或回车（行尾操作除外）"
     },
     {
       "name": "action",
       "type": "JSX.Element",
       "required": true,
-      "doc": "行尾的独立操作（删除、移除）：一般是 `IconButton size=\"xs\"`；和行本体并排，不套在行按钮里"
+      "doc": "行尾的独立操作（删除、移除）：一般是 `IconButton size=\"xs\"`，读屏名带上是哪一行（「删除 有效会话」）；和行本体并排，不套在行按钮里"
     },
     {
       "name": "size",
@@ -5310,12 +6335,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "selected",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "现在用着的这一项：铺 selected-tint 底，读屏念「已选中」"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：标题降到 40%，不进 Tab 序列；行尾操作按它自己的 disabled"
     },
     {
       "name": "accessibilityLabel",
@@ -5326,30 +6353,41 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "给行本体（按下、读屏、焦点都在它上面）"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局类"
+      "doc": "整行外层的布局类，不改颜色"
     }
   ],
   "ListBox": [
     {
+      "name": "variant",
+      "type": "'plain' | 'framed'",
+      "required": false,
+      "default": "'plain'",
+      "doc": "plain 不画框，放在侧栏、浮层、滚动区里；framed 画 1pt 的边，圆角和卡片一样，行和框的圆角同心"
+    },
+    {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "外层的布局类（宽、外边距）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "外层的测试标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "一组 ListRow 或 ListActionRow"
     }
   ],
   "ListPreview": [
@@ -5369,7 +6407,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "time",
       "type": "string",
       "required": false,
-      "doc": "首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分）"
+      "doc": "首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分）。行尾操作浮出来时它淡掉，不和按钮叠在一起"
     },
     {
       "name": "timeTooltip",
@@ -5450,7 +6488,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "footer",
       "type": "JSX.Element",
       "required": false,
-      "doc": "自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。"
+      "doc": "自适应高度的复合行底部信息，例如标签、快捷键，离上面的内容 4。行尾操作与它的最后一行并排，悬停和聚焦都不会改变上方正文的可用宽度"
     },
     {
       "name": "leading",
@@ -5462,7 +6500,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "JSX.Element",
       "required": false,
-      "doc": "勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内"
+      "doc": "计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内。只能选一个的勾用 `checked`"
     },
     {
       "name": "trailingWidth",
@@ -5472,16 +6510,23 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "trailing 那条 lane 的宽"
     },
     {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "doc": "只能选一个的列表：选中的那行给 true，行尾打勾（14，占 16 宽的一列，在 trailing 右边）；其余行给 false，这一列照样留着，换选时文字不挪。 要铺底再给 `selected`。能选几个的不用它，把 `CheckMark` 放进 leading"
+    },
+    {
       "name": "actions",
       "type": "JSX.Element",
       "required": false,
-      "doc": "独立操作（编辑、删除、排序）：一般是 `IconButton`。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下"
+      "doc": "独立操作（编辑、删除、排序）：一般是 `IconButton`，读屏名带上是哪一行（「删除 有效会话」）。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled`"
     },
     {
       "name": "revealActions",
       "type": "'hover' | 'always'",
       "required": false,
-      "doc": "桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显"
+      "default": "'hover'",
+      "doc": "桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在"
     },
     {
       "name": "size",
@@ -5500,13 +6545,29 @@ export const API: Record<string, ApiProp[]> = {
       "name": "selected",
       "type": "boolean",
       "required": false,
-      "doc": "持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」"
+      "doc": "持久选中（多选、当前打开的项）：铺一层淡底，颜色由 `selectedTone` 定，读屏念「已选中」"
+    },
+    {
+      "name": "selectedTone",
+      "type": "'neutral' | 'accent'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "选中底的颜色。neutral 灰的淡底；accent 主色的淡底，只给主栏里「现在打开的是哪一条」用（会话列表、邮件列表），一屏只有一处， 菜单、多选、表格的行不用"
+    },
+    {
+      "name": "variant",
+      "type": "'inset' | 'flush'",
+      "required": false,
+      "default": "'inset'",
+      "doc": "inset 是圆角行，放在 ListBox 里；flush 整行贴边：无圆角，左右内边 16，行间分隔由调用方画， 不加左缘竖条（ADR 0035）"
     },
     {
       "name": "flush",
       "type": "boolean",
       "required": false,
-      "doc": "需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035）"
+      "doc": "已弃用，改用 `variant=\"flush\"`（component-standard §1：显示形态不用布尔值）；两个都给时以 variant 为准",
+      "deprecated": true,
+      "use": "variant=\"flush\""
     },
     {
       "name": "current",
@@ -5518,12 +6579,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "currentTone",
       "type": "'subtle' | 'strong'",
       "required": false,
-      "doc": "current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground"
+      "default": "'subtle'",
+      "doc": "current 的样子。subtle：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground。 同一时刻只亮一行：这样的行没有悬停底，在 onPointerMove 里把 current 挪到指针指着的那行"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：内容降到 40%，不进 Tab 序列；行尾的操作按它们自己的 disabled"
     },
     {
       "name": "focusable",
@@ -5536,18 +6599,20 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'button' | 'link'",
       "required": false,
       "default": "'button'",
-      "doc": "button（默认，有 onPress 时）/ link（打开外部页面）"
+      "doc": "有 onPress 时的读屏角色：button，或 link（打开外部页面）"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "点整行、在行上按空格或回车。不给就只是一行文字，没有悬停底"
     },
     {
       "name": "selectOnPress",
       "type": "boolean",
       "required": false,
-      "doc": "按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰； 这类行按下立刻变选中，选中底本身就是反馈"
+      "doc": "已弃用，传不传都一样：按下底和选中底现在是同一层、同一个颜色，松手变成选中时不会闪（component-standard §3B） 已弃用，不用传",
+      "deprecated": true
     },
     {
       "name": "onContextMenu",
@@ -5562,15 +6627,22 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "悬停进出整行（含 actions）：content 里只在悬停时显现的次要控件用它；行尾独立操作直接放 actions"
     },
     {
+      "name": "onPointerMove",
+      "type": "() => void",
+      "required": false,
+      "doc": "指针在行上真的移动时调用。滚动、换数据会把行挪到不动的指针下面，那时只报 onHoverChange，不报它： 让当前项跟着指针走的建议列表用它，方向键把列表滚起来以后，当前项不会被停着的指针抢走"
+    },
+    {
       "name": "onFocus",
       "type": "() => void",
       "required": false,
-      "doc": "主点击区拿到 / 失去键盘焦点"
+      "doc": "主点击区拿到键盘焦点"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "主点击区失去键盘焦点"
     },
     {
       "name": "viewRef",
@@ -5594,7 +6666,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "给主点击区（按下、读屏、焦点都在它上面）"
+      "doc": "给主点击区（按下、读屏、焦点都在它上面）；行尾的 trailing 是 `${testID}-trailing`，勾是 `${testID}-check`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "整行外层的布局类（外边距、flex），不改颜色"
     }
   ],
   "LoadMore": [
@@ -5608,7 +6686,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "下一页正在加载：按钮转圈并禁用；失败行的重试按钮同样转圈。"
+      "doc": "下一页正在加载：按钮转圈，再按不重复触发；失败行的重试按钮同样。"
     },
     {
       "name": "failed",
@@ -5627,6 +6705,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "() => void",
       "required": true,
       "doc": "用户点「加载更多」或「重试」时调用。"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "全部加载完、按钮收走那一刻键盘焦点还在上面，交给它：新加载出来的第一行。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点"
     },
     {
       "name": "testID",
@@ -5651,7 +6735,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "包着内容的那一层的 testID；菜单是 `touch-menu`，菜单外面点了收起的那层是 `touch-menu-scrim`"
     },
     {
       "name": "placement",
@@ -5661,17 +6746,28 @@ export const API: Record<string, ApiProp[]> = {
       "default": "'bottom'"
     },
     {
+      "name": "variant",
+      "type": "'dimmed' | 'inverse'",
+      "required": false,
+      "default": "'dimmed'",
+      "doc": "外观： `dimmed` 压暗内容以外的屏幕，菜单是玻璃面； `inverse` 不压暗，菜单反色（浅色模式深底白字、深色模式浅底黑字），用在聊天消息这类整屏都是内容的地方，靠反色和背景拉开。 两种都是点外面收起"
+    },
+    {
       "name": "scrim",
       "type": "boolean",
       "required": false,
-      "doc": "是否压暗内容以外的屏幕，默认压暗；false 时不画蒙层（聊天消息这类整屏都是内容的场景），点外面照样收起",
+      "doc": "已弃用，用 `variant`：`scrim={false} inverse` 就是 `variant=\"inverse\"`",
+      "deprecated": true,
+      "use": "variant",
       "default": "true"
     },
     {
       "name": "inverse",
       "type": "boolean",
       "required": false,
-      "doc": "菜单面反色（浅色模式深底白字、深色模式浅底黑字，微信长按消息的样子）：不压蒙层时菜单要和聊天背景拉开"
+      "doc": "已弃用，用 `variant=\"inverse\"`",
+      "deprecated": true,
+      "use": "variant=\"inverse\""
     },
     {
       "name": "anchor",
@@ -5707,27 +6803,42 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "MediaButton": [
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名：文件名，没有就写类型（「图片」「视频」）"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "读屏名：文件名，没有就写类型（「图片」「视频」）"
+      "required": false,
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "按下时调用：打开大图或播放；`failed` 时由调用方重试"
     },
     {
       "name": "selected",
       "type": "boolean",
       "required": false,
-      "doc": "在一组可选项里（查看器底部的缩略图条）时给 boolean：当前项画 2pt 前景色内描边、读屏读 selected； 其余项压到 50%，悬停恢复。不传表示不在选择组里（消息里的图片）"
+      "doc": "在一组可选项里（查看器底部的缩略图条）时给 boolean：当前项画 1.5pt 前景色内描边，里面一道 1pt 底色细缝、读屏读 selected； 其余项和普通图片一样，不压暗（压暗留给禁用）。不传表示不在选择组里（消息里的图片）"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "doc": "不可点：不响应按下、不进 Tab 顺序，读屏读 disabled；外观压到 50%"
+      "doc": "不可点：不响应按下、不进 Tab 顺序，读屏读 disabled；图片压到 40%，`overlay` 里的说明不跟着变淡"
+    },
+    {
+      "name": "focusable",
+      "type": "boolean",
+      "required": false,
+      "doc": "给 false 就不进 Tab 顺序：一组图里由方向键走的那几张"
     },
     {
       "name": "radius",
@@ -5737,10 +6848,19 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "省略时跟随 r-control-md，桌面默认 10。显式传 lg / md 固定为 10 / 8，贴着气泡裁切边的图片给 none。"
     },
     {
+      "name": "variant",
+      "type": "MediaButtonVariant",
+      "required": false,
+      "default": "'plain'",
+      "doc": "有没有边：plain 没有；framed 1pt 描边框住图片。"
+    },
+    {
       "name": "framed",
       "type": "boolean",
       "required": false,
-      "doc": "1pt 描边框住图片：浅色图片放在浅底上（相册缩略图）时给，图不会被描边挤小"
+      "doc": "旧写法，改用 `variant=\"framed\"`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"framed\""
     },
     {
       "name": "width",
@@ -5751,7 +6871,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "height",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "高，见 `width`"
     },
     {
       "name": "class",
@@ -5769,7 +6890,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "overlay",
       "type": "JSX.Element",
       "required": false,
-      "doc": "叠在媒体上、居中的其他内容：上传失败重试的说明、过期提示。只是装饰，整张卡才是按钮；播放标记用 play"
+      "doc": "叠在媒体上、居中的其他内容（过期提示）。只是装饰，整张卡才是按钮；播放标记用 play，失败用 failed。写字时自己垫一层 `bg-foreground/65`，不然落在什么图上看不清由图决定"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "图还没到，或者正在上传：盖一层浅底、中间转圈，读屏报忙；这时按下没有反应，也没有悬停。没有图可盖时是一块灰色占位"
+    },
+    {
+      "name": "failed",
+      "type": "string",
+      "required": false,
+      "doc": "没传上去、打不开时写原因（「上传失败」）：画面压深，中间写这句话和「重试」，读屏名也带上；按下走 onPress，由调用方重试。给了它就不画 play、overlay 和 loading。宽不到 56 时只放一枚重试图标"
     },
     {
       "name": "children",
@@ -5780,12 +6913,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到这个按钮的节点，用来把焦点交还给它"
     }
   ],
   "MediaViewer": [
@@ -5810,13 +6945,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "用户想关（关闭钮、Esc、空格、点空白；手机单击、下拉），把 index 改成 null"
     },
     {
       "name": "actions",
       "type": "readonly MediaViewerAction[]",
       "required": false,
       "doc": "针对当前项的操作（在浏览器中打开、保存）：桌面排在顶栏关闭钮前，手机长按图片从底部操作表选"
+    },
+    {
+      "name": "onRetry",
+      "type": "(item: MediaViewerItem) => void",
+      "required": false,
+      "doc": "按下「重试」时调用，用来重新换地址；不给也会按原地址再加载一次"
     },
     {
       "name": "chromeInset",
@@ -5842,8 +6984,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "closeOnSelect",
       "type": "boolean",
       "required": false,
-      "doc": "选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责）",
-      "default": "true"
+      "doc": "选完要不要收起，默认 true：选完调 `onClose`。外观、主题色这类「连着试几个」的菜单传 false，选了只换勾、菜单留着， Esc、点外面、再点触发器才收起（由外面的 Popover 负责）"
     },
     {
       "name": "onClose",
@@ -5880,34 +7021,40 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "item",
       "type": "MarkedItem",
-      "required": true
+      "required": true,
+      "doc": "菜单项：按 `presence`、`icon`、`swatch`、`mark` 画标识，`checked`、`destructive` 决定颜色"
     }
   ],
   "MultiEditor": [
     {
       "name": "field",
       "type": "FilterField",
-      "required": true
+      "required": true,
+      "doc": "筛哪个字段：名字、选项、上限都从它取"
     },
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "字段值，写法同 FilterBar 的 values"
     },
     {
       "name": "onChange",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "值生效时调：多选、树形勾一下就调，文本和区间在提交时调；没有值时给 undefined"
     },
     {
       "name": "onDone",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "选完、提交或取消，该收起浮层了"
     },
     {
       "name": "anchorWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "触发器的外宽；只有单选、多选用它定宽，不在芯片里时不用给"
     },
     {
       "name": "width",
@@ -5920,6 +7067,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear`"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "挂上就把键盘焦点放进来，默认 true；直接摆在页面上（不在浮层里）时传 false。MultiEditor 用的是 Combobox，总会拿焦点"
     }
   ],
   "OverlayScope": [
@@ -5945,12 +7098,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
+      "doc": "根节点的布局类，不给时是 `flex-1`",
       "default": "'flex-1'"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
@@ -5988,7 +7143,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "aside",
       "type": "JSX.Element",
       "required": false,
-      "doc": "标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起"
+      "doc": "标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起。 是一行小字时落在标题的基线上，是按钮、分段这类控件时和标题按中线对齐"
     },
     {
       "name": "children",
@@ -5999,7 +7154,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；标题是 `${testID}-title`，次要信息 `-detail`，右端 `-aside`"
     }
   ],
   "Pager": [
@@ -6024,39 +7180,45 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "page",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "现在是第几页，从 1 数"
     },
     {
       "name": "pageSize",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "每页几条"
     },
     {
       "name": "pageSizes",
       "type": "readonly number[]",
-      "required": false
+      "required": false,
+      "doc": "每页条数能换成哪几档；至少两档、又给了 onPageSize 时才出每页条数的下拉"
     },
     {
       "name": "total",
       "type": "number",
       "required": false,
-      "doc": "不知道总数时（模板 ignore_count）不给，用 hasNext 推页数",
+      "doc": "总条数；不知道时不给，用 hasNext 推有没有下一页",
       "default": "0"
     },
     {
       "name": "hasNext",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "还有没有下一页，不知道总数时给"
     },
     {
       "name": "onPage",
       "type": "(page: number) => void",
-      "required": true
+      "required": true,
+      "doc": "按上一页、下一页时调，给出要去的页"
     },
     {
       "name": "onPageSize",
       "type": "(size: number) => void",
-      "required": false
+      "required": false,
+      "doc": "换每页条数时调；要不要回到第一页由调用方定"
     },
     {
       "name": "variant",
@@ -6069,7 +7231,9 @@ export const API: Record<string, ApiProp[]> = {
       "name": "compact",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 `variant=\"minimal\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。"
+      "doc": "已弃用，改用 `variant=\"minimal\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"minimal\""
     },
     {
       "name": "leading",
@@ -6081,6 +7245,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
+      "doc": "默认 `record`；底栏是 `${testID}-pager`，上一页、下一页是 `${testID}-prev`、`${testID}-next`，每页条数是 `${testID}-page-size`",
       "default": "'record'"
     }
   ],
@@ -6100,7 +7265,9 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "size",
       "type": "PaneHeaderSize",
-      "required": false
+      "required": false,
+      "default": "'pane'",
+      "doc": "标题字号：pane 13（布局里的一栏）、panel 16（浮层与抽屉）"
     },
     {
       "name": "detail",
@@ -6117,7 +7284,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "back",
       "type": "PaneHeaderBack",
-      "required": false
+      "required": false,
+      "doc": "返回上一层；不给就没有返回钮"
     },
     {
       "name": "actions",
@@ -6127,22 +7295,23 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "close",
-      "type": "{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void }",
+      "type": "{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void; viewRef?: (node: ViewRef) => void; returnFocus?: () => { focus(): void } | undefined }",
       "required": false,
-      "doc": "最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。"
+      "doc": "最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。按完面板就收走的，用 returnFocus 把键盘焦点交给当初打开它的控件"
     },
     {
       "name": "divider",
       "type": "boolean",
       "required": false,
-      "doc": "底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉"
+      "default": "true",
+      "doc": "底部 1pt 分隔线；浮层里紧接着页签或内容自带上边线时关掉"
     },
     {
       "name": "level",
       "type": "number",
       "required": false,
-      "doc": "读屏标题层级：页面 1、栏 2、区块 3",
-      "default": "2"
+      "default": "2",
+      "doc": "读屏标题层级：页面 1、栏 2、区块 3"
     },
     {
       "name": "titleSelect",
@@ -6219,63 +7388,79 @@ export const API: Record<string, ApiProp[]> = {
       "name": "surfaceClass",
       "type": "string",
       "required": false,
-      "doc": "上层的底色，默认 bg-popover（浮层里）；放在内容区时给 bg-background",
-      "default": "'bg-popover'"
+      "default": "'bg-popover'",
+      "doc": "上层的底色：放在浮层里用默认的，放在内容区时给 bg-background"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类：两层都是绝对定位、不撑高，高度由这里给（flex-1、h-N）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "Pill": [
     {
       "name": "kind",
       "type": "PresenceKind",
-      "required": false
+      "required": false,
+      "doc": "字前面的状态点，取值同 `PresenceDot`；不给就没有点"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "胶囊里的字，单行，放不下时截断、悬停看全文"
     },
     {
       "name": "surface",
       "type": "'default' | 'inverse'",
       "required": false,
-      "doc": "default 白卡与 plane 上；inverse 主色实底上：前景色的淡底、前景色字"
+      "default": "'default'",
+      "doc": "放在哪种底上。`default` 是页面和卡片。`inverse` 是主色实底：不铺底，描 1pt 边，字用前景色"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "PopLayer": [
     {
       "name": "leave",
       "type": "Leave",
-      "required": true
+      "required": true,
+      "doc": "外层 `Presence` 给的离场信号"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类和表面类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "浮层里的内容"
     }
   ],
   "Popover": [
@@ -6289,7 +7474,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onOpenChange",
       "type": "(open: boolean, reason: OpenChangeReason) => void",
       "required": true,
-      "doc": "要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里"
+      "doc": "要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc 或用 Tab 走出浮层。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里"
     },
     {
       "name": "trigger",
@@ -6328,8 +7513,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "surface",
       "type": "'menu' | 'card'",
       "required": false,
-      "doc": "面的种类，决定进退场（`popupMotion`）与内缩： `menu` 一列可选的行（选值、筛选、选项列表）：菜单档动效，内缩 6（外圆角 14 − 6 = 行圆角 8）； `card` 内容卡（表单、日历、说明、面板）：内容卡档动效，内缩 12。默认 card",
-      "default": "'card'"
+      "default": "'card'",
+      "doc": "面的种类，决定进退场（`popupMotion`）与内缩： `menu` 一列可选的行（选值、筛选、选项列表）：直接出现、淡出，内缩桌面 4、手机 6； `card` 内容卡（表单、日历、说明、面板）：从触发器那一侧浮出来，内缩 12。"
     },
     {
       "name": "flush",
@@ -6341,7 +7526,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "solid",
       "type": "boolean",
       "required": false,
-      "doc": "不透明面：大块内容（日历）浮在密集文字上时用，玻璃会把底下的字透成重影"
+      "doc": "只管手机：手机上的浮层是玻璃，大块内容（日历）浮在密集文字上时给 true 换成不透明面，免得底下的字透成重影。桌面的浮层本来就不透明"
     },
     {
       "name": "obscured",
@@ -6378,7 +7563,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onOpen",
       "type": "() => void",
       "required": false,
-      "doc": "打开且内容已渲染后回调：要把焦点移进浮层时在这里 `focus()` 第一项（拿内容里的 `viewRef`）。 触发器旁边有吃 ⏎ / 方向键的编辑器时用，免得浮层开着按键还落到编辑器上"
+      "doc": "打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时焦点进第一个输入框，没有输入框就停在浮层上，下一次 Tab 到第一项"
     },
     {
       "name": "testID",
@@ -6390,7 +7575,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "读屏对浮层的称呼（「转接给…」「自定义时间」）"
+      "doc": "读屏对浮层的称呼（「转接给…」「自定义时间」）；不给时用触发器的名字"
     },
     {
       "name": "children",
@@ -6403,42 +7588,70 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "when",
       "type": "T | null | undefined | false",
-      "required": true
+      "required": true,
+      "doc": "有值就挂上，变空就播退场再卸载"
     },
     {
       "name": "children",
       "type": "(value: Accessor<NonNullable<T>>, leave: Leave) => JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "画内容：收到当前的值，和离场信号"
     }
   ],
   "PresenceDot": [
     {
       "name": "kind",
       "type": "PresenceKind",
-      "required": true
-    },
-    {
-      "name": "label",
-      "type": "string",
       "required": true,
-      "doc": "不带文字时必须给，读屏用"
+      "doc": "状态：`online` 实心、`break` 半实心、`offline` 空心圈、`neutral` 灰点（旁边要有字）、`error` 红点带一道横杠"
     },
     {
-      "name": "ring",
-      "type": "boolean",
+      "name": "accessibilityLabel",
+      "type": "string",
       "required": false,
-      "doc": "叠在头像上时加一圈底色描边"
+      "doc": "读屏名（「在线」）。点单独出现、叠在头像上时必须给；旁边已经写着同样的字就不给，免得念两遍"
+    },
+    {
+      "name": "variant",
+      "type": "'plain' | 'overlay'",
+      "required": false,
+      "default": "'plain'",
+      "doc": "`plain` 是文字旁的 8pt 点。`overlay` 叠在头像上：点大一号，外面隔一圈和它所在的面同色的底"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "叠在头像上时点的大小，跟着头像走（约头像直径的 1/3，同 macOS、Slack）： md（默认）12 点 + 2 环，给 32 以上的头像；sm 8 点 + 1.5 环，给 24 及以下的头像（图标栏的自己）。不叠头像（没有 ring）时恒为 8"
+      "default": "'md'",
+      "doc": "叠在头像上时点的大小，跟着头像走（约头像直径的 1/3，同 macOS、Slack）： md 是 12 点 + 2 环，给 32 以上的头像；sm 是 8 点 + 1.5 环，给 24 及以下的头像（图标栏的自己）。`plain` 恒为 8"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "doc": "旧写法，效果一样 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
+    },
+    {
+      "name": "ring",
+      "type": "boolean",
+      "required": false,
+      "doc": "旧写法，效果和 `variant=\"overlay\"` 一样 已弃用，用 `variant=\"overlay\"`",
+      "deprecated": true,
+      "use": "variant=\"overlay\""
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "Progress": [
@@ -6452,13 +7665,22 @@ export const API: Record<string, ApiProp[]> = {
       "name": "max",
       "type": "number",
       "required": false,
-      "doc": "总量，默认 100"
+      "default": "100",
+      "doc": "总量"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "在做什么（「环境自检」），只给读屏，读屏同时念进度值；看得见的说明写在进度条上面"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "读屏名：在做什么（「环境自检」），读屏同时念进度值"
+      "required": false,
+      "doc": "旧写法，效果一样；两个都给时以 accessibilityLabel 为准 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "indeterminate",
@@ -6470,7 +7692,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "ProgressSize",
       "required": false,
-      "doc": "sm 2pt（默认，放在对话框、卡片里一行文字下面）；md 4pt（单独一块的上传、导出）"
+      "default": "'sm'",
+      "doc": "轨道的粗细：sm 2，放在对话框、卡片里一行文字下面；md 4，单独一块的上传、导出。手机上各粗 2"
     },
     {
       "name": "class",
@@ -6481,7 +7704,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；填充是 `${testID}-fill`"
     }
   ],
   "ProgressRing": [
@@ -6495,7 +7719,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "ChartTone",
       "required": false,
-      "doc": "默认品牌色；没达标给 warning"
+      "default": "'brand'",
+      "doc": "语义色：没达标给 `warning`，超了给 `destructive`"
+    },
+    {
+      "name": "series",
+      "type": "ChartSeries",
+      "required": false,
+      "doc": "几个环并排、各说一类时用第几个系列色；给了就不看 tone"
     },
     {
       "name": "size",
@@ -6515,7 +7746,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "圆心里的内容（百分比），调用方排版；小环一般不放"
+      "doc": "圆心里的内容（百分比），调用方排版；小环一般不放，名称和数值写在旁边"
     },
     {
       "name": "accessibilityLabel",
@@ -6524,43 +7755,54 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "读屏名，连数值一起说（「解决率 82%」）"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、flex），尺寸用 size"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "QueryTable": [
     {
       "name": "columns",
       "type": "QueryColumn<Row>[]",
-      "required": true
+      "required": true,
+      "doc": "列定义，按顺序从左到右"
     },
     {
       "name": "rows",
       "type": "Row[]",
-      "required": true
+      "required": true,
+      "doc": "这一页的行。换成新数组时勾选清空；只在后面追加时不清"
     },
     {
       "name": "rowKey",
       "type": "(row: Row) => string | number",
       "required": false,
-      "doc": "一条记录的标识：后台刷新换了新的行对象时，凭它认出还是同一条，执行中的操作不会被再点一次，开着的确认也接着用。 不给时用行的 id 字段；也没有 id 就按对象认。同一张表会换着放不同种类的记录时，标识里要带上种类，免得两种记录的 id 碰上。 只在这张表还挂着时认得出：表格卸载后重新加载的数据算新的记录"
+      "doc": "一条记录的标识：后台刷新换了新的行对象时，凭它认出还是同一条，当前行跟着它走，执行中的操作不会被再点一次，开着的确认也接着用。 不给时用行的 id 字段；也没有 id 就按对象认，刷新后就没有当前行了。同一张表会换着放不同种类的记录时，标识里要带上种类，免得两种记录的 id 碰上。 只在这张表还挂着时认得出：表格卸载后重新加载的数据算新的记录"
     },
     {
       "name": "state",
       "type": "QueryTableState",
-      "required": false
+      "required": false,
+      "doc": "当前行、勾选、滚动位置（createTableState()）。放在表格外面，切走再回来不丢；不给时表格自己记"
     },
     {
       "name": "loading",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "正在加载。没有行时出骨架；有行时旧结果原样留着，提示写在底栏，没有底栏的写在表头下沿。这段时间点击、勾选、排序都不响应"
     },
     {
       "name": "replacing",
       "type": "boolean",
       "required": false,
-      "doc": "这次加载的是另一份结果（换了分段、筛选、翻页、排序），旧行不再有看的意义：加载一开始行区就盖上骨架， 新行换完再淡出。不给（或原页重查）时加载态是半透明淡化，旧结果照样看得见、滚得动"
+      "doc": "这次加载的是另一份结果（换了分段、筛选、翻页、排序），旧行不再有看的意义：加载一开始行区就盖上骨架， 新行换完再淡出。不给（或原页重查）时旧结果原样留着，看得见、滚得动"
     },
     {
       "name": "density",
@@ -6583,17 +7825,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "sort",
       "type": "QuerySort | null",
-      "required": false
+      "required": false,
+      "doc": "现在按哪一列排；null 是没排序"
     },
     {
       "name": "onSortChange",
       "type": "(sort: QuerySort | null) => void",
-      "required": false
+      "required": false,
+      "doc": "按下可排序的表头时调：没排 → 升序 → 降序 → 没排（null）。取数和换 sort 由调用方做"
     },
     {
       "name": "onColumnMove",
       "type": "(order: string[]) => void",
-      "required": false
+      "required": false,
+      "doc": "拖动表头换了列的顺序，给出全部列键的新顺序；不给时顺序不保存"
     },
     {
       "name": "onColumnResize",
@@ -6617,13 +7862,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "opened",
       "type": "number | null",
       "required": false,
-      "doc": "打开详情的那一行：整行 selection 底常亮（同 macOS 邮件里打开着的那封，与键盘当前行、勾选区分）；非空时 ↑↓ 换行也换详情"
+      "doc": "打开详情的那一行：整行淡底常亮，和键盘当前行、勾选分开；非空时 ↑↓ 换行也换详情"
     },
     {
       "name": "rowActions",
       "type": "(row: Row, index: number) => RowAction[]",
       "required": false,
       "doc": "「操作」列，固定在最右"
+    },
+    {
+      "name": "rowLabel",
+      "type": "(row: Row, index: number) => string",
+      "required": false,
+      "doc": "读屏怎么称呼一行（「T001」「林嘉怡」）：每行的操作都带上它，听得出是哪一行的「详情」。 不给时用首个数据列显示的文字；那一列是自绘的、又没给 `fitText`，就用行号"
     },
     {
       "name": "inlineActions",
@@ -6642,13 +7893,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "expanded",
       "type": "number | null",
       "required": false,
-      "doc": "行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度按内容取整到行高的倍数。 只在 `sizing=\"content\"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上",
+      "doc": "行内展开的那一行（受控）与它下方的内容：内容铺满表格可视宽、不随列横向滚动，高度取整到行高的倍数，多出来的平分到上下。 只在 `sizing=\"content\"` 时生效（表内不竖向滚动）；开合由调用方接在行操作或 onOpen 上",
       "default": "-1"
     },
     {
       "name": "renderExpanded",
       "type": "(row: Row, index: number) => JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "展开行下面的内容，见 expanded"
     },
     {
       "name": "footer",
@@ -6665,7 +7917,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onRowContextMenu",
       "type": "(row: Row, index: number, at: MenuPoint) => void",
-      "required": false
+      "required": false,
+      "doc": "右键一行：这一行先成为当前行，再调它；菜单由调用方用 openContextMenu 开"
     },
     {
       "name": "onHeaderContextMenu",
@@ -6677,18 +7930,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "headerAccessory",
       "type": "() => JSX.Element",
       "required": false,
-      "doc": "表头行最右端的附件（列设置钮 `ColumnSettingsButton iconOnly`）：叠在表头右端、不占列宽，横向滚动时不动； 底色同表头，左侧短渐隐盖住最后一列表头文字的末尾，渐隐那一段不接指针。表体每一行不受影响"
+      "doc": "表头行最右端的附件，一颗图标钮宽（列设置钮 `ColumnSettingsButton variant=\"icon\"`）：叠在表头右端、不占列宽，横向滚动时不动。 末列的表头给它让出位置，末列是数字时数字一起让，仍和表头右对齐"
     },
     {
       "name": "pager",
       "type": "PagerProps",
-      "required": false
+      "required": false,
+      "doc": "分页底栏，属性同 Pager；不给就没有分页"
     },
     {
       "name": "loadMore",
       "type": "LoadMoreProps",
       "required": false,
-      "doc": "滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏写「200 / 450」，加载完写「共 450 条」。追加中不进加载态（不淡化），追加的行接在后面，勾选与当前行不清"
+      "doc": "滚动追加（不与 pager 同用）：滚到离最后一行 threshold 行以内、或键盘当前行 / 打开的行走到那里时调 onLoadMore； 底栏写「200 / 450」，加载完写「共 450 条」。追加中不进加载态，追加的行接在后面，勾选与当前行不清"
     },
     {
       "name": "resetKey",
@@ -6756,117 +8010,148 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "这一组的名字（「接待方式」），读屏进组时先念它。旁边没有看得见的标签时必须给"
     },
     {
       "name": "direction",
       "type": "'row' | 'column'",
-      "required": false
+      "required": false,
+      "default": "'column'",
+      "doc": "排法。column 竖着一行一项；row 横着排，放不下就折行（「是 / 否」这类行内的）"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（宽、外边距、项与项的间距）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在组上"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "组里的 `RadioRow`，中间可以夹别的内容"
     }
   ],
   "RadioMark": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "选中：圈和中间的点换成主色"
     }
   ],
   "RadioRow": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "选中没有，由调用方保管"
+    },
+    {
+      "name": "onChange",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "doc": "选中这一项时调用，参数总是 true；已经选中的再点不调用"
     },
     {
       "name": "onSelect",
       "type": "() => void",
-      "required": true
+      "required": false,
+      "doc": "旧名，改用 `onChange`；两个都给时只调用 onChange。",
+      "deprecated": true,
+      "use": "onChange"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "圆点后面看得见的字，也是读屏名；给了 children 就只当读屏名"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能选：整行降到 40%，方向键跳过它，悬停、按下没有反应。原因写在旁边"
     },
     {
       "name": "variant",
-      "type": "'default' | 'inline'",
+      "type": "'default' | 'tinted' | 'inline'",
       "required": false,
       "default": "'default'",
-      "doc": "default 整行：行有内边距、悬停有底，焦点环内描；inline 只有圆点 + 文字，不画行底与内边距，焦点环外描（一行并排的「是 / 否」）"
+      "doc": "default 整行带内边距，竖着排的一列选项用；tinted 同样是整行，选中的那行一直铺着浅底，一屏很多行、要一眼看出选了哪行时用； inline 贴着字的一小块，横着排的「是 / 否」用。三种悬停都铺浅底，按下再深一档"
     },
     {
       "name": "inline",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 `variant=\"inline\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 variant 为准。"
+      "doc": "旧写法，改用 `variant=\"inline\"`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"inline\""
     },
     {
       "name": "selectedTint",
       "type": "boolean",
       "required": false,
-      "doc": "选中的整行染选中底（候选列表这类一屏多行、选中后要一眼看出是哪行）；不给只有圆点变化"
+      "doc": "旧写法，改用 `variant=\"tinted\"`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"tinted\""
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行上"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（宽、外边距、flex）"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "代替 label 摆在圆点后面的内容（名称加说明）；不给就显示 label"
     }
   ],
   "RangeEditor": [
     {
       "name": "field",
       "type": "FilterField",
-      "required": true
+      "required": true,
+      "doc": "筛哪个字段：名字、选项、上限都从它取"
     },
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "字段值，写法同 FilterBar 的 values"
     },
     {
       "name": "onChange",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "值生效时调：多选、树形勾一下就调，文本和区间在提交时调；没有值时给 undefined"
     },
     {
       "name": "onDone",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "选完、提交或取消，该收起浮层了"
     },
     {
       "name": "anchorWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "触发器的外宽；只有单选、多选用它定宽，不在芯片里时不用给"
     },
     {
       "name": "width",
@@ -6879,6 +8164,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear`"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "挂上就把键盘焦点放进来，默认 true；直接摆在页面上（不在浮层里）时传 false。MultiEditor 用的是 Combobox，总会拿焦点"
     }
   ],
   "RatioBar": [
@@ -6892,41 +8183,75 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "RatioTone",
       "required": false,
-      "default": "'neutral'"
+      "default": "'neutral'",
+      "doc": "语义色：安全、生效中 `success`，临界 `warning`，超限 `destructive`，要强调的那一条 `brand`"
+    },
+    {
+      "name": "series",
+      "type": "ChartSeries",
+      "required": false,
+      "doc": "几条并排、各说一类时用第几个系列色；给了就不看 tone"
+    },
+    {
+      "name": "soft",
+      "type": "boolean",
+      "required": false,
+      "doc": "同色淡一档：中性的给还没有结论的一条，对轨道不到 3∶1，旁边写清楚"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "比例的名称，只给读屏；数值单独提供给读屏"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "比例的名称；数值单独提供给读屏"
+      "required": false,
+      "doc": "旧写法，效果一样；两个都给时以 accessibilityLabel 为准 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 6pt，md 8pt"
+      "default": "'md'",
+      "doc": "轨道的粗细：sm 6，md 8"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（宽度、外边距），默认撑满父容器"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "RecordDisclosure": [
     {
       "name": "expanded",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "现在是不是展开着；由调用方存"
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": "按下头部：展开或收起"
     },
     {
       "name": "onToggle",
       "type": "() => void",
-      "required": true
+      "required": false,
+      "doc": "旧名，改用 `onPress`；两个都给时以 onPress 为准。",
+      "deprecated": true,
+      "use": "onPress"
     },
     {
       "name": "title",
@@ -6953,10 +8278,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放"
     },
     {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "展开后的内容等数据中：保持收起，行尾箭头换成加载图标，读屏报忙；到了再一次展开到位"
+    },
+    {
       "name": "pending",
       "type": "boolean",
       "required": false,
-      "doc": "展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位"
+      "doc": "旧名，改用 `loading`；两个都给时以 loading 为准。",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "children",
@@ -6973,7 +8306,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "toggleTestID",
@@ -6990,17 +8324,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到根节点，用来滚动到这一条"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "classList",
       "type": "Record<string, boolean | null | undefined>",
-      "required": false
+      "required": false,
+      "doc": "按条件加的布局类"
     }
   ],
   "RetryRow": [
@@ -7008,13 +8345,22 @@ export const API: Record<string, ApiProp[]> = {
       "name": "message",
       "type": "string",
       "required": false,
-      "doc": "失败原因。缺省时显示当前语言的「加载失败」。"
+      "doc": "失败原因，要让人看得出是没加载出来。缺省时显示当前语言的「加载失败」。"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "正在重试：按钮转圈，再按不重复触发，行的位置不变。"
     },
     {
       "name": "busy",
       "type": "boolean",
       "required": false,
-      "doc": "重试正在进行，保留行的位置并禁用重复操作。"
+      "doc": "已弃用，用 `loading`；两个都给时以 `loading` 为准",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "onRetry",
@@ -7027,6 +8373,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "JSX.Element",
       "required": false,
       "doc": "重试左边的次要操作，如复制错误信息的图标按钮。"
+    },
+    {
+      "name": "focusRef",
+      "type": "(focus: () => void) => void",
+      "required": false,
+      "doc": "拿到一个「把焦点交给重试按钮」的函数：别的控件失败后换成这一行时，接住它的键盘焦点。"
     },
     {
       "name": "testID",
@@ -7052,22 +8404,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "classList",
       "type": "Record<string, boolean>",
-      "required": false
+      "required": false,
+      "doc": "按条件加的布局类"
     },
     {
       "name": "style",
       "type": "Record<string, unknown>",
-      "required": false
+      "required": false,
+      "doc": "包着的那一块要用的内联样式（算出来的宽高）"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "一块内容（看板的一张卡片）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "RevealableValue": [
@@ -7075,38 +8431,60 @@ export const API: Record<string, ApiProp[]> = {
       "name": "value",
       "type": "string",
       "required": true,
-      "doc": "当前允许显示的内容。请求与权限由调用方管理。"
+      "doc": "当前允许显示的内容（脱敏的或明文）。请求与权限由调用方管理"
     },
     {
       "name": "masked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "现在显示的是脱敏值：不能复制，读屏补「已脱敏」"
     },
     {
-      "name": "toggleLabel",
-      "type": "string",
-      "required": false
+      "name": "onChange",
+      "type": "(masked: boolean) => void",
+      "required": false,
+      "doc": "按下眼睛时调用，收到想要的新状态：`false` 是要看明文。不给就不画能点的眼睛"
     },
     {
       "name": "onToggle",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "旧名，改用 `onChange`；两个都给时以 `onChange` 为准。旧写法不带参数",
+      "deprecated": true,
+      "use": "onChange"
+    },
+    {
+      "name": "variant",
+      "type": "'button' | 'indicator'",
+      "required": false,
+      "default": "'button'",
+      "doc": "`button`：眼睛是能点的钮，给了 `onChange` 才画；`indicator`：眼睛只表示现在是明文还是脱敏，不能点，切换放在行菜单里时用，没有值时不画"
     },
     {
       "name": "indicator",
       "type": "boolean",
       "required": false,
-      "doc": "由行菜单负责切换时，用非交互图标显示当前状态。"
+      "doc": "旧名，改用 `variant=\"indicator\"`；给了 `variant` 就不看它",
+      "deprecated": true,
+      "use": "variant=\"indicator\""
+    },
+    {
+      "name": "toggleLabel",
+      "type": "string",
+      "required": false,
+      "doc": "眼睛钮的读屏名与悬停提示，跟着 `masked` 换（「查看号码」「隐藏号码」）；默认「展开」「收起」"
     },
     {
       "name": "loading",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "正在取明文：眼睛换成转圈，再按不重复请求"
     },
     {
       "name": "copyable",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "明文可以复制；脱敏时一律不能"
     },
     {
       "name": "copyMode",
@@ -7115,48 +8493,77 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "复制入口：button（默认）在眼睛后面放复制图标；text 点值本身就复制（同 CopyText），字段表这类整段值可点的场景用。挂载时定，之后不切换"
     },
     {
+      "name": "reveal",
+      "type": "boolean",
+      "required": false,
+      "doc": "复制钮平时藏着，桌面上悬停这一段或键盘走到它时才出现，手机一直显示；和 CopyButton 的 `reveal` 是同一件事。`copyMode=\"text\"` 时不看"
+    },
+    {
       "name": "hoverCopy",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "旧名，改用 `reveal`；两个都给时以 `reveal` 为准",
+      "deprecated": true,
+      "use": "reveal"
     },
     {
       "name": "truncate",
       "type": "boolean",
       "required": false,
-      "doc": "默认只截断脱敏值。传 false 允许脱敏值和明文都换行，传 true 让两者都保持单行。"
+      "doc": "默认只截断脱敏值。传 false 允许脱敏值和明文都换行，传 true 让两者都保持单行"
+    },
+    {
+      "name": "textSize",
+      "type": "TextSizeName",
+      "required": false,
+      "default": "'small'",
+      "doc": "值的字阶，颜色由组件写"
     },
     {
       "name": "textClass",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "旧名，改用 `textSize`；给了 `textSize` 就不看它。旧写法能带颜色，没带的按正文色",
+      "deprecated": true,
+      "use": "textSize"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "挂在值的那段文字上；眼睛钮是 `${testID}-reveal`"
     },
     {
       "name": "copyTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "复制入口的 testID：复制钮，或 `copyMode=\"text\"` 时能点的整段"
     },
     {
       "name": "copiedLabel",
       "type": "string",
       "required": false,
-      "doc": "复制成功的文案（手机 toast、桌面读屏名），默认「已复制」"
+      "doc": "复制成功的文案（手机提示、桌面播报和读屏名），默认「已复制」"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（flex、宽、外边距），不改颜色"
     }
   ],
   "RowActionsCell": [
     {
       "name": "actions",
       "type": "RowAction[]",
-      "required": true
+      "required": true,
+      "doc": "这一行能做的操作，按顺序排"
     },
     {
       "name": "inline",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "直接显示几个，默认 3；其余收进「…」"
     },
     {
       "name": "overflow",
@@ -7190,15 +8597,36 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行"
     },
     {
+      "name": "rowLabel",
+      "type": "string",
+      "required": false,
+      "doc": "这一行的名字（「T001」）：每个操作的读屏名前面带上它，听得出是哪一行的「详情」"
+    },
+    {
+      "name": "onFocusChange",
+      "type": "(focused: boolean) => void",
+      "required": false,
+      "doc": "键盘焦点进到这一格（true）或离开（false）时调；QueryTable 用它让当前行跟着走"
+    },
+    {
       "name": "onFocusIn",
       "type": "() => void",
       "required": false,
-      "doc": "焦点落到这里的按钮上时调：表格据此知道焦点在行里的控件上，不把第一行设成当前行"
+      "doc": "已弃用，用 `onFocusChange`",
+      "deprecated": true,
+      "use": "onFocusChange"
+    },
+    {
+      "name": "home",
+      "type": "() => { focus(): void } | null | undefined",
+      "required": false,
+      "doc": "这一格带着键盘焦点被拆掉、又没有换上同一行的新按钮时，焦点交给它：表格"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "每颗按钮的标识是 `${testID}-${操作的 key}`，「…」是 `${testID}-more`"
     }
   ],
   "ScrollArea": [
@@ -7211,7 +8639,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "horizontal",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "横向滚动，内容默认排成一行"
     },
     {
       "name": "scrollbar",
@@ -7240,17 +8669,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "滚动区自己的布局类；默认随内容，定高列表里给 `flex-1`"
     },
     {
       "name": "classList",
       "type": "ScrollProps['classList']",
-      "required": false
+      "required": false,
+      "doc": "按条件加的类"
     },
     {
       "name": "style",
       "type": "StyleProp<ViewStyle>",
-      "required": false
+      "required": false,
+      "doc": "按数据算的尺寸、位置"
     },
     {
       "name": "contentClass",
@@ -7262,7 +8694,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "focusable",
       "type": "boolean",
       "required": false,
-      "doc": "滚动区本身进 Tab 序列（内描焦点环）：里面只有文字、没有可聚焦的控件时打开，键盘才能进来滚动（WCAG 2.1.1）； 里面有按钮、输入框时不用开，焦点进到控件上自然会滚到可见。开了要给 accessibilityLabel"
+      "doc": "滚动区本身进 Tab 序列：里面只有文字、没有可聚焦的控件时打开，键盘才能进来滚动（WCAG 2.1.1）； 里面有按钮、输入框时不用开，焦点进到控件上自然会滚到可见。开了要给 accessibilityLabel。 焦点环画在滚动区外面一层，class、style 也落在那一层；它的圆角默认 8，外面有描边的框时用 class 给「框的圆角 − 1」"
     },
     {
       "name": "accessibilityLabel",
@@ -7273,7 +8705,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "onLayout",
@@ -7284,24 +8717,28 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onScroll",
       "type": "(e: ScrollEvent) => void",
-      "required": false
+      "required": false,
+      "doc": "滚动时回调，带当前偏移、内容和视口的尺寸"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "要滚动的内容"
     }
   ],
   "SearchField": [
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "搜索词，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": true
+      "required": true,
+      "doc": "搜索词变了时调用（打字、清空）"
     },
     {
       "name": "onCommit",
@@ -7312,7 +8749,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没有字时的灰字，写搜什么（「搜索会话」），不给时是「搜索」；放不下就省略，悬停看全文"
     },
     {
       "name": "class",
@@ -7323,17 +8761,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在输入框上；外框是 `${testID}-frame`，清除钮是 `${testID}-clear`"
     },
     {
       "name": "autoFocus",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出现时就把光标放进来"
     },
     {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到原生输入框，用来交还焦点"
     },
     {
       "name": "leading",
@@ -7363,8 +8804,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'xs' | 'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md）",
-      "default": "'sm'"
+      "default": "'sm'",
+      "doc": "高 24 / 28 / 32 / 36，字 12 / 13 / 14 / 14，和 TextField 同一套；独立成条时（查找栏）用 md。手机高 28 / 36 / 44 / 50"
     },
     {
       "name": "onArrowDown",
@@ -7376,20 +8817,40 @@ export const API: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "读屏名；不给时是「搜索」（placeholder 不算名字）"
+      "doc": "读屏名。不给时读外面 `Field` 的标签，都没有就是「搜索」（placeholder 不算名字）"
     },
     {
       "name": "variant",
       "type": "'outline' | 'filled'",
       "required": false,
-      "doc": "outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环"
+      "default": "'outline'",
+      "doc": "outline：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "现在还不能搜：整个框降到 40%，不进 Tab 顺序，没有清除钮。原因写在旁边；leading、trailing 里自己的控件由调用方禁用"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读，和 TextField 一样：没有描边、底、占位字和清除钮，搜索词不变淡，能选中、能复制；没有搜索词时写「未填写」"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false,
+      "doc": "搜索词不对（少于 2 个字、格式不对）：描边换红色，读屏报「无效」。怎么改写在外面 `Field` 的 error 里"
     }
   ],
   "SectionHeader": [
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标题，单行，放不下截断，悬停看全文"
     },
     {
       "name": "hint",
@@ -7401,7 +8862,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "JSX.Element",
       "required": false,
-      "doc": "标题前的图标"
+      "doc": "标题前的图标，muted-foreground；`default` 给 14，`caption` 给 12"
     },
     {
       "name": "extra",
@@ -7413,7 +8874,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "action",
       "type": "JSX.Element",
       "required": false,
-      "doc": "右侧操作（按钮、开关、状态），与标题行底对齐"
+      "doc": "右侧操作（按钮、开关、状态），和标题那一行居中对齐"
     },
     {
       "name": "level",
@@ -7423,27 +8884,51 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "读屏标题层级：页面 1、栏 2、区块 3、卡内小节 4"
     },
     {
+      "name": "variant",
+      "type": "'default' | 'caption'",
+      "required": false,
+      "default": "'default'",
+      "doc": "`default`：区块标题，13 号半粗、前景色。 `caption`：卡片里的小节标题（录音、转写、处理记录），12 号中粗、说明色，和右栏分组头（Disclosure group）同一种字；说明写在标题下一行。 挂上后再换，外观和读屏层级一起换"
+    },
+    {
       "name": "size",
       "type": "'default' | 'caption'",
       "required": false,
-      "doc": "尺寸：`default` 13 semibold 前景色，区块标题；`caption` 11 中粗说明色，卡片里的小节标题（录音、转写、处理记录）， 和右栏分组头（Disclosure group）同一种字，图标给 13 说明色；hint 写在标题下一行（同字阶说明色）。挂上后改 size 也会换外观与读屏层级"
+      "doc": "旧写法，取值和 `variant` 一样；两个都给时以 variant 为准 已弃用，用 `variant`",
+      "deprecated": true,
+      "use": "variant"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、宽度）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "SectionList": [
     {
       "name": "items",
       "type": "readonly T[]",
-      "required": true
+      "required": true,
+      "doc": "全部数据，按显示顺序。追加下一批时保留原来的对象，已经画出来的行不重画"
+    },
+    {
+      "name": "rowKey",
+      "type": "(item: T) => string | number",
+      "required": false,
+      "doc": "一条记录的标识：换了数据以后，当前行凭它找到原来那条，焦点也留在那一行。 不给时用记录的 id 字段；没有 id 字段的要给，否则后台一刷新就没有当前行了"
     },
     {
       "name": "renderRow",
       "type": "(item: T, index: number) => SectionListRow",
-      "required": true
+      "required": true,
+      "doc": "一项画成一行；滚到附近才调用"
     },
     {
       "name": "section",
@@ -7455,7 +8940,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "layout",
       "type": "'fixed' | 'preview'",
       "required": false,
-      "doc": "fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线"
+      "default": "'fixed'",
+      "doc": "`fixed` 是等高行，左右内缩 8；`preview` 是按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线"
     },
     {
       "name": "dividers",
@@ -7467,13 +8953,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "rowHeight",
       "type": "number",
       "required": false,
-      "doc": "行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置"
+      "default": "72",
+      "doc": "行本体高；上下各留 2 的行间隔。preview 布局只用它估算滚动位置"
     },
     {
       "name": "active",
       "type": "Signal<number | null>",
       "required": false,
-      "doc": "键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去"
+      "doc": "键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去。`keyScope` 是 focus 时，焦点离开列表就不画它的淡底，位置还记着"
     },
     {
       "name": "opened",
@@ -7496,7 +8983,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onContextMenu",
       "type": "(item: T, index: number, at: { x: number; y: number }) => void",
-      "required": false
+      "required": false,
+      "doc": "右键或 Shift+F10，`at` 是弹菜单的位置（窗口坐标）；勾选模式下不出"
     },
     {
       "name": "onLoadMore",
@@ -7507,7 +8995,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "hasMore",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "后面还有没有；没有就不再调 `onLoadMore`"
+    },
+    {
+      "name": "onMovePastStart",
+      "type": "() => void",
+      "required": false,
+      "doc": "↑ 已在第一行还往上按：上面有搜索框的，在这里把焦点交还给它"
     },
     {
       "name": "onMovePastEnd",
@@ -7531,24 +9026,28 @@ export const API: Record<string, ApiProp[]> = {
       "name": "keyboard",
       "type": "boolean",
       "required": false,
-      "doc": "false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接"
+      "default": "true",
+      "doc": "false 时不接 ↑↓ ⏎ Home End（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接"
     },
     {
       "name": "keyScope",
       "type": "'focus' | 'page'",
       "required": false,
-      "doc": "↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件）"
+      "default": "'focus'",
+      "doc": "↑↓ ⏎ Home End 在哪儿生效。`focus`：焦点在列表的行上才接，同页放几个列表互不抢键； `page`：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件）"
     },
     {
       "name": "selectOnPress",
       "type": "boolean",
       "required": false,
-      "doc": "点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress）"
+      "doc": "已弃用，传不传都一样：按下底和选中底是同一个颜色，换行时不会闪（同 `ListRow`） 已弃用，不用传",
+      "deprecated": true
     },
     {
       "name": "handle",
       "type": "(handle: SectionListHandle) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到几个动作：滚到某一行、把焦点给某一行、回到顶部"
     },
     {
       "name": "testID",
@@ -7559,7 +9058,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "滚动区的布局类"
     }
   ],
   "SegmentBar": [
@@ -7570,31 +9070,44 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "各段按顺序从左到右，宽按 value 占合计的比例；value 为 0 的段不画条、图例照列"
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "整条的名称，只给读屏（「今日时长构成」）"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true,
-      "doc": "整条的读屏名（「今日时长构成」）"
+      "required": false,
+      "doc": "旧写法，效果一样；两个都给时以 accessibilityLabel 为准 已弃用，用 `accessibilityLabel`",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "legend",
       "type": "boolean",
       "required": false,
-      "doc": "条下列图例：色点、段名、值（默认 true）"
+      "default": "true",
+      "doc": "条下列图例：色点、段名、值。传 false 时旁边必须另外写出每一段的名称和数值"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
-      "required": false
+      "required": false,
+      "default": "'md'",
+      "doc": "条的粗细：sm 6，md 8"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的布局类（宽度、外边距），默认撑满父容器"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "Segmented": [
@@ -7614,13 +9127,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onChange",
       "type": "(value: T) => void",
       "required": true,
-      "doc": "选中另一项时调用；选项的 testID 是 `${testID}-${value}`"
+      "doc": "选中另一项时调用"
     },
     {
       "name": "size",
       "type": "'xs' | 'sm' | 'md'",
       "required": false,
-      "doc": "xs 24（区块标题行里）/ sm 28（默认）/ md 32"
+      "default": "'sm'",
+      "doc": "xs 24（区块标题行里）、sm 28、md 32"
     },
     {
       "name": "accessibilityLabel",
@@ -7629,16 +9143,22 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "整组的读屏名（「时间段」）"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "整组的布局类；要定宽写在这里，配 `fill`"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "分段组的测试标识前缀。"
+      "doc": "整组的 testID；各项是 `${testID}-${value}`。放不下换成下拉时，触发器是 `${testID}`，选项是 `${testID}-list-option-${value}`"
     },
     {
       "name": "disabled",
       "type": "boolean",
       "required": false,
-      "doc": "禁用整组分段。"
+      "doc": "整组按不动，变淡"
     },
     {
       "name": "tabs",
@@ -7650,7 +9170,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "fill",
       "type": "boolean",
       "required": false,
-      "doc": "铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽平分剩余空间。 桌面 sm 窄栏优先缩小两侧留白，再截断文字。默认按内容宽（手机一律铺满）"
+      "doc": "铺满所在的宽（列表栏顶的筛选，和上面的搜索框同宽）：各段按内容宽平分剩余空间，桌面 sm 先把两侧留白缩到 3。 默认按内容宽（手机一律铺满）"
+    },
+    {
+      "name": "dropCounts",
+      "type": "boolean",
+      "required": false,
+      "doc": "放不下时先去掉计数，名称也放不下才换成下拉；放得下了计数再回来，读屏一直念得到。 计数变短时宽度不缩回去，旁边的段不会跟着数字左右挪"
     },
     {
       "name": "focusRef",
@@ -7663,29 +9189,39 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "actions",
       "type": "RowAction[]",
-      "required": true
+      "required": true,
+      "doc": "对选中的行一起做的操作"
     },
     {
       "name": "count",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "选中了几行"
     },
     {
       "name": "onClear",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按「取消」时调，清空选中"
     },
     {
       "name": "rows",
       "type": "readonly unknown[]",
       "required": false,
-      "doc": "勾选的是哪几条，和行操作的 `row` 是同一种值：其中有一条正在执行同一个 key 的操作时，按钮不可点。不给时只按这一条批量栏自己记，栏收起再出现就不记得了"
+      "doc": "勾选的是哪几条，和行操作的 `row` 是同一种值：其中有一条正在执行同一个 key 的操作时，按钮上转圈、再点不会重复执行。不给时只按这一条批量栏自己记，栏收起再出现就不记得了"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
+      "doc": "默认 `record-batch`；每颗按钮是 `${testID}-${操作的 key}`，取消是 `${testID}-clear`",
       "default": "'record-batch'"
+    },
+    {
+      "name": "home",
+      "type": "() => Focusable | null | undefined",
+      "required": false,
+      "doc": "栏收起那一刻键盘焦点还在里面，交给它：表格"
     }
   ],
   "SelectMenu": [
@@ -7729,7 +9265,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "minWidth",
       "type": "number",
       "required": false,
-      "doc": "触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层继续加宽到 320"
+      "doc": "触发器与浮层的最小宽；默认按内容（最长选项、搜索提示）定，两者同宽。内容超过 200 时触发器停在 200，浮层接着加宽到选项读得全，最宽到窗口两边各留 8"
     },
     {
       "name": "fitTrigger",
@@ -7759,7 +9295,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "block",
       "type": "boolean",
       "required": false,
-      "doc": "触发器撑满所在行（表单里的整行选择框）；触发器自己要写 flex-1"
+      "doc": "触发器撑满所在行（表单里的整行选择框）；触发器也要传 block。浮层和它同宽，有选项读不全才加宽"
     }
   ],
   "SelectTrigger": [
@@ -7779,7 +9315,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "prefix",
       "type": "string",
       "required": false,
-      "doc": "值前的前缀（「热线：」），muted 色"
+      "doc": "值前的前缀（「热线：」），muted 色。以全角冒号结尾时和值之间不再留间距，冒号自己带着半个字的空"
     },
     {
       "name": "leading",
@@ -7791,13 +9327,20 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "JSX.Element",
       "required": false,
-      "doc": "占掉箭头位置的元素（给了就不画箭头）。可清除的选择框放一个同宽的空位，清除钮叠在触发器外层： 清除钮放进触发器里，按它会连带打开浮层"
+      "doc": "占掉箭头位置的元素（给了就不画箭头）。可清除的选择框放一个同宽的空位，清除钮叠在触发器外层： 清除钮放进触发器里，按它会连带打开浮层。只为换一种箭头时不要给，用 `opens`"
+    },
+    {
+      "name": "opens",
+      "type": "'options' | 'panel'",
+      "required": false,
+      "default": "'options'",
+      "doc": "点开的是什么，决定行尾画哪种箭头。`options` 从几项里挑一个，上下双箭头；`panel` 是一块面板（日历、时间范围），单箭头，打开时朝上。 手机打开的都是底部面板，一律单箭头"
     },
     {
       "name": "variant",
       "type": "'field' | 'filled' | 'ghost'",
       "required": false,
-      "doc": "- `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影，上下双箭头（和「导出 ▾」这类命令下拉区分，HIG） - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：只有字，悬停才有底（播放器的倍速）"
+      "doc": "- `field`（默认）：表单里的选择框，macOS 弹出按钮——凸起白底 + 接触影 - `filled`：工具条上的筛选（浅灰实底），常带 prefix - `ghost`：没有底，悬停才有（播放器的倍速） 三种的箭头一样，由 `opens` 决定"
     },
     {
       "name": "size",
@@ -7845,7 +9388,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "触发器的测试标识。"
+      "doc": "触发器的测试标识；凸起的边和出错的红边是 `${testID}-edge`"
     },
     {
       "name": "valueTestID",
@@ -7888,7 +9431,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "classList",
       "type": "Record<string, boolean | null | undefined>",
-      "required": false
+      "required": false,
+      "doc": "按条件加的类，同 Text 的 classList：键是类名，值为真时加上"
     },
     {
       "name": "leading",
@@ -7897,10 +9441,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "第一段前面也画一个圆点：这行字接在另一个元素（徽记、可点的号码）后面时用，圆点左侧的留白由所在行的 gap 给"
     },
     {
+      "name": "textSize",
+      "type": "TextSizeName",
+      "required": false,
+      "doc": "字阶，决定圆点大小；不给时从 class 里的字阶类推出"
+    },
+    {
       "name": "size",
       "type": "TextSizeName",
       "required": false,
-      "doc": "字阶；不给时从 class 里的字阶类推出"
+      "doc": "已弃用，用 `textSize`",
+      "deprecated": true,
+      "use": "textSize"
     },
     {
       "name": "dotColor",
@@ -7913,7 +9465,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tooltip",
       "type": "JSX.Element",
       "required": false,
-      "doc": "悬停提示（截断时看全文），同 Text 的 tooltip"
+      "doc": "悬停提示，同 Text 的 tooltip。不给时，各段都是文字又放不下的，悬停显示全文"
+    },
+    {
+      "name": "onTruncate",
+      "type": "(truncated: boolean) => void",
+      "required": false,
+      "doc": "放不下、出了省略号时报 true。文字所在的那层不接指针、提示要挂在外层控件上时用"
     },
     {
       "name": "accessibilityLabel",
@@ -7942,17 +9500,26 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "SeparatorDot": [
     {
-      "name": "size",
+      "name": "textSize",
       "type": "TextSizeName",
       "required": false,
       "default": "'body'",
       "doc": "所在文字的字阶，决定直径"
     },
     {
+      "name": "size",
+      "type": "TextSizeName",
+      "required": false,
+      "doc": "已弃用，用 `textSize`：别处的 size 是控件尺寸，这里收的是字阶名",
+      "deprecated": true,
+      "use": "textSize",
+      "default": "'body'"
+    },
+    {
       "name": "fontSize",
       "type": "number",
       "required": false,
-      "doc": "直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 size"
+      "doc": "直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 textSize"
     },
     {
       "name": "color",
@@ -7976,23 +9543,39 @@ export const API: Record<string, ApiProp[]> = {
       "default": "0"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类，挂在最外层"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在圆点上"
     }
   ],
   "Shimmer": [
     {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "为真时光带循环扫过；变假立刻收起"
+    },
+    {
       "name": "active",
       "type": "boolean",
-      "required": true,
-      "doc": "为真时光带循环扫过；变假立刻收起"
+      "required": false,
+      "doc": "已弃用，用 `loading`",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "placement",
       "type": "'fill' | 'edge'",
       "required": false,
-      "doc": "fill（默认）光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段"
+      "default": "'fill'",
+      "doc": "fill 光带扫过整块内容，用品牌色；edge 只在底边扫一道 2pt 细光，用 AI 色，给等 AI 填写的字段"
     },
     {
       "name": "index",
@@ -8001,32 +9584,51 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "同一组里的第几块：起步按序错开，几块连起来是一道斜着走的波"
     },
     {
+      "name": "radius",
+      "type": "'md' | 'lg' | 'xl'",
+      "required": false,
+      "default": "'md'",
+      "doc": "光带裁进多大的圆角，和里面那块内容一样：md 8（输入框、小块）、lg 10、xl 和 Card 一样（桌面 14、手机 18）。给小了，光会从四角漏出去"
+    },
+    {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "补充布局类（撑满、外边距）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识；扫光时光带是 `<testID>-sweep`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "正在生成的那块内容"
     }
   ],
   "ShimmerText": [
     {
       "name": "text",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "说明正在做什么的那句话，读屏只读一次"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字"
     },
     {
       "name": "active",
       "type": "boolean",
-      "required": true,
-      "doc": "为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字"
+      "required": false,
+      "doc": "已弃用，用 `loading`",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "class",
@@ -8037,50 +9639,71 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试标识；扫光的那一层是 `${testID}-sweep`"
     }
   ],
   "Sidebar": [
     {
+      "name": "variant",
+      "type": "SidebarVariant",
+      "required": false,
+      "default": "'default'",
+      "doc": "侧栏的样子，里面的组、项、账号入口都跟着变。 `default`、`collapsed`、`hidden` 可以来回换，换之前先调 `animateLayout('spatial')`，右边的内容会跟着让位；`rail` 定了就不再换"
+    },
+    {
       "name": "rail",
       "type": "boolean",
       "required": false,
-      "doc": "图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed`"
-    },
-    {
-      "name": "width",
-      "type": "number",
-      "required": false,
-      "doc": "卡内导航栏的宽（不是图标栏时），默认 224"
+      "doc": "已弃用，用 `variant=\"rail\"`；两个都给时以 `variant` 为准",
+      "deprecated": true,
+      "use": "variant=\"rail\""
     },
     {
       "name": "collapsed",
       "type": "boolean",
       "required": false,
-      "doc": "卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排"
+      "doc": "已弃用，用 `variant=\"collapsed\"`；两个都给时以 `variant` 为准",
+      "deprecated": true,
+      "use": "variant=\"collapsed\""
     },
     {
       "name": "collapsedAs",
       "type": "'icons' | 'hidden'",
       "required": false,
-      "default": "'icons'",
-      "doc": "收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。 hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外"
+      "doc": "已弃用，整栏收起用 `variant=\"hidden\"`；只在给了 `collapsed` 时有用",
+      "deprecated": true
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "required": false,
+      "default": "224",
+      "doc": "展开时的宽。图标栏和收起时宽度固定，不看它"
     },
     {
       "name": "header",
       "type": "JSX.Element",
       "required": false,
-      "doc": "卡内导航栏顶部的一段（标题、搜索），由调用方给"
+      "doc": "顶部的一段（标题、搜索）。不给时第一项离顶 8"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID；里面定宽的内容层是 `${testID}-card`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "`SidebarGroup`、`SidebarItem`，最底下放 `SidebarAccount`"
     }
   ],
   "SidebarAccount": [
@@ -8088,170 +9711,216 @@ export const API: Record<string, ApiProp[]> = {
       "name": "avatar",
       "type": "(inMenu: boolean) => JSX.Element",
       "required": true,
-      "doc": "头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份）"
+      "doc": "头像，带状态点。`inMenu` 为真时画在菜单底行：用 24 的头像，不再挂 testID（两份会同时在）"
     },
     {
       "name": "name",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "名字"
     },
     {
       "name": "status",
       "type": "PartedText",
       "required": true,
-      "doc": "名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示"
+      "doc": "名字下面一行：状态与时长，几段时传数组，段间画分隔圆点；连接断了写原因"
     },
     {
       "name": "statusTone",
-      "type": "'muted' | 'warning'",
-      "required": false
+      "type": "'neutral' | 'warning' | 'muted'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "那一行的语气，`warning` 是连接中断这类要留意的。`muted` 是 neutral 的旧名"
+    },
+    {
+      "name": "variant",
+      "type": "SidebarPartVariant",
+      "required": false,
+      "doc": "不给就跟着外面的 `Sidebar`。`collapsed` 收成一颗圆头像"
     },
     {
       "name": "collapsed",
       "type": "boolean",
-      "required": true
+      "required": false,
+      "doc": "已弃用，用 `variant=\"collapsed\"`，或者不写、跟着外面的 `Sidebar`",
+      "deprecated": true,
+      "use": "variant=\"collapsed\""
     },
     {
       "name": "width",
       "type": "number",
-      "required": true,
-      "doc": "侧栏展开宽：展开时账号菜单与侧栏同宽"
+      "required": false,
+      "doc": "已弃用，不用给：菜单的宽按这一行量",
+      "deprecated": true
     },
     {
       "name": "rail",
       "type": "boolean",
       "required": false,
-      "doc": "放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12）"
+      "doc": "已弃用，不用给：跟着外面的 `Sidebar`",
+      "deprecated": true
     },
     {
       "name": "open",
       "type": "boolean",
       "required": true,
-      "doc": "账号菜单开着"
+      "doc": "账号菜单开着没有"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "按下这一行：打开菜单"
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "收起菜单：选了一项、点外面、按 Esc、点底行"
     },
     {
       "name": "items",
       "type": "readonly GrowMenuEntry[]",
-      "required": true
+      "required": true,
+      "doc": "菜单的内容，写法同 `GrowMenu` 的 `items`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "读屏名（「账号操作」），触发行与菜单底行共用"
+      "doc": "读屏名，要带上看得见的名字（「林嘉怡，账号操作」）；这一行和菜单底行共用"
     },
     {
       "name": "tooltip",
       "type": "string",
       "required": false,
-      "doc": "收起成 36 圆钮时的悬停提示；展开时不显示（名字就在旁边）"
+      "doc": "收成圆头像时的悬停提示；展开着不显示，名字就在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "触发行的 testID"
     },
     {
       "name": "menuTestID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "菜单面板的 testID"
     },
     {
       "name": "closeTestID",
       "type": "string",
       "required": false,
-      "doc": "菜单底行"
+      "doc": "菜单底行的 testID"
     },
     {
       "name": "statusTestID",
       "type": "string",
       "required": false,
-      "doc": "状态那一行文字"
+      "doc": "状态那一行字的 testID"
     }
   ],
   "SidebarGroup": [
     {
       "name": "title",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "组标题。收成图标时不显示"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题"
+      "doc": "给了图标，组标题画成和导航项一样的一行，子页（`SidebarItem` 的 `nested`）挂在它下面的点线导轨上；不给是 12 号的分组小标题"
+    },
+    {
+      "name": "variant",
+      "type": "SidebarPartVariant",
+      "required": false,
+      "doc": "不给就跟着外面的 `Sidebar`。`collapsed` 不显示组标题，组内项照常显示"
     },
     {
       "name": "collapsed",
       "type": "boolean",
       "required": false,
-      "doc": "侧栏收成图标栏：不显示组标题，组内项照常显示"
+      "doc": "已弃用，用 `variant=\"collapsed\"`，或者不写、跟着外面的 `Sidebar`",
+      "deprecated": true,
+      "use": "variant=\"collapsed\""
     },
     {
       "name": "end",
       "type": "boolean",
       "required": false,
-      "doc": "这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组"
+      "doc": "这一组靠侧栏底部（通知、设置、账号），上面空出来的高度留给它之前的组"
     },
     {
       "name": "slide",
       "type": "boolean",
       "required": false,
-      "doc": "当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组）"
+      "doc": "已弃用，传不传都一样：换页时选中底都直接换到新的一项，不滑也不淡入淡出 已弃用，不用传",
+      "deprecated": true
     },
     {
       "name": "collapsible",
       "type": "boolean",
       "required": false,
-      "doc": "组标题可点开合（网页版导航面板的分支）"
+      "doc": "组标题可以点开、收起。标题自己单独占一个 Tab 停靠点"
     },
     {
       "name": "open",
       "type": "boolean",
       "required": false,
-      "doc": "受控开合；不给就用内部状态，默认展开"
+      "doc": "受控的开合，和 `onOpenChange` 一起用；不给就自己记"
     },
     {
       "name": "defaultOpen",
       "type": "boolean",
       "required": false,
-      "default": "true"
+      "default": "true",
+      "doc": "不受控时一开始是不是展开"
     },
     {
       "name": "onOpenChange",
       "type": "(open: boolean) => void",
-      "required": false
+      "required": false,
+      "doc": "点组标题时报新的开合"
     },
     {
       "name": "expandLabel",
       "type": "string",
       "required": false,
-      "doc": "开合按钮的无障碍名与 tooltip，由调用方给文案（库不碰 i18n）"
+      "doc": "收着时组标题按钮的读屏名和提示（「展开个人设置」）；不给用 `title`"
     },
     {
       "name": "collapseLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "开着时组标题按钮的读屏名和提示（「收起个人设置」）；不给用 `title`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID；可开合的组标题是 `${testID}-toggle`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "`SidebarItem`、`SidebarSeparator` 和状态入口"
     }
   ],
   "SidebarItem": [
@@ -8259,192 +9928,250 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "不给就是纯文字行：文字与不带图标的组标题左缘对齐（二级导航里没有图标的叶子）"
+      "doc": "图标。图标栏里的当前页优先用实心版。不给就是纯文字行：字与不带图标的组标题左缘对齐，用在没有图标的二级导航里"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "名字。收成图标后放进悬停提示"
     },
     {
       "name": "shortLabel",
       "type": "string",
       "required": false,
-      "doc": "纯文字行在侧栏收成一列图标时显示的一两个字，默认取 label 的第一个字；完整名字在悬停提示里"
+      "doc": "纯文字行在侧栏收成一列图标时显示的一两个字；不给取 `label` 的第一个字。完整名字在悬停提示里"
     },
     {
       "name": "selected",
       "type": "boolean",
       "required": false,
-      "doc": "当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传"
+      "doc": "正在看的这一页：铺中性底，读屏念「当前页」。只当弹层触发器的项不传"
     },
     {
       "name": "active",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。"
+      "doc": "已弃用，用 `selected`；两个都给时以 `selected` 为准",
+      "deprecated": true,
+      "use": "selected"
     },
     {
       "name": "expanded",
       "type": "boolean",
       "required": false,
-      "doc": "作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected"
+      "doc": "当弹层触发器时，弹层开着没有：开着时按下的底一直亮着，读屏念展开。它不是当前页，不要同时给 `selected`"
+    },
+    {
+      "name": "variant",
+      "type": "SidebarPartVariant",
+      "required": false,
+      "doc": "不给就跟着外面的 `Sidebar`。`collapsed` 只剩图标"
     },
     {
       "name": "collapsed",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "已弃用，用 `variant=\"collapsed\"`，或者不写、跟着外面的 `Sidebar`",
+      "deprecated": true,
+      "use": "variant=\"collapsed\""
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "读屏名；不给时用 label"
+      "doc": "读屏名，行尾还有别的字时把它一起写上（「昵称，个人资料」）；不给用 `label`"
     },
     {
       "name": "trailing",
       "type": "JSX.Element",
       "required": false,
-      "doc": "行尾的计数、在线点或外链标记；收起时叠在图标右上角。图标标记读屏读不到，含义要一起写进 accessibilityLabel"
+      "doc": "行尾的计数、小字或外链标记；收成图标时叠在图标右上角，计数变成圆点。标记读屏读不到，含义要一起写进 `accessibilityLabel`"
     },
     {
       "name": "size",
-      "type": "'sm' | 'default' | 'lg'",
+      "type": "'sm' | 'md' | 'lg' | 'default'",
       "required": false,
-      "default": "'default'",
-      "doc": "sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56"
+      "default": "'md'",
+      "doc": "行高：sm 28、md 32、lg 48，手机 44、48、56。图标栏里固定 36。`default` 是 md 的旧名"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "按下打开这一页。放进 `Popover` 当触发器时，在这里改它的 `open`，鼠标和回车都从这里走"
     },
     {
       "name": "arrowActivates",
       "type": "boolean",
       "required": false,
-      "doc": "↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求"
+      "doc": "↑↓ 走到这一项就打开它，像访达的侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的页面别开：按住方向键扫过会连发请求"
     },
     {
       "name": "onEnterContent",
       "type": "() => void",
       "required": false,
-      "doc": "双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 →"
+      "doc": "焦点在这一项时按 → 进入它对应的正文；不给就不接管 →"
     },
     {
       "name": "tabOut",
       "type": "{ next?: () => void; previous?: () => void }",
       "required": false,
-      "doc": "整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。"
+      "doc": "指定 Tab、Shift+Tab 从这一组出去后落到哪；不给时按画面顺序走到下一个、上一个控件"
     },
     {
       "name": "navGroup",
       "type": "string",
       "required": false,
-      "doc": "方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar`"
+      "doc": "↑↓ 在哪些项之间走：名字相同的算一组，也只占一个 Tab 停靠点。默认同一个 `Sidebar` 里的都算一组"
     },
     {
       "name": "nested",
       "type": "boolean",
       "required": false,
-      "doc": "挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心"
+      "doc": "挂在带图标的可折叠组下面的子页：不画图标，左边导轨上一个圆点，当前页实心"
     },
     {
       "name": "buttonRef",
       "type": "(node: ViewRef) => void",
       "required": false,
-      "doc": "拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项）"
+      "doc": "拿到这一项的按钮，用代码把焦点送过来时用"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "按钮的 testID；选中底是 `${testID}-selection`，名字那层是 `${testID}-label`"
     }
   ],
   "SidebarStatusEntry": [
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "看得见的名字（「电话」）。只剩图标时不显示"
     },
     {
-      "name": "icon",
-      "type": "IconName",
-      "required": true
-    },
-    {
-      "name": "expanded",
-      "type": "boolean",
-      "required": false
-    },
-    {
-      "name": "tone",
-      "type": "'default' | 'inverse' | 'connected' | 'ringing'",
-      "required": false,
-      "doc": "接通时图标用成功色，振铃时同时淡染背景。inverse 适用于强调入口。"
-    },
-    {
-      "name": "overlay",
-      "type": "JSX.Element | ((inMenu: boolean) => JSX.Element)",
-      "required": false
-    },
-    {
-      "name": "viewRef",
-      "type": "(node: ViewRef) => void",
-      "required": false
-    },
-    {
-      "name": "testID",
+      "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名，带上当前状态（「电话，香港热线，在线」，用 `joinText` 连）；只剩图标时也是悬停提示。不给用 `label`"
     },
     {
       "name": "title",
       "type": "string",
       "required": false,
-      "doc": "展开时行里的可见标题（「电话」）"
+      "doc": "已弃用，名字用 `label`，读屏名用 `accessibilityLabel`；给了 `title` 时它是看得见的名字，`label` 当读屏名",
+      "deprecated": true
+    },
+    {
+      "name": "icon",
+      "type": "IconName",
+      "required": true,
+      "doc": "行首的图标"
+    },
+    {
+      "name": "variant",
+      "type": "'default' | 'collapsed' | 'ringing' | 'solid'",
+      "required": false,
+      "default": "'default'",
+      "doc": "不给就跟着外面的 `Sidebar`。后三种都只剩图标： `collapsed` 是收起的样子；`ringing` 有来电，铺成功色的淡底；`solid` 要人马上处理，铺主色实底"
     },
     {
       "name": "collapsed",
       "type": "boolean",
       "required": false,
-      "doc": "侧栏收成图标栏：只剩 32 见方的图标 + 状态点"
+      "doc": "已弃用，用 `variant=\"collapsed\"`，或者不写、跟着外面的 `Sidebar`",
+      "deprecated": true,
+      "use": "variant=\"collapsed\""
+    },
+    {
+      "name": "tone",
+      "type": "'neutral' | 'success' | 'default' | 'connected' | 'ringing' | 'inverse'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "图标的颜色，`success` 是通话已接通。旧值 `default` 同 neutral、`connected` 同 success，`inverse`、`ringing` 同 `variant` 的 solid、ringing"
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "required": false,
+      "doc": "它打开的浮层开着没有（菜单以外的，例如收起时的通话条）；菜单的开合由 `menu.open` 报"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "按不动：整行变淡，读屏报不可用；原因写在 `trailing` 里"
     },
     {
       "name": "trailing",
       "type": "(inMenu: boolean) => JSX.Element",
       "required": false,
-      "doc": "行尾状态（展开时显示、不可点）：状态文字、计时。`inMenu` 为真时画在菜单底行，不要再挂 testID"
+      "doc": "行尾的状态文字或计时，只在展开时显示，不能点。`inMenu` 为真时画在菜单底行，不要再挂 testID"
     },
     {
       "name": "action",
       "type": "JSX.Element",
       "required": false,
-      "doc": "行尾常驻操作（IconButton xs）：在按钮之外，不嵌套可点控件；只在展开时显示，菜单开着时被面板盖住"
+      "doc": "行尾常驻的一个操作（`IconButton` 的 xs），自己单独接指针和焦点；只在展开时显示，菜单开着时被盖住"
     },
     {
       "name": "leading",
       "type": "JSX.Element",
       "required": false,
-      "doc": "收起时代替图标的内容（通话计时），居中放在 32 见方里"
+      "doc": "已弃用，收起时放图标加状态点，计时写进 `accessibilityLabel`。还在用时，放不进格子就退回图标",
+      "deprecated": true
+    },
+    {
+      "name": "overlay",
+      "type": "JSX.Element | ((inMenu: boolean) => JSX.Element)",
+      "required": false,
+      "doc": "图标右下角的状态点，用 `PresenceDot` 的 `variant=\"overlay\" size=\"sm\"`。`inMenu` 为真时画在菜单底行，不要再挂 testID"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "按下入口。放进 `Popover` 当触发器时，在这里改它的 `open`，鼠标和回车都从这里走"
     },
     {
       "name": "menu",
       "type": "SidebarStatusEntryMenu",
       "required": false,
-      "doc": "按下原地长出的菜单（GrowMenu，同 SidebarAccount）：底行压在这一行上，同位同内容"
+      "doc": "按下从这一行原地长出的菜单"
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "拿到入口的按钮：给别的浮层当锚点，或用代码把焦点送过来"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "入口按钮的 testID；那一块底是 `${testID}-surface`"
     }
   ],
   "Skeleton": [
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "尺寸、圆角这些布局类：`h-3 w-1/2`、`rounded-full`"
     },
     {
       "name": "style",
@@ -8455,7 +10182,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "pulse",
@@ -8472,28 +10200,39 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "SkeletonRows": [
     {
+      "name": "variant",
+      "type": "SkeletonRowsVariant",
+      "required": false,
+      "doc": "行的样子： - block（默认）：等高的整块（卡片、记录项、候选项还没到），高度给 height - media：前导图（头像、图标；头像是圆，用 circle，图标用 square）+ 一长一短两行字（通知、会话、通话分组）；leadingShape=\"none\" 只有两行字 - lines：一行标题 + 一行短的说明 + 一行正文（知识库条目）"
+    },
+    {
       "name": "shape",
-      "type": "SkeletonRowsShape",
-      "required": true,
-      "doc": "行的形状： - block：等高的整块（卡片、记录项、候选项还没到），高度给 height - media：前导图（头像、图标；头像是圆，用 circle，图标用 square）+ 一长一短两行字（通知、会话、通话分组）；leading=\"none\" 只有两行字 - lines：一行标题 + 一行短的说明 + 一行正文（知识库条目）"
+      "type": "SkeletonRowsVariant",
+      "required": false,
+      "doc": "已弃用，用 `variant`",
+      "deprecated": true,
+      "use": "variant",
+      "default": "'block'"
     },
     {
       "name": "count",
       "type": "number",
       "required": false,
-      "doc": "几行，默认 3；0 不画"
+      "doc": "几行，默认 3；0 不画",
+      "default": "3"
     },
     {
       "name": "height",
       "type": "number",
       "required": false,
-      "doc": "block：每块的高度（pt），默认 56；低于 48 用小圆角，和真实列表行一致。 media：给了就是固定行高、内容竖直居中、行间不留空（贴着排的列表行，和真实行同高）；不给按内容高，行间 16"
+      "doc": "block：每块的高度（pt），默认 56。 media：给了就是固定行高、内容竖直居中、行间不留空（贴着排的列表行，和真实行同高）；不给按内容高，行间 16",
+      "default": "56"
     },
     {
       "name": "radius",
-      "type": "'md' | 'lg'",
+      "type": "'md' | 'lg' | 'xl'",
       "required": false,
-      "doc": "block 的圆角，默认按高度：低于 48 是 md，否则 lg；真实卡片圆角不同时按它给"
+      "doc": "block 的圆角：md 8（列表行）、lg 10（小块）、xl 和 Card 一样（桌面 14、手机 18）。默认按高度：56 起 xl，48 起 lg，更矮 md；和真实内容不同时按它给"
     },
     {
       "name": "gap",
@@ -8502,10 +10241,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "行间距（pt），默认 block 6、media 与 lines 16；真实列表的间距不同时按它给，数据到了不跳"
     },
     {
-      "name": "leading",
+      "name": "leadingShape",
       "type": "'circle' | 'square' | 'none'",
       "required": false,
       "doc": "media 的前导图：圆形头像、方形图标或没有，默认 circle"
+    },
+    {
+      "name": "leading",
+      "type": "'circle' | 'square' | 'none'",
+      "required": false,
+      "doc": "已弃用，用 `leadingShape`：别处的 leading 是插槽",
+      "deprecated": true,
+      "use": "leadingShape"
     },
     {
       "name": "leadingSize",
@@ -8520,36 +10267,54 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "挂上后先透明 SKELETON_DELAY，接口很快返回时不闪"
     },
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，默认「加载中…」；说得出在加载什么时给全（「加载会话」）"
+    },
+    {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "补充布局类（外边距、限宽）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识；每行是 `<testID>-row-<序号>`"
     }
   ],
   "SkinnedCalendar": [
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "日历根节点的测试标识；标题里的月份、年份是 `${testID}-month`、`${testID}-year`，点开后的每一格再加 `-11`、`-2026`。日期格按读屏名找：`label:2026-11-20`"
     },
     {
       "name": "range",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "选一段日期；不给时选一天"
     },
     {
       "name": "value",
       "type": "CalendarValue",
-      "required": true
+      "required": true,
+      "doc": "选中的日期 `YYYY-MM-DD`，`range` 时是 `[开始, 结束]`；没选是 null"
+    },
+    {
+      "name": "defaultMonth",
+      "type": "string",
+      "required": false,
+      "doc": "`value` 是空时先显示哪个月，给这个月里的任意一天 `YYYY-MM-DD`；不给是今天那个月。只在打开时读一次"
     },
     {
       "name": "numberOfMonths",
       "type": "number",
       "required": false,
+      "doc": "并排几个月，默认 1；并排时标题对着各自的月份",
       "default": "1"
     },
     {
@@ -8567,68 +10332,87 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onHoverDate",
       "type": "(date: string | null) => void",
-      "required": false
+      "required": false,
+      "doc": "指针停到某一天时调，离开或停在不可选的日子上给 null"
     },
     {
       "name": "onChange",
       "type": "(value: CalendarValue) => void",
-      "required": true
+      "required": true,
+      "doc": "选好时调，给出新的 value；`range` 时两端都选好才调"
     }
   ],
   "Slider": [
     {
       "name": "value",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "当前值，由调用方保管；超出范围的按边界显示"
     },
     {
       "name": "min",
       "type": "number",
       "required": false,
-      "default": "0"
+      "default": "0",
+      "doc": "最小值"
     },
     {
       "name": "max",
       "type": "number",
-      "required": true
+      "required": true,
+      "doc": "最大值；这一头总能拖到，不够一个步长也停得下"
     },
     {
       "name": "step",
       "type": "number",
       "required": false,
-      "default": "1"
+      "default": "1",
+      "doc": "每一格多大，从 min 开始数；给 0 不吸附"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，写它调的是什么（「提示音音量」）。旁边另外写上看得见的标签和当前值"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": false,
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能拖：整体降到 40%，不进 Tab 顺序，悬停、按住没有反应"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在滑条上；拖动用读屏名找把手"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "default": "'w-full'"
+      "default": "w-full",
+      "doc": "布局类（宽、flex），默认撑满"
     },
     {
       "name": "onChange",
       "type": "(value: number) => void",
-      "required": false
+      "required": false,
+      "doc": "拖动中每到一个新值、每按一次方向键都调用"
     },
     {
       "name": "onChangeEnd",
       "type": "(value: number) => void",
       "required": false,
-      "doc": "拖完松手（seek 这类只在结束时做的）"
+      "doc": "拖完松手、按完一次键时调用一次（seek 这类只在结束时做的）"
     }
   ],
   "SortMenu": [
@@ -8645,20 +10429,31 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态"
     },
     {
+      "name": "variant",
+      "type": "'default' | 'icon'",
+      "required": false,
+      "default": "'default'",
+      "doc": "default「排序：字段」写出当前字段，放在工具行里；icon 只有图标，放在侧栏这类窄处，悬停提示和读屏读出当前字段。 图标和表头的一样：没排是上下双箭头，排了是当前方向的单箭头"
+    },
+    {
       "name": "compact",
       "type": "boolean",
       "required": false,
-      "doc": "侧栏只放排序图标，悬停和辅助功能读出当前字段。"
+      "doc": "已弃用，改用 `variant=\"icon\"`；两个都给时以 variant 为准。",
+      "deprecated": true,
+      "use": "variant=\"icon\""
     },
     {
       "name": "onChange",
       "type": "(sort: QuerySort | null) => void",
-      "required": true
+      "required": true,
+      "doc": "换字段、换方向时调；选「默认」给 null。新选一列默认降序"
     },
     {
       "name": "testID",
       "type": "string",
       "required": false,
+      "doc": "默认 `table-sort`；触发器是 `${testID}-trigger`，方向钮是 `${testID}-direction`",
       "default": "'table-sort'"
     }
   ],
@@ -8673,24 +10468,33 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "ChartTone",
       "required": false,
-      "doc": "默认品牌色；跌了要提醒时给 warning / destructive，只是陪衬时给 neutral"
+      "default": "'brand'",
+      "doc": "语义色：跌了要提醒时给 `warning`、`destructive`，只是陪衬时给 `neutral`"
+    },
+    {
+      "name": "series",
+      "type": "ChartSeries",
+      "required": false,
+      "doc": "几个指标并排时用第几个系列色；给了就不看 tone"
     },
     {
       "name": "area",
       "type": "boolean",
       "required": false,
-      "doc": "线下的淡底，默认有"
+      "default": "true",
+      "doc": "线下的淡底"
     },
     {
       "name": "min",
       "type": "number",
       "required": false,
-      "doc": "纵向范围，默认按数据的最小、最大值撑满（迷你线看走势，不从 0 起）"
+      "doc": "纵向范围的下限，默认取数据的最小值（迷你线看走势，不从 0 起）"
     },
     {
       "name": "max",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "纵向范围的上限，默认取数据的最大值"
     },
     {
       "name": "labels",
@@ -8708,7 +10512,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "readout",
       "type": "'above' | 'below'",
       "required": false,
-      "doc": "读数浮在线的哪一边，默认上方；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片"
+      "default": "'above'",
+      "doc": "读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片"
     },
     {
       "name": "accessibilityLabel",
@@ -8725,7 +10530,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
     }
   ],
   "StatCard": [
@@ -8733,122 +10539,156 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'tile' | 'tray'",
       "required": false,
-      "doc": "`tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile"
+      "default": "'tile'",
+      "doc": "`tile`：标题、大数和环比，副指标在分隔线下竖排。 `tray`：上下两截，中间一条通栏分隔线。上面是标题、大数、环比胶囊和迷你图，下面是副指标；一排放进 StatCardGroup，横线和副指标各在一条线上。只在桌面，手机按 `tile`"
     },
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "指标名，单行，放不下截断，悬停看全文"
     },
     {
       "name": "value",
       "type": "string",
       "required": false,
-      "doc": "已格式化的值；加载中不给"
+      "doc": "已格式化的值；加载中不给，画同样高的骨架"
     },
     {
       "name": "help",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "口径说明，标题后面放问号"
     },
     {
       "name": "delta",
       "type": "StatDelta",
-      "required": false
+      "required": false,
+      "doc": "和上一段时间比的变化"
     },
     {
       "name": "extra",
       "type": "StatExtra[]",
-      "required": false
+      "required": false,
+      "doc": "副指标，在分隔线下"
     },
     {
       "name": "muted",
       "type": "boolean",
       "required": false,
-      "doc": "值是空占位（--）"
+      "doc": "值是空占位（`EMPTY_VALUE`）：淡一档、常规字重，读屏念「暂无数据」。0 是真数，不要给"
     },
     {
       "name": "attention",
       "type": "string",
       "required": false,
-      "doc": "这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它"
+      "doc": "这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼成一块的格子没有自己的描边，只出图标；好坏变化用 delta，不用它"
     },
     {
       "name": "note",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "卡底一行说明：为什么没有值、为什么点不了"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点）"
+      "doc": "标题前的小图标块，给一排卡各一个记号；要给就整排都给"
     },
     {
       "name": "viz",
       "type": "JSX.Element",
       "required": false,
-      "doc": "迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐"
+      "doc": "迷你图（如 Sparkline）：`tile` 放右上，有它时手机不画趋势块；`tray` 放在数字右边、底边对齐，放不下就不画"
     },
     {
       "name": "selected",
       "type": "boolean",
       "required": false,
-      "doc": "可点的卡（留言记录的状态切换）：当前项 selected"
+      "doc": "当前项：铺淡底，标题行末尾打勾。能选的几张卡都要给（真或假），不给的不留勾的位置"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "给了整张卡就是按钮：切换趋势图的指标、按这个状态筛选"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "现在点不了：整张 40%，没有悬停和按下。原因写在 note 里"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（宽度、外边距、flex）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识；大数是 `${testID}-value`，环比是 `${testID}-delta`、`${testID}-trend`，勾是 `${testID}-check`，问号是 `${testID}-help`，提醒图标是 `${testID}-attention`"
     }
   ],
   "StatCardGroup": [
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "一排 StatCard，用同一种 variant"
     },
     {
-      "name": "class",
-      "type": "string",
+      "name": "variant",
+      "type": "'separate' | 'joined'",
       "required": false,
-      "doc": "附加类（外边距）"
-    },
-    {
-      "name": "testID",
-      "type": "string",
-      "required": false
+      "default": "'separate'",
+      "doc": "`separate`：几张卡分开排，间距 --space-panel。 `joined`：合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的横线下，放页面主区的第一行；卡用 `variant=\"tray\"`。只在桌面，手机照常分开排"
     },
     {
       "name": "joined",
       "type": "boolean",
       "required": false,
-      "doc": "拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant=\"tray\" 写，进了 joined 的组按格画"
+      "doc": "旧写法，等于 `variant=\"joined\"`；两个都给时以 variant 为准 已弃用，用 `variant=\"joined\"`",
+      "deprecated": true,
+      "use": "variant=\"joined\""
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（宽度、外边距）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的测试标识；拼成一块时里面那层是 `${testID}-cells`"
     }
   ],
   "StatStrip": [
     {
       "name": "items",
       "type": "readonly StatFigure[]",
-      "required": true
+      "required": true,
+      "doc": "一行里的几个数，同一口径；标签不要重复"
     },
     {
       "name": "variant",
       "type": "'tile' | 'inline'",
       "required": false,
-      "doc": "`tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充"
+      "default": "'tile'",
+      "doc": "`tile`：一张卡里小标签在上、20 号数字在下，自成一段。 `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充"
     },
     {
       "name": "size",
-      "type": "'body' | 'small'",
+      "type": "'xs' | 'sm' | 'body' | 'small'",
       "required": false,
-      "default": "'body'",
-      "doc": "只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」）"
+      "default": "'sm'",
+      "doc": "只对 `inline` 生效。`sm`：13 号，行高按小号控件留足，跟在页面标题下当一行补充。 `xs`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」）。 `body`、`small` 是旧写法，等于 `sm`、`xs`"
     },
     {
       "name": "fill",
@@ -8869,64 +10709,179 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "整条的读屏名（「今天」）"
     },
     {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（宽度、外边距、flex）"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的测试标识"
+    }
+  ],
+  "StatusIcon": [
+    {
+      "name": "tone",
+      "type": "StatusTone",
+      "required": true,
+      "doc": "语气，定图形和颜色：neutral 一般说明，info 提醒，success 已完成，warning 要留意，destructive 出错"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "default": "14",
+      "doc": "按旁边文字的字号取：12 号字用 14（默认），13 号字用 16，16 号标题用 20"
+    },
+    {
+      "name": "beside",
+      "type": "'neutral' | 'toned'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "旁边文字的颜色：neutral 是中性色，图标用醒目的颜色；toned 是字也染了同一种语气色，图标和字同色"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "doc": "图标单独表达状态时的读屏名；旁边有文字说清楚了就不给"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试标识"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
+    }
+  ],
+  "StatusText": [
+    {
+      "name": "tone",
+      "type": "StatusTone",
+      "required": true,
+      "doc": "图标的形状和整行的颜色；neutral 是次级灰"
+    },
+    {
+      "name": "children",
+      "type": "string",
+      "required": true,
+      "doc": "一句状态：「发送失败」「结束后不可恢复」。放不下时折行，图标留在首行"
+    },
+    {
+      "name": "icon",
+      "type": "IconName",
+      "required": false,
+      "doc": "换掉按语气定的图标：neutral 的「已发送」配勾这类。出错和警告不换"
+    },
+    {
+      "name": "size",
+      "type": "'xs' | 'sm'",
+      "required": false,
+      "default": "'sm'",
+      "doc": "xs 用 caption 字，sm 用 small 字"
+    },
+    {
+      "name": "announce",
+      "type": "'polite' | 'assertive' | 'off'",
+      "required": false,
+      "default": "'off'",
+      "doc": "出现与变化时读屏怎么宣读；默认不宣读，操作之后才出现的结果给 polite"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "挂在文字上；图标是 `${testID}-icon`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类"
     }
   ],
   "Swap": [
     {
       "name": "value",
       "type": "unknown",
-      "required": true
+      "required": true,
+      "doc": "内容身份：变了就播一次入场"
     },
     {
       "name": "motion",
       "type": "SwapMotion | (() => SwapMotion)",
       "required": false,
-      "default": "'up'"
+      "default": "'up'",
+      "doc": "从哪边进来；给函数时在 `value` 变的那一刻读"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "随 `value` 换的内容"
     }
   ],
   "SwatchPicker": [
     {
       "name": "options",
       "type": "readonly SwatchOption<T>[]",
-      "required": true
+      "required": true,
+      "doc": "可选的颜色，按显示顺序"
     },
     {
       "name": "value",
       "type": "T",
-      "required": true
+      "required": true,
+      "doc": "选中的颜色，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: T) => void",
-      "required": true
+      "required": true,
+      "doc": "选中另一颗时调用"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "整组的读屏名（「主题色」）"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（外边距、自身对齐）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在组上；每颗是 `${testID}-${value}`"
     }
   ],
   "SwipeRow": [
@@ -8939,7 +10894,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "actions",
       "type": "SwipeRowAction[]",
-      "required": true
+      "required": true,
+      "doc": "露出来的动作，从左到右，不超过三个"
     },
     {
       "name": "shift",
@@ -8948,81 +10904,114 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "展开时行身左移的距离（行首到文字起点再留出边距）：按钮从右缘盖上来，行身只让出这一截，其余内容仍可见"
     },
     {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "doc": "挂上时就是展开的（第一次用时引导）；只在创建时读一次"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改颜色"
+    },
+    {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "行身的 testID；按钮是 `${testID}-${action.key}`"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "行的内容，自己带角色、读屏名和点按；底色跟着外面走，不用铺"
     }
   ],
   "Switch": [
     {
       "name": "checked",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "开着没有，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(checked: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "拨动时调用，拿到应有的新值；立即生效，要按「保存」才算数的用 `CheckRow`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "读屏名，写它管的那件事（「免打扰」），和旁边看得见的标签一致"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能拨：整体降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
     },
     {
       "name": "surface",
       "type": "'default' | 'inverse'",
       "required": false,
-      "doc": "default 白卡与浮层上；inverse 主色实底上：轨道前景色淡底、开态前景色实底，滑块取主色，焦点环取前景色"
+      "default": "'default'",
+      "doc": "放在哪种底上。default 页面、卡片、浮层；inverse 主色实底：轨道换成底上的前景色，滑块取主色，焦点环也换前景色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在开关上"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "布局类（外边距、自身对齐）"
     }
   ],
   "TabPanel": [
     {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "doc": "是不是当前页。切走时只藏起内容，输入、分页这些状态都留着"
+    },
+    {
       "name": "active",
       "type": "boolean",
-      "required": true,
-      "doc": "是否为当前页。切走时隐藏内容，保留输入、分页等局部状态。"
+      "required": false,
+      "doc": "已弃用，用 `selected`",
+      "deprecated": true,
+      "use": "selected",
+      "default": "false"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "对应页签的名称"
+      "doc": "读屏名，写对应页签的名字"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "这一页根节点的标识"
     },
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "只放布局：撑满（`flex-1 min-h-0`）、内边距"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "这一页的内容，只挂载一次"
     }
   ],
   "Tabs": [
@@ -9031,39 +11020,39 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'underline' | 'pill' | 'rail' | 'document'",
       "required": false,
       "default": "'underline'",
-      "doc": "页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。"
+      "doc": "页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底加正文色、没有分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板；document 是能分别关闭的文档。pill 忽略 size，手机上仍是下划线"
     },
     {
       "name": "items",
-      "type": "readonly TabItem<T>[] | readonly IconTabItem<T>[] | readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]",
+      "type": "readonly TabItem<T>[] | readonly IconTabItem<T>[] | readonly DocumentTabItem<T>[]",
       "required": true,
-      "doc": "下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。"
+      "doc": "各项，按显示顺序。下划线、胶囊项可带计数、可禁用；rail 项要给 icon 和 shortLabel"
     },
     {
       "name": "value",
       "type": "T | null",
       "required": true,
-      "doc": "当前项（受控）；rail 可传 null，表示所有面板均收起。"
+      "doc": "当前项（受控）；rail 可以传 null，表示面板都收起"
     },
     {
       "name": "onChange",
       "type": "((value: T) => void) | ((value: T | null) => void)",
       "required": true,
-      "doc": "选中另一项时传它的值；可收起的 rail 再按当前项时传 null。"
+      "doc": "选中另一项时传它的值；可收起的 rail 再按当前项时传 null"
     },
     {
       "name": "size",
       "type": "'sm' | 'md' | 'default'",
       "required": false,
-      "default": "variant=\"rail\" 时 'default'；其他 variant 'sm'",
-      "doc": "桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。"
+      "default": "variant=\"rail\" 时 'md'；其他 variant 'sm'",
+      "doc": "桌面 sm 栏高 40、项高 28，md 栏高 44、项高 32。页签文字都是 body，「更多」随尺寸取 small / body。pill 不看它。 rail 的两档：md 每格 52 × 46、图标加短名；sm 28 见方只有图标，全称在悬停提示与读屏名里"
     },
     {
       "name": "bar",
       "type": "'control' | 'pane'",
       "required": false,
       "default": "'control'",
-      "doc": "underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它。"
+      "doc": "underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它"
     },
     {
       "name": "accessibilityLabel",
@@ -9074,7 +11063,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "页签组的标识；整条栏是 `${testID}-bar`，每项 `${testID}-${value}`，「更多」是 `${testID}-more`"
     },
     {
       "name": "trailing",
@@ -9086,26 +11076,29 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局逃生口（左右内边距、外边距）；underline 的底部分隔线总是撑满根节点"
+      "doc": "只放布局：左右内边距、外边距。underline 的底线总是撑满根节点"
     },
     {
       "name": "collapsible",
       "type": "boolean",
       "required": false,
-      "doc": "再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变"
+      "default": "false",
+      "doc": "再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）"
     },
     {
       "name": "orientation",
       "type": "'vertical' | 'horizontal'",
       "required": false,
       "default": "'vertical'",
-      "doc": "默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。"
+      "doc": "排成一列（vertical，用 ↑↓ 走）还是一行（horizontal，用 ←→ 走）"
     },
     {
       "name": "compact",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 `size=\"sm\"`（component-standard §1：尺寸不用布尔值表示）；两者都给时以 size 为准。"
+      "doc": "已弃用，用 `size=\"sm\"`",
+      "deprecated": true,
+      "use": "size=\"sm\""
     },
     {
       "name": "itemTestID",
@@ -9117,13 +11110,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "overflowLabel",
       "type": "string",
       "required": false,
-      "doc": "横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。"
+      "doc": "「更多」按钮的名字。横排 sm 给了它就占满可用宽度，放不下的收进菜单，当前项总留在外面。建组时读一次"
     },
     {
       "name": "onItemContextMenu",
       "type": "(value: T, event: ContextMenuEvent) => void",
       "required": false,
-      "doc": "页签的右键菜单。对未选项调用时不切换当前页。"
+      "doc": "右键某一格时调用，不切换当前项"
     },
     {
       "name": "focusRef",
@@ -9135,68 +11128,73 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onClose",
       "type": "(value: T) => void",
       "required": false,
-      "doc": "只报告目标，不选中它。由调用方决定是否关闭和下一项。"
+      "doc": "点了关闭。只报告是哪一颗，由调用方决定关不关、接着看哪一颗"
     },
     {
       "name": "onReorder",
       "type": "(values: T[]) => void",
       "required": false,
-      "doc": "传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。"
+      "doc": "给了就能左右拖动。松手时报告含首页和溢出项的完整顺序，不改变选中项"
     }
   ],
   "Tag": [
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "标签上的字：短词、计数。空字符串时整个不画"
     },
     {
       "name": "tone",
       "type": "TagTone",
       "required": false,
-      "default": "'neutral'"
+      "default": "'neutral'",
+      "doc": "状态色。`quiet` 是「默认值」（常规客诉这类），弱化的正文，不占底色"
     },
     {
       "name": "variant",
       "type": "TagVariant",
       "required": false,
-      "default": "'text'"
+      "default": "'text'",
+      "doc": "外观，各自的用处见 `TagVariant`"
     },
     {
       "name": "size",
       "type": "'sm' | 'md'",
       "required": false,
-      "doc": "sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态）"
+      "default": "'sm'",
+      "doc": "sm 20 高，用在行内；md 22 高，用在表格与详情里的状态。手机上 20 / 24，能点、能删的一律 32"
     },
     {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠"
+      "doc": "文字前的小图标（12），中性色：图标本身就是信息时才用，不和状态色叠"
     },
     {
       "name": "truncate",
       "type": "boolean",
       "required": false,
-      "doc": "放不下时截断，悬停看全文；默认保持原宽"
+      "default": "false",
+      "doc": "放不下时省略，悬停看全文；不给就保持原宽"
     },
     {
       "name": "tooltip",
       "type": "string",
       "required": false,
-      "doc": "悬停提示；truncate 时默认是 label"
+      "doc": "悬停提示；省略了的标签默认提示全文"
     },
     {
       "name": "onPress",
       "type": "() => void",
       "required": false,
-      "doc": "可点（质检标签定位到条目）：悬停加深一档"
+      "doc": "点了做什么（质检标签定位到条目）。给了才是按钮，才有悬停和按下"
     },
     {
       "name": "selected",
       "type": "boolean",
       "required": false,
-      "doc": "可选的标签（备注标签）：选中换 selected-tint 底、正文色字，行尾 16 宽的槽里放勾（非颜色指示，不改字重）； 和 `onRemove` 共用这个槽，未选中可删、选中打勾时宽度不变"
+      "doc": "可选的标签（备注标签）是不是选中：选中换深一档的底、正文色字，行尾 16 宽的槽里放勾，字重不变。 和 `onRemove` 共用这个槽，未选中可删、选中打勾时宽度不变"
     },
     {
       "name": "expanded",
@@ -9208,13 +11206,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onRemove",
       "type": "() => void",
       "required": false,
-      "doc": "给了就在行尾放 16 的删除钮（2xs IconButton）；`testID` 落在标签本体上，删除钮是 `${testID}-remove`"
+      "doc": "删掉这个标签。给了就在行尾放 16 的删除钮"
     },
     {
       "name": "removeLabel",
       "type": "string",
       "required": false,
-      "doc": "删除钮的无障碍名与提示，默认「删除」"
+      "default": "「移除」加标签上的字",
+      "doc": "删除钮的读屏名与提示"
     },
     {
       "name": "removeRef",
@@ -9225,46 +11224,53 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "标签本体的标识；删除钮是 `${testID}-remove`"
     },
     {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "根节点的布局类"
+      "doc": "只放布局：外边距、伸缩"
     },
     {
       "name": "medium",
       "type": "boolean",
       "required": false,
-      "doc": "dot 的字重跟随所在列：详情属性值是 500，放进去时给 true"
+      "doc": "已弃用，字重一律 500，不用再给",
+      "deprecated": true
     }
   ],
   "TextEditor": [
     {
       "name": "field",
       "type": "FilterField",
-      "required": true
+      "required": true,
+      "doc": "筛哪个字段：名字、选项、上限都从它取"
     },
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "字段值，写法同 FilterBar 的 values"
     },
     {
       "name": "onChange",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "值生效时调：多选、树形勾一下就调，文本和区间在提交时调；没有值时给 undefined"
     },
     {
       "name": "onDone",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "选完、提交或取消，该收起浮层了"
     },
     {
       "name": "anchorWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "触发器的外宽；只有单选、多选用它定宽，不在芯片里时不用给"
     },
     {
       "name": "width",
@@ -9277,28 +11283,44 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear`"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "挂上就把键盘焦点放进来，默认 true；直接摆在页面上（不在浮层里）时传 false。MultiEditor 用的是 Combobox，总会拿焦点"
     }
   ],
   "TextField": [
     {
       "name": "value",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "受控的值；不给就由输入框自己保管，配 defaultValue 给初值"
     },
     {
       "name": "defaultValue",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "不受控时的初值"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": false
+      "required": false,
+      "doc": "内容变了时调用，拿到全部文字"
     },
     {
       "name": "onSubmit",
       "type": "(value: string) => void",
-      "required": false
+      "required": false,
+      "doc": "提交时调用（单行按回车），拿到当前文字"
+    },
+    {
+      "name": "onSelectionChange",
+      "type": "(selection: FieldSelection) => void",
+      "required": false,
+      "doc": "光标或选区变了。只在输入框有焦点时报，按别的按钮、失焦后外面改了 `value` 都不报， 所以最后报的就是用户离开时的位置。失焦后 macOS 会丢掉选区，要插内容：先把记下的位置存到局部变量（`focus()` 会再报几次，把它改掉）， 再用 `inputRef` 拿到的输入框依次 `focus()`、`setSelection`、`insertText`"
     },
     {
       "name": "submitBehavior",
@@ -9309,12 +11331,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没有内容时的灰字，写该填什么、什么格式；一打字就没了，不算标签也不算读屏名"
     },
     {
       "name": "multiline",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "多行输入"
     },
     {
       "name": "height",
@@ -9331,7 +11355,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "maxLength",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "字数上限，按 Unicode 码点数（😀 算一个）；到了就打不进去"
     },
     {
       "name": "counter",
@@ -9348,22 +11373,32 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "现在还不能填：整个框降到 40%，不进 Tab 顺序。原因写在旁边"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读：内容照样看得清，只是现在不能改（组件标准「状态」）。字色和对比度不变，去掉描边、填写底和占位字，能选中、能复制、能 Tab 到； 空值写「未填写」。不要用 `disabled` 表示只读：禁用整体压到 40%，是给现在点不了的操作用的"
     },
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "填错了：描边换红色，读屏报「无效」。怎么改写在外面 `Field` 的 error 里；不写时跟着那条 error，同一个字段里没错的那个写 false"
     },
     {
       "name": "autoFocus",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出现时就把光标放进来"
     },
     {
       "name": "autoCorrect",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "系统的自动纠错；号码、代码、账号这类传 false"
     },
     {
       "name": "autoCapitalize",
@@ -9387,7 +11422,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "size",
       "type": "'xs' | 'sm' | 'md' | 'lg'",
       "required": false,
-      "doc": "xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（对话框表单用 md）",
+      "doc": "桌面高 24 / 28（默认）/ 32 / 36，字 12 / 13 / 14 / 14；对话框表单用 md",
       "default": "'sm'"
     },
     {
@@ -9417,72 +11452,102 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在输入框上；外框是 `${testID}-box`"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名。放在 `Field` 里时读它的标签，可以不给；两样都没有时开发环境会在控制台提醒"
     },
     {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到原生输入框，用来交还焦点"
     },
     {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "得到焦点时调用"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "失去焦点时调用，适合在这时校验"
     },
     {
       "name": "onContentSizeChange",
       "type": "(event: { size: { width: number; height: number } }) => void",
-      "required": false
+      "required": false,
+      "doc": "内容的宽高变了时调用，用来让外面的框跟着长高"
     },
     {
       "name": "scrollbar",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "多行内容超出时显示滚动条"
     }
   ],
   "ThemePicker": [
     {
       "name": "value",
       "type": "ThemeChoice",
-      "required": true
+      "required": true,
+      "doc": "选中的外观，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: ThemeChoice) => void",
-      "required": true
+      "required": true,
+      "doc": "选中另一张卡时调用；换外观、存下来都由调用方做"
     },
     {
       "name": "labels",
       "type": "Record<ThemeChoice, string>",
       "required": true,
-      "doc": "三张卡的名字（库不碰 i18n）"
+      "doc": "三张卡上的名字，也是读屏名（组件不带文案）"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "整组的读屏名"
+      "doc": "整组的读屏名（「外观」）"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
+    },
+    {
+      "name": "colors",
+      "type": "{ light: SkinColors; dark: SkinColors }",
+      "required": false,
+      "doc": "当前皮肤浅、深两套颜色，直接传主题的 `cssVars`。预览要同时画出没在用的那一套；自带的皮肤不用传，会自己对上， 接入方自己做的皮肤才传"
     },
     {
       "name": "accent",
       "type": "{ light: string; dark: string }",
       "required": false,
-      "doc": "预览里那颗主按钮的颜色（当前皮肤的浅 / 深主色）；不给用默认主题的 primary"
+      "doc": "旧写法，只能换预览里主色的那两块；改用 `colors`，自带的皮肤直接不传。",
+      "deprecated": true,
+      "use": "colors"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（宽、外边距）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在组上；三张卡依次是 `${testID}-light`、`-dark`、`-system`"
     }
   ],
   "TimeField": [
@@ -9490,27 +11555,56 @@ export const API: Record<string, ApiProp[]> = {
       "name": "value",
       "type": "string",
       "required": true,
-      "doc": "24 小时制 HH:mm"
+      "doc": "时间，24 小时制 HH:mm，由调用方保管。空串是还没填，显示「--:--」"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": true
+      "required": true,
+      "doc": "改了小时或分钟时调用，拿到 HH:mm；只填了一段时另一段是 00"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": true
+      "required": false,
+      "doc": "读屏名（「开始时间」）。放在 `Field` 里时读它的标签，可以不给；两样都没有时开发环境会在控制台提醒"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "现在还不能填：整个框降到 40%，不进 Tab 顺序。原因写在旁边"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读，和 TextField 一样：没有描边和底，字不变淡，能选中、能复制；没填的写「未填写」"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false,
+      "doc": "填错了（结束早于开始）：描边换红色。怎么改写在外面 `Field` 的 error 里；不写时跟着那条 error"
+    },
+    {
+      "name": "size",
+      "type": "'xs' | 'sm' | 'md' | 'lg'",
+      "required": false,
+      "default": "'sm'",
+      "doc": "高 24 / 28 / 32 / 36，字 12 / 13 / 14 / 14，和 TextField 同一套；同一行里用同一档"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "框的宽度、外边距等；不给宽时撑满所在的列，常用 `w-24`"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在外框上"
     }
   ],
   "Timeline": [
@@ -9545,6 +11639,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "超过这么多条就折起来：只排前 N 条，下面一行「展开其余 M 条」，展开后同一处变「收起」（工单处理记录、行为时间线）。 折起时第 N 条下面不画连线。不给不折"
     },
     {
+      "name": "continues",
+      "type": "boolean",
+      "required": false,
+      "doc": "最后一项下面还有：照样画向下的连线、留出两项之间的间距，和下一个 `Timeline` 接上。分页加载时最后一页到了再去掉； 虚拟列表一行放一个只有一项的 `Timeline` 时，除了最后一行都给。时间列和圆点列各行要一样宽，线才对得上： 时间在左时给同一个 `timeWidth`，步骤类圆点（done / current / end / failed）和普通圆点不混用。 只管竖排；超过 `collapseAfter` 能折起时下面是切换行，不起作用"
+    },
+    {
       "name": "defaultExpanded",
       "type": "boolean",
       "required": false,
@@ -9560,7 +11660,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "orientation",
       "type": "'vertical' | 'horizontal'",
       "required": false,
-      "doc": "horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐； 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、size 只管竖排"
+      "doc": "horizontal：从左到右的步骤条（开户进度、转仓阶段）。圆点与标题在一行，content 排在标题下面、和标题左缘对齐； 连线到达的一步（marker success / done）画成功色，其余发丝灰。没给 content 时标题就是步骤名：到达的前景色、 未到（subtle / end / muted）灰；给了 content 时标题是小标签（灰），值在下面。time、timePlacement、collapseAfter、continues、size 只管竖排"
     },
     {
       "name": "connector",
@@ -9571,7 +11671,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整条时间线上；每一条用它自己的 testID"
     }
   ],
   "TitleSelect": [
@@ -9597,7 +11698,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "accessibilityLabel",
       "type": "string",
       "required": true,
-      "doc": "选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」"
+      "doc": "选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」，冒号跟着它的语言走"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "暂时不能切换（正在提交、没有权限看别的来源）：整体变淡，按了不展开"
     },
     {
       "name": "size",
@@ -9619,17 +11727,46 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "布局逃生口（外边距、伸缩），不改颜色和字号"
     }
   ],
-  "ToastHost": [],
+  "ToastHost": [
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "用键盘按了提示里的「重试」或关闭以后，焦点交给谁。不给时回到刚才所在的 `FocusRegion`；两样都没有，下一次 Tab 从窗口开头走起"
+    }
+  ],
+  "ToastLayer": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "doc": "这一层开着吗。关闭动画期间就要给 false，提示马上交还下面那层"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "用键盘按了提示里的「重试」或关闭以后，焦点交给这一层里的谁：对话框的卡片、关闭钮"
+    }
+  ],
   "ToneDot": [
     {
       "name": "tone",
       "type": "TagTone",
-      "required": true
+      "required": true,
+      "doc": "状态色，颜色同 `Tag` 的 dot"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "圆点的标识"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：外边距"
     }
   ],
   "ToolbarButton": [
@@ -9662,13 +11799,21 @@ export const API: Record<string, ApiProp[]> = {
       "name": "compact",
       "type": "boolean",
       "required": false,
-      "doc": "已弃用，改用 `display=\"icon\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 display 为准。"
+      "doc": "已弃用，改用 `display=\"icon\"`（component-standard §1：显示形态不用布尔值，改用 variant 或专门的枚举名）；两者都给时以 display 为准。",
+      "deprecated": true,
+      "use": "display=\"icon\""
     },
     {
       "name": "pressed",
       "type": "boolean",
       "required": false,
       "doc": "切换态（自动翻译开着、加粗生效）：底色常亮、前景加深，读屏报「已按下」"
+    },
+    {
+      "name": "pressedIcon",
+      "type": "IconName",
+      "required": false,
+      "doc": "开着时换的图标（静音 `volume` → `volume-off`）：开关只靠换底色不够，图标也要说明现在是哪种状态"
     },
     {
       "name": "expanded",
@@ -9680,18 +11825,19 @@ export const API: Record<string, ApiProp[]> = {
       "name": "shortcut",
       "type": "string",
       "required": false,
-      "doc": "快捷键（`⌘/`），文字后淡一档显示，悬停提示里也带；只图标时只在提示里"
+      "doc": "快捷键（`⌘/`），文字后淡一档显示；只图标时在悬停提示里"
     },
     {
       "name": "tooltip",
       "type": "TooltipContent | null",
       "required": false,
-      "doc": "自定义悬停提示。传 null 关闭提示。已有文字且没有快捷键时默认不显示。"
+      "doc": "自定义悬停提示，禁用时写原因。传 null 关闭提示。不给时，只图标的显示名称和快捷键，带文字的只在放不下时显示全文。"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip`"
     },
     {
       "name": "size",
@@ -9704,13 +11850,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "surface",
       "type": "'default' | 'inverse'",
       "required": false,
-      "doc": "default 白卡与浮层上（静止无底）；inverse 主色实底上，静止带淡底"
+      "doc": "default 白卡与浮层上（静止无底）；inverse 主色实底上，静止描一道细边，悬停、按下和主按钮同色"
     },
     {
       "name": "variant",
       "type": "'toolbar' | 'control'",
       "required": false,
-      "doc": "toolbar（默认）静止无底、按下极淡底，给不常看的工具；control 是关键状态的切换（通话中的静音、保持）， 静止就有可见底（背景色底 + 描边），按下翻成主色实底，一眼分得清开关。inverse 表面上两者相同（淡底 / 白底）"
+      "doc": "toolbar（默认）静止无底、按下极淡底，给不常看的工具；control 是关键状态的切换（通话中的静音、保持）， 静止就有可见底（背景色底 + 描边），开着翻成主色实底，一眼分得清开关。inverse 表面上两者相同（细边 / 白底）"
     },
     {
       "name": "class",
@@ -9725,41 +11871,54 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "根节点（Tab 焦点邻居、交还焦点）"
     },
     {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点"
+    },
+    {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "得到焦点时调用"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "失去焦点时调用"
     },
     {
       "name": "onPress",
       "type": "(event: PressEvent) => void",
-      "required": false
+      "required": false,
+      "doc": "按下时调用，带按下事件（读修饰键）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
     }
   ],
   "TooltipLabel": [
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "画面上的短文字，也是读屏名"
     },
     {
       "name": "tooltip",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "悬停时的完整说明，读屏在名字后面读；键盘走到时，macOS 上不出，别的平台也出"
     },
     {
       "name": "placement",
       "type": "'top' | 'bottom'",
-      "required": false
+      "required": false,
+      "doc": "提示在文字的上面还是下面，默认下面"
     },
     {
       "name": "size",
@@ -9771,7 +11930,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "shortcut",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "快捷键（`⌘]`），排在提示右侧；不要拼进文案"
     },
     {
       "name": "viewRef",
@@ -9782,34 +11942,54 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外边距、在弹性布局里的占位；不改颜色"
     }
   ],
   "TouchAction": [
     {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，必须给；图形里已经有文字时写同一句"
+    },
+    {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": false,
+      "doc": "已弃用，用 `accessibilityLabel`：这个名字看不见，只给读屏",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点按时调用"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "点击区根节点的 testID"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不可点：图形变淡到 40%，读屏报禁用"
     },
     {
       "name": "expanded",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "它打开的面板开着没有，报给读屏；不控制展开的不给"
     },
     {
       "name": "class",
@@ -9827,14 +12007,16 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": true
+      "required": true,
+      "doc": "图标、文字或头像"
     }
   ],
   "TouchCascader": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "触发器的测试标识；浮层、搜索框、列表、清除钮在它后面加 `-popup`、`-search`、`-list`、`-clear`"
     },
     {
       "name": "label",
@@ -9845,7 +12027,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "tree",
       "type": "readonly CascaderNode[]",
-      "required": true
+      "required": true,
+      "doc": "分类树，一项的 children 为空就是叶子"
     },
     {
       "name": "value",
@@ -9862,12 +12045,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没选时显示的占位文字，默认用字段名"
     },
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "浮层里搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "emptyText",
@@ -9878,30 +12063,35 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出错：触发器画红边，并报给读屏；错误文字由 Field 给"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "禁用：点了不弹出，照常显示已选的路径"
     },
     {
       "name": "clearable",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "选了值以后可清空：箭头换成清除钮"
     },
     {
       "name": "variant",
       "type": "'field' | 'ghost'",
       "required": false,
-      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
+      "doc": "`field`（默认）：表单里的选择框，撑满所在行。`ghost`：没有底，悬停才有，按内容收缩（描述列表里就地改值）",
+      "default": "'field'"
     }
   ],
   "TouchCascaderSheet": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "触发器的测试标识；浮层、搜索框、列表、清除钮在它后面加 `-popup`、`-search`、`-list`、`-clear`"
     },
     {
       "name": "label",
@@ -9912,7 +12102,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "tree",
       "type": "readonly CascaderNode[]",
-      "required": true
+      "required": true,
+      "doc": "分类树，一项的 children 为空就是叶子"
     },
     {
       "name": "value",
@@ -9929,12 +12120,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没选时显示的占位文字，默认用字段名"
     },
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "浮层里搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "emptyText",
@@ -9945,55 +12138,64 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "出错：触发器画红边，并报给读屏；错误文字由 Field 给"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "禁用：点了不弹出，照常显示已选的路径"
     },
     {
       "name": "clearable",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "选了值以后可清空：箭头换成清除钮"
     },
     {
       "name": "variant",
       "type": "'field' | 'ghost'",
       "required": false,
-      "doc": "`ghost`：只有字和 ⌄，悬停才有底，按内容收缩（描述列表里就地改值）"
+      "doc": "`field`（默认）：表单里的选择框，撑满所在行。`ghost`：没有底，悬停才有，按内容收缩（描述列表里就地改值）"
     },
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "面板开着没有，由调用方保管；每次打开停在已选项所在的那一级"
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "选好、清空、点取消或往下滑时调用，在这里把 `open` 改成 false"
     }
   ],
   "TouchComboboxSheet": [
     {
       "name": "testID",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "列表的测试标识；多选的「清空」「应用」在它后面加 `-clear`、`-apply`"
     },
     {
       "name": "options",
       "type": "readonly ComboboxOption[]",
-      "required": true
+      "required": true,
+      "doc": "按显示顺序排列的备选项"
     },
     {
       "name": "value",
       "type": "readonly string[]",
-      "required": true
+      "required": true,
+      "doc": "已选项的值，单选也传数组"
     },
     {
       "name": "multiple",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "多选：点一项打勾，浮层不关"
     },
     {
       "name": "live",
@@ -10016,35 +12218,38 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "搜索框的提示文字，默认「输入关键字搜索」"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "字段名，读屏念列表和搜索框时用"
     },
     {
       "name": "anchorWidth",
       "type": "number",
       "required": false,
-      "doc": "锚点宽度；给了 minWidth 时浮层取两者较大值，没给时取它与内容要的宽的较大值（远程搜索 / 加载中 / 没有选项时至少 220），最大 320（minWidth 超过 320 时以 minWidth 为准：自定义的宽行）"
+      "doc": "触发器的宽。没给 minWidth 时和内容要的宽取大：选项读得全，最宽到窗口两边各留 8（远程搜索、加载中、没有选项时至少 220）"
     },
     {
       "name": "minWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "调用方定好的宽：给了就不再按内容加宽，只和 anchorWidth 取大（那时最大 320）"
     },
     {
       "name": "matchAnchor",
       "type": "boolean",
       "required": false,
-      "doc": "选择框用（SelectMenu）：浮层与触发器同宽，内容放不下才按最长选项加宽（最大 320；触发器本身更宽时随触发器）。 不给时（筛选片这类窄锚点）按锚点与内容要的宽取大，不设固定下限"
+      "doc": "和触发器同宽，有选项读不全才加宽；同时给了 minWidth 时它是下限"
     },
     {
       "name": "searchable",
       "type": "boolean",
       "required": false,
-      "doc": "是否出搜索行；默认选项多于 10 个才出（小时、页大小这类纯数字列表传 false）"
+      "doc": "控制搜索行是否可见，默认在选项多于十个时显示（小时、页大小这类纯数字列表传 false）"
     },
     {
       "name": "leading",
@@ -10057,7 +12262,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: string) => number",
       "required": false,
       "default": "24",
-      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算 @default 24"
+      "doc": "每行 leading 占的宽（含与文字的间距 8；该行不画 leading 时 0）：判断选项文字会不会被截断（截断才出全文提示）与估内容宽时用。 各行不同（按层级缩进的分类）时要给，不给时有 leading 的每行按 24（16 图标 + 8）算"
     },
     {
       "name": "suffix",
@@ -10069,38 +12274,38 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trailing",
       "type": "(value: string) => JSX.Element",
       "required": false,
-      "doc": "行内 label 右侧、行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
+      "doc": "行内 label 右侧，单选时在行尾勾的左边（接待量、已满）；固定宽度 lane 由调用方给。里面的文字加 `MENU_CURRENT_TEXT`，当前行使用同一正文色"
     },
     {
       "name": "onSearch",
       "type": "(query: string) => void",
       "required": false,
-      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`"
+      "doc": "异步搜索（服务端答）：给了就总出搜索行、不在本地过滤，每次输入回调（防抖由调用方做），结果换进 `options`。 打字的那一刻就把 `loading` 设成 true，别等防抖过了才设：中间这段时间，回车会选到上一次搜索的第一个"
     },
     {
       "name": "loading",
       "type": "boolean",
       "required": false,
-      "doc": "搜索中：搜索行尾转圈，读屏报忙，不出「暂无选项」"
+      "doc": "选项还在路上：搜索行尾转圈，读屏报忙，不写「暂无选项」；一项都没有、也没给 status 时先画几行灰条。 远程搜索时上一次的选项留着，变淡、选不中，结果回来才换掉"
     },
     {
       "name": "status",
       "type": "ComboboxStatus",
       "required": false,
-      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试）"
+      "doc": "列表顶上的一行提示；给了 `action` 时可用 ↑↓ 落上去、⏎ 执行（重试），`loading` 时按不动"
     },
     {
       "name": "renderOption",
       "type": "(option: ComboboxOption, state: ComboboxOptionState) => JSX.Element",
       "required": false,
-      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和行尾勾仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
+      "doc": "自定义行内容，替换 leading / label / trailing；行高（至少 32）、内边距、当前行淡底和勾选的标记仍由组合框给，行内文字加 `MENU_CURRENT_TEXT`"
     },
     {
       "name": "rowHeight",
       "type": "(option: ComboboxOption) => number",
       "required": false,
       "default": "32",
-      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚 @default 32"
+      "doc": "自定义行的估高（pt），异步模式用来算列表会不会滚"
     },
     {
       "name": "focusRef",
@@ -10111,13 +12316,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "面板开着没有，由调用方保管；在 `onDone` 里改成 false"
     },
     {
       "name": "title",
       "type": "string",
       "required": true,
       "doc": "面板标题：字段名"
+    },
+    {
+      "name": "spokenLabel",
+      "type": "(value: string) => string | undefined",
+      "required": false,
+      "doc": "某一项的读屏名，要比看得见的字多念一点时给；不给就念选项文字"
     }
   ],
   "TouchComposer": [
@@ -10136,22 +12348,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "输入的内容，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": true
+      "required": true,
+      "doc": "内容变了时调用（每打一个字）"
     },
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没写内容时的灰字，收起时也是它；不给时用 label"
     },
     {
       "name": "maxLength",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "最多多少字：底栏左边写「已写/上限」，超过变红。不拦输入，超过时由调用方把 `canSubmit` 置 false"
     },
     {
       "name": "minHeight",
@@ -10184,10 +12400,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "输入区上方（表单的值行）"
     },
     {
+      "name": "variant",
+      "type": "'plain' | 'titled'",
+      "required": false,
+      "doc": "展开后的样子：`titled` 在输入区上方单独一行写 label，放在值行下面时用，名字对齐成一列，placeholder 另给「请输入」。默认 `plain` 不写"
+    },
+    {
       "name": "titled",
       "type": "boolean",
       "required": false,
-      "doc": "展开态在输入区上方单独一行显示 label（放在值行下面时给 true，名字对齐成一列；placeholder 另给「请输入」）"
+      "doc": "已弃用，用 variant=\"titled\"",
+      "deprecated": true,
+      "use": "variant=\"titled\""
     },
     {
       "name": "accessory",
@@ -10198,22 +12422,34 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "submitLabel",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "提交钮上的字，写动作（「保存」「发送」）"
     },
     {
       "name": "canSubmit",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "现在能不能提交：没写内容、超过字数时给 false，提交钮变淡"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "提交中：提交钮转圈、忽略按下。取消照常能点，按下走 onCancel，由调用方停下这次提交；停不下来的给 cancelDisabled"
     },
     {
       "name": "submitting",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "已弃用，用 loading",
+      "deprecated": true,
+      "use": "loading"
     },
     {
       "name": "onSubmit",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点提交钮时调用。提交成功以后由调用方清空内容、收起"
     },
     {
       "name": "onCancel",
@@ -10224,68 +12460,131 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "cancelLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "取消钮上的字，不给时是「取消」"
+    },
+    {
+      "name": "cancelDisabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "只禁取消：提交发出去就停不下来，放开会让人以为取消成功了"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "现在不能写：整块变淡，收起行也点不开。在旁边写明原因"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读：内容照样看得清、能选中，空着写「未填写」，不出底栏"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false,
+      "doc": "内容不对：输入区描红边，读屏报出错。要改什么写在旁边。超过 maxLength 时计数自己会变红"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：外边距、flex"
     }
   ],
   "TouchGroup": [
     {
-      "name": "testID",
-      "type": "string",
-      "required": false
-    },
-    {
       "name": "title",
       "type": "PartedText",
-      "required": false
+      "required": false,
+      "doc": "组标题；几段时传数组（「小记」「3 条」），段间画分隔圆点"
     },
     {
       "name": "hint",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "组下面的说明，一两句"
+    },
+    {
+      "name": "variant",
+      "type": "'inset' | 'plain'",
+      "required": false,
+      "default": "'inset'；在 TouchSheet 里是 'plain'，直接铺在面板材质上",
+      "doc": "inset 是左右内缩的圆角块（iOS inset grouped）；plain 通栏，不内缩、不要圆角"
     },
     {
       "name": "plain",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "已弃用，改用 `variant=\"plain\"`（component-standard §1：显示形态不用布尔值）；两个都给时以 variant 为准",
+      "deprecated": true,
+      "use": "variant=\"plain\""
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "一组 TouchRow"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的测试标识；圆角块是 `${testID}-body`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距、宽），不改颜色"
     }
   ],
   "TouchNavigationBar": [
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "当前页的标题，居中；两侧操作占去的宽度按宽的那边两头一起让，放不下就截断"
     },
     {
       "name": "left",
       "type": "TouchNavigationAction",
-      "required": false
+      "required": false,
+      "doc": "左侧操作，一般是返回"
     },
     {
       "name": "right",
       "type": "TouchNavigationAction",
-      "required": false
+      "required": false,
+      "doc": "右侧操作（「完成」「更多」）"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类（外边距），不改高和底色"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "根节点的 testID"
     }
   ],
   "TouchPageSheet": [
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "弹层开着没有，由调用方保管"
     },
     {
       "name": "onOpenChange",
       "type": "(open: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "用户往下滑、点遮罩或按返回键时调用，收到新的开合状态。顶栏的取消、完成要在各自的 `onPress` 里关"
     },
     {
       "name": "title",
@@ -10320,7 +12619,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onPop",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "用户从推入页返回时调用，去掉 `pages` 里最上面一页"
     },
     {
       "name": "back",
@@ -10337,12 +12637,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "detent",
       "type": "SheetDetent",
-      "required": false
+      "required": false,
+      "doc": "现在停在哪一档，由调用方保管；按内容定高时不用给"
     },
     {
       "name": "onDetentChange",
       "type": "(detent: SheetDetent) => void",
-      "required": false
+      "required": false,
+      "doc": "用户拖到另一档时调用"
     },
     {
       "name": "insetGroups",
@@ -10371,19 +12673,28 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在弹层内容上"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "根页内容。没给 `detents` 时弹层跟着它的高走"
     }
   ],
   "TouchRow": [
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "给整行（按下、读屏、焦点都在它上面）；能选几个的行，左边的方框是 `${testID}-box`"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "根节点的布局类，不改颜色。行自己画分隔线时，根节点是包着行的那一层"
     },
     {
       "name": "label",
@@ -10410,11 +12721,19 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值）"
     },
     {
+      "name": "detailTone",
+      "type": "'neutral' | 'warning' | 'destructive'",
+      "required": false,
+      "default": "'neutral'",
+      "doc": "行尾说明文字的颜色，只表达状态：warning 是快满、已满，destructive 是失败、逾期"
+    },
+    {
       "name": "detailClass",
       "type": "string",
       "required": false,
-      "default": "'text-muted-foreground'",
-      "doc": "行尾值的文字颜色类"
+      "doc": "已弃用，改用 `detailTone`（component-standard §1：`class` 不改颜色）",
+      "deprecated": true,
+      "use": "detailTone"
     },
     {
       "name": "trailing",
@@ -10426,14 +12745,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "checked",
       "type": "boolean",
       "required": false,
-      "doc": "选中项右侧打勾；默认单选，复选行传 checkRole=\"checkbox\""
+      "doc": "选没选中。单选行选中的在行尾打勾；复选行（`checkRole=\"checkbox\"`）左边是方框，没选的也画"
     },
     {
       "name": "checkRole",
       "type": "'checkbox' | 'radio'",
       "required": false,
       "default": "'radio'",
-      "doc": "勾选行的读屏角色"
+      "doc": "能选一个还是几个：radio 行尾打勾，checkbox 左边放方框。读屏也按它念单选或复选"
     },
     {
       "name": "chevron",
@@ -10444,17 +12763,20 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "destructive",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "危险操作（退出登录、删除）：标题用危险色、居中"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "不能点：内容降到 40%，卡片底不变淡"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "点整行。不给就只是一行信息"
     },
     {
       "name": "onLongPress",
@@ -10477,7 +12799,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "accessibilityLabel",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "读屏名；不给时念标题和说明"
     },
     {
       "name": "separatorByParent",
@@ -10490,27 +12813,38 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "搜索词，由调用方保管"
     },
     {
       "name": "onChange",
       "type": "(value: string) => void",
-      "required": true
+      "required": true,
+      "doc": "搜索词变了时调用（打字、清空）"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在输入框上；清除钮是 `${testID}-clear`"
     },
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没有字时的灰字，写搜什么（「搜索会话」），不给时是「搜索」"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，写搜什么。不给时是「搜索」，占位字不算名字"
     },
     {
       "name": "inputRef",
       "type": "(node: InputRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到原生输入框，用来聚焦或收起键盘"
     },
     {
       "name": "autoFocus",
@@ -10521,12 +12855,14 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "onFocus",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "光标进来时调用（会话列表把标题收起来）"
     },
     {
       "name": "onBlur",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "光标离开时调用"
     },
     {
       "name": "surface",
@@ -10540,38 +12876,74 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "doc": "高度档：`sm` 36 用在面板和列表里；`md` 44 给整页搜索的顶栏（专门的搜索页，框是这一屏的主角）",
       "default": "'sm'"
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "正在搜（结果由服务端返回）：清除钮前面转圈，读屏报忙；搜索词照样能改"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "现在还不能搜：整个框降到 40%，点不进去，没有清除钮。原因写在旁边"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "required": false,
+      "doc": "只读：没有底、占位字和清除钮，搜索词不变淡，能选中、能复制；没有搜索词时写「未填写」"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "required": false,
+      "doc": "搜索词不对（少于 2 个字、格式不对）：描红边，读屏报「无效」。怎么改写在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：宽度、外边距、flex"
     }
   ],
   "TouchSheet": [
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "面板开着没有，由调用方保管"
     },
     {
       "name": "onClose",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点关闭、点遮罩、往下滑或按返回键时调用，在这里把 `open` 改成 false"
     },
     {
       "name": "title",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "面板标题，居中显示，也是面板和拖拽条的读屏名。选值的写字段名"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在面板内容上；滚动区是 `${testID}-body`"
     },
     {
       "name": "left",
       "type": "TouchSheetAction",
-      "required": false
+      "required": false,
+      "doc": "左上角的操作：取消，或者进了下一级时的返回（`back`）。不给或者是返回时，顶上有拖拽条"
     },
     {
       "name": "right",
       "type": "TouchSheetAction",
-      "required": false
+      "required": false,
+      "doc": "右上角的操作（「清空」）。标了 `primary` 的改到面板底部，当确认按钮"
     },
     {
       "name": "footer",
@@ -10594,19 +12966,22 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "可以滚动的那一段，一般是 `TouchGroup` 加 `TouchRow`；左右内边距由里面的行自己带"
     }
   ],
   "TouchSheetFrame": [
     {
       "name": "open",
       "type": "boolean",
-      "required": true
+      "required": true,
+      "doc": "面板开着没有，由调用方保管"
     },
     {
       "name": "onOpenChange",
       "type": "(open: boolean) => void",
-      "required": true
+      "required": true,
+      "doc": "用户往下滑、点遮罩或按返回键时调用，收到新的开合状态"
     },
     {
       "name": "title",
@@ -10623,121 +12998,186 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "detent",
       "type": "SheetDetent",
-      "required": false
+      "required": false,
+      "doc": "现在停在哪一档，由调用方保管。只有一档或按内容定高时不用给"
     },
     {
       "name": "onDetentChange",
       "type": "(detent: SheetDetent) => void",
-      "required": false
+      "required": false,
+      "doc": "用户拖到另一档，或者读屏在拖拽条上换档时调用"
     },
     {
       "name": "grabber",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "顶上画拖拽条。面板里有关闭或取消时可以不画，往下滑照样能关"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "面板内容，连顶栏、滚动区和底部安全区一起由调用方排"
     }
   ],
   "TouchTabBar": [
     {
       "name": "value",
       "type": "V",
-      "required": true
+      "required": true,
+      "doc": "当前目的地（受控）"
     },
     {
       "name": "tabs",
       "type": "readonly TouchTab<V>[]",
-      "required": true
+      "required": true,
+      "doc": "目的地，从左到右排，2–5 个"
     },
     {
       "name": "onChange",
       "type": "(value: V) => void",
-      "required": true
+      "required": true,
+      "doc": "点按一格时调用，点当前这格也会来（回到顶部由应用决定）"
+    },
+    {
+      "name": "action",
+      "type": "TouchTabBarButton",
+      "required": false,
+      "doc": "右侧单独的一颗圆钮（搜索）。有它时胶囊靠左，两边各占各的位置；格子放不下就收窄"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层的布局类，不改颜色和圆角"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "胶囊的 testID；选中块是 `${testID}-lens`"
     }
   ],
   "TouchTabBarAction": [
     {
       "name": "icon",
       "type": "IconName",
-      "required": true
+      "required": true,
+      "doc": "24 的图标"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "读屏名：圆钮只有图标"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点按时调用"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "不可点：变淡，读屏报禁用"
     },
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "圆钮的 testID"
     },
     {
       "name": "bottom",
       "type": "number",
       "required": false,
       "doc": "离屏幕底边的距离；默认与 TouchTabBar 同一底线。旁边是系统 tab 栏时传它的底边距（两者底线不同）"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层的布局类，不改颜色和圆角"
     }
   ],
   "TouchTrigger": [
     {
       "name": "onPress",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "点一下时调用，在这里打开面板"
     },
     {
-      "name": "disabled",
-      "type": "boolean",
-      "required": false
-    },
-    {
-      "name": "block",
-      "type": "boolean",
-      "required": false
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名，写「字段：当前值」。给了以后外层就是读屏上的那一颗按钮，里面的触发器不再单独念"
     },
     {
       "name": "label",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "旧名，改用 `accessibilityLabel`；两个都给时以 `accessibilityLabel` 为准。",
+      "deprecated": true,
+      "use": "accessibilityLabel"
     },
     {
       "name": "expanded",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "面板开着没有，读屏念「已展开」「已收起」"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "点不开，读屏报禁用。里面的 `SelectTrigger` 跟着变淡；自己画的触发器要自己变淡。在旁边写明原因"
+    },
+    {
+      "name": "block",
+      "type": "boolean",
+      "required": false,
+      "doc": "撑满所在的一行（表单字段）。不给时按内容定宽，要放在横排里，放在竖排里会撑满"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在外层"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "只放布局：宽度、外边距、flex、self"
     },
     {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
-      "required": false
+      "required": false,
+      "doc": "拿到外层节点，面板关掉以后把焦点还给它"
     },
     {
       "name": "children",
       "type": "JSX.Element",
-      "required": false
+      "required": false,
+      "doc": "触发器：`SelectTrigger`、筛选芯片，或者自己画的一行"
     }
   ],
   "TouchValueRow": [
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "测试用的标识，挂在整行上"
     },
     {
       "name": "label",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "字段名，写在行首；读屏念「字段名：当前值」"
     },
     {
       "name": "value",
@@ -10748,7 +13188,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "没有值时行尾的灰字（「请选择」）"
     },
     {
       "name": "labelAccessory",
@@ -10759,44 +13200,52 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "invalid",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "没填或填错：字段名换红字，读屏报「无效」。要改什么写在这一组下面（`TouchGroup` 的 `hint`）"
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "doc": "现在不能改：内容变淡，点不开。在旁边写明原因"
     },
     {
       "name": "onPress",
       "type": "() => void",
-      "required": false
+      "required": false,
+      "doc": "点这一行时调用，在这里打开选择面板。不给就是只读的一行，没有箭头"
     }
   ],
   "TreeEditor": [
     {
       "name": "field",
       "type": "FilterField",
-      "required": true
+      "required": true,
+      "doc": "筛哪个字段：名字、选项、上限都从它取"
     },
     {
       "name": "value",
       "type": "string",
-      "required": true
+      "required": true,
+      "doc": "字段值，写法同 FilterBar 的 values"
     },
     {
       "name": "onChange",
       "type": "(value: string | undefined) => void",
-      "required": true
+      "required": true,
+      "doc": "值生效时调：多选、树形勾一下就调，文本和区间在提交时调；没有值时给 undefined"
     },
     {
       "name": "onDone",
       "type": "() => void",
-      "required": true
+      "required": true,
+      "doc": "选完、提交或取消，该收起浮层了"
     },
     {
       "name": "anchorWidth",
       "type": "number",
-      "required": false
+      "required": false,
+      "doc": "触发器的外宽；只有单选、多选用它定宽，不在芯片里时不用给"
     },
     {
       "name": "width",
@@ -10809,6 +13258,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear`"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": "挂上就把键盘焦点放进来，默认 true；直接摆在页面上（不在浮层里）时传 false。MultiEditor 用的是 Combobox，总会拿焦点"
     }
   ]
 }

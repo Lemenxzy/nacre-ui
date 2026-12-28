@@ -6,6 +6,7 @@ import type { GrowMenuMark } from './GrowMenu'
 import { menuItemReason } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { POINTER } from './motion'
+import { fullText } from './fullText'
 
 /** 行首标识与勾选、危险态：GrowMenu 与 MenuContent 的项都满足 */
 type MarkedItem = GrowMenuMark & {
@@ -54,9 +55,9 @@ export const MENU_NOTE = `min-h-7 px-2 py-1.5 leading-4 ${TEXT_SIZE.small} text-
 /**
  * 一行菜单的内容，不能选又写了原因时在下面多一行原因：和名称左对齐，不变淡，折行不截断（手机上没有悬停，截断了就看不到全文）。
  * `line` 是原来那一行的内容，图标、行尾都跟着名称这一行，不落到几行原因的中间；没有原因就原样画。
- * `lead` 是名称前面那一格的宽，没有就不给；`gap` 和行里各部分的间距一样
+ * `lead` 是名称前面那一格的宽（pt），没有就不给；`gap` 和行里各部分的间距一样
  */
-export function WithMenuReason(props: { reason?: string; line: () => JSX.Element; lead?: string; gap?: string; inverse?: boolean }) {
+export function WithMenuReason(props: { reason?: string; line: () => JSX.Element; lead?: number; gap?: string; inverse?: boolean }) {
   const gap = () => props.gap ?? 'gap-2'
   return (
     <If when={props.reason} else={props.line()}>
@@ -64,8 +65,8 @@ export function WithMenuReason(props: { reason?: string; line: () => JSX.Element
         <View class="flex-1 min-w-0">
           <View class={`flex-row items-center opacity-40 ${gap()}`}>{props.line()}</View>
           <View class={`flex-row ${gap()}`}>
-            <If when={props.lead}>{(width) => <View class={width()} />}</If>
-            <Text class={`flex-1 min-w-0 ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': !!props.inverse }}>{reason()}</Text>
+            <If when={props.lead}>{(width) => <View class="shrink-0" style={{ width: width() }} />}</If>
+            <Text class={`flex-1 min-w-0 ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/70': !!props.inverse }}>{reason()}</Text>
           </View>
         </View>
       )}
@@ -79,20 +80,24 @@ export function MenuExternal() {
 }
 
 /** 菜单行文字前的标识；标题栏外观菜单等自绘菜单与账号菜单共用，两处的图标、色点、勾选色一致 */
-export function MenuMark(props: { item: MarkedItem }) {
+export function MenuMark(props: {
+  /** 菜单项：按 `presence`、`icon`、`swatch`、`mark` 画标识，`checked`、`destructive` 决定颜色 */
+  item: MarkedItem
+}) {
   return (
     <View class="w-4 h-4 items-center justify-center">
-      <If when={props.item.presence}>{(kind) => <PresenceDot kind={kind()} label="" />}</If>
+      <If when={props.item.presence}>{(kind) => <PresenceDot kind={kind()} />}</If>
       <If when={props.item.icon}>
         {(name) => <Icon name={name()} size={14} color={props.item.destructive ? 'destructive-text' : props.item.checked ? 'selection-indicator' : 'muted-foreground'} />}
       </If>
       <If when={props.item.swatch}>{(color) => <View class="w-3 h-3 rounded-full border border-foreground/10" style={{ backgroundColor: color() }} />}</If>
       <If when={props.item.mark}>
         {(mark) => (
-          // 字块 18×16 里放一两个字（「中」「EN」），11pt 放不下：10pt 是同 Badge 叠角的指示类例外（component-standard.md §2）
-          <View class="w-4.5 h-4 rounded-xs items-center justify-center" classList={{ 'bg-selection': props.item.checked === true, 'bg-secondary': props.item.checked !== true }}>
+          // 字块 18×16 里放一两个字（「中」「EN」），11pt 放不下：10pt 是同 Badge 叠角的指示类例外（component-standard.md §2）。
+          // 1pt 边同上面的色点：当前行的底和字块的底差不多，没有边就看不出是个块
+          <View class="w-4.5 h-4 rounded-xs border border-foreground/10 items-center justify-center" classList={{ 'bg-selection': props.item.checked === true, 'bg-secondary': props.item.checked !== true }}>
             {/* scale-allow: 指示类字号例外：18×16 方块里的两字标记 */}
-            <Text class="text-[10px] leading-4 font-medium" classList={{ 'text-selection-indicator': props.item.checked === true, 'text-muted-foreground': props.item.checked !== true }}>{mark()}</Text>
+            <Text class="text-[10px] leading-4 font-medium" classList={{ 'text-foreground': props.item.checked === true, 'text-muted-foreground': props.item.checked !== true }}>{mark()}</Text>
           </View>
         )}
       </If>
@@ -110,6 +115,7 @@ export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined |
  */
 export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkSlot?: boolean; expanded?: () => boolean }) {
   const destructive = () => props.item.destructive === true
+  const full = fullText(() => props.item.label)
   const check = (
     <If when={props.checkSlot && props.item.checked !== undefined} else={<If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>}>
       <View class="w-4 h-4 items-center justify-center">
@@ -122,7 +128,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
   const line = () => (
     <>
       <If when={props.markSlot}><MenuMark item={props.item} /></If>
-      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
+      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body}`} tooltip={full.tip()} onTextLayout={full.onTextLayout} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
       <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
@@ -139,5 +145,5 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       </If>
     </>
   )
-  return <WithMenuReason reason={menuItemReason(props.item)} line={line} lead={props.markSlot ? 'w-4' : undefined} />
+  return <WithMenuReason reason={menuItemReason(props.item)} line={line} lead={props.markSlot ? 16 : undefined} />
 }

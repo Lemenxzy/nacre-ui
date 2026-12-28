@@ -53,15 +53,16 @@ test('PaneHeader back：variant "icon" 只有箭头钮、读屏名是 label；�
   expect(app.texts()).toContain('返回丙')
 })
 
-test('RadioRow：variant="inline" 不留行内边距（行高 = 文字行高）；旧 inline 同样；variant="default" 压过 inline', async () => {
+test('RadioRow：variant="inline" 点击区 24 高；旧 inline 同样；variant="default" 压过 inline', async () => {
   const app = await desktop()
   await app.waitFor('id:radio-both')
   const fresh = app.layout('id:radio-new')!
   const legacy = app.layout('id:radio-legacy')!
   const both = app.layout('id:radio-both')!
   expect(fresh.height).toBe(legacy.height)
-  // 整行：上下各 6 的内边距
-  expect(both.height).toBe(fresh.height + 12)
+  expect(fresh.height).toBe(24)
+  // 整行：文字 16 加上下各 6
+  expect(both.height).toBe(28)
   expect(app.accessibility('id:radio-legacy')?.label).toBe('否')
 })
 

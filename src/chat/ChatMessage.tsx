@@ -1,11 +1,13 @@
-import { View, createMotion, signal, untracked } from 'nsh'
+import { View, computed, createMotion, signal, untracked } from 'nsh'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
-import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { FOCUS_OUTLINE_INSET, MOTION } from '../motion'
 import { BubbleLocateContext } from './bubbleLocate'
 import { LocateRing } from './LocateRing'
 import { TouchChatMessage } from '../touch/ChatMessage'
 import { TOUCH } from '../textSize'
-import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX } from './bubbleMetrics'
+import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX, LEADING_GAP, LEADING_SLOT, MESSAGE_INSET } from './bubbleMetrics'
+import { present, slot } from '../slot'
+
 /** 气泡列最宽占消息区的 2/3（另由 BUBBLE_CAP 封顶 520），窗口窄时按比例缩；对侧留出三分之一空白分左右（2026-12-09 用户定）；按百分比交给排版，不量行宽 */
 const BUBBLE_MAX = '66.667%'
 /** 工具条与气泡的间距 */
@@ -15,6 +17,7 @@ const BAR_GAP = 8
 export type ChatSide = 'incoming' | 'outgoing'
 
 export type ChatMessageProps = {
+  /** 哪一方的消息：incoming 对方在左，outgoing 我方在右 */
   side: ChatSide
   /** 一组的第一条：上方留组间距 16，头像画在这条旁、与组头顶对齐；组内后续消息只隔 4 */
   first?: boolean
@@ -36,10 +39,11 @@ export type ChatMessageProps = {
   actions?: JSX.Element
   /** 工具条是否显示（悬停、键盘聚焦、翻译进行中），由应用决定 */
   actionsVisible?: boolean
+  /** 悬停工具条的 testID */
   actionsTestID?: string
   /** 窄消息流（右栏服务记录）：不出工具条（操作走右键菜单），气泡旁的时间和送达状态放进对侧留白，不挤窄气泡 */
   compact?: boolean
-  /** 气泡左侧的附加内容，与最后一行居中对齐。送达、失败与重试统一用 ChatBubble 的 status */
+  /** 气泡左侧的附加内容（一颗 xs 图标钮、一个勾选框），与最后一行居中对齐；对方的气泡往右让一格，下面的译文和页脚跟着让。送达、失败与重试统一用 ChatBubble 的 status */
   leading?: JSX.Element
   /** 气泡（ChatBubble）或撤回占位这类替代内容 */
   children: JSX.Element
@@ -47,7 +51,9 @@ export type ChatMessageProps = {
   below?: JSX.Element
   /** 最下一行（质检标签这类挂在消息上的标记） */
   footer?: JSX.Element
-  /** 发送中，在辅助功能树标为忙碌，送达状态由气泡里的 ChatDeliveryIndicator 呈现 */
+  /** 发送中：读屏报忙碌，长相由气泡旁的 ChatDeliveryIndicator 给 */
+  loading?: boolean
+  /** @deprecated 用 `loading` */
   pending?: boolean
   /** 定位（flash）：贴着气泡外沿画一圈淡入淡出的品牌描边；搜索当前命中（current）、其余命中（hit）：整行底色 */
   highlighted?: 'flash' | 'current' | 'hit' | null
@@ -55,18 +61,27 @@ export type ChatMessageProps = {
   animate?: boolean
   /** 左右内边距，默认 16（与输入区对齐时由应用给） */
   inset?: number
+  /** 根节点的布局类（外边距），不改颜色 */
+  class?: string
+  /** 整行的 testID；定位时那圈描边是 `${testID}-locate` */
   testID?: string
   /** 整行可聚焦时的读屏名（如「林嘉怡 的消息」） */
   accessibilityLabel?: string
+  /** 整行能不能用键盘停上去（停上去才出工具条、才能用快捷键）；同时给 `accessibilityLabel` */
   focusable?: boolean
+  /** 整行的视图：定位消息、交还焦点时用 */
   viewRef?: (node: ViewRef) => void
   /** 触控端：气泡那一块的视图（不含整行留白与头像），长按菜单按它留亮、贴着它弹出；桌面不给 */
   bubbleRef?: (node: ViewRef) => void
+  /** 指针进出气泡和工具条这一块：应用据此决定 `actionsVisible` */
   onHoverChange?: (hovered: boolean) => void
+  /** 右键：应用在 `e.pagePosition` 弹这条消息的菜单 */
   onContextMenu?: (e: ContextMenuEvent) => void
   /** 触控端长按（消息菜单的操作表）；桌面不给 */
   onLongPress?: () => void
+  /** 整行拿到键盘焦点 */
   onFocus?: () => void
+  /** 整行失去键盘焦点 */
   onBlur?: () => void
 }
 
@@ -81,7 +96,7 @@ export function ChatMessage(props: ChatMessageProps) {
   // 里面的 ChatBubble 登记后由它只圈气泡画定位描边
   const bubbleRing = signal(false)
   const locate = { compact: () => props.compact === true, flash: () => props.highlighted === 'flash', testID: () => (props.testID ? `${props.testID}-locate` : undefined), claim: () => bubbleRing.set(true) }
-  const inset = () => props.inset ?? 16
+  const inset = () => props.inset ?? MESSAGE_INSET
   const spaced = () => props.first === true && props.afterSeparator !== true
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
@@ -90,7 +105,13 @@ export function ChatMessage(props: ChatMessageProps) {
   // 工具条外侧放不放得下：挂上后量一次（只在悬停时发生，不在挂载帧量行宽）；null 是还没量，先不显示免得闪一下越界的位置
   const fits = signal<boolean | null>(null)
   let row: ViewRef | undefined
-  const showBar = () => props.compact !== true && props.actionsVisible === true && fits() !== false && !!props.actions
+  // 插槽只建一次（slot.ts）；工具条要用到时才建
+  const wanted = computed(() => props.compact !== true && props.actionsVisible === true && fits() !== false)
+  const actions = slot(() => (wanted() ? props.actions : undefined))
+  const leading = slot(() => props.leading)
+  // 是不是组首单独算一份：行每次更新都换新对象，直接读在插槽里，头像会跟着整个重建（重新加载图片，看着就是闪一下）
+  const lead = computed(() => props.first === true && avatarSize() > 0)
+  const avatar = slot(() => (lead() ? props.avatar : undefined))
   const measureBar = (bar: ViewRef) => {
     fits.set(null)
     void Promise.all([row?.measure(), bar.measure()])
@@ -127,13 +148,13 @@ export function ChatMessage(props: ChatMessageProps) {
       onLongPress={props.onLongPress}
       focusable={props.focusable}
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={{ busy: !!props.pending }}
+      accessibilityState={{ busy: !!(props.loading ?? props.pending) }}
       onFocus={() => {
         retry()
         props.onFocus?.()
       }}
       onBlur={props.onBlur}
-      class={`flex-row ${FOCUS_RING_INSET}`}
+      class={`flex-row ${FOCUS_OUTLINE_INSET} ${props.class ?? ''}`}
       classList={{
         'justify-end': outgoing(),
         'pt-4': spaced(),
@@ -147,10 +168,10 @@ export function ChatMessage(props: ChatMessageProps) {
       {/* 气泡列：最宽 2/3、封顶 520；不量行宽、不做收缩，宽度交给百分比一次排定 */}
       <View style={{ maxWidth: BUBBLE_MAX }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
         {/* 留白供阅读。气泡和工具条在同一个悬停区，指针横移到按钮时保持可见。 */}
-        <View class="relative max-w-full flex-row items-end gap-1.5" onMouseEnter={enter} onMouseLeave={() => props.onHoverChange?.(false)}>
-          <If when={props.leading}>
+        <View class="relative max-w-full flex-row items-end" style={{ gap: LEADING_GAP }} onMouseEnter={enter} onMouseLeave={() => props.onHoverChange?.(false)}>
+          <If when={present(leading())}>
             {/* 气泡旁的附加内容与送达状态一样，对齐正文最后一行 */}
-            <View class="shrink-0 justify-center" style={{ height: BUBBLE_LINE_BOX }}>{props.leading}</View>
+            <View class="shrink-0 items-center justify-center" style={{ height: BUBBLE_LINE_BOX, minWidth: LEADING_SLOT }}>{leading() as JSX.Element}</View>
           </If>
           <View class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
             {/* 描边由里面的 ChatBubble 只圈气泡画（bubbleLocate）；不是气泡的内容才由这里圈整块 */}
@@ -159,16 +180,16 @@ export function ChatMessage(props: ChatMessageProps) {
               <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-xl" hug />
             </If>
           </View>
-          <If when={props.first === true && avatarSize() > 0 ? props.avatar : undefined}>
+          <If when={present(avatar())}>
             {/* 头像顶边与组头对齐，浮在留好的边距里 */}
             <View
               class="absolute"
               style={outgoing() ? { top: 0, left: '100%', paddingLeft: AVATAR_GAP } : { top: 0, right: '100%', paddingRight: AVATAR_GAP }}
             >
-              {props.avatar}
+              {avatar() as JSX.Element}
             </View>
           </If>
-          <If when={showBar()}>
+          <If when={wanted() && present(actions())}>
             <View
               testID={props.actionsTestID}
               ref={measureBar}
@@ -180,12 +201,17 @@ export function ChatMessage(props: ChatMessageProps) {
                   : { bottom: 0, height: BUBBLE_LINE_BOX, left: '100%', paddingLeft: BAR_GAP }
               }
             >
-              {props.actions}
+              {actions() as JSX.Element}
             </View>
           </If>
         </View>
-        {props.below}
-        {props.footer}
+        {/* 有 leading 时对方的气泡往右让了一格，下面的译文、页脚跟着让，左缘还和气泡对齐 */}
+        <If when={!outgoing() && present(leading())} else={<>{props.below}{props.footer}</>}>
+          <View class="max-w-full items-start" style={{ paddingLeft: LEADING_SLOT + LEADING_GAP }}>
+            {props.below}
+            {props.footer}
+          </View>
+        </If>
       </View>
     </View>
   )

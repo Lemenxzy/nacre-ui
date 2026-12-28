@@ -41,7 +41,7 @@ import { proseClasses } from 'nacre-ui'
 
 ## 富文本编辑器：PROSE_EDITOR
 
-\`RichEditor\` 的段落与行内标记用 \`PROSE_EDITOR.paragraph\` / \`PROSE_EDITOR.marks\`，和 \`proseClasses('message')\` 同字号同行距，输入时与发出去后看起来一样。内边距、光标、占位、图片按编辑器自己的位置另传：
+\`RichEditor\` 的段落与行内标记用 \`PROSE_EDITOR.paragraph\` / \`PROSE_EDITOR.marks\`，和 \`proseClasses('message')\` 同字号同行距，输入时与发出去后看起来一样。内边距、光标、占位、图片按编辑器自己的位置另传；占位字的颜色按编辑器的底选：\`field\`、\`card\` 这类底用 \`text-tertiary\`，灰底（\`muted\`、\`fill-subtle\`）用 \`muted-foreground\`。例如：
 
 \`\`\`tsx
 <RichEditor
@@ -94,7 +94,7 @@ import { proseClasses } from 'nacre-ui'
 
 ## Rich-text editors: PROSE_EDITOR
 
-Use \`PROSE_EDITOR.paragraph\` / \`PROSE_EDITOR.marks\` for a \`RichEditor\`’s paragraphs and inline marks: the same size and line height as \`proseClasses('message')\`, so text looks the same while typing and after sending. Padding, caret, placeholder and images are passed per editor:
+Use \`PROSE_EDITOR.paragraph\` / \`PROSE_EDITOR.marks\` for a \`RichEditor\`’s paragraphs and inline marks: the same size and line height as \`proseClasses('message')\`, so text looks the same while typing and after sending. Padding, caret, placeholder and images are passed per editor. Pick the placeholder color by the editor’s background: \`text-tertiary\` on \`field\`, \`card\` and similar surfaces, \`muted-foreground\` on gray fills (\`muted\`, \`fill-subtle\`). For example:
 
 \`\`\`tsx
 <RichEditor

@@ -12,7 +12,7 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 
 ## Usage
 
-Controlled expanded + onPress; put the expanded content in DisclosureContent to line up with the heading text: with the default variant and a leading chevron it indents 18 on desktop and 21 on phones; for another variant, a trailing chevron or a leading node, pass it the same variant / chevron and the leading width.
+Controlled expanded + onPress; put the expanded content in DisclosureContent to line up with the heading text: with the default variant and a leading chevron it indents 18 on desktop and 20 on phones; for another variant, a trailing chevron or a leading node, pass it the same variant / chevron and the leading width.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -21,7 +21,7 @@ import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-u
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure title="QA results" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><SeparatedText parts={['Service attitude 5', 'Issue resolved', 'No prohibited language']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
@@ -45,7 +45,7 @@ export function DisclosureGroups() {
   const result = signal(true)
   const hits = signal(false)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure title="Overall result" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Chat satisfaction 4.8, first response in 12 s</Text></DisclosureContent>
@@ -80,7 +80,7 @@ export function DisclosureSubtle() {
         testID="subtle-reasoning"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        leading={<Icon name="sparkles" size={14} color="muted-foreground" />}
         title="Thought for 4 s"
         expanded={reasoning()}
         onPress={() => reasoning.update((v) => !v)}
@@ -92,9 +92,9 @@ export function DisclosureSubtle() {
         testID="subtle-tool"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="wrench" size={13} color="muted-foreground" />}
+        leading={<Icon name="wrench" size={14} color="muted-foreground" />}
         title="query_account_status"
-        trailing={<Icon name="check" size={13} color="muted-foreground" />}
+        trailing={<Icon name="check" size={14} color="muted-foreground" />}
         expanded={tool()}
         onPress={() => tool.update((v) => !v)}
       />
@@ -102,7 +102,7 @@ export function DisclosureSubtle() {
         testID="subtle-sources"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="file" size={13} color="muted-foreground" />}
+        leading={<Icon name="file" size={14} color="muted-foreground" />}
         title="Used 3 sources"
         expanded={sources()}
         onPress={() => sources.update((v) => !v)}
@@ -114,23 +114,23 @@ export function DisclosureSubtle() {
 
 ### Panel section heading
 
-variant="section" + chevron="end": an icon, the heading, a count right after it (count) and meta at the row end (trailing, truncated first when narrow), with a hover background behind the chevron.
+variant="section" + chevron="end": an icon, the heading, a count right after it (count) and meta at the row end (trailing, truncated first when narrow); the whole heading gets hover and press fills.
 
 Phone: variant="section" + chevron="end": icon, title, count (count) and trailing meta (truncated first when narrow); tap the row to expand.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Disclosure, DisclosureContent, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure
         testID="section-remark"
         variant="section"
         chevron="end"
-        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        leading={<Icon name="sparkles" size={14} color="muted-foreground" />}
         title="Service notes"
         count={3}
         trailing={<SeparatedText parts={['Lin Jiayi', '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
@@ -138,7 +138,9 @@ export function DisclosureSection() {
         onPress={() => open.update((v) => !v)}
       />
       <If when={open()}>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>The customer has submitted proof of address; call back after review.</Text>
+        <DisclosureContent variant="section" chevron="end" leading={14}>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>The customer has submitted proof of address; call back after review.</Text>
+        </DisclosureContent>
       </If>
     </View>
   )
@@ -151,12 +153,15 @@ variant="group" + size="sm": a list’s group heading (size sets the fixed heigh
 
 ```tsx
 import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
   const ended = signal(true)
   const endedCount = signal(12)
+  // 「清空」按完自己收走，键盘焦点交给这一组的标题
+  let header: ViewRef | undefined
   return (
     <View class="w-80 max-w-full">
       <Disclosure
@@ -170,13 +175,14 @@ export function DisclosureActions() {
       />
       <Disclosure
         testID="group-ended"
+        viewRef={(node) => { header = node }}
         variant="group"
         size="sm"
         title="Ended"
         count={endedCount()}
         actions={
           <If when={endedCount() > 0}>
-            <Button testID="group-ended-clear" variant="subtle" size="xs" onPress={() => endedCount.set(0)}>
+            <Button testID="group-ended-clear" variant="subtle" size="sm" returnFocus={() => header} onPress={() => endedCount.set(0)}>
               Clear
             </Button>
           </If>
@@ -221,11 +227,11 @@ export function DisclosureSizes() {
 
 ### Record rows
 
-DisclosureRow sits in a card as the head of a call record: the caller lays out the time, tag, status and summary, and places the chevron itself; only one row is expanded at a time.
+DisclosureRow sits in a card as the head of a call record: the caller lays out the time, tag, status and summary, and ends the row with a Chevron; only one row is expanded at a time. When the row touches the card’s edge, give it the card radius minus the border (rounded-[13px] in a 14 card) so the corners stay concentric. Pass loading while the details are on their way.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { Chevron, DisclosureRow, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: 'Today 14:05', direction: 'Inbound', status: 'Connected', summary: ['3 min 12 s', 'Lin Jiayi', 'Account opening / Additional documents'] },
@@ -237,9 +243,10 @@ export function DisclosureRows() {
   return (
     <View class="w-80 max-w-full gap-1.5">
       {calls().map((call) => (
-        <View class="rounded-lg bg-card border border-border">
+        <View class="rounded-xl bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
+            class="rounded-[13px]"
             accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
@@ -249,12 +256,12 @@ export function DisclosureRows() {
               <Tag label={call.direction} />
               <View class="flex-1" />
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
-              <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
+              <Chevron expanded={open() === call.id} />
             </View>
             <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
-            <View class="px-2.5 pb-2.5">
+            <View class="px-2.5 pt-1 pb-2">
               <Text class={`${TEXT_SIZE.small} text-text-secondary`}>Notes: The customer has submitted proof of address; call back after review.</Text>
             </View>
           </If>
@@ -278,7 +285,7 @@ import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-50 max-w-full gap-2">
+    <View class="w-50 max-w-full gap-1">
       <Disclosure title={joinText(['HK stock account opening', 'Unresolved', 'Last 30 days', 'Tier 2 support'])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>12 chats</Text></DisclosureContent>
@@ -302,6 +309,7 @@ export function DisclosureLongTitle() {
 - Disabled items are not in the Tab order, and are 40% transparent.
 - leading, suffix and trailing sit inside the toggle button, and screen readers read only its name (count is added to the name automatically; a count written in suffix or trailing is not); put a state that must be read (a failed tool) into accessibilityLabel.
 - actions sit outside the button, each its own Tab stop and screen reader element; don’t put pressable controls in leading, suffix or trailing.
+- When a Clear in actions goes away once pressed, hand the focus to the heading: take its node with viewRef and pass it to returnFocus of that button.
 
 ## Do / Don’t
 
@@ -326,22 +334,23 @@ export function DisclosureLongTitle() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — | 分组标题，单行截断；截断了才悬停看全文 |
-| `expanded` * | `boolean` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
-| `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
-| `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
-| `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
-| `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
-| `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
-| `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
-| `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类（外边距、宽度） |
+| `title` * | `string` | — | Group title, truncated to one line. The full text shows on hover only when truncated. |
+| `expanded` * | `boolean` | — | Whether it is expanded now. The caller keeps this and shows the content accordingly. |
+| `onPress` * | `() => void` | — | Called when the title is pressed. Toggle `expanded` here. |
+| `disabled` | `boolean` | — | Can’t be expanded: fades to 40%, ignores presses and leaves the Tab order. State the reason next to it. |
+| `variant` | `DisclosureVariant` | `'default'` | Appearance. Defaults to `default`. |
+| `size` | `DisclosureSize` | — | Fixed height and horizontal padding of the title row on desktop. Heights follow the control height tokens of the same name (by default xs 24 / sm 28 / md 32 / lg 36); padding is 12 for lg and 8 for the others. Without it the row height follows the content and `class` sets the padding. Phones are unaffected (the press area is topped up with hitSlop). |
+| `chevron` | `'start' \| 'end'` | — | Chevron at the start of the row (the Finder disclosure triangle, the default) or at the end (extra explanation rows, panel section headers). |
+| `leading` | `JSX.Element` | — | Icon or any node before the title (icons are 14, `muted-foreground`). |
+| `count` | `number` | — | Count after the title (tabular figures, muted color, included in the accessible name). `group` draws a separator dot before it, in the same color and weight as the title; other variants show only the number (12 pt). Hidden when omitted; to hide a 0, the caller passes undefined. The testID is `<testID>-count`. |
+| `suffix` | `JSX.Element` | — | Other small text right after the title (badge, status). Use `count` for counts. |
+| `trailing` | `JSX.Element` | — | Extra content aligned to the end of the row, to the left of an end chevron: status icon, metadata text. It shrinks first when space is narrow. |
+| `actions` | `JSX.Element` | — | Separate actions (clear, new) on the title row but outside the expand button. Pressing them does not toggle expansion. |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the title is read. |
+| `tooltip` | `string` | — | Tooltip when hovering the expand button (such as “Collapse” / “Expand”). Truncated title text still shows in full on hover. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the node of the title button. When a “Clear” in `actions` goes away once pressed, hand the focus to it: `returnFocus={() => header}`. |
+| `testID` | `string` | — | Test identifier. |
+| `class` | `string` | — | Layout classes for the root (margin, width). |
 
 \* required
 
@@ -349,12 +358,12 @@ export function DisclosureLongTitle() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
-| `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
-| `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `variant` | `DisclosureVariant` | `'default'` | Match the variant of the Disclosure above. Defaults to `default`. |
+| `chevron` | `'start' \| 'end'` | `'start'` | Match the chevron of the Disclosure above. Defaults to `start`. |
+| `leading` | `number` | — | When the Disclosure above has leading, pass its width (for an icon, the icon size; `iconSize(n)` on phones). Do not use this to align with an arbitrary node whose width cannot be measured. |
+| `class` | `string` | — | Layout classes (spacing, width). The component computes the left indent, so do not add one. |
+| `testID` | `string` | — | Test identifier. |
+| `children` | `JSX.Element` | — | Content shown when expanded. |
 
 \* required
 
@@ -362,13 +371,14 @@ export function DisclosureLongTitle() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `expanded` * | `boolean` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时读屏念行内文字 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类 |
-| `children` | `JSX.Element` | — | 行的内容（时间、标签、状态、摘要），由调用方排；展开后的详情放在行外 |
+| `expanded` * | `boolean` | — | Whether it is expanded now, kept by the caller. |
+| `onPress` * | `() => void` | — | Called when the row is pressed. Toggle `expanded` here. |
+| `disabled` | `boolean` | — | Can’t be expanded: fades to 40%, ignores presses and leaves the Tab order. |
+| `loading` | `boolean` | — | The expanded content is still loading: announced as busy to screen readers. The row can still be pressed (press again to collapse). |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the screen reader reads the text in the row. |
+| `testID` | `string` | — | Test identifier. |
+| `class` | `string` | — | Layout classes for the root. |
+| `children` | `JSX.Element` | — | Content of the row (time, tags, status, summary), laid out by the caller. Put the expanded details outside the row. |
 
 \* required
 

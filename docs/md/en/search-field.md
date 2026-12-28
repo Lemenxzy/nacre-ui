@@ -96,10 +96,38 @@ import { View, signal } from 'nsh'
 import { SearchField, TOUCH } from 'nacre-ui'
 
 export function SearchFieldFilled() {
-  const keyword = signal('')
+  const keyword = signal('Lin Jiayi')
   return (
     <View class={TOUCH ? 'w-full' : 'w-72 max-w-full'}>
       <SearchField variant="filled" value={keyword()} onChange={(value) => keyword.set(value)} />
+    </View>
+  )
+}
+```
+
+### Error, read-only and disabled
+
+Inside a Field the label is the accessible name and error says how to fix it. An error turns the border red. Read-only has no box or clear button, and its text can still be selected and copied. Disabled fades to 40% and leaves the Tab order, with the reason next to it.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, SearchField, TOUCH } from 'nacre-ui'
+
+export function SearchFieldStates() {
+  const short = signal('L')
+  const width = TOUCH ? 'w-full' : 'w-55 max-w-full'
+  const tooShort = () => short().trim().length === 1
+  return (
+    <View class="flex-row flex-wrap items-start gap-4">
+      <Field class={width} label="Customer name" error={tooShort() ? 'Enter at least 2 characters' : null}>
+        <SearchField testID="search-states-invalid" invalid={tooShort()} value={short()} onChange={(value) => short.set(value)} />
+      </Field>
+      <Field class={width} label="Shared search" description="Saved by your lead, not editable">
+        <SearchField testID="search-states-readonly" readOnly value="Deposit not credited" onChange={() => {}} />
+      </Field>
+      <Field class={width} label="Call records" description="Choose a date range first">
+        <SearchField testID="search-states-disabled" disabled value="Lin Jiayi" onChange={() => {}} />
+      </Field>
     </View>
   )
 }
@@ -113,7 +141,7 @@ Phone: KeywordSearch merges several text fields into one box with a field switch
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { KeywordSearch, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+import { KeywordSearch, TEXT_SIZE } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 
 const fields = (): FilterField[] => [
@@ -124,10 +152,12 @@ const fields = (): FilterField[] => [
 export function SearchFieldKeyword() {
   const field = signal('customer')
   const values = signal<FilterValues>({})
+  const colon = ': '
+  const query = () => fields().filter(({ key }) => values()[key]).map(({ key, label }) => `${label}${colon}${values()[key]}`).join('')
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Query: ${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
+      <Text testID="search-keyword-query" class={`${TEXT_SIZE.small} text-muted-foreground`}>{query() || 'Nothing searched yet. Type and press Return'}</Text>
     </View>
   )
 }
@@ -139,15 +169,15 @@ onArrowDown runs when ↓ is pressed in the field, to move focus to the results 
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { SearchField, TEXT_SIZE } from 'nacre-ui'
+import { SearchField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SearchFieldArrow() {
   const value = signal('')
   const downs = signal(0)
   return (
-    <View class="gap-2">
+    <View class={TOUCH ? 'w-full gap-2' : 'w-60 max-w-full gap-2'}>
       <SearchField testID="search-arrow" value={value()} onChange={(v) => value.set(v)} onArrowDown={() => downs.update((n) => n + 1)} placeholder="Press ↓ to move to the list" />
-      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{String(downs())}</Text>
+      <Text testID="search-arrow-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{'↓ handed over {n} times'.replace('{n}', String(downs()))}</Text>
     </View>
   )
 }
@@ -163,8 +193,8 @@ export function SearchFieldArrow() {
 
 ## Accessibility
 
-- The screen reader name defaults to “Search”, and the placeholder doesn’t count as a name; when a page has several search fields, tell them apart with accessibilityLabel.
-- The clear button’s screen reader name is “Clear”.
+- The screen reader name defaults to “Search”, or to the label of the Field around it; the placeholder doesn’t count as a name. When a page has several search fields, tell them apart with accessibilityLabel.
+- The clear button’s screen reader name is “Clear”. After clearing, focus goes back to the input so people can keep typing.
 
 ## Do / Don’t
 
@@ -185,22 +215,25 @@ export function SearchFieldArrow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string) => void` | — |  |
-| `onCommit` | `(value: string) => void` | — | 给了就是提交式（回车、清空、删空时提交，走服务端的搜索用）；不给就只有 onChange 实时过滤 |
-| `placeholder` | `string` | — |  |
-| `class` | `string` | — | 宽度与外边距；不给就撑满父容器 |
-| `testID` | `string` | — |  |
-| `autoFocus` | `boolean` | — |  |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `leading` | `JSX.Element` | — | 放大镜之前的附加控件（如搜索字段的切换） |
-| `trailing` | `JSX.Element` | — | 清除钮之后的附加控件（查找栏的「3/12」与上下跳转） |
-| `onSubmit` | `(value: string) => void` | — | 回车：给了就交给它（查找栏跳到下一处），不再按提交式处理 |
-| `onBlur` | `() => void` | — | 失焦（查找栏失焦时收起高亮） |
-| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | xs 24 / sm 28（默认）12pt；md 32 / lg 36 13pt（独立成条时，如查找栏，用 md） |
-| `onArrowDown` | `() => void` | — | 焦点在框里按 ↓ 时调用；不给时不接管 ↓ |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时是「搜索」（placeholder 不算名字） |
-| `variant` | `'outline' \| 'filled'` | — | outline（默认）：发丝边 + 很淡的底，工具条、表单里的搜索框。filled：无边的淡灰井，栏顶的搜索（会话列表这类侧栏式的栏： macOS 信息、邮件、备忘录的侧栏搜索框没有描边，2026-12-03 用户截图「描边加底色、层次太多」）；聚焦时两者一样出焦点环 |
+| `value` * | `string` | — | Search term, kept by the caller. |
+| `onChange` * | `(value: string) => void` | — | Called when the search term changes (typing, clearing). |
+| `onCommit` | `(value: string) => void` | — | When given, search is submit-based (commits on Enter, on clear and when emptied by deleting, for server-side search). Without it only onChange filters live. |
+| `placeholder` | `string` | — | Gray text shown when empty, saying what to search (“Search conversations”). Defaults to “Search”. Truncates when it does not fit, with the full text on hover. |
+| `class` | `string` | — | Width and outer margin. Without it the box fills its parent. |
+| `testID` | `string` | — | Test identifier, set on the input. The outer box is `${testID}-frame` and the clear button is `${testID}-clear`. |
+| `autoFocus` | `boolean` | — | Put the cursor in it when it appears. |
+| `inputRef` | `(node: InputRef) => void` | — | Receives the native input, used to return focus to it. |
+| `leading` | `JSX.Element` | — | Extra control before the magnifier (such as a search field switcher). |
+| `trailing` | `JSX.Element` | — | Extra control after the clear button (the “3/12” and previous / next buttons of a find bar). |
+| `onSubmit` | `(value: string) => void` | — | Enter: when given, it handles the key (a find bar jumps to the next match) and submit-based handling is skipped. |
+| `onBlur` | `() => void` | — | Called on blur (a find bar removes its highlights when it loses focus). |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 24 / 28 / 32 / 36 high with 12 / 13 / 14 / 14 text, the same set as TextField. Use md when it stands as a bar of its own (a find bar). On phones the heights are 28 / 36 / 44 / 50. |
+| `onArrowDown` | `() => void` | — | Called when ↓ is pressed with focus in the box. Without it ↓ is not intercepted. |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the label of the surrounding `Field` is read, and failing that “Search” (the placeholder does not count as a name). |
+| `variant` | `'outline' \| 'filled'` | `'outline'` | outline: hairline border and a very faint fill, for search boxes in toolbars and forms. filled: a borderless light gray well, for search at the top of a column (sidebar-like columns such as a conversation list: the sidebar search boxes in macOS Messages, Mail and Notes have no border). Both show the same focus ring when focused. |
+| `disabled` | `boolean` | — | Search is not available yet: the whole box drops to 40%, leaves the Tab order and has no clear button. Give the reason next to it. The caller disables its own controls in leading and trailing. |
+| `readOnly` | `boolean` | — | Read only, like TextField: no border, fill, placeholder or clear button. The search term is not dimmed and can be selected and copied. Without a search term it reads “Not filled”. |
+| `invalid` | `boolean` | — | The search term is wrong (fewer than 2 characters, bad format): the border turns red and the screen reader reports it as invalid. Say how to fix it in the error of the surrounding `Field`. |
 
 \* required
 

@@ -53,3 +53,10 @@ test('Alert：inline 在手机上也把按钮放在正文右侧，整条一行',
   expect(button.x).toBeGreaterThan(text.x + text.width - 1)
   expect(button.y).toBeLessThan(text.y + text.height)
 })
+
+test('Alert：有标题时，关闭钮和标题在同一条线上', async () => {
+  const app = await openPage('alert')
+  await app.waitFor('id:alert-long-titled')
+  const middle = (sel: string) => { const box = app.layout(sel)!; return box.y + box.height / 2 }
+  expect(Math.abs(middle('id:alert-long-titled-dismiss') - middle('id:alert-long-titled-title'))).toBeLessThan(0.5)
+})

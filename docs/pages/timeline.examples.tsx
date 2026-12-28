@@ -1,5 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Tag, Timeline, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import { Button, EmptyState, Tag, Timeline, TEXT_SIZE, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
+import type { TimelineItem } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function TimelineUsage() {
@@ -127,6 +128,54 @@ export function TimelineCollapse() {
   )
 }
 
+export function TimelineFewItems() {
+  const one: TimelineItem[] = [{ id: 'a', time: '2026-11-04 18:45', marker: 'strong', content: tx('客户创建工单', 'Customer created the ticket', 'お客様がチケットを作成しました', '客戶創建工單'), testID: 'timeline-single-node' }]
+  const none: TimelineItem[] = []
+  return (
+    <View class="flex-row flex-wrap items-start gap-8">
+      <View class="w-60 max-w-full">
+        <Timeline testID="timeline-single" items={one} />
+      </View>
+      <View class="w-60 max-w-full">
+        <If when={none.length > 0} else={<EmptyState testID="timeline-none" size="sm" title={tx('还没有处理记录', 'No activity yet', '対応履歴はまだありません', '還沒有處理記錄')} />}>
+          <Timeline items={none} />
+        </If>
+      </View>
+    </View>
+  )
+}
+
+/** 一行一个 Timeline：分页加载、虚拟列表里这样写。除了最后一条都给 continues，线就接得上 */
+export function TimelineContinues() {
+  const all = [
+    tx('v5 林嘉怡 改了自动回复的语气', 'v5 Lin Jiayi changed the reply tone', 'v5 Lin Jiayi が自動返信の口調を変更', 'v5 林嘉怡 改了自動回覆的語氣'),
+    tx('v4 周雅 加了两条转人工规则', 'v4 Zhou Ya added two handoff rules', 'v4 Zhou Ya が有人対応の条件を 2 件追加', 'v4 周雅 加了兩條轉人工規則'),
+    tx('v3 周雅 关掉了夜间回复', 'v3 Zhou Ya turned off night replies', 'v3 Zhou Ya が夜間の返信をオフにした', 'v3 周雅 關掉了夜間回覆'),
+    tx('v2 林嘉怡 换了知识库', 'v2 Lin Jiayi switched the knowledge base', 'v2 Lin Jiayi がナレッジを変更', 'v2 林嘉怡 換了知識庫'),
+  ]
+  const shown = signal(2)
+  return (
+    <View class="w-80 max-w-full gap-3 items-start">
+      <View class="self-stretch">
+        <Each of={all.slice(0, shown())} key={(content) => content}>
+          {(content, index) => (
+            <Timeline
+              size="md"
+              timePlacement="start"
+              timeWidth={36}
+              continues={index() < all.length - 1}
+              items={[{ id: 'row', testID: `timeline-continues-${index()}`, time: `09:${String(40 - index() * 5).padStart(2, '0')}`, marker: index() === 0 ? 'strong' : 'subtle', content: content() }]}
+            />
+          )}
+        </Each>
+      </View>
+      <Button testID="timeline-continues-more" size="sm" variant="secondary" onPress={() => shown.set(shown() === 2 ? all.length : 2)}>
+        {shown() === 2 ? tx('加载更多', 'Load more', 'さらに読み込む', '載入更多') : tx('重新来', 'Start over', '最初から', '重新來')}
+      </Button>
+    </View>
+  )
+}
+
 export function TimelineSteps() {
   const time = (text: string) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{text}</Text>
   return (
@@ -219,7 +268,7 @@ export function TimelineHorizontal() {
         testID="timeline-horizontal-untitled"
         orientation="horizontal"
         items={[
-          { id: 'a', content: tx('已提交', 'Submitted', '提出済み', '已提交'), marker: 'done' },
+          { id: 'a', content: tx('已提交', 'Submitted', '提出済み', '已提交'), marker: 'done', testID: 'timeline-untitled-a' },
           { id: 'b', content: tx('审核中', 'In review', '審査中', '審核中'), marker: 'current', tag: { label: tx('已等待 3 小时', 'Waiting 3 hours', '3 時間待機中', '已等待 3 小時'), testID: 'timeline-untitled-tag' } },
         ]}
       />

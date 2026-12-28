@@ -10,7 +10,7 @@ export function apiTable(name: string, locale: DocLocale = 'zh-CN'): string {
   const rows = API[name]
   if (!rows) return `### ${name}\n\n${c.seeSource}`
   if (rows.length === 0) return `### ${name}\n\n${c.noProps}`
-  const lines = rows.map((p) => `| \`${p.name}\`${p.required ? ' *' : ''} | \`${esc(p.type)}\` | ${p.default ? `\`${esc(p.default)}\`` : '—'} | ${esc(propertyText(locale, name, p.name, p.doc))} |`)
+  const lines = rows.map((p) => `| \`${p.name}\`${p.required ? ' *' : ''} | \`${esc(p.type)}\` | ${p.default ? `\`${esc(p.default)}\`` : '—'} | ${esc(propertyText(locale, name, p))} |`)
   return `### ${name}\n\n| ${c.prop} | ${c.type} | ${c.default} | ${c.description} |\n|---|---|---|---|\n${lines.join('\n')}\n\n\\* ${c.required}`
 }
 

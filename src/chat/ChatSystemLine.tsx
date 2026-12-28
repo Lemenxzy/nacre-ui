@@ -18,6 +18,9 @@ export type ChatSystemLineProps = {
   onLongPress?: () => void
   /** 读屏名；不给时读里面的文字 */
   accessibilityLabel?: string
+  /** 根节点的布局类（外边距、self），不改颜色 */
+  class?: string
+  /** 整行的 testID；定位时那圈描边是 `${testID}-locate` */
   testID?: string
 }
 
@@ -28,7 +31,7 @@ export type ChatSystemLineProps = {
 export function ChatSystemLine(props: ChatSystemLineProps) {
   return (
     // 上下各留 12（外层 6 + 铺底带 6；下方另 6 由紧跟的消息补上），和组间距同一档：系统行不偏向上一组或下一组
-    <View class={props.continued ? '' : 'pt-1.5'}>
+    <View class={`${props.continued ? '' : 'pt-1.5'} ${props.class ?? ''}`}>
       <View
         testID={props.testID}
         accessibilityLabel={props.accessibilityLabel}

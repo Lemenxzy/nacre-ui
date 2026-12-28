@@ -12,7 +12,7 @@ import { ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton
 
 ## Dates and unread boundaries
 
-On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider shows a centered, muted label without lines above the first customer message that was unread when the conversation opened. Pass first and afterSeparator on the following message to show the group header above the first bubble with separator spacing.
+On desktop, ChatDatePill places the date between two rules when the day changes. ChatUnreadDivider writes a label in the brand color between two short 2pt lines above the first customer message that was unread when the conversation opened, so it stands apart from a date. Pass first and afterSeparator on the following message to show the group header above the first bubble with separator spacing.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -26,8 +26,8 @@ export function ChatTimelineUsage() {
     <ChatMessage side={side} first={first} last={last} afterSeparator={afterSeparator}
       avatar={<Avatar size={32} name={side === 'incoming' ? customer() : agent()} />}>
       {/* 左右气泡：组头（名字、时间）在组首气泡外上方，头像在组首 */}
-      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : agent()) : undefined} time={time}
-        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" label="Read" /> : undefined}>
+      <ChatBubble side={side} first={first} last={last} author={first ? (side === 'incoming' ? customer() : 'Me') : undefined} time={time}
+        status={side === 'outgoing' ? <ChatDeliveryIndicator size="sm" status="read" accessibilityLabel="Read" /> : undefined}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass(side)}`}>{body}</Text>
       </ChatBubble>
     </ChatMessage>
@@ -52,7 +52,7 @@ export function ChatTimelineUsage() {
 
 ### Initial and earlier pages
 
-Show the three alternating placeholders from ChatTimelineSkeleton while the empty conversation first loads. Use variant="earlier" for a single row above the loaded messages when paging back. If the initial load finishes with no messages, show an empty state.
+Show the three alternating placeholders from ChatTimelineSkeleton while the empty conversation first loads. Avatars, headers and bubbles sit where the real ones will, so nothing jumps when messages arrive. Use variant="earlier" for a single row above the loaded messages when paging back. If the initial load finishes with no messages, show an empty state.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -63,7 +63,7 @@ export function ChatTimelineLoading() {
   return (
     <View class="w-full max-w-120 gap-3">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Initial load</Text>
-      <View class="h-64 rounded-lg border border-border">
+      <View class="h-64 rounded-xl border border-border">
         <ChatTimelineSkeleton testID="demo-timeline-loading" />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Loading earlier messages</Text>
@@ -93,19 +93,21 @@ export function ChatTimelineNotice() {
 
 ### Jump to latest
 
-ChatJumpToLatestButton counts incoming messages while the reader is in history. Returning to the bottom clears the count. Scrolling up again shows just the arrow. If only the messages around an anchor are loaded, the workbench reloads the latest page before scrolling.
+ChatJumpToLatestButton counts incoming messages while the reader is in history. Write the count in label and what the button does in accessibilityLabel. Returning to the bottom clears the count. Scrolling up again shows just the arrow, a 32pt round button. If only the messages around an anchor are loaded, the workbench reloads the latest page before scrolling.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE } from 'nacre-ui'
 import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
   const away = signal(true)
   const fresh = signal(3)
+  let scrollUp: ViewRef | undefined
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-120 h-30 rounded-lg border border-border bg-background items-center justify-center">
+      <View class="relative w-full max-w-120 h-30 rounded-xl border border-border bg-background items-center justify-center">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
           ? 'Reading history'
           : 'At the latest message'}</Text>
@@ -113,21 +115,26 @@ export function ChatTimelineJump() {
           testID="demo-jump"
           labelTestID="demo-jump-label"
           visible={away()}
-          label="Back to latest"
-          text={fresh() > 0 ? `${fresh()} new messages` : undefined}
+          accessibilityLabel="Back to latest"
+          label={fresh() > 0 ? `${fresh()} new messages` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)
           }}
+          returnFocus={() => scrollUp}
         />
       </View>
       <View class="flex-row gap-2">
-        <Button size="xs" testID="demo-jump-away" onPress={() => away.set(true)}>
+        <Button size="xs" testID="demo-jump-away" viewRef={(node) => (scrollUp = node)} onPress={() => away.set(true)}>
           Scroll up
         </Button>
         <Button size="xs" variant="ghost" testID="demo-jump-arrival" onPress={() => { if (away()) fresh.update((n) => n + 1) }}>
           A new message
         </Button>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground mt-2`}>Just the arrow when nothing is new</Text>
+      <View class="relative w-full max-w-120 h-14 rounded-xl border border-border bg-background">
+        <ChatJumpToLatestButton testID="demo-jump-arrow" visible accessibilityLabel="Back to latest" onPress={() => {}} />
       </View>
     </View>
   )
@@ -143,7 +150,9 @@ export function ChatTimelineJump() {
 ## Accessibility
 
 - Dates, unread boundaries and system notices have readable text.
-- label supplies the button’s accessible name and tooltip. text supplies the visible count.
+- With a count the button reads “3 new messages, Back to latest”. Without one it reads “Back to latest”.
+- After a keyboard press the button fades out and focus moves to returnFocus: the last message, or the input.
+- The placeholder announces “Loading…” once. Its gray bars stay out of the accessibility tree.
 
 ## Do / Don’t
 
@@ -165,9 +174,10 @@ export function ChatTimelineJump() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `inset` | `number` | `16` |  |
+| `label` * | `string` | — | Date text, written by the app for the time zone and language: “Today”, “11-23”. |
+| `inset` | `number` | — | Left and right padding, matching the `inset` of message rows. Phones center it, so it is not needed. |
+| `class` | `string` | — | Layout classes for the root (margin). They don’t change colors. |
+| `testID` | `string` | — | testID of the whole row. |
 
 \* required
 
@@ -175,9 +185,9 @@ export function ChatTimelineJump() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `label` * | `string` | — | Notice text, may span several lines: “Ticket created”. |
+| `class` | `string` | — | Layout classes for the root (margin). The timeline decides the spacing to the messages above and below. They don’t change colors. |
+| `testID` | `string` | — | testID of the whole block. |
 
 \* required
 
@@ -185,9 +195,10 @@ export function ChatTimelineJump() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `inset` | `number` | `16` |  |
+| `label` * | `string` | — | Text on the divider: “New messages below”. |
+| `inset` | `number` | — | Left and right padding, matching the `inset` of message rows. |
+| `class` | `string` | — | Layout classes for the root (margin). They don’t change colors. |
+| `testID` | `string` | — | testID of the whole row. |
 
 \* required
 
@@ -195,13 +206,16 @@ export function ChatTimelineJump() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `visible` * | `boolean` | — |  |
-| `label` * | `string` | — | 读屏名与悬停提示，如「回到底部」 |
-| `text` | `string` | — | 胶囊文字，如「3 条新消息」；不给时只有箭头 |
-| `onPress` * | `() => void` | — |  |
-| `testID` | `string` | — |  |
-| `labelTestID` | `string` | — | 胶囊文字的 testID |
-| `bottomOffset` | `number` | `12` | 离消息流底边的距离（默认 12）；输入区浮在消息流上时让出它的高度 |
+| `visible` * | `boolean` | — | Pass true when away from the bottom. It fades both in and out. |
+| `label` | `string` | — | Text on the button: “3 new messages”. Without it the button is round with only an arrow. |
+| `accessibilityLabel` | `string` | — | What the button does: “Jump to latest”, used as the accessible name and hover tooltip. With `label` it is read as “3 new messages, Jump to latest”. Without it the old form applies: `label` is the accessible name and `text` is the text on the button. |
+| `text` | `string` | — | Deprecated. Use `label`. |
+| `onPress` * | `() => void` | — | Pressed: the app decides here whether to load the latest page first, then scrolls to the bottom. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus once the button is pressed from the keyboard and fades out: the last message, or the input. Without it the next Tab starts at the top of the window. |
+| `bottomOffset` | `number` | `12` | Distance from the bottom edge of the message stream. When the input area floats over the stream, leave room for its height. |
+| `class` | `string` | — | Layout classes (margin) for the outer positioning container. They do not change colors. |
+| `testID` | `string` | — | testID of the button. |
+| `labelTestID` | `string` | — | testID of the text on the button. |
 
 \* required
 
@@ -210,8 +224,9 @@ export function ChatTimelineJump() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `'initial' \| 'earlier'` | — | Use initial (the default) for three alternating messages, or earlier for a single incoming message at the top of the timeline. |
+| `class` | `string` | — | Layout classes for the root (margin). They don’t change colors. |
 | `style` | `StyleProp<ViewStyle>` | — | Layout styles such as margins for floating headers and composers. |
-| `testID` | `string` | — | Test identifier for the placeholder. |
+| `testID` | `string` | — | Test identifier for the placeholder. Its blocks are `${testID}-first`, `-outgoing` and `-last`; an avatar adds `-avatar` and a group header adds `-header`. |
 
 \* required
 

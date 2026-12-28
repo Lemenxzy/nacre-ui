@@ -5,28 +5,27 @@ import { TOUCH } from './textSize'
 import { touchPageOverride } from './touch/page'
 
 /**
- * 看板指标卡、图表卡的触控默认表面（ADR 0009）。Card 和 StatCard 的圆角由 tileRadius() 跟随控件，触控默认 18。
- * 浅色：白卡放在 `plane` 上，不画线，0.5pt 发丝环 + 近处一层接触影 + 远处一层软投影；
- * 深色：投影看不见，`card` 比 `plane` 亮一档，加 1pt 亮边，上沿 1pt 内高光（光从上方来）。
- * 1pt 边框两种外观都在（浅色透明），选中态换描边色时不挪版面。
+ * 看板指标卡、图表卡的触控默认表面（ADR 0009）。Card 和 StatCard 的圆角由 tileRadius() 给，桌面 14、触控 18。
+ * 白卡放在 `plane` 上，1pt 真边框；浅色近处一层接触影 + 远处一层软投影，深色投影看不见，靠 `card` 比 `plane` 亮一档。
+ * 边和高光都不用零模糊的阴影画：NSH 在 macOS 上会化开（ADR 0118、组件标准 5.1）。
  * 投影、描边、底色必须在同一个 View 上（macOS 只有不透明底色能盖住盒内阴影）。
  */
-export const TILE_SURFACE = TOUCH ? 'border border-transparent bg-card dark:border-foreground/10' : 'border border-border bg-card'
+export const TILE_SURFACE = 'border border-border bg-card'
 /**
- * 桌面（ADR 0028）：平面板——card 底 + 1pt border/70 发丝边，圆角 14，**不加投影、不加渐变**；
+ * 桌面（ADR 0028）：平面板——card 底 + 1pt border 边，圆角 14，**不加投影、不加渐变**；
  * 层级靠线与留白，长时间看不累。手机仍是上面那套投影小卡（ADR 0009），本次只改桌面
  */
 export const TILE_CLASS = TOUCH ? `rounded-2xl ${TILE_SURFACE}` : `rounded-xl ${TILE_SURFACE}`
 
-const LIGHT_REST = '0 0 0 0.5px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.05), 0 10px 24px -10px rgba(20,30,40,0.13)'
-const LIGHT_LIFTED = '0 0 0 0.5px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.06), 0 16px 32px -12px rgba(20,30,40,0.20)'
-const DARK_REST = 'inset 0 1px 0 rgba(255,255,255,0.05)'
-const DARK_LIFTED = 'inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 24px -8px rgba(0,0,0,0.6)'
+const LIGHT_REST = '0 1px 2px rgba(0,0,0,0.05), 0 10px 24px -10px rgba(20,30,40,0.13)'
+const LIGHT_LIFTED = '0 2px 4px rgba(0,0,0,0.06), 0 16px 32px -12px rgba(20,30,40,0.20)'
+const DARK_REST = 'none'
+const DARK_LIFTED = '0 10px 24px -8px rgba(0,0,0,0.6)'
 
 /** 小卡的投影；`lifted` 是可点小卡悬停时浮起的那一档（再配 `-translate-y-px`） */
 /**
  * 表面种子（style.ts SurfaceSeed）：组件的阴影在运行时读它，setTheme 改不到写死的阴影串，所以单独一个信号。
- * lit：边 6%、顶部 0.5pt 内高光、深色顶部内发光、一层柔影；悬停不换阴影（ADR 0017）
+ * lit：边 6%、深色顶部内发光、一层柔影；悬停不换阴影（ADR 0017）。原来的 0.5pt 上沿高光是零模糊阴影，macOS 上会化开，已去掉（组件标准 5.1）
  */
 const surfaceSeed = signal<'standard' | 'lit'>('standard')
 export function setSurface(seed: 'standard' | 'lit'): void {
@@ -34,15 +33,13 @@ export function setSurface(seed: 'standard' | 'lit'): void {
 }
 export const getSurface = (): 'standard' | 'lit' => surfaceSeed()
 
-const LIT_LIGHT = 'inset 0 0.5px 0 rgba(255,255,255,0.85)'
-const LIT_DARK = 'inset 0 0.5px 0 rgba(255,255,255,0.06), inset 0 6px 12px rgba(255,255,255,0.025)'
+const LIT_GLOW_DARK = 'inset 0 6px 12px rgba(255,255,255,0.025)'
 const LIT_EDGE = { light: 'rgba(0,0,0,0.06)', dark: 'rgba(255,255,255,0.06)' }
 
-/** outline 卡在 lit 下：只加弱顶部内高光，边降到 6%；standard 下为空 */
+/** outline 卡在 lit 下：边降到 6%；standard 下为空 */
 export function outlineCardStyle(): Record<string, string> {
   if (surfaceSeed() !== 'lit') return {}
-  const dark = colorScheme() === 'dark'
-  return { boxShadow: dark ? 'inset 0 0.5px 0 rgba(255,255,255,0.06)' : 'inset 0 0.5px 0 rgba(255,255,255,0.85)', borderColor: dark ? LIT_EDGE.dark : LIT_EDGE.light }
+  return { borderColor: colorScheme() === 'dark' ? LIT_EDGE.dark : LIT_EDGE.light }
 }
 
 // 手机数据页使用轻量单层外投影。系统玻璃在 glassControlStyle 提前返回。
@@ -61,11 +58,10 @@ export function tileShadow(lifted = false): string {
   if (!TOUCH) return 'none'
   const shadow = pageShadow('tile')
   if (surfaceSeed() === 'lit') {
-    // 光照主题保留内高光，调节投影只改变外侧的柔影。
+    // 光照主题的深色保留顶部内发光，调节投影只改变外侧的柔影。
     const dark = colorScheme() === 'dark'
-    const inset = dark ? LIT_DARK : LIT_LIGHT
     const outer = shadow ?? (dark ? '0 8px 20px -8px rgba(0,0,0,0.24)' : '0 8px 20px -8px rgba(0,0,0,0.08)')
-    return outer === 'none' ? inset : inset + ', ' + outer
+    return dark ? (outer === 'none' ? LIT_GLOW_DARK : `${LIT_GLOW_DARK}, ${outer}`) : outer
   }
   if (shadow) return shadow
   if (colorScheme() === 'dark') return lifted ? DARK_LIFTED : DARK_REST
@@ -93,17 +89,18 @@ export function tileStyle(lifted = false): Record<string, string> {
  * 浮层（菜单、下拉、组合框、弹出卡片、Toast）的形状：1pt 发丝描边 + 圆角，**浮层圆角只在这里定**——桌面外圆角 10（rounded-lg）、
  * 内容行内缩 4、行圆角 8（ADR 0027 §3）；手机外圆角 14（rounded-xl）、内缩 6，同心 14 − 6 = 8。
  * 面（底色与投影）由 `floatStyle()` 给：桌面实底 `popover` + 两层近影（ADR 0028 第 9 条 B）；手机玻璃 `popover-glass` + 背景模糊、
- * 投影更远更软、上沿 0.5pt 高光（光从上方来）。FloatSurface、Popover 与 FloatingLayer 的 glass 面都取这一份，不另写圆角；
+ * 投影更远更软。FloatSurface、Popover 与 FloatingLayer 的 glass 面都取这一份，不另写圆角；
  * FloatingLayer 的 compact（工具条小浮层，`rounded-md` 8）与 panel（对话框档，`OVERLAY_CLASS` 14）不是这一档
  */
 export const FLOAT_CLASS = TOUCH ? 'rounded-xl border border-foreground/10 overflow-hidden' : 'rounded-lg border border-foreground/10 overflow-hidden'
 /** 浮层里行与行区的内缩：桌面 4，手机 6 */
 export const FLOAT_INSET = TOUCH ? 'p-1.5' : 'p-1'
 
-const FLOAT_LIGHT = 'inset 0 0.5px 0 rgba(255,255,255,0.7), 0 0 0 0.5px rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.05), 0 16px 40px -12px rgba(0,0,0,0.22)'
-const FLOAT_DARK = 'inset 0 0.5px 0 rgba(255,255,255,0.10), 0 2px 6px rgba(0,0,0,0.30), 0 16px 40px -12px rgba(0,0,0,0.70)'
+// 边由 FLOAT_CLASS、FLOAT_CONTROL_CLASS 的 1pt 真边框画，投影里不再叠发丝环和上沿高光：零模糊的阴影在 macOS 上会化开（组件标准 5.1）
+const FLOAT_LIGHT = '0 2px 6px rgba(0,0,0,0.05), 0 16px 40px -12px rgba(0,0,0,0.22)'
+const FLOAT_DARK = '0 2px 6px rgba(0,0,0,0.30), 0 16px 40px -12px rgba(0,0,0,0.70)'
 
-/** 浮在内容上的按钮（图片两侧切换、回到底部、告警「更多」）：不透明 popover 底 + 0.5pt 环，投影走 floatShadow()；Button / IconButton 的 variant="float" */
+/** 浮在内容上的按钮（图片两侧切换、回到底部、告警「更多」）：不透明 popover 底 + 1pt 边，投影走 floatShadow()；Button / IconButton 的 variant="float" */
 export const FLOAT_CONTROL_CLASS = 'bg-popover border border-foreground/10 hover:bg-muted active:bg-secondary-hover'
 
 /** 只要浮层的投影（带悬停底色的圆形浮钮：内联底色会盖掉 hover: 类） */
@@ -112,9 +109,10 @@ export function floatShadow(): string {
 }
 
 /** 浮层玻璃的背景模糊（浮层、手机玻璃条共用一份） */
+// ui-motion-allow blur: 玻璃材质的背景模糊，固定不动，不是内容模糊
 const GLASS_BACKDROP = 'blur(24px) saturate(180%)'
 
-/** 桌面浮层的实底投影（ADR 0028 第 9 条 B）：近处一层托起 + 中距一层软影，不要玻璃的上沿高光；比卡片高一档、比对话框低一档 */
+/** 桌面浮层的实底投影（ADR 0028 第 9 条 B）：近处一层托起 + 中距一层软影；比卡片高一档、比对话框低一档 */
 // 两层近影，最远 6px 模糊；深色同形加深
 const SOLID_FLOAT_LIGHT = '0 2px 4px -1px rgba(0,0,0,0.06), 0 4px 6px -1px rgba(0,0,0,0.10)'
 const SOLID_FLOAT_DARK = '0 2px 4px -1px rgba(0,0,0,0.30), 0 4px 6px -1px rgba(0,0,0,0.40)'
@@ -153,7 +151,7 @@ export function glassLensStyle(): Record<string, string> {
 }
 const LENS_LIGHT = 'rgba(0,0,0,0.07)'
 const LENS_DARK = 'rgba(255,255,255,0.07)'
-/** 玻璃控件的 0.5pt 环（圆角由调用方给）；系统玻璃自带边缘，不再叠一圈 */
+/** 玻璃控件的 1pt 边（圆角由调用方给）；系统玻璃自带边缘，不再叠一圈 */
 export const FLOAT_RING_CLASS = NATIVE_GLASS ? '' : 'border border-foreground/10'
 
 /**
@@ -191,10 +189,10 @@ export function stuckShadow(): string {
   return colorScheme() === 'dark' ? STUCK_DARK : STUCK_LIGHT
 }
 
-const TRAY_LIGHT = '0 -0.5px 0 rgba(0,0,0,0.06), 0 -12px 32px -12px rgba(0,0,0,0.16)'
-const TRAY_DARK = '0 -0.5px 0 rgba(255,255,255,0.08), 0 -12px 32px -12px rgba(0,0,0,0.60)'
+const TRAY_LIGHT = '0 -12px 32px -12px rgba(0,0,0,0.16)'
+const TRAY_DARK = '0 -12px 32px -12px rgba(0,0,0,0.60)'
 
-/** 手机底部托盘（输入行展开「+」/ 表情面板时整块升起的圆角抽屉）：向上的柔和投影 + 上沿 0.5pt 分界，配 `rounded-t-[28px] bg-plane dark:bg-card` */
+/** 手机底部托盘（输入行展开「+」/ 表情面板时整块升起的圆角抽屉）：向上的柔和投影；和上面的内容靠底色差一档分开，不画线，配 `rounded-t-[28px] bg-plane dark:bg-card` */
 export function trayShadow(): string {
   return colorScheme() === 'dark' ? TRAY_DARK : TRAY_LIGHT
 }
@@ -202,10 +200,10 @@ export function trayShadow(): string {
 
 /**
  * 提示的面（2026-12-02 用户：纯黑太重、不像 macOS）：`tooltip` 底——浅色是略透明的深灰，深色是比浮层亮一档的中性灰，
- * 深色加一圈 0.5pt 白 12% 的发丝环交代边缘（深灰压在深色内容上会糊在一起）；不加投影。字用 `tooltip-foreground`（TOOLTIP_TEXT_CLASS）
+ * 深色加一圈 1pt 白 12% 的边交代边缘（深灰压在深色内容上会糊在一起），用 outline 画在里面，不占内边距；不加投影。字用 `tooltip-foreground`（TOOLTIP_TEXT_CLASS）
  */
-export function tipStyle(): Record<string, string> {
-  return { backgroundColor: token('tooltip') as string, ...(colorScheme() === 'dark' ? { boxShadow: '0 0 0 0.5px rgba(255,255,255,0.12)' } : {}) }
+export function tipStyle(): Record<string, string | number> {
+  return { backgroundColor: token('tooltip') as string, ...(colorScheme() === 'dark' ? { outlineWidth: 1, outlineOffset: -1, outlineColor: 'rgba(255,255,255,0.12)' } : {}) }
 }
 
 /**
@@ -221,19 +219,34 @@ export function overlayStyle(): Record<string, string> {
   return { boxShadow: colorScheme() === 'dark' ? OVERLAY_DARK : OVERLAY_LIGHT }
 }
 
+// overlay 那档投影在左缘中段的深浅，每 8pt 取一个点；深色按同样的比例加深
+const DRAWER_FADE = [0, 0.005, 0.01, 0.019, 0.033, 0.053, 0.079]
+const DRAWER_DARK = 2.8
+
+/**
+ * 抽屉的影子：贴着区域右边、上下到顶，只往左落，整条左缘一样深。画成左缘外面 48 宽的一条渐变：
+ * `overlayStyle` 是居中对话框的投影，往下偏 25，用在通高的抽屉上，顶上那一截没有影子
+ */
+export function drawerShadowStyle(): Record<string, string> {
+  const k = colorScheme() === 'dark' ? DRAWER_DARK : 1
+  const last = DRAWER_FADE.length - 1
+  return { backgroundImage: `linear-gradient(90deg, ${DRAWER_FADE.map((a, i) => `rgba(0,0,0,${(a * k).toFixed(3)}) ${Math.round((i / last) * 100)}%`).join(', ')})` }
+}
+
 /*
- * 线的体系（全库只有这一套，2026-12-01）。粗细只有两种：1pt（所有静止的线）和 1.5pt（键盘焦点环、选中的强调边）；输入框聚焦另有 2pt 的淡光晕。
+ * 线的体系（全库只有这一套，组件标准 5.1、5.2）。线宽三种：1pt（静止的线）、1.5pt（键盘焦点环，和控件隔 1pt）、2pt（输入框聚焦的淡光晕、强调线）。
+ * 线用真边框或 outline 画，不用模糊为 0 的阴影：阴影在 macOS 上化成一团渐变，看不出是一条线。
  *
  *   角色            颜色 token / 值                         用在哪
- *   结构线          border（浅 #e5e5e5，深 白 10%）          区域分隔、卡片与小卡的边、表格行线与列线、工具栏与页签栏底线、Divider、侧栏卡环
- *   控件线          input（浅同 border，深 白 15%）          输入框、选择框、搜索框、勾选框、单选圈；白底按钮、选择框、分段选中块的环取同一明度（黑 10% / 白 15%）
+ *   结构线          border（半透明的黑或白，压在哪都看得见）   区域分隔、卡片与小卡的边、表格行线与列线、工具栏与页签栏底线、Divider
+ *   控件线          input                                    输入框、选择框、搜索框；白底按钮、选择框、分段选中块的环取同一明度（黑 10% / 白 15%）
+ *   认控件的线      control-border（对底 3:1）                勾选框、单选圈、滑条滑块与轨道、时间线空心点：没有这条线就认不出是什么
  *   浮层边          foreground/10                            菜单、浮层、提示、对话框、Toast、抽屉、浮钮
  *   强调边          foreground / primary                     选中的卡片与缩略图、勾选后的框
  *   出错            destructive                              出错的字段
  *   焦点            ring（输入框是 border-ring + ring/20 光晕）  键盘焦点
- *   图形标记        control-border                           滑条滑块、时间线空心点这类要 3:1 的小图形，不是线
  *
- * 浅色下前三种在白底上是同一个明度（约黑 10%），所以整屏的线是一个轻重；深色下控件线比结构线亮一档，输入框从卡面上分得出来。
+ * 浅色下结构线、控件线、浮层边在白底上明度相近，整屏的线是一个轻重；深色下控件线比结构线亮一档，输入框从卡面上分得出来。
  * 不写 border/70、border/60、foreground/[0.08] 这类近似值：要更轻就不画线，要更重就换角色。
  */
 /*
@@ -243,20 +256,21 @@ export function overlayStyle(): Record<string, string> {
  * primary：主按钮——平的色块 + 一层近影，不加上沿高光（dp-9：高光在深色下尤其重）。
  * 深色投影看不见：raised 换成上沿亮边。
  */
-const RAISED_LIGHT = '0 0 0 1px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.05)'
-// 深色外圈 1pt 12% 白：0.5pt 10% 时凸起（描边按钮）与平的次按钮底只差一档、几乎分不开（评分 B9）
-const RAISED_DARK = '0 0 0 1px rgba(255,255,255,0.15), 0 1px 2px rgba(0,0,0,0.3)'
+// 1pt 边由 RaisedEdge 画（控件里叠一层真边框，浅 黑 10% / 深 白 10%）：box-shadow 的 0 0 0 1px 在 macOS 上边缘化开（ADR 0118）。
+// 深色边叠在凸起的亮底上，10% 白叠出来比原先画在外面的 15% 环还亮一点，凸起与平的次按钮底仍分得开（评分 B9）
+const RAISED_LIGHT = '0 1px 2px rgba(0,0,0,0.05)'
+const RAISED_DARK = '0 1px 2px rgba(0,0,0,0.3)'
 const PRIMARY_LIGHT = '0 1px 2px rgba(0,0,0,0.10)'
 const PRIMARY_DARK = '0 1px 2px rgba(0,0,0,0.3)'
 
 /**
- * 按下：只把外投影收掉（凸起的留发丝环），不换内阴影；「按进去」由 PRESS 的缩放与底色变深交代（dp-9）。
+ * 按下：只把外投影收掉（凸起的边在 RaisedEdge 里，照留），不换内阴影；「按进去」由 PRESS 的缩放与底色变深交代（dp-9）。
  * 只给带投影的控件（主按钮、凸起、浮钮）用，配 `activeStyle`
  */
 const PRIMARY_PRESSED_LIGHT = '0 0 0 0 rgba(0,0,0,0)'
 const PRIMARY_PRESSED_DARK = '0 0 0 0 rgba(0,0,0,0)'
-const RAISED_PRESSED_LIGHT = '0 0 0 1px rgba(0,0,0,0.10)'
-const RAISED_PRESSED_DARK = '0 0 0 1px rgba(255,255,255,0.15)'
+const RAISED_PRESSED_LIGHT = '0 0 0 0 rgba(0,0,0,0)'
+const RAISED_PRESSED_DARK = '0 0 0 0 rgba(0,0,0,0)'
 
 export function pressedShadow(kind: 'primary' | 'raised'): string {
   const dark = colorScheme() === 'dark'
@@ -267,23 +281,19 @@ export function pressedShadow(kind: 'primary' | 'raised'): string {
 export function raisedShadow(): string {
   return colorScheme() === 'dark' ? RAISED_DARK : RAISED_LIGHT
 }
-/** 选中块：白底 + 1pt 发丝环 + 一层近影；深色只留环。键盘内环由页签绘制。 */
-const SEGMENTED_LIGHT = '0 0 0 1px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.05)'
-const SEGMENTED_DARK = '0 0 0 1px rgba(255,255,255,0.15)'
+/**
+ * 选中块：白底 + 1pt 发丝边 + 一层近影。键盘内环由页签绘制。
+ * 发丝边由 Segmented 在选中块里叠 RaisedEdge 画，只在浅色画；深色不画边，只靠选中块比轨道亮。
+ * 都不用 0 0 0 1px 的外环：NSH 在 macOS 上把模糊为 0 的外环画成 CALayer 阴影，2x 下边缘有两三个像素的过渡，读成发虚（ADR 0118）
+ */
+const SEGMENTED_LIGHT = '0 1px 2px rgba(0,0,0,0.05)'
+const SEGMENTED_DARK = 'none'
 export function segmentedShadow(): string {
   return colorScheme() === 'dark' ? SEGMENTED_DARK : SEGMENTED_LIGHT
 }
 export function primaryShadow(): string {
   return colorScheme() === 'dark' ? PRIMARY_DARK : PRIMARY_LIGHT
 }
-/**
- * 带内联投影的控件（主按钮、凸起、浮钮）的键盘焦点：内联 boxShadow 会盖掉 Tailwind 的 ring（同是 box-shadow），
- * 焦点环必须拼进同一条 boxShadow，配 `focusVisibleStyle` 用（评分系列 B 第三轮：这些控件 Tab 过去看不到焦点环）
- */
-export function focusShadow(shadow: string): string {
-  return `0 0 0 1.5px ${token('ring') as string}, ${shadow}`
-}
-
 /** 业务高亮的底色：从别处定位到某一行、某张卡时的短暂闪烁，或勾选中的卡；和选中同一档淡色，何时去掉由调用方定 */
 export const HIGHLIGHT_TINT_CLASS = 'bg-selected-tint'
 
@@ -339,8 +349,6 @@ export const RAISED_HOVER_CLASS = 'hover:bg-raised-hover'
  * 输入类控件的框：1pt `input` 描边（ADR 0027：和卡片、白底按钮、选择框同一条浅线——同屏的边界只有一种轻重，不再是 3:1 的深灰框）（四边同色：NSH 圆角边框四边颜色不同时圆角画不出来）、field 底；聚焦时描边换成 `ring`（点缀色）+ 2pt 20% 光晕。
  * 圆角取 r-control-sm（结构 token，ADR 0015，随圆角种子变）。FIELD_INPUT 给直接是 <Input> 的；FIELD_BOX 给里面套着 Input 的外框（用 focus-within）。出错态由调用方换描边色，所以有出错态的用 *_BASE（不带描边色）。
  */
-const FIELD_FOCUS = 'focus:border-ring focus:ring-2 focus:ring-ring/20'
-const FIELD_FOCUS_WITHIN = 'focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20'
 /**
  * 手机端的输入框是「井」：浅灰实底（muted）、静止时描边透明，聚焦才换回 field 底 + 点缀色描边与光晕
  * （iOS 搜索栏与表单、antd-mobile、Vant、Material filled 的共同做法；桌面那种 1pt 深灰框在手机上显得重，2026-11-27 手机组件评审）。
@@ -348,14 +356,34 @@ const FIELD_FOCUS_WITHIN = 'focus-within:border-ring focus-within:ring-2 focus-w
  */
 const FIELD_FILL = TOUCH ? 'bg-muted focus-within:bg-field' : 'bg-field'
 const FIELD_FILL_INPUT = TOUCH ? 'bg-muted focus:bg-field' : 'bg-field'
+/**
+ * 占位字跟着框的底走：桌面 field 底用最淡一档 text-tertiary；手机的灰底深一档，用 muted-foreground（填充的搜索框同理）。
+ * 前一个给 Text，后一个给 Input。
+ */
+export const FIELD_PLACEHOLDER = TOUCH ? 'text-muted-foreground' : 'text-text-tertiary'
+export const FIELD_INPUT_PLACEHOLDER = TOUCH ? 'placeholder:text-muted-foreground' : 'placeholder:text-text-tertiary'
+/**
+ * 选择框（凸起面）的占位字，要和同一张表单里输入框的占位看上去一样深。
+ * 浅色两个框的底都接近白，用同一个 text-tertiary；深色的凸起面比 field 亮，同一个颜色在上面更淡，不到 4.5:1，换 muted-foreground。
+ */
+export const SELECT_PLACEHOLDER = TOUCH ? 'text-muted-foreground' : 'text-text-tertiary dark:text-muted-foreground'
 /** 静止描边色：桌面 input（与卡片边同一条浅线），手机透明（实底已经交代出框） */
 export const FIELD_IDLE_BORDER = TOUCH ? 'border-transparent' : 'border-input'
-export const FIELD_INPUT = `rounded-(--r-control-sm) border ${FIELD_IDLE_BORDER} ${FIELD_FILL_INPUT} ${TRANSITION.color} ${FIELD_FOCUS}`
-export const FIELD_BOX = `rounded-(--r-control-sm) border ${FIELD_IDLE_BORDER} ${FIELD_FILL} ${TRANSITION.color} ${FIELD_FOCUS_WITHIN}`
-export const FIELD_INPUT_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL_INPUT} ${TRANSITION.field} focus:ring-2 focus:ring-ring/20`
-export const FIELD_BOX_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL} ${TRANSITION.field} focus-within:ring-2 focus-within:ring-ring/20`
-/** 框的形状与聚焦光晕，不含圆角与边色：TextField 按高度取圆角（≤ 28 → 8，≥ 32 → 10）、按 invalid 取边色与光晕色 */
-export const FIELD_BOX_BASE_SHAPE = `border ${FIELD_FILL} ${TRANSITION.color} focus-within:ring-2`
+/**
+ * 聚焦光晕：描边外侧一圈 2pt 淡色，用 `outline` 画（`ring-*` 是零模糊阴影，macOS 上会化开，ADR 0118）。
+ * 线宽一直在、平时全透明，聚焦时只换颜色，才和描边在同一段 120ms 里一起变；先亮光晕、描边后跟会读成一下抖动（2026-12-02 用户）。
+ * 给里面套着 Input 的外框用；直接写在 `<Input>` 上的是 FIELD_HALO_INPUT
+ */
+export const FIELD_HALO = 'outline-2 outline-ring/0 focus-within:outline-ring/20'
+export const FIELD_HALO_INPUT = 'outline-2 outline-ring/0 focus:outline-ring/20'
+/** 出错时的光晕：65% 红，对底 ≥ 3:1（INVALID_HALO_ALPHA） */
+export const FIELD_HALO_INVALID = 'outline-2 outline-destructive/0 focus-within:outline-destructive/65'
+export const FIELD_INPUT = `rounded-(--r-control-sm) border ${FIELD_IDLE_BORDER} ${FIELD_FILL_INPUT} ${TRANSITION.color} focus:border-ring ${FIELD_HALO_INPUT}`
+export const FIELD_BOX = `rounded-(--r-control-sm) border ${FIELD_IDLE_BORDER} ${FIELD_FILL} ${TRANSITION.color} focus-within:border-ring ${FIELD_HALO}`
+export const FIELD_INPUT_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL_INPUT} ${TRANSITION.color} ${FIELD_HALO_INPUT}`
+export const FIELD_BOX_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL} ${TRANSITION.color}`
+/** 框的底与描边过渡，不含圆角、边色与光晕：TextField 按高度取圆角（≤ 28 → 8，≥ 32 → 10）、按 invalid 取边色与光晕 */
+export const FIELD_BOX_BASE_SHAPE = `border ${FIELD_FILL} ${TRANSITION.color}`
 
 /**
  * token 颜色换成带透明度的 rgba（box-shadow 里用）：token 返回 `#rrggbb` / `#rrggbbaa`，直接拼透明度后缀成 10 位 hex

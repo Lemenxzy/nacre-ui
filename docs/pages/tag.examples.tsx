@@ -1,7 +1,9 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Tag, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Tag, TEXT_SIZE, SeparatedText, ToneDot } from 'nacre-ui'
+import type { TagProps } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function TagUsage() {
@@ -75,7 +77,7 @@ export function TagTones() {
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label={tx('配置正常', 'Configured', '設定正常', '配置正常')} />
-        <Tag variant="soft" tone="warning" icon="warning" label={tx('缺少回调地址', 'Missing callback URL', 'コールバック URL がありません', '缺少回調地址')} />
+        <Tag variant="soft" tone="warning" icon="warning-filled" label={tx('缺少回调地址', 'Missing callback URL', 'コールバック URL がありません', '缺少回調地址')} />
         <Tag variant="soft" tone="info" label={tx('系统通知', 'System notice', 'システム通知', '系統通知')} />
         <Tag variant="soft" tone="brand" label={tx('AI 建议', 'AI suggestion', 'AI の提案', 'AI 建議')} />
       </View>
@@ -117,7 +119,7 @@ export function TagSelectable() {
   }
   return (
     <View class="w-90 max-w-full gap-2">
-      <View class="flex-row flex-wrap items-center gap-1">
+      <View class="flex-row flex-wrap items-center gap-x-1 gap-y-2">
         <Each of={words()} key={(word) => word}>
           {(word) => (
             <Tag
@@ -134,5 +136,65 @@ export function TagSelectable() {
       </View>
       <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`${tx('已选：', 'Selected: ', '選択済み：', '已選：')}${picked().join(tx('、', ', ', '、', '、')) || tx('无', 'None', 'なし', '無')}`, `${tx('共 ', '', '全 ', '共 ')}${words().length}${tx(' 个', ' total', ' 件', ' 個')}`]} />
     </View>
+  )
+}
+
+/** 自己排的一行里只要那个圆点：文字和数字放在它旁边 */
+export function TagToneDots() {
+  const rows = () => [
+    { tone: 'success' as const, label: tx('在线', 'Online', 'オンライン', '在線'), count: 8 },
+    { tone: 'warning' as const, label: tx('小休', 'On break', '休憩中', '小休'), count: 2 },
+    { tone: 'neutral' as const, label: tx('离线', 'Offline', 'オフライン', '離線'), count: 5 },
+  ]
+  return (
+    <View class="flex-row items-center gap-4">
+      <Each of={rows()} key={(row) => row.tone}>
+        {(row) => (
+          <View class="flex-row items-center gap-1.5">
+            <ToneDot tone={row().tone} />
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{row().label}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(row().count)}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+
+export function TagTable() {
+  const looks: { name: string; props: Partial<TagProps> }[] = [
+    { name: 'dot', props: { variant: 'dot', tone: 'warning' } },
+    { name: 'text', props: { variant: 'text', tone: 'destructive' } },
+    { name: 'soft neutral', props: { variant: 'soft' } },
+    { name: 'soft warning', props: { variant: 'soft', tone: 'warning' } },
+    { name: 'outline', props: { variant: 'outline' } },
+    { name: 'dashed', props: { variant: 'dashed' } },
+    { name: 'surface', props: { variant: 'surface' } },
+  ]
+  const label = () => tx('需回电', 'Call back', '折り返し要', '需回電')
+  const long = () => tx('客户要求主管回电', 'Asked for a manager to call back', '責任者の折り返しを希望', '客戶要求主管回電')
+  const cell = (look: Partial<TagProps>, more: Partial<TagProps>) => () => (
+    <View classList={{ 'w-24': more.truncate === true, 'bg-bubble-other p-1 -m-1 rounded-lg': look.variant === 'surface' }}>
+      <Tag label={label()} {...look} {...more} />
+    </View>
+  )
+  return (
+    <StateGrid
+      labelWidth={88}
+      cellWidth={108}
+      columns={['sm', 'md', tx('能点', 'Pressable', '押せる', '能點'), tx('可删', 'Removable', '削除可', '可刪'), tx('可选，已选', 'Selected', '選択済み', '可選，已選'), tx('可选，没选', 'Not selected', '未選択', '可選，未選'), tx('很长', 'Long', '長い', '很長')]}
+      rows={looks.map((look) => ({
+        label: look.name,
+        cells: [
+          cell(look.props, {}),
+          cell(look.props, { size: 'md' }),
+          cell(look.props, { onPress: () => {} }),
+          cell(look.props, { onRemove: () => {} }),
+          cell(look.props, { onPress: () => {}, selected: true }),
+          cell(look.props, { onPress: () => {}, selected: false, onRemove: () => {} }),
+          cell(look.props, { truncate: true, label: long() }),
+        ],
+      }))}
+    />
   )
 }

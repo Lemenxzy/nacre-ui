@@ -10,7 +10,8 @@ export const doc: ComponentDoc = {
   usage: { fn: 'FormGroupUsage', title: '用法' },
   examples: [
     { fn: 'FormGroupLayout', title: '长标签、说明与错误', description: '标签用常规字重，说明跟在标签下面；长标签换行，行尾控件不被压缩、仍贴右。error 替换 description。' },
-    { fn: 'FormGroupContent', title: '整行内容与高亮', description: 'content 替换标签列与控件列；给了 label 时标签与说明画在内容上方，不给时必须给 accessibilityLabel。highlighted 为真时叠一层业务高亮底，何时去掉由调用方定。' },
+    { fn: 'FormGroupNarrow', title: '窄到 240', description: '标签和控件并排放得下时不变，放不下时控件换到标签下面。' },
+    { fn: 'FormGroupContent', title: '整行内容与高亮', description: 'content 替换标签列与控件列；给了 label 时标签与说明画在内容上方，不给时必须给 accessibilityLabel。highlighted 为真时叠一层高亮底，从别处跳过来时指给人看是哪一项；何时去掉由调用方定。' },
   ],
   a11y: [
     '行的标签由 Field 排，TextField 自动继承标签作读屏名；其余控件的 accessibilityLabel 写成和标签同一句。',
@@ -25,7 +26,8 @@ export const doc: ComponentDoc = {
     examples: {
       FormGroupUsage: { title: 'Usage' },
       FormGroupLayout: { title: 'Long labels, descriptions and errors', description: 'Labels use regular weight and the description sits under the label. Long labels wrap and the trailing control keeps its width and stays on the right. error replaces description.' },
-      FormGroupContent: { title: 'Full-width content and highlight', description: 'content replaces the label and control columns. With a label, the label and description sit above the content; without one, pass accessibilityLabel. highlighted lays a highlight over the row; the caller decides when to clear it.' },
+      FormGroupNarrow: { title: 'As narrow as 240', description: 'Label and control stay side by side while they fit; when they don’t, the control moves below the label.' },
+      FormGroupContent: { title: 'Full-width content and highlight', description: 'content replaces the label and control columns. With a label, the label and description sit above the content; without one, pass accessibilityLabel. highlighted lays a highlight over the row, to point out one setting after a jump from elsewhere; the caller decides when to clear it.' },
     },
     a11y: [
       'Field lays out the label, and TextField takes it as its accessible name; give other controls an accessibilityLabel that matches the label.',

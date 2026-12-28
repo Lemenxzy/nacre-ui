@@ -12,7 +12,7 @@ import { RecordDisclosure, joinRecordParts } from 'nacre-ui'
 
 ## 用法
 
-主行传片段数组，组件用分隔圆点隔开；元信息用 joinRecordParts 连成一行（片段之间用当前语言的逗号隔开）；状态放 status（Tag dot），一次只展开一条。
+主行 title 和元信息 meta 都传片段数组，组件在中间画分隔圆点；joinRecordParts 只用来拼 accessibilityLabel（读屏念不出圆点，用当前语言的逗号隔开）。状态放 status（Tag dot），一次只展开一条。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -51,7 +51,7 @@ export function RecordDisclosureUsage() {
           summary={call.summary}
           status={<Tag variant="dot" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
           expanded={open() === call.id}
-          onToggle={() => open.set(open() === call.id ? null : call.id)}
+          onPress={() => open.set(open() === call.id ? null : call.id)}
         >
           <Text testID={`record-detail-${call.id}`} class={`${TEXT_SIZE.small} text-foreground`}>
             录音、转写与小记放在这里。
@@ -67,7 +67,7 @@ export function RecordDisclosureUsage() {
 
 ### 等数据再展开
 
-pending：展开后详情还没到时保持收起，箭头换成加载图标，到了再一次展开到位，不先撑骨架再跳。
+loading：展开后详情还没到时保持收起，箭头换成加载图标，到了再一次展开到位，不先撑骨架再跳。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -83,9 +83,9 @@ export function RecordDisclosurePending() {
         pendingTestID="record-pending-loader"
         title={['12-07 11:20', '呼入']}
         status={<Tag variant="dot" tone="success" label="已接通" />}
-        pending={!ready()}
+        loading={!ready()}
         expanded={expanded()}
-        onToggle={() => {
+        onPress={() => {
           expanded.update((v) => !v)
           if (expanded()) setTimeout(() => ready.set(true), 600)
         }}
@@ -116,7 +116,7 @@ export function RecordDisclosurePending() {
 
 - 同一列表里的记录都用它，一次只展开一条
 - 主行写时间、类型、渠道，元信息写时长、客服
-- 展开内容要取数时传 pending
+- 展开内容要取数时传 loading
 
 **不该用**
 
@@ -130,21 +130,23 @@ export function RecordDisclosurePending() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `expanded` * | `boolean` | — |  |
-| `onToggle` * | `() => void` | — |  |
+| `expanded` * | `boolean` | — | 现在是不是展开着；由调用方存 |
+| `onPress` | `() => void` | — | 按下头部：展开或收起 |
+| `onToggle` | `() => void` | — | 旧名，改用 `onPress`；两个都给时以 onPress 为准。 |
 | `title` * | `readonly RecordPart[] \| JSX.Element` | — | 主行：片段数组按前景色常规字重的小字排、用分隔圆点隔开（时间、类型、渠道），空片段滤掉，每段各自截断；要可复制的单号这类自定义内容时传节点 |
 | `status` | `JSX.Element` | — | 行尾状态（`Tag variant="dot"`），在箭头左边，不收缩 |
 | `meta` | `PartedText \| JSX.Element` | — | 主行下的元信息（时长、客服）：文字或分段数组按 caption 说明色单行截断，各段用分隔圆点连起来；节点原样放 |
 | `summary` | `string \| JSX.Element` | — | 摘要（小记、诉求）：字符串用次级色（比主行浅、比元信息深）单行截断，节点原样放 |
-| `pending` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，到了再一次展开到位 |
+| `loading` | `boolean` | — | 展开后的内容等数据中：保持收起，行尾箭头换成加载图标，读屏报忙；到了再一次展开到位 |
+| `pending` | `boolean` | — | 旧名，改用 `loading`；两个都给时以 loading 为准。 |
 | `children` | `JSX.Element` | — | 展开内容：第一次展开才挂载，收起后留着（播放器、滚动位置不丢） |
 | `accessibilityLabel` | `string` | — | 头部的读屏名；不给时读行内文字 |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 测试用的标识 |
 | `toggleTestID` | `string` | — | 头部（展开按钮）的 testID |
 | `pendingTestID` | `string` | — | 加载图标的 testID |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `class` | `string` | — |  |
-| `classList` | `Record<string, boolean \| null \| undefined>` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿到根节点，用来滚动到这一条 |
+| `class` | `string` | — | 根节点的布局类 |
+| `classList` | `Record<string, boolean \| null \| undefined>` | — | 按条件加的布局类 |
 
 \* 必填
 

@@ -15,18 +15,23 @@ for (const platform of ['macos', 'ios', 'android'] as const) {
     const save = app.layout('id:save')!
     const label = app.layout('id:save-label')!
     expect(Math.abs(label.x + label.width / 2 - save.x - save.width / 2)).toBeLessThan(1)
-    expect(save.width).toBeGreaterThan(app.layout('id:ordinary')!.width)
+    // 平时不给转圈留空位：和没有加载态的同一颗按钮一样宽
+    expect(save.width).toBeCloseTo(app.layout('id:ordinary')!.width, 1)
     await app.press('id:save')
     await app.waitUntil(() => app.accessibility('id:save')?.busy === true)
-    expect(app.enabled('id:save')).toBe(false)
+    // 加载中不禁用（焦点要留在按钮上），只报 busy
+    expect(app.enabled('id:save')).toBe(true)
     expect(geometry()).toEqual(idle)
+    // 转圈盖在字上：字还占着位置、看不见，圈在按钮正中
+    expect(app.layout('id:save-label')).toEqual(label)
+    expect(app.viewStyle('id:save-label')!.effectiveOpacity).toBe(0)
     if (platform === 'macos') {
       await shotOf(app, '.nsh/shots/button-loading-light.png')
       await app.setColorScheme('dark')
       await shotOf(app, '.nsh/shots/button-loading-dark.png')
     }
     await app.press('id:reset')
-    await app.waitUntil(() => app.enabled('id:save'))
+    await app.waitUntil(() => app.accessibility('id:save')?.busy === false)
     expect(app.accessibility('id:save')?.busy).toBe(false)
     expect(geometry()).toEqual(idle)
   })

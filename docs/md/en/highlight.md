@@ -1,6 +1,6 @@
 # Highlight
 
-> Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews and showFullText to reveal clipped text on hover.
+> Highlights matches in the brand text color at weight 500. Defaults to one line. Use lines={2} for previews. Clipped text shows in full on hover; pass showFullText={false} when something around it already has a tooltip.
 
 Status: stable, Components: Highlight
 
@@ -21,7 +21,6 @@ export function HighlightUsage() {
     <View class="w-80 max-w-full">
       <Highlight
         lines={2}
-        showFullText
         class={`${TEXT_SIZE.body} text-muted-foreground`}
         text="Opening an HK stock account requires an ID card and proof of address"
         keyword="account"
@@ -89,6 +88,68 @@ export function HighlightMatches() {
 }
 ```
 
+### Long text on one line
+
+Text that doesn’t fit is cut at the end, with the full text on hover. A match in the part that’s cut can’t be seen; use two lines when it has to be.
+
+```tsx
+import { View } from 'nsh'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
+
+const complaint = () => 'The HK stock account application is still pending after three days; ID, proof of address and bank statement are checked, waiting for compliance review'
+
+const opening = () => 'account'
+
+export function HighlightTruncate() {
+  return (
+    <View class="w-60 max-w-full">
+      <Highlight testID="highlight-truncate" class={`${TEXT_SIZE.small} text-muted-foreground`} text={complaint()} keyword={opening()} />
+    </View>
+  )
+}
+```
+
+### Wrapping onto two lines
+
+For search result summaries use lines={2}; anything past two lines is cut.
+
+```tsx
+import { View } from 'nsh'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
+
+const complaint = () => 'The HK stock account application is still pending after three days; ID, proof of address and bank statement are checked, waiting for compliance review'
+
+const opening = () => 'account'
+
+export function HighlightLines() {
+  return (
+    <View class="w-60 max-w-full">
+      <Highlight testID="highlight-lines" lines={2} class={`${TEXT_SIZE.small} text-muted-foreground`} text={complaint()} keyword={opening()} />
+    </View>
+  )
+}
+```
+
+### A match in a bold title
+
+The title is already bold, so extra weight wouldn’t show: matches also get a dotted underline. In regular text they only get bolder.
+
+```tsx
+import { View } from 'nsh'
+import { Highlight, TEXT_SIZE } from 'nacre-ui'
+
+const opening = () => 'account'
+
+export function HighlightTitle() {
+  return (
+    <View class="w-80 max-w-full gap-1">
+      <Highlight testID="highlight-title" class={`${TEXT_SIZE.body} font-semibold text-foreground`} text="More documents for an HK stock account" keyword={opening()} />
+      <Highlight class={`${TEXT_SIZE.small} text-muted-foreground`} text="The account application lacks proof of address; the customer got a text" keyword={opening()} />
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
 - Screen readers read the whole original line; the highlight is visual emphasis only and isn’t read separately.
@@ -111,12 +172,12 @@ export function HighlightMatches() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `text` * | `string` | — |  |
-| `keyword` | `string` | — |  |
-| `lines` | `1 \| 2` | — | 最多显示的行数，默认 1 行。 |
-| `showFullText` | `boolean` | — | 文字截断时，悬停显示全文。已有整行预览时无需开启。 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `text` * | `string` | — | Original text, shown as is with its case unchanged. |
+| `keyword` | `string` | — | The text to find, taken straight from the search box value: case-insensitive, with every match highlighted. With an empty string or when omitted, nothing in the row is highlighted. |
+| `lines` | `1 \| 2` | `1` | Maximum number of lines shown. |
+| `showFullText` | `boolean` | `true` | Show the full text on hover when truncated. Pass false when the containing row pops up its own full preview. |
+| `class` | `string` | — | Classes for the whole line of text: font size, color, weight and layout. The component sets the color and weight of matches, with the weight one step above what is written here. |
+| `testID` | `string` | — | Test identifier, set on the whole line of text. |
 
 \* required
 

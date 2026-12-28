@@ -1,10 +1,11 @@
-import { Text, View, cleanup, inputModality, untracked } from 'nsh'
+import { Text, View, cleanup, inputModality, untracked, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
 import type { GrowMenuMark } from './GrowMenu'
 import { menuItemLabel } from './menu'
 import type { MenuEntryType } from './menu'
 import { MENU_HEADING, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
-import { PopoverClose, PopoverInitialFocus } from './Popover'
+import { PopoverClose, PopoverInitialFocus, PopoverRoom } from './Popover'
+import { ScrollArea } from './ScrollArea'
 import { bindMenuKeys, createMenuStops, focusOnPointer, markMenuStop } from './menuKeys'
 import type { MenuStop } from './menuKeys'
 
@@ -15,16 +16,21 @@ import type { MenuStop } from './menuKeys'
  * 不支持 MenuEntry 的 `disabledReason` 和 `external`：要写不能选的原因、标外链，用 DropdownMenu
  */
 export type MenuContentItem = GrowMenuMark & {
+  /** 种类：`item`（默认，可省）、`heading` 组标题、`separator` 分隔线 */
   type?: MenuEntryType
+  /** 看得见的文字；放不下时省略，悬停看全文 */
   label?: string
   /** 勾选值：与 MenuContent 的 `value` 相等（或在其数组里）时这一项打勾 */
   value?: string
   /** 直接指定勾没勾；给了就不看 `value` */
   checked?: boolean
+  /** 禁用：整行淡到 40%，点不动，方向键跳过。原因写进 label（「导出（无权限）」） */
   disabled?: boolean
+  /** 危险项：文字和图标标红，放最后 */
   destructive?: boolean
   /** 行尾快捷键的显示（`keymap.label(...)` 的结果），只显示、不绑定 */
   shortcut?: string
+  /** 选了这一项；MenuContent 的 `onSelect` 随后调用 */
   onSelect?: () => void
   /** 这一行的 testID：写了就用它，不写是 `${菜单 testID}-item-${序号}` */
   testID?: string
@@ -54,10 +60,14 @@ export type MenuContentProps = {
   accessibilityLabel?: string
 }
 
+/** 限高的下限：5 行半（1 行 32，上内边距 4） */
+const MIN_HEIGHT = 180
+
 /**
  * 可嵌入的菜单内容：一列菜单行（项、组标题、分隔线、勾选项），放进 Popover（`flush`）或别的浮层里用。
  * 行、标识、勾与 GrowMenu 同一套（menuRow.tsx）：勾在行尾，当前行是 menu-current 淡底（只有底色）。
  * 自带 ↑↓ / Home / End / 首字母跳转（menuKeys.ts，与 GrowMenu 共用）；挂着时这些键归它，所以只放在浮层里，不铺在页面上。
+ * 浮层那一侧放不下全部的行时在里面滚动，还能往下滚的那一边淡出；打开时已勾选的一项滚到眼前
  * 与 DropdownMenu 的区别：DropdownMenu 自带触发器、选完必收；这里只是内容，`closeOnSelect={false}` 时选了不收
  */
 export function MenuContent(props: MenuContentProps) {
@@ -92,6 +102,17 @@ export function MenuContent(props: MenuContentProps) {
       registerInitialFocus(ref)
     }
   }
+  // 不知道浮层放得下多高时（不在 Popover 里）按窗口高；先撑到 MIN_HEIGHT，浮层才会换到空位大的那一侧
+  const room = PopoverRoom()
+  const maxHeight = () => Math.max(MIN_HEIGHT, (room?.() ?? windowSize().height - 16) - 2)
+  /** 已勾选的那一行：鼠标打开时没有当前行，靠它把已选的一项滚到眼前（组件标准 9.12） */
+  let checkedRow: ViewRef | undefined
+  let revealed = false
+  const reveal = (height: number) => {
+    if (revealed || height <= 0) return
+    revealed = true
+    checkedRow?.reveal({ vertical: 'center', animated: false })
+  }
   const select = (item: MenuContentItem) => {
     item.onSelect?.()
     props.onSelect?.(item)
@@ -117,12 +138,14 @@ export function MenuContent(props: MenuContentProps) {
         testID={p.item.testID ?? (props.testID ? `${props.testID}-item-${p.index}` : undefined)}
         ref={(view: ViewRef) => {
           ref = view
+          if (untracked(checked) === true) checkedRow ??= view
           offerInitialFocus(view, untracked(checked) === true, untracked(disabled))
         }}
         onFocus={() => markMenuStop(stops, stop)}
         onMouseMove={() => focusOnPointer(stops, stop)}
         accessibilityLabel={menuItemLabel(p.item)}
-        accessibilityState={{ checked: checked() === true, disabled: disabled() }}
+        // 不能打勾的动作不报 checked：报了会被念成「未勾选」
+        accessibilityState={{ ...(checked() !== undefined ? { checked: checked() } : {}), disabled: disabled() }}
         disabled={disabled()}
         onPress={() => select(p.item)}
         class={`${MENU_ROW} mx-1`}
@@ -141,21 +164,24 @@ export function MenuContent(props: MenuContentProps) {
       ref={(view: ViewRef) => {
         if (!byKeyboard) registerInitialFocus?.(view)
       }}
-      class="py-1" style={props.width !== undefined ? { width: props.width } : undefined}>
-      <Each of={entries()} key={(_, index) => index}>
-        {(item, index) => (
-          <If
-            when={item().type === 'separator'}
-            else={
-              <If when={item().type !== 'heading'} else={<Text class={`${MENU_HEADING} mx-1`}>{item().label}</Text>}>
-                <Row item={item()} index={index()} />
-              </If>
-            }
-          >
-            <View class="h-px my-1 bg-border" />
-          </If>
-        )}
-      </Each>
+      style={props.width !== undefined ? { width: props.width } : undefined}
+    >
+      <ScrollArea fade testID={props.testID ? `${props.testID}-scroll` : undefined} style={{ maxHeight: maxHeight() }} contentClass="py-1" onLayout={(e) => reveal(e.bounds.size.height)}>
+        <Each of={entries()} key={(_, index) => index}>
+          {(item, index) => (
+            <If
+              when={item().type === 'separator'}
+              else={
+                <If when={item().type !== 'heading'} else={<Text class={`${MENU_HEADING} mx-1`}>{item().label}</Text>}>
+                  <Row item={item()} index={index()} />
+                </If>
+              }
+            >
+              <View class="h-px my-1 bg-border" />
+            </If>
+          )}
+        </Each>
+      </ScrollArea>
     </View>
   )
 }

@@ -33,7 +33,11 @@ export default defineConfig({
   redirects: Object.fromEntries([...pageAliases].flatMap(([oldKey, key]) =>
     languages.map(({ lang }) => [language(lang).url('components/' + oldKey).slice(0, -1), language(lang).url('components/' + key)]))),
   markdown: { processor: unified({ rehypePlugins: [apiTables] }) },
-  vite: { resolve: { alias: { '@site': fileURLToPath(new URL('./src/components', import.meta.url)) } } },
+  vite: {
+    resolve: { alias: { '@site': fileURLToPath(new URL('./src/components', import.meta.url)) } },
+    // docs/ 里的 TS 不归本目录的 tsconfig 管，外层那份继承的文件要装了 NSH 才有；这里只去掉类型，不读 tsconfig
+    esbuild: { tsconfigRaw: '{}' },
+  },
   integrations: [starlight({
     title: 'Nacre UI', defaultLocale,
     locales: Object.fromEntries(languages.map(({ path, label, lang }) => [path, { label, lang }])),

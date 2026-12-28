@@ -1,15 +1,16 @@
 import { Text, View, computed, effect, signal, untracked } from 'nsh'
 import type { MouseEvent, ScrollRef } from 'nsh'
-import { CHART_DOT, chartGap, smallTextWidth } from './chartKit'
+import { CHART_DIM, CHART_HIT, chartFillClass, chartGap, smallTextWidth } from './chartKit'
 import type { ChartLegendProps } from './ChartLegend'
 import type { ChartPick } from './chartPick'
-import { FOCUS_RING_INSET } from './motion'
+import { fullText } from './fullText'
+import { FOCUS_OUTLINE_INSET } from './motion'
 import { TRANSITION } from './motionTokens'
 import { ScrollArea } from './ScrollArea'
 import { TEXT_SIZE } from './textSize'
 
 /** 能指向或点击时一行的高：够点，也够放一行字 */
-export const LEGEND_ROW = 28
+export const LEGEND_ROW = Math.max(28, CHART_HIT)
 
 /**
  * 图例的行，「哪一项亮着」的账由外面给。环形图旁边的清单和环共用一份：各记各的、互相转告，
@@ -58,11 +59,14 @@ export function LegendRows(props: Omit<ChartLegendProps, 'onActiveChange'> & { p
   const rows = () => (
     <View testID={props.testID} style={{ gap: live() ? 0 : chartGap() + 4 }} onMouseEnter={() => (over = true)} onMouseLeave={leave}>
       <Each of={items()} key={(item) => item.key}>
-        {(item) => (
+        {(item) => {
+          const full = fullText(() => item().label)
+          return (
           <View
             testID={item().testID}
-            class={live() ? `flex-row items-center px-1.5 -mx-1.5 rounded-(--r-detail-sm) ${TRANSITION.color} ${FOCUS_RING_INSET}` : 'flex-row items-center'}
-            classList={{ 'bg-hover-tint': live() && lit(item().key) }}
+            class={live() ? `flex-row items-center px-1.5 -mx-1.5 rounded-(--r-detail-sm) ${TRANSITION.color} ${FOCUS_OUTLINE_INSET}` : 'flex-row items-center'}
+            // 能指向时，指着哪行由「亮着的是哪一项」说；只能点时自己铺悬停的底
+            classList={{ 'bg-hover-tint': live() && lit(item().key), 'hover:bg-hover-tint active:bg-selected-tint': props.onOpen !== undefined }}
             style={{ gap: chartGap() + 2, height: live() ? LEGEND_ROW : undefined }}
             accessible
             role={props.onOpen ? 'button' : undefined}
@@ -94,10 +98,10 @@ export function LegendRows(props: Omit<ChartLegendProps, 'onActiveChange'> & { p
           >
             <View
               testID={item().testID && `${item().testID}-dot`}
-              class={`shrink-0 w-2 h-2 rounded-full ${TRANSITION.fade} ${item().color ? '' : CHART_DOT[item().tone ?? 'brand']}`}
-              style={{ backgroundColor: item().color, opacity: dimmed(item().key) ? 0.4 : 1 }}
+              class={`shrink-0 w-2 h-2 rounded-full ${TRANSITION.fade} ${item().color ? '' : chartFillClass(item())}`}
+              style={{ backgroundColor: item().color, opacity: dimmed(item().key) ? CHART_DIM : 1 }}
             />
-            <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`}>{item().label}</Text>
+            <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={full.tip()} onTextLayout={full.onTextLayout}>{item().label}</Text>
             <If when={item().value}>
               <Text class={`shrink-0 ${TEXT_SIZE.small} font-medium text-foreground tabular-nums text-right`} style={{ width: valueW() }}>{item().value ?? ''}</Text>
             </If>
@@ -105,7 +109,8 @@ export function LegendRows(props: Omit<ChartLegendProps, 'onActiveChange'> & { p
               <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums text-right`} style={{ width: trailingW() }}>{item().trailing ?? ''}</Text>
             </If>
           </View>
-        )}
+          )
+        }}
       </Each>
     </View>
   )

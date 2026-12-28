@@ -14,8 +14,8 @@ mount(() => (
       <DropdownMenu
         trigger={<Button testID="status-trigger">{status()}</Button>}
         items={() => [
-          { label: '在线', checked: status() === 'online', leading: <PresenceDot kind="online" label="在线" />, onSelect: () => status.set('online') },
-          { label: '小休', checked: status() === 'break', leading: <PresenceDot kind="break" label="小休" />, onSelect: () => status.set('break') },
+          { label: '在线', checked: status() === 'online', leading: <PresenceDot kind="online" />, onSelect: () => status.set('online') },
+          { label: '小休', checked: status() === 'break', leading: <PresenceDot kind="break" />, onSelect: () => status.set('break') },
         ]}
       />
     </View>
@@ -74,9 +74,15 @@ mount(() => (
       )}
     </LongPressMenu>
     {/* 聊天消息的用法：不压蒙层、菜单反色 */}
-    <LongPressMenu testID="inverse" scrim={false} inverse items={() => [{ label: '回复', icon: 'reply', onSelect: () => push('reply') }, { label: '复制', icon: 'copy', onSelect: () => push('copy') }]}>
+    <LongPressMenu testID="inverse" variant="inverse" items={() => [{ label: '回复', icon: 'reply', onSelect: () => push('reply') }, { label: '复制', icon: 'copy', onSelect: () => push('copy') }]}>
       <View testID="inverse-body" class="h-12 px-4 justify-center">
         <Text class="text-foreground">长按我（反色）</Text>
+      </View>
+    </LongPressMenu>
+    {/* 旧写法仍可用 */}
+    <LongPressMenu testID="inverse-old" scrim={false} inverse items={() => [{ label: '回复', icon: 'reply', onSelect: () => push('reply') }]}>
+      <View testID="inverse-old-body" class="h-12 px-4 justify-center">
+        <Text class="text-foreground">长按我（旧写法）</Text>
       </View>
     </LongPressMenu>
     {/* 聊天消息的用法：整行接长按，只亮右侧的气泡（anchor），菜单右沿贴气泡右沿 */}

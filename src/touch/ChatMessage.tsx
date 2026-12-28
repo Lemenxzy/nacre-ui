@@ -1,9 +1,10 @@
-import { View, createMotion, signal, untracked } from 'nsh'
-import type { ViewRef } from 'nsh'
-import { FOCUS_RING_INSET, MOTION } from '../motion'
+import { View, computed, createMotion, signal, untracked } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
+import { FOCUS_OUTLINE_INSET, MOTION } from '../motion'
 import { BubbleLocateContext } from '../chat/bubbleLocate'
 import { LocateRing } from '../chat/LocateRing'
-import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX } from '../chat/bubbleMetrics'
+import { AVATAR_GAP, BUBBLE_CAP, BUBBLE_LINE_BOX, LEADING_GAP, LEADING_SLOT, MESSAGE_INSET } from '../chat/bubbleMetrics'
+import { present, slot } from '../slot'
 import type { ChatMessageProps } from '../chat/ChatMessage'
 
 /**
@@ -19,19 +20,24 @@ export function TouchChatMessage(props: ChatMessageProps) {
   const avatarSize = () => props.avatarSize ?? 32
   const motion = untracked(() => props.animate) ? createMotion({ enter: MOTION.bubble }) : undefined
   const reserve = () => (avatarSize() > 0 ? avatarSize() + AVATAR_GAP : 0)
+  // 插槽只建一次（slot.ts）
+  const leading = slot(() => props.leading)
+  // 是不是组首单独算一份：行每次更新都换新对象，直接读在插槽里，头像会跟着整个重建（重新加载图片，看着就是闪一下）
+  const lead = computed(() => props.first === true && avatarSize() > 0)
+  const avatar = slot(() => (lead() ? props.avatar : undefined))
   return (
     <View
       testID={props.testID}
       ref={(node) => props.viewRef?.(node)}
-      style={{ ...(motion ? motion.style : {}), paddingLeft: 12 + (outgoing() ? 0 : reserve()), paddingRight: 12 + (outgoing() ? reserve() : 0), transformOrigin: outgoing() ? ['100%', '100%'] : ['0%', '100%'] }}
+      style={{ ...(motion ? motion.style : {}), paddingLeft: MESSAGE_INSET + (outgoing() ? 0 : reserve()), paddingRight: MESSAGE_INSET + (outgoing() ? reserve() : 0), transformOrigin: outgoing() ? ['100%', '100%'] : ['0%', '100%'] }}
       onContextMenu={props.onContextMenu}
       onLongPress={props.onLongPress}
       focusable={props.focusable}
       accessibilityLabel={props.accessibilityLabel}
-      accessibilityState={{ busy: !!props.pending }}
+      accessibilityState={{ busy: !!(props.loading ?? props.pending) }}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={`flex-row ${FOCUS_RING_INSET}`}
+      class={`flex-row ${FOCUS_OUTLINE_INSET} ${props.class ?? ''}`}
       classList={{
         'justify-end': outgoing(),
         'pt-4': spaced(),
@@ -42,10 +48,10 @@ export function TouchChatMessage(props: ChatMessageProps) {
       }}
     >
       <View style={{ maxWidth: '80%' }} classList={{ 'items-end': outgoing(), 'items-start': !outgoing() }}>
-        <View class="relative max-w-full flex-row items-end gap-2">
-          <If when={props.leading}>
+        <View class="relative max-w-full flex-row items-end" style={{ gap: LEADING_GAP }}>
+          <If when={present(leading())}>
             {/* 气泡旁的附加内容与送达状态一样，对齐正文最后一行 */}
-            <View class="shrink-0 justify-center" style={{ height: BUBBLE_LINE_BOX }}>{props.leading}</View>
+            <View class="shrink-0 items-center justify-center" style={{ height: BUBBLE_LINE_BOX, minWidth: LEADING_SLOT }}>{leading() as JSX.Element}</View>
           </If>
           {/* 不是气泡的内容（ChatBubble 没登记）时整块当长按锚点；是气泡时由 ChatBubble 交出气泡表面 */}
           <View ref={(node) => { if (!bubbleRing()) props.bubbleRef?.(node) }} class="relative shrink min-w-0" style={{ maxWidth: BUBBLE_CAP }}>
@@ -55,14 +61,19 @@ export function TouchChatMessage(props: ChatMessageProps) {
               <LocateRing testID={props.testID ? `${props.testID}-locate` : undefined} rounded="rounded-xl" hug />
             </If>
           </View>
-          <If when={props.first === true && reserve() > 0 ? props.avatar : undefined}>
+          <If when={present(avatar())}>
             <View class="absolute" style={outgoing() ? { top: 0, left: '100%', paddingLeft: AVATAR_GAP } : { top: 0, right: '100%', paddingRight: AVATAR_GAP }}>
-              {props.avatar}
+              {avatar() as JSX.Element}
             </View>
           </If>
         </View>
-        {props.below}
-        {props.footer}
+        {/* 有 leading 时对方的气泡往右让了一格，下面的译文、页脚跟着让，左缘还和气泡对齐 */}
+        <If when={!outgoing() && present(leading())} else={<>{props.below}{props.footer}</>}>
+          <View class="max-w-full items-start" style={{ paddingLeft: LEADING_SLOT + LEADING_GAP }}>
+            {props.below}
+            {props.footer}
+          </View>
+        </If>
       </View>
     </View>
   )

@@ -60,6 +60,13 @@ test('GrowMenu：入口原地弹出；组标题、状态点（MenuMark）、子�
   await app.waitFor('text:退出登录', { state: 'gone' })
 })
 
+test('GrowMenuFooter：读屏连着念名字和下面那一行', async () => {
+  const app = await open('./fixtures/grow-menu-align.tsx', { platform: 'macos', colorScheme: 'light', width: 420, height: 420 })
+  await app.press('id:open-24')
+  await app.waitFor('id:footer')
+  expect(app.accessibility('id:footer')?.label).toBe('林嘉怡，在线')
+})
+
 test('GrowMenuFooter：菜单底部的账号行可点，点了收起菜单', async () => {
   const app = await openPage('grow-menu')
   await app.waitFor('id:example-GrowMenuUsage')
@@ -110,7 +117,7 @@ test('GrowMenu 子菜单从所在行右侧弹出：→ 进第一项，← 回父
   const panel = app.layout('id:menu')!
   // 贴着主面板右缘，第一项与父行同高
   expect(Math.abs(side.x - (panel.x + panel.width - 4))).toBeLessThan(2)
-  expect(Math.abs(app.layout('id:menu-submenu >> label:子项')!.y - parent.y)).toBeLessThan(2)
+  expect(app.layout('id:menu-submenu >> label:子项')!.y).toBe(parent.y)
   // ← 收子菜单，焦点回父行：再按 → 又能进去
   await app.keyboard.press('left')
   await app.waitFor('id:menu-submenu', { state: 'gone' })
@@ -155,4 +162,21 @@ test('GrowMenu：有可勾选项时，不可勾选行的快捷键与勾同一右
   const check = right(app.layout('id:menu-check'))
   const keys = right(app.layout('text:⌃⌘N'))
   expect(Math.abs(check - keys)).toBeLessThanOrEqual(2)
+})
+
+test('GrowMenu：只要有一项带图标，每一项的字都从同一处开始；底行的头像不论 24 还是 28，都和图标在一条竖线上', async () => {
+  const app = await open('./fixtures/grow-menu-align.tsx', { platform: 'macos', width: 440, height: 400 })
+  const center = (selector: string) => { const box = app.layout(selector)!; return box.x + box.width / 2 }
+  for (const size of ['24', '28']) {
+    await app.press(`id:open-${size}`)
+    await app.waitFor('id:avatar')
+    await app.wait(200)
+    const left = app.layout('id:menu >> text:带图标')!.x
+    expect(app.layout('id:menu >> text:不带图标')!.x).toBe(left)
+    expect(app.layout('id:menu >> text:带状态')!.x).toBe(left)
+    // 图标格宽 16，菜单里离左缘 13，中线在 21
+    expect(Math.abs(center('id:avatar') - app.layout('id:menu')!.x - 21)).toBeLessThan(0.51)
+    await app.keyboard.press('escape')
+    await app.waitFor('id:menu', { state: 'gone' })
+  }
 })

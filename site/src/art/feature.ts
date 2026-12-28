@@ -1,124 +1,114 @@
-// One timeline for the chart, the progress ring and the hourly backlog.
-function mountFeature(stage: HTMLElement) {
-  const plot = stage.querySelector<SVGSVGElement>('.volume-plot')!
-  const points: { x: number; y: number; value: number; hour: string; rate: number; solved: number }[] = JSON.parse(plot.dataset.points!)
-  const point = plot.querySelector('.plot-point')!
-  const readout = point.querySelector('.plot-readout')!
-  const [time, count] = readout.querySelectorAll('text')
-  const volume = stage.querySelector('[data-volume]')!
-  const hourLabel = stage.querySelector('[data-hour]')!
-  const ratio = stage.querySelector('[data-ratio]')!
-  const ring = stage.querySelector('.feature-rate circle:last-child')!
-  const percent = stage.querySelector('.feature-rate text')!
-  const bars = stage.querySelectorAll('.insight-bars i')
-  const pending = stage.querySelector('.insight-value b')!
-  const button = stage.querySelector<HTMLButtonElement>('.feature-play')!
-  let current = Number(plot.getAttribute('aria-valuenow'))
-  let direction = 1
+import { boardKpis, boardReading, boardWords, days, hours, story, target, type BoardWords } from '../../../docs/dashboard'
+import { language } from '../language'
+import { Mix, Trend, sparkline } from './board'
+
+function mountFeature(section: HTMLElement) {
+  const at = <T extends Element = HTMLElement>(selector: string, host: ParentNode = section) => host.querySelector<T>(selector)!
+  const words: BoardWords = boardWords(language(document.documentElement.lang).t)
+  const stage = at('.feature-stage')
+  const plot = at('.board-plot')
+  const spark = at('.board-spark')
+  const trend = new Trend(plot, words.goal)
+  const mix = new Mix(at('.board-donut'), words)
+  const rows = new Map(Array.from(section.querySelectorAll<HTMLElement>('[data-agent]'), (row) => [row.dataset.agent!, row]))
+  const dayButtons = section.querySelectorAll<HTMLButtonElement>('[data-day]')
+  let day = 0
+  let index = story.rest
+
+  function select(next: number) {
+    index = next
+    trend.select(index)
+    const now = boardReading(day, index, words)
+    at('[data-read=hour]').textContent = now.hour
+    at('[data-read=total]').textContent = String(now.total)
+    at('[data-read=score]').textContent = now.score + '%'
+    at('[data-read=gap]').textContent = now.gap
+    at('[data-read=gap]').toggleAttribute('data-miss', now.miss)
+    section.querySelectorAll('[data-read=channel]').forEach((value, i) => { value.textContent = String(now.channels[i]) })
+    plot.setAttribute('aria-valuenow', String(index))
+    plot.setAttribute('aria-valuetext', [
+      now.hour, `${words.volume} ${now.total}`, ...words.channels.map((name, i) => `${name} ${now.channels[i]}`), `${words.score} ${now.score}%`, now.gap.replace('▼ ', ''),
+    ].join(' '))
+  }
+
+  function setDay(next: number) {
+    day = next
+    const data = days[day]!
+    for (const button of dayButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day))
+    for (const { key, value, than } of boardKpis(day, words)) {
+      at(`[data-kpi=${key}] b`).textContent = value
+      at(`[data-kpi=${key}] .board-than`).textContent = than
+    }
+    sparkline(spark, data.total)
+    trend.to([...data.channels, data.score])
+    mix.to(data.byChannel)
+    data.ranking.forEach(({ name, value }, place) => {
+      const row = rows.get(name)!
+      row.style.setProperty('--place', String(place))
+      row.style.setProperty('--fill', String(value / 100))
+      row.toggleAttribute('data-miss', value < target)
+      at('strong', row).textContent = value + '%'
+      at('.sr-only', row).textContent = value < target ? words.below : ''
+    })
+    select(index)
+  }
+
+  // 播放只走三个小时，停在最后一格；指针、键盘、切日期接手就停
+  const button = at<HTMLButtonElement>('.feature-play')
   let timer: number | undefined
-
-  function select(index: number) {
-    const next = Math.max(0, Math.min(points.length - 1, index))
-    if (current === next) return
-    bars[current]!.removeAttribute('data-active')
-    current = next
-    bars[current]!.setAttribute('data-active', '')
-    const { x, y, hour, value, rate, solved } = points[current]!
-    point.setAttribute('transform', `translate(${x} ${y})`)
-    point.querySelector('path')!.setAttribute('d', `M0 0V${163 - y}`)
-    readout.setAttribute('transform', `translate(${Math.max(45, Math.min(395, x)) - x})`)
-    time!.textContent = hourLabel.textContent = hour
-    count!.textContent = volume.textContent = String(value)
-    percent.textContent = rate + '%'
-    ring.setAttribute('stroke-dasharray', rate + ' 100')
-    ratio.textContent = `${solved} / ${value}`
-    pending.textContent = String(value - solved)
-    plot.setAttribute('aria-valuenow', String(current))
-    plot.setAttribute('aria-valuetext', hour + ', ' + value)
-  }
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let enabled = !reduced.matches
-  let visible = false
-  let inspecting = false
-  let release: number | undefined
-
-  // Keep user intent separate from temporary suspension (scroll, search, scrub).
-  function syncPlayback() {
-    button.title = enabled ? button.dataset.pause! : button.dataset.play!
+  function showPlaying(on: boolean) {
+    button.dataset.enabled = String(on)
+    button.title = on ? words.pause : words.play
     button.setAttribute('aria-label', button.title)
-    button.setAttribute('data-enabled', String(enabled))
-    const playing = enabled && visible && !inspecting && !document.hidden && !document.querySelector('dialog[open]')
-    if (playing === (timer !== undefined)) return
-    stage.toggleAttribute('data-playing', playing)
-    if (!playing) {
-      clearInterval(timer)
-      timer = undefined
-      return
-    }
-    timer = window.setInterval(() => {
-      if (current === points.length - 1) direction = -1
-      if (current === 0) direction = 1
-      select(current + direction)
-    }, 540)
   }
-  function resume() {
-    clearTimeout(release)
-    inspecting = false
-    syncPlayback()
+  function halt() {
+    clearTimeout(timer)
+    timer = undefined
+    showPlaying(false)
   }
-  function scrub(event: PointerEvent) {
-    if (event.type === 'pointerdown') event.preventDefault()
-    inspecting = true
-    syncPlayback()
-    const bounds = plot.getBoundingClientRect()
-    select(Math.round((event.clientX - bounds.left) / bounds.width * (points.length - 1)))
-    clearTimeout(release)
-    if (!event.buttons) release = window.setTimeout(resume, 2400)
+  function play(step: number) {
+    select(story.hours[step]!)
+    if (step === story.hours.length - 1) return halt()
+    timer = window.setTimeout(() => play(step + 1), story.beat)
   }
-  plot.addEventListener('pointerdown', scrub)
-  plot.addEventListener('pointermove', scrub)
-  plot.addEventListener('pointerup', () => { release = window.setTimeout(resume, 2400) })
-  plot.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') resume() })
-  plot.addEventListener('pointercancel', resume)
-  plot.addEventListener('focus', () => {
-    clearTimeout(release)
-    inspecting = true
-    syncPlayback()
-  })
-  plot.addEventListener('blur', resume)
-  plot.addEventListener('keydown', event => {
-    const actions: Record<string, number> = {
-      ArrowRight: current + 1, ArrowUp: current + 1, ArrowLeft: current - 1, ArrowDown: current - 1,
-      Home: 0, End: points.length - 1,
-    }
-    if (!Object.hasOwn(actions, event.key)) return
-    event.preventDefault()
-    enabled = false
-    syncPlayback()
-    select(actions[event.key]!)
-  })
   button.addEventListener('click', () => {
-    enabled = !enabled
-    resume()
+    if (timer !== undefined) return halt()
+    showPlaying(true)
+    play(0)
   })
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) enabled = false
-    syncPlayback()
-  })
-  new IntersectionObserver(([entry]) => {
-    visible = entry!.intersectionRatio >= .35
-    syncPlayback()
-  }, { threshold: [.35] }).observe(stage)
-  document.addEventListener('visibilitychange', syncPlayback)
-  const dialogs = new MutationObserver(syncPlayback)
-  for (const dialog of document.querySelectorAll('dialog')) dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] })
-  syncPlayback()
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  function syncMotion() {
+    halt()
+    button.parentElement!.hidden = reduced.matches
+  }
+  reduced.addEventListener('change', syncMotion)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) halt() })
+  syncMotion()
 
-  // Changes here are local to this scene. An explicit header change restores
-  // the corresponding site preference without disturbing the other settings.
+  function scrub(event: PointerEvent) {
+    halt()
+    const next = trend.indexAt(event.clientX)
+    if (next !== index) select(next)
+  }
+  plot.addEventListener('pointerdown', (event) => { event.preventDefault(); scrub(event) })
+  plot.addEventListener('pointermove', scrub)
+  plot.addEventListener('keydown', (event) => {
+    const keys: Record<string, number> = {
+      ArrowRight: index + 1, ArrowUp: index + 1, ArrowLeft: index - 1, ArrowDown: index - 1, Home: 0, End: hours.length - 1,
+    }
+    if (!Object.hasOwn(keys, event.key)) return
+    event.preventDefault()
+    halt()
+    select(Math.max(0, Math.min(hours.length - 1, keys[event.key]!)))
+  })
+  for (const item of dayButtons) item.addEventListener('click', () => {
+    halt()
+    if (Number(item.dataset.day) !== day) setDay(Number(item.dataset.day))
+  })
+
+  // 控件只改这一块的外观；页头换了配色或深浅，这一块跟着换回去
   const root = document.documentElement
-  const dock = stage.querySelector<HTMLElement>('.feature-dock')!
+  const dock = at('.feature-dock')
   const controls = dock.querySelectorAll<HTMLButtonElement>('button:not(.feature-play)')
   function syncDock() {
     for (const control of controls) {
@@ -134,17 +124,22 @@ function mountFeature(stage: HTMLElement) {
   }
   const attrs = ['data-theme', 'data-palette']
   followSite(attrs)
-  new MutationObserver(records => followSite(records.map(item => item.attributeName!)))
+  new MutationObserver((records) => followSite(records.map((record) => record.attributeName!)))
     .observe(root, { attributes: true, attributeFilter: attrs })
   for (const control of controls) control.addEventListener('click', () => {
     const { color, scheme, shape } = control.dataset
     if (color) stage.dataset.palette = color
     if (scheme) stage.dataset.theme = scheme
-    if (shape) stage.dataset.shape = shape
+    if (shape) { stage.dataset.shape = shape; trend.repaint() }
     syncDock()
   })
   dock.hidden = false
+
+  setDay(0)
+  new ResizeObserver(() => sparkline(spark, days[day]!.total)).observe(spark)
+  // 引线的长度按文字宽度算，字体到了再画一次
+  document.fonts.ready.then(() => mix.repaint())
 }
 
-const feature = document.querySelector<HTMLElement>('.feature-stage')
+const feature = document.querySelector<HTMLElement>('.home-featured')
 if (feature) mountFeature(feature)

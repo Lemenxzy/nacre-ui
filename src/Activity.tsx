@@ -80,7 +80,7 @@ export function Activity(props: { active: boolean; class?: string; testID?: stri
       class={props.class}
       classList={{ 'absolute inset-0': !active() }}
       accessibilityElementsHidden={!active()}
-      style={{ visibility: active() ? 'visible' : 'hidden', pointerEvents: active() ? 'auto' : 'none' }}
+      style={{ visibility: active() ? 'visible' : 'hidden', pointerEvents: active() ? undefined : 'none' }}
     >
       <ActivityContext.Provider value={active}>{props.children}</ActivityContext.Provider>
       {/* 只有外层移动时（收起侧栏）onLayout 不报；贴着它的浮层会报。零尺寸，不画也不接指针 */}

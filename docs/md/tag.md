@@ -31,7 +31,7 @@ export function TagUsage() {
 
 ### 外观
 
-dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（text 的浅灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底和气泡同色看不出，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 18（默认）用在行内，md 20 用在表格与详情。
+dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（soft 的灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底和气泡同色看不出，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
 
 手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed、surface 的用法同桌面。
 
@@ -110,7 +110,7 @@ export function TagTones() {
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label="配置正常" />
-        <Tag variant="soft" tone="warning" icon="warning" label="缺少回调地址" />
+        <Tag variant="soft" tone="warning" icon="warning-filled" label="缺少回调地址" />
         <Tag variant="soft" tone="info" label="系统通知" />
         <Tag variant="soft" tone="brand" label="AI 建议" />
       </View>
@@ -121,7 +121,7 @@ export function TagTones() {
 
 ### 可点与展开
 
-给 onPress 就可点（质检标签定位到条目），悬停加深一档；「+N / 收起」这类控制展开的标签传 expanded。
+给 onPress 就可点（质检标签定位到条目）。text 外观自动换成 soft，光有字看不出能点；有颜色的悬停加一圈同色细边、按下加深，灰的底深一档。「+N / 收起」这类控制展开的标签传 expanded。
 
 手机：给 onPress 就可点（质检标签定位到条目），按下加深一档；「+N / 收起」这类控制展开的标签传 expanded。
 
@@ -145,7 +145,7 @@ export function TagPressable() {
 
 ### 可选、可删、添加
 
-备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，键盘可以连删。
+备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，键盘可以连删。会折行的一排，行间距给 8，上下两行不会点错。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -173,7 +173,7 @@ export function TagSelectable() {
   }
   return (
     <View class="w-90 max-w-full gap-2">
-      <View class="flex-row flex-wrap items-center gap-1">
+      <View class="flex-row flex-wrap items-center gap-x-1 gap-y-2">
         <Each of={words()} key={(word) => word}>
           {(word) => (
             <Tag
@@ -194,6 +194,36 @@ export function TagSelectable() {
 }
 ```
 
+### 只要圆点
+
+ToneDot 是 dot 标签里那个 6 的圆点，用在自己排的行里，旁边一定要有文字。选择框的选项带 tone 时会自己画，不用再放。
+
+```tsx
+import { Text, View } from 'nsh'
+import { TEXT_SIZE, ToneDot } from 'nacre-ui'
+
+export function TagToneDots() {
+  const rows = () => [
+    { tone: 'success' as const, label: '在线', count: 8 },
+    { tone: 'warning' as const, label: '小休', count: 2 },
+    { tone: 'neutral' as const, label: '离线', count: 5 },
+  ]
+  return (
+    <View class="flex-row items-center gap-4">
+      <Each of={rows()} key={(row) => row.tone}>
+        {(row) => (
+          <View class="flex-row items-center gap-1.5">
+            <ToneDot tone={row().tone} />
+            <Text class={`${TEXT_SIZE.small} text-foreground`}>{row().label}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(row().count)}</Text>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -205,7 +235,7 @@ export function TagSelectable() {
 
 - dot 不传 tone 则只显示文字。不是坐席在线标识。
 - 只有可点的标签是 button，读屏名是 label；静态标签只是文字。
-- 可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认「删除」（removeLabel 可改）。
+- 可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认是「移除」加标签上的字（removeLabel 可改）。
 - selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。
 
 ## 该用 / 不该用
@@ -229,22 +259,22 @@ export function TagSelectable() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `tone` | `TagTone` | `'neutral'` |  |
-| `variant` | `TagVariant` | `'text'` |  |
-| `size` | `'sm' \| 'md'` | — | sm 18 高 12pt caption（行内标记，默认）；md 20 高 12pt small（表格与详情里的状态） |
-| `icon` | `IconName` | — | 文字前的小图标（11pt），中性色：图标本身就是信息时才用，不和状态色叠 |
-| `truncate` | `boolean` | — | 放不下时截断，悬停看全文；默认保持原宽 |
-| `tooltip` | `string` | — | 悬停提示；truncate 时默认是 label |
-| `onPress` | `() => void` | — | 可点（质检标签定位到条目）：悬停加深一档 |
-| `selected` | `boolean` | — | 可选的标签（备注标签）：选中换 selected-tint 底、正文色字，行尾 16 宽的槽里放勾（非颜色指示，不改字重）； 和 `onRemove` 共用这个槽，未选中可删、选中打勾时宽度不变 |
+| `label` * | `string` | — | 标签上的字：短词、计数。空字符串时整个不画 |
+| `tone` | `TagTone` | `'neutral'` | 状态色。`quiet` 是「默认值」（常规客诉这类），弱化的正文，不占底色 |
+| `variant` | `TagVariant` | `'text'` | 外观，各自的用处见 `TagVariant` |
+| `size` | `'sm' \| 'md'` | `'sm'` | sm 20 高，用在行内；md 22 高，用在表格与详情里的状态。手机上 20 / 24，能点、能删的一律 32 |
+| `icon` | `IconName` | — | 文字前的小图标（12），中性色：图标本身就是信息时才用，不和状态色叠 |
+| `truncate` | `boolean` | `false` | 放不下时省略，悬停看全文；不给就保持原宽 |
+| `tooltip` | `string` | — | 悬停提示；省略了的标签默认提示全文 |
+| `onPress` | `() => void` | — | 点了做什么（质检标签定位到条目）。给了才是按钮，才有悬停和按下 |
+| `selected` | `boolean` | — | 可选的标签（备注标签）是不是选中：选中换深一档的底、正文色字，行尾 16 宽的槽里放勾，字重不变。 和 `onRemove` 共用这个槽，未选中可删、选中打勾时宽度不变 |
 | `expanded` | `boolean` | — | 控制展开的标签（「+N / 收起」）报给读屏的展开态 |
-| `onRemove` | `() => void` | — | 给了就在行尾放 16 的删除钮（2xs IconButton）；`testID` 落在标签本体上，删除钮是 `${testID}-remove` |
-| `removeLabel` | `string` | — | 删除钮的无障碍名与提示，默认「删除」 |
+| `onRemove` | `() => void` | — | 删掉这个标签。给了就在行尾放 16 的删除钮 |
+| `removeLabel` | `string` | `「移除」加标签上的字` | 删除钮的读屏名与提示 |
 | `removeRef` | `(node: ViewRef) => void` | — | 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类 |
-| `medium` | `boolean` | — | dot 的字重跟随所在列：详情属性值是 500，放进去时给 true |
+| `testID` | `string` | — | 标签本体的标识；删除钮是 `${testID}-remove` |
+| `class` | `string` | — | 只放布局：外边距、伸缩 |
+| `medium` | `boolean` | — | 已弃用，字重一律 500，不用再给 |
 
 \* 必填
 
@@ -252,8 +282,9 @@ export function TagSelectable() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `tone` * | `TagTone` | — |  |
-| `testID` | `string` | — |  |
+| `tone` * | `TagTone` | — | 状态色，颜色同 `Tag` 的 dot |
+| `testID` | `string` | — | 圆点的标识 |
+| `class` | `string` | — | 只放布局：外边距 |
 
 \* 必填
 

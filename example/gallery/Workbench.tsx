@@ -20,7 +20,7 @@ function TokenEditor(props: { compact: boolean }) {
               <Text class="text-body text-foreground">{item().label}</Text>
               <Text class="text-small text-muted-foreground tabular-nums">{values()[item().key]}</Text>
             </View>
-            <Slider testID={`lab-${item().key}`} label={item().label} min={item().min} max={item().max}
+            <Slider testID={`lab-${item().key}`} accessibilityLabel={item().label} min={item().min} max={item().max}
               value={parseInt(values()[item().key]!)} onChange={v => setValue(item().key, v)} />
           </View>
         )}

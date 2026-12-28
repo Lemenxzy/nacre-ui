@@ -8,6 +8,8 @@ const calls = (app: App, text: string) => app.waitFor(`text:calls ${text}`, { ti
 const gone = (app: App, id: string) => app.waitFor(`id:${id}`, { state: 'gone' })
 const ok = (app: App) => app.host.send('reply', {})
 const fail = (app: App, reason: string) => app.host.send('reply', { reason })
+/** 按钮上在转圈：只报忙、不禁用（键盘焦点才留得住），按了不执行 */
+const busy = (app: App, id: string) => app.accessibility(`id:${id}`)?.busy === true
 /** 气泡在按钮正下方、右缘对齐；按钮贴着窗口下沿时翻到上面 */
 function near(app: App, button: string) {
   const anchor = app.layout(`id:${button}`)!
@@ -36,11 +38,12 @@ test('行内按钮：气泡贴着按钮，确认钮默认写操作的名字；�
   await app.press('id:row-confirm-confirm').catch(() => {})
   expect(app.shows('id:row-confirm')).toBe(true)
   await calls(app, 'stop b')
-  // 等待时行内按钮也不可再点
-  expect(app.enabled('id:table-action-1-stop')).toBe(false)
+  // 等待时再点行内按钮，不会再执行、也不再弹一个
+  await app.press('id:table-action-1-stop')
+  await app.wait(100)
+  await calls(app, 'stop b')
   await fail(app, '还有会话在排队')
   await app.waitFor('text:还有会话在排队')
-  expect(app.enabled('id:table-action-1-stop')).toBe(true)
   await app.press('id:row-confirm-confirm')
   await calls(app, 'stop b, stop b')
   await ok(app)
@@ -211,15 +214,16 @@ test('请求没回来之前后台刷新：同一条记录不能再提交一次�
     await app.host.send(change, {})
     if (change === 'rename') await app.waitFor('text:开户组')
     await app.wait(100)
-    expect(app.enabled('id:table-action-1-stop')).toBe(false)
-    expect(app.enabled('id:table-action-0-stop')).toBe(true)
+    expect(busy(app, 'table-action-0-stop')).toBe(false)
     await app.press('id:table-action-1-stop').catch(() => {})
     await app.press('id:row-confirm-confirm').catch(() => {})
     await app.wait(100)
     await calls(app, 'stop b')
     await ok(app)
     await gone(app, 'row-confirm')
-    await app.waitUntil(() => app.enabled('id:table-action-1-stop'), { timeout: 1500 })
+    // 回来之后又能问了
+    await app.press('id:table-action-1-stop')
+    await app.waitFor('id:row-confirm', { timeout: 1500 })
     app.dispose()
   }
 })
@@ -285,11 +289,16 @@ test('两张表先各自加载、刷新后共用一份数据：请求没回来�
     await app.host.send('rename', {})
     await app.waitFor('id:mirror-table >> text:开户组')
     await app.wait(100)
-    const enabled = () => ['table', 'mirror'].flatMap((id) => [0, 1].map((row) => app.enabled(`id:${id}-action-${row}-stop`)))
-    expect(enabled()).toEqual([true, false, true, false])
+    // 弹着气泡的那个按钮保持按下，转圈在气泡里；另一张表上的同一条自己转圈
+    const other = table === 'table' ? 'mirror' : 'table'
+    const working = () => [0, 1].map((row) => busy(app, `${other}-action-${row}-stop`))
+    expect(working()).toEqual([false, true])
+    for (const id of ['table', 'mirror']) await app.press(`id:${id}-action-1-stop`).catch(() => {})
+    await app.wait(100)
+    await calls(app, 'stop b')
     await ok(app)
     await gone(app, 'row-confirm')
-    await app.waitUntil(() => enabled().every(Boolean), { timeout: 1500 })
+    await app.waitUntil(() => !working().some(Boolean), { timeout: 1500 })
     app.dispose()
   }
 })
@@ -301,13 +310,16 @@ test('一张表的操作还在执行，另一张表换上了它手里的那批�
   await app.press('id:mirror-action-1-stop')
   await app.press('id:row-confirm-confirm')
   await calls(app, 'stop b')
-  expect(app.enabled('id:table-action-1-stop')).toBe(true)
+  expect(busy(app, 'table-action-1-stop')).toBe(false)
   await app.host.send('adopt', {})
   await app.wait(100)
-  expect([app.enabled('id:table-action-1-stop'), app.enabled('id:mirror-action-1-stop')]).toEqual([false, false])
+  expect(busy(app, 'table-action-1-stop')).toBe(true)
+  for (const id of ['table', 'mirror']) await app.press(`id:${id}-action-1-stop`).catch(() => {})
+  await app.wait(100)
+  await calls(app, 'stop b')
   await ok(app)
   await gone(app, 'row-confirm')
-  await app.waitUntil(() => app.enabled('id:table-action-1-stop') && app.enabled('id:mirror-action-1-stop'), { timeout: 1500 })
+  await app.waitUntil(() => !busy(app, 'table-action-1-stop'), { timeout: 1500 })
 })
 
 test('批量操作没回来之前：取消勾选、后台刷新后再选同样的行，都不能再执行；别的表、行尾的同一个操作也不行，没选到的记录照常', async () => {
@@ -318,21 +330,21 @@ test('批量操作没回来之前：取消勾选、后台刷新后再选同样�
   await app.press('id:record-batch-remove')
   await app.press('id:row-confirm-confirm')
   await calls(app, 'batch a')
-  expect(app.enabled('id:record-batch-remove')).toBe(false)
   await app.press('id:record-batch-clear')
   await app.waitFor('id:record-batch-remove', { state: 'gone' })
   await app.press('id:table-select-0')
-  expect(app.enabled('id:record-batch-remove')).toBe(false)
+  await app.press('id:record-batch-remove')
+  await app.wait(100)
+  await calls(app, 'batch a')
   // 换了对象、勾选也清了
   await app.host.send('rename', {})
   await app.waitFor('id:record-batch-remove', { state: 'gone' })
   await app.wait(100)
   await app.press('id:mirror-select-0')
-  expect(app.enabled('id:record-batch-remove')).toBe(false)
-  expect(app.enabled('id:record-batch-sync')).toBe(true)
+  expect([busy(app, 'record-batch-remove'), busy(app, 'record-batch-sync')]).toEqual([true, false])
   await app.press('id:mirror-select-0')
   await app.press('id:mirror-select-1')
-  expect(app.enabled('id:record-batch-remove')).toBe(true)
+  expect(busy(app, 'record-batch-remove')).toBe(false)
   for (const [row, disabled] of [[0, true], [1, false]] as const) {
     await app.press(`id:mirror-action-${row}-more`)
     await app.waitFor('label:删除')
@@ -341,9 +353,9 @@ test('批量操作没回来之前：取消勾选、后台刷新后再选同样�
     await app.waitFor('label:删除', { state: 'gone' })
   }
   await app.press('id:mirror-select-0')
-  expect(app.enabled('id:record-batch-remove')).toBe(false)
+  expect(busy(app, 'record-batch-remove')).toBe(true)
   await ok(app)
-  await app.waitUntil(() => app.enabled('id:record-batch-remove'), { timeout: 1500 })
+  await app.waitUntil(() => !busy(app, 'record-batch-remove'), { timeout: 1500 })
   await calls(app, 'batch a')
 })
 
@@ -353,9 +365,12 @@ test('一条记录正在执行：批量操作选中它时同一个操作不可�
   await calls(app, 'sync a')
   await app.press('id:table-select-0')
   await app.press('id:table-select-1')
-  expect([app.enabled('id:record-batch-sync'), app.enabled('id:record-batch-remove')]).toEqual([false, true])
+  expect([busy(app, 'record-batch-sync'), busy(app, 'record-batch-remove')]).toEqual([true, false])
+  await app.press('id:record-batch-sync')
+  await app.wait(100)
+  expect(app.shows('id:row-confirm')).toBe(false)
   await app.press('id:table-select-0')
-  expect(app.enabled('id:record-batch-sync')).toBe(true)
+  expect(busy(app, 'record-batch-sync')).toBe(false)
   for (const [row, disabled] of [['售后', true], ['开户', false]] as const) {
     await app.rightClick(`text:${row}`)
     await app.waitFor('label:同步')
@@ -364,9 +379,9 @@ test('一条记录正在执行：批量操作选中它时同一个操作不可�
     await app.waitFor('label:同步', { state: 'gone' })
   }
   await app.press('id:table-select-0')
-  expect(app.enabled('id:record-batch-sync')).toBe(false)
+  expect(busy(app, 'record-batch-sync')).toBe(true)
   await ok(app)
-  await app.waitUntil(() => app.enabled('id:record-batch-sync'), { timeout: 1500 })
+  await app.waitUntil(() => !busy(app, 'record-batch-sync'), { timeout: 1500 })
 })
 
 test('批量确认开着时，其中一条从别处执行了：确认不会重复执行，写明原因；它完成后可以重试', async () => {

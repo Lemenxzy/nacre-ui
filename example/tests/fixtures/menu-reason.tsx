@@ -45,7 +45,7 @@ mount(() => {
     </View>
   )
   return (
-    <View class="flex-1 bg-background p-4 gap-2 items-start">
+    <View testID="page" class="flex-1 bg-background p-4 gap-2 items-start">
       <Text testID="last">{last()}</Text>
       <DropdownMenu
         testID="menu"
@@ -85,6 +85,11 @@ mount(() => {
         { label: '复制', icon: 'copy', onSelect: () => last.set('copied') },
         { label: '撤回', icon: 'undo', testID: 'long-recall', disabled: true, disabledReason: '超过两分钟就不能撤回了，可以改发一条更正，说明前面那条写错了，再把正确的内容和办理时间重新发给客户，请对方以后面这条为准', onSelect: () => last.set('recalled') },
       ]}><Text>长按这条消息</Text></LongPressMenu>
+      <LongPressMenu testID="ink" variant="inverse" items={() => [
+        { type: 'heading', label: '可以做的' },
+        { label: '转发', detail: '3 人已读', onSelect: () => last.set('forwarded') },
+        { label: '编辑', disabled: true, disabledReason: '只能改自己发的消息' },
+      ]}><Text class="text-foreground">长按反色菜单</Text></LongPressMenu>
       <Button testID="grow-trigger" onPress={() => grow.set(true)}>账号</Button>
       <GrowMenu testID="grow" open={grow()} onClose={() => grow.set(false)} left={16} bottom={24} width={240}
         items={[

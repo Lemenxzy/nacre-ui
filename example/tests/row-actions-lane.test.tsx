@@ -12,6 +12,14 @@ test('QueryTable actionsOverflow="strict"：两个操作的行也只直接显示
   expect(new Set(lefts).size).toBe(1)
 })
 
+test('行操作的读屏名带上是哪一行：同一列里几个「edit」念出来不重名', async () => {
+  const app = await fixture()
+  await app.waitFor('id:strict-action-0-edit')
+  const names = [0, 1, 2].map((row) => app.accessibility(`id:strict-action-${row}-edit`)?.name)
+  expect(names).toEqual(['三个操作 edit', '两个操作 edit', '一个操作 edit'])
+  expect(app.accessibility('id:strict-action-0-more')?.name).toContain('三个操作')
+})
+
 test('SectionList revealActions="always"：没有悬停时内容就给操作让出宽度；不给时内容不让位', async () => {
   const app = await fixture()
   await app.waitFor('id:always-more-1')

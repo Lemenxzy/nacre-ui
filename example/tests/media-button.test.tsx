@@ -1,5 +1,5 @@
 // covers: MediaButton
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { shot } from 'nacre-ui/testing'
 
@@ -83,10 +83,40 @@ test('MediaButton：截图（浅 / 深，焦点在和环同色的图上）', asy
   await shot(app, '.nsh/shots/media-button-dark.png')
 })
 
-test('MediaButton 两行失败遮罩以重试命名并响应按下', async () => {
+test('MediaButton 失败：读屏名带上原因和重试，按下重试，重试中报忙，成了恢复成普通图片', async () => {
   const app = await openPage('media-button')
   await app.waitFor('id:media-retry')
-  expect(app.accessibility('id:media-retry')?.label).toBe('重试')
+  expect(app.accessibility('id:media-retry')?.label).toBe('回单.png，上传失败，重试')
   await app.press('id:media-retry')
-  expect(app.texts()).toContain('已重试')
+  expect(app.accessibility('id:media-retry')?.busy).toBe(true)
+  expect(app.accessibility('id:media-retry')?.label).toBe('回单.png')
+  await app.waitFor('text:已重新上传')
+  expect(app.accessibility('id:media-retry')?.busy).toBe(false)
+  expect(app.shows('id:media-retry-failed')).toBe(false)
+})
+
+test('MediaButton 加载中：按下没有反应，读屏仍是按钮、报忙、不报禁用', async () => {
+  const app = await open('./fixtures/media-button-loading.tsx', { platform: 'macos', width: 200, height: 120 })
+  await app.press('id:picture')
+  expect(app.shows('text:按过 0 次')).toBe(true)
+  expect(app.accessibility('id:picture')?.busy).toBe(true)
+  expect(app.accessibility('id:picture')?.disabled ?? false).toBe(false)
+  await app.press('id:arrived')
+  await app.press('id:picture')
+  expect(app.shows('text:按过 1 次')).toBe(true)
+})
+
+// 画面从框和细缝的里侧露出来，早先的写法把整张画面跟着缩小：72×48 选中后剩 67×43，再聚焦剩 62×38
+test('MediaButton：聚焦、选中时画面不缩放也不挪动', async () => {
+  const app = await open('./fixtures/media-button-crop.tsx', { platform: 'macos', width: 200, height: 120 })
+  const picture = () => {
+    const { x, y, width, height } = app.layout('id:picture')!
+    return { x, y, width, height }
+  }
+  const before = picture()
+  await app.keyboard.press('tab')
+  expect(picture()).toEqual(before)
+  await app.keyboard.press('enter')
+  await app.waitFor('id:thumb-selected')
+  expect(picture()).toEqual(before)
 })

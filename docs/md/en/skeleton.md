@@ -1,6 +1,6 @@
 # Skeleton
 
-> A placeholder block for first-load content (muted fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.
+> A placeholder block for first-load content (fill-strong fill, pulsing; no pulse with reduced motion). Size and corner radius come from class, widths computed from data from style, so the blocks take the shape of the real content and nothing jumps when data arrives. A load that ends quickly should not flash a skeleton: delayed keeps it transparent for SKELETON_DELAY (300ms) after it mounts.
 
 Status: stable, Components: Skeleton, SkeletonRows
 
@@ -20,7 +20,7 @@ import { Skeleton } from 'nacre-ui'
 
 export function SkeletonUsage() {
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-2" accessible accessibilityLabel="Loading…" accessibilityState={{ busy: true }}>
       <Skeleton testID="demo-skeleton-line" class="h-2.5 w-full" />
       <Skeleton class="h-2.5 w-5/6" />
       <Skeleton class="h-2.5 w-2/3" />
@@ -41,7 +41,7 @@ import { Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonListRow() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'} p-1.5 gap-0.5`}>
+    <View class={`${TOUCH ? 'w-full p-1.5' : 'w-70 max-w-full rounded-xl border border-border p-1.25'} gap-0.5`} accessible accessibilityLabel="Loading…" accessibilityState={{ busy: true }}>
       {[0, 1, 2].map(() => (
         <View class="h-13 px-2.5 flex-row items-center gap-2.5">
           <Skeleton class="w-5.5 h-5.5 rounded-full" />
@@ -66,7 +66,7 @@ import { Card, Skeleton, TOUCH } from 'nacre-ui'
 
 export function SkeletonCard() {
   return (
-    <View classList={{ 'flex-row gap-[21px] p-(--space-section) rounded-xl bg-plane': !TOUCH, 'gap-3': TOUCH }}>
+    <View classList={{ 'flex-row gap-(--space-section) p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH, 'gap-3': TOUCH }} accessible accessibilityLabel="Loading…" accessibilityState={{ busy: true }}>
       {[0, 1, 2].map(() => (
         <View class="flex-1">
           <Card variant="tile" size="sm">
@@ -83,7 +83,7 @@ export function SkeletonCard() {
 
 ### Grouped blocks with SkeletonRows
 
-Record cards, candidates or ticket cards still loading: shape="block", height matches the real card and gap matches the real list spacing; the whole group pulses together. delayed keeps it transparent for 300ms after it mounts; Reload mounts it again.
+Record cards, candidates or ticket cards still loading: variant="block", height matches the real card and gap matches the real list spacing; the radius follows the height, the same as Card from 56 up and a list row below 48. The whole group pulses together. delayed keeps it transparent for 300ms after it mounts; Reload mounts it again.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -95,7 +95,7 @@ export function SkeletonRowsBlock() {
     <View class="w-80 max-w-full gap-3">
       {/* delayed：每次重新挂上先透明 300ms，接口很快返回时不闪 */}
       <Each of={[round()]} key={(n) => n}>
-        {() => <SkeletonRows testID="demo-rows-block" shape="block" count={2} height={56} delayed />}
+        {() => <SkeletonRows testID="demo-rows-block" variant="block" count={2} height={56} delayed />}
       </Each>
       <View class="flex-row">
         <Button testID="demo-rows-block-reload" size="sm" variant="outline" onPress={() => round.update((n) => n + 1)}>
@@ -109,7 +109,7 @@ export function SkeletonRowsBlock() {
 
 ### Icon with two lines
 
-shape="media": notifications use a square icon, the chat list uses a round avatar with a fixed row height (same as the real row, no gap between rows), and call groups have no leading image.
+variant="media": notifications use a square icon, the chat list uses a round avatar with a fixed row height (same as the real row, no gap between rows), and call groups have no leading image.
 
 ```tsx
 import { View } from 'nsh'
@@ -118,11 +118,11 @@ import { SkeletonRows } from 'nacre-ui'
 export function SkeletonRowsMedia() {
   return (
     <View class="w-80 max-w-full gap-6">
-      <SkeletonRows testID="demo-rows-media" shape="media" leading="square" count={2} />
-      <SkeletonRows testID="demo-rows-avatar" shape="media" leadingSize={40} height={80} count={2} />
-      <SkeletonRows testID="demo-rows-text" shape="media" leading="none" count={1} />
+      <SkeletonRows testID="demo-rows-media" variant="media" leadingShape="square" count={2} />
+      <SkeletonRows testID="demo-rows-avatar" variant="media" leadingSize={40} height={80} count={2} />
+      <SkeletonRows testID="demo-rows-text" variant="media" leadingShape="none" count={1} />
       {/* count 0：一行都不画（列表还没有数据时也不会多出一行灰条） */}
-      <SkeletonRows testID="demo-rows-empty" shape="media" count={0} />
+      <SkeletonRows testID="demo-rows-empty" variant="media" count={0} />
     </View>
   )
 }
@@ -130,13 +130,13 @@ export function SkeletonRowsMedia() {
 
 ### Title with two lines
 
-shape="lines": a title, a short meta line and a line of body text, as in knowledge base entries.
+variant="lines": a title, a short meta line and a line of body text, as in knowledge base entries.
 
 ```tsx
 import { SkeletonRows } from 'nacre-ui'
 
 export function SkeletonRowsLines() {
-  return <SkeletonRows testID="demo-rows-lines" shape="lines" count={3} class="w-80 max-w-full" />
+  return <SkeletonRows testID="demo-rows-lines" variant="lines" count={3} class="w-80 max-w-full" />
 }
 ```
 
@@ -152,7 +152,13 @@ export function SkeletonLoading() {
   const loading = signal(true)
   return (
     <View class="gap-3">
-      <View class="w-70 max-w-full h-13 px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border">
+      <View
+        testID="demo-skeleton-region"
+        class="w-70 max-w-full h-13 px-2.5 flex-row items-center gap-2.5 rounded-xl border border-border"
+        accessible={loading()}
+        accessibilityLabel={loading() ? 'Loading…' : undefined}
+        accessibilityState={{ busy: loading() }}
+      >
         <If
           when={!loading()}
           else={
@@ -173,7 +179,7 @@ export function SkeletonLoading() {
         </If>
       </View>
       <View class="flex-row">
-        <Button size="sm" variant="outline" onPress={() => loading.update((v) => !v)}>
+        <Button testID="demo-skeleton-toggle" size="sm" variant="outline" onPress={() => loading.update((v) => !v)}>
           {loading() ? 'Simulate data arrival' : 'Reload'}
         </Button>
       </View>
@@ -184,7 +190,7 @@ export function SkeletonLoading() {
 
 ## Accessibility
 
-- Skeleton blocks are not in the accessibility tree; give the loading region a separate readable state (such as the list’s “Loading”).
+- Skeleton blocks are not in the accessibility tree. SkeletonRows and PanelLoading report “Loading…” and busy themselves; for a layout built from Skeleton, put accessible, accessibilityLabel and accessibilityState={{ busy: true }} on its container.
 
 ## Do / Don’t
 
@@ -209,11 +215,11 @@ export function SkeletonLoading() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `class` | `string` | — |  |
-| `style` | `StyleProp<ViewStyle>` | — | 直接给尺寸、位置（按数据算出来的宽度），省掉外面再套一层定宽 View |
-| `testID` | `string` | — |  |
-| `pulse` | `boolean` | — | 自己脉动（默认）；一组灰条由外层容器统一脉动时传 false，一屏只跑一个动画 |
-| `delayed` | `boolean` | — | 挂上后先透明 SKELETON_DELAY，加载很快结束时不闪 |
+| `class` | `string` | — | Layout classes such as size and corner radius: `h-3 w-1/2`, `rounded-full`. |
+| `style` | `StyleProp<ViewStyle>` | — | Size and position given directly (a width computed from data), saving a fixed-width View around it. |
+| `testID` | `string` | — | Test identifier. |
+| `pulse` | `boolean` | — | Pulse on its own (default). Pass false for a group of gray bars whose outer container pulses them together, so only one animation runs per screen. |
+| `delayed` | `boolean` | — | Stay transparent for SKELETON_DELAY after mounting, so there is no flash when loading finishes quickly. |
 
 \* required
 
@@ -221,16 +227,19 @@ export function SkeletonLoading() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `shape` * | `SkeletonRowsShape` | — | 行的形状： - block：等高的整块（卡片、记录项、候选项还没到），高度给 height - media：前导图（头像、图标；头像是圆，用 circle，图标用 square）+ 一长一短两行字（通知、会话、通话分组）；leading="none" 只有两行字 - lines：一行标题 + 一行短的说明 + 一行正文（知识库条目） |
-| `count` | `number` | — | 几行，默认 3；0 不画 |
-| `height` | `number` | — | block：每块的高度（pt），默认 56；低于 48 用小圆角，和真实列表行一致。 media：给了就是固定行高、内容竖直居中、行间不留空（贴着排的列表行，和真实行同高）；不给按内容高，行间 16 |
-| `radius` | `'md' \| 'lg'` | — | block 的圆角，默认按高度：低于 48 是 md，否则 lg；真实卡片圆角不同时按它给 |
-| `gap` | `number` | — | 行间距（pt），默认 block 6、media 与 lines 16；真实列表的间距不同时按它给，数据到了不跳 |
-| `leading` | `'circle' \| 'square' \| 'none'` | — | media 的前导图：圆形头像、方形图标或没有，默认 circle |
-| `leadingSize` | `number` | — | media 前导图的边长（pt），默认 32 |
-| `delayed` | `boolean` | — | 挂上后先透明 SKELETON_DELAY，接口很快返回时不闪 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `variant` | `SkeletonRowsVariant` | — | Shape of the rows: - block (default): equal-height blocks (cards, records or options that have not arrived), with the height set by height - media: a leading graphic (avatar, icon; avatars are round, use circle, icons use square) plus one long and one short line of text (notifications, conversations, call groups); `leadingShape="none"` leaves only the two lines - lines: a title line, a short description line and a body line (knowledge base entries) |
+| `shape` | `SkeletonRowsVariant` | `'block'` | Deprecated. Use `variant`. |
+| `count` | `number` | `3` | Number of rows, 3 by default. 0 draws nothing. |
+| `height` | `number` | `56` | block: height of each block in points, 56 by default. media: when given, a fixed row height with content centered vertically and no space between rows (list rows packed together, the same height as real rows). Without it the height follows the content, with 16 between rows. |
+| `radius` | `'md' \| 'lg' \| 'xl'` | — | Corner radius of block: md 8 (list rows), lg 10 (small blocks), xl the same as Card (14 on desktop, 18 on phones). By default it follows height: xl from 56, lg from 48, md when shorter. Set it when it differs from the real content. |
+| `gap` | `number` | — | Space between rows in points, 6 for block and 16 for media and lines by default. Set it when the real list is spaced differently, so nothing jumps when data arrives. |
+| `leadingShape` | `'circle' \| 'square' \| 'none'` | — | Leading graphic for media: a round avatar, a square icon or none. Defaults to circle. |
+| `leading` | `'circle' \| 'square' \| 'none'` | — | Deprecated. Use `leadingShape`. |
+| `leadingSize` | `number` | — | Side length of the media leading graphic in points, 32 by default. |
+| `delayed` | `boolean` | — | Stay transparent for SKELETON_DELAY after mounting, so there is no flash when the API returns quickly. |
+| `accessibilityLabel` | `string` | — | Accessible name, “Loading…” by default. Give the full phrase when you can say what is loading (“Loading conversations”). |
+| `class` | `string` | — | Additional layout classes (outer margin, width limit). |
+| `testID` | `string` | — | Test identifier. Each row is `<testID>-row-` followed by its index. |
 
 \* required
 

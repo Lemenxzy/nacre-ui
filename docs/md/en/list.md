@@ -12,10 +12,10 @@ import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, 
 
 ## Usage
 
-ListBox insets 6 with 2 between rows; give ListRow a title, and give pressable rows onPress.
+With variant="framed", ListBox draws a 1pt border with 14 corners and leaves 2 between rows; leave it out in sidebars and popovers. Give ListRow a title, and give pressable rows onPress.
 
 ```tsx
-import { View, signal } from 'nsh'
+import { signal } from 'nsh'
 import { ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListUsage() {
@@ -26,13 +26,11 @@ export function ListUsage() {
     { id: 'vip', name: 'High-net-worth desk' },
   ]
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-60 max-w-full rounded-xl border border-border'}`}>
-      <ListBox>
-        {teams.map((team) => (
-          <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
-        ))}
-      </ListBox>
-    </View>
+    <ListBox variant={TOUCH ? 'plain' : 'framed'} class={TOUCH ? 'w-full' : 'w-60 max-w-full'}>
+      {teams.map((team) => (
+        <ListRow title={team.name} selected={picked() === team.id} onPress={() => picked.set(team.id)} />
+      ))}
+    </ListBox>
   )
 }
 ```
@@ -41,27 +39,39 @@ export function ListUsage() {
 
 ### Grouped touch rows
 
-The trailing star toggles the pinned state in a read-only row. Archiving disables both the row and its action.
+In a read-only row only the trailing button responds. Pass expanded when the button opens a sheet, so screen readers say whether it is open. Archiving disables both the row and its action.
 
 ```tsx
-import { signal } from 'nsh'
-import { Icon, Swap, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { View, signal } from 'nsh'
+import { Icon, Swap, TouchAction, TouchGroup, TouchRow, TouchSheet } from 'nacre-ui'
 
 export function ListTouchActions() {
   const pinned = signal(false)
   const label = () => pinned() ? 'Unpin' : 'Pin'
   const archived = () => 'Archived'
-  return <TouchGroup>
-    <TouchRow label={label()} trailing={<TouchAction testID="demo-touch-action" label={label()} onPress={() => pinned.update((v) => !v)}>
+  const choosing = signal(false)
+  const queue = signal('hk')
+  const queues = () => [{ value: 'hk', label: 'Hong Kong queue' }, { value: 'sg', label: 'Singapore queue' }]
+  return <View><TouchGroup>
+    <TouchRow label={label()} trailing={<TouchAction testID="demo-touch-action" accessibilityLabel={label()} onPress={() => pinned.update((v) => !v)}>
       {/* 开关类图标：开态换实心 + 品牌色，换态时弹一下（Swap toggle）；不只换颜色 */}
       <Swap value={pinned()} motion="toggle">
-        <Icon name={pinned() ? 'star-filled' : 'star'} size={22} color={pinned() ? 'brand-text' : 'muted-foreground'} />
+        <Icon name={pinned() ? 'star-filled' : 'star'} size={20} color={pinned() ? 'brand-text' : 'muted-foreground'} />
       </Swap>
     </TouchAction>} />
-    <TouchRow disabled label={archived()} trailing={<TouchAction disabled label={label()} onPress={() => {}}>
-      <Icon name="star" size={22} color="muted-foreground" />
+    <TouchRow label={queues().find((item) => item.value === queue())!.label} trailing={<TouchAction testID="demo-touch-choose" accessibilityLabel="Change queue" expanded={choosing()} onPress={() => choosing.set(true)}>
+      <Icon name="more" size={20} color="muted-foreground" />
+    </TouchAction>} />
+    <TouchRow disabled label={archived()} trailing={<TouchAction disabled accessibilityLabel={label()} onPress={() => {}}>
+      <Icon name="star" size={20} color="muted-foreground" />
     </TouchAction>} />
   </TouchGroup>
+    <TouchSheet testID="demo-touch-queues" open={choosing()} title="Change queue" contentHeight={104} onClose={() => choosing.set(false)}>
+      <TouchGroup><Each of={queues()} key={(item) => item.value}>
+        {(item) => <TouchRow label={item().label} checked={item().value === queue()} onPress={() => { queue.set(item().value); choosing.set(false) }} />}
+      </Each></TouchGroup>
+    </TouchSheet>
+  </View>
 }
 ```
 
@@ -132,13 +142,13 @@ export function InlineChoices() {
 }
 ```
 
-### Multiple selection and disabled
+### Pick several, pick one
 
-Mark selection with selected (a fill plus a trailing check); the avatar goes in leading and the end of the row in trailing, with a fixed trailingWidth so it doesn’t squeeze the text; disabled rows cannot be pressed.
+When several rows can be picked, put the checkbox and the avatar in leading and draw the box on every row. When only one can be picked, pass checked: the chosen row gets a check at the end, and the others pass false to keep the space. Both add selected for the fill. Status and counts go in trailing, with a fixed trailingWidth so they don’t squeeze the text; disabled rows cannot be pressed.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, Icon, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
+import { Avatar, CheckMark, ListBox, ListRow, TEXT_SIZE } from 'nacre-ui'
 
 const agents = () => [
   { id: 'a', name: 'Lin Jiayi', busy: false },
@@ -150,26 +160,30 @@ const agents = () => [
 export function ListSelectable() {
   const AGENTS = agents()
   const picked = signal<string[]>(['a'])
+  const lead = signal('b')
   const toggle = (id: string) => picked.update((list) => (list.includes(id) ? list.filter((v) => v !== id) : [...list, id]))
   const names = () => AGENTS.filter((agent) => picked().includes(agent.id)).map((agent) => agent.name)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-70 max-w-full rounded-xl border border-border">
-        <ListBox>
-          {AGENTS.map((agent) => (
-            <ListRow
-              testID={`list-${agent.id}`}
-              title={agent.name}
-              leading={<Avatar name={agent.name} size={22} />}
-              selected={picked().includes(agent.id)}
-              disabled={agent.busy}
-              onPress={() => toggle(agent.id)}
-              trailingWidth={agent.busy ? 44 : 16}
-              trailing={agent.busy ? <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Added</Text> : picked().includes(agent.id) ? <Icon name="check" size={14} color="selection-indicator" /> : undefined}
-            />
-          ))}
-        </ListBox>
-      </View>
+      <ListBox variant="framed" class="w-70 max-w-full">
+        {AGENTS.map((agent) => (
+          <ListRow
+            testID={`list-${agent.id}`}
+            title={agent.name}
+            leading={<View class="flex-row items-center gap-2"><CheckMark checked={picked().includes(agent.id)} /><Avatar name={agent.name} size={22} /></View>}
+            selected={picked().includes(agent.id)}
+            disabled={agent.busy}
+            onPress={() => toggle(agent.id)}
+            trailingWidth={44}
+            trailing={agent.busy ? <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>Added</Text> : undefined}
+          />
+        ))}
+      </ListBox>
+      <ListBox variant="framed" class="w-70 max-w-full">
+        {AGENTS.map((agent) => (
+          <ListRow testID={`list-lead-${agent.id}`} title={agent.name} leading={<Avatar name={agent.name} size={22} />} selected={lead() === agent.id} checked={lead() === agent.id} onPress={() => lead.set(agent.id)} />
+        ))}
+      </ListBox>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Selected: ${names().join(', ') || 'None'}`}</Text>
     </View>
   )
@@ -178,43 +192,55 @@ export function ListSelectable() {
 
 ### With a trailing action
 
-ListActionRow: pressing the row applies it, the trailing IconButton deletes it, and neither triggers the other.
+ListActionRow: pressing the row applies it, the trailing IconButton deletes it, and neither triggers the other. Always use trash for delete, and name the row in its label (“Delete Valid chats”).
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, ListActionRow, ListBox, TEXT_SIZE, joinText } from 'nacre-ui'
+import type { ViewRef } from 'nsh'
+import { Button, IconButton, joinText, ListActionRow, ListBox, TEXT_SIZE } from 'nacre-ui'
+
+const remove = (name: string) => `Delete ${name}`
 
 export function ListActionRows() {
-  const views = signal([
+  const all = [
     'Valid chats',
     'Negative reviews this week',
     joinText(['HK account opening', 'Unresolved', 'Last 30 days', 'Tier 2']),
-  ])
+  ]
+  const views = signal(all)
+  const shared = 'View shared by an admin'
   const applied = signal('')
+  // 删掉一行，键盘焦点交给顶上来的那一行的删除钮；删的是最后一行就交给上一行，全删完交给「恢复」
+  const removers = new Map<string, ViewRef>()
+  let restore: ViewRef | undefined
+  const after = (index: number) => () => (views().length ? removers.get(views()[Math.min(index, views().length - 1)] ?? '') : restore)
   // 删掉的正好是已套用的视图：套用一并清掉，不留指向已删视图的状态
-  const remove = (name: string) => {
+  const drop = (name: string) => {
     views.update((list) => list.filter((v) => v !== name))
     if (applied() === name) applied.set('')
   }
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-65 max-w-full rounded-xl border border-border">
-        <ListBox>
-          <Each of={views()} key={(name) => name}>
-            {(name) => (
-              <ListActionRow
-                testID={`action-row-${name()}`}
-                title={name()}
-                selected={applied() === name()}
-                onPress={() => applied.set(name())}
-                action={<IconButton icon="close" size="xs" label="Delete" testID={`action-row-delete-${name()}`} onPress={() => remove(name())} />}
-              />
-            )}
-          </Each>
-          <ListActionRow title="View shared by an admin" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="Delete" disabled onPress={() => {}} />} />
-        </ListBox>
-      </View>
+      <ListBox variant="framed" class="w-65 max-w-full">
+        <Each of={views()} key={(name) => name}>
+          {(name, index) => (
+            <ListActionRow
+              testID={`action-row-${name()}`}
+              title={name()}
+              selected={applied() === name()}
+              onPress={() => applied.set(name())}
+              action={<IconButton icon="trash" size="xs" label={remove(name())} testID={`action-row-delete-${name()}`} viewRef={(node) => removers.set(name(), node)} returnFocus={after(index())} onPress={() => drop(name())} />}
+            />
+          )}
+        </Each>
+        <ListActionRow title={shared} disabled onPress={() => {}} action={<IconButton icon="trash" size="xs" label={remove(shared)} disabled onPress={() => {}} />} />
+      </ListBox>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Applied: ${applied() || 'None'}`}</Text>
+      <If when={views().length === 0}>
+        <Button size="sm" testID="action-row-restore" viewRef={(node) => { restore = node }} returnFocus={() => removers.get(all[0] ?? '')} onPress={() => views.set(all)}>
+          Restore
+        </Button>
+      </If>
     </View>
   )
 }
@@ -227,36 +253,35 @@ A subtitle sits below the title; the title and subtitle each truncate to one lin
 Phone: With a subtitle the row has two lines (at least 64 on phones); title and subtitle each truncate to one line.
 
 ```tsx
-import { View } from 'nsh'
-import { Avatar, ListBox, ListRow, TOUCH, joinText } from 'nacre-ui'
+import { Avatar, joinText, ListBox, ListRow, TOUCH } from 'nacre-ui'
 
 export function ListTwoLine() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
-      <ListBox>
-        <ListRow title="Lin Jiayi" subtitle={joinText(['HK account opening', 'Tier 1'])} leading={<Avatar name="Lin Jiayi" size={22} />} onPress={() => {}} />
-        <ListRow
-          title="Michael Wong (support lead, Tier 2 support for HK and US account opening and funding issues)"
-          subtitle={joinText(['Tier 2 support', 'Funding and transfers', 'HK and US stocks', 'Night shift'])}
-          leading={<Avatar name="Michael Wong" size={22} />}
-          onPress={() => {}}
-        />
-        <ListRow title="Chen Zhiyuan" leading={<Avatar name="Chen Zhiyuan" size={22} />} onPress={() => {}} />
-      </ListBox>
-    </View>
+    <ListBox variant={TOUCH ? 'plain' : 'framed'} class={TOUCH ? 'w-full' : 'w-70 max-w-full'}>
+      <ListRow title="Lin Jiayi" subtitle={joinText(['HK account opening', 'Tier 1'])} leading={<Avatar name="Lin Jiayi" size={22} />} onPress={() => {}} />
+      <ListRow
+        title="Michael Wong (support lead, Tier 2 support for HK and US account opening and funding issues)"
+        subtitle={joinText(['Tier 2 support', 'Funding and transfers', 'HK and US stocks', 'Night shift'])}
+        leading={<Avatar name="Michael Wong" size={22} />}
+        onPress={() => {}}
+      />
+      <ListRow title="Chen Zhiyuan" leading={<Avatar name="Chen Zhiyuan" size={22} />} onPress={() => {}} />
+    </ListBox>
   )
 }
 ```
 
 ### Compound rows
 
-Use content for the title and summary. Place tags in footer on auto-height rows to keep actions below the summary. Hovering or focusing a row leaves the text width unchanged. Use onContextMenu for right-clicks.
+Use content for the title and summary. Place tags in footer on auto-height rows: they sit 4 below the text, with the actions centered on their last line. Hovering or focusing a row leaves the text width unchanged; when actions float over the content, the ListPreview time steps aside. Use onContextMenu for right-clicks.
 
 Phone: content holds anything (title, time, two-line excerpt, tags) with leading aligned to the top; trailing actions are always visible on phones and don’t trigger the row.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Icon, IconButton, ListBox, ListPreview, ListRow, Tag, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+import { IconBadge, IconButton, joinText, ListBox, ListPreview, ListRow, Tag, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+const remove = (name: string) => `Delete ${name}`
 
 const notices = () => [
   {
@@ -280,27 +305,21 @@ export function ListCompound() {
   const last = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-85 max-w-full rounded-xl border border-border">
-        <ListBox>
-          {NOTICES.map((notice) => (
-            <ListRow
-              testID={`compound-${notice.id}`}
-              accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
-              selected={opened() === notice.id}
-              onPress={() => opened.set(notice.id)}
-              onContextMenu={() => last.set(`Right-click: ${notice.title}`)}
-              leading={
-                <View class="w-8 h-8 rounded-lg items-center justify-center bg-muted">
-                  <Icon name="bell" size={16} color="muted-foreground" />
-                </View>
-              }
-              content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
-              footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
-              actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`Delete: ${notice.title}`)} />}
-            />
-          ))}
-        </ListBox>
-      </View>
+      <ListBox variant="framed" class="w-85 max-w-full">
+        {NOTICES.map((notice) => (
+          <ListRow
+            testID={`compound-${notice.id}`}
+            accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
+            selected={opened() === notice.id}
+            onPress={() => opened.set(notice.id)}
+            onContextMenu={() => last.set(`Right-click: ${notice.title}`)}
+            leading={<IconBadge icon="bell" />}
+            content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
+            footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
+            actions={<IconButton icon="trash" size="xs" label={remove(notice.title)} testID={`compound-delete-${notice.id}`} onPress={() => last.set(`Delete: ${notice.title}`)} />}
+          />
+        ))}
+      </ListBox>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() || (TOUCH ? 'Try the buttons at the end of a row' : 'Hover for actions, or right-click')}</Text>
     </View>
   )
@@ -309,11 +328,11 @@ export function ListCompound() {
 
 ### Preview row content
 
-Put ListPreview in ListRow content. It lays out title and time, subject and status, an excerpt and detail lines, each lighter than the one above: a 14pt 600-weight title, a 13pt 500-weight subject, and a 12pt muted excerpt and details. The component sets size, color and line height; pages only fill in fields. Marks follow the title, and hovering the time shows the full date. keyword highlights matches in the title, subject and excerpt. A detail given as text or parts becomes one line with separator dots; it can also be your own element. Each single line is at least 20 high with 4 between lines; use it in lists whose rows size to their content.
+Put ListPreview in ListRow content. It lays out title and time, subject and status, an excerpt and detail lines, each lighter than the one above: a 14pt 600-weight title, a 13pt 500-weight subject, and a 12pt muted excerpt and details. The time shares the title’s baseline. The component sets size, color and line height; pages only fill in fields. Marks follow the title, and hovering the time shows the full date. keyword highlights matches in the title, subject and excerpt. A detail given as text or parts becomes one line with separator dots; it can also be your own element. Each single line is at least 20 high with 4 between lines; use it in lists whose rows size to their content.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { ListBox, ListPreview, ListRow, Tag, joinText } from 'nacre-ui'
+import { signal } from 'nsh'
+import { joinText, ListBox, ListPreview, ListRow, Tag } from 'nacre-ui'
 
 const tickets = () => [
   {
@@ -345,43 +364,42 @@ export function ListPreviewInbox() {
   const opened = signal('t1')
   const keyword = 'withdrawal'
   return (
-    <View class="w-90 max-w-full rounded-xl border border-border">
-      <ListBox>
-        {TICKETS.map((ticket) => (
-          <ListRow
-            testID={`preview-${ticket.id}`}
-            accessibilityLabel={joinText([ticket.customer, ticket.major ? 'Major' : '', ticket.time, ticket.subject, ticket.status.label, ticket.excerpt])}
-            selected={opened() === ticket.id}
-            onPress={() => opened.set(ticket.id)}
-            content={
-              <ListPreview
-                testID={`preview-body-${ticket.id}`}
-                title={ticket.customer}
-                marks={ticket.major ? <Tag size="md" tone="destructive" label="Major" /> : undefined}
-                time={ticket.time}
-                timeTooltip={ticket.full}
-                subject={ticket.subject}
-                status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
-                excerpt={ticket.excerpt}
-                details={[ticket.details]}
-                keyword={keyword}
-              />
-            }
-          />
-        ))}
-      </ListBox>
-    </View>
+    <ListBox variant="framed" class="w-90 max-w-full">
+      {TICKETS.map((ticket) => (
+        <ListRow
+          testID={`preview-${ticket.id}`}
+          accessibilityLabel={joinText([ticket.customer, ticket.major ? 'Major' : '', ticket.time, ticket.subject, ticket.status.label, ticket.excerpt])}
+          selected={opened() === ticket.id}
+          onPress={() => opened.set(ticket.id)}
+          content={
+            <ListPreview
+              testID={`preview-body-${ticket.id}`}
+              title={ticket.customer}
+              marks={ticket.major ? <Tag size="md" tone="destructive" label="Major" /> : undefined}
+              time={ticket.time}
+              timeTooltip={ticket.full}
+              subject={ticket.subject}
+              status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+              excerpt={ticket.excerpt}
+              details={[ticket.details]}
+              keyword={keyword}
+            />
+          }
+        />
+      ))}
+    </ListBox>
   )
 }
 ```
 
 ### Grouped long list
 
-Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath, and draws none in place. With layout="preview" rows size to their content, a separator is drawn between rows and between a header and its first row; it fades out when a row next to it is hovered, selected or the keyboard cursor, and under a stuck header (turn it on for fixed rows with dividers), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd. renderRow gives each row its testID and tooltip.
+Give SectionList items, renderRow and section: when section changes between neighbours a 40-high header is inserted; once scrolled past it sticks to the top with a light shadow underneath; in place it draws a separator instead, and the two cross-fade. With layout="preview" rows size to their content, a separator is drawn between rows and between a header and its first row; it fades out when a row next to it is hovered, selected or the keyboard cursor (turn it on for fixed rows with dividers), and each group ends with 12 extra so a header sits closer to its own group; a leading avatar lines up with the header text. When a row has a footer, its actions sit at the end of the last line and never cover the time or the text. ↑↓ moves the cursor and Return opens; while a row is opened, ↑↓ opens the next one directly, and the cursor follows when opened changes from outside. After the data is refreshed, the cursor and the focus stay on the same record; give rowKey when records have no id field, or it cannot be found again. By default keys only apply while a row has focus, so several lists on a page don’t compete; give keyScope="page" when the page has one main list with its detail beside it. onLoadMore with hasMore loads more automatically near the end; lists that page with a button put Load more in footer and handle ↓ past the last row with onMovePastEnd; with a search field above the list, take ↑ past the first row with onMovePastStart and give the focus back to it. renderRow gives each row its testID and tooltip.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, ListPreview, LoadMore, SectionList, joinText, openContextMenu } from 'nacre-ui'
+import { Avatar, joinText, ListPreview, LoadMore, openContextMenu, SectionList } from 'nacre-ui'
+import type { SectionListHandle } from 'nacre-ui'
 
 const sectionMessages = () => {
   const days = ['Today', 'Yesterday', 'Fri, Dec 18', 'Thu, Dec 17']
@@ -400,8 +418,11 @@ const sectionMessages = () => {
 
 export function ListSections() {
   const ALL = sectionMessages()
-  // 先给前三天，第四天留给「加载更多」：footer 里的按钮，或 ↓ 走过最后一条时取
-  const shown = signal(18)
+  // 先给前三天，第四天留给「加载更多」：footer 里的按钮，或 ↓ 走过最后一条时取。
+  // 全部取完按钮就收走了，键盘焦点交给新取来的第一条
+  const FIRST = 18
+  const shown = signal(FIRST)
+  let list: SectionListHandle | undefined
   const MESSAGES = () => ALL.slice(0, shown())
   const opened = signal<number | null>(0)
   const more = () => {
@@ -413,6 +434,7 @@ export function ListSections() {
     <View class="w-90 max-w-full h-100 rounded-xl border border-border overflow-hidden">
       <SectionList
         testID="sections"
+        handle={(handle) => { list = handle }}
         items={MESSAGES()}
         section={(m) => m.day}
         layout="preview"
@@ -422,7 +444,6 @@ export function ListSections() {
           const next = shown()
           if (more()) opened.set(next)
         }}
-        selectOnPress
         onContextMenu={(m, _, at) => void openContextMenu([{ label: 'Mark as unread', icon: 'mail', onSelect: () => {} }], at)}
         renderRow={(m) => ({
           testID: `sections-${m.id}`,
@@ -434,7 +455,7 @@ export function ListSections() {
         footer={
           <If when={shown() < ALL.length}>
             <View class="py-2 items-center">
-              <LoadMore testID="sections-more" label="Load more" onLoad={() => more()} />
+              <LoadMore testID="sections-more" label="Load more" returnFocus={() => ({ focus: () => list?.focus(FIRST) })} onLoad={() => more()} />
             </View>
           </If>
         }
@@ -444,33 +465,79 @@ export function ListSections() {
 }
 ```
 
+### Checking rows in a grouped list
+
+Passing checked turns on check mode: selection follows checked instead of opened, and the context menu stays closed. Toggle the row in onOpen and draw the box with CheckMark in leading.
+
+```tsx
+import { View, signal } from 'nsh'
+import { CheckMark, joinText, ListPreview, SectionList } from 'nacre-ui'
+
+const sectionMessages = () => {
+  const days = ['Today', 'Yesterday', 'Fri, Dec 18', 'Thu, Dec 17']
+  const names = ['Jiayi Lin', 'Zhiyuan Chen', 'Kexin Zhou']
+  const subjects = ['Withdrawal not arrived after three days', 'Wants US options trading', 'Change the linked phone number']
+  return days.flatMap((day, d) =>
+    Array.from({ length: 6 }, (_, i) => ({
+      id: `m${d * 6 + i}`,
+      day,
+      name: names[(d + i) % 3],
+      time: `${String(17 - i).padStart(2, '0')}:${String((i * 13) % 60).padStart(2, '0')}`,
+      subject: subjects[i % 3],
+    })),
+  )
+}
+
+export function ListSectionsChecked() {
+  const rows = sectionMessages().slice(0, 12)
+  const picked = signal<string[]>(['m0', 'm7'])
+  const toggle = (id: string) => picked.set(picked().includes(id) ? picked().filter((value) => value !== id) : [...picked(), id])
+  return (
+    <View class="w-90 max-w-full h-80 rounded-xl border border-border overflow-hidden">
+      <SectionList
+        testID="sections-checked"
+        items={rows}
+        rowKey={(m) => m.id}
+        section={(m) => m.day}
+        layout="preview"
+        checked={(m) => picked().includes(m.id)}
+        onOpen={(m) => toggle(m.id)}
+        renderRow={(m) => ({
+          testID: `sections-checked-${m.id}`,
+          accessibilityLabel: joinText([m.name, m.time, m.subject]),
+          leading: <View class="h-5 justify-center"><CheckMark checked={picked().includes(m.id)} /></View>,
+          content: <ListPreview title={m.name} time={m.time} excerpt={m.subject} excerptLines={1} />,
+        })}
+      />
+    </View>
+  )
+}
+```
+
 ### Selected and current
 
-selected is a lasting selection (selection fill, read as selected); current is a passing highlight (read as the current item): by default a faint highlight fill that only marks a position; when it is the only indicator of the keyboard’s current item, as in a suggestion list, add currentTone="strong" (the menu-current brand-tinted fill, same as the menu current row, no inset ring). size="md" is a compact 32 row (lg is the default, named after the control sizes; the old name sm still works).
+selected is a lasting selection (selection fill, read as selected); current is a passing highlight (read as the current item): by default a faint highlight fill that only marks a position; when it is the only indicator of the keyboard’s current item, as in a suggestion list, add currentTone="strong" (the menu-current brand-tinted fill, same as the menu current row, no inset ring). Such rows have no hover fill: move current to the row under the pointer in onPointerMove so only one row lights up. Don’t use onHoverChange for this: once arrow keys scroll the list, a pointer at rest reports hover too and would steal the current item. size="md" is a compact 32 row (lg is the default, named after the control sizes; the old name sm still works).
 
 Phone: selected is a persistent selection (selection fill, announced as selected); current is a temporary highlight (a light highlight fill) for business focus only.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Icon, ListBox, ListRow } from 'nacre-ui'
+import { ListBox, ListRow } from 'nacre-ui'
 
 export function ListSelectedCurrent() {
   const items = ['Hello, how can I help you?', 'One moment, let me check.', 'Thanks for waiting.']
   const current = signal(1)
   return (
     <View class="flex-row flex-wrap items-start gap-3">
-      <View class="w-75 max-w-full rounded-xl border border-border">
-        <ListBox>
-          <ListRow testID="sc-selected" title="Hong Kong team (selected)" selected onPress={() => {}} trailing={<Icon name="check" size={14} color="selection-indicator" />} />
-        </ListBox>
-      </View>
-      <View class="w-75 max-w-full rounded-xl border border-border">
-        <ListBox>
-          {items.map((text, index) => (
-            <ListRow testID={`sc-current-${index}`} size="md" title={text} current={current() === index} currentTone="strong" onPress={() => current.set(index)} />
-          ))}
-        </ListBox>
-      </View>
+      <ListBox variant="framed" class="w-75 max-w-full">
+        <ListRow testID="sc-selected" title="Hong Kong team (selected)" selected checked onPress={() => {}} />
+      </ListBox>
+      <ListBox variant="framed" class="w-75 max-w-full">
+        {items.map((text, index) => (
+          // 指针和方向键移的是同一行：指针停到哪行，当前项就跟到哪行
+          <ListRow testID={`sc-current-${index}`} size="md" title={text} current={current() === index} currentTone="strong" onPointerMove={() => current.set(index)} onPress={() => current.set(index)} />
+        ))}
+      </ListBox>
     </View>
   )
 }
@@ -478,14 +545,22 @@ export function ListSelectedCurrent() {
 
 ### Management list
 
-Reorder, rename and delete go in actions, with revealActions="always" to keep them visible; a row without onPress is not a button, only its actions are pressable.
+Reorder, rename and delete go in actions, with revealActions="always" to keep them visible; a row without onPress is not a button and has no hover fill, only its actions are pressable.
 
 ```tsx
-import { View, signal } from 'nsh'
-import { IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
+import { signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, IconButton, ListBox, ListRow, TOUCH } from 'nacre-ui'
+
+const remove = (name: string) => `Delete ${name}`
 
 export function ListManage() {
-  const names = signal(['Account opening', 'Transfers', 'Trading'])
+  const all = ['Account opening', 'Transfers', 'Trading']
+  const names = signal(all)
+  // 删掉一行，键盘焦点交给顶上来的那一行的删除钮；删的是最后一行就交给上一行，全删完交给「恢复」
+  const removers = new Map<string, ViewRef>()
+  let restore: ViewRef | undefined
+  const after = (index: number) => () => (names().length ? removers.get(names()[Math.min(index, names().length - 1)] ?? '') : restore)
   const move = (index: number, offset: -1 | 1) =>
     names.update((list) => {
       const next = [...list]
@@ -494,8 +569,15 @@ export function ListManage() {
       return next
     })
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
-      <ListBox>
+    <If
+      when={names().length > 0}
+      else={
+        <Button size="sm" testID="manage-restore" viewRef={(node) => { restore = node }} returnFocus={() => removers.get(all[0] ?? '')} onPress={() => names.set(all)}>
+          Restore
+        </Button>
+      }
+    >
+      <ListBox variant={TOUCH ? 'plain' : 'framed'} class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
         <Each of={names()} key={(name) => name}>
           {(name, index) => (
             <ListRow
@@ -505,16 +587,16 @@ export function ListManage() {
               revealActions="always"
               actions={
                 <>
-                  <IconButton icon="chevron-up" size="xs" label="Move up" testID={`manage-up-${index()}`} disabled={index() === 0} onPress={() => move(index(), -1)} />
-                  <IconButton icon="chevron-down" size="xs" label="Move down" disabled={index() === names().length - 1} onPress={() => move(index(), 1)} />
-                  <IconButton icon="trash" size="xs" label="Delete" onPress={() => names.update((list) => list.filter((v) => v !== name()))} />
+                  <IconButton icon="chevron-up" size="xs" label={`Move up ${name()}`} testID={`manage-up-${index()}`} disabled={index() === 0} onPress={() => move(index(), -1)} />
+                  <IconButton icon="chevron-down" size="xs" label={`Move down ${name()}`} disabled={index() === names().length - 1} onPress={() => move(index(), 1)} />
+                  <IconButton icon="trash" size="xs" label={remove(name())} testID={`manage-delete-${index()}`} viewRef={(node) => removers.set(name(), node)} returnFocus={after(index())} onPress={() => names.update((list) => list.filter((v) => v !== name()))} />
                 </>
               }
             />
           )}
         </Each>
       </ListBox>
-    </View>
+    </If>
   )
 }
 ```
@@ -526,33 +608,31 @@ A disabled row shows at 40% opacity, takes no press and is not in the Tab order.
 Phone: When disabled the row content drops to 40% and is not tappable.
 
 ```tsx
-import { Text, View } from 'nsh'
+import { Text } from 'nsh'
 import { ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListDisabledCompound() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
-      <ListBox>
-        <ListRow
-          testID="compound-disabled"
-          accessibilityLabel="Archived notice"
-          disabled
-          onPress={() => {}}
-          content={<Text class={`${TEXT_SIZE.body} text-foreground`}>Archived notice</Text>}
-        />
-      </ListBox>
-    </View>
+    <ListBox variant={TOUCH ? 'plain' : 'framed'} class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
+      <ListRow
+        testID="compound-disabled"
+        accessibilityLabel="Archived notice"
+        disabled
+        onPress={() => {}}
+        content={<Text class={`${TEXT_SIZE.body} text-foreground`}>Archived notice</Text>}
+      />
+    </ListBox>
   )
 }
 ```
 
 ### Flush rows
 
-Use flush for edge-to-edge rows. Each row keeps 16pt of horizontal padding on each side and uses row-selected for its selected background. Add separators if needed. Use the default inset rows to keep space between hovered and selected items.
+Use variant="flush" for edge-to-edge rows (the old flush prop still works). Each row keeps 16pt of horizontal padding on each side. Add separators if needed. Use the default inset rows to keep space between hovered and selected items.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+import { Avatar, joinText, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListFlush() {
   const rows = [
@@ -566,7 +646,7 @@ export function ListFlush() {
       {rows.map((row, i) => (
         <View>
           <ListRow
-            flush
+            variant="flush"
             testID={`flush-${row.id}`}
             accessibilityLabel={joinText([row.name, row.at, row.preview])}
             height={64}
@@ -599,7 +679,7 @@ Phone: Give a height for equal-height rows in a virtual list: rows no longer gro
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Avatar, ListBox, ListRow, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+import { Avatar, joinText, ListBox, ListRow, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function ListFixedHeight() {
   const rows = [
@@ -609,33 +689,31 @@ export function ListFixedHeight() {
   const opened = signal('f1')
   const hovered = signal('')
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-75 max-w-full rounded-xl border border-border'}`}>
-      <ListBox>
-        {rows.map((row) => (
-          <ListRow
-            testID={`fixed-${row.id}`}
-            accessibilityLabel={joinText([row.name, row.at, row.preview])}
-            height={64}
-            selected={opened() === row.id}
-            onPress={() => opened.set(row.id)}
-            onHoverChange={(on) => hovered.set(on ? row.id : hovered() === row.id ? '' : hovered())}
-            leading={<Avatar name={row.name} size={40} />}
-            content={
-              <View class="gap-0.5">
-                <View class="h-5 flex-row items-center gap-1.5">
-                  <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{row.name}</Text>
-                  <Text testID={`fixed-hint-${row.id}`} class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'opacity-0': hovered() !== row.id }}>
-                    Hover
-                  </Text>
-                  <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{row.at}</Text>
-                </View>
-                <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+    <ListBox variant={TOUCH ? 'plain' : 'framed'} class={TOUCH ? 'w-full' : 'w-75 max-w-full'}>
+      {rows.map((row) => (
+        <ListRow
+          testID={`fixed-${row.id}`}
+          accessibilityLabel={joinText([row.name, row.at, row.preview])}
+          height={64}
+          selected={opened() === row.id}
+          onPress={() => opened.set(row.id)}
+          onHoverChange={(on) => hovered.set(on ? row.id : hovered() === row.id ? '' : hovered())}
+          leading={<Avatar name={row.name} size={40} />}
+          content={
+            <View class="gap-0.5">
+              <View class="h-5 flex-row items-center gap-1.5">
+                <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{row.name}</Text>
+                <Text testID={`fixed-hint-${row.id}`} class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'opacity-0': hovered() !== row.id }}>
+                  Hover
+                </Text>
+                <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{row.at}</Text>
               </View>
-            }
-          />
-        ))}
-      </ListBox>
-    </View>
+              <Text class={`truncate ${TEXT_SIZE.small} text-muted-foreground`}>{row.preview}</Text>
+            </View>
+          }
+        />
+      ))}
+    </ListBox>
   )
 }
 ```
@@ -644,21 +722,23 @@ export function ListFixedHeight() {
 
 | Key | Action |
 |---|---|
-| Tab | Move between pressable rows (and trailing actions) |
+| Tab | Move between pressable rows (and trailing actions). A SectionList is one stop: the row under the cursor, then its trailing actions, then out of the list |
 | Space / Return | Press the current row |
 | Shift+F10 | Open the context menu on the focused row (onContextMenu) |
 | ↑ / ↓ | SectionList: move the cursor; with an opened row, open the next one directly |
+| Home / End | SectionList: move the cursor to the first / last row; with an opened row, open that one |
 | Return | SectionList: open the row under the cursor |
 
 ## Accessibility
 
 - A ListRow with onPress is a button, and selected reads as selected; a row without onPress is just text.
 - Without accessibilityLabel, a ListRow reads its text; a ListActionRow reads its title by default.
-- A ListActionRow’s trailing action is a separate button and needs its own label (“Delete”).
+- A trailing action is a separate button whose label names the action and the row (“Delete Valid chats”); if every row just says “Delete”, a listener can’t tell which one goes.
 - Disabled rows are not in the Tab order and show at 40% opacity.
 - selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone="strong", the menu-current brand-tinted fill, which selected doesn’t hide).
 - Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.
 - SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item.
+- After deleting a row, move keyboard focus to the delete button of the row that takes its place, or of the previous row when it was the last. When “Load more” has nothing left and goes away, move it to the first new row. Both use returnFocus on the button.
 
 ## Do / Don’t
 
@@ -685,34 +765,39 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` | `string` | — | 标题模式：单行标题（与 content 二选一） |
-| `subtitle` | `string` | — | 第二行（分组、说明）。默认双行桌面 52、手机至少 64，单行桌面 36、手机至少 48 |
-| `content` | `JSX.Element` | — | 复合模式：任意内容（多行标题 + 摘要 + 标签），替代 title / subtitle；字色字号由内容自己定，底色、焦点环、按下态仍由行管。 直接写在属性里（`content={<ListPreview … />}`）：内容在行里建，读得到行的选中态（Highlight 的命中段在选中底上换色）； 先存进变量再传进来的元素已经建好，读不到 |
-| `footer` | `JSX.Element` | — | 自适应高度的复合行底部信息，例如快捷键。行尾操作与它并排，悬停和聚焦都不会改变上方正文的可用宽度。 |
-| `leading` | `JSX.Element` | — | 头像、状态点、图标。标题模式按整行垂直居中；复合模式（content）贴顶，和首行对齐 |
-| `trailing` | `JSX.Element` | — | 勾选、计数、状态：固定宽的 lane，不随内容挤动文字；在主点击区之内 |
-| `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
-| `actions` | `JSX.Element` | — | Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. |
-| `revealActions` | `'hover' \| 'always'` | — | 桌面端操作何时显现：hover（默认，悬停或行内有焦点时）/ always（常显）；手机常显 |
-| `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
-| `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
-| `selected` | `boolean` | — | 持久选中（多选、当前打开的项）：中性 selected-tint 底（ADR 0028：选中不带品牌色，颜色只给状态），读屏念「已选中」 |
-| `flush` | `boolean` | — | 需要整行贴边时使用。无圆角，不内缩，行间分隔由调用方画。 选中是比 selected-tint 浅一档的中性底（row-selected），不加左缘竖条（ADR 0035） |
-| `current` | `boolean` | — | 临时高亮（业务定位、键盘在建议列表里移到的当前项）：读屏念「当前项」；样子看 currentTone |
-| `currentTone` | `'subtle' \| 'strong'` | — | current 的样子。subtle（默认）：highlight 淡底，只做业务定位，和 selected 同时给时按 selected 画。 strong：menu-current 淡品牌底（不加内环，同菜单当前行），行是建议列表里唯一的键盘当前项指示时用（行不拿焦点、没有焦点环可依靠）； 不被 selected 盖住，标题与副文案换 menu-current-foreground，复合模式（content）里的文字与图标由调用方按 current 换成 menu-current-foreground |
-| `disabled` | `boolean` | — |  |
-| `focusable` | `boolean` | — | 没有 onPress 也要进 Tab 序列时给 true；给了 onPress 默认就是停靠点 |
-| `role` | `'button' \| 'link'` | `'button'` | button（默认，有 onPress 时）/ link（打开外部页面） |
-| `onPress` | `() => void` | — |  |
-| `selectOnPress` | `boolean` | — | 按下就选中的主从列表（左列表右详情）：不画按下底。按下底叠在悬停底上比选中底深一档，松手又回落到选中底，切换时闪一下灰； 这类行按下立刻变选中，选中底本身就是反馈 |
-| `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键 / Shift+F10：在 e.pagePosition 弹菜单；落在 actions 上的右键不会到这里 |
-| `onHoverChange` | `(hovered: boolean) => void` | — | 悬停进出整行（含 actions）：content 里只在悬停时显现的次要控件用它；行尾独立操作直接放 actions |
-| `onFocus` | `() => void` | — | 主点击区拿到 / 失去键盘焦点 |
-| `onBlur` | `() => void` | — |  |
-| `viewRef` | `(node: ViewRef) => void` | — | 主点击区的 ref（滚到可见、程序聚焦） |
-| `tooltip` | `string` | — | 悬停提示（复合模式用；标题模式自动给标题提示） |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时读屏念行内文字 |
-| `testID` | `string` | — | 给主点击区（按下、读屏、焦点都在它上面） |
+| `title` | `string` | — | Title mode: a single-line title (use either this or content). |
+| `subtitle` | `string` | — | Second line (group, description). By default two-line rows are 52 on desktop and at least 64 on phones; single-line rows are 36 on desktop and at least 48 on phones. |
+| `content` | `JSX.Element` | — | Composite mode: any content (multiline title + summary + tags) in place of title / subtitle. The content sets its own text color and size; the row still manages fill, focus ring and pressed state. Write it directly in the prop (`content={<ListPreview … />}`): content built inside the row can read the row’s selected state (Highlight matches change color on the selected fill); an element stored in a variable first and then passed in is already built and can’t read it. |
+| `footer` | `JSX.Element` | — | Bottom info of a composite row with automatic height, such as tags or shortcuts, 4 below the content above. Row actions sit beside its last line, so hover and focus never change the width available to the body above. |
+| `leading` | `JSX.Element` | — | Avatar, status dot or icon. In title mode it is centered vertically in the whole row; in composite mode (content) it sits at the top, aligned with the first line. |
+| `trailing` | `JSX.Element` | — | Count or status: a fixed-width lane that doesn’t push the text as content changes. It is inside the main press area. For the check of a single-choice list use `checked`. |
+| `trailingWidth` | `number` | `16` | Width of the trailing lane. |
+| `checked` | `boolean` | — | Single-choice lists: true on the chosen row draws a check at the end (14, in a 16 wide lane right of trailing); false on the others keeps the lane, so the text stays put when the choice changes. Add `selected` for the fill. For lists where several can be picked, put a `CheckMark` in leading instead. |
+| `actions` | `JSX.Element` | — | Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. Name the row in each button’s label (“Delete Active chats”). A disabled row does not fade them; disable them one by one. |
+| `revealActions` | `'hover' \| 'always'` | `'hover'` | When actions appear on desktop: hover shows them when hovered or when focus is inside the row, always keeps them visible. Phones always show them. |
+| `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | Named after the control sizes: lg is the default, with single-line rows in title mode at 36 on desktop (growing with content, 52 for two lines) and at least 48 / 64 on phones; md is a compact fixed-height row, 32 on desktop and 44 on phones. `'sm'` is the old name of md (deprecated, use md); it still works and has the same effect. The old `'md'` (36) has been renamed to lg. |
+| `height` | `number` | — | Fixed row height (for equal-height rows in virtual lists): the row no longer grows with content or adds vertical padding, and content and leading are centered vertically. When given explicitly it wins, at any size. |
+| `selected` | `boolean` | — | Persistent selection (multiselect, the open item): a light fill whose color comes from selectedTone, announced as “Selected”. |
+| `selectedTone` | `'neutral' \| 'accent'` | `'neutral'` | Color of the selected fill. neutral is a gray tint; accent is a light tint of the primary color, only for “which one is open” in a main list (conversations, mail), one per screen. Not for menus, multiselect or table rows. |
+| `variant` | `'inset' \| 'flush'` | `'inset'` | inset is a rounded row, placed in a ListBox; flush runs edge to edge: no corner radius, 16 horizontal padding, dividers between rows drawn by the caller, row-selected as the selected fill and no accent bar on the left edge. |
+| `flush` | `boolean` | — | Deprecated. Use `variant="flush"`. |
+| `current` | `boolean` | — | Temporary highlight (business positioning, the current item the keyboard moved to in a suggestion list): announced as “Current item”. See currentTone for its look. |
+| `currentTone` | `'subtle' \| 'strong'` | `'subtle'` | How current looks. subtle: a light highlight fill, only for business positioning; when selected is also given, it is drawn as selected. strong: a light menu-current brand fill (no inner ring, same as the current row of a menu), for when the row is the only indicator of the keyboard’s current item in a suggestion list (the row takes no focus, so there is no focus ring to rely on); selected does not override it, the title and secondary text switch to menu-current-foreground, and in composite mode (content) the caller switches text and icons to menu-current-foreground based on current. Light only one row at a time: such rows have no hover fill, so move current in onHoverChange to the row under the pointer. |
+| `disabled` | `boolean` | — | Can’t be pressed: the content fades to 40% and leaves the Tab order. End-of-row actions follow their own disabled. |
+| `focusable` | `boolean` | — | Set to true to join the Tab order without onPress. With onPress the row is a Tab stop by default. |
+| `role` | `'button' \| 'link'` | `'button'` | Screen reader role when onPress is set: button, or link (opens an external page). |
+| `onPress` | `() => void` | — | Called on pressing the row, or Space or Enter on it. Without it the row is just a line of text with no hover fill. |
+| `selectOnPress` | `boolean` | — | Deprecated. |
+| `onContextMenu` | `(e: ContextMenuEvent) => void` | — | Right-click / Shift+F10: open a menu at e.pagePosition. Right-clicks on actions don’t reach this. |
+| `onHoverChange` | `(hovered: boolean) => void` | — | Called when the pointer enters or leaves the whole row (actions included). Use it for secondary controls in content that show only on hover; put separate end-of-row actions straight into actions. |
+| `onPointerMove` | `() => void` | — | Called when the pointer really moves over the row. Scrolling or new data can bring a row under a pointer at rest; that reports onHoverChange only, not this. Suggestion lists whose current item follows the pointer use it, so once arrow keys scroll the list a pointer at rest does not steal the current item. |
+| `onFocus` | `() => void` | — | Called when the main press area gets keyboard focus. |
+| `onBlur` | `() => void` | — | Called when the main press area loses keyboard focus. |
+| `viewRef` | `(node: ViewRef) => void` | — | Ref of the main press area (scroll into view, focus from code). |
+| `tooltip` | `string` | — | Hover tooltip (for composite mode; title mode adds a tooltip for the title automatically). |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the screen reader reads the text in the row. |
+| `testID` | `string` | — | Test identifier for the main press area (which takes presses, screen reader and focus). The trailing lane at the end of the row is `${testID}-trailing`, the check is `${testID}-check`. |
+| `class` | `string` | — | Layout classes for the outer wrapper of the row (margin, flex). They don’t change colors. |
 
 \* required
 
@@ -720,9 +805,10 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `variant` | `'plain' \| 'framed'` | `'plain'` | plain draws no frame, for sidebars, popovers and scroll areas; framed draws a 1 pt border with the same corner radius as a card, concentric with the rows. |
+| `class` | `string` | — | Layout classes for the outer layer (width, margin). |
+| `testID` | `string` | — | Test identifier for the outer layer. |
+| `children` | `JSX.Element` | — | A group of ListRow or ListActionRow. |
 
 \* required
 
@@ -730,18 +816,18 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — | 首行标题（客户、发件人、工单标题）：大一号正文 600，单行截断，截断时悬停看全文 |
-| `marks` | `JSX.Element` | — | 标题后的标记（重大、无效、未读）：一般是 `Tag`，紧跟标题、不被挤掉 |
-| `time` | `string` | — | 首行行尾的时间，调用方按分组格式化好（已按天分组时只写时分） |
-| `timeTooltip` | `string` | — | 时间的悬停提示：完整日期时间 |
-| `subject` | `string` | — | 第二行主题（分类、邮件主题）：正文字号 500、前景色，单行截断，截断时悬停看全文 |
-| `status` | `JSX.Element` | — | 主题行行尾的状态：一般是 `Tag variant="dot"`；没有 subject 时自成一行，靠右 |
-| `excerpt` | `string` | — | 摘要（诉求、留言正文）：小号宽松行高、说明色，最多 excerptLines 行，截断时悬停看全文 |
-| `excerptLines` | `1 \| 2` | `2` | 摘要最多几行 |
-| `details` | `readonly ListPreviewDetail[]` | — | 末尾的信息行，一项一行：文字或分段数组画成圆点分隔的一行小字（说明色、等宽数字，悬停看全文）；元素原样放进一行 |
-| `keyword` | `string` | — | 搜索关键词：标题、主题、摘要里命中的部分加亮 |
-| `testID` | `string` | — | 子部件：`-title` `-time` `-subject` `-excerpt` `-detail-<i>`（从 0 起；文字信息行的文字是 `-detail-<i>-text`，圆点同 SeparatedText） |
-| `class` | `string` | — | 根节点的布局逃生口（宽、外边距、flex），不改颜色 |
+| `title` * | `string` | — | Title on the first line (customer, sender, ticket title): one size larger than body text, weight 600, truncated to one line, shown in full on hover when truncated. |
+| `marks` | `JSX.Element` | — | Marks after the title (major, invalid, unread): usually `Tag`, right after the title and never pushed out. |
+| `time` | `string` | — | Time at the end of the first line, already formatted by the caller for the grouping (only hours and minutes when grouped by day). It fades while the row actions float in, so it doesn’t overlap the buttons. |
+| `timeTooltip` | `string` | — | Tooltip of the time: the full date and time. |
+| `subject` | `string` | — | Subject on the second line (category, email subject): body size, weight 500, foreground color, truncated to one line, shown in full on hover when truncated. |
+| `status` | `JSX.Element` | — | Status at the end of the subject line: usually `Tag variant="dot"`. Without subject it takes its own line, aligned to the end. |
+| `excerpt` | `string` | — | Excerpt (request, message body): small text with relaxed line height in the muted color, at most excerptLines lines, shown in full on hover when truncated. |
+| `excerptLines` | `1 \| 2` | `2` | Maximum number of excerpt lines. |
+| `details` | `readonly ListPreviewDetail[]` | — | Info lines at the bottom, one per item: a string or array of parts is drawn as one line of small text separated by dots (muted color, tabular figures, full text on hover); an element is placed on its line as is. |
+| `keyword` | `string` | — | Search keyword: matches in the title, subject and excerpt are highlighted. |
+| `testID` | `string` | — | Parts: `-title` `-time` `-subject` `-excerpt` `-detail-<i>` (starting at 0; the text of a text info line is `-detail-<i>-text`, with dots as in SeparatedText). |
+| `class` | `string` | — | Layout escape hatch for the root (width, margin, flex). It doesn’t change colors. |
 
 \* required
 
@@ -749,28 +835,30 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `readonly T[]` | — |  |
-| `renderRow` * | `(item: T, index: number) => SectionListRow` | — |  |
-| `section` | `(item: T) => string \| undefined` | — | 相邻两项值不同就插一个吸顶组头（按天分组：今天 / 昨天 / 12 月 14 日 周日）；不给就不分组 |
-| `layout` | `'fixed' \| 'preview'` | — | fixed：等高行，左右内缩 8；preview：按内容撑高的预览行（ListPreview），左右内缩 12、画行间分隔线 |
-| `dividers` | `boolean` | — | 行间分隔线（组头与首行之间也有一条）；上下任一行悬停、选中或是键盘当前行时隐去。preview 默认画，fixed 默认不画 |
-| `rowHeight` | `number` | — | 行本体高，默认 72；上下各留 2 的行间隔。preview 布局只用它估算滚动位置 |
-| `active` | `Signal<number \| null>` | — | 键盘光标（↑↓ 移动的那一行），可与表格视图共用一份；opened 变了光标也跟过去 |
-| `opened` | `number \| null` | — | 正打开（右栏正显示）的那一行：selected 底；非空时 ↑↓ 换行也换打开的那条 |
-| `checked` | `(item: T, index: number) => boolean` | — | 勾选模式：给了就用它决定 selected，不再看 opened，右键菜单也不出 |
-| `onOpen` | `(item: T, index: number, enter: boolean) => void` | — | 单击、⏎（enter 为 true），以及 opened 非空时 ↑↓ 换行 |
-| `onContextMenu` | `(item: T, index: number, at: { x: number; y: number }) => void` | — |  |
-| `onLoadMore` | `() => void` | — | 滚到底附近，或键盘光标、打开的行走到离末尾 20 行以内时（hasMore 为 true）调用 |
-| `hasMore` | `boolean` | — |  |
-| `onMovePastEnd` | `() => void` | — | ↓ 已在最后一行还往下按：不自动追加、靠「加载更多」翻页的列表在这里取下一页，回来后把 opened 换到新页第一条 |
-| `footer` | `JSX.Element` | — | 列表末尾跟着滚动的内容：「加载更多」、加载下一页的骨架、失败重试 |
-| `hidden` | `boolean` | — | 列表收起看不见：不跟着 opened 滚动；展开时滚到打开的那条 |
-| `keyboard` | `boolean` | — | false 时不接 ↑↓ ⏎（例如被抽屉盖住）；弹出菜单、窗口不在前台时也不接 |
-| `keyScope` | `'focus' \| 'page'` | — | ↑↓ ⏎ 在哪儿生效。focus（默认）：焦点在列表的行上才接，同页放几个列表互不抢键； page：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
-| `selectOnPress` | `boolean` | — | 点行即选中、旁边打开详情：不画按下底（ListRow selectOnPress） |
-| `handle` | `(handle: SectionListHandle) => void` | — |  |
-| `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
-| `class` | `string` | — |  |
+| `items` * | `readonly T[]` | — | All the data, in display order. When appending the next batch, keep the original objects so rows already drawn are not redrawn. |
+| `rowKey` | `(item: T) => string \| number` | — | Identifies a record. After the data changes, the current row uses it to find the same record again and the focus stays on that row. Defaults to the record’s id field; records without one need it, or no row is current after a background refresh. |
+| `renderRow` * | `(item: T, index: number) => SectionListRow` | — | Draws one item as one row. Called only when scrolled near it. |
+| `section` | `(item: T) => string \| undefined` | — | Inserts a sticky group header wherever adjacent items differ in value (grouping by day: Today / Yesterday / Sunday, December 14). Without it there are no groups. |
+| `layout` | `'fixed' \| 'preview'` | `'fixed'` | `fixed` is rows of equal height, inset 8 on each side. `preview` is preview rows that grow with their content (ListPreview), inset 12 on each side, with dividers between rows. |
+| `dividers` | `boolean` | — | Dividers between rows (also one between a group header and its first row). Hidden when either neighboring row is hovered, selected or the current keyboard row. Drawn by default in preview, not in fixed. |
+| `rowHeight` | `number` | `72` | Height of the row itself, with 2 of row spacing above and below. The preview layout uses it only to estimate the scroll position. |
+| `active` | `Signal<number \| null>` | — | Keyboard cursor (the row moved with ↑↓). It can be shared with a table view, and the cursor follows when opened changes. When `keyScope` is focus, its faint fill is not drawn while focus is outside the list; the position is still remembered. |
+| `opened` | `number \| null` | — | The row that is open (shown in the right panel): selected fill. When not empty, moving with ↑↓ also switches the open row. |
+| `checked` | `(item: T, index: number) => boolean` | — | Check mode: when given, it decides selected, opened is no longer considered and the context menu does not appear. |
+| `onOpen` | `(item: T, index: number, enter: boolean) => void` | — | Single click, ⏎ (enter is true), and moving rows with ↑↓ when opened is not empty. |
+| `onContextMenu` | `(item: T, index: number, at: { x: number; y: number }) => void` | — | Right-click or Shift+F10. `at` is where to open the menu (window coordinates). Not fired in check mode. |
+| `onLoadMore` | `() => void` | — | Called (when hasMore is true) on scrolling near the bottom, or when the keyboard cursor or the open row comes within 20 rows of the end. |
+| `hasMore` | `boolean` | — | Whether there is more. When there is not, `onLoadMore` is no longer called. |
+| `onMovePastStart` | `() => void` | — | ↑ pressed again on the first row: with a search field above the list, give the focus back to it here. |
+| `onMovePastEnd` | `() => void` | — | ↓ pressed again on the last row: a list that does not append automatically and pages with “Load more” fetches the next page here, then switches opened to the first item of the new page. |
+| `footer` | `JSX.Element` | — | Content at the end of the list that scrolls with it: “Load more”, the skeleton for loading the next page, retry after failure. |
+| `hidden` | `boolean` | — | The list is collapsed and out of sight: it does not scroll to follow opened. On expanding, it scrolls to the open row. |
+| `keyboard` | `boolean` | `true` | When false, ↑↓ ⏎ Home End are not handled (for example when covered by a drawer). They are also not handled while a popup menu is open or the window is not in front. |
+| `keyScope` | `'focus' \| 'page'` | `'focus'` | Where ↑↓ ⏎ Home End work. `focus`: only when focus is on a row of the list, so several lists on one page do not compete for keys. `page`: anywhere on the page unless text is being edited, for a page with this one main list and its detail in the right panel (record pages, mail). |
+| `selectOnPress` | `boolean` | — | Deprecated. |
+| `handle` | `(handle: SectionListHandle) => void` | — | Receives a few actions: scroll to a row, give focus to a row, go back to the top. |
+| `testID` | `string` | — | Rows are `${testID}-row-${index}`, group headers `${testID}-section-${label}`, the currently pinned group header `${testID}-pinned-section`, the divider above a row `${testID}-divider-${index}` and the scroll area `${testID}-scroll`. |
+| `class` | `string` | — | Layout classes for the scroll area. |
 
 \* required
 
@@ -778,15 +866,15 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `action` * | `JSX.Element` | — | 行尾的独立操作（删除、移除）：一般是 `IconButton size="xs"`；和行本体并排，不套在行按钮里 |
-| `size` | `'sm' \| 'lg' \| 'md'` | `'sm'` | 按控件档位命名（component-standard §2）：sm 28、12pt（浮层里的紧凑列表，默认）；lg 36、13pt（同 ListRow 单行）。 `'md'` 是 lg 的旧名（已弃用，改用 lg），仍可用、效果相同 |
-| `selected` | `boolean` | — |  |
-| `disabled` | `boolean` | — |  |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — | 根节点的布局类 |
+| `title` * | `string` | — | Title, on one line. Truncates when it doesn’t fit, and shows in full on hover. |
+| `onPress` * | `() => void` | — | Called on pressing the row, or Space or Enter on it (end-of-row action excluded). |
+| `action` * | `JSX.Element` | — | Separate action at the end of the row (delete, remove): usually `IconButton size="xs"`, with the row named in its accessible name (“Delete active sessions”). It sits beside the row body, not inside the row button. |
+| `size` | `'sm' \| 'lg' \| 'md'` | `'sm'` | Named after the control sizes: sm is 28 with 12 pt text (compact lists in popovers, the default); lg is 36 with 13 pt (same as a single-line ListRow). `'md'` is the old name of lg (deprecated, use lg); it still works and has the same effect. |
+| `selected` | `boolean` | — | The item in use now: selected-tint fill, announced as “Selected”. |
+| `disabled` | `boolean` | — | Can’t be pressed: the title fades to 40% and leaves the Tab order. The end-of-row action follows its own disabled. |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the title is read. |
+| `testID` | `string` | — | Test identifier for the row body (which takes presses, screen reader and focus). |
+| `class` | `string` | — | Layout classes for the outer wrapper of the row. They don’t change colors. |
 
 \* required
 
@@ -794,20 +882,23 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `options` * | `readonly ChoiceListOption[]` | — |  |
-| `value` * | `readonly string[]` | — |  |
-| `onChange` * | `(value: string[]) => void` | — |  |
-| `mode` | `'single' \| 'multiple' \| 'tags'` | — | single 单选、multiple 多选、tags 多选并显示已选标签。默认 single。 |
-| `fallbackNames` | `Readonly<Record<string, string>>` | — |  |
-| `placeholder` * | `string` | — |  |
-| `emptyText` * | `string` | — |  |
-| `loadingText` | `string` | — |  |
-| `disabledText` | `string` | — |  |
-| `heading` | `string` | — |  |
-| `invalid` | `boolean` | — |  |
-| `height` | `number` | `220` |  |
-| `limit` | `number` | — |  |
-| `testID` | `string` | — |  |
+| `options` * | `readonly ChoiceListOption[]` | — | Candidates, in the order given. |
+| `value` * | `readonly string[]` | — | Selected values, kept by the caller. Single selection also uses an array, with at most one value. |
+| `onChange` * | `(value: string[]) => void` | — | Called when an item is pressed or a tag is removed, with the whole new set of values. |
+| `mode` | `'single' \| 'multiple' \| 'tags'` | `'single'` | single: pressing a row replaces the choice with it. multiple: add or remove row by row, with a checkbox on the left. tags: each row has a checkbox, and the selected ones are listed below as removable tags. |
+| `fallbackNames` | `Readonly<Record<string, string>>` | — | Names for values that are selected but not in options (an agent who has left), keyed by value. When there is none, value is shown. |
+| `placeholder` * | `string` | — | Gray text in the search field that says what to search for (“Search agents”). |
+| `accessibilityLabel` | `string` | — | Accessible name of the search field. When omitted it reads the label of the surrounding `Field`, and otherwise it is “Search” (the placeholder does not count as a name). |
+| `emptyText` * | `string` | — | Sentence shown when there are no items or nothing matches the search. |
+| `loading` | `boolean` | — | The candidates have not arrived yet: draws a few gray bars and the screen reader says busy. When there are already candidates, they are shown as usual. |
+| `loadingText` | `string` | — | Deprecated. Use `loading`. |
+| `disabledText` | `string` | — | Reason written at the end of a row that cannot be selected (“Already in list”), two or three words. Not shown in tags mode. |
+| `heading` | `string` | — | A line of small text between the search field and the list (“All agents”). |
+| `invalid` | `boolean` | — | The choice is wrong: the outer border turns red. Write how to fix it in the error of the surrounding `Field`. |
+| `height` | `number` | `220` | Height of the list (pt), not counting the search field and tags. |
+| `limit` | `number` | — | Maximum number of items listed; the rest are found by searching. Without it all are listed. |
+| `class` | `string` | — | Layout classes (width, margin, flex). |
+| `testID` | `string` | — | Test identifier, placed on the outermost layer. The search field is `${testID}-search`, rows are `${testID}-item-value`, in tags mode they are `${testID}-option-value` and `${testID}-tag-value`, and the gray bars are `${testID}-loading`. |
 
 \* required
 
@@ -815,14 +906,15 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `testID` | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `expanded` | `boolean` | — |  |
-| `class` | `string` | — | 外层（48 点击区）在父级里的布局，如撑满所在行（`flex-1 min-w-0`）；不改底色与按下态 |
-| `contentClass` | `string` | `'px-1 items-center justify-center'` | 内层（按下底包住的图形）的排法，给了就替换默认的 `px-1 items-center justify-center`：头像加两行字的标题区写 `self-stretch flex-row items-center gap-2 px-1` |
-| `children` * | `JSX.Element` | — |  |
+| `accessibilityLabel` | `string` | — | Accessible name, required. When the graphic already contains text, write the same words. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `onPress` * | `() => void` | — | Called on tap. |
+| `testID` | `string` | — | testID of the root of the press area. |
+| `disabled` | `boolean` | — | Not pressable: the graphic fades to 40% and the screen reader says disabled. |
+| `expanded` | `boolean` | — | Whether the panel it opens is open, announced by the screen reader. Omit it when it does not control expanding. |
+| `class` | `string` | — | Layout of the outer layer (the 48 press area) in its parent, such as filling the row (`flex-1 min-w-0`). It does not change the fill or pressed state. |
+| `contentClass` | `string` | `'px-1 items-center justify-center'` | Arrangement of the inner layer (the graphic wrapped by the pressed fill). When given, it replaces the default `px-1 items-center justify-center`: for a header area with an avatar and two lines of text write `self-stretch flex-row items-center gap-2 px-1`. |
+| `children` * | `JSX.Element` | — | Icon, text or avatar. |
 
 \* required
 
@@ -830,11 +922,13 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` | `string` | — |  |
-| `title` | `PartedText` | — |  |
-| `hint` | `string` | — |  |
-| `plain` | `boolean` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `title` | `PartedText` | — | Group title. For several parts pass an array (“Notes”, “3 items”), and a separator dot is drawn between parts. |
+| `hint` | `string` | — | Explanation under the group, a sentence or two. |
+| `variant` | `'inset' \| 'plain'` | `'inset'；在 TouchSheet 里是 'plain'，直接铺在面板材质上` | inset is a rounded block inset on both sides (iOS inset grouped). plain spans the full width, with no inset and no rounded corners. |
+| `plain` | `boolean` | — | Deprecated. Use `variant="plain"`. |
+| `children` | `JSX.Element` | — | A group of TouchRow. |
+| `testID` | `string` | — | Test identifier for the root. The rounded block is `${testID}-body`. |
+| `class` | `string` | — | Layout classes for the root (margin, width). They don’t change colors. |
 
 \* required
 
@@ -842,24 +936,26 @@ export function ListFixedHeight() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` | `string` | — |  |
-| `label` | `string` | — | 标题；给了 content 时可省 |
-| `description` | `string` | — | 标题下面的说明或所属路径。长文字换行，整行随内容增高。 |
-| `leading` | `JSX.Element` | — | 行首（色点、图标），宽度由调用方给 |
-| `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） |
-| `detailClass` | `string` | `'text-muted-foreground'` | 行尾值的文字颜色类 |
-| `trailing` | `JSX.Element` | — | 行尾自定义内容（开关） |
-| `checked` | `boolean` | — | 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" |
-| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` | 勾选行的读屏角色 |
-| `chevron` | `boolean` | — | 进入下一级：右侧箭头 |
-| `destructive` | `boolean` | — |  |
-| `disabled` | `boolean` | — |  |
-| `onPress` | `() => void` | — |  |
-| `onLongPress` | `() => void` | — | 长按（LongPressMenu 的 children 写成函数时拿到的 openMenu）：行自己接点按，外层收不到长按，要交给行 |
-| `pressedByParent` | `boolean` | — | 点按由外层接（MenuTrigger 加 `group` 和 `touchSeparator()`）：分隔线由外层画，按下高亮跟外层走，仍铺满整宽 |
-| `content` | `JSX.Element` | — | 复合内容，替换标题与说明那一列（记录卡、小记、字段名 + 值）：上下各 12，宽度占满，行首、行尾、箭头照常。 内容自己排版，字号走 TEXT_SIZE；读屏名用 accessibilityLabel 给，不给就念内容里的文字。 |
-| `accessibilityLabel` | `string` | — |  |
-| `separatorByParent` | `boolean` | — | 分隔线与左缩进由外层负责：行被 LongPressMenu 这类包裹层包着时，外层带 `touchSeparator()` 画线并吃掉左 16，行不再画线。 行被包住后永远是包裹层的唯一子元素，自己画的线会被 `last:pb-0` 吃掉，所以必须交给外层。直接放在 TouchGroup 里的行不要传。 |
+| `testID` | `string` | — | Test identifier for the whole row (which takes presses, screen reader and focus). In multiple-choice rows the box on the left is `${testID}-box`. |
+| `class` | `string` | — | Layout classes for the root. They don’t change colors. When the row draws its own divider, the root is the layer that wraps the row. |
+| `label` | `string` | — | Title. Optional when content is given. |
+| `description` | `string` | — | Description or parent path under the title. Long text wraps and the row grows with it. |
+| `leading` | `JSX.Element` | — | Start of the row (color dot, icon). The caller sets the width. |
+| `detail` | `string` | — | Detail text at the end of the row (current value, number handled), in gray. Same size as the title (the iOS Settings convention, same as the value of TouchValueRow). |
+| `detailTone` | `'neutral' \| 'warning' \| 'destructive'` | `'neutral'` | Color of the detail text at the end of the row, for status only: warning is nearly full or full, destructive is failed or overdue. |
+| `detailClass` | `string` | — | Deprecated. Use `detailTone`. |
+| `trailing` | `JSX.Element` | — | Custom content at the end of the row (a switch). |
+| `checked` | `boolean` | — | Whether the row is selected. A single-choice row shows a check mark at the end when selected; a multiple-choice row (`checkRole="checkbox"`) has a box on the left, drawn on unselected rows too. |
+| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` | Pick one or several: radio puts a check mark at the end, checkbox puts a box on the left. The screen reader announces the row the same way. |
+| `chevron` | `boolean` | — | Leads to the next level: a right arrow. |
+| `destructive` | `boolean` | — | Destructive action (sign out, delete): the title is in the destructive color and centered. |
+| `disabled` | `boolean` | — | Can’t be pressed: the content fades to 40%; the card fill doesn’t fade. |
+| `onPress` | `() => void` | — | Press on the whole row. Without it the row only shows information. |
+| `onLongPress` | `() => void` | — | Long press (the openMenu you get when the children of LongPressMenu is a function): the row handles presses itself, so an outer layer never sees the long press and it has to be passed to the row. |
+| `pressedByParent` | `boolean` | — | Presses are handled by the outer layer (MenuTrigger with `group` and `touchSeparator()`): the outer layer draws the divider, and the pressed highlight follows it and still spans the full width. |
+| `content` | `JSX.Element` | — | Composite content that replaces the title and description column (record card, note, field name + value): 12 above and below, full width, with the start, end and chevron as usual. The content lays itself out, with font sizes from TEXT_SIZE. Give the accessible name through accessibilityLabel; without it the text in the content is read. |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it the title and description are read. |
+| `separatorByParent` | `boolean` | — | The outer layer handles the divider and left indent: when the row is wrapped by something like LongPressMenu, the outer layer uses `touchSeparator()` to draw the line and take up the 16 on the left, and the row draws no line. A wrapped row is always the only child of the wrapper, so a line it drew itself would be removed by `last:pb-0`, which is why it must be left to the outer layer. Don’t pass it on rows placed directly in TouchGroup. |
 
 \* required
 

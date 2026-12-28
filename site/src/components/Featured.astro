@@ -1,26 +1,29 @@
 ---
-import galleryData from '../../../docs/gallery.json'
+import { boardColors, boardKpis, boardReading, boardWords, channelColors, days, hours, story, target, type Palette } from '../../../docs/dashboard'
 import { palettes, swatches } from '../../scripts/site-tokens.mjs'
 import { language } from '../language'
-import SepDot from './SepDot.astro'
 import '../styles/featured.css'
-const { en, url, t } = language(Astro.locals.starlightRoute.lang)
+const { url, t } = language(Astro.locals.starlightRoute.lang)
 const icons = import.meta.glob<string>('../../../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true })
 const glyph = (name: string) => icons[`../../../assets/icons/${name}.svg`]
-const example = (key: string, zh: string, english: string) => url('components/' + key) + '#' + encodeURIComponent(en ? english : zh)
-const { series, rates } = galleryData
-const step = 440 / (series.length - 1)
-const points = series.map((value, i) => ({
-  x: step * i, y: 167 - .41 * value, value, hour: String(i).padStart(2, '0') + ':00',
-  solved: Math.round(value * rates[i]! / 100), rate: rates[i]!,
-}))
-const trail = points.map(({ x, y }, i) => i
-  ? `C${x - step / 2} ${points[i - 1]!.y},${x - step / 2} ${y},${x} ${y}` : `M${x} ${y}`).join(' ')
-const active = 15
-const selected = points[active]!
-const play = t('播放演示', 'Play demo', 'デモを再生', '播放示範')
-const pause = t('暂停演示', 'Pause demo', 'デモを一時停止', '暫停示範')
-const colors = swatches()
+const words = boardWords(t)
+const now = boardReading(0, story.rest, words)
+
+// 渠道和看板的颜色按色板、深浅写成变量，选择器和 tokens.generated.css 一样：没有 data-theme 时是深色，默认色板也挂在 :root 上
+const css = palettes.map(({ key }, index) => {
+  const own = `:is(:root, .feature-stage)[data-palette='${key}']`
+  const rule = (scheme: 'dark' | 'light') => {
+    const state = scheme === 'light' ? `[data-theme='light']` : `:not([data-theme='light'])`
+    const vars = [
+      ...channelColors[key as Palette][scheme].map((color, i) => `--c${i + 1}:${color}`),
+      ...Object.entries(boardColors[scheme]).map(([name, color]) => `--board-${name}:${color}`),
+    ]
+    return `${index ? '' : `:root${state}, `}${own}${state}{${vars.join(';')}}`
+  }
+  return rule('dark') + rule('light')
+}).join('')
+
+const light = swatches()
 const names: Record<string, string> = { whale: 'バイオレット', neutral: 'ニュートラル', olo: 'ティール', amber: 'アンバー' }
 const shapes = [
   ['square', t('直角', 'Square corners', '直角', '直角')],
@@ -31,95 +34,61 @@ const schemes = [
   ['light', 'sun', t('浅色预览', 'Light preview', 'ライトで表示', '淺色預覽')],
   ['dark', 'moon', t('深色预览', 'Dark preview', 'ダークで表示', '深色預覽')],
 ] as const
-const instructions = t('按小时查看会话量', 'Conversations by hour', '時間ごとの会話数', '按小時查看對話量')
-const rate = t('解决率', 'Resolution rate', '解決率', '解決率')
-const pending = t('待跟进', 'Needs follow-up', '要フォロー', '待跟進')
 ---
-<section class="home-featured" aria-labelledby="featured-title">
+<style is:inline set:html={css}></style>
+<section class="home-featured not-content" aria-labelledby="featured-title">
   <header class="home-section-head">
-    <h2 id="featured-title">{t('精选组件', 'Featured components', 'ピックアップ', '精選元件')}</h2>
-    <a href={url('components')}>{t('全部组件', 'Browse components', '一覧を見る', '全部元件')} <span aria-hidden="true" set:html={glyph('arrow-right')} /></a>
+    <h2 id="featured-title">{words.board}</h2>
+    <span class="board-days" role="group" aria-label={words.day}>
+      {[words.today, words.yesterday].map((label, day) => <button type="button" data-day={day} aria-pressed={day ? 'false' : 'true'}>{label}</button>)}
+    </span>
+    <a href={url('components') + '#' + encodeURIComponent('图表')}>{words.all} <span aria-hidden="true" set:html={glyph('arrow-right')} /></a>
   </header>
   <div class="feature-stage" data-shape="rounded">
-    <svg class="feature-silk" viewBox="0 0 1200 416" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="silk" x1="0" y1=".2" x2=".12" y2=".85">
-          <stop stop-color="var(--pearl-1)" stop-opacity=".42" />
-          <stop offset=".42" stop-color="var(--n-brand)" stop-opacity=".28" />
-          <stop offset="1" stop-color="var(--n-brand)" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="satin" x1="0" y1=".4" x2=".82" y2="0">
-          <stop stop-color="var(--surface)" stop-opacity=".66" />
-          <stop offset=".45" stop-color="var(--pearl-1)" stop-opacity=".28" />
-          <stop offset="1" stop-color="var(--pearl-2)" stop-opacity=".3" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#silk)" d="M-40 40C240 450 490 240 790 70S1120 -70 1240 -80V460H-40Z" />
-      <path fill="url(#satin)" d="M-40 430C320 460 334 -214 947 112Q1100 196 1240 152V450H-40Z" />
-      <path fill="url(#silk)" d="M-40 380C430 -180 398 680 1240 88V470H-40Z" />
-    </svg>
-    <div class="feature-composition">
-      <div class="feature-panel feature-chart">
-        <div class="chart-head">
-          <strong>{t('会话量', 'Conversations', '会話数', '對話量')}</strong>
-          <a href={example('charts', '折线--面积图', 'line--area-chart')}>LineChart <span aria-hidden="true" set:html={glyph('external-link')} /></a>
-        </div>
-        <div class="chart-total"><b data-volume>{selected.value}</b><span>{t('今日', 'Today', '本日', '今日')}<SepDot /><span data-hour>{selected.hour}</span></span></div>
-        <svg class="volume-plot" viewBox="0 0 440 170" tabindex="0" role="slider" aria-label={instructions} aria-valuemin="0" aria-valuemax="23"
-          aria-valuenow={active} aria-valuetext={selected.hour + ', ' + selected.value} data-points={JSON.stringify(points)}>
-          <defs>
-            <linearGradient id="plot-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="var(--n-brand)" stop-opacity=".26" /><stop offset="1" stop-color="var(--n-brand)" stop-opacity=".01" />
-            </linearGradient>
-          </defs>
-          <g stroke="var(--line)" stroke-dasharray="3 4">
-            {[36,78,120,162].map(y => <path d={`M0 ${y}H440`} />)}
-          </g>
-          <path d={trail + 'V164H0Z'} fill="url(#plot-fill)" />
-          <path d={trail} fill="none" stroke="var(--n-brand)" stroke-width="2.5" stroke-linejoin="round" />
-          <g class="plot-point" transform={`translate(${selected.x} ${selected.y})`}>
-            <path d={`M0 0V${163 - selected.y}`} stroke="var(--n-brand)" stroke-dasharray="3 4" opacity=".7" />
-            <circle r="9" fill="var(--n-brand)" opacity=".18" />
-            <circle r="5" fill="var(--n-brand)" stroke="var(--surface)" stroke-width="2" />
-            <path class="plot-pointer" d="M4 4l4 19 4-6 5 8 3-2-5-8 7-1z" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round" />
-            <g class="plot-readout">
-              <rect x="-45" y="-38" width="90" height="26" rx="7" fill="var(--ink)" />
-              <text x="-36" y="-20.5" font-size="12" fill="var(--surface)">{selected.hour}</text>
-              <text x="36" y="-20.5" font-size="13" text-anchor="end" font-weight="600" fill="var(--surface)">{selected.value}</text>
-            </g>
-          </g>
-        </svg>
-        <div class="chart-axis" aria-hidden="true">{['00:00', '06:00', '12:00', '18:00', '23:00'].map(time => <span>{time}</span>)}</div>
+    <div class="board">
+      <div class="board-kpis">
+        {boardKpis(0, words).map(({ key, label, value, than }) => <div class="board-kpi" data-kpi={key}>
+          <span class="board-label">{label}</span>
+          <p><b>{value}</b><span class="board-than">{than}</span>{key === 'volume' && <span class="board-spark" aria-hidden="true"></span>}</p>
+        </div>)}
       </div>
-      <a class="feature-panel feature-team" title="Avatar" href={url('components/avatar')} aria-label={t('查看头像组件', 'View Avatar', 'Avatar を見る', '查看頭像元件')}>
-        <span class="agent-faces" aria-hidden="true">{['M', 'Y', 'A'].map(name => <span>{name}</span>)}</span>
-        <span><strong>{t('接待小组', 'Support team', 'サポート', '客服小組')}</strong>
-          <span class="feature-detail">{t('3 人在线', '3 online', '3 人オンライン', '3 人在線')}</span></span>
-      </a>
-      <a class="feature-panel feature-rate" title="ProgressRing" href={example('charts', '进度环', 'progress-ring')} aria-label={rate + t('，', ', ', '、', '，') + 'ProgressRing'}>
-        <svg viewBox="0 0 68 68" aria-hidden="true">
-          <g transform="rotate(-90 34 34)" stroke-width="6" fill="none">
-            <circle cx="34" cy="34" r="30" stroke="var(--n-fill-strong)" />
-            <circle cx="34" cy="34" r="30" pathLength="100" stroke-linecap="round" stroke="var(--n-success)" stroke-dasharray={selected.rate + ' 100'} />
-          </g>
-          <text x="34" y="39" font-size="15" text-anchor="middle" font-weight="600" fill="currentColor">{selected.rate}%</text>
-        </svg>
-        <span><strong>{rate}</strong><span class="feature-detail" data-ratio>{selected.solved} / {selected.value}</span></span>
-      </a>
-      <a class="feature-panel feature-insight" title="Shimmer" href={example('motion', '流光-shimmer', 'shimmer')} aria-label={pending + t('，', ', ', '、', '，') + 'Shimmer'}>
-        <strong><span aria-hidden="true" set:html={glyph('sparkles')} /><span class="insight-text">{t('AI 会话摘要', 'AI summary', 'AI による要約', 'AI 對話摘要')}</span></strong>
-        <span class="insight-bars" aria-hidden="true">
-          {points.map(({ value, solved }, i) => <i data-active={i === active || undefined} style={`height:${(value - solved) / .7}%`} />)}
-        </span>
-        <span class="insight-value"><span>{pending}</span><b>{selected.value - selected.solved}</b></span>
-      </a>
+      <div class="board-main">
+        <header>
+          <h3>{words.trend}</h3>
+          <ul class="board-axes">
+            <li><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 12V7h2.6v5zM4.7 12V1h2.6v11zM8.4 12V4.5H11V12z" /></svg>{words.leftAxis}</li>
+            <li><i class="board-line"></i>{words.rightAxis}</li>
+            <li class="board-goal-key"><i class="board-dash"></i>{words.goal}</li>
+          </ul>
+        </header>
+        <div class="board-plot" tabindex="0" role="slider" aria-label={words.trendLabel} aria-valuemin="0" aria-valuemax={hours.length - 1} aria-valuenow={story.rest}></div>
+        <div class="board-read" aria-hidden="true">
+          <div class="board-now"><span data-read="hour">{now.hour}</span><p><b data-read="total">{now.total}</b> {words.chats}</p></div>
+          <div class="board-channels">
+            {words.channels.map((name, i) => <p><span><i style={`--c:var(--c${i + 1})`}></i>{name}</span><b data-read="channel">{now.channels[i]}</b></p>)}
+          </div>
+          <div class="board-score"><p>{words.score}<b data-read="score">{now.score}%</b></p><span data-read="gap" data-miss={now.miss || undefined}>{now.gap}</span></div>
+        </div>
+      </div>
+      <div class="board-side">
+        <section class="board-mix"><header><h3>{words.mix}</h3><span>{words.allDay}</span></header><div class="board-donut" role="img" aria-label={words.mix}></div></section>
+        <section class="board-rank">
+          <header><h3>{words.ranking}</h3><span>{words.allDay}</span></header>
+          <ol style={`--goal:${target / 100}`}>
+            {days[0].ranking.map(({ name, value }, place) => <li data-agent={name} data-miss={value < target || undefined} style={`--place:${place};--fill:${value / 100}`}>
+              <span>{name}</span><i><i></i></i><b aria-hidden="true">▼</b><strong>{value}%</strong><span class="sr-only">{value < target && words.below}</span>
+            </li>)}
+            <li class="board-goal" aria-hidden="true"><span>{words.goal}</span></li>
+          </ol>
+        </section>
+      </div>
     </div>
     <div class="feature-dock" role="group" aria-label={t('演示外观与播放', 'Demo appearance and playback', 'デモの外観と再生', '示範外觀及播放')} hidden>
       <div class="dock-group">
-        {palettes.map(({ key, zh, en }) => {
+        {palettes.map(({ key, theme, zh, en }) => {
           const label = t(zh, en, names[key]!, zh)
           return <button type="button" data-color={key} aria-label={label} title={label}>
-            <span class="dock-color" style={'--swatch:' + colors[key]}></span>
+            <span class="dock-color" style={`--swatch:${light[key]};--swatch-dark:${theme.cssVars.dark.brand}`}></span>
           </button>
         })}
       </div>
@@ -134,7 +103,7 @@ const pending = t('待跟进', 'Needs follow-up', '要フォロー', '待跟進'
         </button>)}
       </div>
       <div class="dock-group">
-        <button class="feature-play" type="button" data-play={play} data-pause={pause} aria-label={play} title={play}>
+        <button class="feature-play" type="button" data-enabled="false" aria-label={words.play} title={words.play}>
           <span aria-hidden="true" set:html={glyph('play')} /><span aria-hidden="true" set:html={glyph('pause')} />
         </button>
       </div>

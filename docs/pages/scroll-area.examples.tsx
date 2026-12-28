@@ -28,8 +28,9 @@ export function ScrollAreaUsage() {
     <View class={`${TOUCH ? 'w-full' : 'w-65 max-w-full'} gap-2`}>
       <CheckRow testID="demo-scroll-fade" checked={fade()} onChange={(checked) => fade.set(checked)}
         label={tx('显示边缘渐隐', 'Fade scrollable edges', '端をフェード表示', '顯示邊緣漸隱')} />
-      <View class={TOUCH ? 'h-45' : 'h-45 rounded-lg border border-border'}>
-        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel={tx('咨询主题', 'Inquiry topics', '問い合わせのテーマ', '諮詢主題')} class="flex-1">
+      {/* 高度停在一行中间，最后一行露一半，看得出下面还有 */}
+      <View class={TOUCH ? 'h-45' : 'h-47.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scrollarea-v" fade={fade()} focusable accessibilityLabel={tx('咨询主题', 'Inquiry topics', '問い合わせのテーマ', '諮詢主題')} class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
           <View class="p-3 gap-2">
             {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
           </View>
@@ -45,12 +46,15 @@ const transcript = () => [
   tx('客户：收款银行是汇丰，会不会更慢？', 'Customer: The receiving bank is HSBC. Will it take longer?', '顧客：受取銀行は HSBC ですが、もっと遅くなりますか？', '客戶：收款銀行是匯豐，會不會更慢？'),
   tx('坐席：汇丰通常在 2 个工作日内入账；如果周四还没收到，请把银行流水截图发给我，我为您提交加急工单。', 'Agent: HSBC usually credits within 2 business days; if it hasn’t arrived by Thursday, send me a screenshot of your bank statement and I’ll file an urgent ticket for you.', 'エージェント：HSBC は通常 2 営業日以内に入金されます。木曜までに届かなければ、銀行明細のスクリーンショットを送ってください。至急のチケットを起票します。', '坐席：匯豐通常在 2 個工作日內入賬；如果週四還沒收到，請把銀行流水截圖發給我，我為您提交加急工單。'),
   tx('客户：好的，谢谢。', 'Customer: OK, thanks.', '顧客：わかりました、ありがとうございます。', '客戶：好的，謝謝。'),
+  tx('坐席：不客气。另外提醒您，收款账户的姓名要和开户姓名一致，否则银行会退回。', 'Agent: You’re welcome. One more thing: the name on the receiving account must match your account name, or the bank will return the funds.', 'エージェント：どういたしまして。受取口座の名義は口座名義と一致している必要があります。異なる場合は銀行から返金されます。', '坐席：不客氣。另外提醒您，收款賬戶的姓名要和開戶姓名一致，否則銀行會退回。'),
+  tx('客户：姓名是一致的。', 'Customer: The names match.', '顧客：名義は一致しています。', '客戶：姓名是一致的。'),
+  tx('坐席：好的，那请留意到账短信。', 'Agent: Great. Watch for the credit notification.', 'エージェント：では、入金通知をお待ちください。', '坐席：好的，那請留意到賬短信。'),
 ]
 
 export function ScrollAreaPlain() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'} h-40`}>
-      <ScrollArea focusable accessibilityLabel={tx('通话转写', 'Call transcript', '通話の文字起こし', '通話轉寫')} class="flex-1">
+    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border'} h-44`}>
+      <ScrollArea testID="demo-transcript" focusable accessibilityLabel={tx('通话转写', 'Call transcript', '通話の文字起こし', '通話轉寫')} class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
         <View class="p-3 gap-2">
           {transcript().map((line) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{line}</Text>)}
         </View>
@@ -70,10 +74,39 @@ const replies = () => [
 
 export function ScrollAreaHorizontal() {
   return (
-    <View class={`${TOUCH ? 'w-full' : 'w-80 max-w-full rounded-lg border border-border'}`}>
-      <ScrollArea horizontal fade focusable accessibilityLabel={tx('快捷回复', 'Quick replies', 'クイック返信', '快捷回覆')} contentClass="flex-row gap-2 p-3">
+    <View class={TOUCH ? 'w-full' : 'w-80 max-w-full rounded-xl border border-border'}>
+      <ScrollArea horizontal fade focusable accessibilityLabel={tx('快捷回复', 'Quick replies', 'クイック返信', '快捷回覆')} class={TOUCH ? undefined : 'rounded-[13px]'} contentClass="flex-row gap-2 p-3">
         {replies().map((text) => <Tag variant="soft" label={text} />)}
       </ScrollArea>
+    </View>
+  )
+}
+
+export function ScrollAreaEdges() {
+  let list: ScrollRef | undefined
+  let placed = false
+  // 第一次排好就停到上次读到的地方，不带动画；之后不再动它
+  const place = () => {
+    if (placed) return
+    placed = true
+    list?.scrollTo({ y: 68, animated: false })
+  }
+  return (
+    <View class={TOUCH ? 'gap-4' : 'flex-row flex-wrap gap-4'}>
+      <View class={TOUCH ? 'h-42.5' : 'w-50 h-42.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scroll-middle" fade focusable accessibilityLabel={tx('上次读到的主题', 'Topics, where you left off', '前回の続きのテーマ', '上次讀到的主題')} scrollRef={(node) => { list = node }} onLayout={place} class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
+          <View class="p-3 gap-2">
+            {topics().map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
+      <View class={TOUCH ? 'h-42.5' : 'w-50 h-42.5 rounded-xl border border-border'}>
+        <ScrollArea testID="demo-scroll-fits" fade focusable accessibilityLabel={tx('常用主题', 'Common topics', 'よく使うテーマ', '常用主題')} class={TOUCH ? 'flex-1' : 'flex-1 rounded-[13px]'}>
+          <View class="p-3 gap-2">
+            {topics().slice(0, 4).map((topic) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{topic}</Text>)}
+          </View>
+        </ScrollArea>
+      </View>
     </View>
   )
 }
@@ -83,17 +116,19 @@ export function ScrollAreaOnScroll() {
   const offset = signal(0)
   return (
     <View class="w-65 max-w-full gap-2">
-      <View class="h-40 rounded-lg border border-border">
+      <View class="h-41.5 rounded-xl border border-border">
         <ScrollArea testID="demo-offset-list" focusable accessibilityLabel={tx('会话记录', 'Chat history', '会話記録', '會話記錄')} scrollRef={(node) => { scroll = node }}
-          scrollEventThrottle={50} fade class="flex-1" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
+          scrollEventThrottle={50} fade class="flex-1 rounded-[13px]" onScroll={(e) => offset.set(Math.round(e.offset.y))}>
           <View class="p-3 gap-2">
             {Array.from({ length: 20 }, (_, i) => <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('会话记录', 'Chat history', '会話記録', '會話記錄') + ' ' + (i + 1)}</Text>)}
           </View>
         </ScrollArea>
       </View>
-      <Button testID="demo-scroll-top" size="sm" onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
-        {tx('回到顶部', 'Back to top', '先頭に戻る', '返回頂部')}
-      </Button>
+      <View class="flex-row">
+        <Button testID="demo-scroll-top" size="sm" disabled={offset() <= 0} onPress={() => scroll?.scrollTo({ y: 0, animated: !reduceMotion() })}>
+          {tx('回到顶部', 'Back to top', '先頭に戻る', '返回頂部')}
+        </Button>
+      </View>
       <Text testID="demo-scroll-offset" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{offset() > 0 ? tx('已向下滚动', 'Scrolled down', '下にスクロール済み', '已向下捲動') + ` ${offset()}pt` : tx('在顶部', 'At the top', '先頭', '在頂部')}</Text>
     </View>
   )

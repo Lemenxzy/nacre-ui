@@ -1,6 +1,6 @@
 # PaneHeader
 
-> The title row at the top of a pane or panel: 48 tall, 13 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
+> The title row at the top of a pane or panel: 48 tall, 16 side insets, a 1pt line below; back on the left, title and secondary detail, actions and close on the right. Panes in the layout use pane (13pt), popovers and drawers use panel (16pt).
 
 Status: experimental, Components: PaneHeader, TitleSelect, PageIntro, PaneStack
 
@@ -12,7 +12,7 @@ import { PaneHeader, TitleSelect, PageIntro, PaneStack } from 'nacre-ui'
 
 ## Usage
 
-A pane in the layout (the right panel, the call info pane) uses the default pane: a 13pt medium title, the same size as body text. detail holds small elements such as a count; actions holds sm buttons.
+A pane in the layout (the right panel, the call info pane) uses the default pane: a 13pt semibold title, the same size as body text. detail holds small elements such as a count; actions holds sm buttons.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -22,7 +22,7 @@ import { Badge, Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -44,7 +44,7 @@ export function PaneHeaderUsage() {
         }
       />
       <If when={n() > 0}>
-        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground">Created {n()}</Text>
+        <Text testID="demo-pane-count" class="px-(--space-panel) pt-2 text-small text-muted-foreground tabular-nums">Created {n()}</Text>
       </If>
     </Frame>
   )
@@ -65,7 +65,7 @@ import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -119,17 +119,17 @@ export function PaneHeaderTitleSelect() {
 
 ### Popover panel
 
-size="panel": a 16pt medium title, matching the page title in the title bar. close adds the rightmost close button and tightens the right inset to 8; back with variant: "icon" shows only the arrow. Turn divider off when tabs follow directly or the list draws its own top line.
+size="panel": a 16pt semibold title, the same size as the page title in the title bar. close adds the rightmost close button and tightens the right inset to 8; back with variant: "icon" shows only the arrow. Turn divider off when tabs follow directly or the list draws its own top line.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import type { JSX } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
 import { Button, PaneHeader } from 'nacre-ui'
 
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -139,11 +139,16 @@ function Frame(props: { width?: number; children?: JSX.Element }) {
 export function PaneHeaderPanel() {
   const open = signal(true)
   const view = signal<'recent' | 'history'>('recent')
+  // 换上来的那颗接住键盘焦点：查看全部 ⇄ 返回，关闭 ⇄ 重新打开
+  let all: ViewRef | undefined
+  let back: ViewRef | undefined
+  let close: ViewRef | undefined
+  let reopen: ViewRef | undefined
   return (
     <If
       when={open()}
       else={
-        <Button testID="demo-panel-reopen" size="sm" variant="secondary" onPress={() => open.set(true)}>
+        <Button testID="demo-panel-reopen" size="sm" variant="secondary" viewRef={(node) => { reopen = node }} returnFocus={() => close} onPress={() => open.set(true)}>
           Reopen
         </Button>
       }
@@ -153,15 +158,15 @@ export function PaneHeaderPanel() {
           size="panel"
           testID="demo-panel"
           title="Downloads"
-          back={view() === 'history' ? { label: 'Back', variant: 'icon', onPress: () => view.set('recent') } : undefined}
+          back={view() === 'history' ? { label: 'Back', variant: 'icon', viewRef: (node) => { back = node }, returnFocus: () => all, onPress: () => view.set('recent') } : undefined}
           actions={
             <If when={view() === 'recent'}>
-              <Button testID="demo-panel-all" variant="ghost" size="xs" onPress={() => view.set('history')}>
+              <Button testID="demo-panel-all" variant="ghost" size="sm" viewRef={(node) => { all = node }} returnFocus={() => back} onPress={() => view.set('history')}>
                 View all
               </Button>
             </If>
           }
-          close={{ label: 'Close', onPress: () => open.set(false) }}
+          close={{ label: 'Close', viewRef: (node) => { close = node }, returnFocus: () => reopen, onPress: () => open.set(false) }}
         />
       </Frame>
     </If>
@@ -171,10 +176,11 @@ export function PaneHeaderPanel() {
 
 ### Back to the previous level
 
-In a stacked panel, Back shows the previous level’s title. When space runs out the back label truncates first, then detail, so the title and right-hand buttons stay visible; the full text is in the tooltip and screen reader name. DrawerHeader is built on PaneHeader this way.
+In a stacked panel, Back shows the previous level’s title. When space runs out the back label truncates first, then detail, so the title and right-hand buttons stay visible; hover a truncated label for the full text. DrawerHeader is built on PaneHeader this way.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, PaneHeader, Swap } from 'nacre-ui'
 
 export function PaneHeaderBack() {
@@ -185,18 +191,21 @@ export function PaneHeaderBack() {
     direction = to > level() ? 'forward' : 'back'
     level.set(to)
   }
+  // 换上来的那颗接住键盘焦点：打开工单 ⇄ 返回
+  let open: ViewRef | undefined
+  let back: ViewRef | undefined
   return (
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
       <Swap value={level()} motion={() => direction}>
         <PaneHeader
           size="panel"
           testID="demo-back"
           title={level() === 2 ? 'Complaint ticket' : 'Call details'}
           detail={level() === 2 ? 'CS-20261126-0042' : undefined}
-          back={level() === 2 ? { label: 'Back to Call details', onPress: () => go(1) } : undefined}
+          back={level() === 2 ? { label: 'Back to Call details', viewRef: (node) => { back = node }, returnFocus: () => open, onPress: () => go(1) } : undefined}
           actions={
             <If when={level() === 1}>
-              <Button testID="demo-back-open" size="xs" variant="ghost" onPress={() => go(2)}>
+              <Button testID="demo-back-open" size="sm" variant="ghost" viewRef={(node) => { open = node }} returnFocus={() => back} onPress={() => go(2)}>
                 Open ticket
               </Button>
             </If>
@@ -223,7 +232,7 @@ export function PaneStackUsage() {
   const items = ['Maintenance notice', 'Holiday rota']
   const open = signal<string | null>(null)
   return (
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
       <PaneStack
         testID="demo-stack"
         class="flex-1"
@@ -232,7 +241,8 @@ export function PaneStackUsage() {
         base={
           <View class="flex-1">
             <PaneHeader size="panel" testID="demo-stack-list" title="Notifications" />
-            <View class="p-1">
+            {/* 行自己左右各留 8：外面再留 8，行里的字和栏头标题在同一条竖线上 */}
+            <View class="p-2">
               {items.map((label, i) => (
                 <ListRow testID={`demo-stack-row-${i}`} onPress={() => open.set(label)} content={<Text class={`${TEXT_SIZE.body} text-foreground`}>{label}</Text>} />
               ))}
@@ -254,7 +264,7 @@ export function PaneStackUsage() {
 
 ### Page intro (PageIntro)
 
-For glance-first pages such as a dashboard: the first thing in the content is a 21pt title with a muted detail after it, aside on the right for freshness, and at most one line below (often StatStrip variant="inline"). No header bar, no divider, no card; working pages such as lists and details keep PaneHeader.
+For glance-first pages such as a dashboard: the first thing in the content is a 20pt title with a muted detail after it, aside on the right for freshness (a line of small text shares the title’s baseline), and at most one line below (often StatStrip variant="inline"). No header bar, no divider, no card; working pages such as lists and details keep PaneHeader.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -302,7 +312,7 @@ import { PaneHeader, SearchField } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-lg border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -334,6 +344,8 @@ export function PaneHeaderCustom() {
 - The title switch is a pop-up button named "what is chosen: current value" (Message source: Online messages) and reports whether it is expanded; menu items report the selected one.
 - Back and Close are buttons with screen reader names; an icon-only Back (variant: "icon") reads its label.
 - The title is a screen reader heading, level 2 by default (a pane); use level for another depth: the page title bar is 1, a section 3.
+- When PaneStack pushes a level, focus moves into it: to its first input, or to the level itself, where one Tab reaches Back. Going back returns focus to the row that opened it, or to the base when that row is gone.
+- If you change levels without PaneStack, name each other in returnFocus on Back and on the button that opens the level. For a panel that goes away when closed, set it in close.
 
 ## Do / Don’t
 
@@ -359,19 +371,19 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `leading` | `JSX.Element` | — | 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 |
-| `title` | `PartedText` | — | 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框） |
-| `size` | `PaneHeaderSize` | — |  |
-| `detail` | `PartedText \| number \| JSX.Element` | — | 标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） |
-| `copy` | `PaneHeaderCopy` | — | 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 |
-| `back` | `PaneHeaderBack` | — |  |
-| `actions` | `JSX.Element` | — | 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 |
-| `close` | `{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void }` | — | 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 |
-| `divider` | `boolean` | — | 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 |
-| `level` | `number` | `2` | 读屏标题层级：页面 1、栏 2、区块 3 |
-| `titleSelect` | `TitleSelectProps<string>` | — | 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。 只有一项可选时别给，用 title |
-| `children` | `JSX.Element` | — | 自定义标题区，替换 title 与 detail |
-| `testID` | `string` | — | 前缀：生成 `-bar`（整行）、`-return`、`-title`、`-detail`、`-close`；给了 titleSelect 时读屏标题是 `-heading` |
+| `leading` | `JSX.Element` | — | A separate control to the left of the title area, such as a button that expands or collapses a column. Use back to go back a level. |
+| `title` | `PartedText` | — | Title. Pass an array for several parts (“Conversation details”, “#9002”, “Nickname”); separator dots are drawn between parts. Without it children take the title area (the identity in a conversation header, the search box of a list column). |
+| `size` | `PaneHeaderSize` | `'pane'` | Title font size: pane 13 (a column in a layout), panel 16 (popovers and drawers). |
+| `detail` | `PartedText \| number \| JSX.Element` | — | Secondary information after the title: text, a number or an array of parts, muted with tabular numbers, truncated first when space runs short. It can also hold small elements such as a count (which shrink too). |
+| `copy` | `PaneHeaderCopy` | — | Make the title copyable: hovering reveals a copy icon after the title, and pressing the title copies value (such as a number); label says what is being copied. |
+| `back` | `PaneHeaderBack` | — | Go back a level. Without it there is no back button. |
+| `actions` | `JSX.Element` | — | Actions on the right. Place Button / IconButton at size sm. Use close for the close button instead of putting it here. |
+| `close` | `{ label: string; shortcut?: string; disabled?: boolean; onPress: () => void; viewRef?: (node: ViewRef) => void; returnFocus?: () => { focus(): void } \| undefined }` | — | Close button at the far right, with the right padding reduced to 8. shortcut is shown in the hover tooltip; the owning panel binds the key. |
+| `divider` | `boolean` | `true` | 1 pt divider at the bottom. Turn it off in a popover when tabs follow immediately or the content has its own top line. |
+| `level` | `number` | `2` | Screen reader heading level: page 1, column 2, section 3. |
+| `titleSelect` | `TitleSelectProps<string>` | — | The title is a switcher: when given, TitleSelect replaces title (“Online messages ⌄”) and switches the whole data set; detail still follows. Do not pass it when there is only one option; use title. |
+| `children` | `JSX.Element` | — | Custom title area, replacing title and detail. |
+| `testID` | `string` | — | Prefix: produces `-bar` (the whole row), `-return`, `-title`, `-detail` and `-close`. With titleSelect the screen reader heading is `-heading`. |
 
 \* required
 
@@ -379,13 +391,14 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `T` | — | 当前看的那一份数据 |
-| `options` * | `readonly TitleSelectOption<T>[]` | — | 可切换的数据源，至少两项；只有一项时调用方改用纯文字标题。 桌面按最长的一项给标题留宽（换值时箭头和计数不挪），所以名字要短到栏头放得下：留出的宽不会再收缩，太长会把计数和右侧按钮挤出栏外 |
-| `onChange` * | `(value: T) => void` | — | 选了另一项才调；选当前项只收起菜单 |
-| `accessibilityLabel` * | `string` | — | 选的是什么（「留言来源」「热线」），读屏读作「留言来源：在线留言」 |
-| `size` | `'pane' \| 'panel'` | `'pane'` | 标题字号：pane 13（栏头）、panel 16（浮层与抽屉的栏头） |
-| `testID` | `string` | — | 触发器；标题文字是 `${testID}-label`，菜单是 `${testID}-menu`，菜单行 `${testID}-menu-item-<n>` |
-| `class` | `string` | — | 布局逃生口（外边距、伸缩），不改颜色和字号 |
+| `value` * | `T` | — | The data set being viewed now. |
+| `options` * | `readonly TitleSelectOption<T>[]` | — | Data sources to switch between, at least two. With only one, the caller should use a plain text title. On desktop the title reserves width for the longest item (so the arrow and count don’t move when the value changes), so names must be short enough to fit in the pane header: the reserved width does not shrink, and too long a name pushes the count and the right-hand buttons out. |
+| `onChange` * | `(value: T) => void` | — | Called only when a different item is chosen. Choosing the current item just closes the menu. |
+| `accessibilityLabel` * | `string` | — | What is being selected (“Message source”, “Hotline”). The screen reader reads it as “Message source: Online message”, with the colon following its language. |
+| `disabled` | `boolean` | `false` | Can’t switch for now (submitting, no permission to see other sources): dimmed as a whole, and pressing doesn’t open it. |
+| `size` | `'pane' \| 'panel'` | `'pane'` | Title size: pane is 13 (pane header), panel is 16 (header of popovers and drawers). |
+| `testID` | `string` | — | The trigger. The title text is `${testID}-label`, the menu is `${testID}-menu` and menu rows are `${testID}-menu-item-<n>`. |
+| `class` | `string` | — | Layout escape hatch (margin, flex). It doesn’t change colors or font size. |
 
 \* required
 
@@ -393,13 +406,13 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` * | `string` | — | 页面大标题（「下午好，林嘉怡」） |
-| `leading` | `JSX.Element` | — | 标题前的头像（看板问候前的坐席头像，28 = 标题行高），和标题行垂直居中 |
-| `detail` | `PartedText` | — | 标题后淡一档的一句（日期、分组）；几段时传数组，段间画分隔圆点。放不下先截断它，标题不截。和标题按基线对齐，所以只收文字 |
-| `detailTooltip` | `string` | — | detail 截断后悬停看全文（分组标签很多时） |
-| `aside` | `JSX.Element` | — | 标题行右端（数据新鲜度、一个页面级动作）；标题行放不下时整块落到标题下面一行、左对齐，不和标题叠在一起 |
-| `children` | `JSX.Element` | — | 标题下面的一行（当天的几个数、一句说明） |
-| `testID` | `string` | — |  |
+| `title` * | `string` | — | Large page title (“Good afternoon, Grace Lam”). |
+| `leading` | `JSX.Element` | — | Avatar before the title (the agent’s avatar before a dashboard greeting, 28 = title line height), centered vertically with the title row. |
+| `detail` | `PartedText` | — | A sentence one step fainter after the title (date, group). Pass an array for several parts; separator dots are drawn between them. It truncates first when space runs short; the title does not. It aligns with the title on the baseline, so it accepts text only. |
+| `detailTooltip` | `string` | — | Full text on hover once detail is truncated (when there are many group tags). |
+| `aside` | `JSX.Element` | — | Right end of the title row (data freshness, one page-level action). When the title row cannot fit it, the whole block drops to the next line, left aligned, instead of overlapping the title. A line of small text sits on the title’s baseline; controls such as buttons and segments are center-aligned with the title. |
+| `children` | `JSX.Element` | — | A line below the title (a few numbers for the day, a short explanation). |
+| `testID` | `string` | — | Test identifier for the root. The title is `${testID}-title`, the secondary information `-detail` and the right end `-aside`. |
 
 \* required
 
@@ -407,12 +420,12 @@ export function PaneHeaderCustom() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `T \| null \| undefined` | — | 推上来的那一层的值；null / undefined 是只剩底层 |
-| `base` * | `JSX.Element` | — | 底层（列表）：一直挂着，推上去时只是藏起来，返回不用重建 |
-| `children` * | `(value: Accessor<T>, settled: Accessor<boolean>) => JSX.Element` | — | 上层（详情），按 value 画；返回时退场动画播完才卸载。 settled 在推入播完后变 true：重的内容（长正文、Markdown）等它再挂，滑入那一帧只建骨架 |
-| `surfaceClass` | `string` | `'bg-popover'` | 上层的底色，默认 bg-popover（浮层里）；放在内容区时给 bg-background |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `value` * | `T \| null \| undefined` | — | Value of the pushed layer. null / undefined leaves only the base layer. |
+| `base` * | `JSX.Element` | — | The base layer (list): stays mounted and is only hidden while a layer is pushed, so going back does not rebuild it. |
+| `children` * | `(value: Accessor<T>, settled: Accessor<boolean>) => JSX.Element` | — | The upper layer (detail), drawn from value. When going back, it unmounts only after the exit animation finishes. settled turns true after the push finishes: mount heavy content (long text, Markdown) after that, so the sliding frame builds only the placeholder. |
+| `surfaceClass` | `string` | `'bg-popover'` | Background color of the upper layer: keep the default inside a popover, and pass bg-background in a content area. |
+| `class` | `string` | — | Layout classes for the root: both layers are absolutely positioned and give it no height, so set the height here (flex-1, h-N). |
+| `testID` | `string` | — | Test identifier for the root. |
 
 \* required
 

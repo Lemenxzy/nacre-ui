@@ -1,6 +1,7 @@
 import { View, signal } from 'nsh'
 import { Field, FixedTextField, TOUCH } from 'nacre-ui'
 import type { FixedTextValue } from 'nacre-ui'
+import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 const agent = () => tx('转人工', 'Live agent', '有人対応', '轉人工')
@@ -34,7 +35,7 @@ export function FixedTextFieldStates() {
       <Field label={tx('出错', 'Error', 'エラー', '出錯')} error={tx('请填写引导语', 'Enter a message', '案内文を入力してください', '請填寫引導語')}>
         <FixedTextField testID="example-fixed-error" size="md" invalid fixedText={agent()} />
       </Field>
-      <Field label={tx('禁用', 'Disabled', '無効', '停用')}>
+      <Field label={tx('禁用', 'Disabled', '無効', '停用')} description={tx('先打开「转人工」开关', 'Turn on live agent hand-off first', '先に有人対応をオンにしてください', '先打開「轉人工」開關')}>
         <FixedTextField testID="example-fixed-disabled" size="md" disabled fixedText={agent()} defaultValue={sample()} />
       </Field>
     </View>
@@ -68,5 +69,28 @@ export function FixedTextFieldSizes() {
         <FixedTextField testID={`example-fixed-${size}`} size={size} fixedText={agent()} placeholder={tx('在前后写引导语', 'Write around it', '前後に案内文を入力', '在前後寫引導語')} accessibilityLabel={`${label()} ${size}`} />
       ))}
     </View>
+  )
+}
+
+export function FixedTextFieldTable() {
+  const full = { before: tx('点击 ', 'Tap ', '', '點擊 '), after: tx(' 找我们', ' for help', ' をタップ', ' 找我們') }
+  const hint = tx('写引导语', 'Write it', '案内文', '寫引導語')
+  const states = [
+    { label: tx('占位', 'Placeholder', 'プレースホルダー', '佔位'), props: { placeholder: hint } },
+    { label: tx('有字', 'Filled in', '入力済み', '有字'), props: { defaultValue: full } },
+    { label: tx('计数快满', 'Near the limit', '上限間近', '計數快滿'), props: { defaultValue: full, maxLength: 20, counter: true, counterWarnAt: 6 } },
+    { label: tx('只读', 'Read-only', '読み取り専用', '唯讀'), props: { defaultValue: full, readOnly: true } },
+    { label: tx('只读，没填', 'Read-only, empty', '読み取り専用・未入力', '唯讀，沒填'), props: { readOnly: true } },
+    { label: tx('出错', 'Error', 'エラー', '出錯'), props: { defaultValue: full, invalid: true } },
+    { label: tx('禁用', 'Disabled', '無効', '停用'), props: { defaultValue: full, disabled: true } },
+  ]
+  return (
+    <StateGrid labelWidth={88} cellWidth={200} columns={['xs', 'sm', 'md', 'lg']}
+      rows={states.map((state) => ({
+        label: state.label,
+        cells: (['xs', 'sm', 'md', 'lg'] as const).map((size) => () => (
+          <FixedTextField class="w-full" size={size} fixedText={agent()} accessibilityLabel={`${label()} ${state.label} ${size}`} {...state.props} />
+        )),
+      }))} />
   )
 }

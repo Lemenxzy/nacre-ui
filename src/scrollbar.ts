@@ -1,5 +1,6 @@
 import type { ScrollbarTheme } from 'nsh/base'
 import { TRANSITION } from './motionTokens'
+import { CellRoom } from './table/cellRoom'
 
 /**
  * macOS 覆盖式滚动条（访达 / Safari）：滚动时出现、停下后淡出；平时无轨道、滑块 5pt；
@@ -25,3 +26,9 @@ const theme: ScrollbarTheme = {
 }
 
 export const scrollbarTheme = (): ScrollbarTheme => theme
+
+/**
+ * 组件体里调用，取滚动区该用的滚动条。在表格的格子里，包括从格子里打开的气泡、对话框，用 NSH 默认的那条：
+ * 自己画的这条会让同一格里的东西都收不到指针，对话框里的按钮按不动，点到的是底下的行（FINDINGS 93）
+ */
+export const useScrollbar = (): ScrollbarTheme | true => (CellRoom() ? true : theme)

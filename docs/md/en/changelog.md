@@ -4,6 +4,226 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.24 (2026-12-28)
+
+You can now choose the slot a combo chart rests on and where its readout goes, and a target line on a bar list can mark only the values. No code changes needed; tests that find charts by English legend or screen reader text need a look.
+
+### Added
+
+- `ComboChart` gains `current`: the slot shown while nobody points at the chart, such as “now”. The tint rests there, its x label turns bold, only its values are written on the chart, leaving out any that do not fit, and screen readers read them all. Pointing at another slot shows that one first, and the chart returns when the pointer leaves.
+- `ComboChart` gains `readout`: `dock` keeps the readout under the chart; `none` leaves it out, so the page can write it elsewhere from `onActiveChange`. Without it the readout still follows the pointer where it fits and moves under the chart where it does not.
+- `ComboChart` gains `tickCount`, the number of ticks on the y axes, fewer when the chart is too short for them. `left` and `right` gain `tick`, which changes how the ticks are written and leaves the readout and the values on the chart alone. `references` gain `tag`, the words on the tag beside the line.
+- The `target` of `BarList` gains `missed`: `value` turns only the value that misses and its mark red, and the bar keeps its own color. With a target, `legend={false}` hides the legend.
+
+### Fixed
+
+- In `ComboChart`, pointing at a slot that misses the target no longer covers the red ring on the line with a plain dot.
+- English legend items now all start with a capital letter: “below Target” is “Below Target” and “above Limit” is “Above Limit”. “On target” in the `BarList` legend is now “Met”, which also reads right for an upper limit; screen readers say “Target met”.
+
+## 0.5.23 (2026-12-28)
+
+Status icons are now one solid set, used only where the eye has to find them. Dialog titles, field errors and retry rows no longer have an icon, and alert text is neutral. Existing code still compiles; themes need one more token, and a few places are worth a look.
+
+### Changes required when upgrading
+
+- `icon` and `tone` of `Dialog` are deprecated; remove them. The confirm button’s `tone="destructive"` carries the danger, errors and warnings go in an `Alert` in the body, and an avatar or a tag goes in `header`. If you still pass them, they are still drawn.
+- When `Field` or `FormRow` has an `error`, a `TextField`, `FixedTextField`, `SearchField`, `TimeField`, `ComposerFrame` or `SelectTrigger` inside it without `invalid` now gets a red border and reports invalid to screen readers. When a field holds several controls and only one is wrong, pass `invalid={false}` to the others.
+- `${errorTestID}-icon` of `Field` is gone; tests that look for that icon need changing.
+- New color token `info-strong`: the info icon next to neutral text. If you generate your theme with `theme-import.ts`, run it again after upgrading (`node <library>/theme/theme-import.ts --app .`); otherwise `assertTheme()` reports the missing token. Without that step the app still runs, but info icons turn pure black, which is almost invisible in dark mode, and `nsh check` fails in `StatusIcon.tsx`. In your own skins, set it for light and dark, with a contrast of at least 3:1 on the 10% `info` fill.
+- Replace status icons you draw yourself with `warning`, `circle-x` or `info` by `StatusIcon`, and an icon with one line of text by `StatusText`. The three line icons are still there for menus, clear buttons and empty states.
+
+### Added
+
+- `StatusIcon` picks the shape and color from `tone`: a triangle for warning, an exclamation mark in a circle for error, a check in a circle for success and an i in a circle for info, so the outline alone tells them apart. The icon names are in `STATUS_ICONS`.
+- `StatusText`: an icon with one line of status, next to a field, a row or a message. When it wraps, the icon stays on the first line; `announce` has screen readers say a result that appears after an action.
+- Icons `warning-filled`, `circle-alert-filled`, `circle-check-filled` and `info-filled`, plus `info-small` for small text.
+
+### Changed
+
+- `Alert`: the title and text are always neutral, and the tone colors only the fill and the icon. On desktop every icon is 14, and the gap between icon and text at `sm` goes from 6 to 8.
+- `toast`, `Alert`, `attention` of `StatCard` and a failed `ChatDeliveryIndicator` use the new icons; errors no longer show a triangle or a circled X. The info icon of `toast` (also the default when `tone` is not set) goes from gray to blue, matching `Alert`. The gap between icon and text in the sticky banner on phones goes from 10 to 8.
+- The `warning` and `destructive` icons of `IconBadge` use the stronger base colors, and `success` uses `success-strong`.
+- The ⓘ of `HelpTip` goes from 12 to 14, with a shape drawn for small sizes.
+- The `error` mark on `Segmented` and `SelectMenu` options is now the circled exclamation mark used for errors, and goes from 12 to 14.
+- Error text of `Field`, `RetryRow` and the reasons shown in filters when a range is reversed are text only, aligned with the control. Screen readers announce the reason when a `RetryRow` appears.
+
+### Fixed
+
+- A text field in a `Popover`, `Dialog`, `Drawer`, `FloatingLayer`, `TouchSheet` or `TouchPageSheet` opened from inside a `Field` no longer takes that field’s label as its own accessible name.
+
+## 0.5.22 (2026-12-28)
+
+Text fields report the caret, and your own plots have ready-made colors. No code changes are needed.
+
+### Added
+
+- `TextField` takes `onSelectionChange`, which reports the caret or selection while the field has focus. After another button is pressed, the last report is still where the user left off, so you can insert there. The type `FieldSelection` is exported too.
+- New `chartClass`: colors for plots you draw yourself with `nsh/base/plot`, the same set the library’s charts use. Write `chartClass('success')` for a semantic color, `chartClass({ series: 2 })` for the series colors in order, and add `soft` for a lighter step; the second argument picks nodes, links or lines. The type `ChartPart` is exported too.
+
+### Fixed
+
+- With both `continues` and `collapseAfter`, `Timeline` no longer draws an extra connector above the “Show more” row.
+- Components written directly in `leading`, `aside` or `children` of `PageIntro` are built once. They used to be built twice, both alive, so requests and timers inside ran twice.
+
+## 0.5.21 (2026-12-28)
+
+The whole library was checked against the new component standard: state colors, sizes, corner radii, keyboard use and accessible names are now consistent. Where a prop was renamed, the old name still works. Themes need a few new tokens. Review tests that compare screenshots or find controls by accessible name or `testID`.
+
+### Changes required when upgrading
+
+- New color tokens `primary-pressed`, `destructive-pressed`, `primary-solid-pressed` and `destructive-solid-pressed` (pressed colors) and `chart-brand` (the main chart color). If you generate the theme with `theme-import.ts`, run it again after upgrading (`node <library>/theme/theme-import.ts --app .`), or `assertTheme()` reports them as missing. For a skin you write yourself, give each a light and a dark value. When a skin changes a color whose hover or pressed step is a fixed color in the default theme, it has to give that step too, or `theme-import.ts` names the one that is missing.
+- `Segmented` turns into a dropdown when it does not fit. Tests that find an option by `<testID>-<value>` need to open the dropdown first and then look for `<testID>-list-option-<value>`.
+- A loading `Button` or `IconButton` is no longer disabled: it is announced as busy, ignores presses and keeps focus. Tests that expect it to be unavailable should check `busy` instead. The same goes for a running action in `RowActionsCell` and `SelectionBar`, which now shows a spinner rather than fading.
+- Accessible names are more complete, so tests that find controls by name need changing: the remove button of a tag is “Remove …”, the close button of a toast includes its title, a copyable value reads its label, its value and “Copy”, a row’s details button includes the row’s name, a pressable `StatCard` also reads its secondary figures, and `GrowMenuFooter` reads the line below the name too.
+- The current row of `SectionList` and `QueryTable` now follows its record instead of its position. Rows without an `id` field need a `rowKey`; without one, no row is current after the data is refreshed.
+- When a `Combobox` searches remotely with `onSearch`, set `loading` to true as soon as the user types, not after the debounce: while it is true, the options of the previous search and the retry row cannot be chosen.
+- A `confirmDialog` with `destructive` opens with the focus on Cancel: Enter cancels, and one Tab reaches the confirm button. Tests that work it from the keyboard need a different number of Tab presses.
+- Add `antialiased` to the root view of every window (see Quick start). Without it macOS thickens light text on dark backgrounds, and the strokes of Chinese characters run together.
+
+### Renamed, old names still work
+
+There are four rules: a name that is not visible is `accessibilityLabel`; waiting is `loading`; a chosen item is `selected`; different looks are a `variant`, not a boolean. When both are given, the new one wins.
+
+| New | Components and old names |
+|---|---|
+| `accessibilityLabel` | `label` of `Avatar`, `Badge`, `ChatDeliveryIndicator`, `CheckBox`, `CopyText`, `DockIconTab`, `GrowMenuTrigger`, `IconBadge`, `InlineAction`, `MediaButton`, `PresenceDot`, `Progress`, `RatioBar`, `SegmentBar`, `Slider`, `TouchAction`, `TouchTrigger` |
+| `loading` | `busy` of `AvatarCropper`, `FormActions`, `RetryRow`; `pending` of `ChatMessage`, `RecordDisclosure`; `refreshing` of `FilterBar`; `submitting` of `TouchComposer`; `active` of `Shimmer` and `ShimmerText`; `loadingText` of `ChoiceList` |
+| `selected` | `active` of `SidebarItem`, `TabPanel`; `current` of `ChatBubble` |
+| `variant` | `dot` and `ring` of `Badge`; `iconOnly` of `ColumnSettingsButton`; `compact` of `Dock`; `mode` of `FilterBar`; `surface` of `FloatingLayer`; `footer` of `GrowMenuTrigger`; `bare` of `Kbd`; `flush` of `ListRow`; `scrim` and `inverse` of `LongPressMenu`; `framed` of `MediaButton`; `ring` of `PresenceDot`; `selectedTint` of `RadioRow`; `indicator` of `RevealableValue`; `size` of `SectionHeader`; `rail`, `collapsed` and `collapsedAs` of `Sidebar`; `collapsed` of `SidebarAccount`, `SidebarGroup`, `SidebarItem`, `SidebarStatusEntry`; `shape` of `SkeletonRows`; `compact` of `SortMenu`; `joined` of `StatCardGroup`; `titled` of `TouchComposer`; `plain` of `TouchGroup`; `weight` of `RowActionConfirm` |
+| Callbacks | `onSelect` → `onChange` of `RadioRow`; `onToggle` → `onPress` of `RecordDisclosure`; `onToggle` → `onChange` of `RevealableValue`; `onDensity` → `onDensityChange` of `ColumnSettingsButton`; `onFocusIn` → `onFocusChange` of `RowActionsCell` |
+| Tone and color | `destructive` → `tone="destructive"` of `FormActions`; `borderClass` → `tone` of `ChatBubble`; `detailClass` → `detailTone` of `TouchRow`; `tone` → `colors` of `Avatar`; `accent` → `colors` of `ThemePicker`; the values `muted` and `default` → `neutral`; `good` and `bad` of a metric change → `success` and `destructive`; the chart tones `chart-1` to `chart-5` → `series={1}` to `series={5}`, and `brand-soft` → `tone="brand"` with `soft` |
+| Others | `ringed` → `hovered` of `Avatar`; `open` → `expanded` of `Chevron`; `stacked` → `orientation="vertical"` of `ComposerFrame`; `hoverCopy` → `reveal` and `textClass` → `textSize` of `RevealableValue`; `size` → `textSize` of `SeparatedText` and `SeparatorDot`; `leading` → `leadingShape` of `SkeletonRows`; `size="inline"` → `variant="inline"` of `EmptyState`; `size` of `StatStrip` takes `xs` and `sm`; `size="default"` → `md` of `SidebarItem` and rail `Tabs` |
+
+In `ChatJumpToLatestButton`, `text` is now `label` and the former `label` is `accessibilityLabel`; `title` and `label` of `SidebarStatusEntry` change the same way. Without the new names the old meaning applies. These are no longer needed: `selectOnPress` of `ListRow` and `SectionList`, `ring` of `Avatar`, `medium` of `Tag`, `width` and `rail` of `SidebarAccount`, `copyLabel` of `DescriptionItem`.
+
+### Added
+
+- `SelectTrigger` gains `opens`: whether it opens options (the default, with a double arrow) or a panel such as a calendar or a time range (`panel`, with a single arrow pointing down).
+- New public component `LinkedText`: text with links in it, each reachable with Tab. `ToastLayer` is now experimental.
+- Inputs gain the missing `readOnly`, `invalid` and `disabled`: `TextField`, `SearchField`, `TimeField`, `ComposerFrame`, `TouchSearchField`, `TouchComposer`. `TimeField` gains `size`.
+- Images gain loading and failed states: `loading` and `failed` on `MediaButton`, `onRetry` on `MediaViewer`; `AvatarCropper` says why when a picture cannot be read.
+- `Shimmer` gains `radius`: the band of light takes the corner radius of what it wraps. Use `xl` around a whole card, so no light shows past its corners. `viewRef` on `FilterChip` and `clearable` on `DateRangeEditor`.
+- `Avatar` gains `hovered`, `pressed` and `disabled`; `Card` gains `selected`; `StatCard`, `TitleSelect`, `CommandTrigger`, `ThemePicker`, `LanguagePicker` and `SwatchPicker` gain `disabled`; `CommandTrigger` gains `expanded`.
+- `Drawer` gains `accessibilityLabel`, `autoFocus`, `returnFocus` and `level`. The splits of a `Dock` and the width of a `Drawer` can be changed from the keyboard.
+- `FloatingLayer` gains `returnFocus`: if Tab has moved into the layer by the time it closes, focus goes to the view returned here. It defaults to the anchor. A layer placed at a selection or docked to the window needs one.
+- Controls that go away once pressed can name what takes the focus: `returnFocus` on `Button`, `IconButton`, `ToolbarButton`, `InlineAction`, `LoadMore`, `Alert`, `EmptyState`, `ChatReplyReference`, `ChatJumpToLatestButton`, `CallPanelHeader`, `ToastHost`, `ToastLayer`, and on `back` and `close` of `PaneHeader`. Without it nothing changes: the next Tab starts at the top of the window.
+- `focusable` on `MediaButton` and `viewRef` on `Disclosure`. `focusedField()` can be asked about one window: pass what `useOverlayWindow()` returns; without it, the window focused last is used.
+- `FloatSurface` gains `onTouchStartCapture`: it hears every press inside the surface first.
+- `QueryTable` and `RowActionsCell` gain `rowLabel`, so the accessible name of a row action says which row it belongs to.
+- `SectionList` gains `rowKey`, which tells it which record is which after the data changes, and `onMovePastStart`, called when ↑ is pressed again on the first row, for giving the focus back to a search field above.
+- `ListRow` gains `checked` for lists where one item can be picked: `true` draws a check at the end of the row, `false` on the other rows keeps the same space, so text does not move when the choice changes.
+- `ListRow` gains `onPointerMove`, called only when the pointer really moves over the row. Use it instead of `onHoverChange` in suggestion lists whose current item follows the pointer: once arrow keys scroll the list, a pointer at rest reports hover too and would steal the current item.
+- `Button` gains `autoFocus`: it starts with the focus when the dialog it is in opens. Meant for Cancel in a dangerous confirmation.
+- `tone` on `InlineAction`, `surface` on `InlineLink`, `pressedIcon` on `ToolbarButton`, `onError` on `CopyText`, `defaultMonth` on `SkinnedCalendar`, `action` on `TouchTabBar`, `defaultOpen` on `SwipeRow`, and `series` and `soft` on charts.
+- `Timeline` gains `continues`: the last item also gets a connector, for long lists with one timeline per row. New `ChromeFillContext`: the gap around a presence dot follows when the rail’s color changes. Inside a `ListRow`, the gap around presence dots and overlaid badges now follows the row’s hovered and selected color.
+- `ListBox` gains `variant="framed"`: it draws the border itself, with the same corner radius as a card and concentric with the rows.
+- Dozens of leaf components gain `class` for layout.
+- `Segmented` options take `disabled` and `disabledReason`, for when just one segment can’t be chosen. It drops to 40%, can’t be pressed, arrow keys skip it, hovering shows the reason, and screen readers read it after the name. Inside a pressable card or list row, pressing it doesn’t trigger the row.
+- `Segmented` options take `error`: a warning icon follows the name, stays when you switch to another segment, and screen readers say “Has errors”. Use it in forms filled in per language or per level.
+- `Segmented` options take `icon`, drawn before the name.
+- `Segmented` takes `dropCounts`: when space runs out, counts go first, and it becomes a dropdown only when the names don’t fit either. Both come back when there is room, and screen readers always read them. The width doesn’t shrink when a count gets shorter. Without it the whole control becomes a dropdown, with the counts inside the options.
+- `SelectMenu` options take `error` and `disabledReason`: something inside the option still needs fixing, and why it can’t be chosen. When a `Segmented` becomes a dropdown, both are still shown and read.
+
+### Changed
+
+- Pressed is one shade deeper than hover everywhere; nothing turns transparent when pressed. Hover, pressed, selected and current rows of a list share one fill layer, so they no longer add up.
+- A loading button no longer fades to 70%, so its label stays readable. A button without an icon shows its spinner over the label, so the width stays the same and no gap is kept for it beforehand. When an action opens its own confirmation inside `run` (`confirmDialog`, `confirmAt` or `confirmNear`), the button stays pressed while it asks and spins only after it is confirmed.
+- `destructive` in `confirmDialog` now draws the confirm button in solid red instead of red text on a light red fill. Confirm popovers (`confirmAt`, `ConfirmPopover`) are unchanged.
+- Hovering an `Avatar` no longer draws a brand-colored ring; a light layer covers the picture instead. The step in progress in a `Timeline` has a ring around it, and steps without a title sit on one line. The gray comparison line in charts is darker, and the corner radius of `ComboChart` columns, `BarList` bars with a target and reference tags goes from 3 to 4.
+- Pointing at one item in a `DonutChart`, `ChartLegend` or `BarList` dims only the other shapes; names and values stay as they are, and rows that can be pressed have a hover and a pressed ground. The dot at the end of a line and the seams between segments take the color of the surface the chart is on, so nothing shows a white edge on a selected card.
+- Every row on a chart that can be pressed (legend, the table that replaces the legend, the list beside a donut, horizontal bars) now accepts a press at least 24 high, 44 on phones, without overlapping its neighbors. On desktop only the table looks different, each row 2 taller; on phones all of these rows are 44 apart.
+- Titles in `PaneHeader`, `CallPanelHeader`, `Alert`, `EmptyState` and `ConfirmPopover` are semibold instead of medium. A single-line `ComposerFrame` has round ends, and `ChatJumpToLatestButton` without text is a circle.
+- Unchecked boxes, unselected radio circles and the unreached part of a slider are darker, above 3:1. Focus rings are all 1.5 thick with a gap of 1.
+- Tooltips leave a little faster: 150 → 100 ms.
+- When the page changes, the selected fill of a `SidebarGroup` moves to the new item at once instead of sliding. `slide` is no longer needed.
+- A focused `ComposerFrame` has a solid 1 pt edge instead of a translucent edge with a glow, and the focus ring inside `ScrollArea` is solid too. Both reach 3:1.
+- `ListRow` has `selectedTone="accent"`: a light tint of the primary color for the open item in a main list. The color token `row-selected` now holds this tint; a flush row that is selected uses `selected-tint`, like an inset row.
+- `Combobox` with `multiple` and `ChoiceList` with `mode="multiple"` have a checkbox on the left of every row instead of a check at the end, so it is clear that several can be picked. In `TreeEditor` the disclosure arrow comes first, then the checkbox and the text. On phones, `TouchRow` with `checkRole="checkbox"` and sheets with multiple selection have the round box on the left too. Single selection is unchanged, with a check at the end of the row.
+- A desktop `Switch` that is off now has a light track, a dark edge and a 12 pt gray thumb, so its outline can be seen. The on state and the phone switch are unchanged.
+- Desktop `Card` radius 16 → 14; the text of check and radio rows 12 → 13; full rows keep their height, the `inline` `RadioRow` is laid out 20 high instead of 16, like `CheckRow`; a `ListRow` with a `footer` is 8 taller, with the same padding as other rows; side padding of the smallest field 6 → 13; text in multiline inputs starts 4 further right.
+- Dropdowns are as wide as their longest option, end at half a row when there are more, and open with the selected option in view. Text in a menu starts on one line.
+- The `tray` look of `StatCard` is one flat panel instead of a card inside a card. A selected `tile` has a fill and a check mark at the top right instead of an outline; with `attention` it keeps the warning border.
+- On a pressable `Card`, hover, press and selection only change the fill of the whole card and the border stays as it is. In 0.5.17 the border of a `tile` darkened on hover.
+- Notice dots on tabs, icon buttons and the collapsed sidebar use a stronger color on the selected fill and keep a ring in the fill of their cell, so they reach 3:1 in every skin, light and dark.
+- `ChatUnreadDivider` uses the brand color with a short line on each side, so it stands apart from the date divider. “Read” in `ChatDeliveryIndicator` is a check mark in a solid circle.
+- `QueryTable` no longer fades its content while refreshing; the footer says so only after 0.3 seconds. Skeletons line up with the real content.
+- A checked row in `QueryTable` no longer gets a fill, only its checkbox changes; the open row and the current row for the keyboard each have their own fill. Checking a row with the mouse does not make it current, but the arrow keys continue from it; while a detail is open they continue from the open row instead of jumping to the first one.
+- `QueryTable`: when the focus is on the checkbox or an action of a row, that row becomes the current one. Since 0.5.11 no row was made current then.
+- With ↑ and ↓, `QueryTable` scrolls only when the next row is out of view, and just far enough to show it. It used to move by one row on every press.
+- The `ghost` look of `SelectTrigger` (sort, page size) also has the double arrows, right behind the value.
+- The current page in a `SidebarItem` is no longer bold. Each sidebar group and each `SectionList` takes one Tab stop, with the arrow keys moving inside.
+- After opening a `Combobox` or `Cascader` without a value by mouse, the first ↑ goes to the last option instead of the first.
+- Dialogs and popovers move focus to their first input when they open; a `Popover` closes when Tab leaves it. Toasts are drawn above dialogs.
+- With Reduce Motion on, popovers only fade, in 0.08 seconds. Dialogs, the picture viewer, the command palette and toasts continue from the current frame when closed while opening, or reopened while closing.
+- `CopyText` and copyable description items always show the copy icon, and a failed copy shows a toast by default.
+- `variant="icon"` of `ColumnSettingsButton` is 24 instead of 28, like the other icon buttons in a table header.
+- With a range already chosen, `DateRangeEditor` opens on the month of its start date instead of the current month.
+- The main chart color of the amber skin is a deeper orange in light mode, and greens that mean done or on target are one step deeper in light mode. The neutral skin is pure gray, the neutral and amber skins gain values for hover, pressed, dividers and hint text and a brighter offline ring in dark mode, and the ocean and rose skins gain a pressed color for the primary button on phones.
+- The base, whale, ocean and rose skins get new values: hint and placeholder text reaches 4.5:1; dividers are translucent and show on gray and sidebar grounds; hover, pressed and the current menu row can be told apart; online and offline dots reach 3:1 on the darker icon rail and on selected rows; the tooltip bubble is opaque; the main chart color of the base skin is a deeper cyan, `#007a7a`, in light mode.
+
+### Fixed
+
+- `Highlight`: a dozen or more matches in a line too long to fit closed the whole app (engine `invalid key`). Any number of matches now shows as usual. Usage is unchanged.
+- In a `Dialog` or `Popover`, Enter now opens the current row of a `QueryTable`, and the arrow keys work in a `SectionList`.
+- In a `QueryTable` with buttons in its cells or row actions, pressing ↓ after tabbing in lost the focus, and Enter did nothing.
+- A searchable `Combobox` or `SelectMenu` with a value opened at the top, so the selected option could be out of view, and Enter right after opening it from the keyboard switched to the first option. It now opens on the selected option. The selection sheets, `Cascader` and menus on phones, and the tree in `FilterBar`, open there too. When the options arrive after the list is open, it moves there once they do.
+- When the data of a `SectionList` or `QueryTable` was refreshed and a row was added above, removed or moved, Enter opened a different record. The current row now stays on its record; if that record is gone, it moves to the next one, and if none is recognized, no row is current.
+- A `SectionList` lost the focus when its data was refreshed while a row had it, so the arrow keys and Enter did nothing.
+- In a `Combobox` with remote search, pressing Enter right after typing chose the first option of the previous search.
+- When a `Dialog` or `Popover` with scrolling content was drawn in a cell of a `QueryTable`, its buttons could not be pressed; the press went to the row underneath.
+- `SkinnedCalendar`: the number of the selected day disappeared under the pointer; pressing the month or year in the title squeezed all the months into one line; picking a range showed nothing after the first press.
+- `DateRangeEditor`: an end date in the first days of the next month, shown at the end of this one, was hard to read; hovering a date box was barely visible in light mode.
+- `DateRangeEditor` with time: when the end was before the start on the same day, Apply was dimmed without a reason, and without `isValid` it could still be applied. It can no longer be applied, the reason takes the place of the day count, and both time boxes get a red edge.
+- `FilterBar`: Tab closed the Filter panel, so the keyboard could not reach Clear filters, the × of each condition or Back; when the second step was a date, the focus did not follow.
+- The editor of a required date condition in `FilterBar` still offered Clear.
+- The first item of a `GrowMenu` submenu sat 1 higher than its parent row.
+- `FilterBar`: a tree condition opened from the Filter menu left a gap 20 wide on the right, so row fills and dividers stopped short of the edge.
+- `SkinnedCalendar`: days, arrows, months and years now react when pressed; the weekday row can’t be pressed and no longer reacts to the pointer; the height stays the same for months of five weeks and when the month table opens.
+- A `Tag` that can be removed or selected, and the tabs of `DocumentTabs`, had two layers of fill when pressed, which left the text too faint.
+- A disabled submenu in a `DropdownMenu` still changed its fill on hover.
+- `TouchCascader` ignored `variant="ghost"` and stayed a filled, full-width field.
+- The edge of an unchecked box was too faint on the open row and the current row of a `QueryTable` or `ListRow`, and on the current row of a `TreeEditor`.
+- The dot for a plain count in a collapsed `SidebarItem` was drawn in red.
+- `DonutChart` disappeared when switching from dark to light (an NSH issue, worked around).
+- Very short bars in `BarList` had pointed ends; dates under `ColumnChart` and `LineChart` overlapped.
+- `MediaViewer` had a see-through backdrop, so text from the page showed through. Rebuilding `items` with the same pictures while it is open no longer resets the zoom or sends a picture that has loaded back to loading.
+- In a tree condition of `FilterBar`, once arrow keys scrolled the list, a pointer at rest took over the current row and Enter checked the wrong item.
+- In the inverse menu of `LongPressMenu`, group titles and details were too faint in dark mode. They now reach 4.5:1.
+- The trigger of `Popover` and `DropdownMenu`, the content of `LongPressMenu` and `leading` of `FilterBar` were built twice, one copy never shown.
+- On macOS, a text field focused in `onOpen` of a `Popover` took no typing. The same could happen with `autoFocus`.
+- `FloatingLayer` lost the focus when it closed after Tab had moved into it, or after a button in it was clicked, so the next Tab started from the top of the window. When a press outside closes it, the focus stays where the press went.
+- Keyboard focus was lost when the control just pressed turned disabled or went away, so the next Tab started at the top of the window. These now keep it: `Button`, `IconButton`, `ToolbarButton` and `InlineAction` that disable themselves; a `PaneStack` going in or back; expanding another row or clearing the selection in a `QueryTable`; Tab in a searchable `SelectMenu`; clearing a `SearchField` or `Cascader`; removing a condition from a `FilterBar`, or clearing one that then folds into More; closing a page in `DocumentTabs`; the `ComposerFrame` button that turns into another; dialogs that open one after another; a `MediaViewer` at its first or last picture.
+- `ComposerFrame`: the second half of a double-click on Send landed on Stop, which stopped the reply at once.
+- Truncated text did not show in full on hover: group titles of a `DropdownMenu`, the subtitle of a `ListRow`, the name on a `ChatBubble`, the field name of a `KeywordSearch`, the totals of a `QueryTable`, column names in `ColumnSettingsButton`, titles in the `FilterBar` panel, and language names in `LanguagePicker`. The label of a `ChoiceChip` no longer runs past its border in a tight space.
+- When a `Segmented` that had turned into a menu got narrower than the menu button, the button covered what was next to it. It now shrinks and truncates its label.
+- With several windows open, once a text field in another window had taken the focus, closing the `CommandPalette` in this one gave the focus to that window. Each window now keeps its own record.
+- Every thumbnail in a `MediaViewer` was a Tab stop of its own, a long way through a large set. The filmstrip is now one stop, on the current item, and the focus follows when the item changes; Home and End go to the first and last item.
+- `CheckMark` in a disabled `ListRow` still darkened on hover and press.
+- A `TouchCascader` with nothing chosen was read by its label alone. It now reads “label: placeholder”, as on desktop; a placeholder that repeats the label is read once.
+- The settings gear icon was off center with a missing corner.
+- Tooltips broke English words and numbers in the middle when wrapping, and could start a line with a period or comma.
+- A layer that had started to close still took input. A double click on a button inside ran it twice, as did two quick presses of Enter; two presses of Esc or two clicks on the scrim called `onClose` twice. It affected `Dialog`, `MediaViewer`, `Drawer`, `FloatingLayer`, `GrowMenu` and `Popover`, and on phones the dialog, `TouchSheet` and `TouchPageSheet`. In `CommandPalette` the second click reached the page below, and the second Enter went to the field that had just got the focus back. Layers now stop taking input as soon as they start to close.
+- A double click on the button that opens a `Dialog`, `CommandPalette` or `MediaViewer` closed it again at once: the second click landed on the scrim.
+- `PaneStack`: a double click on Back went back two levels.
+- `GrowMenu`: a press on a text field outside closed the menu, but the trigger took the focus back.
+- On phones, `TouchSheet` jumped to another height as it started to close.
+- `TitleSelect`, and `titleSelect` of `PaneHeader`: an option wider than the header covered the arrow and the count. The title now truncates.
+- The placeholder of a single-line `TextField` on desktop was cut through its last character when it didn’t fit. It now truncates and shows in full on hover, as in `SearchField`.
+- `DonutChart`: in a ring that can be pointed at, lines of your own center content were left-aligned, so the shorter one sat to one side.
+- `CallPanelHeader` truncated its title first while the hotline name next to it stayed whole. The hotline name now gives way first.
+- `CommandPalette`: in a window shorter than 584, the last row and the key hints fell outside the window. The list now shrinks with the window.
+- Four English strings had every word capitalized. They now use sentence case: “Refresh query results”, “Clear filters”, “Table settings” and “Table columns”.
+- Components written directly in `header`, `children` or `footer` of `Dialog` and `DialogPanel` are built once. The header and body used to be built twice and the footer three times, all of them alive, so requests, polling and timers inside ran that many times. If you wrapped the body in a function to avoid this, you can write it directly again.
+- A long `detail` at the end of a `DropdownMenu` row shows its full text on hover as soon as any of it is cut, and not when it just fits. It used to be estimated by character count, which missed rows with symbols such as ⌘ or ⇧ and showed it for English that fit.
+
+## 0.5.20 (2026-12-28)
+
+Avatars no longer reload when a chat message updates. No code changes are needed.
+
+### Fixed
+
+- `ChatMessage` (desktop and phones): what you pass to `avatar` stays in place when the message content or status updates. It used to be rebuilt on every update, so the image loaded again and flickered.
+
 ## 0.5.19 (2026-12-28)
 
 Chatting with AI has its own icon, so it reads apart from entries such as AI answers. No code changes are needed.

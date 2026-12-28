@@ -4,15 +4,23 @@ import { HoverCard } from 'nsh/base'
 import { popupMotion } from './motion'
 import type { PopoverPlacement } from './Popover'
 import { FLOAT_CLASS, floatStyle } from './surface'
+import { SurfaceToneContext } from './cardSurface'
 
 export type HoverPreviewTrigger = { open: () => boolean; toggle: () => void; close: () => void; ref: (node: ViewRef) => void }
 
 export type HoverPreviewProps = {
   /** 悬停区域；把 ref / toggle 交给独立预览按钮的 viewRef / onPress。按钮主动打开后，移开指针不关闭；预览里的动作跳走时调 close */
   trigger: (state: HoverPreviewTrigger) => JSX.Element
+  /**
+   * 开在触发区的哪一边
+   * @default 'bottom'
+   */
   placement?: PopoverPlacement
+  /** 预览的读屏名（「客户资料预览」） */
   accessibilityLabel: string
+  /** 测试用的标识 */
   testID?: string
+  /** 预览的内容，只给看，不放要填的东西 */
   children?: JSX.Element
 }
 
@@ -52,7 +60,9 @@ export function HoverPreview(props: HoverPreviewProps) {
       popupStartingClass={motion().starting}
       popupEndingClass={motion().ending}
     >
-      <View testID={props.testID} accessibilityLabel={props.accessibilityLabel}>{props.children}</View>
+      <SurfaceToneContext.Provider value="popover">
+        <View testID={props.testID} accessibilityLabel={props.accessibilityLabel}>{props.children}</View>
+      </SurfaceToneContext.Provider>
     </HoverCard>
   )
 }

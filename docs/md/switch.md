@@ -13,43 +13,21 @@ import { Switch } from 'nacre-ui'
 ## 用法
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Switch, TEXT_SIZE } from 'nacre-ui'
+import { signal } from 'nsh'
+import { Field, Switch } from 'nacre-ui'
 
 export function SwitchUsage() {
   const sound = signal(true)
+  const label = () => '新消息提示音'
   return (
-    <View class="flex-row items-center gap-3">
-      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel="新消息提示音" />
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>新消息提示音</Text>
-    </View>
+    <Field class="w-60 max-w-full" orientation="horizontal" label={label()}>
+      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel={label()} />
+    </Field>
   )
 }
 ```
 
 ## 示例
-
-### 状态
-
-开、关、禁用开、禁用关。禁用的开关不可点、不进 Tab 序列。
-
-```tsx
-import { View, signal } from 'nsh'
-import { Switch } from 'nacre-ui'
-
-export function SwitchStates() {
-  const on = signal(true)
-  const off = signal(false)
-  return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      <Switch checked={on()} onChange={(checked) => on.set(checked)} accessibilityLabel="开" />
-      <Switch checked={off()} onChange={(checked) => off.set(checked)} accessibilityLabel="关" />
-      <Switch checked onChange={() => {}} accessibilityLabel="禁用开" disabled />
-      <Switch checked={false} onChange={() => {}} accessibilityLabel="禁用关" disabled />
-    </View>
-  )
-}
-```
 
 ### 设置项
 
@@ -82,19 +60,21 @@ export function SwitchSettings() {
 
 ### 反色表面
 
-放在主色实底上用 surface="inverse"：关态前景色淡底、开态前景色实底，滑块取主色，焦点环取前景色。
+放在主色实底上用 surface="inverse"：关态是 70% 的前景色，和主色底至少 3:1；开态前景色实底，滑块取主色，焦点环取前景色。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
 import { Switch, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function SwitchInverse() {
-  const online = signal(true)
+  const hk = signal(true)
+  const sg = signal(false)
   return (
     <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
       <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>香港热线</Text>
-      <Switch surface="inverse" checked={online()} onChange={(checked) => online.set(checked)} accessibilityLabel="香港热线上线" />
-      <Switch surface="inverse" checked={false} onChange={() => {}} disabled accessibilityLabel="禁用" />
+      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="香港热线上线" />
+      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>新加坡热线</Text>
+      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="新加坡热线上线" />
     </View>
   )
 }
@@ -130,13 +110,13 @@ export function SwitchInverse() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `checked` * | `boolean` | — |  |
-| `onChange` * | `(checked: boolean) => void` | — |  |
-| `accessibilityLabel` * | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `surface` | `'default' \| 'inverse'` | — | default 白卡与浮层上；inverse 主色实底上：轨道前景色淡底、开态前景色实底，滑块取主色，焦点环取前景色 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
+| `checked` * | `boolean` | — | 开着没有，由调用方保管 |
+| `onChange` * | `(checked: boolean) => void` | — | 拨动时调用，拿到应有的新值；立即生效，要按「保存」才算数的用 `CheckRow` |
+| `accessibilityLabel` * | `string` | — | 读屏名，写它管的那件事（「免打扰」），和旁边看得见的标签一致 |
+| `disabled` | `boolean` | — | 不能拨：整体降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边 |
+| `surface` | `'default' \| 'inverse'` | `'default'` | 放在哪种底上。default 页面、卡片、浮层；inverse 主色实底：轨道换成底上的前景色，滑块取主色，焦点环也换前景色 |
+| `testID` | `string` | — | 测试用的标识，挂在开关上 |
+| `class` | `string` | — | 布局类（外边距、自身对齐） |
 
 \* 必填
 

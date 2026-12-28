@@ -35,7 +35,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsUsage() {
   const section = signal<Section>('profile')
   return (
-    <View class="rounded-lg border border-border overflow-hidden bg-card">
+    <View class="rounded-xl border border-border overflow-hidden bg-card">
       <Tabs
         testID="tabs-usage"
         accessibilityLabel="Customer sections"
@@ -81,7 +81,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsOverflow() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 rounded-lg border border-border bg-card">
+    <View class="w-60 rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-overflow"
         size="md"
@@ -103,7 +103,7 @@ export function TabsOverflow() {
 
 ### Pill tabs
 
-Use variant="pill" on the first row of a content area for second-level views. There is no divider or underline: the current tab gets a soft fill, body color and 500 weight, the others stay muted, and hover shows a lighter fill. Tabs are 24 pt tall with 4 pt between them, and overflow goes into More. Navigation layers: underline for the first level, pill for the second, Segmented inside cards for the third.
+Use variant="pill" on the first row of a content area for second-level views. There is no divider or underline: the current tab gets a soft fill and the body color, the others stay muted, hover shows a lighter fill, and the weight never changes. Tabs are 24 pt tall with 4 pt between them, and overflow goes into More. Navigation layers: underline for the first level, pill for the second, Segmented inside cards for the third.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -124,7 +124,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsPill() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+    <View class="w-60 gap-3 rounded-xl border border-border bg-card p-3">
       <Tabs
         variant="pill"
         testID="tabs-pill"
@@ -143,7 +143,7 @@ export function TabsPill() {
 
 ### Keep a draft across tabs
 
-Give each tab that should remember its state a TabPanel with the same name. The active prop controls visibility. Type a note, open Profile, and return to Notes to find the draft intact.
+Give each tab that should remember its state a TabPanel with the same name. The selected prop controls visibility. Type a note, open Profile, and return to Notes to find the draft intact.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,24 +175,24 @@ function NoteDraft() {
 }
 
 export function TabsWithPanels() {
-  const active = signal<'profile' | 'note'>('profile')
+  const page = signal<'profile' | 'note'>('profile')
   const items = () => [
     { value: 'profile' as const, label: 'Profile' },
     { value: 'note' as const, label: 'Notes' },
   ]
   return (
-    <View class="rounded-lg border border-border bg-card">
+    <View class="rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-panels"
         accessibilityLabel="Customer sections"
         items={items()}
-        value={active()}
-        onChange={(value) => active.set(value)}
+        value={page()}
+        onChange={(value) => page.set(value)}
         class="px-2"
       />
       <Each of={items()} key={(item) => item.value}>
         {(item) => (
-          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+          <TabPanel selected={page() === item().value} accessibilityLabel={item().label} class="p-4">
             <If
               when={item().value === 'note'}
               else={<Text class={`${TEXT_SIZE.body} text-foreground`}>Casey Lin</Text>}
@@ -238,7 +238,7 @@ export function TabsRail() {
   const panel = signal<Panel | null>('member')
   const current = () => panels().find((p) => p.value === panel())
   return (
-    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+    <View class="flex-row w-110 max-w-full h-60 rounded-xl border border-border overflow-hidden">
       <View class="flex-1 p-3 bg-card">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Conversation</Text>
       </View>
@@ -332,7 +332,7 @@ export function TabsDocuments() {
   ])
   const home = () => 'Overview'
   return (
-    <View class="rounded-lg overflow-hidden border border-border bg-background">
+    <View class="rounded-xl overflow-hidden border border-border bg-background">
       <Tabs<string> variant="document" testID="tabs-files"
         accessibilityLabel="Open documents"
         items={[
@@ -461,25 +461,25 @@ export function TabsBadge() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | Use underline for text tabs with optional counts or rail for inspector icons. |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | Use TabItem entries with labels for underline, or IconTabItem entries with icons and short labels for rail. |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | Use underline for the main sections of an area, pill for a secondary view switch in the first row of the content, rail for inspector icons whose panel can collapse, or document for documents that close one by one. pill ignores size and stays an underline on phones. |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly DocumentTabItem<T>[]` | — | Tabs in display order. Underline and pill items can carry a count and be disabled; rail items need an icon and a shortLabel. |
 | `value` * | `T \| null` | — | The selected tab. A rail also accepts null when the panel is collapsed. |
 | `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | Receives the selected value. A collapsible rail sends null when its current tab closes. |
-| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses default for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names. |
+| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'md'；其他 variant 'sm'` | Desktop underline bars are 40 pt (sm) or 44 pt (md) tall. Both use body text for the tabs. More uses small text in sm and body text in md. A rail uses md for 52 × 46 pt tabs with short names, or sm for 28 pt square icon tabs whose full labels stay in tooltips and screen reader names. |
 | `bar` | `'control' \| 'pane'` | `'control'` | Height of an underline bar. control follows size. pane matches PaneHeader at 48 pt, so the bar can head a column and share a bottom edge with the header next to it. Tabs keep their size. pill ignores it. |
 | `accessibilityLabel` | `string` | — | Accessible name of the tab list. |
-| `testID` | `string` | — | Test identifier for the group. Each tab defaults to `${testID}-${value}`. |
+| `testID` | `string` | — | Test identifier for the group. The bar is `${testID}-bar`, each tab is `${testID}-${value}` and More is `${testID}-more`. |
 | `trailing` | `JSX.Element` | — | Content after the underline tabs and their overflow menu, such as a refresh button. |
 | `class` | `string` | — | Layout classes on the underline bar. Its divider spans the full width. |
-| `collapsible` | `boolean` | — | Allow pressing the selected rail tab to close its panel. |
+| `collapsible` | `boolean` | `false` | Allow pressing the selected rail tab to close its panel. |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Use vertical for an inspector rail or horizontal for a row. The arrow keys follow the orientation. |
 | `compact` | `boolean` | — | Deprecated. Use size="sm". When both are given, size wins. |
 | `itemTestID` | `(value: T) => string` | — | Return a custom test identifier for each tab. |
-| `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
-| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
-| `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
-| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
-| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
+| `overflowLabel` | `string` | — | Name of the More button. When a horizontal sm bar is given it, the bar fills the available width, tabs that do not fit go into the menu, and the current item always stays outside. Read once when the group is created. |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | Called when a segment is right-clicked. It does not change the current item. |
+| `focusRef` | `(focus: () => void) => void` | — | Receives a function that moves focus to the current item (the first item when collapsed), used as the entry of a focus region and the F6 landing point. |
+| `onClose` | `(value: T) => void` | — | Called when Close is pressed. It only reports which tab; the caller decides whether to close it and which one to show next. |
+| `onReorder` | `(values: T[]) => void` | — | Give it to allow dragging left and right. On release it reports the complete order, including the home tab and overflow items, and does not change the selection. |
 
 \* required
 
@@ -487,7 +487,8 @@ export function TabsBadge() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `active` * | `boolean` | — | Show this panel. An inactive panel keeps its local state and is hidden from layout and assistive technology. |
+| `selected` | `boolean` | — | Whether it is the current page. When you switch away, the content is only hidden, and state such as input and pagination is kept. |
+| `active` | `boolean` | `false` | Deprecated. Use `selected`. |
 | `accessibilityLabel` * | `string` | — | Accessible name of the panel. Use the label of the tab that opens it. |
 | `testID` | `string` | — | Test identifier for the panel. |
 | `class` | `string` | — | Layout classes for the panel, such as padding or flex sizing. |

@@ -138,17 +138,26 @@ export function clipText(text: string, width: number): string {
   return `${chars.join('')}…`
 }
 
-/** 横轴文字：居中在格子下，只在超出 lo–hi 时收进来，按收进后的真实位置算相邻至少隔 12；隔格取 1 / 2 / 3 / 4 / 6 / 8 / 12 / 24 */
-export function xTicks(labels: readonly string[], center: (i: number) => number, lo: number, hi: number): { x: number; text: string }[] {
+export type XTick = { x: number; text: string; now?: boolean }
+/**
+ * 横轴文字：居中在格子下，只在超出 lo–hi 时收进来，按收进后的真实位置算相邻至少隔 12；隔格取 1 / 2 / 3 / 4 / 6 / 8 / 12 / 24。
+ * now 是当前那一格：加粗、总写出来，挤到的邻居让开
+ */
+export function xTicks(labels: readonly string[], center: (i: number) => number, lo: number, hi: number, now?: number): XTick[] {
   const n = labels.length
   // 一个标签比整条轴还宽时截断，全文在读数里
   const texts = labels.map((t) => clipText(t, hi - lo))
   const box = (i: number) => {
-    const w = chartTextWidth(texts[i])
+    const w = chartTextWidth(texts[i], i === now ? 500 : 400)
     const x = Math.max(lo, Math.min(hi - w, center(i) - w / 2))
     return { x, r: x + w }
   }
-  const at = (list: number[]) => list.map((i) => ({ x: box(i).x, text: texts[i] }))
+  const clear = (a: number, b: number) => box(Math.max(a, b)).x - box(Math.min(a, b)).r >= 12
+  const at = (list: number[]): XTick[] => {
+    if (now === undefined) return list.map((i) => ({ x: box(i).x, text: texts[i] }))
+    const kept = [...list.filter((i) => i !== now && clear(i, now)), now].sort((a, b) => a - b)
+    return kept.map((i) => ({ x: box(i).x, text: texts[i], now: i === now }))
+  }
   if (!n) return []
   for (const step of [1, 2, 3, 4, 6, 8, 12, 24]) {
     const out: number[] = []

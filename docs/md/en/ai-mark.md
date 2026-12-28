@@ -180,11 +180,12 @@ export function AiMarkChat() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `state` | `'rest' \| 'think' \| 'search' \| 'write' \| 'done' \| 'fail'` | `'rest'` | rest（默认）静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住 |
-| `size` | `number` | `16` | 同 Icon 的 size，默认 16。 |
-| `color` | `ColorToken` | `'muted-foreground'` | rest 与 fail 的颜色 token，默认 muted-foreground；其余状态固定用 ai 与 ai-dot |
-| `testID` | `string` | — |  |
-| `accessibilityLabel` | `string` | — | 图标单独表达含义时给，才会进读屏树。 |
+| `state` | `'rest' \| 'think' \| 'search' \| 'write' \| 'done' \| 'fail'` | `'rest'` | rest is still. think, search and write play in a loop. done forms a check and fail a cross; each plays once and then holds. |
+| `size` | `number` | `16` | Same as the size of `Icon`. |
+| `color` | `ColorToken` | `'muted-foreground'` | Color token used at rest and on failure. The other states always use ai and ai-dot. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change colors. |
+| `testID` | `string` | — | Test identifier. The canvas also carries one that names the state: `<testID>-playing`, `-still`, `-rest`, `-done` or `-fail`. |
+| `accessibilityLabel` | `string` | — | Give it when the mark carries meaning on its own; only then is it in the accessibility tree. While working it is announced as busy too. |
 
 \* required
 

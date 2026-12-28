@@ -1,4 +1,5 @@
 import { language } from './language'
+import { playTiles } from './tile-film'
 
 // Without scripts every category is an ordinary list of links. Move the existing
 // items into the selected section so a card has only one link and one tab stop.
@@ -105,6 +106,7 @@ function mount(root: HTMLElement) {
   }
   apply()
   revealCategory()
+  playTiles(cards)
   window.addEventListener('pageshow', event => {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
     if (!event.persisted && navigation?.type !== 'back_forward') return

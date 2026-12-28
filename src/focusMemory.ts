@@ -1,21 +1,136 @@
+import { cleanup, context, inputModality, signal, untracked } from 'nsh'
+import { uiText } from '../text'
+import { activeOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
+import type { OverlayWindow } from './overlayWindow'
+import { TOUCH } from './textSize'
+
 /** 能接键盘焦点的引用（ViewRef、InputRef 都是） */
 export type Focusable = { focus(): void; blur?(): void }
 
 /**
- * 此刻有键盘焦点的输入框（库里的 TextField、SearchField、ComposerFrame 获得焦点时记下、失去时清掉）。
- * NSH 查不到「当前焦点在哪个视图」，不用 Dialog 的浮层（命令面板）关闭时要靠它把焦点还给打开前的输入框，接着打字
+ * 此刻有键盘焦点的是谁：输入框（`field`），按钮、列表行、可按的卡片（`control`）。NSH 查不到「当前焦点在哪个视图」，得焦时记下、失焦时清掉。
+ * 每个窗口一份：macOS 上切到别的窗口，原来那个窗口里的不报失焦，切回来也不再报得焦（FINDINGS 339）。
+ * 只记一份的话，别的窗口的输入框一得焦就把这边的顶掉，命令面板关掉后焦点会还到那个窗口去
  */
-let current: Focusable | null = null
-
-export function noteFieldFocus(node: Focusable | null | undefined): void {
-  if (node) current = node
+type Held = { field: Focusable | null; control: Focusable | null }
+const windows = new WeakMap<OverlayWindow, Held>()
+const heldIn = (window: OverlayWindow): Held => {
+  const root = rootWindow(window)
+  let held = windows.get(root)
+  if (!held) windows.set(root, (held = { field: null, control: null }))
+  return held
+}
+const memoryOf = (kind: keyof Held) => {
+  const held = heldIn(useOverlayWindow())
+  let mine: Focusable | null = null
+  const forget = () => { if (mine && held[kind] === mine) held[kind] = null }
+  // 带着焦点被卸掉时平台不报失焦，在这里清
+  cleanup(forget)
+  return { ref: (node: Focusable) => { mine = node }, onFocus: () => { if (mine) held[kind] = mine }, onBlur: forget }
 }
 
-export function noteFieldBlur(node: Focusable | null | undefined): void {
-  if (node && current === node) current = null
+/**
+ * 输入框接上登记，展开到 Input 上；自己还要用 ref、onFocus、onBlur 的，在里面各调一次。
+ * 不登记的话，浮层打开后要替它再放一次焦点（Popover 的 settleFocus）时找不到是谁，光标在、字打不进去（FINDINGS 451）
+ */
+export const fieldMemory = () => memoryOf('field')
+
+/** 列表行、可按的卡片接上登记，用法同 `fieldMemory`。换层的容器（PaneStack）推进去时要知道是从哪颗按进去的 */
+export const controlMemory = () => memoryOf('control')
+
+/** 这个窗口里此刻有键盘焦点的输入框，没有就是 null。`window` 从 `useOverlayWindow()` 拿，不给时是最近聚焦的那个窗口 */
+export function focusedField(window: OverlayWindow = activeOverlayWindow()): Focusable | null {
+  return heldIn(window).field
 }
 
-/** 打开浮层那一刻有焦点的输入框；没有就是 null */
-export function focusedField(): Focusable | null {
-  return current
+/** 这个窗口里此刻有键盘焦点的输入框或控件；没有登记过的控件拿着焦点时是 null */
+export function focusedControl(window: OverlayWindow): Focusable | null {
+  const held = heldIn(window)
+  return held.field ?? held.control
+}
+
+/**
+ * 按了自己就消失的那一段（删掉的一枚、清空钮、关闭钮）接上这两个监听：拆掉的那一刻键盘焦点还在里面，就交给 `to` 给的那个（组件标准 3.17）。
+ * NSH 里拿着焦点的视图一拆，焦点就没了着落，下一次 Tab 从窗口开头走起。鼠标按的，焦点本来不在里面，不动；手机没有键盘焦点，不接
+ */
+export function passFocus(to: () => Focusable | null | undefined): { onFocusIn?: () => void; onFocusOut?: () => void } {
+  return passFocusOut(to).own
+}
+
+type Within = { onFocusIn?: () => void; onFocusOut?: () => void }
+
+/**
+ * 同 `passFocus`，那一段里还能打开浮层时用（筛选条件的编辑器）：`own` 接在这一段上，`popup` 放进 `PopupFocus`，
+ * Popover 替浮层里的内容转报。焦点在浮层里、连同触发器一起被收走时也交得出去
+ */
+export function passFocusOut(to: () => Focusable | null | undefined): { own: Within; popup: Within } {
+  if (TOUCH) return { own: {}, popup: {} }
+  const window = useOverlayWindow()
+  // 两处分开记：浮层关上时，触发器先得到焦点、里面的内容后报离开
+  const inside = { own: false, popup: false }
+  let leftAt = 0
+  // 里面的 × 先拆、这一段隔一下才拆的，先报了离开，焦点还没落到别处：也算在里面
+  const dropped = () => Date.now() - leftAt < 60 && untracked(inputModality) !== 'pointer' && focusedControl(window) === null
+  cleanup(() => {
+    if (inside.own || inside.popup || dropped()) handFocus(window, to)
+  })
+  const watch = (part: keyof typeof inside): Within => ({
+    onFocusIn: () => { inside[part] = true },
+    onFocusOut: () => {
+      inside[part] = false
+      leftAt = Date.now()
+    },
+  })
+  return { own: watch('own'), popup: watch('popup') }
+}
+
+export const PopupFocus = context<Within | undefined>(undefined)
+
+/**
+ * 把焦点交给同一个窗口里的 `to`。这一拍先给一次；同一下才换上来的控件，要等原生那边排好才接得住，隔一帧看没有谁拿到就再给，最多三次
+ */
+export function handFocus(window: OverlayWindow, to: () => Focusable | null | undefined): void {
+  let left = 3
+  const give = () => {
+    to()?.focus()
+    if (left-- > 0) requestAnimationFrame(() => { if (focusedControl(window) === null) give() })
+  }
+  setTimeout(give, 0)
+}
+
+/**
+ * 按钮管好自己的键盘焦点（组件标准 3.17），Button、IconButton、ToolbarButton、InlineAction 共用。`off` 是该不该变灰，`heir` 是调用方给的 `returnFocus`：
+ * - 按完自己变灰：样子、按下都照灰的来，但先不真的禁用，等焦点走开再禁用。NSH 里一禁用（只在 `accessibilityState` 里写也一样）焦点就被收走，
+ *   下一次 Tab 从窗口开头走起；读屏因此改成念「不可用」（`spoken`）；
+ * - 按完自己被收走：带着焦点被拆掉时，把焦点交给 `heir`。
+ * 手机没有键盘焦点，变灰就禁用
+ */
+export function buttonFocus(off: () => boolean, heir: () => (() => Focusable | undefined) | undefined) {
+  if (TOUCH) return { disabled: off, held: () => false, spoken: () => undefined, ref: (_: Focusable) => {}, onFocus: () => {}, onBlur: () => {} }
+  const window = useOverlayWindow()
+  const memory = controlMemory()
+  const focused = signal(false)
+  cleanup(() => {
+    if (!untracked(focused)) return
+    memory.onBlur()
+    const to = heir()
+    if (to) handFocus(window, to)
+  })
+  return {
+    /** 真的禁用 */
+    disabled: () => off() && !focused(),
+    /** 该灰了，焦点还在上面 */
+    held: () => off() && focused(),
+    /** 接在 `accessibilityValue` 上：灰着、还没真的禁用时读屏念什么 */
+    spoken: () => (off() && focused() ? { text: uiText('ui.common.unavailable') } : undefined),
+    ref: memory.ref,
+    onFocus: () => {
+      focused.set(true)
+      memory.onFocus()
+    },
+    onBlur: () => {
+      focused.set(false)
+      memory.onBlur()
+    },
+  }
 }

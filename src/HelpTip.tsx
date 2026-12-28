@@ -3,14 +3,21 @@ import { IconTip } from './iconTip'
 import { TextHint } from './textHint'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
-export type HelpTipProps = { text: string; testID?: string }
+export type HelpTipProps = {
+  /** 说明文字，也是读屏名 */
+  text: string
+  /** 布局类（外边距），不改颜色和尺寸 */
+  class?: string
+  /** 测试用的标识 */
+  testID?: string
+}
 /** 多个动作共用一个触发器时，每条说明分别配上自己的快捷键。 */
 export type TooltipContent = string | readonly { label: string; shortcut: string }[]
 
 /**
  * 提示的外观（2026-12-02 用户定，轻重照 macOS）：浅色是略透明的深灰底白字，深色是中性灰底浅字，
  * 圆角 8，左右 8 上下 4，不加投影（`tooltip` token）。面在 `tipStyle()` 里，`TOOLTIP_CLASS` 一定配它用。
- * 进场 0.96 → 1 + 淡入 150ms 减速、原点在挨着触发器的那一边，退场淡出 100ms；只动透明度与变换（TextHint 的 TOOLTIP_TRANSITION_STYLE）
+ * 进出都是 0.95 ↔ 1 + 淡入淡出，进 150ms、退 100ms（popupMotion('hint')）；只动透明度与变换（TextHint 的 TOOLTIP_TRANSITION_STYLE）
  */
 export const TOOLTIP_CLASS = `max-w-70 px-2 py-1 rounded-md`
 export const TOOLTIP_TEXT_CLASS = `${TEXT_SIZE.smallLoose} text-tooltip-foreground`
@@ -39,17 +46,20 @@ export function textTooltip(
   return <TextHint text={text} placement={placement} shortcut={shortcut} gap={gap} />
 }
 
-/** 桌面纯图标操作没有可读文字，悬停时显示名称。显式说明与关闭提示的约定两种按钮共用。 */
+/**
+ * 桌面操作按钮的提示：名字在画面上看不到（纯图标）或看不全（出了省略号）时给名字，快捷键跟在后面；
+ * 名字已经写在按钮上就不再说一遍。显式说明与关闭提示的约定两种按钮共用。
+ */
 export function actionTooltip(
   props: { label: string; tooltip?: TooltipContent | null; shortcut?: string | null },
-  iconOnly: boolean,
+  unseen: boolean,
 ): JSX.Element | undefined {
   if (props.tooltip === null) return undefined
-  const fallback = props.shortcut || (iconOnly && !TOUCH) ? props.label : undefined
+  const fallback = unseen && !TOUCH ? props.label : undefined
   return textTooltip(props.tooltip ?? fallback, 'bottom', props.shortcut)
 }
 
 /** 指标说明 ⓘ：指针停留 500ms 或按下都弹出（网页版同样可点），弹在下方，不压标题行；同一时刻只开一个。手机点一下弹系统提示框 */
 export function HelpTip(props: HelpTipProps) {
-  return <IconTip text={props.text} testID={props.testID} icon="info" size={12} color="muted-foreground" />
+  return <IconTip text={props.text} testID={props.testID} class={props.class} icon="info-small" size={14} color="muted-foreground" />
 }

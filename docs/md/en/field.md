@@ -30,7 +30,7 @@ export function FieldUsage() {
 
 ### Vertical: description and error
 
-The label sits on top; description goes below the control and is replaced by a warning icon and red text when there is an error. required adds a red asterisk before the label.
+The label sits on top; description goes below the control and is replaced by red text, aligned with the control, when there is an error. required adds a red asterisk before the label.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -62,7 +62,7 @@ export function FieldVertical() {
 
 ### Action next to the label
 
-action holds a field-level action (“Fill with AI”) and only shows in the vertical layout; size="sm" is for the right panel and popovers (11pt label).
+action holds a field-level action (“Fill with AI”) and only shows in the vertical layout; size="sm" is for the right panel and popovers (12pt label).
 
 ```tsx
 import { Button, Field, SelectTrigger } from 'nacre-ui'
@@ -86,23 +86,31 @@ export function FieldAction() {
 
 ### Form buttons: FormActions
 
-Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, cancel is always secondary, and the submit label, busy and disabled states are configurable; hint is a short note left of the buttons (unsaved changes) and leading holds a secondary action. Dialogs lay out their buttons with the Dialog footer. For a bar fixed to the bottom of a page or drawer, use FormPane.
+Cancel and submit at the bottom of an inline form (right panel, popover, settings page): right-aligned, and cancel is always secondary. Pass loading while submitting: the submit button spins and won’t submit twice, while Cancel still works and the caller stops the submission; pass cancelDisabled when it can’t be stopped once sent. hint is a short note left of the buttons (unsaved changes) and leading holds a secondary action. For a bar fixed to the bottom of a page or drawer, use FormPane. Dialogs lay out their buttons with the Dialog footer.
 
 ```tsx
-import { Text, View, signal } from 'nsh'
+import { Text, View, cleanup, signal } from 'nsh'
 import { Field, FormActions, TEXT_SIZE, TextField } from 'nacre-ui'
 
 export function FormActionsExample() {
   const note = signal('')
   const saving = signal(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
   const save = () => {
     saving.set(true)
-    setTimeout(() => saving.set(false), 800)
+    timer = setTimeout(() => saving.set(false), 800)
+  }
+  // 保存中也能取消：先停下这次保存，再清空
+  const cancel = () => {
+    clearTimeout(timer)
+    saving.set(false)
+    note.set('')
   }
   return (
     <View class="w-80 max-w-full gap-3">
       <Field size="sm" label="Note">
-        <TextField multiline rows={2} value={note()} onChange={(value) => note.set(value)} accessibilityLabel="Note" />
+        <TextField multiline rows={2} value={note()} onChange={(value) => note.set(value)} />
       </Field>
       <FormActions
         testID="demo-form-actions"
@@ -111,7 +119,7 @@ export function FormActionsExample() {
         leading={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{note() ? 'Unsaved changes' : ''}</Text>}
         loading={saving()}
         submitDisabled={!note()}
-        onCancel={() => note.set('')}
+        onCancel={cancel}
         onSubmit={save}
       />
     </View>
@@ -125,13 +133,15 @@ Without loading, the submit button reserves no room for a spinner and is as wide
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Button, FormActions, TextField } from 'nacre-ui'
+import { Field, FormActions, TextField } from 'nacre-ui'
 
 export function FormActionsPlain() {
   const name = signal('')
   return (
     <View class="w-80 max-w-full gap-3">
-      <TextField value={name()} onChange={(value) => name.set(value)} accessibilityLabel="Category name" />
+      <Field size="sm" label="Category name">
+        <TextField testID="demo-form-plain-name" value={name()} onChange={(value) => name.set(value)} placeholder="For example: Deposits" />
+      </Field>
       <FormActions
         testID="demo-form-plain"
         submitTestID="demo-form-plain-save"
@@ -139,9 +149,6 @@ export function FormActionsPlain() {
         submitDisabled={!name()}
         onSubmit={() => name.set('')}
       />
-      <View class="flex-row justify-end">
-        <Button testID="demo-form-plain-ref" variant="primary">Save</Button>
-      </View>
     </View>
   )
 }
@@ -149,24 +156,40 @@ export function FormActionsPlain() {
 
 ### Horizontal
 
-Set labelWidth="flex" for a wrapping label and a trailing switch. Fixed-width labels default to 96pt and align help with the control.
+The label has a fixed width on the left (96 by default), one setting per row; the description and error sit under the control.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, Switch, TextField } from 'nacre-ui'
+import { Field, TextField } from 'nacre-ui'
 
 export function FieldHorizontal() {
   const nickname = signal('Jiayi')
-  const quiet = signal(true)
   return (
     <View testID="example-horizontal-fields" class="w-105 max-w-full gap-3">
       <Field orientation="horizontal" label="Nickname">
-        <TextField size="md" value={nickname()} onChange={(value) => nickname.set(value)} accessibilityLabel="Nickname" />
+        <TextField size="md" value={nickname()} onChange={(value) => nickname.set(value)} />
       </Field>
       <Field orientation="horizontal" label="Employee ID" error="This employee ID is already taken">
-        <TextField size="md" value="A1024" invalid accessibilityLabel="Employee ID" />
+        <TextField size="md" value="A1024" invalid />
       </Field>
-      <Field orientation="horizontal" labelWidth="flex" label="Do not disturb">
+    </View>
+  )
+}
+```
+
+### Setting row
+
+labelWidth="flex": the label and description fill the left and wrap, and the control sits at the right. It stacks when the control leaves the label less than 96.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, Switch } from 'nacre-ui'
+
+export function FieldSettingRow() {
+  const quiet = signal(true)
+  return (
+    <View testID="example-setting-row" class="w-105 max-w-full">
+      <Field orientation="horizontal" labelWidth="flex" label="Do not disturb" description="No ringtone and no notifications">
         <Switch testID="example-field-trailing-switch" checked={quiet()} onChange={(checked) => quiet.set(checked)} accessibilityLabel="Do not disturb" />
       </Field>
     </View>
@@ -174,10 +197,43 @@ export function FieldHorizontal() {
 }
 ```
 
+### Narrow and long
+
+When a horizontal field is too narrow to leave 160 for the control (below 272 with the default label), the label moves on top. A long fixed-width label truncates and shows in full on hover.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, Switch, TextField } from 'nacre-ui'
+
+export function FieldNarrow() {
+  const remind = signal(true)
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <View testID="example-narrow-fields" class="w-60 max-w-full gap-3">
+        <Field orientation="horizontal" label="Nickname">
+          <TextField testID="example-narrow-field" size="md" defaultValue="Jiayi" />
+        </Field>
+        <Field orientation="horizontal" label="Employee ID" error="This employee ID is taken. Try another one.">
+          <TextField size="md" defaultValue="A1024" invalid />
+        </Field>
+      </View>
+      <View class="w-90 max-w-full gap-3">
+        <Field orientation="horizontal" label="Name customers see in chat">
+          <TextField size="md" defaultValue="Jiayi" />
+        </Field>
+        <Field orientation="horizontal" labelWidth="flex" label="Send a reminder when the customer hasn’t replied for 5 minutes">
+          <Switch checked={remind()} onChange={(checked) => remind.set(checked)} accessibilityLabel="Send a reminder when the customer hasn’t replied for 5 minutes" />
+        </Field>
+      </View>
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
-- NSH has no label-for: give the control an accessibilityLabel that matches the label.
-- Error text carries a warning icon, so errors aren’t shown by the control’s red border alone; also pass invalid to the control.
+- NSH has no label-for: TextField and FixedTextField read the label by themselves; give other controls an accessibilityLabel that matches it.
+- Errors don’t rely on color alone: the text says what is wrong, the control gets a red border and reports invalid to screen readers, and the text is announced when it appears. Text, search and time fields and select triggers follow error when invalid isn’t given; when a field holds several controls and only one is wrong, pass invalid={false} to the others.
 
 ## Do / Don’t
 
@@ -186,7 +242,7 @@ export function FieldHorizontal() {
 - Use FormActions for cancel and submit at the bottom of an inline form
 - Say how to fix it in the error (“Enter a reason for reassigning”)
 - Mark required fields with an asterisk, not “(required)”
-- Match the control’s accessibilityLabel to the label
+- Match the accessibilityLabel of controls other than TextField to the label
 
 **Don’t**
 
@@ -200,20 +256,20 @@ export function FieldHorizontal() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | 可见标签；TextField 自动继承，其余控件的 accessibilityLabel 用同一句。 |
-| `required` | `boolean` | — | 必填：标签前一个红星（与网页版一致） |
-| `description` | `string` | — | 标签下的说明；有错误时被错误替换 |
-| `error` | `string \| null` | — | 错误文字：警示图标 + 红字，不只靠控件的红边（HIG：不只靠颜色）；空串 / undefined 不显示 |
-| `labelAccessory` | `JSX.Element` | — | 紧跟标签文字之后的小标记（「AI 已填」这类，不是操作） |
-| `action` | `JSX.Element` | — | 标签行右侧的字段级操作（「AI 填写」、计数）；只在竖排时显示 |
-| `orientation` | `'vertical' \| 'horizontal'` | — | vertical（默认）：标签在上，表单与右栏 horizontal：标签在左定宽（默认 96）。手机放不下 160pt 控件时标签移到上方 |
-| `labelWidth` | `number \| 'flex'` | — | horizontal 时标签列宽；flex 是设置行：标签与说明占左边剩余宽度（说明、错误在标签下面），控件贴右。 |
-| `alignTop` | `boolean` | — | horizontal 时标签与控件首行对齐（多行控件），默认整行垂直居中 |
-| `size` | `'sm' \| 'md'` | — | sm：右栏、浮层里（标签 caption 12pt）；md（默认）：对话框、设置页（标签 small 12pt） |
-| `labelWeight` | `'medium' \| 'normal'` | — | 标签字重：medium（默认）；normal 给设置行这类标签与控件并排、整页都是标签的场景 |
-| `errorTestID` | `string` | — | 错误文字的 testID（容器不挂 testID：和里面控件的 testID 撞名） |
-| `class` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `label` | `string` | — | Visible label. TextField inherits it automatically; give other controls the same words as accessibilityLabel. |
+| `required` | `boolean` | — | Required field: a red asterisk before the label (same as the web version). |
+| `description` | `string` | — | Description under the label. Replaced by the error when there is one. |
+| `error` | `string \| null` | — | Error text: say what is wrong and how to fix it. An empty string / undefined is not shown. Text, search and time fields and select triggers inside get a red border when they have no `invalid` of their own, and report invalid and this text to screen readers. When a field holds several controls and only one is wrong, pass `invalid={false}` to the others. |
+| `labelAccessory` | `JSX.Element` | — | Small mark right after the label text (such as “Filled by AI”, not an action). |
+| `action` | `JSX.Element` | — | Field-level action at the right of the label row (“Fill with AI”, a counter). Shown only in the vertical layout. |
+| `orientation` | `'vertical' \| 'horizontal'` | — | vertical (the default): label on top, for forms and right panels. horizontal: label on the left with a fixed width (96 by default). When it is so narrow that a control 160 wide does not fit beside the label, the label moves above automatically. |
+| `labelWidth` | `number \| 'flex'` | — | Width of the label column when horizontal. flex is a settings row: the label and description take the remaining width on the left (description and error sit under the label), and the control sits at the right. |
+| `alignTop` | `boolean` | — | When horizontal, aligns the label with the first line of the control (multiline controls). By default the whole row is vertically centered. |
+| `size` | `'sm' \| 'md'` | — | Label font size. sm: for right panels and popovers, 12 on desktop. md (the default): for dialogs and settings pages, 13 on desktop. |
+| `labelWeight` | `'medium' \| 'normal'` | — | Label font weight: medium (the default). normal is for cases like settings rows, where labels sit beside controls and the whole page is labels. |
+| `errorTestID` | `string` | — | testID of the error text (the container has no testID, to avoid clashing with the testID of the control inside). |
+| `class` | `string` | — | Layout classes (width, margin, flex). |
+| `children` | `JSX.Element` | — | The control; put only one. TextField, SelectTrigger and the like pick up the label, description and error for screen readers themselves. |
 
 \* required
 
@@ -221,23 +277,24 @@ export function FieldHorizontal() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `onSubmit` * | `() => void` | — | 提交：保存、创建、转接、应用……写在这里，按钮文案用 submitLabel |
-| `submitLabel` | `string` | — | 提交按钮文案，默认「保存」 |
-| `submitTestID` | `string` | — |  |
-| `loading` | `boolean` | — | 提交中：提交按钮转圈，两个按钮都不可点 |
-| `submitDisabled` | `boolean` | — | 只禁提交（必填没填、没有改动）；取消仍可点 |
-| `busy` | `boolean` | — | 两个按钮都禁用（保存中、但不想转圈时） |
-| `quietWhenDisabled` | `boolean` | — | 提交不可点时用 secondary 外观、可点时才是主色（嵌在输入框底栏里的表单：空着或没改动时不抢眼） |
-| `destructive` | `boolean` | — | 提交是删除、驳回这类不可逆动作：红色主按钮 |
-| `onCancel` | `() => void` | — | 不给就没有取消（新建表单常驻在页面里，没什么可取消） |
-| `cancelLabel` | `string` | — | 取消按钮文案，默认「取消」 |
-| `cancelTestID` | `string` | — |  |
-| `cancelDisabled` | `boolean` | — | 只禁取消（没有改动时取消无意义） |
+| `onSubmit` * | `() => void` | — | Submit: save, create, transfer, apply and so on go here. Set the button text with submitLabel. |
+| `submitLabel` | `string` | — | Submit button text. Defaults to “Save”. |
+| `submitTestID` | `string` | — | Test identifier for the submit button. |
+| `loading` | `boolean` | — | Submitting: the submit button spins and ignores presses, and focus stays where it is. Cancel can still be pressed and calls onCancel, where the caller stops the submission. If it cannot be stopped, pass cancelDisabled. |
+| `submitDisabled` | `boolean` | — | Disable only submit (required fields empty, no changes). Cancel can still be pressed. |
+| `busy` | `boolean` | — | Deprecated. Use `loading`. |
+| `quietWhenDisabled` | `boolean` | — | Use the secondary look while submit cannot be pressed, and the primary color only when it can (for a form embedded in an input’s bottom bar: unobtrusive while empty or unchanged). |
+| `tone` | `'destructive'` | — | The submit is an irreversible action such as delete or reject: light red fill with red text. |
+| `destructive` | `boolean` | — | Deprecated. Use `tone="destructive"`. |
+| `onCancel` | `() => void` | — | Without it there is no cancel (a create form that stays on the page has nothing to cancel). |
+| `cancelLabel` | `string` | — | Cancel button text. Defaults to “Cancel”. |
+| `cancelTestID` | `string` | — | Test identifier for the cancel button. |
+| `cancelDisabled` | `boolean` | — | Disable only Cancel: canceling is meaningless with no changes, or once sent the submission cannot be stopped and leaving Cancel enabled would suggest it had been canceled. |
 | `hint` | `string` | — | A short note left of the buttons, such as Unsaved changes. It truncates before the buttons move. |
-| `leading` | `JSX.Element` | — | 按钮左边：出错提示、「重新生成」这类次要动作；按钮始终靠右 |
-| `size` | `'sm' \| 'md'` | `'sm'` | 默认 sm（右栏、浮层里的内联表单）；整页设置用 md。手机端给了就用，不给是 md |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `leading` | `JSX.Element` | — | To the left of the buttons: unsaved notice, error message, or a secondary action such as “Regenerate”. The buttons always stay on the right. |
+| `size` | `'sm' \| 'md'` | `'sm'` | Defaults to sm (inline forms in a right column or popover); use md for a full settings page. On phones the given value is used, and md when omitted. |
+| `class` | `string` | — | Layout classes (outer margin, width). |
+| `testID` | `string` | — | Test identifier, placed on the whole row. |
 
 \* required
 

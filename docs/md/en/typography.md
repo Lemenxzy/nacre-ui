@@ -38,7 +38,7 @@ import { proseClasses } from 'nacre-ui'
 
 ## Rich-text editors: PROSE_EDITOR
 
-Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s paragraphs and inline marks: the same size and line height as `proseClasses('message')`, so text looks the same while typing and after sending. Padding, caret, placeholder and images are passed per editor:
+Use `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks` for a `RichEditor`’s paragraphs and inline marks: the same size and line height as `proseClasses('message')`, so text looks the same while typing and after sending. Padding, caret, placeholder and images are passed per editor. Pick the placeholder color by the editor’s background: `text-tertiary` on `field`, `card` and similar surfaces, `muted-foreground` on gray fills (`muted`, `fill-subtle`). For example:
 
 ```tsx
 <RichEditor

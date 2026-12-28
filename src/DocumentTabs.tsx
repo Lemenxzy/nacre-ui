@@ -1,4 +1,4 @@
-import { Text, View, batch, computed, createAnimatedValue, effect, platform, reduceMotion, signal } from 'nsh'
+import { Text, View, batch, cleanup, computed, createAnimatedValue, effect, platform, reduceMotion, signal, untracked } from 'nsh'
 import type { PanEvent, ViewRef } from 'nsh'
 import { Tab, Tabs } from 'nsh/base'
 import { useActive, useWindowKeymap } from './Activity'
@@ -7,23 +7,45 @@ import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { IconButton } from './IconButton'
 import { textTooltip } from './HelpTip'
-import { FOCUS_RING_COMPACT, POINTER, SPRING } from './motion'
+import { FOCUS_HOST, FOCUS_OUTLINE_PART_INSET, POINTER, SPRING } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
 import { uiText } from '../text'
 
-export type DocumentTabsProps<T extends string> = {
-  variant: 'document'
-  /** 固定首页排第一，不提供 closeLabel。其余页签可显示编号等短后缀，description 用作完整提示与读屏名。 */
-  items: readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]
+/** 文档页签的一颗 */
+export type DocumentTabItem<T extends string> = {
+  /** 这一颗的值，同一组里不重复 */
   value: T
+  /** 看得见的名字，放不下时省略 */
+  label: string
+  /** 名字前的图标，14 */
+  icon?: IconName
+  /** 名字后的短后缀（编号），不省略 */
+  suffix?: string
+  /** 完整的名字，用在悬停提示和读屏名里；不给用 `label` */
+  description?: string
+  /** 关闭钮的读屏名（「关闭 回访记录」）。第一颗不给就是固定的首页，不能关、不能拖 */
+  closeLabel?: string
+}
+
+export type DocumentTabsProps<T extends string> = {
+  /** 文档页签 */
+  variant: 'document'
+  /** 各颗文档，按显示顺序。固定首页排第一，不给 closeLabel */
+  items: readonly DocumentTabItem<T>[]
+  /** 当前文档（受控） */
+  value: T
+  /** 换到另一颗时传它的值 */
   onChange: (value: T) => void
-  /** 只报告目标，不选中它。由调用方决定是否关闭和下一项。 */
+  /** 点了关闭。只报告是哪一颗，由调用方决定关不关、接着看哪一颗 */
   onClose: (value: T) => void
-  /** 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 */
+  /** 给了就能左右拖动。松手时报告含首页和溢出项的完整顺序，不改变选中项 */
   onReorder?: (values: T[]) => void
+  /** 整组的读屏名（「打开的文档」） */
   accessibilityLabel: string
+  /** 页签组的标识；整条栏是 `${testID}-bar`，每颗 `${testID}-${value}`，关闭钮 `${testID}-${value}-close`，「更多」是 `${testID}-more` */
   testID?: string
+  /** 只放布局：外边距 */
   class?: string
 }
 
@@ -32,7 +54,10 @@ const MAX_WIDTH = 192
 const MORE_WIDTH = 36
 const ICON_WIDTH = 40
 
-/** 文档页签按传入顺序排列，窄窗保留首页和当前文档。页签与关闭按钮并列，关闭后台文档不会触发选中。 */
+/**
+ * 文档页签按传入顺序排列，窄窗保留首页和当前文档。页签与关闭按钮并列，关闭后台文档不会触发选中。
+ * 没选中的悬停铺 hover-tint、按下 selected-tint；两颗之间画一条短分隔线，挨着当前页的那条不画
+ */
 export function DocumentTabs<T extends string>(props: DocumentTabsProps<T>) {
   const room = signal(0)
   const homeWidth = signal(0)
@@ -128,6 +153,8 @@ export function DocumentTabs<T extends string>(props: DocumentTabsProps<T>) {
       outputRange: distance > 0 ? [0, -width] : [width, 0],
     })
   }
+  // 关掉一颗以后焦点交给接替它的当前页
+  const stops = new Map<T, ViewRef>()
   return (
     <View class={`shrink-0 h-10 bg-muted px-2 pt-1.5 ${props.class ?? ''}`} testID={id('bar')}>
       <View class="absolute bottom-0 inset-x-0 h-px bg-border" />
@@ -137,8 +164,12 @@ export function DocumentTabs<T extends string>(props: DocumentTabsProps<T>) {
           <Each of={layout().visible} key={(item) => item.value}>
             {(item, index) => {
               let tab: ViewRef | undefined
+              const value = untracked(item).value
+              cleanup(() => stops.delete(value))
               const focused = signal(false)
               const active = () => props.value === item().value
+              // 右边那颗是当前页时，它的左缘已经把两颗分开了
+              const beforeActive = () => layout().visible[index() + 1]?.value === props.value
               const home = () => layout().home === item().value
               const lifted = computed(() => moving()?.value === item().value)
               const title = () => item().description ?? item().label
@@ -150,8 +181,8 @@ export function DocumentTabs<T extends string>(props: DocumentTabsProps<T>) {
                 }, { when: 'notEditing', forFocus: true })
               })
               return (
-                <View class={`shrink-0 flex-row items-center h-full rounded-t-lg ${lifted() ? '' : TRANSITION.color}`}
-                  classList={{ 'bg-background': active() || lifted(), 'hover:bg-hover-tint': !active() && !lifted() }}
+                <View class={`group/tab shrink-0 flex-row items-center h-full rounded-t-lg ${lifted() ? '' : TRANSITION.color}`}
+                  classList={{ 'bg-background': active() || lifted() }}
                   onLayout={(e) => {
                     if (home() && !compact()) homeWidth.set(Math.ceil(e.bounds.size.width))
                   }}
@@ -164,31 +195,36 @@ export function DocumentTabs<T extends string>(props: DocumentTabsProps<T>) {
                     onPanEnd={(e) => end(item().value, e)}>
                     <Tab testID={id(item().value)} selected={active()} accessibilityLabel={title()}
                       accessibilityDescription={movable(item().value) ? uiText('ui.tabs.reorder') : undefined}
-                      ref={(node) => { tab = node }}
+                      style={{ cursor: canDrag(item().value) ? lifted() && dragging() ? 'grabbing' : 'grab' : undefined }}
+                      ref={(node) => {
+                        tab = node
+                        stops.set(value, node)
+                      }}
                       onFocusIn={() => focused.set(true)}
                       onFocusOut={() => focused.set(false)}
-                      style={{ cursor: canDrag(item().value) ? lifted() && dragging() ? 'grabbing' : 'grab' : undefined }}
                       tooltip={textTooltip(title())} onPress={() => {
                         if (platform.desktop) tab?.focus()
                         if (!active()) props.onChange(item().value)
                       }}
-                      class={`min-w-0 h-full flex-row items-center gap-1.5 rounded-t-lg ${POINTER} ${FOCUS_RING_COMPACT}`}
+                      class={`${FOCUS_HOST} min-w-0 h-full flex-row items-center gap-1.5 ${POINTER}`}
                       classList={{ 'flex-1 justify-center': home() && compact(), 'shrink px-3': home() && !compact(), 'flex-1 pl-3 pr-1': !home() }}>
+                      {/* 按下的底和焦点环包住整枚页签：关闭钮（24 + 右边距 4）在拿焦点的这一段外面 */}
+                      <View class={`absolute left-0 top-0 bottom-0 rounded-t-lg ${TRANSITION.color} ${FOCUS_OUTLINE_PART_INSET}`} classList={{ 'group-hover/tab:bg-hover-tint group-active/focus:bg-selected-tint': !active() && !lifted() }} style={{ right: item().closeLabel ? -28 : 0, pointerEvents: 'none' }} />
                       <If when={item().icon}>{(icon) => <Icon name={icon()} size={14} color={active() ? 'foreground' : 'muted-foreground'} />}</If>
                       <If when={!home() || !compact()}>
                         <Text class={`truncate shrink min-w-0 font-medium ${TEXT_SIZE.body}`}
-                          classList={{ 'text-foreground': active(), 'text-muted-foreground': !active() }}>{item().label}</Text>
+                          classList={{ 'text-foreground': active(), 'text-muted-foreground group-hover/tab:text-foreground group-active/focus:text-foreground': !active() }}>{item().label}</Text>
                       </If>
                       <If when={item().suffix}>
-                        <Text class={`shrink-0 tabular-nums text-muted-foreground ${TEXT_SIZE.caption}`}>{item().suffix}</Text>
+                        <Text class={`shrink-0 tabular-nums text-muted-foreground ${TEXT_SIZE.caption}`} classList={{ 'group-hover/tab:text-text-secondary group-active/focus:text-text-secondary': !active() }}>{item().suffix}</Text>
                       </If>
                     </Tab>
                   </View>
                   <If when={item().closeLabel}>
                     {(label) => <IconButton size="xs" class="mr-1" icon="close" label={label()} testID={id(`${item().value}-close`)}
-                      focusable={active()} onPress={() => props.onClose(item().value)} />}
+                      focusable={active()} returnFocus={() => stops.get(untracked(() => props.value))} onPress={() => props.onClose(item().value)} />}
                   </If>
-                  <If when={!active()}>
+                  <If when={!active() && !beforeActive()}>
                     <View class="absolute right-0 h-4 w-px bg-border" style={{ pointerEvents: 'none' }} />
                   </If>
                 </View>

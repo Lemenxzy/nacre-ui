@@ -18,7 +18,7 @@ export function ControlsSection() {
         <Button size="md" variant="primary" testID="btn-primary" onPress={() => presses.update((n) => n + 1)}>{tx('主按钮', 'Primary', 'プライマリ', '主按鈕')}</Button>
         <Button size="md" variant="secondary">{tx('次按钮', 'Secondary', 'セカンダリ', '次按鈕')}</Button>
         <Button size="md" variant="plain">{tx('普通', 'Plain', '標準', '普通')}</Button>
-        <Button size="md" variant="destructive">{tx('删除', 'Delete', '削除', '刪除')}</Button>
+        <Button size="md" tone="destructive">{tx('删除', 'Delete', '削除', '刪除')}</Button>
         <Button variant="primary" size="sm" disabled testID="btn-disabled" onPress={() => presses.update((n) => n + 100)}>
           {tx('禁用', 'Disabled', '無効', '停用')}
         </Button>
@@ -33,9 +33,9 @@ export function ControlsSection() {
         <Pill kind="break" label={tx('小休', 'On break', '休憩中', '小休')} />
         <Pill kind="offline" label={tx('离线', 'Offline', 'オフライン', '離線')} />
         <Tag variant="dot" tone="info" label={tx('排队中', 'In queue', '待機中', '排隊中')} />
-        <PresenceDot kind="online" label={tx('在线', 'Online', 'オンライン', '在線')} />
+        <PresenceDot kind="online" accessibilityLabel={tx('在线', 'Online', 'オンライン', '在線')} />
         <Avatar name="陈智源" />
-        <Avatar name="林嘉怡" self size={36} badge={<PresenceDot ring kind="online" label={tx('在线', 'Online', 'オンライン', '在線')} />} />
+        <Avatar name="林嘉怡" self size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel={tx('在线', 'Online', 'オンライン', '在線')} />} />
         <IconButton icon="sidebar-right" label={tx('收起右侧面板', 'Collapse right panel', '右パネルを閉じる', '收起右側面板')} testID="icon-btn" pressed={pinned()} onPress={() => pinned.update((v) => !v)} />
         <IconButton icon="more" label={tx('更多', 'More', 'その他', '更多')} />
       </View>

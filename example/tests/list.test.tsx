@@ -30,6 +30,37 @@ test('ListBox：行从内缩容器里排开，ListRow 选中切换', async () =>
   expect(app.enabled('id:list-d')).toBe(false)
 })
 
+// 没选的行不留勾的位，换选时长标题会跟着重新截断、来回挪
+test('只能选一个的列表：选中的在行尾打勾，没选的也留着这一列，换选时文字不挪；读屏念已选中', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:list-lead-a')
+  const text = (id: string, name: string) => app.layout(`id:list-lead-${id} >> text:${name}`)!
+  const both = () => [text('a', '林嘉怡'), text('b', '陈智源')].map((it) => [it.x, it.width])
+  const before = both()
+  expect(before[0]).toEqual(before[1])
+  expect([app.shows('id:list-lead-a-check'), app.shows('id:list-lead-b-check')]).toEqual([false, true])
+  const row = app.layout('id:list-lead-b')!
+  const mark = app.layout('id:list-lead-b-check')!
+  expect(row.x + row.width - (mark.x + mark.width)).toBe(11)
+  await app.press('id:list-lead-a')
+  await app.waitFor('id:list-lead-a-check')
+  expect(app.shows('id:list-lead-b-check')).toBe(false)
+  expect(both()).toEqual(before)
+  expect([app.accessibility('id:list-lead-a')?.selected, app.accessibility('id:list-lead-b')?.selected]).toEqual([true, false])
+})
+
+// 有框的少缩 1，曾经连侧栏里没有框的也少缩了：行比上面的搜索框靠左 1
+test('ListBox：放在侧栏里，行和上面的搜索框同一条左缘、一样宽；framed 的行离框外缘四边一样', async () => {
+  const app = await open('./fixtures/list-box-variants.tsx', { platform: 'macos', width: 560, height: 200 })
+  await app.waitFor('id:rail-row')
+  const at = (id: string) => app.layout(`id:${id}`)!
+  expect([at('rail-row').x, at('rail-row').width]).toEqual([at('search-frame').x, at('search-frame').width])
+  const [box, row] = [at('framed'), at('framed-row')]
+  const gap = row.x - box.x
+  expect(gap).toBe(6)
+  expect([box.x + box.width - row.x - row.width, row.y - box.y, box.y + box.height - row.y - row.height]).toEqual([gap, gap, gap])
+})
+
 test('ListRow 复合模式：content 渲染，点行选中，行尾操作不触发行，右键回调', async () => {
   const app = await openPage('list')
   await app.waitFor('id:example-ListCompound')
@@ -114,7 +145,7 @@ test('即时多选保留筛选外的选项，移除最后一项后焦点回到�
 })
 
 test('单选替换、多选追加，已停用的选项保留原值，历史值以回退名称显示', async () => {
-  const app = await open('./fixtures/choice-modes.tsx', { width: 360, height: 480 })
+  const app = await open('./fixtures/choice-modes.tsx', { width: 360, height: 900 })
   await app.press('id:choice-item-a')
   expect(app.accessibility('id:selected')?.name).toBe('a')
   await app.press('id:choice-item-b')
@@ -129,6 +160,64 @@ test('单选替换、多选追加，已停用的选项保留原值，历史值�
   expect(app.shows('id:choice-tag-c-remove')).toBe(false)
   await app.press('id:choice-tag-old-remove')
   expect(app.accessibility('id:selected')?.name).toBe('c')
+})
+
+test('tags 模式：勾选框、标签和放大镜在同一条左缘，框和字隔 8，搜索框离外框 4', async () => {
+  const app = await open('./fixtures/choice-modes.tsx', { platform: 'macos', width: 360, height: 900 })
+  await app.press('id:tags')
+  await app.waitFor('id:choice-option-a')
+  const frame = app.layout('id:choice')!
+  const search = app.layout('id:choice-search-frame')!
+  expect([search.x - frame.x, search.y - frame.y]).toEqual([4, 4])
+  // 放大镜在搜索框里 13 的位置；勾选行左右各多出 6 给悬停的底
+  const magnifier = search.x + 13
+  const box = app.layout('id:choice-option-a')!.x + 6
+  expect(Math.abs(box - magnifier)).toBeLessThan(0.5)
+  expect(Math.abs(app.layout('id:choice-tag-old')!.x - magnifier)).toBeLessThan(0.5)
+  // 框 16，和字的间隔跟别处的勾选行一样；不为了对齐搜索字往左收
+  expect(app.layout('id:choice-option-a >> text:甲')!.x - box - 16).toBe(8)
+})
+
+test('选择列表还没取到：画灰条、读屏报忙，不写「没有匹配」；旧名 loadingText 一样，两个都给时以 loading 为准', async () => {
+  const app = await open('./fixtures/choice-modes.tsx', { width: 360, height: 900 })
+  for (const id of ['pending', 'pending-old']) {
+    expect(app.accessibility(`id:${id}-loading`)?.busy).toBe(true)
+    expect(app.shows(`id:${id}-empty`)).toBe(false)
+  }
+  expect(app.accessibility('id:pending-old-loading')?.name).toBe('正在取坐席')
+  expect(app.texts()).not.toContain('正在取坐席')
+  expect(app.shows('id:arrived-loading')).toBe(false)
+  expect(app.texts()).toContain('还没有坐席')
+  // 占位字不是名字：外面没有 Field、也没给名字时就叫「搜索」
+  expect(app.accessibility('id:pending-search')?.name).toBe('搜索')
+})
+
+for (const platform of ['macos', 'ios'] as const) {
+  // 手机的灰条原先画 48，行是 44；桌面带头像的行 38，不带的 36
+  test(`${platform} 选择列表：带不带头像的行一样高，灰条照行高画，名单到了不跳`, async () => {
+    const app = await open('./fixtures/choice-modes.tsx', { platform, width: 360, height: 900 })
+    const row = app.layout('id:people-item-plain')!.height
+    expect(row).toBe(platform === 'ios' ? 44 : 36)
+    expect(app.layout('id:people-item-face')!.height).toBe(row)
+    // 行和灰条从外缘往里一样远，外圆角减去它正好是行的圆角：桌面 14 − 6 = 8，手机 18 − 8 = 10
+    const [bars, inset, edge] = platform === 'ios' ? [1, 7, 8] : [2, 5, 6]
+    const loading = app.layout('id:pending-loading')!
+    expect(app.layout('id:people-item-plain')!.x - app.layout('id:people')!.x).toBe(edge)
+    expect(loading.x + inset - app.layout('id:pending')!.x).toBe(edge)
+    expect(loading.height).toBe(2 * inset + bars * row + (bars - 1) * 2)
+  })
+}
+
+test('选择列表放在 Field 里：搜索框念字段名，不能选的行念出原因', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:demo-handler-search')
+  expect(app.accessibility('id:demo-handler-search')?.name).toBe('处理人（选一个）')
+  expect(app.enabled('id:demo-handler-item-wong')).toBe(false)
+  expect(app.shows('id:demo-handler-item-wong >> text:已离职')).toBe(true)
+  await app.press('id:demo-team-item-chen')
+  expect(app.accessibility('id:demo-team-item-chen')?.selected).toBe(true)
+  await app.press('id:demo-team-item-lin')
+  expect(app.accessibility('id:demo-team-item-lin')?.selected).toBe(false)
 })
 
 test('ListRow 复合行悬停：行尾操作浮在内容上，正文宽、时间位置都不变（不重排、不抖）', async () => {
@@ -205,4 +294,93 @@ test('ListPreview 搜索命中：选中行里换一档字色（选中底上仍 �
   expect(hit('t1', 'excerpt').fontWeight).toBe(500)
   expect(hit('t1', 'subject').underline).toBe(true)
   expect(app.spanStyle('id:preview-body-t1-subject >> text:出入金').underline).toBe(false)
+})
+
+test('ListRow：点了有反应的行悬停才铺底；只是行尾有操作的行不铺，禁用的也不铺', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:example-ListManage')
+  const fill = (id: string) => app.viewStyle(`id:${id}-fill`)?.backgroundColor ?? null
+  await app.hover('id:list-b')
+  await app.waitUntil(() => fill('list-b') !== null)
+  await app.hover('id:manage-1')
+  await app.waitUntil(() => fill('list-b') === null)
+  await app.wait(200)
+  expect(fill('manage-1')).toBeNull()
+  await app.hover('id:compound-disabled')
+  await app.wait(200)
+  expect(fill('compound-disabled')).toBeNull()
+})
+
+test('建议列表：指针停到哪行，当前项就跟到哪行，同一时刻只亮一行', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:example-ListSelectedCurrent')
+  const lit = () => [0, 1, 2].filter((i) => (app.viewStyle(`id:sc-current-${i}-fill`)?.backgroundColor ?? null) !== null)
+  expect(lit()).toEqual([1])
+  await app.hover('id:sc-current-2')
+  await app.waitUntil(() => lit().includes(2))
+  await app.wait(200)
+  expect(lit()).toEqual([2])
+})
+
+test('禁用的行只淡一次：行尾的删除钮按自己的禁用淡到 40%，不和行叠成 16%', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:example-ListActionRows')
+  expect(app.enabled('label:删除 管理员共享的视图')).toBe(false)
+  expect(app.viewStyle('label:删除 管理员共享的视图')!.effectiveOpacity).toBeCloseTo(0.4, 2)
+  expect(app.viewStyle('text:管理员共享的视图')!.effectiveOpacity).toBeCloseTo(0.4, 2)
+})
+
+test('行尾操作的读屏名带上是哪一行，同一个列表里不重名', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:example-ListManage')
+  const names = ['id:action-row-delete-有效会话', 'id:action-row-delete-本周差评', 'id:compound-delete-n1', 'id:compound-delete-n2', 'id:manage-up-0', 'id:manage-up-1', 'id:manage-up-2'].map((id) => app.accessibility(id)?.label)
+  expect(names).toEqual(['删除 有效会话', '删除 本周差评', '删除 港股开户流程更新', '删除 今晚 22:00 系统维护', '上移 开户', '上移 出入金', '上移 交易'])
+})
+
+test('行尾操作浮出来时，ListPreview 的时间让开；移走就回来。操作在下方那行的不用让', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:compound-n2')
+  const time = (id: string) => app.viewStyle(`id:compound-body-${id}-time`)!.opacity
+  await app.hover('id:compound-n2')
+  await app.waitUntil(() => time('n2') === 0)
+  await app.hover('id:compound-n1')
+  await app.waitUntil(() => time('n2') === 1)
+  await app.wait(200)
+  expect(time('n1')).toBe(1)
+})
+
+test('复合行：带底部信息和不带的，首行离行顶一样高；底部信息离正文 4，删除钮和它在同一条中线上', async () => {
+  const app = await openPage('list')
+  await app.waitFor('id:compound-n1')
+  const top = (id: string) => app.layout(`id:compound-body-${id}`)!.y - app.layout(`id:compound-${id}`)!.y
+  expect(top('n1')).toBe(top('n2'))
+  const body = app.layout('id:compound-body-n1')!
+  const footer = app.layout('id:compound-n1-footer')!
+  expect(footer.y - (body.y + body.height)).toBe(4)
+  await app.hover('id:compound-n1')
+  await app.waitUntil(() => app.viewStyle('id:compound-delete-n1')!.effectiveOpacity === 1)
+  const button = app.layout('id:compound-delete-n1')!
+  expect(button.y + button.height / 2).toBe(footer.y + footer.height / 2)
+  // 按钮不伸到正文上
+  expect(button.y).toBeGreaterThanOrEqual(body.y + body.height)
+})
+
+test('复合行：底部信息折成两行时，操作对着最后一行，行高不变', async () => {
+  const app = await open('./fixtures/list-row-footer.tsx', { platform: 'macos', width: 480, height: 320 })
+  await app.waitFor('id:folded-last')
+  const height = app.layout('id:folded')!.height
+  await app.hover('id:folded')
+  await app.waitUntil(() => app.viewStyle('id:folded-delete')!.effectiveOpacity === 1)
+  const button = app.layout('id:folded-delete')!
+  const last = app.layout('id:folded-last')!
+  expect(button.y + button.height / 2).toBe(last.y + last.height / 2)
+  expect(app.layout('id:folded')!.height).toBe(height)
+})
+
+test('行尾还有角标时，浮出来的操作照样盖着时间，时间让开', async () => {
+  const app = await open('./fixtures/list-row-actions.tsx', { platform: 'macos', width: 480, height: 320 })
+  await app.waitFor('id:mail-body-time')
+  expect(app.viewStyle('id:mail-body-time')!.opacity).toBe(1)
+  await app.hover('id:mail')
+  await app.waitUntil(() => app.viewStyle('id:mail-body-time')!.opacity === 0)
 })

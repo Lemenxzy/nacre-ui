@@ -3,7 +3,7 @@ import { AlertDialog, HoverCard } from 'nsh/base'
 import { TOOLTIP_CLASS, TOOLTIP_TEXT_CLASS } from './HelpTip'
 import { Icon } from './Icon'
 import type { ColorToken, IconName } from './Icon'
-import { FOCUS_RING, POINTER, popupMotion } from './motion'
+import { FOCUS_OUTLINE, POINTER, popupMotion } from './motion'
 import { TRANSITION } from './motionTokens'
 import { tipStyle } from './surface'
 import { TIP_TEXT_STYLE, wrapTipText } from './textHint'
@@ -24,6 +24,8 @@ type IconTipProps = {
    * 卡片用键盘拿到焦点时返回 true，说明跟着打开
    */
   host?: () => boolean
+  /** 图标外框的布局类，不改颜色 */
+  class?: string
 }
 
 /** 全应用同时只开一个：按下打开的那个不会和指针悬停的另一个叠在一起 */
@@ -52,25 +54,25 @@ export function IconTip(props: IconTipProps) {
     })
   }
   cleanup(() => set(false))
-  const box = 'w-4 h-4 shrink-0 rounded-full items-center justify-center'
+  const box = () => `w-4 h-4 shrink-0 rounded-full items-center justify-center ${props.class ?? ''}`
   return (
     <HoverCard
       open={open()}
       openDelay={500}
       closeDelay={300}
       placement={placement()}
-      offset={6}
+      offset={4}
       popupClass={`${TOOLTIP_CLASS} ${popupMotion('hint', placement()).transition}`}
       popupStyle={tipStyle()}
       popupStartingClass={popupMotion('hint', placement()).starting}
-      popupEndingClass="opacity-0"
+      popupEndingClass={popupMotion('hint', placement()).ending}
       onOpenChange={(event) => {
         if (!event.open && event.reason === 'hover' && keyboardFocus) return
         set(event.open)
       }}
       trigger={
         inCard ? (
-          <View testID={props.testID} accessibilityElementsHidden class={box}>
+          <View testID={props.testID} accessibilityElementsHidden class={box()}>
             <Icon name={props.icon} size={props.size} color={props.color} />
           </View>
         ) : (
@@ -83,7 +85,7 @@ export function IconTip(props: IconTipProps) {
             onBlur={() => focus(false)}
             onPress={() => set(true)}
             hitSlop={4}
-            class={`${box} ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
+            class={`${box()} ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${FOCUS_OUTLINE} ${POINTER}`}
           >
             <Icon name={props.icon} size={props.size} color={props.color} />
           </View>
@@ -112,7 +114,7 @@ function TouchIconTip(props: IconTipProps) {
       }}
       // 可见 20（图标 16），不撑高所在行；点击区由 hitSlop 四周各补 12 到 44
       hitSlop={12}
-      class={`w-5 h-5 shrink-0 rounded-full items-center justify-center active:opacity-50 ${FOCUS_RING}`}
+      class={`w-5 h-5 shrink-0 rounded-full items-center justify-center ${TRANSITION.color} active:bg-selected-tint ${FOCUS_OUTLINE} ${props.class ?? ''}`}
     >
       <Icon name={props.icon} size={16} color={props.color} />
     </View>

@@ -1,4 +1,4 @@
-// covers: Tag
+// covers: Tag, ToneDot
 import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
@@ -22,6 +22,8 @@ test('Tag：可点计数；expanded 的标签切换文字与展开态；可选�
   await app.press(pick('tag-pick-VIP'))
   expect(state()).toContain('VIP')
   expect(app.shows(pick('tag-pick-VIP-remove'))).toBe(false)
+  // 一排删除钮，读屏分得清删的是哪一个
+  expect(app.accessibility(pick('tag-pick-资料待补-remove'))?.label).toBe('移除资料待补')
   await app.press(pick('tag-pick-资料待补-remove'))
   await app.waitUntil(() => words() === before - 1)
   // 删除后焦点交给下一个可删标签（VIP 已选中、没有删除钮，跳过它到「投诉倾向」）：空格接着删

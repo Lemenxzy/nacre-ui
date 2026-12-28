@@ -11,7 +11,7 @@ function AiMarkStatesFixture() {
     <View class="flex-1 gap-2 p-4 items-start bg-background">
       <View class="flex-row items-center gap-2">
         <Each of={[0, 1, 2, 3, 4]}>{(i) => <AiMark testID={`mark-${i()}`} state={state()} />}</Each>
-        <ShimmerText testID="label" text="Searching the knowledge base" active={labeled()} class={TEXT_SIZE.small} />
+        <ShimmerText testID="label" text="Searching the knowledge base" loading={labeled()} class={TEXT_SIZE.small} />
       </View>
       <Button testID="start" onPress={() => started.set(true)}>Start</Button>
       <Button testID="chunk" onPress={() => chunks.update((n) => n + 1)}>Chunk</Button>

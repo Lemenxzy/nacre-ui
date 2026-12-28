@@ -60,7 +60,7 @@ export function FormPageUsage() {
             hint={dirty() ? '有未保存的修改' : undefined}
             loading={saving()}
             submitDisabled={!dirty()}
-            cancelDisabled={!dirty()}
+            cancelDisabled={!dirty() || saving()}
             onCancel={() => name.set(saved())}
             onSubmit={save}
           />
@@ -129,7 +129,7 @@ export function FormDrawerUsage() {
               busy={saving()}
               header={<DrawerHeader testID="demo-form-drawer" title="新建队列" closeLabel="关闭" onClose={() => open.set(false)} />}
               note="创建后立即开始分配会话。"
-              footer={<FormActions size="md" submitLabel="创建" loading={saving()} submitDisabled={!name().trim()} onCancel={() => open.set(false)} onSubmit={save} />}
+              footer={<FormActions size="md" submitLabel="创建" loading={saving()} submitDisabled={!name().trim()} cancelDisabled={saving()} onCancel={() => open.set(false)} onSubmit={save} />}
             >
               <QueueFields value={name()} onChange={(value) => name.set(value)} />
             </FormPane>
@@ -141,9 +141,59 @@ export function FormDrawerUsage() {
 }
 ```
 
+### 很窄、很长
+
+窄到 280：note 写不下就换行；hint 只占按钮左边剩下的地方，放不下时截断，悬停看全文，按钮不动。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, FormActions, FormPane, TextField } from 'nacre-ui'
+
+function QueueFields(props: { value: string; onChange: (value: string) => void }) {
+  return (
+    <>
+      <Field label="队列名称" required>
+        <TextField testID="demo-form-pane-name" value={props.value} onChange={props.onChange} accessibilityLabel="队列名称" />
+      </Field>
+      <Field label="欢迎语">
+        <TextField multiline rows={3} accessibilityLabel="欢迎语" />
+      </Field>
+      <Field label="排队提示">
+        <TextField multiline rows={3} accessibilityLabel="排队提示" />
+      </Field>
+      <Field label="离线提示">
+        <TextField multiline rows={3} accessibilityLabel="离线提示" />
+      </Field>
+    </>
+  )
+}
+
+export function FormPaneNarrow() {
+  const name = signal('售后')
+  return (
+    <View class="w-full flex-row flex-wrap gap-4">
+      <Each of={['page', 'drawer'] as const}>
+        {(variant) => (
+          <View class="h-60 rounded-lg border border-border bg-background overflow-hidden" style={{ width: 280 }}>
+            <FormPane
+              variant={variant()}
+              note="保存后立即生效，正在排队的会话会按新的设置重新分配。"
+              footer={<FormActions size="md" hint="有未保存的修改，离开前先保存" onCancel={() => {}} onSubmit={() => {}} />}
+            >
+              <QueueFields value={name()} onChange={(value) => name.set(value)} />
+            </FormPane>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## 无障碍
 
-- 保存中按钮行和抽屉头部的按钮都报给读屏「已禁用」。
+- 保存中提交按钮报「正在忙」，焦点留在原处；抽屉头部的返回、上一条、下一条和关闭报「已禁用」。
+- 保存发出去就停不下来的，保存时给 FormActions 传 cancelDisabled：放开会让人以为取消成功了。
 - hint 出现时读屏会读出来。
 
 ## 该用 / 不该用
@@ -166,7 +216,7 @@ export function FormDrawerUsage() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `FormPaneVariant` | `'page'` |  |
+| `variant` | `FormPaneVariant` | `'page'` | drawer：抽屉里的表单，字段靠左、间距紧；page：整页表单，字段与按钮行收成同一列居中 |
 | `header` | `JSX.Element` | — | 固定在正文上面，不跟着滚：抽屉放 DrawerHeader，整页放页头 |
 | `footer` | `JSX.Element` | — | 固定在底部的操作行，放 FormActions（size="md"）；只读时放一个关闭按钮，或不给就没有这一行 |
 | `note` | `string` | — | 操作行上面的一句话：保存前要知道的后果（「保存后立即对所有会话生效」） |

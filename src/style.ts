@@ -43,12 +43,12 @@ export function presetOf(seed: StyleSeed): StylePreset | null {
 /** 默认密度下的高 / 左右内边距 / 圆角（component-standard §2：24 圆角 8，≥ 28 圆角 10） */
 /**
  * px：按钮左右内边距；field：输入类（TextField、SearchField、SelectTrigger 左侧）左右内边距；
- * field 在 sm / md / lg 都是 13：和下拉选项文字离浮层左沿的距离（边 1 + 行区内缩 4 + 行内边距 8）相同，
- * 输入框的值、选择框的值、展开后的选项文字在同一条竖线上（设计四原则的对齐；也等于页面边距 --space-panel）；
+ * field 四档都是 13：和下拉选项文字离浮层左沿的距离（边 1 + 行区内缩 4 + 行内边距 8）相同，
+ * 输入框的值、选择框的值、展开后的选项文字在同一条竖线上（设计四原则的对齐）；
  * inset：分段控件轨道的内缩，内层（选中块、标签）圆角 = 外圆角 − inset，保持同心
  */
 const BASE: Record<ControlSize, { h: number; px: number; field: number; r: number; gap: number; icon: number; inset: number }> = {
-  xs: { h: 24, px: 8, field: 6, r: 8, gap: 4, icon: 12, inset: 2 },
+  xs: { h: 24, px: 8, field: 13, r: 8, gap: 4, icon: 12, inset: 2 },
   sm: { h: 28, px: 10, field: 13, r: 10, gap: 6, icon: 14, inset: 3 },
   md: { h: 32, px: 12, field: 13, r: 10, gap: 6, icon: 16, inset: 3 },
   lg: { h: 36, px: 14, field: 13, r: 10, gap: 6, icon: 16, inset: 3 },
@@ -57,7 +57,7 @@ const BASE: Record<ControlSize, { h: number; px: number; field: number; r: numbe
 /** 菜单项默认 32 高、高亮圆角 8（component-standard §2） */
 const MENU_ITEM = { h: 32, r: 8 }
 
-/** 密度：整档高度与按钮内边距一起挪（紧凑 −4 / −2，宽松 +4 / +2），图标与间距不动；输入类 sm–lg 的左右内边距（field-px）与菜单行内边距不动 */
+/** 密度：整档高度与按钮内边距一起挪（紧凑 −4 / −2，宽松 +4 / +2），图标与间距不动；输入类的左右内边距（field-px）与菜单行内边距不动 */
 const DENSITY: Record<DensitySeed, { h: number; px: number }> = {
   compact: { h: -4, px: -2 },
   default: { h: 0, px: 0 },
@@ -80,11 +80,11 @@ export function scaledRadius(base: number, radius: number, standard: number) {
   return Math.round(base * radius / standard)
 }
 
-/** 主题生成器和两端画廊共用。xs 输入不参与下拉对齐，其他档扣 1pt 真描边。 */
+/** 主题生成器和两端画廊共用。field-inset 给带 1pt 真描边的输入框用，扣掉这 1pt。 */
 export function controlCompanions(size: ControlSize, touch: boolean, radius: number, field: number): Record<string, string> {
   const base = controlBase(size, touch)
   const tokens: Record<string, string> = {
-    [`field-inset-${size}`]: `${Math.max(0, field - (size === 'xs' ? 0 : 1))}px`,
+    [`field-inset-${size}`]: `${Math.max(0, field - 1)}px`,
     [`r-control-inner-${size}`]: `${Math.max(0, radius - base.inset)}px`,
   }
   // 胶囊在标准和全圆角主题下随高度封圆，微圆角、直角和手动调小圆角时跟随常规档。
@@ -106,9 +106,8 @@ export function structureTokens(seed: StyleSeed = DEFAULT_SEED): Record<string, 
     const h = b.h + d.h
     out[`control-h-${size}`] = `${h}px`
     out[`control-px-${size}`] = `${b.px + d.px}px`
-    // 输入类的左右内边距 sm / md / lg 不随密度变（同菜单行的左右内边距）：13 = 菜单文字离浮层左沿，输入框的值、选择框的值、展开后的选项文字任何密度都在同一条竖线上；
-    // xs 是紧凑档（6，不参与下拉对齐），照常随密度 ±2
-    const field = size === 'xs' ? b.field + d.px : b.field
+    // 输入类的左右内边距不随密度变（同菜单行的左右内边距）：13 = 菜单文字离浮层左沿，输入框的值、选择框的值、展开后的选项文字任何密度都在同一条竖线上
+    const field = b.field
     const r = radius(seed.radius, b.r, h)
     out[`field-px-${size}`] = `${field}px`
     out[`r-control-${size}`] = `${r}px`

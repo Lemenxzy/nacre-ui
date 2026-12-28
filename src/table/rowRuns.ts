@@ -1,10 +1,14 @@
 import { computed, signal } from 'nsh'
-import type { Signal, ViewRef } from 'nsh'
+import type { Accessor, Signal, ViewRef } from 'nsh'
+import { spotAsking } from '../confirmFlow'
 import type { RowAction } from './RowActions'
 import { originOf, relinked } from './rowIdentity'
 
-/** 一次执行：对哪几条记录、哪个操作 */
-type Run = { rows: readonly unknown[]; key: string; result: Promise<unknown> }
+/**
+ * 一次执行：对哪几条记录、哪个操作。run 自己先问一句的（没用 `confirm`，在里面弹确认），`asking` 是还没有人回答；
+ * `owner` 是从哪一处点的（同一张表、同一条批量栏），右键点的没有
+ */
+type Run = { rows: readonly unknown[]; key: string; result: Promise<unknown>; asking?: Accessor<boolean>; owner?: unknown }
 
 /**
  * 执行中的操作只有这一份，按「记录 + 操作 key」查：行尾按钮、「更多」的菜单项、右键菜单、批量操作，不论在哪张表、哪个窗口，
@@ -14,28 +18,42 @@ type Run = { rows: readonly unknown[]; key: string; result: Promise<unknown> }
 const runs = signal<readonly Run[]>([])
 const byRecord = computed(() => {
   relinked()
-  const records = new Map<unknown, Map<string, Promise<unknown>>>()
+  const records = new Map<unknown, Map<string, Run>>()
   for (const run of runs()) {
     for (const row of run.rows) {
       const origin = originOf(row)
-      const actions = records.get(origin) ?? new Map<string, Promise<unknown>>()
-      records.set(origin, actions.set(run.key, run.result))
+      const actions = records.get(origin) ?? new Map<string, Run>()
+      records.set(origin, actions.set(run.key, run))
     }
   }
   return records
 })
 
-const resultOf = (row: unknown, key: string): Promise<unknown> | undefined => byRecord().get(originOf(row))?.get(key)
+const runOf = (row: unknown, key: string): Run | undefined => byRecord().get(originOf(row))?.get(key)
 
-/** 这几条记录里有一条正在执行这个操作 */
-export const actionBusy = (rows: readonly unknown[], key: string): boolean => rows.some((row) => resultOf(row, key) !== undefined)
+/** 这几条记录里有一条的这个操作没结束，不能再点：正在执行，或者 run 自己问的那一句还没有人回答 */
+export const actionBusy = (rows: readonly unknown[], key: string): boolean => rows.some((row) => runOf(row, key) !== undefined)
+
+/** 有一条真的在执行，按钮上转圈；还在等人回答的不算 */
+export const actionRunning = (rows: readonly unknown[], key: string): boolean =>
+  rows.some((row) => {
+    const run = runOf(row, key)
+    return run !== undefined && run.asking?.() !== true
+  })
+
+/** 从 `owner` 点的这个操作，run 自己问的那一句还没有人回答：按钮保持按下，和 `confirm` 弹的一样 */
+export const actionAsking = (owner: unknown, rows: readonly unknown[], key: string): boolean =>
+  rows.some((row) => {
+    const run = runOf(row, key)
+    return run !== undefined && run.owner === owner && run.asking?.() === true
+  })
 
 /** 要执行的几条里只有一部分正在执行：等它们的结果不够，再执行一遍又会重复 */
 export const PARTLY_RUNNING = new Error('some of the rows are already running this action')
 
 /** 这几条记录都已经在执行这个操作：返回一起等的结果；都没有是 undefined；只有一部分时抛 PARTLY_RUNNING */
 export function underway(rows: readonly unknown[], key: string): Promise<unknown> | undefined {
-  const results = rows.map((row) => resultOf(row, key))
+  const results = rows.map((row) => runOf(row, key)?.result)
   const going = new Set(results.filter((result) => result !== undefined))
   if (going.size === 0) return undefined
   if (results.includes(undefined)) throw PARTLY_RUNNING
@@ -43,10 +61,10 @@ export function underway(rows: readonly unknown[], key: string): Promise<unknown
 }
 
 /** 跑一次并记为执行中，结束（成功或失败）后放开；结果原样交回。不知道是哪几条时（空数组）不记，免得同名的操作互相挡住 */
-export function track(rows: readonly unknown[], action: RowAction, checked?: boolean): unknown {
-  const result = action.run(checked)
+export function track(rows: readonly unknown[], action: RowAction, checked?: boolean, owner?: unknown): unknown {
+  const { result, asking } = spotAsking(() => action.run(checked))
   if (rows.length === 0 || !(result instanceof Promise)) return result
-  const run: Run = { rows, key: action.key, result }
+  const run: Run = { rows, key: action.key, result, asking, owner }
   runs.update((all) => [...all, run])
   return result.finally(() => runs.update((all) => all.filter((other) => other !== run)))
 }

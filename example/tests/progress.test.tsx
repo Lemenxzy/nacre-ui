@@ -58,3 +58,12 @@ test('Progress：value 变化时说明文字跟着走；不定进度也渲染填
   await app.wait(250)
   await shotOf(app, '/tmp/loc-sync/gaps/progress-dark.png')
 })
+
+test('量表和分段条：指着时提示里读得出名称、数值和占比，窄的一段也读得出', async () => {
+  const app = await open('./fixtures/chart-hover.tsx', { platform: 'macos', width: 480, height: 420 })
+  await app.waitFor('id:ratio')
+  await app.hover('id:ratio')
+  await app.waitFor('text:剩余额度，25.6%')
+  await app.hover('id:break-bar')
+  await app.waitFor('text:小休 6m，2%')
+})

@@ -182,6 +182,9 @@ function exampleCode(file: string, fn: string, locale: DocLocale = 'zh-CN'): str
   const all = localizeCode(body.join('\n\n'), locale)
   const usedImports = imports
     .map((line) => {
+      // 素材：没用到的不带；路径写成读者自己应用里的样子，仓库里的相对路径抄过去找不到
+      const asset = /^import ([\w$]+) from '(?:\.\.\/)+example\/assets\/([^']+)'$/.exec(line)
+      if (asset) return uses(all, asset[1]) ? `import ${asset[1]} from './assets/${asset[2]}'` : ''
       const m = /^import (type )?\{([^}]*)\} from '([^']+)'$/.exec(line)
       if (!m) return line
       const names = m[2].split(',').map((s) => s.trim()).filter((n) => n && uses(all, n.split(/\s+as\s+/).pop()!))
@@ -193,6 +196,8 @@ function exampleCode(file: string, fn: string, locale: DocLocale = 'zh-CN'): str
   return `${usedImports.join('\n')}\n\n${all}\n`
 }
 
+/** 有展示代码的示例。状态总表（states）只看长相，不出代码、不进 Markdown */
+const codeExamples = (doc: ComponentDoc) => [doc.usage, ...doc.examples].filter((ex) => !ex.states)
 const exampleCodes: Record<string, string> = {}
 // 其余语言只存和中文不同的（多数示例没有演示文字）
 const exampleCodesI18n: Record<DocLocale, Record<string, string>> = { 'zh-CN': {}, 'zh-HK': {}, en: {}, 'ja-JP': {} }
@@ -200,7 +205,7 @@ const codeOf = (key: string, locale: DocLocale) => exampleCodesI18n[locale][key]
 for (const doc of docs) {
   if (doc.kind !== 'component') continue
   const file = join(PAGES, `${fileOf.get(doc.key)}.examples.tsx`)
-  for (const ex of [doc.usage, ...doc.examples]) {
+  for (const ex of codeExamples(doc)) {
     const key = `${doc.key}/${ex.fn}`
     exampleCodes[key] = exampleCode(file, ex.fn)
     for (const locale of DOC_LOCALES) {
@@ -237,9 +242,10 @@ function componentMarkdown(source: ComponentDoc, locale: DocLocale): string {
   out.push('', `## ${doc.usage.title}`, '')
   if (doc.usage.description) out.push(doc.usage.description, '')
   out.push(fence(codeOf(`${doc.key}/${doc.usage.fn}`, locale)))
-  if (doc.examples.length) {
+  const examples = doc.examples.filter((ex) => !ex.states)
+  if (examples.length) {
     out.push('', `## ${c.examples}`)
-    for (const ex of doc.examples) {
+    for (const ex of examples) {
       out.push('', `### ${ex.title}`, '')
       if (ex.description) out.push(ex.description, '')
       if (ex.touch) out.push(`${zh ? '手机' : 'Phone'}${colon}${ex.touch}`, '')
@@ -285,7 +291,7 @@ const catalog = docs.map((d) => {
     components: d.kind === 'component' ? d.components : [],
     ...(d.kind === 'component' && {
       status: d.status, device: d.device, related: d.related,
-      examples: [d.usage, ...d.examples].map((ex) => ({
+      examples: codeExamples(d).map((ex) => ({
         fn: ex.fn, title: ex.title, en: d.en?.examples[ex.fn]?.title ?? ex.title, device: ex.device,
       })),
     }),

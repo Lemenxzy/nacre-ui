@@ -44,17 +44,17 @@ export type ToastItem = {
   key?: string
   /** 手机端的失败提示：不计时，带关闭键，常驻到手动关闭或被同 key 替换 */
   sticky?: boolean
-  /** 正在退场：视图播完 popOut 后调 removeToast */
+  /** 正在退场：视图播完 dropOut 后调 removeToast */
   leaving?: boolean
 }
 
 const MAX_TOASTS = 3
 const DURATION_MS = TOUCH ? 2000 : 4000
-/** 错误与带动作的提示：用户要读原因、可能要点「重试」，3 秒不够（2026-11-26 组件交互评审：2.65s 就收走了带重试的错误） */
+/** 错误与带动作的提示：用户要读原因、可能要点「重试」，4 秒不够（2026-11-26 组件交互评审：2.65s 就收走了带重试的错误） */
 const LONG_DURATION_MS = 10000
 /** 同文案去重时卡片取更严重的那种 */
 const SEVERITY: Record<ToastTone, number> = { info: 0, success: 0, warning: 1, destructive: 2 }
-/** 视图没在 100ms 退场后回调时（headless、被卸载）的兜底移除 */
+/** 退场 150ms，视图播完没有回调时（headless、被卸载）按这个时间兜底移除 */
 const EXIT_FALLBACK_MS = 200
 
 /** ToastHost 读它画提示栈 */

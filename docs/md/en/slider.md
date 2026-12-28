@@ -21,7 +21,7 @@ export function SliderUsage() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <View class="w-65 max-w-full">
-        <Slider label="Progress" value={progress()} max={100} onChange={(value) => progress.set(value)} />
+        <Slider accessibilityLabel="Progress" value={progress()} max={100} onChange={(value) => progress.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{String(progress())}</Text>
     </View>
@@ -49,7 +49,7 @@ export function SliderSeek() {
   return (
     <View class="w-75 max-w-full gap-1">
       <Slider
-        label="Call recording"
+        accessibilityLabel="Call recording"
         value={dragging()}
         max={DURATION}
         onChange={(value) => dragging.set(value)}
@@ -79,7 +79,7 @@ export function SliderStep() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <View class="w-50 max-w-full">
-        <Slider label="Alert volume" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
+        <Slider accessibilityLabel="Alert volume" value={volume()} min={0} max={100} step={10} onChange={(value) => volume.set(value)} />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`${volume()}%`}</Text>
     </View>
@@ -89,18 +89,19 @@ export function SliderStep() {
 
 ### Disabled
 
-Ignores dragging and the keyboard, and drops to 40% opacity.
+Ignores dragging and the keyboard, and drops to 40% opacity; say why next to it.
 
-Phone: It ignores dragging and drops to 40% opacity.
+Phone: It ignores dragging and drops to 40% opacity; say why next to it.
 
 ```tsx
-import { View } from 'nsh'
-import { Slider } from 'nacre-ui'
+import { Text, View } from 'nsh'
+import { Slider, TEXT_SIZE } from 'nacre-ui'
 
 export function SliderDisabled() {
   return (
-    <View class="w-65 max-w-full">
-      <Slider label="Disabled" value={30} max={100} disabled />
+    <View class="w-65 max-w-full gap-1">
+      <Slider accessibilityLabel="Call recording, unavailable" value={0} max={100} disabled />
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>The recording is still being processed</Text>
     </View>
   )
 }
@@ -116,7 +117,7 @@ export function SliderDisabled() {
 
 ## Accessibility
 
-- label is required and is the slider’s accessible name; screen readers read it as an adjustable control and announce the current value.
+- accessibilityLabel is required and is the slider’s accessible name; screen readers read it as an adjustable control and announce the current value.
 - Show the current value as text next to it, not just through the thumb position.
 
 ## Do / Don’t
@@ -137,16 +138,17 @@ export function SliderDisabled() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` * | `number` | — |  |
-| `min` | `number` | `0` |  |
-| `max` * | `number` | — |  |
-| `step` | `number` | `1` |  |
-| `label` * | `string` | — |  |
-| `disabled` | `boolean` | — |  |
-| `testID` | `string` | — |  |
-| `class` | `string` | `'w-full'` |  |
-| `onChange` | `(value: number) => void` | — |  |
-| `onChangeEnd` | `(value: number) => void` | — | 拖完松手（seek 这类只在结束时做的） |
+| `value` * | `number` | — | Current value, kept by the caller. Values out of range are shown at the bound. |
+| `min` | `number` | `0` | Minimum value. |
+| `max` * | `number` | — | Maximum value. You can always drag to this end, even when the last stretch is shorter than a step. |
+| `step` | `number` | `1` | Size of each step, counted from min. Pass 0 for no snapping. |
+| `accessibilityLabel` | `string` | — | Accessible name that says what it adjusts (“Alert volume”). Also show a visible label and the current value next to it. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `disabled` | `boolean` | — | Cannot be dragged: the whole slider fades to 40%, leaves the Tab order and does not react to hover or press. |
+| `testID` | `string` | — | Test identifier, set on the slider. To drag, find the thumb by its accessible name. |
+| `class` | `string` | `w-full` | Layout classes (width, flex). Fills the available width by default. |
+| `onChange` | `(value: number) => void` | — | Called on every new value during a drag and on every arrow key press. |
+| `onChangeEnd` | `(value: number) => void` | — | Called once when a drag is released or a key press ends (for work done only at the end, such as seek). |
 
 \* required
 

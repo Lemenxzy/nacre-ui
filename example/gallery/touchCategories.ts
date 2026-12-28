@@ -5,7 +5,7 @@ import { pageLabel } from './lang'
 
 // 分类和成员来自文档，短地址保留旧版画廊分享链接。
 const paths: Record<string, string> = {
-  基础: 'foundations', 操作: 'actions', 输入与选择: 'input', 展示: 'visual', 布局与容器: 'layout',
+  基础: 'foundations', 操作: 'actions', 输入与选择: 'input', 展示: 'visual', 图表: 'charts', 布局与容器: 'layout',
   列表与查询: 'data', 导航: 'navigation', 菜单: 'menus', 浮层: 'overlays', 反馈: 'feedback', 聊天: 'chat',
 }
 const aliases = new Map([

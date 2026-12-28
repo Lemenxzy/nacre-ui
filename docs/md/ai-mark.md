@@ -180,11 +180,12 @@ export function AiMarkChat() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `state` | `'rest' \| 'think' \| 'search' \| 'write' \| 'done' \| 'fail'` | `'rest'` | rest（默认）静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住 |
-| `size` | `number` | `16` | 同 Icon 的 size，默认 16。 |
-| `color` | `ColorToken` | `'muted-foreground'` | rest 与 fail 的颜色 token，默认 muted-foreground；其余状态固定用 ai 与 ai-dot |
-| `testID` | `string` | — |  |
-| `accessibilityLabel` | `string` | — | 图标单独表达含义时给，才会进读屏树。 |
+| `state` | `'rest' \| 'think' \| 'search' \| 'write' \| 'done' \| 'fail'` | `'rest'` | rest 静止；think 思考、search 查资料、write 输出，循环播放；done 拼成对勾、fail 拼成叉，播一次停住 |
+| `size` | `number` | `16` | 同 `Icon` 的 size |
+| `color` | `ColorToken` | `'muted-foreground'` | rest 与 fail 的颜色 token；其余状态固定用 ai 与 ai-dot |
+| `class` | `string` | — | 根节点的布局类（外边距、self）；不改颜色 |
+| `testID` | `string` | — | 测试标识；画布另带一个写明状态的 `${testID}-playing`、`-still`、`-rest`、`-done`、`-fail` |
+| `accessibilityLabel` | `string` | — | 图标单独表达含义时给，才会进读屏树；工作中同时报忙碌 |
 
 \* 必填
 

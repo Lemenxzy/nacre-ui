@@ -21,13 +21,17 @@ test('StatCardGroup：整排放得下时副指标横排；有一张放不下就�
   expect(app.layout('id:narrow-a2')!.y).toBe(app.layout('id:narrow-b3')!.y)
 })
 
-test('StatCardGroup joined：一个面板分格，两格等高，副指标的横线在同一高度', async () => {
+test('StatCardGroup variant="joined"：一个面板分格，两格等高，副指标的横线在同一高度', async () => {
   const app = await open('./fixtures/stat-card-group.tsx', { platform: 'macos', width: 1000, height: 900 })
   await app.waitFor('id:joined-a')
   const a = app.layout('id:joined-a')!
   const b = app.layout('id:joined-b')!
   const group = app.layout('id:joined')!
   expect(a.height).toBe(b.height)
+  // 格子裁在面板描边里面那层；第一格的左边线在这层外面，不会和面板的描边叠成两遍
+  const cells = app.layout('id:joined-cells')!
+  expect([cells.x, cells.width]).toEqual([group.x + 1, group.width - 2])
+  expect(a.x).toBe(cells.x - 1)
   // 两格紧挨（共用一根竖线），合起来铺满面板（左右各 1pt 边）
   expect(Math.abs(b.x - (a.x + a.width) + 1)).toBeLessThan(1)
   expect(Math.abs(a.width + b.width - 1 - (group.width - 2))).toBeLessThan(1.5)

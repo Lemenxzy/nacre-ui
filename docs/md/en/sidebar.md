@@ -1,6 +1,6 @@
 # Sidebar
 
-> The app’s main navigation (ADR 0028, macOS 26): Sidebar is a floating sidebar card (8 from the window’s left, top and bottom edges; 224 expanded / a 48 icon rail collapsed; resizable only with onResize), SidebarGroup groups items and can collapse (with icon, its pages hang off a dotted rail), and SidebarItem is a navigation item (32 rows, 16 icons or text only, the current one on a neutral fill with weight 500). SidebarAccount is the account entry at the bottom of the sidebar card (a 24 avatar centered on the same line as the navigation icons).
+> The app’s navigation (ADR 0029). Sidebar has four shapes: default is a 224-wide column inside the content card, collapsed is the same column folded into 48-wide icons, hidden folds it away completely, and rail is the app-wide icon rail, 64 wide, sitting on the window background. SidebarGroup groups items and can fold, SidebarItem is a navigation item (32 high, 16 icons, or text only), and SidebarAccount is the account entry at the very bottom.
 
 Status: stable, Components: Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion
 
@@ -12,7 +12,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ## Usage
 
-Mark the current page with selected (a neutral fill and weight 500; the icon stays muted); counts go in trailing (on the icon’s top right when collapsed). The sidebar card is the sidebar color with an inset hairline ring and no shadow.
+Give selected to the page being viewed: it gets a neutral fill, and its icon and text move to the foreground color with the same weight. Counts go in trailing and become a dot on the icon’s corner when collapsed. The sidebar paints no background and no border: put it in a container with a fixed height and draw the dividing line outside.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -27,7 +27,7 @@ const pages = () => [
 export function SidebarUsage() {
   const current = signal('chat')
   return (
-    <View class="h-60 rounded-xl border border-border overflow-hidden">
+    <View class="h-60 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <SidebarGroup title="Workbench">
           {pages().map((page) => (
@@ -50,11 +50,11 @@ export function SidebarUsage() {
 
 ### Icon rail
 
-For desktop navigation, set rail on Sidebar and collapsed on its groups and items. The 64pt rail gives each item a 36pt target and a 32pt hover or selection background. Common symbols are drawn for a 20pt canvas. The current page uses a filled symbol when available. Tooltips appear on the right. A 6pt dot signals unread activity and screen readers get the full count.
+For app-wide navigation use variant="rail"; the groups and items inside follow it, so you do not repeat it on each one. Each cell can be pressed over 36, with a centered 32 hover and selection fill. Icons are 20 and the current page prefers its filled version. Names are in the tooltip on the right. Unread is a 6 dot, with the count in the screen reader name.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+import { Badge, Sidebar, SidebarGroup, SidebarItem, SidebarSeparator } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
@@ -65,20 +65,21 @@ const pages = () => [
 export function SidebarRail() {
   const current = signal('chat')
   return (
-    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
-      <Sidebar rail>
-        <SidebarGroup collapsed>
+    <View class="h-60 flex-row rounded-r-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar variant="rail">
+        <SidebarGroup>
           {pages().map((page) => (
             <SidebarItem
               testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
-              collapsed
               selected={current() === page.key}
-              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label="3 unread" /> : undefined}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} accessibilityLabel="3 unread" /> : undefined}
               onPress={() => current.set(page.key)}
             />
           ))}
+          <SidebarSeparator />
+          <SidebarItem icon="settings" label="Settings" selected={current() === 'settings'} onPress={() => current.set('settings')} />
         </SidebarGroup>
       </Sidebar>
     </View>
@@ -88,7 +89,7 @@ export function SidebarRail() {
 
 ### Collapsible groups
 
-collapsible turns the group title into a disclosure button; open / onOpenChange are controlled, and expandLabel / collapseLabel give the button’s screen reader name. When the sidebar is collapsed, every item in the group shows.
+collapsible turns the group title into a disclosure button. Give open and onOpenChange together to control it, or neither to let it keep its own state. Name the button with expandLabel and collapseLabel. When the sidebar is collapsed to icons, every item in the group shows.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -98,7 +99,7 @@ export function SidebarGroups() {
   const current = signal('profile')
   const settingsOpen = signal(true)
   return (
-    <View class="h-70 rounded-xl border border-border overflow-hidden">
+    <View class="h-70 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <SidebarGroup title="Workbench">
           <SidebarItem icon="chat" label="Chat" selected={current() === 'chat'} onPress={() => current.set('chat')} />
@@ -120,9 +121,33 @@ export function SidebarGroups() {
 }
 ```
 
+### Group with pages under it
+
+With an icon, the group title is drawn as a row like a navigation item. Mark the items inside nested: they hang off a dotted rail, and the current page has a solid dot.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+
+export function SidebarNested() {
+  const current = signal('members')
+  return (
+    <View class="h-60 rounded-r-xl border border-border overflow-hidden">
+      <Sidebar>
+        <SidebarGroup title="Team" icon="users" collapsible>
+          <SidebarItem nested icon="user" label="Members" selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem nested icon="user" label="Skill groups" selected={current() === 'skills'} onPress={() => current.set('skills')} />
+          <SidebarItem nested icon="user" label="Shifts" selected={current() === 'shifts'} onPress={() => current.set('shifts')} />
+        </SidebarGroup>
+      </Sidebar>
+    </View>
+  )
+}
+```
+
 ### Collapse to icons
 
-collapsed: the in-card sidebar shrinks to a 48-wide column of icons; group titles fold away, names fade out and show in tooltips. The content stays laid out at the expanded width and is only clipped, never re-laid out. Pass collapsed to the groups and items too, and call animateLayout('spatial') before toggling so the content on the right moves over with it.
+Switch variant between default and collapsed. Call animateLayout('spatial') first so the content on the right moves over with it. The content stays laid out at the expanded width and is only clipped. The toggle in the header is inset by 10 so it lines up with the icons below.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -133,12 +158,12 @@ export function SidebarCollapsible() {
   const collapsed = signal(false)
   const label = () => (collapsed() ? 'Expand sidebar' : 'Collapse sidebar')
   return (
-    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+    <View class="h-70 flex-row rounded-r-xl border border-border overflow-hidden">
       <Sidebar
         testID="demo-collapsible"
-        collapsed={collapsed()}
+        variant={collapsed() ? 'collapsed' : 'default'}
         header={
-          <View class="h-12 px-2 flex-row items-center">
+          <View class="h-12 px-2.5 flex-row items-center">
             <IconButton
               testID="demo-collapsible-toggle"
               icon="sidebar-left"
@@ -152,12 +177,12 @@ export function SidebarCollapsible() {
           </View>
         }
       >
-        <SidebarGroup title="Account" collapsed={collapsed()}>
-          <SidebarItem testID="demo-collapsible-profile" icon="user" label="Profile" collapsed={collapsed()} selected={current() === 'profile'} onPress={() => current.set('profile')} />
+        <SidebarGroup title="Account">
+          <SidebarItem testID="demo-collapsible-profile" icon="user" label="Profile" selected={current() === 'profile'} onPress={() => current.set('profile')} />
         </SidebarGroup>
-        <SidebarGroup title="Notifications" collapsed={collapsed()}>
-          <SidebarItem testID="demo-collapsible-system" icon="bell" label="System notifications" collapsed={collapsed()} selected={current() === 'system'} onPress={() => current.set('system')} />
-          <SidebarItem testID="demo-collapsible-sound" icon="volume" label="Sounds" collapsed={collapsed()} selected={current() === 'sound'} onPress={() => current.set('sound')} />
+        <SidebarGroup title="Notifications">
+          <SidebarItem testID="demo-collapsible-system" icon="bell" label="System notifications" selected={current() === 'system'} onPress={() => current.set('system')} />
+          <SidebarItem testID="demo-collapsible-sound" icon="volume" label="Sounds" selected={current() === 'sound'} onPress={() => current.set('sound')} />
         </SidebarGroup>
       </Sidebar>
       <View class="w-px bg-border" />
@@ -217,7 +242,7 @@ export function SidebarTextRows() {
 
 ### Hide the whole sidebar
 
-collapsedAs="hidden" shrinks the sidebar to zero width, out of reach of Tab and screen readers; the scroll position and open groups are still there when it comes back. Do not pass collapsed to groups and items, keep the toggle outside the sidebar, and drop the line on its right so none is left at the edge.
+variant="hidden" shrinks the sidebar to zero width, out of reach of Tab and screen readers; the scroll position and open groups are still there when it comes back. Leave the groups and items inside as they are, keep the toggle outside the sidebar, and drop the line on its right so none is left at the edge.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -228,7 +253,7 @@ export function SidebarHidden() {
   const hidden = signal(false)
   return (
     <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
-      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+      <Sidebar testID="demo-hidden" width={180} variant={hidden() ? 'hidden' : 'default'}>
         <SidebarGroup title="Settings">
           <SidebarItem label="General" selected={current() === 'general'} onPress={() => current.set('general')} />
           <SidebarItem label="Shortcuts" selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
@@ -251,33 +276,32 @@ export function SidebarHidden() {
 }
 ```
 
-### Account entry at the bottom of the sidebar
+### Account entry at the bottom
 
-SidebarAccount goes at the very bottom of the sidebar card: the avatar carries the presence status, and the line under the name shows the status and its duration; pressing it grows the account menu up from the row, its bottom row matching the trigger in place and content.
+SidebarAccount goes at the very bottom: an avatar with a status dot, and the status and its duration under the name. Pressing it grows the account menu in place, with the menu’s bottom row on top of the entry so the avatar and name do not move. The menu measures the row for its position and width, so the sidebar can sit anywhere.
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
+import { Avatar, PresenceDot, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
   const away = signal(false)
+  const name = () => 'Lin Jiayi'
+  const presence = () => (away() ? 'Suspended' : 'Online')
   return (
-    <View class="h-40 rounded-xl border border-border overflow-hidden">
+    <View class="h-40 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <View class="flex-1" />
-        {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
           testID="demo-account"
           menuTestID="demo-account-menu"
           closeTestID="demo-account-close"
-          accessibilityLabel="Account actions"
-          tooltip="Lin Jiayi"
-          avatar={() => <Avatar name="Lin Jiayi" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? 'Suspended' : 'Online'} />} />}
-          name="Lin Jiayi"
-          status={away() ? ['Suspended', 'Not taking new chats'] : ['Online', '01:24:08']}
-          collapsed={false}
-          width={SIDEBAR_WIDTH}
+          accessibilityLabel="Lin Jiayi, account actions"
+          tooltip={name()}
+          avatar={() => <Avatar name={name()} self size={24} badge={<PresenceDot variant="overlay" size="sm" kind={away() ? 'offline' : 'online'} accessibilityLabel={presence()} />} />}
+          name={name()}
+          status={away() ? [presence(), 'Not taking new chats'] : [presence(), '01:24:08']}
           open={open()}
           onPress={() => open.set(true)}
           onClose={() => open.set(false)}
@@ -296,19 +320,68 @@ export function SidebarAccountMenu() {
 
 ### Separate screen reader name
 
-When a row ends with extra information (the page it belongs to), accessibilityLabel reads it out too; without it, label is read.
+When a row ends with extra text (the page it belongs to), accessibilityLabel reads it out too; without it, label is read.
 
 ```tsx
-import { Text } from 'nsh'
+import { Text, View } from 'nsh'
 import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (
-    <Sidebar testID="sidebar-result">
-      <SidebarGroup>
-        <SidebarItem testID="sidebar-result-nickname" icon="user" label="Nickname" accessibilityLabel="Nickname, Profile" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Profile</Text>} selected={false} onPress={() => {}} />
-      </SidebarGroup>
-    </Sidebar>
+    <View class="h-20 rounded-r-xl border border-border overflow-hidden">
+      <Sidebar testID="sidebar-result">
+        <SidebarGroup>
+          <SidebarItem
+            testID="sidebar-result-nickname"
+            icon="user"
+            label="Nickname"
+            accessibilityLabel="Nickname, Profile"
+            trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Profile</Text>}
+            selected={false}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+    </View>
+  )
+}
+```
+
+### Move between regions with F6
+
+Wrap the navigation and the content in a FocusRegion each, with an order. entry returns a function that sends the focus somewhere: the current page in the navigation, the reply button in the content. Return null when there is nothing to focus and F6 skips the region.
+
+```tsx
+import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, FocusRegion, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+
+const pages = () => [
+  { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
+  { key: 'chat', icon: 'chat', label: 'Chat' },
+  { key: 'history', icon: 'history', label: 'Chat history' },
+] as const
+
+export function SidebarFocusRegions() {
+  const current = signal('chat')
+  const items = new Map<string, ViewRef>()
+  let reply: ViewRef | undefined
+  return (
+    <View class="h-60 flex-row rounded-r-xl border border-border overflow-hidden">
+      <FocusRegion id="demo-nav" order={4.1} class="h-full" entry={() => () => items.get(current())?.focus()}>
+        <Sidebar>
+          <SidebarGroup>
+            {pages().map((page) => (
+              <SidebarItem testID={`demo-region-${page.key}`} icon={page.icon} label={page.label} buttonRef={(node) => items.set(page.key, node)} selected={current() === page.key} onPress={() => current.set(page.key)} />
+            ))}
+          </SidebarGroup>
+        </Sidebar>
+      </FocusRegion>
+      <View class="w-px bg-border" />
+      <FocusRegion id="demo-body" order={4.2} class="flex-1 p-4 items-start" entry={() => () => reply?.focus()}>
+        <Button testID="demo-region-reply" variant="secondary" viewRef={(node) => { reply = node }} onPress={() => {}}>Reply</Button>
+      </FocusRegion>
+    </View>
   )
 }
 ```
@@ -317,34 +390,35 @@ export function SidebarResultLabel() {
 
 | Key | Action |
 |---|---|
-| F6 / Shift+F6 | Cycle through the page’s FocusRegion boundaries in either direction. Each has a unique id and an order. Use entry={() => item ? () => item.focus() : null} to focus the current destination or skip an empty region. |
-| Tab | Move between navigation items, collapsible group titles and the account entry |
-| Space / Return | Open a navigation item; toggle a group; open the account menu |
-| ↑ ↓ / Home / End | With focus on a navigation item, move to the previous / next item or the first / last in display order (stopping at the ends, skipping collapsed groups); with arrowActivates the item opens at once (the gallery), otherwise focus moves and Return opens it. Arrow keys are not the sidebar’s while focus is elsewhere |
-| →（画廊） | Enter the selected page. At the reading pane, Left returns to navigation; on a component page, Right again enters the first example. Tabs, fields and menus keep their own arrow keys. |
-| ↑ ↓ / Home / End（菜单） | With the account menu open, move between menu items, wrapping at the ends |
-| Esc | Close the account menu and return focus to the account entry |
+| Tab | A group of navigation items takes one stop, on the current page; the next Tab leaves the group. Collapsible group titles, status entries and the account entry each take their own stop. |
+| ↑ ↓ / Home / End | Move between navigation items, stopping at the ends and skipping folded groups. Focus moves and Return opens; with arrowActivates each item opens as you reach it. |
+| Space / Return | Open a navigation item, fold or unfold a group, open the account menu. |
+| → | With onEnterContent, move into the content of that item. |
+| F6 / Shift+F6 | Cycle through the page’s FocusRegions in either direction. Regions can be nested; the innermost one counts. |
+| ↑ ↓ / Home / End（菜单） | With the account menu open, move between menu items, wrapping at the ends. |
+| Esc | Close the account menu and return focus to the account entry. |
 
 ## Accessibility
 
-- SidebarItem is a button whose screen reader name is accessibilityLabel when given, otherwise label; the current item (selected) reports aria-current="page" (read as the current page), not selected; as a popover trigger it reports only expanded and is not the current page. Collapsed to an icon, label is also the hover tooltip.
-- A collapsible group title is a button whose open state reads as expanded, with its screen reader name from expandLabel / collapseLabel (the library has no built-in text).
-- SidebarAccount requires accessibilityLabel (“Account actions”), and the entry reads as expanded / collapsed; the menu is role="menu".
-- resizeLabel gives the resize handle’s screen reader name.
+- SidebarItem is a button named by accessibilityLabel, or label without it. The current page reads as the current page; an item that opens a popover reports only whether it is expanded and is not the current page.
+- Collapsed to an icon, label is also the tooltip.
+- A collapsible group title is a button that reads as expanded or collapsed, named by expandLabel and collapseLabel.
+- SidebarAccount requires accessibilityLabel, including the visible name (“Lin Jiayi, account actions”); the menu’s role is menu.
 
 ## Do / Don’t
 
 **Do**
 
-- Mark the current item with selected (a neutral fill and weight 500)
-- Give each item a tooltip when collapsed (label becomes the tooltip automatically)
+- Use selected for the current page
+- Put the sidebar in a container with a fixed height
+- Change only the variant of Sidebar to collapse it; do not repeat it on groups and items
 - With a large table on the page, toggle in one step (120fps, FINDINGS 125)
 
 **Don’t**
 
-- Bold the current item (its width jumps)
+- Bold the current page (its width jumps)
 - Put business content or filters in the sidebar
-- Mix sizes between group titles and navigation items
+- Give selected to an item that opens a popover
 
 ## API
 
@@ -352,13 +426,15 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed` |
-| `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
-| `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
-| `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | What collapsing leaves behind. icons (the default) keeps a 48-wide column of icons. hidden shrinks the whole sidebar to zero width, out of reach of Tab and screen readers, for secondary navigation made of text rows. With hidden, do not pass collapsed to the groups and items inside; the scroll position and open groups are kept. Put the button that opens it outside the sidebar. |
-| `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `variant` | `SidebarVariant` | `'default'` | Look of the sidebar; the groups, items and account entry inside change with it. `default`, `collapsed` and `hidden` can be switched back and forth; call `animateLayout('spatial')` before switching and the content on the right moves with it. Once `rail` is set, it is not switched. |
+| `rail` | `boolean` | — | Deprecated. Use `variant="rail"`. |
+| `collapsed` | `boolean` | — | Deprecated. Use `variant="collapsed"`. |
+| `collapsedAs` | `'icons' \| 'hidden'` | — | Deprecated. |
+| `width` | `number` | `224` | Width when expanded. The rail and the collapsed state have fixed widths and ignore it. |
+| `header` | `JSX.Element` | — | Section at the top (title, search). Without it the first item is 8 from the top. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | testID of the root. The fixed-width content layer inside is `${testID}-card`. |
+| `children` | `JSX.Element` | — | `SidebarGroup` and `SidebarItem`, with `SidebarAccount` at the very bottom. |
 
 \* required
 
@@ -366,19 +442,21 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `title` | `string` | — |  |
-| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题 |
-| `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
-| `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
-| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
-| `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
-| `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
-| `defaultOpen` | `boolean` | `true` |  |
-| `onOpenChange` | `(open: boolean) => void` | — |  |
-| `expandLabel` | `string` | — | 开合按钮的无障碍名与 tooltip，由调用方给文案（库不碰 i18n） |
-| `collapseLabel` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `title` | `string` | — | Group title. Hidden when collapsed to icons. |
+| `icon` | `IconName` | — | With an icon, the group title is drawn as a row like a navigation item, and subpages (`nested` on `SidebarItem`) hang on a dotted guide rail below it. Without one it is a small 12 pt section heading. |
+| `variant` | `SidebarPartVariant` | — | Without it, follows the enclosing `Sidebar`. `collapsed` hides the group title; items in the group still show. |
+| `collapsed` | `boolean` | — | Deprecated. Use `variant="collapsed"`. |
+| `end` | `boolean` | — | Put this group at the bottom of the sidebar (notifications, settings, account); the spare height above goes to the groups before it. |
+| `slide` | `boolean` | — | Deprecated, no need to pass it: the selected fill always moves to the new item at once. |
+| `collapsible` | `boolean` | — | The group title can be pressed to expand and collapse. The title takes its own Tab stop. |
+| `open` | `boolean` | — | Controlled open state, used with `onOpenChange`. Without it the group keeps its own. |
+| `defaultOpen` | `boolean` | `true` | Whether it starts expanded when uncontrolled. |
+| `onOpenChange` | `(open: boolean) => void` | — | Receives the new open state when the group title is pressed. |
+| `expandLabel` | `string` | — | Accessible name and tooltip of the group title button while collapsed (“Expand personal settings”). Defaults to `title`. |
+| `collapseLabel` | `string` | — | Accessible name and tooltip of the group title button while expanded (“Collapse personal settings”). Defaults to `title`. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | Test identifier for the root. A collapsible group title is `${testID}-toggle`. |
+| `children` | `JSX.Element` | — | `SidebarItem`, `SidebarSeparator` and status entries. |
 
 \* required
 
@@ -386,24 +464,26 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` | `IconName` | — | Leave it out for a plain text row whose label lines up with a group title that has no icon. |
-| `label` * | `string` | — |  |
+| `icon` | `IconName` | — | Icon. In the icon rail the current page prefers its filled version. Leave it out for a plain text row whose label lines up with a group title that has no icon, for secondary navigation without icons. |
+| `label` * | `string` | — | Name. Moves into the hover tooltip when collapsed to icons. |
 | `shortLabel` | `string` | — | One or two characters a text row shows when the sidebar collapses to a column of icons. Defaults to the first character of label; the tooltip has the full name. |
-| `selected` | `boolean` | — | 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 |
-| `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
-| `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
-| `collapsed` | `boolean` | — |  |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
-| `trailing` | `JSX.Element` | — | A count, presence dot or external-link mark at the end of the row; it moves to the icon’s top right when collapsed. Screen readers skip an icon mark, so say what it means in accessibilityLabel. |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
-| `onPress` | `() => void` | — |  |
-| `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
-| `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
-| `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
-| `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
-| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心 |
-| `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
-| `testID` | `string` | — |  |
+| `selected` | `boolean` | — | The page being viewed: neutral fill, announced as “Current page”. Don’t pass it on items that only trigger an overlay. |
+| `active` | `boolean` | — | Deprecated. Use `selected`. |
+| `expanded` | `boolean` | — | When used as an overlay trigger, whether the overlay is open: while open the pressed fill stays on and the screen reader says expanded. It is not the current page, so don’t also set `selected`. |
+| `variant` | `SidebarPartVariant` | — | Without it, follows the enclosing `Sidebar`. `collapsed` leaves only the icon. |
+| `collapsed` | `boolean` | — | Deprecated. Use `variant="collapsed"`. |
+| `accessibilityLabel` | `string` | — | Accessible name. When there is other text at the end of the row, include it (“Nickname, profile”). Defaults to `label`. |
+| `trailing` | `JSX.Element` | — | A count, short text or external-link mark at the end of the row; it moves to the icon’s top right when collapsed, where a count becomes a dot. Screen readers skip the mark, so say what it means in `accessibilityLabel`. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'default'` | `'md'` | Row height: sm 28, md 32, lg 48; on phones 44, 48 and 56. Fixed at 36 in a rail. `default` is the old name of md. |
+| `onPress` | `() => void` | — | Called on press to open this page. When used as a `Popover` trigger, change its `open` here; both mouse and Enter go through this. |
+| `arrowActivates` | `boolean` | — | Open an item as soon as ↑↓ reaches it, like the Finder sidebar. Without it arrows only move focus and Enter opens. Don’t use it for pages that fetch data on open: holding an arrow key would fire a burst of requests. |
+| `onEnterContent` | `() => void` | — | Pressing → while this item has focus enters its content. Without it → is not taken over. |
+| `tabOut` | `{ next?: () => void; previous?: () => void }` | — | Where focus goes on Tab and Shift+Tab out of this group. Without it, focus moves to the next and previous control in visual order. |
+| `navGroup` | `string` | — | Which items ↑↓ move between: items with the same name form a group and take a single Tab stop. By default all items in one `Sidebar` form one group. |
+| `nested` | `boolean` | — | A subpage under a collapsible group with an icon: no icon, a dot on the guide rail at the left, filled for the current page. |
+| `buttonRef` | `(node: ViewRef) => void` | — | Receives the button of this item, for moving focus to it from code. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | Test identifier for the button. The selected fill is `${testID}-selection` and the name layer is `${testID}-label`. |
 
 \* required
 
@@ -411,23 +491,25 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
-| `name` * | `string` | — |  |
-| `status` * | `PartedText` | — | 名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示 |
-| `statusTone` | `'muted' \| 'warning'` | — |  |
-| `collapsed` * | `boolean` | — |  |
-| `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
-| `rail` | `boolean` | — | 放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12） |
-| `open` * | `boolean` | — | 账号菜单开着 |
-| `onPress` * | `() => void` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `accessibilityLabel` * | `string` | — | 读屏名（「账号操作」），触发行与菜单底行共用 |
-| `tooltip` | `string` | — | 收起成 36 圆钮时的悬停提示；展开时不显示（名字就在旁边） |
-| `testID` | `string` | — |  |
-| `menuTestID` | `string` | — |  |
-| `closeTestID` | `string` | — | 菜单底行 |
-| `statusTestID` | `string` | — | 状态那一行文字 |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | Avatar with a status dot. When `inMenu` is true it is drawn in the bottom row of the menu: use a 24 avatar and drop the testID (both copies exist at once). |
+| `name` * | `string` | — | Name. |
+| `status` * | `PartedText` | — | The line under the name: status and duration. Pass an array for several parts, which are separated by dots; when the connection is lost, give the reason. |
+| `statusTone` | `'neutral' \| 'warning' \| 'muted'` | `'neutral'` | Tone of that line. `warning` is for things to watch, such as a lost connection. `muted` is the old name for neutral. |
+| `variant` | `SidebarPartVariant` | — | Without it, follows the enclosing `Sidebar`. `collapsed` shrinks to a single round avatar. |
+| `collapsed` | `boolean` | — | Deprecated. Use `variant="collapsed"`. |
+| `width` | `number` | — | Deprecated. |
+| `rail` | `boolean` | — | Deprecated. |
+| `open` * | `boolean` | — | Whether the account menu is open. |
+| `onPress` * | `() => void` | — | Called when this row is pressed: open the menu. |
+| `onClose` * | `() => void` | — | Close the menu: an item was chosen, a click outside, Esc, or a press on the bottom row. |
+| `items` * | `readonly GrowMenuEntry[]` | — | Menu content, written like `items` of `GrowMenu`. |
+| `accessibilityLabel` * | `string` | — | Accessible name; include the visible name (“Jamie Lin, account actions”). Shared by this row and the bottom row of the menu. |
+| `tooltip` | `string` | — | Hover tooltip when shrunk to a round avatar. Not shown when expanded, since the name is right there. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | Test identifier for the trigger row. |
+| `menuTestID` | `string` | — | Test identifier for the menu panel. |
+| `closeTestID` | `string` | — | Test identifier for the bottom row of the menu. |
+| `statusTestID` | `string` | — | Test identifier for the status line. |
 
 \* required
 
@@ -435,17 +517,18 @@ export function SidebarResultLabel() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `id` * | `string` | — | 区域的身份（同一时刻激活的区域里唯一；保活隐藏的页面可以有同名的） |
-| `order` * | `number` | — | F6 的先后（小的在前） |
-| `entry` * | `FocusEntry` | — | 进区域时焦点落在哪（当前页的导航项、选中的分段、第一个示例的页签） |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` * | `JSX.Element` | — |  |
+| `id` * | `string` | — | Name of the region. Regions shown at the same time cannot share a name; pages kept alive but hidden can have the same one. |
+| `order` * | `number` | — | Order in which F6 reaches it, smaller first. Decimals are allowed, to insert between two regions. |
+| `entry` * | `FocusEntry` | — | Where focus lands when entering with F6: return a function that moves focus there (the navigation item of the current page, the selected segment). Return null when there is nowhere to land now, and F6 skips it. |
+| `class` | `string` | — | Layout classes for the root. |
+| `testID` | `string` | — | Test identifier for the root. |
+| `children` * | `JSX.Element` | — | Content of this region. |
 
 \* required
 
 ## Related
 
+- SidebarStatusEntry (sidebar-status-entry)
 - GrowMenu (grow-menu)
 - Avatar (avatar)
 - Badge (badge)

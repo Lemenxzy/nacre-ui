@@ -4,11 +4,12 @@ import type { IconRender } from '../Icon'
 import { IconButton } from '../IconButton'
 import { SelectMenu } from '../SelectMenu'
 import { SelectTrigger } from '../SelectTrigger'
-import { colonOf } from '../filters/FilterChip'
+import { colonOf } from '../colon'
 import { springTo } from '../motion'
 import { uiText } from '../../text'
 import type { QuerySort } from './QueryTable'
 
+/** SortMenu 里的一列：key 同 QueryColumn 的 key，title 是选项文字 */
 export type SortMenuColumn = { key: string; title: string }
 
 export type SortMenuProps = {
@@ -16,9 +17,20 @@ export type SortMenuProps = {
   columns: readonly SortMenuColumn[]
   /** 当前排序；null 是接口的默认顺序。与表头点击排序是同一份状态 */
   sort: QuerySort | null
-  /** 侧栏只放排序图标，悬停和辅助功能读出当前字段。 */
+  /**
+   * default「排序：字段」写出当前字段，放在工具行里；icon 只有图标，放在侧栏这类窄处，悬停提示和读屏读出当前字段。
+   * 图标和表头的一样：没排是上下双箭头，排了是当前方向的单箭头
+   * @default 'default'
+   */
+  variant?: 'default' | 'icon'
+  /**
+   * 已弃用，改用 `variant="icon"`；两个都给时以 variant 为准。
+   * @deprecated 用 `variant="icon"`
+   */
   compact?: boolean
+  /** 换字段、换方向时调；选「默认」给 null。新选一列默认降序 */
   onChange: (sort: QuerySort | null) => void
+  /** 默认 `table-sort`；触发器是 `${testID}-trigger`，方向钮是 `${testID}-direction` */
   testID?: string
 }
 
@@ -38,6 +50,11 @@ export function SortMenu(props: SortMenuProps) {
   const label = () => (current() ? (props.columns.find((c) => c.key === current()?.key)?.title ?? '') : uiText('ui.table.sort_default'))
   const prefix = () => `${uiText('ui.table.sort')}${colonOf(uiText('ui.table.sort'))}`
   const ascending = () => current()?.direction === 'ascending'
+  const icon = () => (props.variant ?? (props.compact ? 'icon' : 'default')) === 'icon'
+  // 排过序只换图标：灰底是「正打开着」，不拿来表示排过序
+  const sortIcon: IconRender = (state) => (
+    <Icon name={current() ? (ascending() ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down'} size={state.size} color={current() ? 'foreground' : state.color} />
+  )
   // 方向箭头：降序朝下、升序朝上，翻转时转 180°（只动 transform）
   const arrow = createMotion({ initial: { rotate: untracked(ascending) ? 180 : 0 } })
   effect(() => {
@@ -60,14 +77,17 @@ export function SortMenu(props: SortMenuProps) {
           if (value === DEFAULT) props.onChange(null)
           else props.onChange({ key: value, direction: untracked(current)?.key === value ? (untracked(current)?.direction ?? 'descending') : 'descending' })
         }}
-        trigger={props.compact
-          ? <IconButton icon="chevrons-up-down" label={`${prefix()}${label()}`} testID={`${testID()}-trigger`} pressed={!!current()} />
-          : <SelectTrigger variant="ghost" prefix={prefix()} value={label()} valueTestID={`${testID()}-value`} testID={`${testID()}-trigger`} />}
+        trigger={(open) =>
+          icon() ? (
+            <IconButton icon={sortIcon} label={`${prefix()}${label()}`} tooltip={open() ? null : undefined} testID={`${testID()}-trigger`} pressed={open()} expanded={open()} />
+          ) : (
+            <SelectTrigger variant="ghost" prefix={prefix()} value={label()} valueTestID={`${testID()}-value`} testID={`${testID()}-trigger`} />
+          )
+        }
       />
       <If when={current()}>
         <IconButton
           icon={arrowIcon}
-          size="xs"
           testID={`${testID()}-direction`}
           label={ascending() ? uiText('ui.table.sort_asc') : uiText('ui.table.sort_desc')}
           onPress={() => {

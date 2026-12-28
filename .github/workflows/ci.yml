@@ -30,9 +30,14 @@ jobs:
           node --no-warnings scripts/ui-exports.selftest.ts
           node --no-warnings scripts/ui-exports.ts --check
           node --no-warnings scripts/ui-api.ts --check
+          node --no-warnings scripts/ui-api.ts --self
+          node --no-warnings scripts/ui-api.ts --rules
+          node --no-warnings scripts/ui-map.ts --self
+          node --no-warnings scripts/ui-map.ts --check
           node --no-warnings scripts/ui-docs.ts --check
           node --no-warnings scripts/ui-mcp.selftest.ts
           node --no-warnings scripts/ui-motion.ts --check
+          node --no-warnings scripts/ui-scale.ts --self
           node --no-warnings scripts/ui-scale.ts
       - name: Component tests
         working-directory: example
@@ -57,15 +62,15 @@ jobs:
           WITH_WEB: "1"
       - name: Install site dependencies
         working-directory: site
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
       - name: Build
         working-directory: site
         run: node scripts/build.mjs
       - name: Browser tests
         working-directory: site
-        run: |
-          npx playwright install chromium
-          npm test
+        run: npm test
       - uses: actions/upload-artifact@v4
         with:
           name: site

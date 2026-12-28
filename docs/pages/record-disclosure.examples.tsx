@@ -35,7 +35,7 @@ export function RecordDisclosureUsage() {
           summary={call.summary}
           status={<Tag variant="dot" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
           expanded={open() === call.id}
-          onToggle={() => open.set(open() === call.id ? null : call.id)}
+          onPress={() => open.set(open() === call.id ? null : call.id)}
         >
           <Text testID={`record-detail-${call.id}`} class={`${TEXT_SIZE.small} text-foreground`}>
             {tx('录音、转写与小记放在这里。', 'The recording, transcript and notes go here.', '録音・文字起こし・メモをここに表示します。', '錄音、轉寫與小記放在這裡。')}
@@ -56,9 +56,9 @@ export function RecordDisclosurePending() {
         pendingTestID="record-pending-loader"
         title={['12-07 11:20', tx('呼入', 'Inbound', '着信', '呼入')]}
         status={<Tag variant="dot" tone="success" label={tx('已接通', 'Connected', '通話済み', '已接通')} />}
-        pending={!ready()}
+        loading={!ready()}
         expanded={expanded()}
-        onToggle={() => {
+        onPress={() => {
           expanded.update((v) => !v)
           if (expanded()) setTimeout(() => ready.set(true), 600)
         }}

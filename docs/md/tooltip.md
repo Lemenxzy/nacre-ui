@@ -1,6 +1,6 @@
 # 提示 Tooltip
 
-> 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
+> 悬停时的一句说明；键盘走到时，macOS 上不出（和系统自己的提示一样），Windows、Linux 和网页上也出。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
 
 状态：stable，组件：HelpTip、TooltipLabel
 
@@ -61,7 +61,7 @@ import { textTooltip, TEXT_SIZE } from 'nacre-ui'
 export function TooltipTruncated() {
   const company = 'Acme 证券（香港）有限公司机构客户服务部大中华区高净值客户专属服务通道二级子账户'
   return (
-    <View class="w-60 max-w-full flex-row items-center gap-2">
+    <View class="w-60 max-w-full flex-row items-baseline gap-2">
       <Text class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground`}>客户</Text>
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} tooltip={textTooltip(company)}>
         {company}
@@ -91,7 +91,7 @@ export function TooltipHelpTip() {
 
 ### 位置与快捷键
 
-独立文字用 TooltipLabel，键盘焦点与提示落在带内边距的外框。普通档左右 8pt、上下 4pt；紧凑时间标签左右 6pt、上下 2pt。
+独立文字用 TooltipLabel，键盘焦点与提示落在带内边距的外框。普通档左右 8pt、上下 4pt；20 高的紧凑行（时间）用 size="sm"，左右 6pt、上下 2pt。
 
 ```tsx
 import { View, cleanup, keymap } from 'nsh'
@@ -104,6 +104,7 @@ export function TooltipPlacement() {
     { label: '已同步', tooltip: synced },
     { label: '已同步（提示在上方）', tooltip: synced, placement: 'top' as const },
     { label: '下一个会话', tooltip: '切到下一个会话', shortcut: '⌘]' },
+    { label: '14:05', tooltip: '2026 年 12 月 25 日 14:05:32', size: 'sm' as const },
   ]
   const targets: ViewRef[] = []
   let unbind: (() => void) | undefined
@@ -117,7 +118,7 @@ export function TooltipPlacement() {
           unbind = keymap.bind({ left: () => targets[index - 1]?.focus(), right: () => targets[index + 1]?.focus() })
         }}>
           <TooltipLabel testID={`demo-tooltip-label-${index + 1}`} viewRef={(node) => (targets[index] = node)}
-            label={item.label} tooltip={item.tooltip} placement={item.placement} shortcut={item.shortcut} />
+            label={item.label} tooltip={item.tooltip} placement={item.placement} shortcut={item.shortcut} size={item.size} />
         </View>
       ))}
     </View>
@@ -129,8 +130,8 @@ export function TooltipPlacement() {
 
 | 键 | 行为 |
 |---|---|
-| Tab | 聚焦到带提示的控件时出现提示 |
-| ← → | 在「位置与快捷键」示例中，按 Tab 的顺序前后查看三个文字提示 |
+| Tab | 走到 HelpTip 时弹出说明；别的控件的提示，macOS 上不跟着键盘出，Windows、Linux 和网页上也出 |
+| ← → | 在「位置与快捷键」示例中，按 Tab 的顺序前后查看四个文字提示 |
 | Esc | 收起 HelpTip 的提示 |
 
 ## 无障碍
@@ -159,8 +160,9 @@ export function TooltipPlacement() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `text` * | `string` | — |  |
-| `testID` | `string` | — |  |
+| `text` * | `string` | — | 说明文字，也是读屏名 |
+| `class` | `string` | — | 布局类（外边距），不改颜色和尺寸 |
+| `testID` | `string` | — | 测试用的标识 |
 
 \* 必填
 
@@ -168,13 +170,14 @@ export function TooltipPlacement() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `label` * | `string` | — |  |
-| `tooltip` * | `string` | — |  |
-| `placement` | `'top' \| 'bottom'` | — |  |
+| `label` * | `string` | — | 画面上的短文字，也是读屏名 |
+| `tooltip` * | `string` | — | 悬停时的完整说明，读屏在名字后面读；键盘走到时，macOS 上不出，别的平台也出 |
+| `placement` | `'top' \| 'bottom'` | — | 提示在文字的上面还是下面，默认下面 |
 | `size` | `'sm' \| 'md'` | `'md'` | sm 适配 20pt 的紧凑元信息行。 |
-| `shortcut` | `string` | — |  |
+| `shortcut` | `string` | — | 快捷键（`⌘]`），排在提示右侧；不要拼进文案 |
 | `viewRef` | `(node: ViewRef) => void` | — | 把键盘焦点交给这段文字时，聚焦提示本身。 |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 测试用的标识 |
+| `class` | `string` | — | 外边距、在弹性布局里的占位；不改颜色 |
 
 \* 必填
 

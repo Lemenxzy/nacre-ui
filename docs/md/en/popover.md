@@ -14,7 +14,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 
 ## Usage
 
-Controlled: open + onOpenChange(open, reason). Write the trigger as a function: pass open() to expanded / pressed and ref to viewRef so focus can return to the trigger on close. When the trigger is a pressable Card, also pass press to its onPress (see the Card page). The default card surface uses the content-card motion and a 12pt inset.
+Controlled: open + onOpenChange(open, reason). Write the trigger as a function: pass open() to expanded / pressed and ref to viewRef so focus can return to the trigger on close. When the trigger is a pressable Card, also pass press to its onPress (see the Card page). The default card surface floats in from the trigger’s side with a 12pt inset; focus goes to its first text field, or to the popover itself when it has none.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -47,7 +47,7 @@ export function PopoverUsage() {
         )}
       >
         <View class="gap-1">
-          <Text class={`${TEXT_SIZE.body} font-medium text-popover-foreground`}>Customer tier</Text>
+          <Text class={`${TEXT_SIZE.body} font-semibold text-popover-foreground`}>Customer tier</Text>
           <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>
             Rated by assets and trading volume over the last 90 days; updated on the 1st of each month.
           </Text>
@@ -94,9 +94,115 @@ export function FloatingAnchor() {
 }
 ```
 
+### Action panel: variant="panel"
+
+For a small step inside the layer: opaque, with the radius and shadow of a dialog; the content lays out its own padding. Return focus to the button that opened it when it closes.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
+
+export function FloatingPanel() {
+  const visible = signal(false)
+  let anchor: ViewRef | undefined
+  const close = () => {
+    visible.set(false)
+    anchor?.focus()
+  }
+  const name = 'Transfer'
+  return (
+    <View class="flex-row gap-2">
+      <Button testID="demo-float-panel-open" variant="outline" icon="phone" viewRef={(node) => (anchor = node)} expanded={visible()} pressed={visible()} onPress={() => visible.set(!visible())}>{name}</Button>
+      <Presence when={visible() && anchor}>
+        {(target, leave) => (
+          <FloatingLayer variant="panel" testID="demo-float-panel" accessibilityLabel={name} position={{ anchor: target(), placement: 'bottom', align: 'start', offset: 8, margin: 8 }}
+            leave={leave} class="w-70 p-4 gap-3" onCancel={close} onPressOutside={() => visible.set(false)}>
+            <Text class={`${TEXT_SIZE.body} font-semibold text-popover-foreground`}>Transfer to tier 2</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>3 agents are free. The wait should be under a minute.</Text>
+            <View class="flex-row justify-end gap-2">
+              <Button onPress={close}>Cancel</Button>
+              <Button variant="primary" onPress={close}>{name}</Button>
+            </View>
+          </FloatingLayer>
+        )}
+      </Presence>
+    </View>
+  )
+}
+```
+
+### Selection actions: variant="compact"
+
+One or two buttons next to selected text: a small radius, and it only fades instead of sliding in.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
+
+export function FloatingCompact() {
+  const visible = signal(false)
+  const copied = signal(false)
+  let anchor: ViewRef | undefined
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-float-compact-open" viewRef={(node) => (anchor = node)} expanded={visible()} onPress={() => { copied.set(false); visible.set(!visible()) }}>
+        Select some text
+      </Button>
+      <Presence when={visible() && anchor}>
+        {(target, leave) => (
+          <FloatingLayer variant="compact" testID="demo-float-compact" position={{ anchor: target(), placement: 'top', offset: 6, margin: 8 }} leave={leave}
+            onCancel={() => visible.set(false)} onPressOutside={() => visible.set(false)}>
+            <Button variant="ghost" size="xs" icon="copy" onPress={() => { copied.set(true); visible.set(false) }}>Copy</Button>
+          </FloatingLayer>
+        )}
+      </Presence>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{copied() ? 'Copied' : ''}</Text>
+    </View>
+  )
+}
+```
+
+### Docked to the window edge
+
+Give position left and bottom (the distance to the window’s left and bottom edges) for a card that follows no button, such as an incoming call. It floats in from the left.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, FloatingLayer, Presence, TEXT_SIZE } from 'nacre-ui'
+
+export function FloatingDocked() {
+  const visible = signal(false)
+  let opener: ViewRef | undefined
+  return (
+    <View class="flex-row gap-2">
+      <Button viewRef={(node) => { opener = node }} testID="demo-float-dock-open" onPress={() => visible.set(!visible())}>
+        {visible() ? 'Hide the call card' : 'Show the call card'}
+      </Button>
+      <Presence when={visible()}>
+        {(_, leave) => (
+          <FloatingLayer testID="demo-float-dock" accessibilityLabel="Incoming call" position={{ left: 16, bottom: 16 }} leave={leave} returnFocus={() => opener} class="w-70 p-4 gap-3">
+            <View class="gap-1">
+              <Text class={`${TEXT_SIZE.body} font-semibold text-popover-foreground`}>Call on the Hong Kong hotline</Text>
+              <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>+852 6123 4567</Text>
+            </View>
+            <View class="flex-row justify-end gap-2">
+              <Button onPress={() => visible.set(false)}>Later</Button>
+              <Button variant="primary" icon="phone" onPress={() => visible.set(false)}>Answer</Button>
+            </View>
+          </FloatingLayer>
+        )}
+      </Presence>
+    </View>
+  )
+}
+```
+
 ### Read-only hover preview
 
-Like Radix Hover Card (https://www.radix-ui.com/primitives/docs/components/hover-card), this delays opening and stays visible during pointer travel into the card. NSH positions the surface. Hover for 300ms or use the separate keyboard and touch button. Previewing does not run the row action. Use Popover for forms.
+Like Radix Hover Card (https://www.radix-ui.com/primitives/docs/components/hover-card), this delays opening and stays visible during pointer travel into the card. NSH positions the surface. Hover for 450ms or use the separate keyboard and touch button. Previewing does not run the row action. Use Popover for forms.
 
 Phone: Phones have no hover: the preview opens on tap and closes when you tap outside.
 
@@ -120,7 +226,7 @@ export function HoverPreviewUsage() {
 
 ### Inline confirmation
 
-To confirm deleting a row, pass an icon and localized label to trigger. The popover focuses Cancel when opened. Escape closes it and returns focus to the icon button. Pass a function to render a custom trigger. When onConfirm returns a Promise the delete button spins and the popover closes when it settles. When the trigger sits in hover-revealed row actions, use onOpenChange to keep the row revealed while it is open (ListRow revealActions). When confirmation is only sometimes needed (overwriting a filled form, discarding another edit in progress), pass skip: when it returns true, pressing the trigger runs onConfirm directly without the popover.
+To confirm deleting a row, pass an icon and localized label to trigger. The popover focuses Cancel when opened. Escape closes it and returns focus to the icon button. Pass a function to render a custom trigger. When onConfirm returns a Promise the delete button spins, nothing dismisses the popover, and it closes when the Promise settles. When the trigger sits in hover-revealed row actions, use onOpenChange to keep the row revealed while it is open (ListRow revealActions). When confirmation is only sometimes needed (overwriting a filled form, discarding another edit in progress), pass skip: when it returns true, pressing the trigger runs onConfirm directly without the popover.
 
 Phone: ConfirmPopover: one question plus Cancel / Delete attached to the delete button; deletes from a long-press menu on phones still use the system confirmation.
 
@@ -139,7 +245,7 @@ export function ConfirmPopoverDelete() {
         onConfirm={() => deleted.set(deleted() + 1)}
         trigger={{ icon: 'trash', testID: 'demo-confirm-delete-trigger', label: 'Delete' }}
       />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{String(deleted())}</Text>
+      <If when={deleted() > 0}><Text testID="demo-confirm-delete-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`Deleted ${deleted()}`}</Text></If>
     </View>
   )
 }
@@ -258,7 +364,7 @@ A panel with a header and full-width dividers: flush lets the content lay out it
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { IconButton, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { IconButton, PaneHeader, Popover, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function PopoverCard() {
   const open = signal(false)
@@ -276,14 +382,41 @@ export function PopoverCard() {
       )}
     >
       {/* 带标题栏的面板：flush 后自己排内边距，分隔线通栏 */}
-      <View class="flex-row items-center h-10 px-3 border-b border-border">
-        <Text class={`flex-1 ${TEXT_SIZE.body} font-medium text-popover-foreground`}>Downloads</Text>
-        <IconButton icon="close" size="xs" label="Close" onPress={() => open.set(false)} />
-      </View>
+      <PaneHeader size="panel" title="Downloads" close={{ label: 'Close', onPress: () => open.set(false) }} />
       <View class="p-3 gap-1">
         <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>chats_1125.xlsx</Text>
         <SeparatedText parts={['Done', '128 KB']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
+    </Popover>
+  )
+}
+```
+
+### Long content
+
+A popover does not scroll by itself: when the content can be taller, put a fixed-height ScrollArea in a flush popover, with fade to hint at more below. When it holds only text, pass focusable and accessibilityLabel so the keyboard can reach and scroll it.
+
+```tsx
+import { Text, signal } from 'nsh'
+import { Button, Popover, ScrollArea, TEXT_SIZE } from 'nacre-ui'
+
+export function PopoverScroll() {
+  const open = signal(false)
+  const rules = [
+    'Chats are answered on weekdays 9:00–18:00; holidays take messages only.',
+    'The first reply goes out within 60 seconds; the team lead is alerted after that.',
+    'When a customer asks about fees, send the fee table first, then explain the differences.',
+    'For a missing withdrawal, check the bank receipt before opening a ticket.',
+    'Before ending, ask if there is anything else, then invite a rating.',
+  ]
+  const name = 'Service rules'
+  return (
+    <Popover flush open={open()} onOpenChange={(next) => open.set(next)} width={280} testID="demo-popover-scroll"
+      trigger={({ open, ref }) => <Button testID="demo-popover-scroll-trigger" icon="file" expanded={open()} pressed={open()} viewRef={ref}>{name}</Button>}>
+      {/* 内容比浮层高：里面放定高的滚动区，边缘淡出提示下面还有；只有文字，滚动区自己进 Tab 序列 */}
+      <ScrollArea fade focusable accessibilityLabel={name} class="h-40" contentClass="p-3 gap-2">
+        <Each of={rules}>{(rule) => <Text class={`${TEXT_SIZE.small} text-popover-foreground`}>{rule()}</Text>}</Each>
+      </ScrollArea>
     </Popover>
   )
 }
@@ -352,7 +485,7 @@ export function PopoverControlled() {
 
 ### Moving focus inside on open
 
-onOpen runs once the content is rendered; focus the first item there. Opened with the pointer, focus otherwise stays where it was (an editor next to the trigger, say), and Return and the arrow keys go to it. Picking closes it and focus returns to the trigger.
+When there is no text field inside and Return should press the first item, focus it in onOpen (called once the content is rendered). Picking closes it and focus returns to the trigger.
 
 Phone: onOpen fires after the content renders; move focus to the first item there (useful with an external keyboard or a screen reader).
 
@@ -405,13 +538,14 @@ export function PopoverFocusInside() {
 |---|---|
 | Space / Return | On the trigger: open or close |
 | Esc | Close (reason cancel) and return focus to the trigger |
-| Tab | Move between the controls inside the popover |
+| Tab / ⇧Tab | Move between the controls inside the popover; leaving the last one (the first with ⇧Tab) closes it and returns focus to the trigger |
 
 ## Accessibility
 
 - The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.
-- accessibilityLabel names the popover itself (“Customer tier notes”, “Transfer to…”); required when its content has no title.
+- A card reads as a dialog named by accessibilityLabel, or by the trigger’s name when it is omitted; write one when the trigger’s name does not say what is inside (“More”).
 - Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.
+- FloatingLayer leaves the focus alone when it opens. If Tab has moved into it by the time it closes, focus goes back to the anchor view; for a selection or a docked position, say where with returnFocus.
 
 ## Do / Don’t
 
@@ -419,9 +553,9 @@ export function PopoverFocusInside() {
 
 - Use surface="menu" for a list of choosable rows, card for forms, calendars and panels
 - Add flush when the content has a header or its own inset
-- Add solid for a large calendar over dense text
+- On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)
 - Write the trigger as a function and pass ref to viewRef
-- Use onOpen to move focus inside when an editor next to the trigger takes Return and the arrow keys
+- Put a fixed-height ScrollArea inside when the content can be taller than the popover
 
 **Don’t**
 
@@ -438,25 +572,25 @@ export function PopoverFocusInside() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `open` * | `boolean` | — | 开着吗（受控）：在 `onOpenChange` 里改它 |
-| `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | 要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里 |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
-| `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下时换到对面 |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 沿那一侧怎么对齐，默认 start |
-| `offset` | `number` | `4` | 与触发器的间距，默认 4 |
-| `anchor` | `ViewRef` | — | 按另一个视图定位（只管位置，按下开合、关闭后归焦仍是触发器）：触发器只是外框里的一段时（条件胶囊的「字段 值」，× 在同一个描边框里）， 交外框，浮层外缘贴着外框外缘。不给时贴着触发器 |
-| `surface` | `'menu' \| 'card'` | `'card'` | 面的种类，决定进退场（`popupMotion`）与内缩： `menu` 一列可选的行（选值、筛选、选项列表）：菜单档动效，内缩 6（外圆角 14 − 6 = 行圆角 8）； `card` 内容卡（表单、日历、说明、面板）：内容卡档动效，内缩 12。默认 card |
-| `flush` | `boolean` | — | 内容自己排内边距（带标题栏、分隔线通栏的面板；自带内缩的列表）：面不再内缩 |
-| `solid` | `boolean` | — | 不透明面：大块内容（日历）浮在密集文字上时用，玻璃会把底下的字透成重影 |
-| `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
-| `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
-| `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
+| `open` * | `boolean` | — | Whether it is open (controlled): change it in `onOpenChange`. |
+| `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | Wants to open or close, with a reason (`OpenChangeReason` from nsh/base): `triggerPress` pressed the trigger, `pressOutside` pressed outside, `cancel` Esc or Tabbed out of the popover. When the content closes itself (after a selection, or Cancel is pressed), set `open` to false directly; it does not go through here. |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger all have it) so focus can return after closing. Called only once. |
+| `placement` | `PopoverPlacement` | `'bottom'` | Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit. |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it aligns along that side. Defaults to start. |
+| `offset` | `number` | `4` | Gap from the trigger. Defaults to 4. |
+| `anchor` | `ViewRef` | — | Position against another view (position only; pressing to open and close and returning focus still use the trigger): when the trigger is only a segment of an outer frame (the “field value” of a condition chip, with × inside the same bordered box), pass the frame so the popover’s outer edge lines up with the frame’s outer edge. Without it, it sits against the trigger. |
+| `surface` | `'menu' \| 'card'` | `'card'` | Kind of surface, which decides the enter and exit motion (`popupMotion`) and the inset: `menu` is a column of selectable rows (value pickers, filters, option lists): appears at once, fades out, inset 4 on desktop and 6 on phones; `card` is a content card (forms, calendars, explanations, panels): floats out from the trigger side, inset 12. |
+| `flush` | `boolean` | — | The content lays out its own padding (panels with a title bar and full-width dividers; lists with their own inset): the surface adds no inset. |
+| `solid` | `boolean` | — | Phones only: popovers on phones are glass. When a large block of content (a calendar) floats over dense text, pass true for an opaque surface so the text underneath does not ghost through. Desktop popovers are already opaque. |
+| `obscured` | `boolean` | — | Temporarily hide the whole surface while a submenu takes over, keeping it mounted and positioned (to avoid overlapping translucent surfaces). |
+| `width` | `number` | — | Width of the surface (pt). Without it, it follows the content. |
+| `returnFocus` | `boolean` | `true` | Return focus to the trigger after closing. Defaults to true. Closing by pressing outside does not return it (focus followed the pointer elsewhere). Requires a function trigger that passes `ref` to `viewRef`. |
 | `dismissible` | `boolean` | — | Defaults to true. Set to false while a request is pending: Escape, outside presses and the trigger no longer close it, and onOpenChange is not called. |
-| `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
-| `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点移进浮层时在这里 `focus()` 第一项（拿内容里的 `viewRef`）。 触发器旁边有吃 ⏎ / 方向键的编辑器时用，免得浮层开着按键还落到编辑器上 |
-| `testID` | `string` | — | 面的 testID |
-| `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」） |
-| `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+| `onPosition` | `(position: PopoverPosition) => void` | — | Called after each positioning (open, window resize): use it when the content limits its height to `available.height` and scrolls inside beyond that. |
+| `onOpen` | `() => void` | — | Called once the popover is open and its content rendered: to give focus to an item, `focus()` it here (take its `viewRef` in the content). Without it, focus goes to the first text input, or stays on the popover when there is none, and the next Tab reaches the first item. |
+| `testID` | `string` | — | testID of the surface. |
+| `accessibilityLabel` | `string` | — | Accessible name of the popover (“Transfer to…”, “Custom time”). Without it, the trigger’s name is used. |
+| `children` | `JSX.Element` | — | Content, created each time it opens. |
 
 \* required
 
@@ -465,22 +599,22 @@ export function PopoverFocusInside() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `trigger` * | `Pick<IconButtonProps, 'icon' \| 'label' \| 'size' \| 'disabled' \| 'testID'> \| ((state: PopoverTriggerState) => JSX.Element)` | — | Pass an icon and a localized accessible label for the built-in button. A custom trigger function receives open and ref for its expanded state and focus restoration. |
-| `title` * | `string` | — | 一句问话（「确定要删除这条快捷语吗？」） |
-| `description` | `string` | — | 补一句后果（「删除后不可恢复」），可省 |
-| `confirmLabel` | `string` | — | 确认钮文字，默认「删除」 |
-| `cancelLabel` | `string` | — | 取消钮文字，默认「取消」 |
-| `destructive` | `boolean` | — | 确认是危险操作（默认 true）：确认钮用 destructive |
+| `title` * | `string` | — | A one-line question (“Delete this quick reply?”). |
+| `description` | `string` | — | Optional line about the consequence (“This can’t be undone”). |
+| `confirmLabel` | `string` | — | Confirm button text. Defaults to Delete. |
+| `cancelLabel` | `string` | — | Cancel button text. Defaults to Cancel. |
+| `destructive` | `boolean` | — | The action is destructive (true by default): the confirm button uses destructive. |
 | `onConfirm` * | `(checked: boolean) => unknown` | — | Runs on confirm with the checkbox state (false without one). While its promise is pending the confirm button spins and Cancel, Escape and outside presses do nothing. If it throws, the popover closes unless errorText is given. |
 | `errorText` | `(error: unknown) => string` | — | Turns the error onConfirm threw into a reason for the user. With it, a failure keeps the popover open for a retry or cancel. |
 | `alternative` | `ConfirmAlternative & { onPress: (checked: boolean) => void }` | — | A third button, such as Don’t save. Pressing it runs onPress and closes at once. |
 | `checkbox` | `ConfirmCheckbox` | — | A checkbox under the text. Its state is passed to onConfirm. |
-| `onOpenChange` | `(open: boolean) => void` | — | 开合变化：触发器在悬停才显现的行操作里时，调用方据此在开着时保持显现（ListRow revealActions） |
-| `placement` | `PopoverPlacement` | — | 落在触发器哪一侧，默认下；放不下换到对面 |
-| `align` | `'start' \| 'center' \| 'end'` | — | 沿那一侧怎么对齐，默认 end（行尾的删除钮，气泡往行内展开） |
-| `testID` | `string` | — | 面的 testID；两个钮是 `${testID}-cancel` / `${testID}-confirm` |
+| `onOpenChange` | `(open: boolean) => void` | — | Open state changed. When the trigger sits in row actions that appear on hover, use this to keep them shown while open (ListRow revealActions). |
+| `placement` | `PopoverPlacement` | — | Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit. |
+| `align` | `'start' \| 'center' \| 'end'` | — | How it aligns along that side. Defaults to end (a delete button at the end of a row, with the popover opening into the row). |
+| `testID` | `string` | — | testID of the surface. The two buttons are `${testID}-cancel` / `${testID}-confirm`. |
 | `anchor` | `ViewRef` | — | Position against another view. Defaults to the trigger. |
-| `defaultOpen` | `boolean` | — | 一挂上就打开（confirmAt 用：右键菜单里选了删除，气泡在原处弹出） |
-| `skip` | `() => boolean` | — | 这次不用确认（表单还空着、没有别的未保存编辑）：点触发器直接执行 onConfirm，不弹气泡 |
+| `defaultOpen` | `boolean` | — | Open as soon as it mounts (used by confirmAt: after Delete is picked in a context menu, the popover opens in place). |
+| `skip` | `() => boolean` | — | No confirmation needed this time (the form is still empty, with no other unsaved edits): pressing the trigger runs onConfirm directly without a popover. |
 
 \* required
 
@@ -488,11 +622,11 @@ export function PopoverFocusInside() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `trigger` * | `(state: HoverPreviewTrigger) => JSX.Element` | — | 悬停区域；把 ref / toggle 交给独立预览按钮的 viewRef / onPress。按钮主动打开后，移开指针不关闭；预览里的动作跳走时调 close |
-| `placement` | `PopoverPlacement` | `'bottom'` |  |
-| `accessibilityLabel` * | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `trigger` * | `(state: HoverPreviewTrigger) => JSX.Element` | — | Hover area. Pass ref / toggle to the viewRef / onPress of a separate preview button. Once the button opens it, moving the pointer away does not close it; call close when an action in the preview navigates away. |
+| `placement` | `PopoverPlacement` | `'bottom'` | Which side of the trigger area it opens on. |
+| `accessibilityLabel` * | `string` | — | Accessible name of the preview (“Customer profile preview”). |
+| `testID` | `string` | — | Test identifier. |
+| `children` | `JSX.Element` | — | Preview content, for viewing only. Don’t put anything to fill in here. |
 
 \* required
 
@@ -500,15 +634,17 @@ export function PopoverFocusInside() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `position` * | `FloatingPosition` | — | 原生选区、点或视图锚点（自动避边），或距窗口左、下缘的停靠位置 |
-| `surface` | `'glass' \| 'panel' \| 'compact'` | — | glass 通知卡；panel 不透明的操作面板；compact 单个选区操作 |
-| `leave` * | `Leave` | — | 与 Presence 共用退场生命周期 |
-| `onCancel` | `() => void` | — | 只在传入时监听；来电卡不接管 Esc 或点外事件 |
-| `onPressOutside` | `(event: { pagePosition: Point }) => void` | — |  |
-| `accessibilityLabel` | `string` | — |  |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` * | `JSX.Element` | — |  |
+| `position` * | `FloatingPosition` | — | A native selection, point or view anchor (avoids window edges automatically), or a docked position given as distances from the left and bottom of the window. |
+| `variant` | `FloatingLayerVariant` | `'glass'` | Structure of the surface: glass is a notification card (solid on desktop, glass on phones); panel is an opaque action panel with the same corner radius and shadow as a dialog; compact is for actions on a single selection, with a small radius and only a fade in and out. |
+| `surface` | `FloatingLayerVariant` | `'glass'` | Deprecated. Use `variant`. |
+| `leave` * | `Leave` | — | Exit handle from the outer `Presence`: unmounts only after the exit has played. |
+| `onCancel` | `() => void` | — | Esc was pressed. Listened for only when passed. An incoming call card does not take over Esc or outside presses. |
+| `onPressOutside` | `(event: { pagePosition: Point }) => void` | — | Pressed outside the popover. Listened for only when passed. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | If keyboard focus is still inside when the popover closes, it goes to the view returned here. Defaults to the anchor. A selection, a point or a docked position has nothing to return to, so pass one yourself. |
+| `accessibilityLabel` | `string` | — | What the screen reader calls the popover. |
+| `class` | `string` | — | Layout classes (padding, width). |
+| `testID` | `string` | — | Test identifier. |
+| `children` * | `JSX.Element` | — | Content of the popover. |
 
 \* required
 

@@ -22,12 +22,13 @@ const settled = async (app: App, first: string, second: string) => {
   await app.host.send('reply', {})
   await app.waitFor(`id:${second}`, { state: 'gone' })
 }
-const focused = (app: App, id: string) => JSON.stringify(app.viewStyle(`id:${id}`)?.boxShadow)
-/** 按 Tab 走到一个按钮：看它有没有焦点环 */
-async function tabTo(app: App, id: string) {
-  const plain = focused(app, id)
-  for (let i = 0; i < 24 && focused(app, id) === plain; i++) await app.keyboard.press('tab')
-  expect(focused(app, id)).not.toBe(plain)
+/** 让键盘焦点落在一个按钮上：点开它（`opened` 是弹出来的那个）再按 Esc，焦点会还给它 */
+async function focusOn(app: App, id: string, opened: string) {
+  await app.press(`id:${id}`)
+  await app.waitFor(opened, { timeout: 1500 })
+  await app.wait(250)
+  await app.keyboard.press('escape')
+  await app.waitFor(opened, { state: 'gone' })
 }
 /** 第一行换成另一条记录。表格分几帧换行，换完之前不响应右键和行操作 */
 const replaced = async (app: App) => {
@@ -69,7 +70,7 @@ for (const by of ['鼠标', '键盘']) {
       return app.press(`label:${key}`)
     }
     // 回车打开后停在第一个能选的项上
-    await tabTo(app, 'table-action-0-more')
+    await focusOn(app, 'table-action-0-more', `label:${key}`)
     await app.keyboard.press('enter')
     await app.waitFor(`label:${key}`)
     await app.wait(200)
@@ -95,10 +96,10 @@ for (const by of ['鼠标', '键盘']) {
       await app.press('id:table-select-1')
       if (others === 'bd') await app.press('id:table-select-2')
       await app.press('id:table-select-0')
-      expect(app.enabled('id:record-batch-stop')).toBe(true)
+      expect(app.accessibility('id:record-batch-stop')?.busy).toBe(false)
       if (by === '鼠标') await app.press('id:record-batch-stop')
       else {
-        await tabTo(app, 'record-batch-stop')
+        await focusOn(app, 'record-batch-stop', `id:${others}-stop`)
         await app.keyboard.press('enter')
       }
       await submit(app, `${others}-stop`, 'a-stop, ')
@@ -111,15 +112,16 @@ for (const by of ['鼠标', '键盘']) {
     const app = await fixture()
     await app.press('id:table-action-0-view')
     await submit(app, 'a-view')
-    expect(app.enabled('id:table-action-0-view')).toBe(false)
+    // 等接口时再点这个按钮，不会再执行一遍
+    await app.press('id:table-action-0-view')
+    await calls(app, 'a-view')
     const place = app.layout('id:a-view')
     await replaced(app)
     // 按钮归了别的记录，上一个气泡留在原处
     expect(app.layout('id:a-view')).toEqual(place)
-    expect(app.enabled('id:table-action-0-view')).toBe(true)
     if (by === '鼠标') await app.press('id:table-action-0-view')
     else {
-      await tabTo(app, 'table-action-0-view')
+      await focusOn(app, 'table-action-0-view', 'id:c-view')
       await app.keyboard.press('enter')
     }
     await submit(app, 'c-view', 'a-view, ')

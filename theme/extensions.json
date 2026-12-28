@@ -26,8 +26,8 @@
     "r-control-lg": "10px",
     "control-gap-lg": "6px",
     "control-icon-lg": "16px",
-    "field-px-xs": "6px",
-    "field-inset-xs": "6px",
+    "field-px-xs": "13px",
+    "field-inset-xs": "12px",
     "r-control-inner-xs": "6px",
     "field-px-sm": "13px",
     "field-inset-sm": "12px",
@@ -84,7 +84,7 @@
       "dark": "#38c04e"
     },
     "success-strong": {
-      "note": "量表条填充（RatioBar success）：浅色压深到对 fill-strong 轨道 3.61:1、对白底 4.55:1（success 在轨道上只有 1.96:1）；深色 = success（对轨道 4.58:1）",
+      "note": "量表条填充（RatioBar success）和中性色文字旁边的成功图标：浅色压深到对 fill-strong 轨道 3.61:1、对白底 4.55:1（success 在轨道上只有 1.96:1）；深色 = success（对轨道 4.58:1）",
       "light": "#00875a",
       "dark": "#00bc7d"
     },
@@ -107,6 +107,11 @@
       "note": "见 docs/design/2026-11-workbench/tokens.md §8",
       "light": "#2b7fff",
       "dark": "#2b7fff"
+    },
+    "info-strong": {
+      "note": "中性色文字旁边的说明图标。浅色在自己的 10% 淡底上至少 3.63:1、对白底 4.61:1（info 在淡底上最低只有 2.69:1）；深色 = info-text",
+      "light": "#1a6fee",
+      "dark": { "from": "info-text" }
     },
     "info-text": {
       "note": "见 docs/design/2026-11-workbench/tokens.md §8；深色取 blue-400，Tag 文字放在 muted 与 10% 浅色调底上 ≥ 4.5:1（评分 B9）",
@@ -171,9 +176,9 @@
       "dark": "#d1d4dd"
     },
     "text-tertiary": {
-      "note": "第三级文字：时间戳、已结束会话、禁用态",
-      "light": "#a9abae",
-      "dark": "#515667"
+      "note": "最淡一档文字：占位字、空值。只放在静止的 background、card、popover、field、sidebar 上，浅色的 raised 也行；别的底用 muted-foreground",
+      "light": "#696a6e",
+      "dark": "#898fa1"
     },
     "avatar": {
       "note": "他人头像兜底的底色：淡底配深字（ADR 0027），边缘由头像的 1pt 内描边交代",
@@ -211,8 +216,8 @@
       "dark": "#d9dbe3"
     },
     "presence-online": {
-      "note": "在线状态点：浅色压深到对白底 3.65:1、对侧栏底 ≥ 3:1（非文本指示 WCAG 1.4.11；原 success #00bc7d 只有 2.47:1，2026-11-26 组件交互评审），深色仍跟 success",
-      "light": "#009966",
+      "note": "在线状态点：浅色压深到对白底 3.74:1，图标栏单独成层、底色加深以后也有 3:1（非文本指示 WCAG 1.4.11；原 success #00bc7d 只有 2.47:1，2026-11-26 组件交互评审），深色仍跟 success",
+      "light": "#009764",
       "dark": "#00bc7d"
     },
     "presence-break": {
@@ -225,18 +230,18 @@
       }
     },
     "presence-offline": {
-      "note": "挂起 / 离线状态点（空心圈）：浅色同 control-border，对白底 3.45:1（原 text-tertiary 2.58:1）",
-      "light": "#848a98",
-      "dark": "#6c7286"
+      "note": "挂起 / 离线状态点（空心圈）：浅色比 control-border 深一点，深色同 text-tertiary；在加深的图标栏上、悬停和选中的行上都有 3:1",
+      "light": "#7e8492",
+      "dark": "#898fa1"
     },
     "cutout": {
-      "note": "叠角描边（Badge 圆点、PresenceDot 的 ring）：要和它所在的底同色，读成从图标上「抠出」一圈。必须是实色，半透明会透出底下的头像色、读成一圈发虚的光晕。默认是侧栏底；应用把图标栏换成别的底（玻璃 + ground-tint）时在 themes/app.json 覆盖成那块底实际画出来的实色，组件不跟着改",
+      "note": "窗口的壳（图标栏、顶栏）实际画出来的实色。壳上的状态点、角标外面隔的那一圈用它，读成从头像、图标上「抠出」一圈；放在卡片、对话框这些面上时那一圈取所在的面，不用它（SurfaceToneContext）。必须是实色，半透明会透出底下的头像色。默认是侧栏底；应用把图标栏换成别的底（玻璃 + ground-tint）时在 themes/app.json 覆盖成那块底实际画出来的实色，组件不跟着改",
       "light": "#f3f4f6",
       "dark": "#262a35"
     },
     "tooltip": {
       "note": "悬停提示的底（2026-12-02 用户：反色太重、不像 macOS）：浅色是带一点透明的深灰（zinc-800 的 92%），不是纯黑；深色不反成白块，是比浮层亮一档的中性灰（macOS 深色帮助提示同样是深灰）",
-      "light": "rgba(29,40,55,0.92)",
+      "light": "#2f3947",
       "dark": "#3b3f4d"
     },
     "tooltip-foreground": {
@@ -274,6 +279,11 @@
       "light": "#006e6e",
       "dark": "#28c5c5"
     },
+    "primary-pressed": {
+      "note": "主按钮按下底：沿平常到悬停的方向再走一步（ADR 0027「按下同时加深底色」）。换了 primary 的皮肤要一起给，漏了生成主题时报错",
+      "light": "#016363",
+      "dark": "#4dcfcf"
+    },
     "fill-subtle": {
       "note": "浅填充（分段轨道、胶囊底、指标卡图标块）：浅色半透明，白底与 plane 上都看得见；深色等于 muted 一档",
       "light": "rgba(6,10,20,0.05)",
@@ -290,19 +300,24 @@
       "dark": "rgba(249,250,251,0.06)"
     },
     "chart-neutral": {
-      "note": "图表里未被强调的柱、条（前景色 16% 合成在卡片上）：比 chart-1 暖一点、深浅两套都看得出，强调的那一根用 brand",
+      "note": "图表里未被强调的柱、条（前景色 16% 合成在卡片上）：比 chart-1 暖一点、深浅两套都看得出，强调的那一根用 chart-brand",
       "light": "rgba(6,10,20,0.16)",
       "dark": "rgba(249,250,251,0.2)"
+    },
+    "chart-brand": {
+      "note": "图表里要强调的那条线、那根柱：对 background、card ≥ 3:1（组件标准 4.11）。皮肤没给就等于 brand；品牌色太亮、对比不够的皮肤给深一档的（琥珀浅色）",
+      "light": "#007a7a",
+      "dark": { "from": "brand" }
     },
     "raised": {
       "note": "凸起控件（outline 按钮、选择框、分段选中块）的底：浅色白，深色比 secondary 亮一档，深色下和次按钮分得开",
       "light": "#ffffff",
-      "dark": "#383c4a"
+      "dark": "#343846"
     },
     "raised-hover": {
       "note": "凸起控件的悬停底（不透明，NSH 的 hover 是替换底色）。深色 #414145：夹在静止 raised 与打开 raised-pressed 之间（2026-11-26 组件交互评审，原 #46464a 让出给打开态）",
       "light": "#f4f5f7",
-      "dark": "#3d414f"
+      "dark": "#3a3f4d"
     },
     "raised-pressed": {
       "note": "凸起控件的打开 / 按下态底（不透明）：比 raised-hover 深一档，打开浮层的 outline 触发器与悬停分得开（component-standard §3，2026-11-26 组件交互评审）；深色不能再亮，否则其上 muted-foreground 低于 4.5:1",
@@ -336,7 +351,7 @@
     },
     "secondary-pressed": {
       "note": "次按钮、有值筛选芯片的打开 / 按下态底（不透明）：比 secondary-hover 深一档，且其上的 muted-foreground 仍 ≥ 4.5:1（#dcdcdc 只有 4.45，theme-import 校验；2026-11-26 组件交互评审）",
-      "light": "#dde0e5",
+      "light": "#dcdee3",
       "dark": "#414655"
     },
     "selected-tint": {
@@ -345,9 +360,9 @@
       "dark": "rgba(255,255,255,0.11)"
     },
     "row-selected": {
-      "note": "主栏列表贴边行（ListRow flush，会话列表）的选中底：与 selected-tint、侧栏当前项同一档，和搜索框、分段轨道的 5% 静止底拉开；不加左缘竖条（ADR 0035；2026-12-10 由 5% / 8% 加深）",
-      "light": "rgba(0,0,0,0.08)",
-      "dark": "rgba(255,255,255,0.11)"
+      "note": "主栏里现在打开的那一条（ListRow selectedTone=accent：会话列表、邮件列表）：主色的淡底，和鼠标停着的灰底差 0.025 以上，不加左缘竖条（ADR 0035）。一屏只有一处；菜单、多选、表格行、侧栏仍用中性的 selected-tint、chrome-press。中性皮肤没有主色，仍是灰",
+      "light": "#dcf3f3",
+      "dark": "#173741"
     },
     "scroll-thumb": {
       "note": "覆盖式滚动条静止滑块（packages/ui/src/scrollbar.ts）",
@@ -371,13 +386,13 @@
     },
     "chrome-hover": {
       "note": "窗口材质上的悬停（标题栏图标、侧栏项、搜索框），见 tokens.md §1.5",
-      "light": "rgba(0,0,0,0.05)",
+      "light": "rgba(0,0,0,0.045)",
       "dark": "rgba(255,255,255,0.06)"
     },
     "chrome-press": {
       "note": "窗口材质上的按下 / 打开 / 侧栏当前项，见 tokens.md §1.5",
-      "light": "rgba(0,0,0,0.08)",
-      "dark": "rgba(255,255,255,0.09)"
+      "light": "rgba(0,0,0,0.09)",
+      "dark": "rgba(255,255,255,0.13)"
     },
     "letter-bg-0": {
       "note": "字母头像：六个色相等距、同一明度与彩度（OKLCH 浅色底 L .91 C .04 / 字 L .43 C .085，深色底 L .38 C .045 / 字 L .88 C .055），由 Avatar 的 colorSeed 经 toneIndex 取第几号（同一个人各处同色），见 docs/design/2026-11-workbench/tokens.md §8",
@@ -481,8 +496,8 @@
     },
     "menu-current": {
       "note": "菜单导航行的淡底：中性灰（ADR 0027），不染品牌色；键盘焦点用独立内环，已选值用勾",
-      "light": "#f4f5f7",
-      "dark": "#363a47"
+      "light": "#e7e9ec",
+      "dark": "#383c49"
     },
     "menu-current-foreground": {
       "note": "淡底上使用浮层原有的文字明暗关系",
@@ -495,7 +510,7 @@
     },
     "selection": {
       "note": "列表持续选中行的底",
-      "light": "#ebf9f9",
+      "light": "#dcf3f3",
       "dark": "#172c32"
     },
     "selection-raised": {
@@ -545,6 +560,11 @@
       "light": "#ffffff",
       "dark": "#ffffff"
     },
+    "primary-solid-pressed": {
+      "note": "手机上主色实底按下的那一档：手机没有悬停，按下直接比平常深一步，整颗不变淡（白字 ≥ 4.5:1）。只在触控端用",
+      "light": { "from": "primary-hover" },
+      "dark": "#006e6e"
+    },
     "destructive-solid": {
       "note": "手机上承载白字的危险实底（结束会话、挂断这类确认）：深色不用调浅的 destructive（浅红底深字），保持饱和红配白字（白字 4.77:1）。只在触控端用",
       "light": "#db3035",
@@ -555,10 +575,20 @@
       "light": "#ffffff",
       "dark": "#ffffff"
     },
+    "destructive-solid-pressed": {
+      "note": "手机上危险实底按下的那一档：比平常深一步，整颗不变淡（白字 ≥ 4.5:1）。只在触控端用",
+      "light": { "from": "destructive-hover" },
+      "dark": "#cc2547"
+    },
     "destructive-hover": {
       "note": "桌面危险按钮悬停底：同色相小幅压暗（浅）/ 提亮（深）的实色，悬停只会让字更清楚（ADR 0048，对齐 macOS 按下变深；不写 hover:bg-destructive/90，那会让白字变淡）",
       "light": "#cd1d29",
       "dark": "#ff4e6a"
+    },
+    "destructive-pressed": {
+      "note": "桌面危险按钮按下底：沿平常到悬停的方向再走一步。换了 destructive 的皮肤要一起给，同 primary-pressed",
+      "light": "#bb1c26",
+      "dark": "#ff6378"
     },
     "selection-foreground": {
       "note": "选中项文字：保持中性",

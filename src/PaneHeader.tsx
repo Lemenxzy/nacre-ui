@@ -1,31 +1,36 @@
-import { Text, View } from 'nsh'
-import { POINTER } from './motion'
-import type { JSX } from 'nsh'
-import { textTooltip } from './HelpTip'
-import { Icon } from './Icon'
+import { View, cleanup } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
+import { OnBaseline } from './baseline'
+import { Button } from './Button'
 import { IconButton } from './IconButton'
 import { CopyText } from './CopyText'
+import { PaneTitleContext } from './PaneStack'
 import { TEXT_SIZE } from './textSize'
 import { present, slot } from './slot'
 import { SeparatedText, isTextParts } from './SeparatorDot'
+import { joinText } from '../text'
 import type { PartedText } from '../text'
 import { TitleSelect } from './TitleSelect'
 import type { TitleSelectProps } from './TitleSelect'
-import { usePressBlock } from './pressArea'
 
 /**
- * 栏头的两档（layout.md「栏头」：高 48，左右 13，底部 1pt `border`）：
- * - `pane`：布局里的一栏（右栏、通话信息栏、工具箱），标题 13 medium，与正文同号，不抢内容
- * - `panel`：浮层与抽屉的面板头（通知、下载中心、详情抽屉），标题 16 medium，同标题条的页面标题
+ * 栏头的两档（高 48，左右 --space-panel（16），底部 1pt `border`）：
+ * - `pane`：布局里的一栏（右栏、通话信息栏、工具箱），标题 13 semibold，与正文同号，不抢内容
+ * - `panel`：浮层与抽屉的面板头（通知、下载中心、详情抽屉），标题 16 semibold，和标题条的页面标题同号
  */
 export type PaneHeaderSize = 'pane' | 'panel'
 
 export type PaneHeaderBack = {
-  /** 读屏名与悬停提示；`variant: 'icon'` 时只显示箭头，否则显示「‹ 标签」（多级抽屉的「返回 上一层」） */
+  /** 读屏名；`variant: 'icon'` 时只显示箭头、悬停显示它，否则显示「‹ 标签」（多级抽屉的「返回 上一层」），放不下时截断、悬停看全文 */
   label: string
+  /** 按下返回时调用 */
   onPress: () => void
   /** 暂时不能返回（正在保存） */
   disabled?: boolean
+  /** 拿到返回钮的节点，用来把焦点交给它 */
+  viewRef?: (node: ViewRef) => void
+  /** 按完返回钮就收走了：那一刻键盘焦点还在上面，交给它（通常是当初按进来的那颗）。放在 PaneStack 里的不用给，它自己接 */
+  returnFocus?: () => { focus(): void } | undefined
   /**
    * labeled「‹ 标签」的文字返回钮（多级抽屉写明回到哪一层）；icon 只有箭头的图标钮（同一面板里的二级页）
    * @default 'labeled'
@@ -38,26 +43,44 @@ export type PaneHeaderBack = {
   compact?: boolean
 }
 
-export type PaneHeaderCopy = { value: string; label?: string; copiedLabel?: string }
+export type PaneHeaderCopy = {
+  /** 复制到剪贴板的内容（编号） */
+  value: string
+  /** 复制的是什么，写进悬停提示和读屏名（「复制工单号」） */
+  label?: string
+  /** 复制成功后的提示 */
+  copiedLabel?: string
+}
 
 export type PaneHeaderProps = {
   /** 标题区左侧的独立控件，例如栏的展开或收起按钮。返回上一层使用 back。 */
   leading?: JSX.Element
   /** 标题；几段时传数组（「会话详情」「#9002」「昵称」），段间画分隔圆点。不给时由 children 占标题区（会话头的身份、列表栏的搜索框） */
   title?: PartedText
+  /**
+   * 标题字号：pane 13（布局里的一栏）、panel 16（浮层与抽屉）
+   * @default 'pane'
+   */
   size?: PaneHeaderSize
   /** 标题后的次要信息：文字、数字或分段数组 muted、等宽，空间不够先截断它；也可以放计数等小元素（同样可收缩） */
   detail?: PartedText | number | JSX.Element
   /** 标题可复制：悬停在标题后露出复制图标，点标题复制 value（如编号），label 说明复制的是什么 */
   copy?: PaneHeaderCopy
+  /** 返回上一层；不给就没有返回钮 */
   back?: PaneHeaderBack
   /** 右侧动作，按 sm 档放 Button / IconButton；关闭钮用 close，不放这里 */
   actions?: JSX.Element
-  /** 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。 */
-  close?: { label: string; shortcut?: string; disabled?: boolean; onPress: () => void }
-  /** 底部 1pt 分隔线，默认有；浮层里紧接着页签或内容自带上边线时关掉 */
+  /** 最右的关闭钮，右内边收到 8。shortcut 在悬停提示里显示，按键由所属面板绑定。按完面板就收走的，用 returnFocus 把键盘焦点交给当初打开它的控件 */
+  close?: { label: string; shortcut?: string; disabled?: boolean; onPress: () => void; viewRef?: (node: ViewRef) => void; returnFocus?: () => { focus(): void } | undefined }
+  /**
+   * 底部 1pt 分隔线；浮层里紧接着页签或内容自带上边线时关掉
+   * @default true
+   */
   divider?: boolean
-  /** 读屏标题层级：页面 1、栏 2、区块 3 */
+  /**
+   * 读屏标题层级：页面 1、栏 2、区块 3
+   * @default 2
+   */
   level?: number
   /**
    * 标题即切换：给了就用 TitleSelect 代替 title（「在线留言 ⌄」），换的是整份数据；detail 照常跟在后面。
@@ -71,29 +94,29 @@ export type PaneHeaderProps = {
 }
 
 function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
-  const block = usePressBlock(() => props.back.disabled === true)
   return (
     <If
       // variant 优先，没给时兼容已弃用的 compact
       when={(props.back.variant ?? (props.back.compact ? 'icon' : 'labeled')) === 'labeled'}
-      else={<IconButton icon="arrow-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" disabled={props.back.disabled} onPress={() => props.back.onPress()} />}
+      else={<IconButton icon="chevron-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" viewRef={(node) => props.back.viewRef?.(node)} returnFocus={() => props.back.returnFocus?.()} disabled={props.back.disabled} onPress={() => props.back.onPress()} />}
     >
-      {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；完整文字在悬停提示与读屏名里。
-          返回标签用次级色：它是去处，不和当前标题抢层级 */}
-      <View
-        ref={block}
+      {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；截断后悬停看全文。
+          返回标签用次级色：它是去处，不和当前标题抢层级。最窄收到只剩箭头（左 4、图标 14、间隔 4、右 8），箭头不往外滑 */}
+      <Button
         testID={props.testID}
-        role="button"
+        variant="ghost"
+        size="sm"
+        icon="chevron-left"
         accessibilityLabel={props.back.label}
-        tooltip={textTooltip(props.back.label)}
+        labelClass={`${TEXT_SIZE.small} text-muted-foreground`}
+        class="shrink-[1000] min-w-7.5 max-w-[45%] gap-1 pl-1 pr-2 -ml-2"
+        viewRef={(node) => props.back.viewRef?.(node)}
+        returnFocus={() => props.back.returnFocus?.()}
         disabled={props.back.disabled}
-        style={{ flexShrink: 1000 }}
-        class={`flex-row items-center gap-1 h-(--control-h-sm) pl-1 pr-2 -ml-2 min-w-0 max-w-[45%] rounded-(--r-control-sm) hover:bg-muted active:bg-secondary-hover focus-visible:ring-[1.5px] focus-visible:ring-ring ${POINTER} disabled:opacity-40`}
         onPress={() => props.back.onPress()}
       >
-        <Icon name="chevron-left" size={14} color="muted-foreground" />
-        <Text class={`min-w-0 shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.back.label}</Text>
-      </View>
+        {props.back.label}
+      </Button>
     </If>
   )
 }
@@ -110,21 +133,25 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
       testID={props.id('title')}
       role="header"
       accessibilityLevel={props.level}
-      class={`shrink min-w-0 truncate ${props.titleClass} font-medium text-foreground tabular-nums`}
+      class={`shrink min-w-0 truncate ${props.titleClass} font-semibold text-foreground tabular-nums`}
       parts={props.title ?? ''}
     />
   )
+  /** 只有一个数的次要信息（条数）不收缩：截成「…」就没有意义了，宁可截标题 */
+  const count = () => /^[\d.,]+$/.test(joinText(detailText() ?? ''))
+  const detailLine = (width: string) => (
+    <SeparatedText testID={props.id('detail')} class={`${width} min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={detailText() ?? ''} />
+  )
   return (
     // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
-    // 纯文字标题按基线对齐计数；标题切换是按钮（有内边距），整行按中线对齐，计数与按钮里的文字同高
-    // 按钮右侧内边距收到 6、计数再隔 2：箭头到计数 8，与纯文字标题到计数的 8 相同
-    <View class="grow shrink basis-auto min-w-0 flex-row" classList={{ 'items-baseline gap-2': !props.select, 'items-center gap-0.5': !!props.select }}>
+    // 纯文字标题和次要信息按基线对齐；标题切换是按钮，整行按中线对齐。按钮到次要信息隔 6：焦点环画在按钮外 2.5，环和字之间还留得出缝
+    <View class="grow shrink basis-auto min-w-0 flex-row" classList={{ 'items-baseline gap-2': !props.select, 'items-center gap-1.5': !!props.select }}>
       <If
         when={props.select}
         else={
           <If when={props.copy} else={title()}>
             {(copy) => (
-              <CopyText value={copy().value} label={copy().label} copiedLabel={copy().copiedLabel} testID={props.id('copy')} class="shrink min-w-0">
+              <CopyText value={copy().value} accessibilityLabel={copy().label} copiedLabel={copy().copiedLabel} testID={props.id('copy')} class="shrink min-w-0">
                 {title()}
               </CopyText>
             )}
@@ -144,7 +171,10 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
           when={detailText() !== undefined}
           else={<View testID={props.id('detail')} class="flex-1 basis-0 min-w-0 overflow-hidden self-center items-start">{detail() as JSX.Element}</View>}
         >
-          <SeparatedText testID={props.id('detail')} class={`shrink-[2] min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={detailText() ?? ''} />
+          <If when={props.select} else={detailLine(count() ? 'shrink-0' : 'shrink-[2]')}>
+            {/* 整行按中线对齐，次要信息仍落在按钮里标题的基线上 */}
+            <OnBaseline of={props.titleClass} class={count() ? 'shrink-0' : 'shrink-[2] min-w-0'}>{detailLine('shrink')}</OnBaseline>
+          </If>
         </If>
       </If>
     </View>
@@ -152,6 +182,8 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
 }
 
 export function PaneHeader(props: PaneHeaderProps) {
+  const report = PaneTitleContext()
+  if (report) cleanup(report(() => joinText(props.title ?? '')))
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   const titleClass = () => (props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body)
   const children = slot(() => props.children)
@@ -175,7 +207,7 @@ export function PaneHeader(props: PaneHeaderProps) {
         <View class="flex-row items-center gap-1 shrink-0">
           {actions() as JSX.Element}
           <If when={props.close}>
-            {(close) => <IconButton icon="close" label={close().label} shortcut={close().shortcut} disabled={close().disabled} testID={id('close')} onPress={() => close().onPress()} />}
+            {(close) => <IconButton icon="close" label={close().label} shortcut={close().shortcut} disabled={close().disabled} testID={id('close')} viewRef={(node) => close().viewRef?.(node)} returnFocus={() => close().returnFocus?.()} onPress={() => close().onPress()} />}
           </If>
         </View>
       </If>

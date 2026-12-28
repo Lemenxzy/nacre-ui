@@ -9,9 +9,9 @@ export const doc: ComponentDoc = {
   components: ['Switch'],
   usage: { fn: 'SwitchUsage', title: '用法' },
   examples: [
-    { fn: 'SwitchStates', title: '状态', description: '开、关、禁用开、禁用关。禁用的开关不可点、不进 Tab 序列。' },
+    { fn: 'SwitchStates', states: true, wide: true, title: '全部状态', description: '两种底（default、inverse）× 开、关，各有平常和禁用。关着是浅底加深边、一个 12 的灰滑块，开着主色实底、16 的白滑块，不靠颜色也分得出；悬停时边或轨道深一档，按下再深一档；禁用的不可点、不进 Tab 序列。' },
     { fn: 'SwitchSettings', title: '设置项', description: '手机设置项使用 TouchRow，说明紧跟标题，开关在行尾对齐。桌面设置项使用横排 Field。' },
-    { fn: 'SwitchInverse', title: '反色表面', description: '放在主色实底上用 surface="inverse"：关态前景色淡底、开态前景色实底，滑块取主色，焦点环取前景色。' },
+    { fn: 'SwitchInverse', title: '反色表面', description: '放在主色实底上用 surface="inverse"：关态是 70% 的前景色，和主色底至少 3:1；开态前景色实底，滑块取主色，焦点环取前景色。' },
   ],
   keyboard: [
     { keys: 'Tab', action: '聚焦到开关' },
@@ -26,8 +26,8 @@ export const doc: ComponentDoc = {
     summary: 'A two-state setting that takes effect immediately; use a checkbox when it applies only after Save. The track defaults to 32 × 18 on desktop and 64 × 28 on touch. The track and thumb follow the sm height and radius tokens. The thumb grows while held on touch. The on state uses the brand color and the thumb slides on a spring in one continuous move.',
     examples: {
       SwitchUsage: { title: 'Usage' },
-      SwitchStates: { title: 'States', description: 'On, off, disabled on, disabled off. A disabled switch can’t be pressed and is not in the Tab order.' },
-      SwitchInverse: { title: 'Inverse surface', description: 'On a solid primary fill, use surface="inverse": a faint foreground track when off, a solid foreground track when on, a primary thumb and a foreground focus ring.' },
+      SwitchStates: { title: 'All states', description: 'The two surfaces (default, inverse), on and off, enabled and disabled. Off is a light track with a dark edge and a 12 pt gray thumb; on is a solid primary track with a 16 pt white thumb, so the two differ without color. Hovering darkens the edge or the track one step, pressing one step further; a disabled switch can’t be pressed and is not in the Tab order.' },
+      SwitchInverse: { title: 'Inverse surface', description: 'On a solid primary fill, use surface="inverse": a 70% foreground track when off, at least 3:1 on the primary fill, a solid foreground track when on, a primary thumb and a foreground focus ring.' },
       SwitchSettings: { title: 'Settings rows', description: 'Use TouchRow on phones with a leading label and description and a trailing switch. On desktop use a horizontal Field.' },
     },
     keyboard: ['Focus the switch', 'Toggle'],

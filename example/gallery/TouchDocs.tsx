@@ -134,7 +134,7 @@ export function TouchDocs(props: { page: GalleryPage; anchor?: string; state: Ca
         <Segmented testID="touch-doc-tab" fill tabs accessibilityLabel={touchLabel(page)} value={tab()} onChange={tab.set}
           options={[{ value: 'examples', label: c().examples }, { value: 'usage', label: c().description }, { value: 'api', label: 'API' }]} />
       </View>
-      <TouchAction testID="touch-save" label={saved() ? tx('取消收藏', 'Remove favorite', 'お気に入り解除', '取消收藏') : tx('收藏', 'Add favorite', 'お気に入りに追加', '收藏')}
+      <TouchAction testID="touch-save" accessibilityLabel={saved() ? tx('取消收藏', 'Remove favorite', 'お気に入り解除', '取消收藏') : tx('收藏', 'Add favorite', 'お気に入りに追加', '收藏')}
         onPress={() => props.state.toggle(page.key)}>
         <Icon name={saved() ? 'star-filled' : 'star'} size={20} color={saved() ? 'brand' : 'foreground'} />
       </TouchAction>

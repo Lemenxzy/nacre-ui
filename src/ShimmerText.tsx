@@ -3,11 +3,15 @@ import type { TextLayoutLine } from 'nsh'
 import { MOTION } from './motion'
 
 export type ShimmerTextProps = {
+  /** 说明正在做什么的那句话，读屏只读一次 */
   text: string
   /** 为真时一道亮光从左到右循环扫过文字；变假立刻回到普通灰字 */
-  active: boolean
+  loading?: boolean
+  /** @deprecated 用 `loading` */
+  active?: boolean
   /** 字号、字重、截断和布局，和写在普通 Text 上一样；颜色固定是 muted-foreground */
   class?: string
+  /** 测试标识；扫光的那一层是 `${testID}-sweep` */
   testID?: string
 }
 
@@ -25,7 +29,7 @@ export function ShimmerText(props: ShimmerTextProps) {
   const glyphs = signal({ left: 0, width: 0 }, { equals: (a, b) => a.left === b.left && a.width === b.width })
   const phase = createAnimatedValue(0)
   // 原生动画在最小化、被遮住时不会自己停，进后台要手动停
-  const playing = computed(() => props.active && !reduceMotion() && lifecycle() !== 'background' && glyphs().width > 0)
+  const playing = computed(() => (props.loading ?? props.active) === true && !reduceMotion() && lifecycle() !== 'background' && glyphs().width > 0)
   effect(() => {
     const run = playing()
     untracked(() => {

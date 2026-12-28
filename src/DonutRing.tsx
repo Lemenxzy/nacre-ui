@@ -1,7 +1,8 @@
 import { Canvas, Text, View, cleanup, computed, effect, signal, untracked } from 'nsh'
 import type { CanvasRenderingContext2D } from 'nsh'
 import { joinText, uiText } from '../text'
-import { CHART_LINE, chartInk, chartTextWidth } from './chartKit'
+import { SurfaceToneContext } from './cardSurface'
+import { CHART_DIM, CHART_LINE, chartInk, chartTextWidth, fillSurface } from './chartKit'
 import { spreadY } from './chartLayout'
 import { MORPH, createAlpha, createAlphas, createMorph, createSwap, mixed } from './chartMotion'
 import { createPick } from './chartPick'
@@ -10,8 +11,8 @@ import { LEGEND_ROW, LegendRows } from './LegendRows'
 import { densityStep } from './controlMetrics'
 import type { DonutChartProps, DonutSegment } from './DonutChart'
 import { useEscapeFirst } from './escapeFirst'
-import { FOCUS_RING } from './motion'
-import { DURATION, TRANSITION } from './motionTokens'
+import { FOCUS_OUTLINE } from './motion'
+import { DURATION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 
 const START = -Math.PI / 2
@@ -19,8 +20,6 @@ const TAU = Math.PI * 2
 /** 亮着的那一段抬起多高；画布四周多留一点，抬起来不被裁掉 */
 const LIFT = 4
 const EDGE = LIFT + 2
-/** 别的段淡到这么多 */
-const DIM = 0.4
 /** 环外的标签：占比到 4% 才写，最多 8 段；环的半径不到 44 就改用清单 */
 const LABEL = { least: 0.04, most: 8, radius: 44, elbow: 10, gap: 6 }
 /** 清单的宽；整块窄于 420 时清单放到环下面，环至少留 110 高 */
@@ -40,6 +39,7 @@ type RingProps = DonutChartProps & {
  */
 export function DonutRing(props: RingProps) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
+  const surface = SurfaceToneContext()
   const box = signal({ w: 0, h: 0 })
   const area = signal({ w: 0, h: 0 })
   const fills = () => props.labels !== undefined
@@ -89,7 +89,7 @@ export function DonutRing(props: RingProps) {
   }, refitRing)
   const perKey = (value: (key: string) => number) => () => [...(morph.meta() ?? []), ...props.segments].map((s) => [s.key, value(s.key)] as const)
   const lift = createAlphas(perKey((key) => (lit() === key ? 1 : 0)))
-  const alpha = createAlphas(perKey((key) => (lit() === null || lit() === key ? 1 : DIM)))
+  const alpha = createAlphas(perKey((key) => (lit() === null || lit() === key ? 1 : CHART_DIM)))
   /** 段与段之间的缝；只剩一段时跟着变形淡掉，不在 12 点留一道口子 */
   const seam = createAlpha(() => props.segments.filter((s) => amountOf(s) > 0).length > 1, MORPH.duration)
   const track = createAlpha(() => total() === 0)
@@ -175,7 +175,6 @@ export function DonutRing(props: RingProps) {
     band(r, START, START + TAU)
     c.fill()
     c.lineWidth = 1.5
-    c.strokeStyle = chartInk('card')
     morph.meta()?.forEach(({ key, look }, i) => {
       // 只跳过一直是 0 的；正在收掉的照画，让它收完，和命中用的是同一组分区
       const arc = ringArc(morph.mix, i)
@@ -185,9 +184,9 @@ export function DonutRing(props: RingProps) {
       c.fillStyle = live ? props.color(live) : look
       band(mixed(lift(key), r, r + LIFT), arc.from, arc.to)
       c.fill()
-      // 用卡片底色描一道缝：小段也看得出边界
+      // 用环所在的底描一道缝：小段也看得出边界
       c.globalAlpha = seam
-      c.stroke()
+      fillSurface(c, surface, () => c.stroke())
     })
     c.lineWidth = 1
     c.strokeStyle = chartInk('muted-foreground')
@@ -244,7 +243,7 @@ export function DonutRing(props: RingProps) {
   const ring = () => (
     <View
       testID={id('plot')}
-      class={`items-center justify-center ${fills() ? 'flex-1 rounded-(--r-detail-sm)' : 'rounded-full'} ${FOCUS_RING}`}
+      class={`items-center justify-center ${fills() ? 'flex-1 rounded-(--r-detail-sm)' : 'rounded-full'} ${FOCUS_OUTLINE}`}
       style={fills() ? undefined : { width: geo().r * 2, height: geo().r * 2 }}
       focusable
       accessible
@@ -283,8 +282,8 @@ export function DonutRing(props: RingProps) {
           {(l) => (
             <Text
               testID={id(`label-${l().key}`)}
-              class={`absolute ${TEXT_SIZE.caption} tabular-nums whitespace-nowrap text-foreground ${TRANSITION.fade}`}
-              style={{ left: l().x, top: l().y, lineHeight: CHART_LINE, opacity: lit() === null || lit() === l().key ? 1 : DIM }}
+              class={`absolute ${TEXT_SIZE.caption} tabular-nums whitespace-nowrap text-foreground`}
+              style={{ left: l().x, top: l().y, lineHeight: CHART_LINE }}
             >
               {l().text}
             </Text>
@@ -301,13 +300,13 @@ export function DonutRing(props: RingProps) {
           )}
         </If>
       }>
-        {(children) => <View style={{ pointerEvents: 'none' }}>{children()}</View>}
+        {(children) => <View class="items-center" style={{ pointerEvents: 'none' }}>{children()}</View>}
       </If>
     </View>
   )
 
   return (
-    <If when={fills()} else={<View testID={props.testID}>{ring()}</View>}>
+    <If when={fills()} else={<View testID={props.testID} class={props.class}>{ring()}</View>}>
       {() => (
         <View testID={props.testID} class={`${stacked() ? '' : 'flex-row'} ${props.class ?? 'flex-1'}`} style={{ gap: stacked() ? LIST.gap : 16 }} onLayout={(e) => box.set({ w: e.bounds.size.width, h: e.bounds.size.height })}>
           {ring()}

@@ -54,7 +54,7 @@ export function AvatarSizes() {
 
 ### Fallback
 
-With no image, while loading, or when loading fails, the fallback shows the initials: CJK names take the first character (“陈智源” → “陈”, including extension characters such as “𠮷田” → “𠮷”), Latin names the first two letters in capitals (“Tencent” → “TE”), multi-word names the first letters of the first two words (“Chen Zhiyuan” → “CZ”); avatars of size 20 or less have no room for two letters and take only the first, and punctuation and symbols do not count. When the name has no letter or digit (empty or symbols only), a solid head-and-shoulders silhouette cropped by the avatar’s shape (the macOS Contacts placeholder) shows instead of “?”. Pass the name for customers too, not person; person is for a placeholder whose identity is unknown (such as an unrecognized caller) and always shows the silhouette. tone sets the fill and foreground colors by role; the silhouette uses the foreground.
+With no image, while loading, or when loading fails, the fallback shows the initials: CJK names take the first character (“陈智源” → “陈”, including extension characters such as “𠮷田” → “𠮷”), Latin names the first two letters in capitals (“Tencent” → “TE”), multi-word names the first letters of the first two words (“Chen Zhiyuan” → “CZ”); avatars of size 20 or less have no room for two letters and take only the first, and punctuation and symbols do not count. When the name has no letter or digit (empty or symbols only), a solid head-and-shoulders silhouette cropped by the avatar’s shape (the macOS Contacts placeholder) shows instead of “?”. Pass the name for customers too, not person; person is for a placeholder whose identity is unknown (such as an unrecognized caller) and always shows the silhouette. colors sets the fill and foreground directly; the silhouette uses the foreground. While an image is on its way the avatar stays empty for 300 ms, then shows the initials; it also shows them when the image fails.
 
 ```tsx
 import { View } from 'nsh'
@@ -67,8 +67,8 @@ export function AvatarFallback() {
       <Avatar name="Tencent" size={36} fallbackTestID="avatar-latin" />
       <Avatar name="Berkshire Hathaway" size={28} fallbackTestID="avatar-latin-words" />
       <Avatar name="Tencent" size={20} fallbackTestID="avatar-latin-small" />
-      <Avatar name="Chen Zhiyuan" size={36} tone={['secondary', 'foreground']} fallbackTestID="avatar-initial" />
-      <Avatar name="" size={36} tone={['secondary', 'foreground']} fallbackTestID="avatar-empty" />
+      <Avatar name="Chen Zhiyuan" size={36} colors={['secondary', 'foreground']} fallbackTestID="avatar-initial" />
+      <Avatar name="" size={36} colors={['secondary', 'foreground']} fallbackTestID="avatar-empty" />
       <Avatar name="***" size={36} fallbackTestID="avatar-symbols" />
       <Avatar name="Unknown caller" person size={36} fallbackTestID="avatar-person" />
     </View>
@@ -87,10 +87,10 @@ import { Avatar, PresenceDot } from 'nacre-ui'
 export function AvatarShapes() {
   return (
     <View class="flex-row items-center gap-3">
-      <Avatar testID="avatar-shape-circle" name="Lin Jiayi" size={36} badge={<PresenceDot testID="avatar-shape-circle-dot" ring kind="online" label="Online" />} />
-      <Avatar testID="avatar-shape-rounded" name="Chen Zhiyuan" size={36} shape="rounded" badge={<PresenceDot testID="avatar-shape-rounded-dot" ring kind="online" label="Online" />} />
-      <Avatar name="Customer" size={36} shape="rounded" person tone={['secondary', 'foreground']} />
-      <Avatar testID="avatar-shape-small" name="Wen Mo" size={24} self badge={<PresenceDot testID="avatar-shape-small-dot" ring size="sm" kind="online" label="Online" />} />
+      <Avatar testID="avatar-shape-circle" name="Lin Jiayi" size={36} badge={<PresenceDot testID="avatar-shape-circle-dot" variant="overlay" kind="online" accessibilityLabel="Online" />} />
+      <Avatar testID="avatar-shape-rounded" name="Chen Zhiyuan" size={36} shape="rounded" badge={<PresenceDot testID="avatar-shape-rounded-dot" variant="overlay" kind="online" accessibilityLabel="Online" />} />
+      <Avatar name="Customer" size={36} shape="rounded" person colors={['secondary', 'foreground']} />
+      <Avatar testID="avatar-shape-small" name="Wen Mo" size={24} self badge={<PresenceDot testID="avatar-shape-small-dot" variant="overlay" size="sm" kind="online" accessibilityLabel="Online" />} />
     </View>
   )
 }
@@ -152,7 +152,7 @@ export function AvatarSelf() {
 
 ### With status
 
-Use badge at the bottom right and topBadge at the top right: on a circle a badge is centered on the edge at 45° (half inside, half outside), not floating at the box corner; on a rounded square it sits in the corner. Both slots can be visible together, for example a ringed PresenceDot above and a channel or notification badge below.
+Use badge at the bottom right and topBadge at the top right: on a circle a badge is centered on the edge at 45° (half inside, half outside), not floating at the box corner; on a rounded square it sits in the corner. Both slots can be visible together, for example a PresenceDot with variant="overlay" above and a channel or notification badge below.
 
 ```tsx
 import { View } from 'nsh'
@@ -161,14 +161,14 @@ import { Avatar, Badge, PresenceDot } from 'nacre-ui'
 export function AvatarWithPresence() {
   return (
     <View class="flex-row items-center gap-3">
-      <Avatar name="Lin Jiayi" size={36} badge={<PresenceDot ring kind="online" label="Online" />} />
-      <Avatar name="Wang Simin" size={36} badge={<PresenceDot ring kind="offline" label="Offline" />} />
+      <Avatar name="Lin Jiayi" size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel="Online" />} />
+      <Avatar name="Wang Simin" size={36} badge={<PresenceDot variant="overlay" kind="offline" accessibilityLabel="Offline" />} />
       <Avatar
         testID="avatar-two-badges"
         name="Customer"
         size={40}
-        topBadge={<PresenceDot testID="avatar-top-status" ring kind="online" label="Online" />}
-        badge={<Badge testID="avatar-bottom-alert" dot ring label="New messages" />}
+        topBadge={<PresenceDot testID="avatar-top-status" variant="overlay" kind="online" accessibilityLabel="Online" />}
+        badge={<Badge testID="avatar-bottom-alert" variant="overlay" accessibilityLabel="New messages" />}
       />
     </View>
   )
@@ -177,7 +177,7 @@ export function AvatarWithPresence() {
 
 ### Crop before upload (AvatarCropper)
 
-A picked image opens in the cropper first: it fills a 280-point square by its short side; drag to reposition and use the slider to zoom (1–4×, around the center), with everything outside the circular mask dimmed. Two previews on the right show it at 64 and 32, and the image can never leave a gap in the mask. Confirm returns a square in the original image’s pixels; pass it to renderCrop(src, crop, 600) to get a PNG to upload. Where the platform cannot draw an offscreen canvas (headless tests) renderCrop rejects and the caller falls back to the original. Pass busy while uploading: the button spins and the dialog cannot be closed.
+A picked image opens in the cropper first: it fills a 280-point square by its short side; drag to reposition and use the slider to zoom (1–4×, around the center), with everything outside the circular mask dimmed. Two previews on the right show it at 64 and 32, and the image can never leave a gap in the mask. Confirm returns a square in the original image’s pixels; pass it to renderCrop(src, crop, 600) to get a PNG to upload. Where the platform cannot draw an offscreen canvas (headless tests) renderCrop rejects and the caller falls back to the original. With focus on the image, arrow keys move it by 1, or by 10 with Shift. Pass loading while uploading: the confirm button spins and the image stops moving, while Cancel and Escape still work and call onCancel, where the caller stops the upload.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -190,8 +190,26 @@ const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
 export function AvatarCropperExample() {
   const src = signal<string | null>(null)
   const result = signal<string | null>(null)
-  const busy = signal(false)
+  const uploading = signal(false)
   const fellBack = signal(false)
+  let upload = 0
+  // 上传中也能取消：这次的结果不要了
+  const cancel = () => {
+    upload += 1
+    uploading.set(false)
+    src.set(null)
+  }
+  const confirm = async (crop: Parameters<typeof renderCrop>[1]) => {
+    const mine = ++upload
+    uploading.set(true)
+    // 拿正方形出图再上传；平台画不了离屏画布时退回原图
+    const cropped = await renderCrop(PHOTO, crop, 600).catch(() => null)
+    if (mine !== upload) return
+    fellBack.set(!cropped)
+    result.set(cropped ? URL.createObjectURL(cropped) : PHOTO)
+    uploading.set(false)
+    src.set(null)
+  }
   return (
     <View class="flex-row items-center gap-3">
       <Avatar name="Lin Jiayi" src={result() ?? undefined} size={40} self />
@@ -210,23 +228,45 @@ export function AvatarCropperExample() {
         zoomLabel="Zoom"
         areaLabel="Drag to reposition"
         hint={joinText(['PNG/JPG', '≤ 2 MB', '600×600 recommended'])}
-        busy={busy()}
-        onCancel={() => src.set(null)}
-        onConfirm={async (crop) => {
-          busy.set(true)
-          try {
-            // 调用方拿正方形出图再上传；平台画不了离屏画布时退回原图
-            const blob = await renderCrop(PHOTO, crop, 600)
-            fellBack.set(false)
-            result.set(URL.createObjectURL(blob))
-          } catch {
-            fellBack.set(true)
-            result.set(PHOTO)
-          } finally {
-            busy.set(false)
-            src.set(null)
-          }
-        }}
+        loading={uploading()}
+        onCancel={cancel}
+        onConfirm={confirm}
+      />
+    </View>
+  )
+}
+```
+
+### Cropper: uploading and broken picture
+
+When the picture cannot be read, the crop area says so. Confirm still works and hands over the whole picture, leaving the server to accept or reject it.
+
+```tsx
+import { View, signal } from 'nsh'
+import { AvatarCropper, Button } from 'nacre-ui'
+
+const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#8be3d2"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/><circle cx="600" cy="330" r="150" fill="#fff" fill-opacity="0.85"/><path d="M0 800 L420 440 L720 640 L960 500 L1200 800 Z" fill="#000" fill-opacity="0.25"/></svg>',
+)}`
+
+export function AvatarCropperStates() {
+  const shown = signal<'uploading' | 'broken' | null>(null)
+  const close = () => shown.set(null)
+  return (
+    <View class="flex-row gap-2">
+      <Button testID="avatar-crop-uploading-open" onPress={() => shown.set('uploading')}>Uploading</Button>
+      <Button testID="avatar-crop-broken-open" onPress={() => shown.set('broken')}>Broken picture</Button>
+      <AvatarCropper
+        testID="avatar-crop-state-demo"
+        src={shown() === 'uploading' ? PHOTO : shown() === 'broken' ? 'data:image/png;base64,AAAA' : null}
+        title="Crop avatar"
+        confirmLabel="Use photo"
+        cancelLabel="Cancel"
+        zoomLabel="Zoom"
+        areaLabel="Drag to reposition"
+        loading={shown() === 'uploading'}
+        onCancel={close}
+        onConfirm={close}
       />
     </View>
   )
@@ -235,7 +275,7 @@ export function AvatarCropperExample() {
 
 ### Pressable avatar
 
-Use onPress to make an avatar a button that opens a profile. Desktop hover and press apply a tint. Touch press lowers opacity to 80%. The avatar keeps its size and shows a focus ring on Tab. label supplies the accessible name and desktop tooltip. Pass expanded when it opens a collapsible panel.
+Use onPress to make an avatar a button that opens a profile. Hover and press tint the face (press only on touch). The avatar keeps its size and shows a focus ring on Tab. accessibilityLabel supplies the accessible name and the desktop tooltip. Pass pressed while the popover or panel it opens is showing, so the face keeps the pressed tint; add expanded when that panel can collapse. Pass disabled when it can’t be pressed now.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -249,8 +289,9 @@ export function AvatarPressable() {
         testID="avatar-pressable"
         name="Chen Zhiyuan"
         size={36}
-        tone={['secondary', 'foreground']}
-        label="View customer info"
+        colors={['secondary', 'foreground']}
+        accessibilityLabel="View customer info"
+        pressed={open()}
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
@@ -262,51 +303,59 @@ export function AvatarPressable() {
 }
 ```
 
-### Hover ring
+### Light up with the name
 
-Give a pressable avatar ring: on desktop hover draws a brand-colored ring around it (4 pt outside, fading in and out), and the hover tooltip moves out by 4 pt so it keeps the usual 4 pt gap to the ring. It is not drawn on touch. When a name next to the avatar opens the same target, share one hover state and give ringed instead: once ringed is set the ring no longer follows the avatar’s own hover, so hovering the name lights the ring too.
+When the name next to the avatar opens the same place, share one hover state and pass it as hovered: pointing at the name tints the avatar too. Once hovered is set, the avatar no longer follows its own hover.
 
 ```tsx
-import { View } from 'nsh'
-import { Avatar } from 'nacre-ui'
+import { Text, View, signal } from 'nsh'
+import { Avatar, InlineAction, TEXT_SIZE } from 'nacre-ui'
 
-export function AvatarRing() {
+export function AvatarSharedHover() {
+  const hovered = signal(false)
+  const opened = signal(false)
+  const name = 'Huang Shihan'
+  const open = () => opened.set(true)
   return (
-    <View class="flex-row items-center gap-6 p-2">
-      <Avatar
-        testID="avatar-ring"
-        name="Chen Zhiyuan"
-        size={36}
-        colorSeed="mid-101"
-        label="View customer details: Chen Zhiyuan"
-        ring
-        onPress={() => {}}
-      />
-      <Avatar
-        testID="avatar-no-ring"
-        name="Huang Shihan"
-        size={36}
-        colorSeed="mid-102"
-        label="View customer details: Huang Shihan"
-        onPress={() => {}}
-      />
+    <View class="gap-3">
+      <View testID="avatar-shared-row" class="self-start flex-row items-center gap-2" onMouseEnter={() => hovered.set(true)} onMouseLeave={() => hovered.set(false)}>
+        <Avatar
+          testID="avatar-shared"
+          name={name}
+          size={36}
+          colorSeed="mid-102"
+          hovered={hovered()}
+          accessibilityLabel="View customer details: Huang Shihan"
+          onPress={open}
+        />
+        <InlineAction tone="neutral" testID="avatar-shared-name" onPress={open}><Text class={`${TEXT_SIZE.body} font-medium`}>{name}</Text></InlineAction>
+      </View>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? 'Customer details opened' : 'The avatar and the name open the same place'}</Text>
     </View>
   )
 }
 ```
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Stops on a pressable avatar, and on the picture in the cropper |
+| Space / Return | Press a pressable avatar |
+| ← → ↑ ↓ | Move the picture while cropping, by 1 each time, or by 10 with Shift |
+
 ## Accessibility
 
 - The avatar itself is not a screen reader node: the name must appear as text next to it.
-- An overlaid PresenceDot reads its label (“Online”).
-- A pressable avatar (with onPress) is a button: it reads label (name if not given), is reachable with Tab, and fires on Enter / Space; with expanded it reads expanded / collapsed.
+- An overlaid PresenceDot reads its accessibilityLabel (“Online”).
+- A pressable avatar (with onPress) is a button: it reads accessibilityLabel (name if not given), is reachable with Tab, and fires on Enter / Space; with expanded it reads expanded / collapsed.
 
 ## Do / Don’t
 
 **Do**
 
 - Keep the default circle in the app; leave shape out
-- Color a person by passing colorSeed (member_id, agent:<id>) rather than building tone yourself
+- Color a person by passing colorSeed (member_id, agent:<id>) rather than setting colors yourself
 - Use self to mark yourself
 - Pass the name for customers too: initials show, and an empty or symbol-only name falls back to the person glyph by itself
 - Show status by overlaying a PresenceDot via badge
@@ -324,25 +373,31 @@ export function AvatarRing() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
-| `src` | `string` | — |  |
-| `size` | `number` | — |  |
+| `name` * | `string` | — | Without an image the initials come from it: the first character for Chinese, Japanese and Korean names, the first two letters for Latin names (for several words, the first letters of the first two, uppercase), and only one when size ≤ 20. |
+| `src` | `string` | — | Image URL. When omitted or not loaded, the initials or a person silhouette shows. |
+| `size` | `number` | — | Side length. Defaults to 28 on desktop and 40 on phones. |
 | `shape` | `'circle' \| 'rounded'` | — | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
-| `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
+| `self` | `boolean` | — | The current agent’s own avatar: primary fill (a brand spot reserved for “mine”), to set it apart from the neutral gray of other agents. |
 | `badge` | `JSX.Element` | — | An element at the bottom right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. |
 | `topBadge` | `JSX.Element` | — | An element at the top right: on a circle its center sits on the edge at 45°, on a rounded square it sits in the corner. Use it alongside the bottom-right badge for separate status and channel indicators. |
 | `colorSeed` | `string` | — | Seed for per-person color: the person’s stable id (a customer’s member_id, an agent’s `agent:<agent_id>`). It picks letter-bg-N / letter-fg-N through toneIndex, so one person has one color everywhere, the same number as their name color (authorColor). Without it (or with an empty string) the avatar is neutral, or the primary fill with self. |
 | `colorIndex` | `number` | — | Pick the color number directly, overriding the one colorSeed gives: for shifting past a clash between two people in one conversation. The caller works out the shift. |
-| `tone` | `readonly [ColorToken, ColorToken]` | — | Give the fill and foreground colors directly; wins over colorSeed and colorIndex. Rarely needed. |
-| `person` | `boolean` | — | 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号） 才自动退成剪影，不露「?」。剪影是头 + 肩、贴底裁在头像的形状里（macOS 通讯录的占位头像），用前景色画 |
-| `onPress` | `() => void` | — | 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020）， 键盘可聚焦、画焦点环，Enter / 空格触发 |
-| `label` | `string` | — | 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 |
-| `ring` | `boolean` | — | 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` |
-| `ringed` | `boolean` | — | 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` |
-| `expanded` | `boolean` | — | 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 |
-| `testID` | `string` | — |  |
-| `onImageError` | `(src: string) => void` | — | 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） |
-| `fallbackTestID` | `string` | — | 兜底图（人形或首字）自己的 testID；人形时里面的剪影另有 `<fallbackTestID>-person`，测试据此区分首字与人形 |
+| `colors` | `readonly [ColorToken, ColorToken]` | — | Sets the background and foreground colors directly (takes priority over colorSeed / colorIndex). Usually not needed. |
+| `tone` | `readonly [ColorToken, ColorToken]` | — | Deprecated. Use `colors`. |
+| `person` | `boolean` | — | Without an image, always show the solid person silhouette (a placeholder for someone not yet known, such as an unidentified call). When omitted, initials show, and it falls back to the silhouette only when the name has no letter or digit at all (empty name, symbols only), never showing “?”. The silhouette is head and shoulders, clipped flush to the bottom in the avatar’s shape (the placeholder avatar of macOS Contacts), drawn in the foreground color. |
+| `onPress` | `() => void` | — | When given, the avatar is pressable: the whole avatar is a button, and hover and press lay a layer over the face, mid gray over a photo, hover-tint / selected-tint over initials, and a darker shade of its own primary fill. Touch has only the pressed state, and neither scales. It is keyboard focusable, draws a focus ring and triggers with Enter / Space. |
+| `accessibilityLabel` | `string` | — | Accessible name of a pressable avatar, also the hover tooltip on desktop (“View customer details: Sarah Wong”). When omitted, name is read and no tooltip appears. |
+| `label` | `string` | — | Deprecated. Use `accessibilityLabel`. |
+| `hovered` | `boolean` | — | Controls the hovered look from outside: give it when the avatar and the name beside it open the same place and share one hover state, so the avatar changes when the name is hovered. When given, it no longer follows the avatar’s own hover. |
+| `ring` | `boolean` | — | Deprecated. |
+| `ringed` | `boolean` | — | Deprecated. Use `hovered`. |
+| `expanded` | `boolean` | — | Give it when a pressable avatar opens a collapsible panel: the screen reader says expanded / collapsed. |
+| `pressed` | `boolean` | — | Open state of a pressable avatar: while the popover or panel it opens is showing, the layer stays on the face. |
+| `disabled` | `boolean` | — | The pressable avatar cannot be pressed now: the whole avatar fades to 40%, does not respond to press, leaves the Tab order and the screen reader says disabled. Write the reason beside it. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change color or size. |
+| `testID` | `string` | — | Test identifier. |
+| `onImageError` | `(src: string) => void` | — | Called when the image fails to load, with the failed URL, so the caller can switch to a fallback image (such as going back to the default avatar when the configured one is gone). |
+| `fallbackTestID` | `string` | — | testID of the fallback itself (person or initials). For the person, the silhouette inside also has `<fallbackTestID>-person`, which tests use to tell initials from a person. |
 
 \* required
 
@@ -350,17 +405,18 @@ export function AvatarRing() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` * | `string \| null` | — | 要裁的图（`URL.createObjectURL(file)` 或网址）；null 时对话框关着 |
-| `title` * | `string` | — | 文案由调用方给（库不碰 i18n） |
-| `confirmLabel` * | `string` | — |  |
-| `cancelLabel` * | `string` | — |  |
-| `zoomLabel` * | `string` | — |  |
-| `areaLabel` * | `string` | — | 裁剪区的读屏名（「拖动调整位置」） |
-| `hint` | `string` | — | 标题下的一行说明（格式、大小） |
-| `busy` | `boolean` | — | 确认后调用方在上传：按钮转圈、不可再关 |
-| `onCancel` * | `() => void` | — |  |
-| `onConfirm` * | `(crop: CropRect) => void` | — |  |
-| `testID` | `string` | — |  |
+| `src` * | `string \| null` | — | Image to crop (`URL.createObjectURL(file)` or a URL). The dialog is closed when null. |
+| `title` * | `string` | — | Dialog title. All copy here comes from the caller; the library does not touch i18n. |
+| `confirmLabel` * | `string` | — | Text of the confirm button (“Use”). |
+| `cancelLabel` * | `string` | — | Text of the cancel button. |
+| `zoomLabel` * | `string` | — | Accessible name of the zoom slider (“Zoom”). |
+| `areaLabel` * | `string` | — | Accessible name of the crop area (“Drag to reposition”). |
+| `hint` | `string` | — | A line of explanation under the title (format, size). |
+| `loading` | `boolean` | — | The caller is uploading after confirmation: the confirm button spins and the image no longer moves. Cancel, Esc and clicking outside still work and all go through onCancel, where the caller aborts the upload. |
+| `busy` | `boolean` | — | Deprecated. Use `loading`. |
+| `onCancel` * | `() => void` | — | It should close (cancel, Esc, click outside). This also arrives during an upload: abort the upload, then set src to null. |
+| `onConfirm` * | `(crop: CropRect) => void` | — | Confirm was pressed: receives a square in original image pixels. Pass it to `renderCrop` to produce the image. |
+| `testID` | `string` | — | Test identifier, placed on the dialog. Inside are `${testID}-area`, `-zoom`, `-confirm`, `-cancel` and `-broken`. |
 
 \* required
 

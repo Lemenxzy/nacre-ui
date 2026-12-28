@@ -3,6 +3,8 @@
 /dist/
 /src/content/docs/
 /public/runtime/
+# 目录的小画面，构建时由 scripts/tiles.mjs 录制
+/src/tiles/
 /public/nacre-shell.webp
 /public/nacre.svg
 /public/showcase/

@@ -1,4 +1,4 @@
-// covers: ShimmerText
+// covers: ShimmerText, Shimmer
 import { expect, open, test } from 'nsh/test'
 import type { AccessibilityNode } from 'nsh/test'
 import { openPage } from './gallery'
@@ -52,4 +52,11 @@ test('ShimmerText：换文字时继续播，文字和宽度跟着换', async () 
   expect(app.shows('id:demo-shimmer-text-sweep')).toBe(true)
   expect(app.texts('id:demo-shimmer-text')).toEqual(['正在查知识库'])
   expect(app.layout('id:demo-shimmer-text')!.width).toBeGreaterThan(before)
+})
+
+test('旧名 active 和 loading 效果相同：ShimmerText、Shimmer 照样扫、照样停', async () => {
+  const app = await openFixture()
+  for (const id of ['old-text', 'old-band']) await app.waitFor(`id:${id}-sweep`)
+  await app.press('id:toggle')
+  for (const id of ['old-text', 'old-band']) await app.waitFor(`id:${id}-sweep`, { state: 'gone' })
 })

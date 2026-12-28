@@ -1,5 +1,5 @@
 import { uiText } from '../text'
-import { CHART_LINE, chartTextWidth } from './chartKit'
+import { CHART_HIT, CHART_LINE, chartTextWidth } from './chartKit'
 
 /** 读数的排版：量字、定宽高、定位置，决定浮在图上还是固定在图下方。只算数，不碰界面 */
 
@@ -90,8 +90,8 @@ export const tipRows = (cell: TipCell, cols: number): TipRow[][] => {
 }
 
 export type TipPlan = {
-  /** float 浮在图里；dock 固定在图下方；table 也在图下方，并且顶替图例：名称、数值、开关写在一处，省下一份地方 */
-  mode: 'float' | 'dock' | 'table'
+  /** float 浮在图里；dock 固定在图下方；table 也在图下方，并且顶替图例：名称、数值、开关写在一处，省下一份地方；none 不写 */
+  mode: 'float' | 'dock' | 'table' | 'none'
   /** 内容的宽，不含框的内边距和描边 */
   w: number
   /** 系列多时分几栏，每栏多宽 */
@@ -108,9 +108,12 @@ export type TipPlan = {
   notes: boolean
 }
 
+/** 两行之间留多少：顶替图例的表每行都能点，行距留到点击区不重叠 */
+export const tipGap = (mode: TipPlan['mode']) => (mode === 'table' ? CHART_HIT - CHART_LINE : TIP.gap)
+
 /** 一格的内容多高：标题一行，下面取最高的一栏 */
-export const tipHeight = (cell: TipCell, plan: Pick<TipPlan, 'cols' | 'colW' | 'notes'>) =>
-  CHART_LINE + Math.max(0, ...tipRows(cell, plan.cols).map((rows) => rows.reduce((s, r) => s + TIP.gap + CHART_LINE + (plan.notes && r.note ? 2 + noteLines(r.note.text, plan.colW) * CHART_LINE : 0), 0)))
+export const tipHeight = (cell: TipCell, plan: Pick<TipPlan, 'mode' | 'cols' | 'colW' | 'notes'>) =>
+  CHART_LINE + Math.max(0, ...tipRows(cell, plan.cols).map((rows) => rows.reduce((s, r) => s + tipGap(plan.mode) + CHART_LINE + (plan.notes && r.note ? 2 + noteLines(r.note.text, plan.colW) * CHART_LINE : 0), 0)))
 
 /** 两栏之间 */
 export const COL_GAP = 20
@@ -139,8 +142,8 @@ function measure(cells: TipCell[]) {
   const tight = line(name, TIP.col)
   const full = line(name, TIP.col * 2)
   const make = (mode: TipPlan['mode'], cols: number, colW: number, notes: boolean): TipPlan => {
-    const shape = { cols, colW, notes }
-    return { mode, ...shape, w: colW * cols + COL_GAP * (cols - 1), h: Math.max(0, ...cells.map((c) => tipHeight(c, shape))), max: Infinity, value, delta }
+    const shape = { mode, cols, colW, notes }
+    return { ...shape, w: colW * cols + COL_GAP * (cols - 1), h: Math.max(0, ...cells.map((c) => tipHeight(c, shape))), max: Infinity, value, delta }
   }
   const wide = Math.max(full, heading, note ? TIP_INDENT + note + 1 : 0, 124)
   return { make, heading, least, tight, full, wide }
@@ -151,18 +154,19 @@ function measure(cells: TipCell[]) {
  * 标题要一行放下，名称至少留 6 个汉字，数值、单位和对比要写全：放不下就换地方，不丢内容，也不伸出卡片。
  * 先试浮在图里（一栏，不够高时两栏）；再试放到图下方、占满宽：一栏带说明、一栏、再多分几栏；
  * 图被挤得太矮，就把图例也并进来（table）。
- * box 是有图例时图区的宽高，tall 是图例只剩参考线时的高
+ * box 是有图例时图区的宽高，tall 是图例只剩参考线时的高。want 给 dock 就不试浮框，给 none 就不写
  */
-export function planTip(cells: TipCell[], room: { max: number; clear: number }, box: { w: number; h: number }, tall = box.h): TipPlan {
+export function planTip(cells: TipCell[], room: { max: number; clear: number }, box: { w: number; h: number }, tall = box.h, want: 'auto' | 'dock' | 'none' = 'auto'): TipPlan {
+  if (want === 'none') return measure([]).make('none', 1, 0, false)
   const most = Math.max(0, ...cells.map((c) => c.rows.length))
   const own = measure(cells)
   const { make, heading, least, tight, full, wide } = own
-  if (!box.w) return make('float', 1, wide, true)
+  if (!box.w) return make(want === 'dock' ? 'dock' : 'float', 1, wide, true)
 
   const inner = room.max - TIP_FRAME.w
   // 收紧一点、说明折行就能不盖住刻度时，宁可收紧
   const fitted = Math.min(inner, wide, Math.max(tight, heading, room.clear - TIP_FRAME.w))
-  if (most <= FLOAT_ROWS && Math.max(least, heading) <= inner) {
+  if (want === 'auto' && most <= FLOAT_ROWS && Math.max(least, heading) <= inner) {
     const floats = [make('float', 1, fitted, true), ...Array.from({ length: FLOAT_COLS - 1 }, (_, k) => make('float', k + 2, Math.max(full, Math.ceil((heading - COL_GAP * (k + 1)) / (k + 2))), false))]
     const found = floats.find((p) => p.w <= inner && p.h + TIP_FRAME.h <= box.h)
     if (found) return found

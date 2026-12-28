@@ -31,6 +31,8 @@ export type FloatSurfaceProps = {
   onMouseLeave?: () => void
   onFocusIn?: () => void
   onFocusOut?: () => void
+  /** 按在这块面里的任何地方都会先收到，早于里面的控件；用来记住「最近一次按下在里面」 */
+  onTouchStartCapture?: () => void
   children?: JSX.Element
 }
 
@@ -51,6 +53,7 @@ export function FloatSurface(props: FloatSurfaceProps) {
       onMouseLeave={props.onMouseLeave ? () => props.onMouseLeave?.() : undefined}
       onFocusIn={props.onFocusIn ? () => props.onFocusIn?.() : undefined}
       onFocusOut={props.onFocusOut ? () => props.onFocusOut?.() : undefined}
+      onTouchStartCapture={props.onTouchStartCapture ? () => props.onTouchStartCapture?.() : undefined}
       class={`${variant() === 'mark' ? `rounded-full ${FLOAT_CONTROL_CLASS}` : variant() === 'shadow' ? '' : FLOAT_CLASS} ${props.class ?? ''}`}
       style={{ ...(variant() === 'shadow' || variant() === 'mark' ? { boxShadow: floatShadow() } : floatStyle(variant() === 'solid')), ...props.style }}
     >

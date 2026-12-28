@@ -5,3 +5,6 @@ import { context } from 'nsh'
  * 例如 Highlight 的命中段在选中底上换 brand-text-selected。默认不在选中行里
  */
 export const RowSelectedContext = context<() => boolean>(() => false)
+
+/** 行尾操作正浮在内容右端（ListRow 的 actions 悬停或聚焦才显现）。贴着右缘的时间读它，自己让开，不露出半个字 */
+export const RowCoveredContext = context<() => boolean>(() => false)

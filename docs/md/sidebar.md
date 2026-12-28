@@ -1,6 +1,6 @@
 # 侧栏 Sidebar
 
-> 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，可以不带图标，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
+> 应用的导航（ADR 0029）。Sidebar 有四种样子：default 是内容卡里的一栏，宽 224；collapsed 是同一栏收成一列图标，宽 48；hidden 是整栏收起；rail 是应用的全局图标栏，宽 64，坐在窗口底色上。SidebarGroup 分组，可以开合；SidebarItem 是导航项，高 32、图标 16，也可以不带图标；SidebarAccount 是最底下的账号入口。
 
 状态：stable，组件：Sidebar、SidebarGroup、SidebarItem、SidebarAccount、FocusRegion
 
@@ -12,7 +12,7 @@ import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 
 
 ## 用法
 
-当前页用 selected（中性底 + 500 字重，图标仍是 muted）；计数放 trailing（收起后叠在图标右上角）。侧栏卡是 sidebar 底 + 内描边发丝环，不加投影。
+正在看的那一页给 selected：铺中性底，图标和字提到前景色，字重不变。计数放 trailing，收起后变成图标角上的圆点。侧栏自己不画底也不画边，放进定高的容器里，右边的分隔线由外面画。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -27,7 +27,7 @@ const pages = () => [
 export function SidebarUsage() {
   const current = signal('chat')
   return (
-    <View class="h-60 rounded-xl border border-border overflow-hidden">
+    <View class="h-60 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <SidebarGroup title="工作台">
           {pages().map((page) => (
@@ -50,11 +50,11 @@ export function SidebarUsage() {
 
 ### 图标栏
 
-桌面主导航用 rail，项和组传 collapsed。栏宽 64pt，每格可点区域 36pt，悬停与选中底 32pt。常用图标按 20pt 画布调整轮廓，当前页优先使用实心版。名称在右侧悬停提示里。未读点为 6pt，完整条数保留在读屏名里。
+应用的全局导航用 variant="rail"，里面的组和项跟着变，不用逐个写。每格能点的是 36，悬停和选中的底是居中的 32。图标 20，当前页优先用实心版。名字在右侧的悬停提示里。未读是 6 的圆点，条数写在读屏名里。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Badge, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+import { Badge, Sidebar, SidebarGroup, SidebarItem, SidebarSeparator } from 'nacre-ui'
 
 const pages = () => [
   { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
@@ -65,20 +65,21 @@ const pages = () => [
 export function SidebarRail() {
   const current = signal('chat')
   return (
-    <View class="h-60 flex-row rounded-xl border border-border overflow-hidden bg-sidebar">
-      <Sidebar rail>
-        <SidebarGroup collapsed>
+    <View class="h-60 flex-row rounded-r-xl border border-border overflow-hidden bg-sidebar">
+      <Sidebar variant="rail">
+        <SidebarGroup>
           {pages().map((page) => (
             <SidebarItem
               testID={`demo-rail-${page.key}`}
               icon={page.icon}
               label={page.label}
-              collapsed
               selected={current() === page.key}
-              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} label="3 条未读" /> : undefined}
+              trailing={page.key === 'chat' ? <Badge testID="demo-rail-badge" count={3} accessibilityLabel="3 条未读" /> : undefined}
               onPress={() => current.set(page.key)}
             />
           ))}
+          <SidebarSeparator />
+          <SidebarItem icon="settings" label="设置" selected={current() === 'settings'} onPress={() => current.set('settings')} />
         </SidebarGroup>
       </Sidebar>
     </View>
@@ -88,7 +89,7 @@ export function SidebarRail() {
 
 ### 可折叠分组
 
-collapsible 让组标题变成开合按钮；open / onOpenChange 受控，开合按钮的读屏名由 expandLabel / collapseLabel 给。侧栏收起时组内项全部显示。
+collapsible 让组标题变成开合按钮。open 和 onOpenChange 一起给就由外面管，都不给自己记。按钮的读屏名用 expandLabel、collapseLabel。侧栏收成图标时，组里的项全部显示。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -98,7 +99,7 @@ export function SidebarGroups() {
   const current = signal('profile')
   const settingsOpen = signal(true)
   return (
-    <View class="h-70 rounded-xl border border-border overflow-hidden">
+    <View class="h-70 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <SidebarGroup title="工作台">
           <SidebarItem icon="chat" label="会话" selected={current() === 'chat'} onPress={() => current.set('chat')} />
@@ -120,9 +121,33 @@ export function SidebarGroups() {
 }
 ```
 
+### 带子页的分组
+
+组给了 icon，标题就画成和导航项一样的一行；里面的项写 nested，挂在点线导轨下面，当前页的圆点是实心的。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+
+export function SidebarNested() {
+  const current = signal('members')
+  return (
+    <View class="h-60 rounded-r-xl border border-border overflow-hidden">
+      <Sidebar>
+        <SidebarGroup title="团队管理" icon="users" collapsible>
+          <SidebarItem nested icon="user" label="成员" selected={current() === 'members'} onPress={() => current.set('members')} />
+          <SidebarItem nested icon="user" label="技能组" selected={current() === 'skills'} onPress={() => current.set('skills')} />
+          <SidebarItem nested icon="user" label="排班" selected={current() === 'shifts'} onPress={() => current.set('shifts')} />
+        </SidebarGroup>
+      </Sidebar>
+    </View>
+  )
+}
+```
+
 ### 收成图标
 
-collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字淡出、悬停提示里给名字；内容固定按展开宽排，只裁切不重排。组与项同样给 collapsed；开合前调 animateLayout('spatial')，右边的内容跟着让位。
+variant 在 default 和 collapsed 之间换。切换前先调 animateLayout('spatial')，右边的内容跟着让位。内容一直按展开的宽排，只裁切，不重新排版。页头的收起按钮左右内缩 10，和下面的图标在一条竖线上。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -133,12 +158,12 @@ export function SidebarCollapsible() {
   const collapsed = signal(false)
   const label = () => (collapsed() ? '展开导航' : '收起导航')
   return (
-    <View class="h-70 flex-row rounded-xl border border-border overflow-hidden">
+    <View class="h-70 flex-row rounded-r-xl border border-border overflow-hidden">
       <Sidebar
         testID="demo-collapsible"
-        collapsed={collapsed()}
+        variant={collapsed() ? 'collapsed' : 'default'}
         header={
-          <View class="h-12 px-2 flex-row items-center">
+          <View class="h-12 px-2.5 flex-row items-center">
             <IconButton
               testID="demo-collapsible-toggle"
               icon="sidebar-left"
@@ -152,12 +177,12 @@ export function SidebarCollapsible() {
           </View>
         }
       >
-        <SidebarGroup title="账号" collapsed={collapsed()}>
-          <SidebarItem testID="demo-collapsible-profile" icon="user" label="个人资料" collapsed={collapsed()} selected={current() === 'profile'} onPress={() => current.set('profile')} />
+        <SidebarGroup title="账号">
+          <SidebarItem testID="demo-collapsible-profile" icon="user" label="个人资料" selected={current() === 'profile'} onPress={() => current.set('profile')} />
         </SidebarGroup>
-        <SidebarGroup title="通知" collapsed={collapsed()}>
-          <SidebarItem testID="demo-collapsible-system" icon="bell" label="系统通知" collapsed={collapsed()} selected={current() === 'system'} onPress={() => current.set('system')} />
-          <SidebarItem testID="demo-collapsible-sound" icon="volume" label="声音提醒" collapsed={collapsed()} selected={current() === 'sound'} onPress={() => current.set('sound')} />
+        <SidebarGroup title="通知">
+          <SidebarItem testID="demo-collapsible-system" icon="bell" label="系统通知" selected={current() === 'system'} onPress={() => current.set('system')} />
+          <SidebarItem testID="demo-collapsible-sound" icon="volume" label="声音提醒" selected={current() === 'sound'} onPress={() => current.set('sound')} />
         </SidebarGroup>
       </Sidebar>
       <View class="w-px bg-border" />
@@ -217,7 +242,7 @@ export function SidebarTextRows() {
 
 ### 整栏收起
 
-collapsedAs="hidden"：收起时宽度到 0，Tab 和读屏都进不去，展开后滚动位置和分组开合都还在。组与项不要给 collapsed；开合按钮放在栏外；右边那条线跟着去掉，免得贴着边多出一条。
+variant="hidden" 把宽收到 0，Tab 和读屏都进不去；再打开时滚动位置和分组开合都还在。里面的组和项不用改。开合按钮放在栏外，右边那条线跟着去掉，免得贴着边多出一条。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -228,7 +253,7 @@ export function SidebarHidden() {
   const hidden = signal(false)
   return (
     <View class="h-60 flex-row rounded-xl border border-border overflow-hidden">
-      <Sidebar testID="demo-hidden" width={180} collapsed={hidden()} collapsedAs="hidden">
+      <Sidebar testID="demo-hidden" width={180} variant={hidden() ? 'hidden' : 'default'}>
         <SidebarGroup title="设置">
           <SidebarItem label="通用" selected={current() === 'general'} onPress={() => current.set('general')} />
           <SidebarItem label="快捷键" selected={current() === 'shortcuts'} onPress={() => current.set('shortcuts')} />
@@ -251,33 +276,32 @@ export function SidebarHidden() {
 }
 ```
 
-### 侧栏底部账号入口
+### 底部的账号入口
 
-SidebarAccount 放在侧栏卡最底部：头像带在线状态，名字下一行写状态与时长；按下从这一行原地向上长出账号菜单，底行与触发行同位同内容。
+SidebarAccount 放在侧栏最底下：头像带状态点，名字下面写状态和时长。按下从这一行原地长出账号菜单，菜单底行压在原来的位置上，头像、名字不挪。菜单的位置和宽按这一行量，侧栏放在哪都对。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Avatar, PresenceDot, SIDEBAR_WIDTH, Sidebar, SidebarAccount } from 'nacre-ui'
+import { Avatar, PresenceDot, Sidebar, SidebarAccount } from 'nacre-ui'
 
 export function SidebarAccountMenu() {
   const open = signal(false)
   const away = signal(false)
+  const name = () => '林嘉怡'
+  const presence = () => (away() ? '挂起' : '在线')
   return (
-    <View class="h-40 rounded-xl border border-border overflow-hidden">
+    <View class="h-40 rounded-r-xl border border-border overflow-hidden">
       <Sidebar>
         <View class="flex-1" />
-        {/* 账号菜单按侧栏贴窗口左下定位：放在应用侧栏的最底部 */}
         <SidebarAccount
           testID="demo-account"
           menuTestID="demo-account-menu"
           closeTestID="demo-account-close"
-          accessibilityLabel="账号操作"
-          tooltip="林嘉怡"
-          avatar={() => <Avatar name="林嘉怡" self size={24} badge={<PresenceDot ring kind={away() ? 'offline' : 'online'} label={away() ? '挂起' : '在线'} />} />}
-          name="林嘉怡"
-          status={away() ? ['挂起', '不接新会话'] : ['在线', '01:24:08']}
-          collapsed={false}
-          width={SIDEBAR_WIDTH}
+          accessibilityLabel="林嘉怡，账号操作"
+          tooltip={name()}
+          avatar={() => <Avatar name={name()} self size={24} badge={<PresenceDot variant="overlay" size="sm" kind={away() ? 'offline' : 'online'} accessibilityLabel={presence()} />} />}
+          name={name()}
+          status={away() ? [presence(), '不接新会话'] : [presence(), '01:24:08']}
           open={open()}
           onPress={() => open.set(true)}
           onClose={() => open.set(false)}
@@ -296,19 +320,68 @@ export function SidebarAccountMenu() {
 
 ### 单独给读屏名
 
-行尾有补充信息（所属页名）时，用 accessibilityLabel 把它一起读出来；不给时读 label。
+行尾有补充的字（所属的页名）时，用 accessibilityLabel 把它一起读出来；不给时读 label。
 
 ```tsx
-import { Text } from 'nsh'
+import { Text, View } from 'nsh'
 import { Sidebar, SidebarGroup, SidebarItem, TEXT_SIZE } from 'nacre-ui'
 
 export function SidebarResultLabel() {
   return (
-    <Sidebar testID="sidebar-result">
-      <SidebarGroup>
-        <SidebarItem testID="sidebar-result-nickname" icon="user" label="昵称" accessibilityLabel="昵称，个人资料" trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>个人资料</Text>} selected={false} onPress={() => {}} />
-      </SidebarGroup>
-    </Sidebar>
+    <View class="h-20 rounded-r-xl border border-border overflow-hidden">
+      <Sidebar testID="sidebar-result">
+        <SidebarGroup>
+          <SidebarItem
+            testID="sidebar-result-nickname"
+            icon="user"
+            label="昵称"
+            accessibilityLabel="昵称，个人资料"
+            trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>个人资料</Text>}
+            selected={false}
+            onPress={() => {}}
+          />
+        </SidebarGroup>
+      </Sidebar>
+    </View>
+  )
+}
+```
+
+### F6 在区域之间走
+
+导航和正文各套一个 FocusRegion，写上先后 order。entry 返回一个把焦点送过去的函数：导航落在当前页那一项，正文落在回复按钮。现在没有可落的地方就返回 null，F6 跳过它。
+
+```tsx
+import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
+import { Button, FocusRegion, Sidebar, SidebarGroup, SidebarItem } from 'nacre-ui'
+
+const pages = () => [
+  { key: 'dashboard', icon: 'dashboard', label: '工作看板' },
+  { key: 'chat', icon: 'chat', label: '会话' },
+  { key: 'history', icon: 'history', label: '会话记录' },
+] as const
+
+export function SidebarFocusRegions() {
+  const current = signal('chat')
+  const items = new Map<string, ViewRef>()
+  let reply: ViewRef | undefined
+  return (
+    <View class="h-60 flex-row rounded-r-xl border border-border overflow-hidden">
+      <FocusRegion id="demo-nav" order={4.1} class="h-full" entry={() => () => items.get(current())?.focus()}>
+        <Sidebar>
+          <SidebarGroup>
+            {pages().map((page) => (
+              <SidebarItem testID={`demo-region-${page.key}`} icon={page.icon} label={page.label} buttonRef={(node) => items.set(page.key, node)} selected={current() === page.key} onPress={() => current.set(page.key)} />
+            ))}
+          </SidebarGroup>
+        </Sidebar>
+      </FocusRegion>
+      <View class="w-px bg-border" />
+      <FocusRegion id="demo-body" order={4.2} class="flex-1 p-4 items-start" entry={() => () => reply?.focus()}>
+        <Button testID="demo-region-reply" variant="secondary" viewRef={(node) => { reply = node }} onPress={() => {}}>回复</Button>
+      </FocusRegion>
+    </View>
   )
 }
 ```
@@ -317,34 +390,35 @@ export function SidebarResultLabel() {
 
 | 键 | 行为 |
 |---|---|
-| F6 / Shift+F6 | 在页面的 FocusRegion 之间前后循环。每个区域有唯一 id 和顺序 order，entry 返回聚焦当前导航项的函数，例如 entry={() => item ? () => item.focus() : null}。空区域返回 null，键盘自动跳过。 |
-| Tab | 在导航项、可折叠组标题、账号入口之间移动 |
-| Space / Return | 打开导航项；切换分组开合；打开账号菜单 |
-| ↑ ↓ / Home / End | 焦点在导航项上时，按显示顺序走到上 / 下一项、首尾（到头停住，跳过折叠分组）；arrowActivates 时直接打开那一项（画廊），否则只移焦点、回车才打开。焦点不在侧栏时方向键不归侧栏 |
-| →（画廊） | 进入所选页的正文。正文入口按 ← 回当前导航项，组件页再按 → 操作首个示例。进入页签、输入框或菜单后，方向键只操作该控件。 |
-| ↑ ↓ / Home / End（菜单） | 账号菜单开着时在菜单项之间移动，到头回绕 |
-| Esc | 收起账号菜单，焦点回到账号入口 |
+| Tab | 一组导航项只停一次，停在当前页那一项；再按 Tab 走出这一组。可开合的组标题、状态入口、账号入口各自停一次。 |
+| ↑ ↓ / Home / End | 在导航项之间走，到头停住，跳过收起的分组。默认只移动焦点，回车才打开；给了 arrowActivates，走到哪一项就打开哪一项。 |
+| Space / Return | 打开导航项；开合分组；打开账号菜单。 |
+| → | 给了 onEnterContent 时，进入这一项对应的正文。 |
+| F6 / Shift+F6 | 在页面的 FocusRegion 之间前后循环。区域可以套区域，按最里面那个算。 |
+| ↑ ↓ / Home / End（菜单） | 账号菜单开着时在菜单项之间走，到头回绕。 |
+| Esc | 收起账号菜单，焦点回到账号入口。 |
 
 ## 无障碍
 
-- SidebarItem 是 button，读屏名取 label；当前项（selected）报 aria-current="page"（读作当前页），不报已选中；作弹层触发器时只报 expanded，不算当前页。收起成图标后 label 同时是悬停提示。
-- 可折叠的组标题是 button，展开态读作 expanded，读屏名取 expandLabel / collapseLabel（库不带文案）。
-- SidebarAccount 的 accessibilityLabel 必填（「账号操作」），入口读作 expanded / collapsed；菜单是 role="menu"。
-- 拖宽条的读屏名由 resizeLabel 给。
+- SidebarItem 是按钮，读屏名取 accessibilityLabel，不给取 label。当前页读作「当前页」；当弹层触发器的项只报展开没有，不算当前页。
+- 收成图标后 label 同时是悬停提示。
+- 可开合的组标题是按钮，读作展开或收起，名字用 expandLabel、collapseLabel。
+- SidebarAccount 的 accessibilityLabel 必填，要带上看得见的名字（「林嘉怡，账号操作」）；菜单的角色是 menu。
 
 ## 该用 / 不该用
 
 **该用**
 
-- 当前项用 selected（中性底 + 500 字重）
-- 收起后每项有提示（label 自动当 tooltip）
-- 页面里有大表格时开合一次切换到位（120fps，FINDINGS 125）
+- 当前页用 selected
+- 侧栏放进定高的容器里
+- 收成图标前后只换 Sidebar 的 variant，组和项不用再写一遍
+- 页面里有大表格时，开合一次切换到位（120fps，FINDINGS 125）
 
 **不该用**
 
-- 当前项加粗（宽度会跳）
+- 给当前页的字加粗（宽度会跳）
 - 在侧栏里放业务内容或筛选
-- 组标题和导航项混用不同尺寸
+- 当弹层触发器的项给 selected
 
 ## API
 
@@ -352,13 +426,15 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed` |
-| `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
-| `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
-| `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | 收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。 hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外 |
-| `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `variant` | `SidebarVariant` | `'default'` | 侧栏的样子，里面的组、项、账号入口都跟着变。 `default`、`collapsed`、`hidden` 可以来回换，换之前先调 `animateLayout('spatial')`，右边的内容会跟着让位；`rail` 定了就不再换 |
+| `rail` | `boolean` | — | 已弃用，用 `variant="rail"`；两个都给时以 `variant` 为准 |
+| `collapsed` | `boolean` | — | 已弃用，用 `variant="collapsed"`；两个都给时以 `variant` 为准 |
+| `collapsedAs` | `'icons' \| 'hidden'` | — | 已弃用，整栏收起用 `variant="hidden"`；只在给了 `collapsed` 时有用 |
+| `width` | `number` | `224` | 展开时的宽。图标栏和收起时宽度固定，不看它 |
+| `header` | `JSX.Element` | — | 顶部的一段（标题、搜索）。不给时第一项离顶 8 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 根节点的 testID；里面定宽的内容层是 `${testID}-card` |
+| `children` | `JSX.Element` | — | `SidebarGroup`、`SidebarItem`，最底下放 `SidebarAccount` |
 
 \* 必填
 
@@ -366,19 +442,21 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `title` | `string` | — |  |
-| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题 |
-| `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
-| `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
-| `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
-| `collapsible` | `boolean` | — | 组标题可点开合（网页版导航面板的分支） |
-| `open` | `boolean` | — | 受控开合；不给就用内部状态，默认展开 |
-| `defaultOpen` | `boolean` | `true` |  |
-| `onOpenChange` | `(open: boolean) => void` | — |  |
-| `expandLabel` | `string` | — | 开合按钮的无障碍名与 tooltip，由调用方给文案（库不碰 i18n） |
-| `collapseLabel` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `title` | `string` | — | 组标题。收成图标时不显示 |
+| `icon` | `IconName` | — | 给了图标，组标题画成和导航项一样的一行，子页（`SidebarItem` 的 `nested`）挂在它下面的点线导轨上；不给是 12 号的分组小标题 |
+| `variant` | `SidebarPartVariant` | — | 不给就跟着外面的 `Sidebar`。`collapsed` 不显示组标题，组内项照常显示 |
+| `collapsed` | `boolean` | — | 已弃用，用 `variant="collapsed"`，或者不写、跟着外面的 `Sidebar` |
+| `end` | `boolean` | — | 这一组靠侧栏底部（通知、设置、账号），上面空出来的高度留给它之前的组 |
+| `slide` | `boolean` | — | 已弃用，传不传都一样：换页时选中底都直接换到新的一项，不滑也不淡入淡出 已弃用，不用传 |
+| `collapsible` | `boolean` | — | 组标题可以点开、收起。标题自己单独占一个 Tab 停靠点 |
+| `open` | `boolean` | — | 受控的开合，和 `onOpenChange` 一起用；不给就自己记 |
+| `defaultOpen` | `boolean` | `true` | 不受控时一开始是不是展开 |
+| `onOpenChange` | `(open: boolean) => void` | — | 点组标题时报新的开合 |
+| `expandLabel` | `string` | — | 收着时组标题按钮的读屏名和提示（「展开个人设置」）；不给用 `title` |
+| `collapseLabel` | `string` | — | 开着时组标题按钮的读屏名和提示（「收起个人设置」）；不给用 `title` |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 根节点的 testID；可开合的组标题是 `${testID}-toggle` |
+| `children` | `JSX.Element` | — | `SidebarItem`、`SidebarSeparator` 和状态入口 |
 
 \* 必填
 
@@ -386,24 +464,26 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `icon` | `IconName` | — | 不给就是纯文字行：文字与不带图标的组标题左缘对齐（二级导航里没有图标的叶子） |
-| `label` * | `string` | — |  |
-| `shortLabel` | `string` | — | 纯文字行在侧栏收成一列图标时显示的一两个字，默认取 label 的第一个字；完整名字在悬停提示里 |
-| `selected` | `boolean` | — | 当前项（导航里正在看的这一页）：中性底 + 500 字重，读屏报 current=page。不参与选中的项（弹层触发器）不传 |
-| `active` | `boolean` | — | 已弃用，改用 selected（component-standard §1：当前项一律叫 selected，不用 active）；两者都给时以 selected 为准。 |
-| `expanded` | `boolean` | — | 作为弹层触发器时的展开态：按下底常亮，读屏报 expanded；不是当前页，不要同时给 selected |
-| `collapsed` | `boolean` | — |  |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时用 label |
-| `trailing` | `JSX.Element` | — | 行尾的计数、在线点或外链标记；收起时叠在图标右上角。图标标记读屏读不到，含义要一起写进 accessibilityLabel |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | sm / default / lg：桌面 28 / 32 / 48，手机 44 / 48 / 56 |
-| `onPress` | `() => void` | — |  |
-| `arrowActivates` | `boolean` | — | ↑↓ 走到这一项时直接打开它（onPress），像 Finder 侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的导航（会话页、看板）别开：按住方向键扫过会连发请求 |
-| `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
-| `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
-| `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
-| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心 |
-| `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
-| `testID` | `string` | — |  |
+| `icon` | `IconName` | — | 图标。图标栏里的当前页优先用实心版。不给就是纯文字行：字与不带图标的组标题左缘对齐，用在没有图标的二级导航里 |
+| `label` * | `string` | — | 名字。收成图标后放进悬停提示 |
+| `shortLabel` | `string` | — | 纯文字行在侧栏收成一列图标时显示的一两个字；不给取 `label` 的第一个字。完整名字在悬停提示里 |
+| `selected` | `boolean` | — | 正在看的这一页：铺中性底，读屏念「当前页」。只当弹层触发器的项不传 |
+| `active` | `boolean` | — | 已弃用，用 `selected`；两个都给时以 `selected` 为准 |
+| `expanded` | `boolean` | — | 当弹层触发器时，弹层开着没有：开着时按下的底一直亮着，读屏念展开。它不是当前页，不要同时给 `selected` |
+| `variant` | `SidebarPartVariant` | — | 不给就跟着外面的 `Sidebar`。`collapsed` 只剩图标 |
+| `collapsed` | `boolean` | — | 已弃用，用 `variant="collapsed"`，或者不写、跟着外面的 `Sidebar` |
+| `accessibilityLabel` | `string` | — | 读屏名，行尾还有别的字时把它一起写上（「昵称，个人资料」）；不给用 `label` |
+| `trailing` | `JSX.Element` | — | 行尾的计数、小字或外链标记；收成图标时叠在图标右上角，计数变成圆点。标记读屏读不到，含义要一起写进 `accessibilityLabel` |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'default'` | `'md'` | 行高：sm 28、md 32、lg 48，手机 44、48、56。图标栏里固定 36。`default` 是 md 的旧名 |
+| `onPress` | `() => void` | — | 按下打开这一页。放进 `Popover` 当触发器时，在这里改它的 `open`，鼠标和回车都从这里走 |
+| `arrowActivates` | `boolean` | — | ↑↓ 走到这一项就打开它，像访达的侧栏；不给时只移动焦点，回车才打开。 打开要拉数据的页面别开：按住方向键扫过会连发请求 |
+| `onEnterContent` | `() => void` | — | 焦点在这一项时按 → 进入它对应的正文；不给就不接管 → |
+| `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 指定 Tab、Shift+Tab 从这一组出去后落到哪；不给时按画面顺序走到下一个、上一个控件 |
+| `navGroup` | `string` | — | ↑↓ 在哪些项之间走：名字相同的算一组，也只占一个 Tab 停靠点。默认同一个 `Sidebar` 里的都算一组 |
+| `nested` | `boolean` | — | 挂在带图标的可折叠组下面的子页：不画图标，左边导轨上一个圆点，当前页实心 |
+| `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮，用代码把焦点送过来时用 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 按钮的 testID；选中底是 `${testID}-selection`，名字那层是 `${testID}-label` |
 
 \* 必填
 
@@ -411,23 +491,25 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像（含状态点）：卡内侧栏与菜单底行 24，图标栏（rail）的触发钮里 28；`inMenu` 为真时画在菜单底行，状态点不要再挂 testID（同一时刻会有两份） |
-| `name` * | `string` | — |  |
-| `status` * | `PartedText` | — | 名字下一行：状态与时长（几段时传数组，段间画分隔圆点），或连接中断的提示 |
-| `statusTone` | `'muted' \| 'warning'` | — |  |
-| `collapsed` * | `boolean` | — |  |
-| `width` * | `number` | — | 侧栏展开宽：展开时账号菜单与侧栏同宽 |
-| `rail` | `boolean` | — | 放在图标栏（Sidebar rail）里：菜单的落点按图标栏的几何算（左内边 12、下内边 12） |
-| `open` * | `boolean` | — | 账号菜单开着 |
-| `onPress` * | `() => void` | — |  |
-| `onClose` * | `() => void` | — |  |
-| `items` * | `readonly GrowMenuEntry[]` | — |  |
-| `accessibilityLabel` * | `string` | — | 读屏名（「账号操作」），触发行与菜单底行共用 |
-| `tooltip` | `string` | — | 收起成 36 圆钮时的悬停提示；展开时不显示（名字就在旁边） |
-| `testID` | `string` | — |  |
-| `menuTestID` | `string` | — |  |
-| `closeTestID` | `string` | — | 菜单底行 |
-| `statusTestID` | `string` | — | 状态那一行文字 |
+| `avatar` * | `(inMenu: boolean) => JSX.Element` | — | 头像，带状态点。`inMenu` 为真时画在菜单底行：用 24 的头像，不再挂 testID（两份会同时在） |
+| `name` * | `string` | — | 名字 |
+| `status` * | `PartedText` | — | 名字下面一行：状态与时长，几段时传数组，段间画分隔圆点；连接断了写原因 |
+| `statusTone` | `'neutral' \| 'warning' \| 'muted'` | `'neutral'` | 那一行的语气，`warning` 是连接中断这类要留意的。`muted` 是 neutral 的旧名 |
+| `variant` | `SidebarPartVariant` | — | 不给就跟着外面的 `Sidebar`。`collapsed` 收成一颗圆头像 |
+| `collapsed` | `boolean` | — | 已弃用，用 `variant="collapsed"`，或者不写、跟着外面的 `Sidebar` |
+| `width` | `number` | — | 已弃用，不用给：菜单的宽按这一行量 |
+| `rail` | `boolean` | — | 已弃用，不用给：跟着外面的 `Sidebar` |
+| `open` * | `boolean` | — | 账号菜单开着没有 |
+| `onPress` * | `() => void` | — | 按下这一行：打开菜单 |
+| `onClose` * | `() => void` | — | 收起菜单：选了一项、点外面、按 Esc、点底行 |
+| `items` * | `readonly GrowMenuEntry[]` | — | 菜单的内容，写法同 `GrowMenu` 的 `items` |
+| `accessibilityLabel` * | `string` | — | 读屏名，要带上看得见的名字（「林嘉怡，账号操作」）；这一行和菜单底行共用 |
+| `tooltip` | `string` | — | 收成圆头像时的悬停提示；展开着不显示，名字就在旁边 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 触发行的 testID |
+| `menuTestID` | `string` | — | 菜单面板的 testID |
+| `closeTestID` | `string` | — | 菜单底行的 testID |
+| `statusTestID` | `string` | — | 状态那一行字的 testID |
 
 \* 必填
 
@@ -435,17 +517,18 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `id` * | `string` | — | 区域的身份（同一时刻激活的区域里唯一；保活隐藏的页面可以有同名的） |
-| `order` * | `number` | — | F6 的先后（小的在前） |
-| `entry` * | `FocusEntry` | — | 进区域时焦点落在哪（当前页的导航项、选中的分段、第一个示例的页签） |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` * | `JSX.Element` | — |  |
+| `id` * | `string` | — | 区域的名字，同时显示着的区域之间不能重名；保活隐藏的页面里可以有同名的 |
+| `order` * | `number` | — | F6 走到它的先后，小的在前；可以写小数，插在两个区域中间 |
+| `entry` * | `FocusEntry` | — | 按 F6 进来时焦点落在哪：返回一个把焦点送过去的函数（当前页的导航项、选中的分段）；现在没有可落的地方就返回 null，F6 跳过它 |
+| `class` | `string` | — | 根节点的布局类 |
+| `testID` | `string` | — | 根节点的 testID |
+| `children` * | `JSX.Element` | — | 这个区域的内容 |
 
 \* 必填
 
 ## 相关
 
+- 侧栏状态入口 SidebarStatusEntry（sidebar-status-entry）
 - 账号菜单 GrowMenu（grow-menu）
 - 头像 Avatar（avatar）
 - 徽标 Badge（badge）

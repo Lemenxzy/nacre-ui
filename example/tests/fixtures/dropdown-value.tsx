@@ -62,7 +62,7 @@ function StatusMenu(props: { testID: string; states?: State[]; heading?: string 
           { type: 'separator' },
           ...states.map((s) => ({
             label: s.label,
-            leading: props.noDots ? undefined : <PresenceDot testID={`${props.testID}-menu-dot-${s.id}`} kind={s.kind} label="" />,
+            leading: props.noDots ? undefined : <PresenceDot testID={`${props.testID}-menu-dot-${s.id}`} kind={s.kind} />,
             checked: value() === s.id,
             shortcut: '⌃⌘1',
             onSelect: () => value.set(s.id),
@@ -79,7 +79,7 @@ function StatusMenu(props: { testID: string; states?: State[]; heading?: string 
           class={props.class}
           pressed={open()}
           expanded={open()}
-          icon={props.plain ? undefined : () => <PresenceDot testID={`${props.testID}-dot`} kind={current().kind} label="" />}
+          icon={props.plain ? undefined : () => <PresenceDot testID={`${props.testID}-dot`} kind={current().kind} />}
           trailingIcon={props.field ? 'chevrons-up-down' : 'chevron-down'}
         >
           {current().label}

@@ -35,7 +35,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsUsage() {
   const section = signal<Section>('profile')
   return (
-    <View class="rounded-lg border border-border overflow-hidden bg-card">
+    <View class="rounded-xl border border-border overflow-hidden bg-card">
       <Tabs
         testID="tabs-usage"
         accessibilityLabel="客户资料分区"
@@ -81,7 +81,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsOverflow() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 rounded-lg border border-border bg-card">
+    <View class="w-60 rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-overflow"
         size="md"
@@ -103,7 +103,7 @@ export function TabsOverflow() {
 
 ### 胶囊页签
 
-variant="pill" 用于内容区首行的二级视图：没有分隔线和下划线，选中项淡底、正文色、500 字重，其余次要色，悬停只有更浅的底。项高 24、项间距 4，放不下的同样收进「更多」。三层导航的分工：一级 underline、二级 pill、三级卡片内 Segmented。
+variant="pill" 用于内容区首行的二级视图：没有分隔线和下划线，选中项淡底、正文色，其余次要色，悬停的底更浅，字重都一样。项高 24、项间距 4，放不下的同样收进「更多」。三层导航的分工：一级 underline、二级 pill、三级卡片内 Segmented。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -124,7 +124,7 @@ const sections = (): TabItem<Section>[] => [
 export function TabsPill() {
   const section = signal<Section>('profile')
   return (
-    <View class="w-60 gap-3 rounded-lg border border-border bg-card p-3">
+    <View class="w-60 gap-3 rounded-xl border border-border bg-card p-3">
       <Tabs
         variant="pill"
         testID="tabs-pill"
@@ -143,7 +143,7 @@ export function TabsPill() {
 
 ### 切换时保留草稿
 
-每个需要保留状态的页签配一个 TabPanel，名称与页签相同。active 只控制显隐。备注输入后切去资料、再回来，草稿还在。
+每个需要保留状态的页签配一个 TabPanel，名称与页签相同。selected 只控制显隐。备注输入后切去资料、再回来，草稿还在。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,24 +175,24 @@ function NoteDraft() {
 }
 
 export function TabsWithPanels() {
-  const active = signal<'profile' | 'note'>('profile')
+  const page = signal<'profile' | 'note'>('profile')
   const items = () => [
     { value: 'profile' as const, label: '客户资料' },
     { value: 'note' as const, label: '备注' },
   ]
   return (
-    <View class="rounded-lg border border-border bg-card">
+    <View class="rounded-xl border border-border bg-card">
       <Tabs
         testID="tabs-panels"
         accessibilityLabel="客户资料分区"
         items={items()}
-        value={active()}
-        onChange={(value) => active.set(value)}
+        value={page()}
+        onChange={(value) => page.set(value)}
         class="px-2"
       />
       <Each of={items()} key={(item) => item.value}>
         {(item) => (
-          <TabPanel active={active() === item().value} accessibilityLabel={item().label} class="p-4">
+          <TabPanel selected={page() === item().value} accessibilityLabel={item().label} class="p-4">
             <If
               when={item().value === 'note'}
               else={<Text class={`${TEXT_SIZE.body} text-foreground`}>林嘉怡</Text>}
@@ -238,7 +238,7 @@ export function TabsRail() {
   const panel = signal<Panel | null>('member')
   const current = () => panels().find((p) => p.value === panel())
   return (
-    <View class="flex-row w-110 max-w-full h-60 rounded-lg border border-border overflow-hidden">
+    <View class="flex-row w-110 max-w-full h-60 rounded-xl border border-border overflow-hidden">
       <View class="flex-1 p-3 bg-card">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>会话区</Text>
       </View>
@@ -332,7 +332,7 @@ export function TabsDocuments() {
   ])
   const home = () => '概览'
   return (
-    <View class="rounded-lg overflow-hidden border border-border bg-background">
+    <View class="rounded-xl overflow-hidden border border-border bg-background">
       <Tabs<string> variant="document" testID="tabs-files"
         accessibilityLabel="打开的文档"
         items={[
@@ -461,25 +461,25 @@ export function TabsBadge() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底 + 正文色 + 500 字重、无分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板。pill 忽略 size，手机上仍是下划线。 |
-| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly { value: T; label: string; icon?: IconName; suffix?: string; description?: string; closeLabel?: string }[]` | — | 下划线项可带计数、禁用态；rail 项需提供 icon 和 shortLabel。 |
-| `value` * | `T \| null` | — | 当前项（受控）；rail 可传 null，表示所有面板均收起。 |
-| `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null。 |
-| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'default'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28（默认），md 栏高 44、项高 32。页签文字均为 body，「更多」随尺寸取 small / body。pill 不看它。 rail 另有两档：default（默认）每格 52 × 46、图标 + 短名；sm 28 见方只图标，全称在悬停提示与读屏名里。 |
-| `bar` | `'control' \| 'pane'` | `'control'` | underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它。 |
+| `variant` | `'underline' \| 'pill' \| 'rail' \| 'document'` | `'underline'` | 页签外观。underline 是通栏下划线，切一块区域的大分区；pill 是胶囊文字页签（选中淡底加正文色、没有分隔线、项高 24）， 切内容区首行的二级视图；rail 显示图标，支持收起当前面板；document 是能分别关闭的文档。pill 忽略 size，手机上仍是下划线 |
+| `items` * | `readonly TabItem<T>[] \| readonly IconTabItem<T>[] \| readonly DocumentTabItem<T>[]` | — | 各项，按显示顺序。下划线、胶囊项可带计数、可禁用；rail 项要给 icon 和 shortLabel |
+| `value` * | `T \| null` | — | 当前项（受控）；rail 可以传 null，表示面板都收起 |
+| `onChange` * | `((value: T) => void) \| ((value: T \| null) => void)` | — | 选中另一项时传它的值；可收起的 rail 再按当前项时传 null |
+| `size` | `'sm' \| 'md' \| 'default'` | `variant="rail" 时 'md'；其他 variant 'sm'` | 桌面 sm 栏高 40、项高 28，md 栏高 44、项高 32。页签文字都是 body，「更多」随尺寸取 small / body。pill 不看它。 rail 的两档：md 每格 52 × 46、图标加短名；sm 28 见方只有图标，全称在悬停提示与读屏名里 |
+| `bar` | `'control' \| 'pane'` | `'control'` | underline 的栏高：control 随 size；pane 与 PaneHeader 同高 48，作一栏的栏头，和相邻栏的栏头底边连成一线（项高仍随 size）。pill 不看它 |
 | `accessibilityLabel` | `string` | — | 整组的读屏名（「客户资料分区」） |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 页签组的标识；整条栏是 `${testID}-bar`，每项 `${testID}-${value}`，「更多」是 `${testID}-more` |
 | `trailing` | `JSX.Element` | — | 栏尾的操作（这一块的刷新这类），排在「更多」之后、不参与溢出计算 |
-| `class` | `string` | — | 根节点的布局逃生口（左右内边距、外边距）；underline 的底部分隔线总是撑满根节点 |
-| `collapsible` | `boolean` | — | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。 |
-| `compact` | `boolean` | — | 已弃用，改用 `size="sm"`（component-standard §1：尺寸不用布尔值表示）；两者都给时以 size 为准。 |
+| `class` | `string` | — | 只放布局：左右内边距、外边距。underline 的底线总是撑满根节点 |
+| `collapsible` | `boolean` | `false` | 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样） |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | 排成一列（vertical，用 ↑↓ 走）还是一行（horizontal，用 ←→ 走） |
+| `compact` | `boolean` | — | 已弃用，用 `size="sm"` |
 | `itemTestID` | `(value: T) => string` | — | 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） |
-| `overflowLabel` | `string` | — | 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 |
-| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 页签的右键菜单。对未选项调用时不切换当前页。 |
+| `overflowLabel` | `string` | — | 「更多」按钮的名字。横排 sm 给了它就占满可用宽度，放不下的收进菜单，当前项总留在外面。建组时读一次 |
+| `onItemContextMenu` | `(value: T, event: ContextMenuEvent) => void` | — | 右键某一格时调用，不切换当前项 |
 | `focusRef` | `(focus: () => void) => void` | — | 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） |
-| `onClose` | `(value: T) => void` | — | 只报告目标，不选中它。由调用方决定是否关闭和下一项。 |
-| `onReorder` | `(values: T[]) => void` | — | 传入后可左右拖动文档。松手时报告含首页和溢出项的完整顺序，不改变选中项。 |
+| `onClose` | `(value: T) => void` | — | 点了关闭。只报告是哪一颗，由调用方决定关不关、接着看哪一颗 |
+| `onReorder` | `(values: T[]) => void` | — | 给了就能左右拖动。松手时报告含首页和溢出项的完整顺序，不改变选中项 |
 
 \* 必填
 
@@ -487,11 +487,12 @@ export function TabsBadge() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `active` * | `boolean` | — | 是否为当前页。切走时隐藏内容，保留输入、分页等局部状态。 |
-| `accessibilityLabel` * | `string` | — | 对应页签的名称 |
-| `testID` | `string` | — |  |
-| `class` | `string` | — |  |
-| `children` * | `JSX.Element` | — |  |
+| `selected` | `boolean` | — | 是不是当前页。切走时只藏起内容，输入、分页这些状态都留着 |
+| `active` | `boolean` | `false` | 已弃用，用 `selected` |
+| `accessibilityLabel` * | `string` | — | 读屏名，写对应页签的名字 |
+| `testID` | `string` | — | 这一页根节点的标识 |
+| `class` | `string` | — | 只放布局：撑满（`flex-1 min-h-0`）、内边距 |
+| `children` * | `JSX.Element` | — | 这一页的内容，只挂载一次 |
 
 \* 必填
 

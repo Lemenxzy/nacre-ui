@@ -51,7 +51,7 @@ export function IconButtonVariants() {
 
 ### 状态
 
-切换类用 pressed 表示开着，控制面板开合的同时传 expanded；disabled 与 loading 都不可点，loading 把图标换成转圈（loadingIcon 可换成自己的图标）；dot 是右上角的提示点（有新结果待看），不带数字。
+切换类用 pressed 表示开着，图标也跟着换成实心（pressedIcon）；控制面板开合的同时传 expanded，label 写按下去会发生什么。disabled 的原因写在 tooltip 里；loading 把图标换成转圈（loadingIcon 可换成自己的图标），再按没有反应；dot 是右上角的提示点（有新结果待看），不带数字。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -59,10 +59,12 @@ import { AiMark, IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
+  const starred = signal(true)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <IconButton icon="sidebar-right" label="收起右侧面板" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <IconButton icon="download" label="下载" disabled />
+      <IconButton icon="sidebar-right" label={open() ? '收起右侧面板' : '展开右侧面板'} pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
+      <IconButton icon="star" pressedIcon="star-filled" label={starred() ? '取消收藏' : '收藏'} pressed={starred()} onPress={() => starred.update((v) => !v)} />
+      <IconButton icon="download" label="下载" tooltip="文件已过期，不能下载" disabled />
       <IconButton icon="refresh" label="刷新" loading />
       <IconButton icon="refresh" label="重新生成" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label="导出记录" dot />
@@ -77,15 +79,14 @@ xs 24 / sm 28（默认）/ md 32 / lg 36，宽 = 高，跟结构 token control-h
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre-ui'
+import { IconButton, joinText } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <IconButton size="xs" icon="download" label="下载" />
-      <IconButton size="sm" icon="download" label="下载" />
-      <IconButton size="md" icon="download" label="下载" />
-      <IconButton size="lg" icon="download" label="下载" />
+      <Each of={['2xs', 'xs', 'sm', 'md', 'lg'] as const}>
+        {(size) => <IconButton size={size()} icon="download" label={joinText(['下载', size()])} />}
+      </Each>
     </View>
   )
 }
@@ -102,7 +103,7 @@ import { IconButton, TEXT_SIZE } from 'nacre-ui'
 export function IconButtonSurfaces() {
   return (
     <View class="flex-row flex-wrap items-center gap-4">
-      <View class="flex-row items-center gap-1 h-7 pl-2.5 pr-1 rounded-md bg-primary">
+      <View class="flex-row items-center gap-1 p-0.5 pl-2.5 rounded-lg bg-primary">
         <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>记得邀请客户评价</Text>
         <IconButton surface="inverse" size="xs" icon="close" label="关闭" />
       </View>
@@ -140,9 +141,9 @@ export function IconButtonCustomIcon() {
   return (
     <View class="flex-row items-center gap-4">
       <IconButton icon={glyph} label="拨号盘" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <View class="flex-row items-center gap-1 h-7 pl-2.5 pr-1 rounded-md bg-primary">
-        <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>拨号盘</Text>
-        <IconButton surface="inverse" size="xs" icon={glyph} label="拨号盘" />
+      <View class="flex-row items-center gap-1 p-0.5 pl-2.5 rounded-lg bg-primary">
+        <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>通话中</Text>
+        <IconButton surface="inverse" size="xs" icon={glyph} label="通话中的拨号盘" />
       </View>
     </View>
   )
@@ -180,7 +181,8 @@ export function IconButtonShortcut() {
 
 - 读屏使用 label。桌面悬停显示操作名称和快捷键。tooltip 可以提供禁用原因等补充说明，传 null 可关闭提示。
 - pressed 写进读屏的按下态；传了 expanded 时同时报「已展开 / 已收起」。
-- disabled 与 loading 时不可点。
+- disabled 与 loading 时不可点；loading 读作 busy，键盘焦点留在按钮上。
+- 用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。
 
 ## 该用 / 不该用
 
@@ -207,21 +209,22 @@ export function IconButtonShortcut() {
 | `label` * | `string` | — | 读屏名称，也是桌面端默认的悬停提示。 |
 | `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 |
 | `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
-| `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） |
+| `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效） |
 | `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |
 | `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
-| `disabled` | `boolean` | — |  |
+| `disabled` | `boolean` | — | 不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip` |
 | `loading` | `boolean` | — | 进行中：图标换成转圈，不可再点（刷新） |
 | `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
-| `iconColor` | `ColorToken` | — |  |
+| `iconColor` | `ColorToken` | — | 图标的颜色，给了就一直是它；不给时跟着 `variant` 和按下状态走 |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
-| `testID` | `string` | — |  |
-| `dot` | `boolean` | — | 右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge |
+| `testID` | `string` | — | 测试用的标识 |
+| `dot` | `boolean` | — | 右上角 6pt 的提示点（有新结果待看，如导出完成），和图标隔一圈钮自己的底；`2xs` 上 4pt。不带数字，数字用 Badge |
 | `size` | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区 |
-| `focusable` | `boolean` | — | 不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮） |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
+| `focusable` | `boolean` | — | 给 false 就不进 Tab 顺序：工具栏里由方向键走的项、悬停才出现的钮 |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿到这个按钮的节点，用来把焦点交还给它 |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点 |
+| `onFocus` | `() => void` | — | 得到焦点时调用 |
+| `onBlur` | `() => void` | — | 失去焦点时调用 |
 | `variant` | `'ghost' \| 'primary' \| 'secondary' \| 'float'` | `'ghost'` | ghost 无底（默认）；primary 主色实底（发送）；secondary 浅灰实底；float 浮在内容上（图片两侧切换），不透明底 + 浮层投影 |
 | `round` | `boolean` | — | 圆形（输入区的 +、Copilot 发送），默认圆角方形 |
 | `class` | `string` | — | 根节点的布局类（外边距、self），不改颜色 |

@@ -18,9 +18,57 @@ test('手机导航文档只列一次，底部选择同步更新顶部标题', as
   expect(Math.abs(action.y + action.height - (tabs.y + tabs.height))).toBeLessThanOrEqual(1)
   expect(action.x).toBeGreaterThanOrEqual(tabs.x + tabs.width)
   expect(app.accessibility('id:touch-example-search')?.label).toBe('搜索')
+  // 未读数进读屏名
+  expect(app.accessibility('id:touch-example-chats')?.label).toBe('会话，3 条未读')
+  expect(app.accessibility('id:touch-example-me')?.label).toBe('我的')
   await app.press('id:touch-example-search')
   expect(app.shows('id:touch-example-title >> text:搜索')).toBe(true)
   expect(app.accessibility('id:touch-example-me')?.selected).toBe(true)
+})
+
+test('底部导航带圆钮：375 和 320 宽、两到四格都不重叠，每格不小于 44，圆钮靠右', async () => {
+  for (const width of [390, 375, 320]) {
+    const app = await open('./fixtures/touch-tab-bar.tsx', { platform: 'ios', width, height: 844 })
+    for (const n of [2, 3, 4]) {
+      const bar = app.layout(`id:bar-${n}`)!
+      const action = app.layout(`id:action-${n}`)!
+      expect(bar.x).toBeGreaterThanOrEqual(16)
+      expect(action.x - (bar.x + bar.width)).toBeGreaterThanOrEqual(4)
+      expect(action.x + action.width).toBeLessThanOrEqual(width - 16)
+      const cells = Array.from({ length: n }, (_, i) => app.layout(`id:tab-${n}-${i}`)!)
+      expect(Math.min(...cells.map((cell) => cell.width))).toBeGreaterThanOrEqual(44)
+      cells.slice(1).forEach((cell, i) => expect(cell.x).toBeGreaterThanOrEqual(cells[i].x + cells[i].width))
+    }
+    // 没有圆钮的胶囊仍居中
+    const alone = app.layout('id:bar-alone')!
+    expect(Math.abs(alone.x + alone.width / 2 - width / 2)).toBeLessThanOrEqual(1)
+  }
+})
+
+test('底部导航选中块对着当前格；禁用的格点了不切换', async () => {
+  const app = await open('./fixtures/touch-tab-bar.tsx', { platform: 'ios', width: 320, height: 844 })
+  const lens = app.layout('id:bar-4-lens')!
+  const first = app.layout('id:tab-4-0')!
+  expect(Math.abs(lens.width - first.width)).toBeLessThanOrEqual(0.5)
+  await app.press('id:tab-4-2')
+  expect(app.accessibility('id:tab-4-2')?.selected).toBe(true)
+  expect(app.accessibility('id:tab-4-3')?.disabled).toBe(true)
+  await app.press('id:tab-4-3').catch(() => {})
+  expect(app.accessibility('id:tab-4-2')?.selected).toBe(true)
+})
+
+test('底部导航选中块滑到一半时来了未读，停稳后还是原大；减少动态效果时一步到位，不放大', async () => {
+  for (const reducedMotion of [false, true]) {
+    const app = await open('./fixtures/touch-lens.tsx', { platform: 'android', width: 390, height: 300, reducedMotion })
+    const look = async () => {
+      await app.press('id:look')
+      await app.waitUntil(() => app.texts('id:lens').join('') !== '')
+      return app.texts('id:lens').join('')
+    }
+    await app.press('id:switch')
+    if (!reducedMotion) await app.wait(600)
+    expect(await look()).toBe('80.00 / 1.00')
+  }
 })
 
 for (const platform of ['ios', 'android'] as const) {
@@ -37,9 +85,11 @@ for (const platform of ['ios', 'android'] as const) {
     expect(app.shows('id:appearance-style >> text:自定义')).toBe(true)
     await app.press('id:appearance-close')
     await app.waitFor('id:touch-appearance', { state: 'gone' })
-    await app.press('id:home-resolution')
-    await app.waitFor('id:example-ProgressRingUsage')
-    expect(app.layout('id:example-ProgressRingUsage')!.y).toBeLessThan(app.layout('id:example-ColumnChartUsage')!.y)
+    await app.scroll('id:touch-home', 700)
+    await app.press('id:home-open-mix')
+    await app.waitFor('id:example-DonutUsage')
+    // 一种图一页：环形图这页里没有别的图
+    expect(app.shows('id:example-ColumnChartUsage')).toBe(false)
     await app.back()
     await app.waitFor('id:touch-home')
     await app.press('id:touch-tab-docs')
@@ -149,7 +199,7 @@ for (const platform of ['ios', 'android', 'macos'] as const) {
     await app.press('id:touch-go-button')
     expect(app.shows('id:example-ButtonSizes >> text:md 44')).toBe(true)
     await app.press('id:example-ButtonUsage >> text:保存')
-    expect(app.shows('id:example-ButtonUsage >> text:1')).toBe(true)
+    expect(app.shows('id:example-ButtonUsage >> text:已保存次数 1')).toBe(true)
     if (platform === 'macos') await shotOf(app, '.nsh/shots/touch-catalog-button.png')
     await app.press('id:example-ButtonUsage-tab')
     await app.waitFor('id:example-ButtonUsage-code')
@@ -158,9 +208,9 @@ for (const platform of ['ios', 'android', 'macos'] as const) {
     expect(app.layout('id:example-ButtonUsage-code-copy')!.height).toBeGreaterThanOrEqual(44)
     await app.press('id:example-ButtonUsage-tab')
     await app.waitFor('id:example-ButtonUsage-code', { state: 'gone' })
-    expect(app.shows('id:example-ButtonUsage >> text:1')).toBe(true)
+    expect(app.shows('id:example-ButtonUsage >> text:已保存次数 1')).toBe(true)
     await app.press('id:example-ButtonUsage >> text:保存')
-    expect(app.shows('id:example-ButtonUsage >> text:2')).toBe(true)
+    expect(app.shows('id:example-ButtonUsage >> text:已保存次数 2')).toBe(true)
     await app.back()
     await app.waitFor('id:touch-catalog-search')
     expect(app.value('id:touch-catalog-search')).toBe('Button')

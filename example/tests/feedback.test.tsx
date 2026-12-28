@@ -61,9 +61,12 @@ test('PanelLoading：挂上 300ms 内骨架透明，之后出现、不写「加�
   expect(app.shows('text:加载中…')).toBe(false)
   expect(app.accessibility('id:demo-panel-loading')?.busy).toBe(true)
   expect(app.accessibility('id:demo-panel-loading')?.label).toBe('加载中…')
+  const skeleton = app.layout('id:demo-panel-loading')!.height
   if (headless) clock.resume()
   await app.waitFor('id:demo-panel-loaded')
   expect(app.shows('id:demo-panel-loading')).toBe(false)
+  // 数据到了，下面的东西不跳
+  expect(Math.abs(app.layout('id:demo-panel-loaded')!.height - skeleton)).toBeLessThanOrEqual(4)
 })
 
 test('PanelLoading shape：detail 缺省 4 行字段，list 缺省 3 行，cards 按 count 画块且比列表行高', async () => {
@@ -93,7 +96,7 @@ test('EmptyState art：给了类型画插画、不画图标，插画在标题上
   expect(app.shows('id:demo-art-off-icon')).toBe(true)
 })
 
-test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成', async () => {
+test('RetryRow：重试时按钮报忙，失败行保留原位直到请求完成', async () => {
   const app = await openPage('empty-state')
   const row = 'id:demo-retry-row'
   const button = row + '-retry'
@@ -101,7 +104,7 @@ test('RetryRow：重试时按钮禁用，失败行保留原位直到请求完成
   expect(app.shows(row + ' >> text:加载失败')).toBe(true)
   const before = app.layout(row)!
   await app.press(button)
-  expect(app.enabled(button)).toBe(false)
+  expect(app.accessibility(button)?.busy).toBe(true)
   expect(app.layout(row)!.height).toBe(before.height)
   await app.waitFor('text:列表已更新')
   expect(app.shows(row)).toBe(false)
@@ -130,7 +133,7 @@ test('RetryRow 不给 onRetry：没有重试按钮，次要操作照样能按；
   expect(app.texts()).toContain('复制 1 次，重试 1 次')
 })
 
-test('LoadMore：加载中禁用，失败原位换成重试行，重试成功后追加并恢复按钮', async () => {
+test('LoadMore：加载中报忙，失败原位换成重试行，重试成功后追加并恢复按钮', async () => {
   const app = await openPage('empty-state')
   const button = 'id:demo-load-more'
   const failed = 'id:demo-load-more-failed'
@@ -138,7 +141,7 @@ test('LoadMore：加载中禁用，失败原位换成重试行，重试成功后
   expect(app.shows('text:记录 3')).toBe(true)
   expect(app.shows('text:记录 4')).toBe(false)
   await app.press(button)
-  expect(app.enabled(button)).toBe(false)
+  expect(app.accessibility(button)?.busy).toBe(true)
   await app.waitFor(failed)
   expect(app.shows(button)).toBe(false)
   expect(app.shows('text:记录 4')).toBe(false)
@@ -148,6 +151,33 @@ test('LoadMore：加载中禁用，失败原位换成重试行，重试成功后
   expect(app.shows(button)).toBe(true)
 })
 
+for (const kind of ['keep', 'reset']) {
+  test(`LoadMore：只用键盘也能接着重试、接着加载，焦点已经走开就不抢回来（重试时失败标记${kind === 'keep' ? '留着' : '先清掉'}）`, async () => {
+    const app = await open('./fixtures/load-more-focus.tsx', { platform: 'macos', width: 400, height: 300, storage: { case: kind } })
+    const count = (id: string) => app.texts(`id:${id}`).join('')
+    await app.waitFor('id:more')
+    await app.keyboard.press('tab')
+    await app.keyboard.press('tab')
+    await app.keyboard.press('enter')
+    // 第一次失败：按钮换成了「重试」，回车接着就是重试
+    await app.waitFor('id:more-failed-retry')
+    await app.wait(50)
+    await app.keyboard.press('enter')
+    expect(count('tries')).toBe('2')
+    // 第二次成功：换回「加载更多」，回车接着加载
+    await app.waitFor('id:more-failed', { state: 'gone' })
+    await app.waitUntil(() => app.accessibility('id:more')?.busy === false)
+    await app.wait(50)
+    await app.keyboard.press('enter')
+    expect(count('tries')).toBe('3')
+    // 第三次还没回来就走到后面那颗按钮上：失败了也留在那里
+    await app.keyboard.press('tab')
+    await app.waitFor('id:more-failed-retry')
+    await app.wait(50)
+    await app.keyboard.press('enter')
+    expect([count('tries'), count('away')]).toEqual(['3', '1'])
+  })
+}
 for (const width of [1440, 1280]) test(`Toast：窗口宽 ${width}，不带按钮的宽 356，带按钮的${width < 1440 ? '也是 356' : '按内容加宽、标题一行'}，两张都居中`, async () => {
   const app = await open('../App.tsx', { host: { params: { lang: 'en' } }, colorScheme: 'light', platform: 'macos', width, height: 900 })
   await app.waitFor('id:gallery-topbar')

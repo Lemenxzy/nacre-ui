@@ -4,35 +4,43 @@ import { joinText, uiText } from '../text'
 import { useWindowKeymap } from './Activity'
 import { ChartTooltip, DockedReadout } from './ChartReadout'
 import type { FocusHandlers } from './ChartReadout'
-import { CHART_WASH, chartColor, chartGrid, chartInk, createDrawIn, segments } from './chartKit'
-import type { ChartTone } from './chartKit'
+import { SurfaceToneContext, useSurfaceFill } from './cardSurface'
+import { CHART_WASH, LEGEND_LINE, chartGrid, chartInk, chartLine, chartSlop, createDrawIn, fillSurface, segments } from './chartKit'
+import type { ChartSeries, ChartTone } from './chartKit'
 import { diffOf, sumOf, xTicks } from './chartLayout'
 import { TRACK, along, createAlpha, createAlphas, createCursor, createMorph } from './chartMotion'
 import { createSeriesColors } from './chartPalette'
-import { AxisTag, ChartNote, SeriesLegend, ValueLabels, XAxisLabels, YAxisLabels, legendHeight } from './chartParts'
+import { AxisTag, ChartNote, SeriesLegend, SlotLabels, ValueLabels, XAxisLabels, YAxisLabels, legendHeight } from './chartParts'
 import type { SeriesLegendItem } from './chartParts'
 import { DOCK_GAP, dockHeight, planTip, tableCell, tipRoom } from './chartTip'
 import type { TipCell, TipRow } from './chartTip'
-import { PAD, misses, planCombo, planValueLabels, refitCombo } from './comboGeometry'
+import { PAD, misses, planCombo, planSlotLabels, planValueLabels, refitCombo } from './comboGeometry'
 import type { ComboInput, ComboPlan, ComboSide } from './comboGeometry'
 import { themedRadius } from './controlMetrics'
 import { EmptyState } from './EmptyState'
 import { useEscapeFirst } from './escapeFirst'
-import { FOCUS_RING } from './motion'
+import { FOCUS_OUTLINE } from './motion'
 import { DURATION, TRANSITION } from './motionTokens'
 
 export type ComboSeries = {
   /** 稳定的键：显隐、颜色、换数据时的变形都按它认 */
   key: string
+  /** 名称，写在图例和读数里，读屏也说 */
   label: string
   /** 与 labels 一一对应；null 是这一格没有数据：线在这里断开，读数写「暂无数据」 */
   values: readonly (number | null)[]
+  /** 画成柱、折线还是面积。柱从 0 起 */
   mark: 'bar' | 'line' | 'area'
-  /** 读哪根纵轴，默认左轴 */
+  /**
+   * 读哪根纵轴
+   * @default 'left'
+   */
   axis?: ComboSide
-  /** 默认：只有一个系列用品牌色，多个按默认色依次取 */
+  /** 语义色。颜色都不给时：只有一个系列用品牌色，多个按默认系列色依次取 */
   tone?: ChartTone
-  /** 报表作者选的任意颜色，优先于 tone */
+  /** 并列的几个用第几个系列色；给了就不看 tone */
+  series?: ChartSeries
+  /** 报表作者选的任意颜色，优先于 tone、series */
   color?: string
   /** 同期的值，与 labels 一一对应：读数里写出多了还是少了多少，名称由 compareLabel 给 */
   compare?: readonly (number | null)[]
@@ -47,51 +55,85 @@ export type ComboAxis = {
   max?: number
   /** 数值怎么写，刻度、读数、图上的数值都用它；给了就不再自动加单位 */
   format?: (value: number) => string
+  /** 只管刻度怎么写（「1k」），读数和图上的数值不变；不给就同 format */
+  tick?: (value: number) => string
 }
 
 export type ComboReference = {
+  /** 稳定的键 */
   key: string
+  /** 名称，和数值一起写在线右边的牌子上 */
   label: string
+  /** 线画在哪个数值，单位同它那根轴 */
   value: number
+  /**
+   * 读哪根纵轴
+   * @default 'left'
+   */
   axis?: ComboSide
   /** 数据应当在线上方（满意度）还是下方（等待时长）；没达标的点画环、柱换警示色 */
   goal: 'above' | 'below'
   /** 只管某一个系列；默认管这根轴上的全部系列 */
   series?: string
-  /** 线的颜色，默认中性 */
+  /**
+   * 线的颜色
+   * @default 'neutral'
+   */
   tone?: ChartTone
   /** 没达标的一侧铺一层很淡的底 */
   zone?: boolean
+  /** 线旁边牌子上的字；不给或给空字符串就写名称和数值，双轴又只有一条线时只写数值 */
+  tag?: string
 }
 
 export type ComboChartProps = {
   /** 横轴每一格的标签 */
   labels: readonly string[]
+  /** 各个系列，图例、读数、并排的柱都按这个顺序 */
   series: readonly ComboSeries[]
+  /** 左边的纵轴，柱都读它：单位、上限、数值写法 */
   left?: ComboAxis
   /** 第二根纵轴：只在逐格对照两种单位时用，柱读左轴、折线读右轴 */
   right?: ComboAxis
+  /** 参考线：目标、上限。没达标的数据跟着标出来 */
   references?: readonly ComboReference[]
   /** 柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数 */
   stacked?: boolean
-  /** 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标。默认 key */
+  /**
+   * 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标
+   * @default 'key'
+   */
   valueLabels?: 'key' | 'all' | 'none'
+  /**
+   * 没指着图时看的是哪一格（「现在」、播放到的那一格）：底色停在这里，横轴上的字加粗，key 只写这一格的数值，挤不下的不写，图下方的读数也写它。
+   * 指着别的格时先看那一格，移开后回来。越界就当没给
+   */
+  current?: number
+  /**
+   * 读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到
+   * @default 'auto'
+   */
+  readout?: 'auto' | 'dock' | 'none'
+  /** 纵轴写几个刻度，0 也算（5 就是 0、50、100、150、200），两根轴一样多；有负数时是大约，图矮得放不下时少写几个。不给就按高度取 3–6 个 */
+  tickCount?: number
   /** 读数的标题，例如「12:00–13:00」；默认同横轴标签 */
   slotLabel?: (index: number) => string
   /** compare 是哪一期：「上周同期」 */
   compareLabel?: string
   /** 图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算 */
   legend?: boolean
+  /** 图的名称，只给读屏 */
   accessibilityLabel: string
   /** 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null */
   onActiveChange?: (index: number | null) => void
   /** 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 */
   class?: string
+  /** 根节点的测试标识 */
   testID?: string
 }
 
-/** 图例和图之间 */
-const GAP = 8
+/** 图例和图之间：图例最后一行往下伸的点击区也留在这里面 */
+const GAP = Math.max(8, chartSlop(LEGEND_LINE).bottom)
 /** 画布比绘图区四周多出这么多：贴边的点和线头不被裁掉半个 */
 const EDGE = 6
 /** 悬停点连同描边的直径 */
@@ -104,14 +146,14 @@ const ZONE = 0.06
 const DASH = [[6, 2], [4, 4], [2, 3]]
 /** 没达标的一摞，外沿那道警示色多高 */
 const CAP = 3
-/** 有正有负的一摞，标合计的那道线：粗细，上下各一圈卡底，两头比柱宽出多少 */
+/** 有正有负的一摞，标合计的那道线：粗细，上下各一圈所在的底，两头比柱宽出多少 */
 const NET = { size: 2, halo: 1, over: 3 }
 /** 有负数时 0 那条线比网格重一档 */
 const ZERO = 0.4
 
 /** 不写 -0 */
 const number = (value: number) => (Math.round(value * 100) / 100 || 0).toLocaleString()
-const tickText = (axis: ComboAxis | undefined, value: number) => axis?.format?.(value) ?? (axis?.unit === '%' ? `${number(value)}%` : number(value))
+const shortText = (axis: ComboAxis | undefined, value: number) => axis?.format?.(value) ?? (axis?.unit === '%' ? `${number(value)}%` : number(value))
 const valueText = (axis: ComboAxis | undefined, value: number) =>
   axis?.format?.(value) ?? (axis?.unit === '%' ? `${number(value)}%` : axis?.unit ? `${number(value)} ${axis.unit}` : number(value))
 /** 两个百分比之差是百分点，不是百分比 */
@@ -125,6 +167,7 @@ const gapText = (axis: ComboAxis | undefined, value: number) => (axis?.unit === 
  */
 export function ComboChart(props: ComboChartProps) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
+  const surface = SurfaceToneContext()
   // 调用方常把 .map(…) 和对象直接写在属性上，每读一次就重算一遍；这里只算一次
   const names = computed(() => props.labels)
   const leftAxis = computed(() => props.left)
@@ -200,7 +243,7 @@ export function ComboChart(props: ComboChartProps) {
   })
   /** 从正在看的那一格走，不管它是指针还是方向键选的；还没看着哪一格时，往右从头、往左从尾 */
   const step = (to: 'left' | 'right' | 'home' | 'end') => {
-    const [i, last] = [current(), count() - 1]
+    const [i, last] = [look(), count() - 1]
     if (last < 0 || !hasShown()) return
     const next = { left: i === null ? last : Math.max(0, i - 1), right: i === null ? 0 : Math.min(last, i + 1), home: 0, end: last }[to]
     pointerX.set(null)
@@ -227,27 +270,30 @@ export function ComboChart(props: ComboChartProps) {
   })
 
   const tagText = (r: ComboReference) => {
-    const value = tickText(axisOf(r.axis), r.value)
+    if (r.tag) return r.tag
+    const value = shortText(axisOf(r.axis), r.value)
     return rightAxis() && references().length === 1 ? value : `${r.label} ${value}`
   }
   const inputFor = (w: number, h: number): ComboInput => ({
     count: count(),
     series: series().map((s) => ({ key: s.key, mark: s.mark, axis: s.side, values: s.points, visible: visible(s.key) })),
     stacked: stacked(),
-    left: { max: leftAxis()?.max, text: (v) => tickText(leftAxis(), v) },
-    right: rightAxis() && { max: rightAxis()?.max, text: (v) => tickText(rightAxis(), v) },
+    left: { max: leftAxis()?.max, text: (v) => shortText(leftAxis(), v), tick: leftAxis()?.tick },
+    right: rightAxis() && { max: rightAxis()?.max, text: (v) => shortText(rightAxis(), v), tick: rightAxis()?.tick },
     references: references().map((r) => ({ key: r.key, value: r.value, axis: sideOf(r.axis), goal: r.goal, series: r.series, tag: tagText(r) })),
     valueLabels: props.valueLabels ?? 'key',
+    tickCount: props.tickCount,
     gapText: uiText('ui.chart.gap'),
     box: { w, h },
   })
 
   // ——— 动效 ———
   const colorFor = createSeriesColors(series)
-  const colors = computed(() => new Map(series().map((s) => [s.key, colorFor(s.key)])))
+  // 指定了语义色的线走 chartLine：陪衬的灰线旁边不一定有字，也要对底 ≥ 3∶1（组件标准 4.11）
+  const drawn = (s: Series) => (s.mark !== 'bar' && !s.color && (s.tone !== undefined || s.series !== undefined) ? chartLine(s) : colorFor(s.key))
+  const colors = computed(() => new Map(series().map((s) => [s.key, drawn(s)])))
   const colorOf = (key: string) => colors().get(key) ?? chartInk('chart-neutral')
-  const refColor = (r: ComboReference) => (r.tone && r.tone !== 'neutral' ? chartColor(r.tone) : chartInk('muted-foreground'))
-  const cursor = createCursor(current)
+  const refColor = (r: ComboReference) => (r.tone && r.tone !== 'neutral' ? chartLine({ tone: r.tone }) : chartInk('muted-foreground'))
 
   // ——— 读数 ———
   const sharing = (s: Series) => series().filter((x) => x.side === s.side).length > 1
@@ -335,7 +381,7 @@ export function ComboChart(props: ComboChartProps) {
     return tableCell(cellOf(i, rowsAt(i, series(), shown()).map((r) => ({ ...r, off: !visible(r.key) }))))
   }
   const spoken = () => {
-    const i = current()
+    const i = look()
     if (i === null) return ''
     const versus = props.compareLabel ?? uiText('ui.chart.compare')
     const change = (d: NonNullable<TipRow['delta']>) =>
@@ -389,16 +435,31 @@ export function ComboChart(props: ComboChartProps) {
     const slots = names().map((_, i) => i)
     const g = whole()
     const room = tipRoom(slots.map((i) => anchorOf(g, i, g.fullW)), root().w ? boundsOf(g) : { w: 0, left: 0, right: 0 })
-    return planTip(slots.map((i) => cellOf(i, rowsAt(i, series()))), room, { w: root().w, h: heights().full }, heights().tall)
+    return planTip(slots.map((i) => cellOf(i, rowsAt(i, series()))), room, { w: root().w, h: heights().full }, heights().tall, props.readout)
   })
 
-  const docked = () => tip().mode !== 'float'
+  const docked = () => tip().mode === 'dock' || tip().mode === 'table'
   const box = computed(() => ({ w: body().w, h: Math.max(0, body().h - (docked() ? dockHeight(tip()) + DOCK_GAP : 0)) }))
   const input = computed(() => inputFor(box().w, box().h))
   const p = computed(() => (box().w === root().w && box().h === heights().full ? whole() : planCombo(input())))
-  const labels = computed(() => planValueLabels(input(), p()))
+  /** 调用方给的当前那一格；没给、越界都是 null */
+  const rest = computed(() => {
+    const i = props.current
+    return i !== undefined && Number.isInteger(i) && i >= 0 && i < count() ? i : null
+  })
+  /** 图上标着哪一格：没指着时是调用方给的那一格 */
+  const look = computed(() => current() ?? (hasShown() && p().ready ? rest() : null))
+  /** 图上的光标（底色、线上的点、图下方的读数），和跟着指针的读数框：停在 current 那一格时框不出来 */
+  const cursor = createCursor(look)
+  const pointing = createCursor(current)
+  /** 有当前那一格时只写正在看的格，否则标最高、最低和最新 */
+  const single = () => rest() !== null && props.valueLabels !== 'all'
+  const labels = computed(() => (single() ? [] : planValueLabels(input(), p(), rest() ?? undefined)))
+  const slotLabels = computed(() => (single() ? planSlotLabels(input(), p(), look() ?? -1) : []))
+  const covered = () => tip().mode === 'float' && reading()
+  const frame = () => (p().ready ? p().frame : '')
   // 首尾的字可以伸到两侧轴字下面，间距才匀
-  const xLabels = computed(() => (p().ready ? xTicks(names(), p().cx, -p().gutterL, p().w + p().gutterR) : []))
+  const xLabels = computed(() => (p().ready ? xTicks(names(), p().cx, -p().gutterL, p().w + p().gutterR, rest() === null ? undefined : look() ?? undefined) : []))
 
   const morph = createMorph(() => p().shape, refitCombo)
   const drawIn = createDrawIn()
@@ -418,7 +479,8 @@ export function ComboChart(props: ComboChartProps) {
     if (!g.ready || !morph.ready()) return
     const { w, h } = g
     const n = count()
-    const radius = themedRadius(3)
+    // 柱子很窄时圆角收到半个柱宽
+    const radius = Math.min(themedRadius(4), g.barW / 2)
     const alert = chartInk('destructive')
     /** 朝上的柱圆顶，朝下的圆底 */
     const ends = (sign: number) => (sign < 0 ? [0, 0, radius, radius] : [radius, radius, 0, 0])
@@ -487,8 +549,13 @@ export function ComboChart(props: ComboChartProps) {
         c.globalAlpha = netAlpha(String(i))
         for (const halo of [NET.halo, 0]) {
           const [wide, tall] = [g.barW + (NET.over + halo) * 2, NET.size + halo * 2]
-          c.fillStyle = chartInk(halo ? 'card' : 'foreground')
-          c.fillRect(g.cx(i) - wide / 2, morph.at(g.netAt + i, (v) => v - tall / 2), wide, tall)
+          const bar = () => c.fillRect(g.cx(i) - wide / 2, morph.at(g.netAt + i, (v) => v - tall / 2), wide, tall)
+          if (halo) {
+            fillSurface(c, surface, bar)
+            continue
+          }
+          c.fillStyle = chartInk('foreground')
+          bar()
         }
       }
     if (!g.lines.length) return
@@ -527,9 +594,12 @@ export function ComboChart(props: ComboChartProps) {
       c.globalAlpha = lineAlpha(g.lines[d.si].key)
       c.beginPath()
       c.arc(g.cx(d.i), at(d.si, d.i), ring ? 3 : 3.25, 0, Math.PI * 2)
-      c.fillStyle = ring ? chartInk('card') : colorOf(g.lines[d.si].key)
-      c.fill()
-      if (!ring) continue
+      if (!ring) {
+        c.fillStyle = colorOf(g.lines[d.si].key)
+        c.fill()
+        continue
+      }
+      fillSurface(c, surface)
       c.strokeStyle = alert
       c.lineWidth = 1.5
       c.stroke()
@@ -544,6 +614,8 @@ export function ComboChart(props: ComboChartProps) {
   const stops = computed(() => (p().ready ? names().map((_, i) => (TRACK * p().cx(i)) / p().w) : []))
   const slide = (x: (i: number) => number) => along(spot, stops(), stops().map((_, i) => x(i)))
   const bandX = () => slide((i) => Math.round((p().gutterL + p().cx(i) - bandW() / 2) * 2) / 2)
+  /** 没达标的点：光标停上去仍是红圈 */
+  const rings = computed(() => new Set(p().dots.flatMap((d) => (d.kind === 'ring' ? [`${d.si} ${d.i}`] : []))))
   const dotX = () => slide((i) => p().gutterL + p().cx(i) - DOT / 2)
   const dotY = (si: number) => morph.follow(spot, stops(), (coords) => stops().map((_, i) => PAD.top + (coords[p().lineAt + si * count() + i] ?? 0) - DOT / 2))
 
@@ -587,7 +659,9 @@ export function ComboChart(props: ComboChartProps) {
                 }}
               </Each>
               <View class="absolute" style={{ left: p().gutterL, top: PAD.top, width: p().w, height: p().h, pointerEvents: 'none' }}>
-                <ValueLabels testID={props.testID} labels={labels} hidden={() => cursor.active() && !docked()} frame={() => (p().ready ? p().frame : '')} />
+                <If when={single()} else={<ValueLabels testID={props.testID} labels={labels} hidden={covered} frame={frame} />}>
+                  {() => <SlotLabels testID={props.testID} labels={slotLabels} hidden={covered} frame={frame} />}
+                </If>
               </View>
               <Each of={p().lines} key={(s) => s.key}>
                 {(s, si) => (
@@ -597,6 +671,7 @@ export function ComboChart(props: ComboChartProps) {
                     opacity={cursor.opacity}
                     x={dotX}
                     y={() => dotY(si())}
+                    missed={() => rings().has(`${si()} ${slot()}`)}
                     on={() => s().visible && count() > 0 && (s().values[slot()] ?? null) !== null}
                   />
                 )}
@@ -624,7 +699,7 @@ export function ComboChart(props: ComboChartProps) {
           {() => (
             <>
               <DockedReadout testID={id('readout')} legendID={id('legend')} plan={tip} cursor={cursor} count={count} cell={cellAt} onToggle={showLegend() && toggles() ? toggle : undefined} rowKeys={stepKeys} />
-              <ChartTooltip testID={id('tooltip')} plan={tip} cursor={cursor} count={count} cell={cellAt} anchor={(i) => anchorOf(p(), i, p().groupW)} pointerY={pointerY} bounds={() => ({ ...boundsOf(p()), h: box().h })} />
+              <ChartTooltip testID={id('tooltip')} plan={tip} cursor={pointing} count={count} cell={cellAt} anchor={(i) => anchorOf(p(), i, p().groupW)} pointerY={pointerY} bounds={() => ({ ...boundsOf(p()), h: box().h })} />
             </>
           )}
         </If>
@@ -648,7 +723,7 @@ function PlotArea(props: {
   return (
     <View
       testID={props.testID}
-      class={`absolute rounded-(--r-detail-sm) ${FOCUS_RING}`}
+      class={`absolute rounded-(--r-detail-sm) ${FOCUS_OUTLINE}`}
       style={props.style}
       accessible
       role="image"
@@ -665,14 +740,22 @@ function PlotArea(props: {
   )
 }
 
-/** 一条线上的悬停点：跟着光标和这条线走，这一格缺数据或系列关掉时淡掉 */
-function CursorDot(props: { testID?: string; color: () => string; opacity: AnimatedNode; x: () => AnimatedNode; y: () => AnimatedNode; on: () => boolean }) {
+/** 一条线上的悬停点：跟着光标和这条线走，没达标的格画成红圈，这一格缺数据或系列关掉时淡掉 */
+function CursorDot(props: { testID?: string; color: () => string; opacity: AnimatedNode; x: () => AnimatedNode; y: () => AnimatedNode; on: () => boolean; missed: () => boolean }) {
   const on = createAlpha(() => props.on(), DURATION.micro)
+  const surfaceFill = useSurfaceFill()
+  /** 平时留一圈底，红圈画满 */
+  const size = () => (props.missed() ? DOT : DOT - 4)
   return (
     <View
-      testID={props.testID}
-      class="absolute left-0 top-0 rounded-full border-2 border-card"
-      style={{ width: DOT, height: DOT, backgroundColor: props.color(), opacity: props.opacity.mul(on), transform: [{ translateX: props.x() }, { translateY: props.y() }], pointerEvents: 'none' }}
-    />
+      class="absolute left-0 top-0 rounded-full items-center justify-center"
+      style={{ ...surfaceFill(), width: DOT, height: DOT, opacity: props.opacity.mul(on), transform: [{ translateX: props.x() }, { translateY: props.y() }], pointerEvents: 'none' }}
+    >
+      <View
+        testID={props.testID}
+        class={`rounded-full border-destructive ${TRANSITION.color}`}
+        style={{ width: size(), height: size(), borderWidth: props.missed() ? 2 : 0, backgroundColor: props.missed() ? undefined : props.color() }}
+      />
+    </View>
   )
 }

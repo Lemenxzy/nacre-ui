@@ -14,9 +14,9 @@
 
 ## 基础
 
-- [图标 Icon (IconBadge)](md/icon.md): 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
+- [图标 Icon (StatusIcon, StatusText, IconBadge)](md/icon.md): 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。出错、警告、成功、说明这类状态用 StatusIcon，图标加一句话用 StatusText，不自己挑图标。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
 - [AI 图标 AiMark](md/ai-mark.md): 七个点组成的图标，专门表示 AI。静止时是中性色的六角；思考、查资料、输出时变换队形并带颜色；完成拼成对勾，失败拼成叉。
-- [动效 (ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText)](md/motion.md): 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时都不播或只淡化。
+- [动效 (ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText)](md/motion.md): 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时去掉位移和缩放，只留 80ms 的淡入淡出。
 
 ## 操作
 
@@ -34,31 +34,42 @@
 - [固定文字 FixedTextField](md/fixed-text-field.md): 一句话里夹一段用户改不了、也删不掉的文字，前后随便写，比如「您可以点击 转人工 联系客服」。外框、聚焦、出错、字数和 TextField 同一套。
 - [搜索框 SearchField](md/search-field.md): 放大镜 + 输入 + 有字时的清除钮。只给 onChange 是即时过滤；给 onCommit 是提交式（回车、清空时提交，走服务端）。需要在几个字段间切换时，参见筛选栏的 KeywordSearch。
 - [表单字段 Field (FormActions)](md/field.md): 标签、必填星号、说明、错误文字的统一容器，全应用的表单只用它排。竖排用在对话框与右栏，横排用在设置页。
-- [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。
+- [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。所在的宽放不下全部选项时，整条换成同一档的下拉。
 - [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 - [级联 Cascader (TouchCascader, TouchCascaderSheet)](md/cascader.md): 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
 - [单选 Radio (RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 - [开关 Switch](md/switch.md): 立即生效的二选一设置；要点保存才生效的用勾选。默认轨道在桌面为 32 × 18，手机为 64 × 28。轨道与滑块跟随 sm 档的高度和圆角，手机按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。
 - [滑条 Slider](md/slider.md): 在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。
-- [时间输入 TimeField](md/time-field.md): 以 24 小时制分段编辑小时和分钟。用于免打扰时段和日期筛选。
+- [时间输入 TimeField](md/time-field.md): 以 24 小时制分段编辑小时和分钟，可以先空着。用于免打扰时段、上下班时间和日期筛选。
 
 ## 展示
 
 - [通话表头 CallPanelHeader](md/call-panel-header.md): 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
-- [行内动作 InlineAction (InlineLink)](md/inline-action.md): 行内操作用 InlineAction；正文里指向地址的文字用 InlineLink。
-- [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。按下降到 80% 透明度不缩放，焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。
+- [行内动作 InlineAction (InlineLink, LinkedText)](md/inline-action.md): 行内操作用 InlineAction；指向地址的文字用 InlineLink。两种都没有底，悬停和按下只变字。
+- [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。悬停盖一层中间灰、里侧描一道细边，按下再深一档（手机只有按下），都不缩放；焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。选中和焦点只裁掉画面的边，画面不缩放。
 - [媒体查看器 MediaViewer](md/media-viewer.md): 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
 - [标签 Tag (ToneDot)](md/tag.md): 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
-- [徽标 Badge](md/badge.md): 未读与待处理的计数：0 不显示，超过 99 显示 99+；dot 支持 8pt 提醒点和 6pt 录音或通话状态点。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。
+- [徽标 Badge](md/badge.md): 未读与待处理的计数：0 不显示，超过 99 显示 99+；也能换成一个圆点，只说有没有，不说几件。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。
 - [在线状态 (PresenceDot, Pill)](md/presence.md): 坐席的在线 / 小休 / 离线：PresenceDot 是 8pt 圆点（可叠在头像上），Pill 是圆点 + 文字的胶囊；不带状态的 Pill 是纯文字的分组、技能标签。
 - [头像 Avatar (AvatarCropper)](md/avatar.md): 代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。
 - [指标卡 StatCard (StatCardGroup, StatStrip)](md/stat-card.md): 看板上的一项指标：标题、数值、环比、分隔线下的副指标；可点可选中（点卡切换趋势图的指标）。放在 plane 上。
-- [图表 Charts (ColumnChart, LineChart, ComboChart, BarList, DonutChart, ChartLegend, Sparkline, ProgressRing, ChartFrame)](md/charts.md): 看板和报表里的图。ColumnChart 柱图、LineChart 折线 / 面积图看一个量随时间的变化；ComboChart 是报表用的组合图，柱、折线、堆叠、双轴、参考线和图上的数值都在里面。BarList 横条与 DonutChart 环形图（配 ChartLegend 图例）看各类占比，Sparkline 是指标旁的迷你趋势线，ProgressRing 是一个比例。ChartFrame 包在图外面，加载、没数据、出错、未就绪时占同一块地方。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
 - [描述列表 DescriptionList (DescriptionItem, CopyButton, RevealableValue, CopyText)](md/description-list.md): 只读的 label / value 行：右栏客户资料、工单详情、通话信息、合并预览。标签列定宽灰字，值 12pt 可折行，可带复制钮；空值显示占位。不是表单字段，可编辑的用 Field。
 - [时间轴 Timeline](md/timeline.md): 一列按时间排的节点：工单处理记录、通话的各个阶段。只管圆点与连线（末项无连线、当前节点外加同色细环），正文由调用方给；顺序（最新在顶还是在底）由调用方排。orientation="horizontal" 排成从左到右的步骤条（开户、转仓进度）。
-- [高亮 Highlight](md/highlight.md): 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}，开启 showFullText 后仅在截断时悬停显示全文。
+- [高亮 Highlight](md/highlight.md): 命中关键词的文字用品牌色和 500 字重。默认单行，摘要可用 lines={2}；截断时悬停显示全文，外面已经有提示的给 showFullText={false}。
 - [键帽 Kbd](md/kbd.md): 在提示、帮助与空态里显示快捷键：高 16、最小宽 16 的细边键帽。图标钮与菜单项的快捷键用它们自己的 shortcut，不要手拼。
 - [分隔圆点 SeparatedText (SeparatorDot)](md/separator-dot.md): 把几段文字（人、时间、状态）连成一行，段与段之间画一个实心小圆点。圆点是组件库绘制的矢量图形，不用中点字符：字符的高低、粗细、两侧留白随字体和语言变，圆点在每种语言里都一样。
+
+## 图表
+
+- [图表总览 (createSeriesColors, chartPalette)](md/charts.md): 看板和报表里该用哪一种图，几张图怎么共用一套颜色。每一种图有自己的一页：柱图、折线图、组合图、环形图、横条、迷你趋势线、进度环，加载和没数据时外面包一层图表状态。颜色、圆角和间距取自主题。密度改变默认线宽和环形尺寸，显式指定的尺寸保持不变。开启减少动态效果后直接显示完整图表。
+- [柱图 ColumnChart](md/column-chart.md): 一个量按时间或类别比大小，例如每小时的会话量、近 30 天的接待数。每格一条淡色底轨，柱子按量升起，current 标出当前这一格。
+- [折线图 LineChart](md/line-chart.md): 看一个量连续的走势，也可以和上一期比。area 在线下铺一层淡色；还没到的时间给 null，线在那里停住。
+- [组合图 ComboChart](md/combo-chart.md): 报表用的组合图：柱、折线、堆叠、双轴、参考线和图上的数值都在里面。指针、方向键和读屏都能逐格查看全部系列，图例可以显示或隐藏一个系列。
+- [环形图 DonutChart (ChartLegend)](md/donut-chart.md): 几类各占多少，圆心放总数。旁边配 ChartLegend 图例，或者用 labels 把名称和占比写在环外；可以指向、点击，也能和旁边的列表联动。
+- [横条 BarList](md/bar-list.md): 一类一行的横条，用来看分布、比排名，名称长也放得下。给 target 会画一条贯穿全部行的目标线，没达标的行换警示色。
+- [迷你趋势线 Sparkline](md/sparkline.md): 放在数字旁边的一小段走势，没有坐标轴，末尾一个点是最新值。给 labels 后可以指着看每一点的时间和数值。
+- [进度环 ProgressRing](md/progress-ring.md): 一个比例，例如解决率、目标完成度。大环圆心写百分比，小环放在文字旁边。
+- [图表状态 ChartFrame](md/chart-frame.md): 包在任何一种图外面，加载、没数据、出错、未就绪时占同一块地方，页面不跳。
 
 ## 布局与容器
 
@@ -70,21 +81,21 @@
 - [滚动区 ScrollArea](md/scroll-area.md): 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
 - [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
 - [记录条 RecordDisclosure (joinRecordParts)](md/record-disclosure.md): 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
-- [栏头 PaneHeader (TitleSelect, PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 13，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
+- [栏头 PaneHeader (TitleSelect, PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 16，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
 ## 列表与查询
 
 - [左滑行 SwipeRow (closeSwipeRows)](md/touch-swipe-row.md): 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
 - [列表 List (ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
-- [筛选栏与条件 FilterBar / FilterChip (KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 记录页用 FilterBar 的 collapsed 模式按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
+- [筛选栏与条件 FilterBar / FilterChip (KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 记录页用 FilterBar 的 collapsed 外观按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 - [查询表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu)](md/table.md): 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 
 ## 导航
 
-- [侧栏状态入口 SidebarStatusEntry](md/sidebar-status-entry.md): 侧栏里带状态的入口（电话）：展开时与导航项同形的 36 高一行，行尾是状态文字与一个常驻操作；收起时 36 见方图标叠状态点。按下原地长出 GrowMenu。
+- [侧栏状态入口 SidebarStatusEntry](md/sidebar-status-entry.md): 侧栏里带状态的入口（电话）。展开时和导航项同形，高 32，行尾是状态文字和一个常驻操作；收起时只剩图标，右下角叠状态点。按下从原地长出 GrowMenu。
 - [页签 Tabs (TabPanel)](md/tabs.md): 用受控的 value 和 onChange 在内容页之间切换。默认 underline 用文字和 2pt 下划线标记当前分区，桌面放不下的项收进「更多」。variant="pill" 是无分隔线的胶囊文字页签，给二级视图。variant="rail" 用图标切换检查器面板，支持收起与紧凑横排。
-- [标题栏与底部导航 (TouchNavigationBar, TouchTabBar, TouchTabBarAction)](md/touch-navigation.md): 手机一级页面使用 TouchNavigationBar 显示当前标题，使用 TouchTabBar 在底部切换目的地，TouchTabBarAction 是 tab 栏右侧单独的一颗圆钮（如搜索）。底部导航为安全区留白，支持显示未读计数。
-- [侧栏 Sidebar (SidebarGroup, SidebarItem, SidebarAccount, FocusRegion)](md/sidebar.md): 应用主导航（ADR 0028，macOS 26）：Sidebar 是浮起的侧栏卡（离窗口左、上、下各 8，展开 224 / 收起成 48 的图标栏；给了 onResize 才可拖宽），SidebarGroup 分组、可折叠（给 icon 时子页挂在点线导轨下），SidebarItem 是导航项（行高 32、图标 16，可以不带图标，当前项中性底 + 500 字重）。SidebarAccount 是侧栏卡底部的账号入口（头像 24、中心与导航图标同一竖线）。
+- [标题栏与底部导航 (TouchNavigationBar, TouchTabBar, TouchTabBarAction)](md/touch-navigation.md): 手机一级页面用 TouchNavigationBar 显示当前标题，用 TouchTabBar 在底部切换目的地，右侧单独的圆钮（如搜索）给它的 action。底部导航为安全区留白，支持显示未读计数。
+- [侧栏 Sidebar (SidebarGroup, SidebarItem, SidebarAccount, FocusRegion)](md/sidebar.md): 应用的导航（ADR 0029）。Sidebar 有四种样子：default 是内容卡里的一栏，宽 224；collapsed 是同一栏收成一列图标，宽 48；hidden 是整栏收起；rail 是应用的全局图标栏，宽 64，坐在窗口底色上。SidebarGroup 分组，可以开合；SidebarItem 是导航项，高 32、图标 16，也可以不带图标；SidebarAccount 是最底下的账号入口。
 
 ## 菜单
 
@@ -95,15 +106,15 @@
 
 - [浮层 Popover (ConfirmPopover, HoverPreview, FloatingLayer)](md/popover.md): 有触发按钮的表单或日历用 Popover，悬停预览用 HoverPreview。选区旁的操作和停靠在窗口边缘的面板用 FloatingLayer，关闭时机由调用方控制。
 - [对话框 Dialog (DialogPanel, OverlayScope)](md/dialog.md): 要用户做决定或填一段表单时打断当前操作。居中卡片 + 遮罩；标题、说明、可滚动正文、底部按钮行。
-- [抽屉 Drawer (DrawerHeader)](md/drawer.md): 浮在页面右侧的详情面：不压暗、不改页面宽度，左缘可拖宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
+- [抽屉 Drawer (DrawerHeader)](md/drawer.md): 浮在页面右侧的详情面：不压暗、不改页面宽度，给了 onWidthChange 就能从左缘改宽。多级时由调用方把新的一层叠在同一块面里，DrawerHeader 显示「返回 上一层」。
 - [底部面板 TouchSheet (TouchSheetFrame, TouchPageSheet, TouchSearchField, TouchTrigger)](md/touch-sheet.md): 在手机底部展开一块临时操作区域。标题和搜索框固定在顶部，结果列表可滚动，选项行和底部安全区共用面板材质，行间用内缩细线分隔。
 
 ## 反馈
 
-- [通知 Toast (ToastHost)](md/toast.md): 操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 3 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。
-- [提示条 Alert](md/alert.md): 放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，可带操作按钮、可关闭；不浮起、不自动消失。
-- [提示 Tooltip (HelpTip, TooltipLabel)](md/tooltip.md): 悬停或键盘聚焦时的一句说明。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
-- [骨架 Skeleton (SkeletonRows)](md/skeleton.md): 首屏加载的占位块（muted 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。
+- [通知 Toast (ToastHost, ToastLayer)](md/toast.md): 操作结果与错误的轻提示，不打断操作：任何地方调 toast.show({ tone, message, … }) 弹出，应用根上挂一次 <ToastHost /> 负责画（窗口顶部居中，宽 356，带动作按钮的在 1440 及以上宽的窗口里按内容加宽，最多 480；最多叠 3 条，默认停 4 秒，错误与带动作的停 10 秒，悬停或键盘焦点在里面时暂停计时）。手机端换一套规则：success 默认不弹（结果在界面上看不出来的传 essential: true 才弹，画成状态栏下的胶囊、停 2 秒）；destructive / warning 是常驻横幅，不计时，手动关闭或被同 key 替换。
+- [提示条 Alert](md/alert.md): 放在内容流里、一直在的状态说明：加载失败、结果被截断、未匹配到客户、负责人冲突、邀评提示。淡语气底 + 图标 + 文字，语气只染底和图标，字是中性色；可带操作按钮、可关闭；不浮起、不自动消失。
+- [提示 Tooltip (HelpTip, TooltipLabel)](md/tooltip.md): 悬停时的一句说明；键盘走到时，macOS 上不出（和系统自己的提示一样），Windows、Linux 和网页上也出。Button / IconButton 直接给 tooltip（与 shortcut）；其他元素用 textTooltip(文字, 位置, 快捷键) 包成提示气泡挂到 tooltip 上；字段口径用 HelpTip ⓘ。长文字自己折行，快捷键排在右侧。
+- [骨架 Skeleton (SkeletonRows)](md/skeleton.md): 首屏加载的占位块（fill-strong 底、脉动，减少动效时不脉动）：尺寸和圆角由 class 给，按数据算的宽度用 style 给，拼成和真实内容一样的形状，数据到了不跳。加载很快结束时不该闪一下骨架：delayed 让它挂上后先透明 SKELETON_DELAY（300ms）。
 - [进度条 Progress (RatioBar, SegmentBar)](md/progress.md): Progress 表示任务进度。额度、评分分布等只读占比用 RatioBar。
 - [空态 EmptyState (PanelLoading, RetryRow, LoadMore)](md/empty-state.md): 整块内容为空时，EmptyState 用标题、说明和可选动作给出下一步。仅一部分加载失败时，用 RetryRow 在列表或详情里原位重试。
 
@@ -113,7 +124,7 @@
 - [回复引用 (ChatReplyReference)](md/chat-reply.md): ChatReplyReference 在气泡中展示已发送回复的原文摘要，也可在输入区显示当前引用。应用通过 onPress 决定查看上下文还是定位原消息，通过 onDismiss 取消待发送的引用。
 - [消息时间线 (ChatDatePill, ChatSystemPill, ChatUnreadDivider, ChatJumpToLatestButton, ChatTimelineSkeleton)](md/chat-timeline.md): 在消息之间插入日期、未读分界和系统记录，加载历史时保留阅读位置，并提供回到最新消息的入口。应用负责排序、分页、未读快照和滚动。
 - [居中系统行 (ChatSystemLine)](md/chat-system-line.md): ChatSystemLine 在消息流里居中放一行不属于对话任何一方的内容，例如系统发的文字消息和撤回提示。它不画气泡，但仍是消息流里的一项：可被定位闪烁、搜索命中时整行铺底，右键或长按打开应用给的菜单。
-- [消息输入区 (ComposerFrame)](md/composer.md): ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（stacked 竖排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。
+- [消息输入区 (ComposerFrame)](md/composer.md): ComposerFrame 是会话输入区的外框。自带编辑器时把编辑器放在 children，引用和附件放在 header，工具栏与发送放在 footer（orientation="vertical" 上下排）；不传 children 时用内置的受控多行输入、引用标签、发送和停止按钮。
 
 ## Optional
 

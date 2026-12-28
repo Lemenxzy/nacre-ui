@@ -1,10 +1,9 @@
-import { effect, signal, untracked } from 'nsh'
+import { context, effect, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import type { IconName } from './Icon'
 import { useActive } from './Activity'
 import { mainOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
 import type { OverlayWindow } from './overlayWindow'
-import { PopupOwner } from './popupOwner'
 import { joinText, uiText } from '../text'
 
 /**
@@ -82,22 +81,26 @@ function hold(popup: OpenPopup): () => void {
 export const holdPopup = (window: OverlayWindow = mainOverlayWindow): (() => void) => hold({ window: rootWindow(window), shown: () => true, order: 0 })
 
 /**
- * 组件体里调用：跟着 open 登记 / 撤销；组件卸载时一并撤销。在表格的格子里时也告诉那张表格（popupOwner.ts）。
+ * 组件体里调用：跟着 open 登记 / 撤销；组件卸载时一并撤销。
  * 返回的函数告诉它是不是本窗口最上面的一层：它打开之后没有再开别的。同时开着几层时，Esc 和焦点归最上面的
  */
 export function trackPopup(open: () => boolean): () => boolean {
   const popup: OpenPopup = { window: rootWindow(useOverlayWindow()), shown: useActive(), order: 0 }
-  const holdOwner = PopupOwner()
   effect(() => {
     if (!open()) return
-    return untracked(() => {
-      const release = hold(popup)
-      const releaseOwner = holdOwner?.()
-      return () => {
-        release()
-        releaseOwner?.()
-      }
-    })
+    return untracked(() => hold(popup))
   })
   return () => !openPopups().some((other) => other.window === popup.window && other.order > popup.order && other.shown())
+}
+
+/** 内容所在的对话框、气泡是不是本窗口最上面的一层（trackPopup 的返回值），由它们提供；不在里面时是 undefined */
+export const PopupOnTop = context<(() => boolean) | undefined>(undefined)
+
+/**
+ * 组件体里调用：有没有浮层盖在自己上面，绑方向键、回车的列表和表格据此让出键盘。
+ * 不能只看 popupOpen：自己就在对话框、气泡里时它一直是真，键盘再也轮不到自己
+ */
+export function useCovered(): () => boolean {
+  const onTop = PopupOnTop()
+  return () => (onTop ? !onTop() : popupOpen())
 }

@@ -3,10 +3,23 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import { svgBounds } from './svgBounds.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const names: string[] = JSON.parse(readFileSync(join(root, 'assets/icon-order.json'), 'utf8'))
 assert.equal(new Set(names).size, names.length, '图标目录中有重名')
+
+/** 画出画布的写明画到了哪，没画出去的返回空。坐标都按 viewBox 算：导航栏那一套的 viewBox 是 20，宽高写的是 40 */
+function outside(svg: string): string {
+  const view = /\sviewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg)
+  assert.ok(view, '图标要写 viewBox，从 0 0 起')
+  const { left, top, right, bottom } = svgBounds(svg)
+  const inside = left >= -0.02 && top >= -0.02 && right <= Number(view[1]) + 0.02 && bottom <= Number(view[2]) + 0.02
+  return inside ? '' : `左 ${left.toFixed(2)}、上 ${top.toFixed(2)}、右 ${right.toFixed(2)}、下 ${bottom.toFixed(2)}`
+}
+// 先证明抓得到：20 的画布上一条画到 20.5 的线（宽高写 40，拿宽高比就漏了）
+assert.ok(outside('<svg width="40" height="40" viewBox="0 0 20 20"><path stroke="#000" stroke-width="1" d="M4 4h16"/></svg>'))
+assert.equal(outside('<svg width="40" height="40" viewBox="0 0 20 20"><path stroke="#000" stroke-width="1" d="M4 4h15.5"/></svg>'), '')
 
 function table(folder: string, variable: string, subset = false): string {
   const directory = join(root, 'assets', folder)
@@ -23,6 +36,9 @@ function table(folder: string, variable: string, subset = false): string {
       assert.ok(Number.isFinite(value) && value > 0, file + ' 缺少有效的 ' + key)
       return value
     }
+    // 连描边在内都要在画布里，越界的部分显示时会被切平（组件标准 2.7）
+    const over = outside(svg.toString('utf8'))
+    assert.ok(!over, `${file} 画到了画布外面：${over}`)
     return `  '${name}': asset('${svg.toString('base64')}', ${dimension('width')}, ${dimension('height')}),`
   })
   return 'export const ' + variable + ' = {\n' + entries.join('\n') + '\n}\n'

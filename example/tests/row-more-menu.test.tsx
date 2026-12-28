@@ -13,7 +13,8 @@ async function fixture(where: Where = 'page', plain = false) {
   if (where !== 'page') await app.wait(400)
   return app
 }
-const table = (app: App) => app.accessibility('id:table-data-table')?.name
+/** 表格读出来的当前行；没有当前行时是 null */
+const current = (app: App) => /当前第 (\d+) 行/.exec(app.accessibility('id:table-data-table')?.name ?? '')?.[1] ?? null
 /** 半秒里一直开着，中途没有关掉重开 */
 async function staysOpen(app: App, item: string) {
   await app.waitFor(item)
@@ -26,15 +27,15 @@ async function staysOpen(app: App, item: string) {
 for (const where of ['page', 'dialog', 'popover'] as const) {
   const place = { page: '页面', dialog: '对话框', popover: '气泡' }[where]
   for (const row of [0, 2]) {
-    test(`${place}里第 ${row + 1} 行的「更多」：第一次点就开着，不把第一行设成当前行；Esc 收起后回车能再打开`, async () => {
+    test(`${place}里第 ${row + 1} 行的「更多」：第一次点就开着，不把第一行设成当前行；Esc 收起后当前行是这一行，回车能再打开`, async () => {
       const app = await fixture(where)
       await app.press(`id:table-action-${row}-more`)
       await staysOpen(app, 'label:归档')
-      expect(table(app)).not.toContain('当前第')
+      expect(current(app)).toBe(null)
       await app.keyboard.press('escape')
       await app.waitFor('label:归档', { state: 'gone' })
       await app.wait(100)
-      expect(table(app)).not.toContain('当前第')
+      expect(current(app)).toBe(String(row + 1))
       await app.keyboard.press('enter')
       await staysOpen(app, 'label:归档')
       await app.press('label:归档')
@@ -46,19 +47,21 @@ for (const where of ['page', 'dialog', 'popover'] as const) {
     const app = await fixture(where)
     await app.press('id:status-a')
     await staysOpen(app, 'label:停用')
-    expect(table(app)).not.toContain('当前第')
+    expect(current(app)).toBe(null)
     await app.press('label:停用')
     await app.waitFor('text:停用 a')
   })
 
-  test(`${place}里 Tab 进表格：第一行成为当前行，↓ 从它往下走`, async () => {
+  test(`${place}里 Tab 进表格：第一行成为当前行，↓ 从它往下走，回车打开走到的那一行`, async () => {
     const app = await fixture(where, true)
     // 页面里先到表格前面的按钮；对话框、气泡打开后焦点在面上，下一次 Tab 就进表格
     if (where === 'page') await app.keyboard.press('tab')
     await app.keyboard.press('tab')
-    await app.waitUntil(() => table(app)?.includes('当前第 1 行') === true)
+    await app.waitUntil(() => current(app) === '1')
     await app.keyboard.press('down')
-    await app.waitUntil(() => table(app)?.includes('当前第 2 行') === true)
+    await app.waitUntil(() => current(app) === '2')
+    await app.keyboard.press('enter')
+    await app.waitFor('text:打开 b')
   })
 }
 
@@ -67,11 +70,11 @@ for (const row of [0, 2]) {
     const app = await fixture()
     await app.press(`id:level-${'abc'[row]}`)
     await staysOpen(app, 'text:紧急')
-    expect(table(app)).not.toContain('当前第')
+    expect(current(app)).toBe(null)
     await app.keyboard.press('escape')
     await app.waitFor('text:紧急', { state: 'gone' })
     await app.wait(200)
-    expect(table(app)).not.toContain('当前第')
+    expect(current(app)).toBe(null)
     await app.keyboard.press('enter')
     await staysOpen(app, 'text:紧急')
   })
@@ -87,25 +90,25 @@ test('格子里的菜单收起后，Tab 离开再回来仍把第一行设成当�
   await app.press('id:before')
   await app.keyboard.press('tab')
   await app.keyboard.press('tab')
-  await app.waitUntil(() => table(app)?.includes('当前第 1 行') === true)
+  await app.waitUntil(() => current(app) === '1')
 })
 
 test('画在格子里的对话框：第一行也是第一次点就开着', async () => {
   const app = await fixture()
   await app.press('id:edit-a')
   await staysOpen(app, 'id:edit-ok')
-  expect(table(app)).not.toContain('当前第')
+  expect(current(app)).toBe(null)
   await app.press('id:edit-ok')
   await app.waitFor('id:edit-ok', { state: 'gone' })
 })
 
-test('Tab 落在第一行的行尾操作上：焦点留在按钮上，回车执行它，不把第一行设成当前行', async () => {
+test('Tab 落在第一行的行尾操作上：当前行跟到这一行，焦点留在按钮上，回车执行它', async () => {
   const app = await open('./fixtures/row-more-menu.tsx', { platform: 'macos', width: 900, height: 560, host: { params: { where: 'page', actionsOnly: true } } })
   await app.waitFor('id:table-action-0-view')
   await app.keyboard.press('tab')
   await app.keyboard.press('tab')
   await app.wait(200)
-  expect(table(app)).not.toContain('当前第')
+  expect(current(app)).toBe('1')
   await app.keyboard.press('enter')
   await app.waitFor('text:view a')
 })

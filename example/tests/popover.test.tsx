@@ -51,6 +51,35 @@ test('Popover：点触发器打开，再点触发器关闭，原因 triggerPress
   expect(app.texts()).toContain('上次关闭原因：triggerPress')
 })
 
+test('Popover：没给名字时读触发按钮的字；打开后光标直接在第一个输入框里，没有输入框时在浮层上', async () => {
+  const app = await open('./fixtures/popover-focus.tsx', { platform: 'macos', width: 480, height: 360 })
+  await app.press('id:form-trigger')
+  await app.waitFor('id:form')
+  expect(app.accessibility('id:form')?.role).toBe('dialog')
+  expect(app.accessibility('id:form')?.label).toBe('加标签')
+  await app.waitFor('text:光标在标签名')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:form', { state: 'gone' })
+  // 跳过禁用和只读的输入框
+  await app.press('id:locked-trigger')
+  await app.waitFor('text:光标在备注')
+})
+
+// 真窗口里浮层进场时放进去的焦点拿不到键盘（FINDINGS 451），无头测试里都正常，要带 --target macos 才测得出
+test('Popover：打开后直接打字，字进第一个输入框；autoFocus、在 onOpen 里放焦点的也一样', async () => {
+  const app = await open('./fixtures/popover-focus.tsx', { platform: 'macos', width: 480, height: 420 })
+  for (const layer of ['form', 'auto', 'own']) {
+    await app.press(`id:${layer}-trigger`)
+    await app.waitFor(`id:${layer}`)
+    await app.wait(300)
+    await app.keyboard.press('q')
+    await app.waitFor('text:打了「q」')
+    await app.keyboard.press('escape')
+    await app.waitFor(`id:${layer}`, { state: 'gone' })
+    await app.press('id:wipe')
+  }
+})
+
 test('Popover：Esc 关闭，原因 cancel；焦点回到触发器（再按空格又打开）', async () => {
   const app = await openPage('popover')
   await app.waitFor('id:example-PopoverUsage')
@@ -141,4 +170,92 @@ test('Popover obscured 保留输入内容与挂载，恢复后可继续编辑', 
   expect(app.value('id:obscured-input')).toBe('保留草稿')
   await app.keyboard.press('escape')
   await app.waitFor('id:obscured-panel', { state: 'gone' })
+})
+
+const floating = () => open('./fixtures/floating-focus.tsx', { platform: 'macos', width: 520, height: 420 })
+
+/** 用键盘打开小浮层，再按 Tab 走进去 */
+async function enterLayer(app: Awaited<ReturnType<typeof floating>>, layer: string) {
+  await app.keyboard.press('enter')
+  await app.waitFor(layer)
+  await app.wait(300)
+  // 打开时不动焦点
+  expect(app.texts()).toContain('焦点在外面')
+  for (let i = 0; i < 8 && !app.texts().includes('焦点在浮层里'); i++) {
+    await app.keyboard.press('tab')
+    await app.wait(40)
+  }
+  expect(app.texts()).toContain('焦点在浮层里')
+}
+
+test('FloatingLayer：跟着按钮的，按 Tab 走进去以后收起，焦点回到那个按钮', async () => {
+  const app = await floating()
+  await app.keyboard.press('tab')
+  // Esc 收起、按里面的按钮收起都一样：回来以后还能按回车再打开
+  for (const key of ['escape', 'enter']) {
+    await enterLayer(app, 'id:near-layer')
+    await app.keyboard.press(key)
+    await app.waitFor('id:near-layer', { state: 'gone' })
+    await app.wait(100)
+  }
+  await app.keyboard.press('enter')
+  await app.waitFor('id:near-layer')
+})
+
+test('FloatingLayer：停靠在窗口边上的，焦点回到 returnFocus 给的按钮', async () => {
+  const app = await floating()
+  await app.keyboard.press('tab')
+  await app.keyboard.press('tab')
+  await enterLayer(app, 'id:docked-layer')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:docked-layer', { state: 'gone' })
+  await app.wait(100)
+  await app.keyboard.press('enter')
+  await app.waitFor('id:docked-layer')
+})
+
+test('FloatingLayer：焦点已经移到外面的输入框，收起时不把它拉回来', async () => {
+  const app = await floating()
+  await app.keyboard.press('tab')
+  await enterLayer(app, 'id:near-layer')
+  await app.press('id:to-outside')
+  await app.waitFor('text:焦点在外面')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:near-layer', { state: 'gone' })
+  await app.wait(100)
+  await app.keyboard.press('b')
+  await app.waitUntil(() => app.value('id:outside') === 'b')
+})
+
+// 点外面时平台先报这一下、后换焦点：这时把焦点放回按钮，会从刚点中的输入框手里抢走。测试点不进输入框，改看按钮有没有拿回焦点
+test('FloatingLayer：焦点在里面时点外面，浮层收起，不把焦点放回打开它的按钮', async () => {
+  const app = await floating()
+  await app.press('id:light')
+  await app.waitFor('id:light-layer')
+  await app.wait(300)
+  for (let i = 0; i < 12 && !app.texts().includes('焦点在浮层里'); i++) {
+    await app.keyboard.press('tab')
+    await app.wait(40)
+  }
+  expect(app.texts()).toContain('焦点在浮层里')
+  await app.press('id:blank')
+  await app.waitFor('id:light-layer', { state: 'gone' })
+  await app.wait(100)
+  await app.keyboard.press('enter')
+  await app.wait(300)
+  expect(app.shows('id:light-layer')).toBe(false)
+})
+
+test('FloatingLayer：鼠标按过里面的按钮再按 Esc，焦点回到打开它的按钮', async () => {
+  const app = await floating()
+  await app.press('id:light')
+  await app.waitFor('id:light-layer')
+  await app.wait(300)
+  await app.press('id:mute')
+  await app.waitFor('text:静音 1 次')
+  await app.keyboard.press('escape')
+  await app.waitFor('id:light-layer', { state: 'gone' })
+  await app.wait(100)
+  await app.keyboard.press('enter')
+  await app.waitFor('id:light-layer')
 })

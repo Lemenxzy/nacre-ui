@@ -1,27 +1,43 @@
 import { Text, View, signal } from 'nsh'
 import { Field, Switch, TEXT_SIZE, TOUCH, TouchRow } from 'nacre-ui'
+import type { SwitchProps } from 'nacre-ui'
 import { tx } from '../i18n'
+import { StateGrid } from '../StateGrid'
 
 export function SwitchUsage() {
   const sound = signal(true)
+  const label = () => tx('新消息提示音', 'New message sound', '新着メッセージの通知音', '新訊息提示音')
   return (
-    <View class="flex-row items-center gap-3">
-      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel={tx('新消息提示音', 'New message sound', '新着メッセージの通知音', '新訊息提示音')} />
-      <Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('新消息提示音', 'New message sound', '新着メッセージの通知音', '新訊息提示音')}</Text>
-    </View>
+    <Field class="w-60 max-w-full" orientation="horizontal" label={label()}>
+      <Switch checked={sound()} onChange={(checked) => sound.set(checked)} accessibilityLabel={label()} />
+    </Field>
   )
 }
 
+/** 状态表里的一格，自己记住开没开 */
+function StateCell(props: { label: string; checked: boolean; disabled?: boolean; surface?: SwitchProps['surface'] }) {
+  const on = signal(props.checked)
+  return <Switch accessibilityLabel={props.label} checked={on()} disabled={props.disabled} surface={props.surface} onChange={(checked) => on.set(checked)} />
+}
+
 export function SwitchStates() {
-  const on = signal(true)
-  const off = signal(false)
+  const states = [
+    { label: tx('关', 'Off', 'オフ', '關'), checked: false, disabled: false },
+    { label: tx('开', 'On', 'オン', '開'), checked: true, disabled: false },
+    { label: tx('禁用关', 'Disabled off', '無効（オフ）', '停用關'), checked: false, disabled: true },
+    { label: tx('禁用开', 'Disabled on', '無効（オン）', '停用開'), checked: true, disabled: true },
+  ]
   return (
-    <View class="flex-row flex-wrap items-center gap-4">
-      <Switch checked={on()} onChange={(checked) => on.set(checked)} accessibilityLabel={tx('开', 'On', 'オン', '開')} />
-      <Switch checked={off()} onChange={(checked) => off.set(checked)} accessibilityLabel={tx('关', 'Off', 'オフ', '關')} />
-      <Switch checked onChange={() => {}} accessibilityLabel={tx('禁用开', 'Disabled on', '無効（オン）', '停用開')} disabled />
-      <Switch checked={false} onChange={() => {}} accessibilityLabel={tx('禁用关', 'Disabled off', '無効（オフ）', '停用關')} disabled />
-    </View>
+    <StateGrid labelWidth={72} cellWidth={TOUCH ? 104 : 88} columns={states.map((state) => state.label)}
+      rows={[
+        { label: 'default', cells: states.map((state) => () => <StateCell label={state.label} checked={state.checked} disabled={state.disabled} />) },
+        {
+          label: 'inverse',
+          cells: states.map((state) => () => (
+            <View class="px-3 py-1.5 rounded-lg bg-primary"><StateCell label={`inverse ${state.label}`} surface="inverse" checked={state.checked} disabled={state.disabled} /></View>
+          )),
+        },
+      ]} />
   )
 }
 
@@ -46,12 +62,14 @@ export function SwitchSettings() {
 }
 
 export function SwitchInverse() {
-  const online = signal(true)
+  const hk = signal(true)
+  const sg = signal(false)
   return (
     <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
       <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('香港热线', 'HK hotline', '香港ホットライン', '香港熱線')}</Text>
-      <Switch surface="inverse" checked={online()} onChange={(checked) => online.set(checked)} accessibilityLabel={tx('香港热线上线', 'HK hotline online', '香港ホットラインにログイン', '香港熱線上線')} />
-      <Switch surface="inverse" checked={false} onChange={() => {}} disabled accessibilityLabel={tx('禁用', 'Disabled', '無効', '停用')} />
+      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel={tx('香港热线上线', 'HK hotline online', '香港ホットラインにログイン', '香港熱線上線')} />
+      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('新加坡热线', 'SG hotline', 'シンガポールホットライン', '新加坡熱線')}</Text>
+      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel={tx('新加坡热线上线', 'SG hotline online', 'シンガポールホットラインにログイン', '新加坡熱線上線')} />
     </View>
   )
 }

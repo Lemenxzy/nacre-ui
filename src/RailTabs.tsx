@@ -7,7 +7,7 @@ import { IconButton } from './IconButton'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { textTooltip } from './HelpTip'
-import { FOCUS_RING_COMPACT, animateLayout, POINTER } from './motion'
+import { FOCUS_OUTLINE_INSET, animateLayout, POINTER } from './motion'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
 import { IconTabBadge, moreName, tabName } from './tabBadge'
@@ -27,11 +27,19 @@ const LABEL_MAX = RAIL_TAB_WIDTH - 4
 const GAP = 4
 const COMPACT_GAP = 2
 
-/**
- * `label` 是全称（读屏名、悬停提示），`shortLabel` 是图标下面那两三个字；`icon` 可以是图标名或应用自己的 SVG 资源（按 token 着色）。
- * `badge` 在图标右上角亮一个点，收进「更多」时点亮在「更多」按钮上，菜单里那一行的行尾写着提示的是什么
- */
-export type IconTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset; badge?: TabBadge }
+/** 图标页签的一格 */
+export type IconTabItem<T extends string> = {
+  /** 这一项的值，同一组里不重复 */
+  value: T
+  /** 全称，用在读屏名和悬停提示里 */
+  label: string
+  /** md 档图标下面那两三个字 */
+  shortLabel: string
+  /** 图标名，或应用自己的 SVG 资源（按 token 着色） */
+  icon: IconName | ImageAsset
+  /** 有事要看：图标右上角亮一个点；收进「更多」时点亮在「更多」按钮上，菜单里那一行的行尾写着提示的是什么 */
+  badge?: TabBadge
+}
 
 export type IconRailProps<T extends string> = {
   /** 各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项 */
@@ -40,22 +48,24 @@ export type IconRailProps<T extends string> = {
   value: T | null
   /** 选中另一项时给它的值；`collapsible` 时再点当前项给 null */
   onChange: (value: T | null) => void
-  /** 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）；默认 false：再点不变 */
+  /**
+   * 再点当前项收起面板（Xcode 检查器、VS Code 活动栏同样）
+   * @default false
+   */
   collapsible?: boolean
-  /** 默认 vertical（↑↓ 走）；horizontal 时排成一行、←→ 走。
+  /**
+   * 排成一列（vertical，用 ↑↓ 走）还是一行（horizontal，用 ←→ 走）
    * @default 'vertical'
    */
   orientation?: 'vertical' | 'horizontal'
   /**
-   * 尺寸档：default 每格 52 × 46，图标 18 + 两三个字的短名（竖排在栏外侧时用）；
-   * sm 与 sm 控件同高，28 见方、图标 16，放不下短名，名字在悬停提示与读屏名里（ADR 0028，检查器栏头一行，同 Xcode 检查器顶部的图标页签）
-   * @default 'default'
+   * 尺寸档：md 每格 52 × 46，图标 18 加两三个字的短名（竖排在栏外侧时用）；
+   * sm 与 sm 控件同高，28 见方、图标 16，放不下短名，名字在悬停提示与读屏名里（ADR 0028，检查器栏头一行，同 Xcode 检查器顶部的图标页签）。
+   * `default` 是 `md` 的旧名，照样能用
+   * @default 'md'
    */
-  size?: 'default' | 'sm'
-  /**
-   * 已弃用，改用 `size="sm"`（component-standard §1：尺寸不用布尔值表示）；两者都给时以 size 为准。
-   * @deprecated 用 `size="sm"`
-   */
+  size?: 'md' | 'sm' | 'default'
+  /** @deprecated 用 `size="sm"` */
   compact?: boolean
   /** 整组的读屏名（「面板」） */
   accessibilityLabel?: string
@@ -63,25 +73,27 @@ export type IconRailProps<T extends string> = {
   testID?: string
   /** 每项的 testID，给了就不用默认规则（兼容应用里已有的 testID） */
   itemTestID?: (value: T) => string
-  /** 横向 sm 图标栏给出「更多」按钮的名字后占满可用宽度。放不下才显示菜单，保留当前项。 */
+  /** 「更多」按钮的名字。横排 sm 给了它就占满可用宽度，放不下的收进菜单，当前项总留在外面。建组时读一次 */
   overflowLabel?: string
-  /** 页签的右键菜单。对未选项调用时不切换当前页。 */
+  /** 右键某一格时调用，不切换当前项 */
   onItemContextMenu?: (value: T, event: ContextMenuEvent) => void
   /** 拿到一个「把焦点交给当前项（收起时第一项）」的函数（焦点区域的入口、F6 落点） */
   focusRef?: (focus: () => void) => void
+  /** 只放布局：外边距、对齐 */
+  class?: string
 }
 
 /**
  * 竖向图标页签：右栏最外侧切面板的那一列（Xcode 检查器、Zendesk 上下文栏）。每格图标 + 两三个字的短名，不用悬停也知道是哪个面板；
  * 悬停提示与读屏名是全称。交互和左侧图标栏（Sidebar rail）是一套（2026-12-03 用户：「和侧边栏不一致」）：
- * 平时图标是次要文字色（深灰），悬停提到前景色、加 hover-tint 底；按下只把图标缩到 0.9（150ms，不换底色，减弱动态效果时不缩）；
- * 当前项 selected-tint 底（一层底在格之间滑过去，同侧栏选中底：200ms between 曲线，减弱动态效果时直接落位；从收起到打开淡入）、图标换 selection-indicator（跟主题色，Xcode 检查器同样给图标上强调色）、短名换前景色，不改字重。面板收起时没有当前项。
+ * 平时图标是次要文字色（深灰），悬停提到前景色、加 hover-tint 底；按下换 selected-tint 底，图标缩到 0.9（150ms，减弱动态效果时不缩）；
+ * 当前项 selected-tint 底（一层底在格之间滑过去：240ms between 曲线，减弱动态效果时直接落位；从收起到打开淡入）、图标换 selection-indicator（跟主题色，Xcode 检查器同样给图标上强调色）、短名换前景色，不改字重。面板收起时没有当前项。
  * 整组是一个 nsh/base Tabs（页签语义）：一个 Tab 停点，↑↓（横排 ←→）在项之间走并直接切过去，Home / End 到首尾。
  */
 export function IconRail<T extends string>(props: IconRailProps<T>) {
   const vertical = () => (props.orientation ?? 'vertical') === 'vertical'
   // size 优先，没给时兼容已弃用的 compact
-  const small = () => (props.size ?? (props.compact ? 'sm' : 'default')) === 'sm'
+  const small = () => (props.size ?? (props.compact ? 'sm' : 'md')) === 'sm'
   const iconSize = () => (small() ? COMPACT_ICON : ICON_SIZE)
   // 面板从收起到打开、或再点当前项收起：栏宽会变，先配好下一次布局动画（glide 弹簧，同侧栏开合），调用方不用自己记得配（component-standard §15 D8）；
   // 面板之间切换宽度不变，不配（内容换由调用方 Swap）
@@ -154,7 +166,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
   })
   const testIDOf = (value: T) => (props.itemTestID ? props.itemTestID(value) : props.testID ? `${props.testID}-${value}` : undefined)
   const rail = (
-    <View class="relative">
+    <View class={`relative ${fit ? '' : props.class ?? ''}`}>
       <View
         testID={props.testID ? `${props.testID}-selection` : undefined}
         class="absolute left-0 top-0 bg-selected-tint"
@@ -193,13 +205,13 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
                   press(item().value)
                 }}
                 // scale-allow: 图标与两字标签的光学间距，落在 2 与 4 之间
-                class={`group items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_RING_COMPACT} ${POINTER}`}
-                classList={{ 'hover:bg-hover-tint': !selected(), 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
+                class={`group items-center justify-center gap-[3px] ${TRANSITION.color} ${FOCUS_OUTLINE_INSET} ${POINTER}`}
+                classList={{ 'hover:bg-hover-tint active:bg-selected-tint': !selected(), 'rounded-lg': !small(), 'rounded-(--r-control-sm)': small() }}
                 onMouseEnter={() => hovered.set(true)}
                 onMouseLeave={() => hovered.set(false)}
                 style={small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
               >
-                {/* 按下只缩图标（同图标栏），短名不动 */}
+                {/* 按下时图标跟着缩一点（同图标栏），短名不动 */}
                 <View class={`relative ${TRANSITION.state}`} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
                   <If
                     when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
@@ -207,7 +219,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
                   >
                     {(name) => <Icon name={name()} size={iconSize()} color={color()} />}
                   </If>
-                  <IconTabBadge badge={item().badge} testID={testIDOf(item().value) && `${testIDOf(item().value)}-badge`} />
+                  <IconTabBadge badge={item().badge} selected={selected()} testID={testIDOf(item().value) && `${testIDOf(item().value)}-badge`} />
                 </View>
                 <If when={!small()}>
                   <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
@@ -224,7 +236,7 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
   if (!fit) return rail
   const menuId = () => props.testID ? `${props.testID}-overflow` : undefined
   return (
-    <View class="w-full flex-row items-center gap-1" onLayout={(e) => room.set(e.bounds.size.width)}>
+    <View class={`w-full flex-row items-center gap-1 ${props.class ?? ''}`} onLayout={(e) => room.set(e.bounds.size.width)}>
       <If when={visible().length > 0}>{rail}</If>
       <If when={hidden().length > 0}>
         <DropdownMenu

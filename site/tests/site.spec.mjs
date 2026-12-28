@@ -98,7 +98,7 @@ test('the component catalog keeps its layout on direct entry, navigation and rel
   await page.goto('/components/')
   await expectCatalogLayout()
   await page.goto('/en/')
-  await page.getByRole('link', { name: 'Browse components' }).click()
+  await page.getByRole('link', { name: 'Component docs' }).click()
   await expect(page).toHaveURL(/\/en\/components\/$/)
   await expectCatalogLayout()
   await page.reload()
@@ -171,6 +171,20 @@ test('a component page preview lays out all its examples, and each example rende
   await expect.poll(async () => (await states.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(64)
 })
 
+test('a state table wider than the preview pans to its last column', async ({ page }) => {
+  await page.goto('/zh-cn/components/select/')
+  const stage = page.locator('nacre-preview iframe')
+  const table = page.frameLocator('nacre-preview iframe').getByTestId('site-select-pan-SelectTable')
+  const last = table.getByText('禁用', { exact: true }).first()
+  await table.scrollIntoViewIfNeeded()
+  const edge = async () => { const box = await stage.boundingBox(); return box.x + box.width }
+  expect((await last.boundingBox()).x).toBeGreaterThan(await edge())
+  const box = await table.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + 60)
+  await page.mouse.wheel(600, 0)
+  await expect.poll(async () => { const end = await last.boundingBox(); return end.x + end.width }).toBeLessThan(await edge())
+})
+
 test('Dialog opens its confirmation example on desktop; the searchable sheet belongs to the touch preview', async ({ page }, testInfo) => {
   await page.goto('/zh-cn/components/dialog/')
   const preview = page.locator('nacre-preview')
@@ -199,7 +213,7 @@ test('Dialog opens its confirmation example on desktop; the searchable sheet bel
   await expect(preview.getByRole('button', { name: 'Touch', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(preview.locator('.iphone iframe')).toBeVisible()
   await preview.scrollIntoViewIfNeeded()
-  await frame.getByRole('button', { name: 'Language' }).click()
+  await frame.getByRole('button', { name: 'Language', exact: true }).click()
   await expect(frame.getByRole('dialog', { name: 'Language' })).toBeVisible()
   await frame.getByRole('radio', { name: '简体中文', exact: true }).click()
   await expect(frame.getByRole('button', { name: /简体中文/ })).toBeVisible()
@@ -396,7 +410,7 @@ test('the lab switches between the real samples and keeps each API link with its
   await lab.getByRole('radio', { name: /Button/ }).check()
   await lab.getByRole('button', { name: 'Touch', exact: true }).click()
   await frame.getByRole('button', { name: 'Save' }).click()
-  await expect(frame.getByTestId('site-button-sample').getByText('1', { exact: true })).toBeVisible()
+  await expect(frame.getByTestId('demo-reply-hint')).toHaveText('No new changes')
   await lab.getByRole('link', { name: /Read API/ }).click()
   await expect(page).toHaveURL(/\/en\/components\/button\/$/)
   await expect(page.locator('.copy button').first()).toHaveAttribute('title', 'Copy to clipboard')
@@ -534,8 +548,8 @@ test('site colors come only from the component library tokens', () => {
   expect(home.match(hex)).toBeNull()
   // 其余样式与组件全部扫描，新加文件自动纳入。命名色（white / black）同样只走 token
   const named = /(?<![\w-])(?:white|black)(?![\w-])/g
-  // 例外：色块的高光固定提白（featured.css）；页头标志里的珠光渐变是标志本身的颜色（Header.astro）
-  const allowed = { 'src/styles/featured.css': ['white'], 'src/components/Header.astro': ['#000', '#fff', '#9fe3ff', '#ffc2ea'] }
+  // 例外：页头标志里的珠光渐变是标志本身的颜色（Header.astro）；首页看板的渠道色只写在 docs/dashboard.ts，不在扫描范围
+  const allowed = { 'src/components/Header.astro': ['#000', '#fff', '#9fe3ff', '#ffc2ea'] }
   const styles = readdirSync('src/styles').filter((f) => f.endsWith('.css') && !['tokens.generated.css', 'iphone.css', 'home.css', 'site.css'].includes(f)).map((f) => `src/styles/${f}`)
   const components = readdirSync('src/components', { recursive: true }).filter((f) => String(f).endsWith('.astro')).map((f) => `src/components/${f}`)
   for (const file of [...styles, ...components]) {

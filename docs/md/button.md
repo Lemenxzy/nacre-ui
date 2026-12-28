@@ -23,7 +23,9 @@ export function ButtonUsage() {
       <Button variant="primary" onPress={() => count.update((n) => n + 1)}>
         保存
       </Button>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{count()}</Text>
+      <Text testID="demo-button-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+        {count() ? `已保存次数 ${count()}` : '还没保存过'}
+      </Text>
     </View>
   )
 }
@@ -33,7 +35,7 @@ export function ButtonUsage() {
 
 ### 外观
 
-primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；destructive 浅红底红字；link 只给外部链接；accent 是主题色文字、没有底和内边距，区块标题行尾的「全部 ›」这类去往别处的入口（配 trailingIcon="chevron-right"）。
+primary 是唯一的实心彩色按钮，只给关键动作；secondary 是默认；outline 凸起；ghost / subtle 用在工具栏与行内；link 只给外部链接；accent 是主题色文字、没有底和内边距，区块标题行尾的「全部 ›」这类去往别处的入口（配 trailingIcon="chevron-right"）。危险动作不是一种外观，写 tone="destructive"：默认是浅红底红字。
 
 ```tsx
 import { View } from 'nsh'
@@ -47,7 +49,7 @@ export function ButtonVariants() {
       <Button variant="outline">描边</Button>
       <Button variant="ghost">幽灵</Button>
       <Button variant="subtle">次要</Button>
-      <Button variant="destructive">删除</Button>
+      <Button tone="destructive">删除</Button>
       <Button variant="link">链接</Button>
       <Button variant="accent" trailingIcon="chevron-right">全部</Button>
     </View>
@@ -57,7 +59,7 @@ export function ButtonVariants() {
 
 ### 色调
 
-tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 配 primary 是红色实底（挂断），配其它变体同 variant="destructive"（旧名 danger 仍可用）。只有这两种，不开放任意颜色类。
+tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（行内、表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。只有这两种，不开放任意颜色类。
 
 ```tsx
 import { View } from 'nsh'
@@ -67,8 +69,8 @@ export function ButtonTones() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Button tone="warning" icon="pencil">写小记 00:42</Button>
-      <Button tone="destructive" variant="primary" size="md" icon="phone">挂断</Button>
-      <Button tone="destructive" icon="refresh">重新连接</Button>
+      <Button tone="destructive" variant="primary" icon="phone-off">挂断</Button>
+      <Button tone="destructive" icon="trash">删除</Button>
     </View>
   )
 }
@@ -154,7 +156,7 @@ export function ButtonCustomIcon() {
 
 ### 提交中
 
-loading 时文字前转 loader，期间不可再点；按钮宽度不变。loadingIcon 用自己的图标替换 loader（和 icon 的渲染函数一样拿到 size 与 color），其余行为相同。
+loading 时转圈盖在字上，有图标的换掉图标；期间再按没有反应、焦点留在按钮上，按钮宽度不变，平时也不给圈留空位。旁边的取消照常能按。loadingIcon 用自己的图标替换 loader（和 icon 的渲染函数一样拿到 size 与 color），其余行为相同。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -184,24 +186,25 @@ export function ButtonLoading() {
 
 ### 禁用
 
-禁用的按钮不能点，Tab 也停不上去，但指针悬停仍会出 tooltip，可以在里面写为什么不能点。键盘和手机看不到提示，用户必须知道原因才能继续时，写在旁边（Dialog 的 footerHint）。
+禁用的按钮不进 Tab 序列。指针悬停仍会出 tooltip，可以在里面写为什么不能点；键盘和手机看不到提示，用户必须知道原因才能继续时，写在旁边（对话框用 footerHint）。
 
 手机：禁用的按钮压到 40% 且不响应点按；为什么不能点写在旁边的说明里。
 
 ```tsx
-import { View } from 'nsh'
-import { Button } from 'nacre-ui'
+import { Text, View } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Button variant="primary" disabled>
-        主按钮
-      </Button>
-      <Button disabled>次按钮</Button>
-      <Button variant="outline" disabled>
-        描边
-      </Button>
+    <View class="gap-3">
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="primary" disabled>发布</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>先填写标题</Text>
+      </View>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="outline" icon="export" disabled>导出</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>没有可导出的记录</Text>
+      </View>
     </View>
   )
 }
@@ -236,6 +239,10 @@ export function ReplyEditor() {
     message.set(previous.message)
   }
   const save = () => versions.update(list => [...list, { name: name(), message: message() }])
+  const hint = () => !name().trim() ? '先填写客服昵称'
+    : !message().trim() ? '先填写消息内容'
+    : !changed() ? '没有新的修改'
+    : `已保存版本 ${versions().length}`
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title="自动欢迎语"
@@ -256,10 +263,8 @@ export function ReplyEditor() {
         </View>
       </View>
       <View class="flex-row items-center" style={{ gap: gap() + 2 }}>
-        <View class="flex-1 min-w-0 flex-row items-center" style={{ gap: Math.max(2, gap() - 2) }}>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>版本</Text>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{versions().length}</Text>
-        </View>
+        {/* 按钮点不了时，原因写在同一行左边 */}
+        <Text testID="demo-reply-hint" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{hint()}</Text>
         <Button variant="secondary" disabled={!canUndo()} onPress={undo}>
           撤销
         </Button>
@@ -282,15 +287,16 @@ export function ReplyEditor() {
 ## 无障碍
 
 - 读屏名是按钮文字；只有图标时用 IconButton（label 必填）。
-- loading 读作 busy；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。
+- loading 读作 busy，不读作禁用，键盘焦点留在按钮上；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。
 - 禁用的按钮不进 Tab 序列。
+- 用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。
 
 ## 该用 / 不该用
 
 **该用**
 
 - 每个视图 1–2 个主按钮
-- 危险操作用 destructive，并二次确认
+- 危险操作写 tone="destructive"，并二次确认
 - 按钮文字写动作（「保存」「转派」）
 
 **不该用**
@@ -309,8 +315,8 @@ export function ReplyEditor() {
 | `size` | `ButtonSize` | `'sm'` | 尺寸档，默认 sm；inline 用来嵌在一行文字内。 |
 | `tone` | `ButtonTone` | — | 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 |
 | `disabled` | `boolean` | — | 禁用后停止响应按压，并向读屏报告禁用状态。 |
-| `loading` | `boolean` | — | 提交中：文字前转 loader，期间不可再点（components.md Button「载」） |
-| `loadingIcon` | `IconRender` | — | loading 时替换 loader 的图标，拿到尺寸与颜色；占同一个图标槽，文字不移位。不传就是 loader |
+| `loading` | `boolean` | — | 提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变 |
+| `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `round` | `boolean` | — | 胶囊（全圆角） |
 | `testID` | `string` | — | 按钮根节点的测试标识。 |
@@ -322,11 +328,13 @@ export function ReplyEditor() {
 | `icon` | `IconName \| IconRender` | — | 文字前的图标：库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与前景色）；提交中换成 loader |
 | `trailingIcon` | `IconName` | — | 文字后的图标（展开的 chevron 等） |
 | `iconColor` | `ColorToken` | — | 图标颜色，默认跟变体的前景色 |
-| `tooltip` | `TooltipContent \| null` | — | 悬停提示（文字按钮一般不需要；被禁用时说明原因可以用） |
+| `tooltip` | `TooltipContent \| null` | — | 悬停提示，被禁用时写原因。不给时，按钮的字放不下、出了省略号，悬停显示全文；传 null 一律不显示 |
 | `shortcut` | `string \| null` | — | 快捷键，排在提示右侧 |
 | `expanded` | `boolean` | — | 控制展开的按钮（展开 / 收起）报给读屏的展开态 |
+| `autoFocus` | `boolean` | — | 所在的对话框打开时，焦点先落在它上面：给危险确认里的「取消」，回车不会误执行。里面有输入框时还是先进输入框 |
 | `viewRef` | `(node: ViewRef) => void` | — | 根节点（交还焦点用） |
-| `pressed` | `boolean` | — | 打开 / 按下态：它打开的菜单开着时底色常亮（component-standard.md §3 打开） |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点 |
+| `pressed` | `boolean` | — | 打开 / 按下态：它打开的菜单开着时，停在按下那一档的底色；没有底的 subtle 换成正文色（component-standard.md §3 打开） |
 | `children` | `JSX.Element` | — | 按钮中展示的文字或自定义内容。 |
 
 \* 必填

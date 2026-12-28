@@ -46,7 +46,8 @@ for (const [width, scheme] of [[320, 'light'], [390, 'dark']] as const) {
     await app.waitFor('id:demo-chat-quoting')
     await app.press('id:demo-chat-quoting-dismiss')
     await app.waitFor('id:demo-chat-quoting', { state: 'gone' })
-    expect(app.layout('id:demo-delivery-failed')!.width).toBeGreaterThanOrEqual(44)
+    // 重试钮和别的状态一样占 20，换状态不挪字；44 的点击区由 hitSlop 补（nsh/test 量不到 hitSlop）
+    expect(app.layout('id:demo-delivery-failed-md')!.width).toBe(app.layout('id:demo-delivery-sent-md')!.width)
     // inline 切换钮可见只有一行字高（不撑高消息），44 的点击区由 hitSlop 补（nsh/test 量不到 hitSlop）
     expect(app.layout('id:demo-collapsible-toggle')!.height).toBeLessThan(44)
     await app.press('id:demo-collapsible-toggle')

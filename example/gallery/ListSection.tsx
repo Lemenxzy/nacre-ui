@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Avatar, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText, EMPTY_VALUE } from 'nacre-ui'
+import { Avatar, CheckMark, Chevron, Disclosure, DisclosureRow, Icon, IconButton, ListActionRow, ListBox, ListRow, Tag, SeparatedText, joinText, EMPTY_VALUE } from 'nacre-ui'
 import { tx } from '../../docs/i18n'
 import { StateEcho } from './StateEcho'
 import { Section } from './Section'
@@ -25,23 +25,21 @@ export function ListSection() {
     <View class="gap-6">
       <Section title="列表行 ListRow" testID="gallery-list">
         <View class="flex-row flex-wrap gap-3">
-          <View class="w-[280px] rounded-xl border border-border">
-            <ListBox>
-              {PEOPLE.map((p) => (
-                <ListRow
-                  testID={`list-${p.id}`}
-                  title={p.name}
-                  subtitle={p.group || undefined}
-                  leading={<Avatar name={p.name} size={22} />}
-                  selected={picked().includes(p.id)}
-                  disabled={p.id === 'd'}
-                  onPress={() => toggle(p.id)}
-                  trailingWidth={p.id === 'd' ? 44 : 16}
-                  trailing={p.id === 'd' ? <Text class="text-caption text-muted-foreground">已在</Text> : picked().includes(p.id) ? <Icon name="check" size={14} color="selection-indicator" /> : undefined}
-                />
-              ))}
-            </ListBox>
-          </View>
+          <ListBox variant="framed" class="w-[280px]">
+            {PEOPLE.map((p) => (
+              <ListRow
+                testID={`list-${p.id}`}
+                title={p.name}
+                subtitle={p.group || undefined}
+                leading={<View class="flex-row items-center gap-2"><CheckMark checked={picked().includes(p.id)} /><Avatar name={p.name} size={22} /></View>}
+                selected={picked().includes(p.id)}
+                disabled={p.id === 'd'}
+                onPress={() => toggle(p.id)}
+                trailingWidth={p.id === 'd' ? 44 : undefined}
+                trailing={p.id === 'd' ? <Text class="text-caption text-muted-foreground">已在</Text> : undefined}
+              />
+            ))}
+          </ListBox>
           <StateEcho testID="gallery-list-state" value={`picked=${picked().join(',')}`} />
         </View>
       </Section>
@@ -54,12 +52,12 @@ export function ListSection() {
                   testID={`action-row-${name()}`}
                   title={name()}
                   onPress={() => applied.set(name())}
-                  action={<IconButton icon="close" size="xs" label="删除" testID={`action-row-delete-${name()}`} onPress={() => views.update((list) => list.filter((v) => v !== name()))} />}
+                  action={<IconButton icon="trash" size="xs" label={`删除 ${name()}`} testID={`action-row-delete-${name()}`} onPress={() => views.update((list) => list.filter((v) => v !== name()))} />}
                 />
               )}
             </Each>
-            <ListActionRow title="选中（lg 36）" size="lg" selected onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" onPress={() => {}} />} />
-            <ListActionRow title="禁用" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" disabled onPress={() => {}} />} />
+            <ListActionRow title="选中（lg 36）" size="lg" selected onPress={() => {}} action={<IconButton icon="trash" size="xs" label="删除 选中（lg 36）" onPress={() => {}} />} />
+            <ListActionRow title="禁用" disabled onPress={() => {}} action={<IconButton icon="trash" size="xs" label="删除 禁用" disabled onPress={() => {}} />} />
           </View>
           <StateEcho testID="action-row-state" value={joinText([`applied=${applied() || EMPTY_VALUE}`, `rows=${views().length}`])} />
         </View>
@@ -76,14 +74,14 @@ export function ListSection() {
           </View>
           <View class="w-[300px] gap-1.5">
             {['c1', 'c2'].map((id) => (
-              <View class="rounded-lg bg-card border border-border">
-                <DisclosureRow testID={`disclosure-row-${id}`} expanded={call() === id} onPress={() => call.set(call() === id ? null : id)}>
+              <View class="rounded-xl bg-card border border-border">
+                <DisclosureRow testID={`disclosure-row-${id}`} class="rounded-[13px]" expanded={call() === id} onPress={() => call.set(call() === id ? null : id)}>
                   <View class="flex-row items-center gap-1.5">
                     <Text class="shrink-0 text-caption text-muted-foreground tabular-nums">{id === 'c1' ? '11-22 14:05' : '11-21 09:40'}</Text>
                     <Tag label={id === 'c1' ? '呼入' : '呼出'} />
                     <View class="flex-1" />
                     <Text class="shrink-0 text-caption text-muted-foreground">已接通</Text>
-                    <Icon name={call() === id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
+                    <Chevron expanded={call() === id} />
                   </View>
                   <SeparatedText class="truncate text-caption text-muted-foreground" parts={['3 分 12 秒', '林嘉怡', '开户 / 资料补充']} />
                 </DisclosureRow>
@@ -94,8 +92,8 @@ export function ListSection() {
                 </If>
               </View>
             ))}
-            <View class="rounded-lg bg-card border border-border">
-              <DisclosureRow expanded={false} disabled onPress={() => {}}>
+            <View class="rounded-xl bg-card border border-border">
+              <DisclosureRow class="rounded-[13px]" expanded={false} disabled onPress={() => {}}>
                 <Text class="text-caption text-muted-foreground">禁用的记录行</Text>
               </DisclosureRow>
             </View>

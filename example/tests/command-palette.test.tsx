@@ -57,11 +57,48 @@ test('CommandTrigger：长得像搜索框的按钮，读屏名与键帽；按下
   await app.waitFor('id:example-CommandPaletteUsage')
   const node = app.accessibility('id:demo-cmdp-trigger')
   expect(node?.role).toBe('button')
-  expect(node?.label).toBe('命令面板')
+  // 读屏名包含看得见的字
+  expect(node?.label).toContain('全局搜索')
+  expect(node?.expanded).toBe(false)
   expect(app.texts()).toContain('全局搜索')
   expect(app.texts()).toContain('⌘K')
   await app.press('id:demo-cmdp-trigger')
   await app.waitFor('id:demo-cmdp')
+  expect(app.accessibility('id:demo-cmdp-trigger')?.expanded).toBe(true)
+  await app.keyboard.press('escape')
+  await app.waitFor('id:demo-cmdp', { state: 'gone' })
+  expect(app.accessibility('id:demo-cmdp-trigger')?.expanded).toBe(false)
+})
+
+test('CommandTrigger：禁用时读屏报不可用，字仍读得到', async () => {
+  const app = await openPage('command-palette')
+  await app.waitFor('id:cmdp-trigger-disabled')
+  expect(app.enabled('id:cmdp-trigger-disabled')).toBe(false)
+  expect(app.accessibility('id:cmdp-trigger-disabled')?.label).toBe('全局搜索')
+})
+
+test('CommandPalette：打开后当前行就是第一条，直接回车执行它', async () => {
+  const app = await openPage('command-palette')
+  await app.waitFor('id:example-CommandPaletteUsage')
+  await app.press('id:demo-cmdp-trigger')
+  await app.waitFor('id:demo-cmdp')
+  await app.wait(100)
+  await app.keyboard.press('return')
+  await app.waitFor('id:demo-cmdp', { state: 'gone' })
+  expect(app.texts()).toContain('上次执行：go.chat')
+})
+
+test('CommandPalette：等结果时写加载中，不先说没有结果、也不报 0 个；拿到以后写个数', async () => {
+  const app = await openPage('command-palette')
+  await app.waitFor('id:example-CommandPaletteLoading')
+  await app.press('id:demo-cmdp-loading-trigger')
+  await app.waitFor('id:demo-cmdp-loading')
+  await app.waitFor('text:输入编号或姓名开始搜索')
+  await app.type('id:demo-cmdp-loading', 'C00')
+  await app.waitUntil(() => app.texts('id:demo-cmdp-loading-empty').join('') === '加载中…')
+  expect(app.texts('id:demo-cmdp-loading-count').join('')).toBe('')
+  await app.waitFor('text:林嘉怡')
+  expect(app.texts('id:demo-cmdp-loading-count').join('')).toBe('3 个结果')
 })
 
 test('CommandPalette：分组、快捷键显示；搜索过滤（标签与 keywords），没有命中时显示空结果', async () => {
@@ -167,10 +204,15 @@ test('CommandPalette：命令多到列表要滚时，行尾快捷键给滚动条
   // 会滚：快捷键右缘在面板右缘 − 行区内缩 8 − 行内边距 10 − 滚动条让位 10 附近（±2，含面板描边）
   const scrolling = right('⇧⌘1')
   expect(Math.abs(panel.x + panel.width - 28 - scrolling)).toBeLessThanOrEqual(2)
-  // 搜到只剩一项：不滚，快捷键回到行尾，比会滚时靠右 10
+  // 底边停在一行的正中，露出半行字：第九条的中线就是列表的下沿（底栏 40 和它上面的分隔线 1、面板描边 1 之上）
+  const ninth = app.layout('id:demo-cmdp-long >> text:命令 9')!
+  expect(Math.abs(ninth.y + ninth.height / 2 - (panel.y + panel.height - 41))).toBeLessThanOrEqual(1.5)
+  // 搜到只剩一项：不滚，快捷键回到行尾，比会滚时靠右 10，和底栏的个数右缘对齐
   await app.type('id:demo-cmdp-long', '18')
   await app.waitUntil(() => !app.texts().includes('命令 1'))
   expect(Math.round(right('⌥⌘9') - scrolling)).toBe(10)
+  const count = app.layout('id:demo-cmdp-long-count')!
+  expect(Math.abs(count.x + count.width - right('⌥⌘9'))).toBeLessThanOrEqual(0.5)
   await app.keyboard.press('return')
   await app.waitFor('id:demo-cmdp-long', { state: 'gone' })
   expect(app.texts()).toContain('上次执行：cmd.18')
@@ -204,4 +246,26 @@ test('CommandPalette：窄窗口里没有详情时面板在窗口正中；右边
   await app.wait(300)
   expect(Math.abs(centerOf() - 550)).toBeLessThanOrEqual(1)
   await shot(app, '.nsh/shots/command-palette-narrow-dark.png')
+})
+
+// 原来列表固定最高 420：窗口矮于 584 时，当前行和底下的说明条跑到窗口外面
+test('CommandPalette：窗口矮时列表跟着收，最后一行和说明条都在窗口里，离底至少 16；窗口够高时和原来一样', async () => {
+  const measure = async (height: number) => {
+    const app = await open('./fixtures/command-short.tsx', { platform: 'macos', width: 700, height, clock: {} })
+    await app.waitFor('id:short-count')
+    // 从第一条往上是最后一条
+    await app.keyboard.press('up')
+    await app.waitFor('text:第 20 条')
+    await app.wait(300)
+    const panel = app.layout('id:short')!
+    const last = app.layout('text:第 20 条')!
+    const count = app.layout('id:short-count')!
+    return { panel: panel.height, rest: height - panel.y - panel.height, above: count.y - last.y - last.height }
+  }
+  for (const height of [600, 480, 360]) {
+    const { rest, above } = await measure(height)
+    expect([height, rest >= 16, above > 0]).toEqual([height, true, true])
+  }
+  // 够高时再高也不变
+  expect((await measure(900)).panel).toBe((await measure(700)).panel)
 })

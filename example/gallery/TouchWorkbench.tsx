@@ -83,7 +83,7 @@ export function TouchWorkbench() {
             <Each of={fields()} key={item => item.key}>
               {item => <View class="flex-row items-center gap-2">
                 <Text class="w-22 text-m-small text-foreground">{item().label}</Text>
-                <Slider class="flex-1" testID={'lab-' + item().key} label={item().label} min={item().min} max={item().max}
+                <Slider class="flex-1" testID={'lab-' + item().key} accessibilityLabel={item().label} min={item().min} max={item().max}
                   value={parseInt(values()[item().key]!)} onChange={v => setValue(item().key, v)} />
                 <Text class="w-10 text-right text-m-caption text-muted-foreground tabular-nums">{values()[item().key]}</Text>
               </View>}

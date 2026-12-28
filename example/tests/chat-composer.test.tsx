@@ -19,7 +19,7 @@ test('聊天目录的输入区按导出名可以查到，自带编辑器与内�
 test('ComposerFrame 自带编辑器：按钮和键盘都能发送，发送后清掉引用', async () => {
   const app = await openPage('composer')
   await app.waitFor('id:demo-composer')
-  expect(app.texts()).toContain('回复 陈智源:')
+  expect(app.texts()).toContain('回复 陈智源：')
   expect(app.enabled('id:demo-composer-send')).toBe(false)
   await app.type('id:demo-composer-input', '好的')
   expect(app.enabled('id:demo-composer-send')).toBe(true)
@@ -30,7 +30,7 @@ test('ComposerFrame 自带编辑器：按钮和键盘都能发送，发送后清
   await app.type('id:demo-composer-input', '再回复')
   await app.submit('id:demo-composer-input')
   await app.waitUntil(() => app.value('id:demo-composer-input') === '')
-  expect(app.shows('text:回复 陈智源:')).toBe(false)
+  expect(app.shows('text:回复 陈智源：')).toBe(false)
 
 })
 

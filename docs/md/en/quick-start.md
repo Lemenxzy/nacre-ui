@@ -28,6 +28,8 @@ node ../nacre-ui/theme/theme-import.ts --app . --check
 
 Use semantic tokens such as `bg-background` and `text-muted-foreground`. Override brand colors in the application’s `themes/app.json`.
 
+Add `antialiased` to the root view of every window, for example `<View class="flex-1 bg-background antialiased">`. The default macOS font smoothing thickens light text on dark backgrounds and makes CJK strokes run together. Menus and dialogs in the window inherit the class; add it again at the root of each additional window.
+
 ## A first screen
 
 ```tsx

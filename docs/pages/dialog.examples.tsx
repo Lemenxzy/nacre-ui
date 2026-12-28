@@ -18,13 +18,11 @@ export function DialogConfirm() {
         returnFocus={() => trigger}
         role="alertdialog"
         width="sm"
-        icon="warning"
-        tone="warning"
         title={tx('还没写小记，确定结束会话吗？', 'No summary yet. End the chat anyway?', 'まだメモがありません。チャットを終了しますか？', '還沒寫小記，確定結束會話嗎？')}
         description={tx('结束后客户需要重新发起会话。', 'The customer will have to start a new chat.', '終了後、お客様は新しいチャットを開始する必要があります。', '結束後客戶需要重新發起會話。')}
         footer={
           <>
-            <Button onPress={() => open.set(false)}>{tx('取消', 'Cancel', 'キャンセル', '取消')}</Button>
+            <Button autoFocus onPress={() => open.set(false)}>{tx('取消', 'Cancel', 'キャンセル', '取消')}</Button>
             <Button variant="primary" tone="destructive" onPress={() => open.set(false)}>
               {tx('结束会话', 'End chat', 'チャットを終了', '結束會話')}
             </Button>
@@ -40,11 +38,17 @@ export function DialogForm() {
   const reason = signal('')
   const busy = signal(false)
   let trigger: ViewRef | undefined
+  let request: ReturnType<typeof setTimeout> | undefined
+  // 取消、Esc、点遮罩都走这里：提交中就中断这次请求，再关
+  const close = () => {
+    clearTimeout(request)
+    busy.set(false)
+    open.set(false)
+  }
   const submit = () => {
     busy.set(true)
-    setTimeout(() => {
-      busy.set(false)
-      open.set(false)
+    request = setTimeout(() => {
+      close()
       toast.show({ tone: 'success', message: tx('已转派', 'Reassigned', '転送しました', '已轉派') })
     }, 900)
   }
@@ -56,25 +60,69 @@ export function DialogForm() {
       <Dialog
         testID="demo-dialog-form"
         open={open()}
-        onClose={() => open.set(false)}
+        onClose={close}
         returnFocus={() => trigger}
-        dismissible={!busy()}
         title={tx('转派客诉', 'Reassign complaint', '苦情を転送', '轉派客訴')}
         description={tx('转给其他坐席处理，原处理人会收到通知。', 'Hand it to another agent; the current owner is notified.', '別の担当者に引き継ぎます。現在の担当者に通知されます。', '轉給其他坐席處理，原處理人會收到通知。')}
         footerHint={reason().trim() ? undefined : tx('请填写转派原因', 'Give a reason to reassign', '転送の理由を入力してください', '請填寫轉派原因')}
         footer={
           <>
-            <Button size="md" disabled={busy()} onPress={() => open.set(false)}>
+            <Button testID="demo-dialog-form-cancel" size="md" onPress={close}>
               {tx('取消', 'Cancel', 'キャンセル', '取消')}
             </Button>
-            <Button size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
+            <Button testID="demo-dialog-form-submit" size="md" variant="primary" loading={busy()} disabled={!reason().trim()} onPress={submit}>
               {tx('转派', 'Reassign', '転送', '轉派')}
             </Button>
           </>
         }
       >
         <Field label={tx('原因', 'Reason', '理由', '原因')} required>
-          <TextField multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel={tx('原因', 'Reason', '理由', '原因')} />
+          <TextField testID="demo-dialog-form-reason" size="md" multiline rows={4} maxLength={200} counter autoFocus value={reason()} onChange={(v) => reason.set(v)} accessibilityLabel={tx('原因', 'Reason', '理由', '原因')} />
+        </Field>
+      </Dialog>
+    </>
+  )
+}
+
+export function DialogLong() {
+  const open = signal(false)
+  let trigger: ViewRef | undefined
+  const fields = [
+    { label: tx('客户姓名', 'Customer name', '顧客名', '客戶姓名'), value: tx('陈智源', 'Chen Zhiyuan', 'チェン・ジーユエン', '陳智源') },
+    { label: tx('客户号', 'Customer ID', '顧客番号', '客戶號'), value: 'H10023456' },
+    { label: tx('联系电话', 'Phone', '電話番号', '聯絡電話'), value: '+852 6123 4567' },
+    { label: tx('问题分类', 'Category', 'カテゴリ', '問題分類'), value: tx('出金 / 未到账', 'Withdrawal / Not received', '出金 / 未着', '出金 / 未到帳') },
+    { label: tx('涉及金额', 'Amount', '金額', '涉及金額'), value: 'HKD 12,800.00' },
+    { label: tx('银行回单号', 'Bank receipt number', '銀行の控え番号', '銀行回單號'), value: 'FT25122400817' },
+  ]
+  return (
+    <>
+      <Button testID="demo-dialog-long-open" viewRef={(node) => (trigger = node)} onPress={() => open.set(true)}>
+        {tx('新建工单', 'New ticket', 'チケットを作成', '新增工單')}
+      </Button>
+      <Dialog
+        testID="demo-dialog-long"
+        open={open()}
+        onClose={() => open.set(false)}
+        returnFocus={() => trigger}
+        width="lg"
+        title={tx('新建工单', 'New ticket', 'チケットを作成', '新增工單')}
+        footer={
+          <>
+            <Button size="md" onPress={() => open.set(false)}>{tx('取消', 'Cancel', 'キャンセル', '取消')}</Button>
+            <Button size="md" variant="primary" onPress={() => open.set(false)}>{tx('创建', 'Create', '作成', '建立')}</Button>
+          </>
+        }
+      >
+        <Each of={fields}>
+          {(field, i) => (
+            <Field label={field().label}>
+              <TextField size="md" autoFocus={i() === 0} defaultValue={field().value} accessibilityLabel={field().label} />
+            </Field>
+          )}
+        </Each>
+        <Field label={tx('问题描述', 'Description', '問題の内容', '問題描述')} required>
+          <TextField size="md" multiline rows={6} maxLength={500} counter defaultValue={tx('客户 12 月 24 日出金，银行显示已汇出，账户未收到。', 'The customer withdrew on December 24. The bank shows it as sent, but it has not arrived.', '12 月 24 日に出金。銀行では送金済みだが、口座に届いていない。', '客戶 12 月 24 日出金，銀行顯示已匯出，帳戶未收到。')} accessibilityLabel={tx('问题描述', 'Description', '問題の内容', '問題描述')} />
         </Field>
       </Dialog>
     </>
@@ -86,7 +134,7 @@ export function DialogWithPresence() {
   let trigger: ViewRef | undefined
   return (
     <>
-      <Button testID="demo-dialog-panel-open" variant="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set(tx('常用回复 A', 'Quick reply A', '定型文 A', '常用回覆 A'))}>
+      <Button testID="demo-dialog-panel-open" tone="destructive" viewRef={(node) => (trigger = node)} onPress={() => doomed.set(tx('常用回复 A', 'Quick reply A', '定型文 A', '常用回覆 A'))}>
         {tx('删除常用回复', 'Delete quick reply', '定型文を削除', '刪除常用回覆')}
       </Button>
       <Presence when={doomed()}>
@@ -98,14 +146,12 @@ export function DialogWithPresence() {
             returnFocus={() => trigger}
             role="alertdialog"
             width="sm"
-            icon="trash"
-            tone="destructive"
             title={tx('删除这条常用回复？', 'Delete this quick reply?', 'この定型文を削除しますか？', '刪除這條常用回覆？')}
             description={name()}
             footer={
               <>
-                <Button onPress={() => doomed.set(null)}>{tx('取消', 'Cancel', 'キャンセル', '取消')}</Button>
-                <Button variant="destructive" onPress={() => doomed.set(null)}>
+                <Button autoFocus onPress={() => doomed.set(null)}>{tx('取消', 'Cancel', 'キャンセル', '取消')}</Button>
+                <Button variant="primary" tone="destructive" onPress={() => doomed.set(null)}>
                   {tx('删除', 'Delete', '削除', '刪除')}
                 </Button>
               </>

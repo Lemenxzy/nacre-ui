@@ -1,19 +1,21 @@
 // covers: QueryTable, Tag, Combobox
 import { expect, open, test } from 'nsh/test'
 
-/** 加载态里去点：淡化层不接指针，点会落到表格上、由各交互入口忽略；真窗口与无头的点法差异不是这里要钉的，结果才是 */
+/** 加载态里去点：点会落到表格上、由各交互入口忽略；真窗口与无头的点法差异不是这里要钉的，结果才是 */
 async function tryPress(app: { press: (selector: string) => Promise<void> }, selector: string): Promise<void> {
   await app.press(selector).catch(() => {})
 }
 
 const openSwap = () => open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640 })
+/** 换行时旧行按帧分批撤下，撤完读屏的忙碌标记才落下 */
+const settled = (app: Awaited<ReturnType<typeof openSwap>>) => app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
 
 test('QueryTable 换一批行：可视区的行最终全部换成新的一批，旧行一个不留', async () => {
   const app = await openSwap()
   await app.waitFor('text:A 客户 0')
   await app.press('id:swap')
   await app.waitUntil(() => app.texts().includes('B 客户 0') && app.texts().includes('B 客户 8'))
-  await app.wait(200)
+  await settled(app)
   expect(app.texts().some((t) => t.startsWith('A 客户'))).toBe(false)
   expect(app.accessibility('id:swap-table-data-table')?.name).toContain('30')
 })
@@ -24,7 +26,7 @@ test('QueryTable 自带 render 的格子：只换了嵌套字段（顶层字段�
   expect(app.texts()).toContain('短')
   await app.press('id:nested')
   await app.waitUntil(() => app.texts().includes('新'))
-  await app.wait(200)
+  await settled(app)
   expect(app.texts()).not.toContain('短')
 })
 
@@ -40,7 +42,7 @@ test('表格里的截断标签：放得下悬停不出提示，放不下悬停�
   const long = '这是一个很长很长的标签文字会被截断显示'
   await app.waitUntil(() => count(long) > 0)
   // 换行期间格子还在一帧帧换：换完再悬停，悬停的是这一行的最终格子
-  await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
+  await settled(app)
   const before = count(long)
   await app.hover('id:tag-A1')
   await app.waitUntil(() => count(long) === before + 1)
@@ -88,12 +90,40 @@ test('QueryTable 加载态：单击行、回车、↑↓、勾选、全选、行
   await app.waitFor('text:打开 A 客户 2')
 })
 
-test('QueryTable 加载态的「更新中」同一时刻只出一处：表格里的小胶囊出来后分页条不再写', async () => {
+const updatingTexts = (app: { texts: () => string[] }) => app.texts().filter((text) => text === '更新中…').length
+
+test('QueryTable 重查：旧结果原样看得清，「更新中」只写在底栏一处', async () => {
   const app = await openSwap()
   await app.waitFor('text:A 客户 0')
   await app.press('id:loading')
-  await app.waitUntil(() => app.viewStyle('id:swap-table-updating')?.effectiveOpacity === 1)
-  expect(app.texts().filter((text) => text === '更新中…').length).toBe(1)
+  await app.waitUntil(() => updatingTexts(app) === 1)
+  expect(app.viewStyle('text:A 客户 0')?.effectiveOpacity).toBe(1)
+  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity ?? 0).toBe(0)
+  expect(app.accessibility('id:swap-table-updating') ?? null).toBe(null)
+})
+
+test('QueryTable 重查时底栏左侧放着选择栏：提示改在表头下沿，结束后收起', async () => {
+  const app = await openSwap()
+  await app.waitFor('text:A 客户 0')
+  await app.press('id:swap-table-select-1')
+  await app.press('id:loading')
+  await app.waitFor('id:swap-table-updating')
+  expect(app.accessibility('id:swap-table-updating')?.name).toBe('更新中…')
+  await app.press('id:loading')
+  await app.waitFor('id:swap-table-updating', { state: 'gone' })
+})
+
+test('QueryTable 很快就回来的重查不写「更新中」', async () => {
+  const app = await open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, clock: {} })
+  await app.waitFor('text:A 客户 0')
+  const clock = app.clock!
+  clock.pause()
+  await app.press('id:loading')
+  await clock.runFor(200)
+  expect(updatingTexts(app)).toBe(0)
+  await app.press('id:loading')
+  await clock.runFor(400)
+  expect(updatingTexts(app)).toBe(0)
 })
 
 test('QueryTable 加载态里旧结果仍能滚动查看', async () => {
@@ -156,11 +186,10 @@ test('QueryTable 换另一份结果：按下那一刻就盖上骨架，慢的时
   clock.pause()
   await app.press('id:replace')
   expect(skeletonShown(app)).toBe(true)
-  // 加载慢：过了「更新中」胶囊该出的时候，仍只有骨架这一套提示
+  // 加载慢：过了该写「更新中」的时候，仍只有骨架这一套提示
   await clock.runFor(800)
   expect(skeletonShown(app)).toBe(true)
-  expect(app.viewStyle('id:swap-table-updating')?.effectiveOpacity).toBe(0)
-  expect(app.texts().filter((text) => text === '更新中…').length).toBe(1)
+  expect(updatingTexts(app)).toBe(0)
   clock.resume()
   await app.press('id:replace')
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
@@ -178,13 +207,13 @@ test('QueryTable 重查回来内容没变（新行对象、同样的字段）：
   await app.press('id:refetch')
   await clock.runFor(20)
   expect(app.accessibility('id:swap-table-table')?.busy).toBe(false)
-  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity).toBe(0)
+  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity ?? 0).toBe(0)
   clock.resume()
   await app.press('text:看 A 客户 1')
   await app.waitFor('text:操作 A 客户 1')
 })
 
-test('QueryTable 切到有缓存的结果、刷新请求还没回来：缓存行换完骨架就淡出，退回淡化，缓存行看得见', async () => {
+test('QueryTable 切到有缓存的结果、刷新请求还没回来：缓存行换完骨架就淡出，缓存行看得见', async () => {
   const app = await open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, clock: {} })
   await app.waitFor('text:A 客户 0')
   const clock = app.clock!
@@ -202,7 +231,7 @@ test('QueryTable 切到有缓存的结果、刷新请求还没回来：缓存行
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
 })
 
-test('QueryTable 不传 replacing：分帧换行时是半透明淡化，不出骨架', async () => {
+test('QueryTable 不传 replacing：分帧换行时行区不盖东西，不出骨架', async () => {
   const app = await open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, clock: {} })
   await app.waitFor('text:A 客户 0')
   await app.press('id:plain')
@@ -211,24 +240,23 @@ test('QueryTable 不传 replacing：分帧换行时是半透明淡化，不出�
   await app.press('id:swap')
   await clock.runFor(20)
   expect(app.accessibility('id:swap-table-table')?.busy).toBe(true)
-  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity).toBe(1)
   expect(app.viewStyle('id:swap-table-reloading')?.effectiveOpacity ?? 0).toBe(0)
   clock.resume()
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
   expect(app.texts()).toContain('B 客户 8')
 })
 
-test('QueryTable 换完一批后在同一页重查：骨架层已经归零，重查只出半透明淡化，骨架不在淡化上面再淡出一遍', async () => {
+test('QueryTable 换完一批后在同一页重查：骨架不再出来，旧结果原样', async () => {
   const app = await open('./fixtures/table-row-swap.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, clock: {} })
   await app.waitFor('text:A 客户 0')
   await app.press('id:swap')
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
-  // 整层淡完之后骨架层停在 0：下一次重查从 0 起，没有一段从 1 淡到 0 的动画
+  // 骨架淡完停在 0：下一次重查没有一段从 1 淡到 0 的动画
   await app.wait(400)
-  expect(app.viewStyle('id:swap-table-skeleton')?.opacity).toBe(0)
+  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity).toBe(0)
   await app.press('id:loading')
-  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity).toBe(1)
-  expect(app.viewStyle('id:swap-table-skeleton')?.opacity).toBe(0)
+  expect(app.viewStyle('id:swap-table-busy')?.effectiveOpacity).toBe(0)
+  expect(app.viewStyle('text:B 客户 0')?.effectiveOpacity).toBe(1)
   await app.press('id:loading')
   await app.waitUntil(() => app.accessibility('id:swap-table-table')?.busy === false)
 })

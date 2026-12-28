@@ -1,16 +1,17 @@
 // covers: TextField
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { openPage } from './gallery'
 
 test('TextField：输入走 onChange，受控值回写；禁用不渲染可聚焦的输入', async () => {
   const app = await openPage('text-field')
   await app.waitFor('id:example-TextFieldStates')
-  await app.type('label:示例', '林嘉怡')
-  expect(app.value('label:示例')).toBe('林嘉怡')
-  await app.clear('label:示例')
-  expect(app.value('label:示例')).toBe('')
+  const field = (label: string) => `id:example-TextFieldStates >> label:${label}`
+  await app.type(field('客户姓名'), '林嘉怡')
+  expect(app.value(field('客户姓名'))).toBe('林嘉怡')
+  await app.clear(field('客户姓名'))
+  expect(app.value(field('客户姓名'))).toBe('')
   // 禁用：不可编辑（nsh #3038 起也不进 Tab 序列）
-  expect(app.enabled('label:禁用')).toBe(false)
+  expect(app.enabled(field('推荐人'))).toBe(false)
 })
 
 test('TextField：多行带计数；尺寸档高度跟 control-h-*', async () => {
@@ -54,4 +55,11 @@ test('组件基线输入的读屏名称在输入和清空后保持稳定', async
   await app.clear('id:field-live')
   expect(name()).toBe('客户姓名')
   expect(app.enabled('label:只读编号')).toBe(false)
+})
+
+// 手机多行的占位是自己叠的一行字，和原生占位走两条路；只读时两边都要换成「未填写」
+test('手机多行只读：空值写「未填写」，不留填写提示', async () => {
+  const app = await open('./fixtures/text-field-readonly.tsx', { platform: 'ios', width: 390, height: 300 })
+  await app.waitFor('text:未填写')
+  expect(app.texts()).not.toContain('请输入备注')
 })

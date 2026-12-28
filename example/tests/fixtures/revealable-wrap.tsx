@@ -8,7 +8,7 @@ mount(() => {
     <View class="w-40">
       <RevealableValue testID="single" masked value={value()} />
       <RevealableValue testID="wrap" masked={masked()} value={value()} truncate={false}
-        onToggle={() => masked.set(!masked())} copyable copyTestID="copy" />
+        onChange={(next) => masked.set(next)} copyable copyTestID="copy" />
     </View>
   )
 })

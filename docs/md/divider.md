@@ -73,7 +73,7 @@ export function DividerFixed() {
 
 ### 元信息行
 
-一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。
+一行里几组彼此独立的元信息（各自带图标或可点）用竖线隔开，小字行给 length="sm"（12 高）；同一句话里的几段文字（人、时间、状态）用 SeparatedText 的分隔圆点。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -81,17 +81,17 @@ import { Divider, Icon, TEXT_SIZE } from 'nacre-ui'
 
 export function DividerMeta() {
   return (
-    <View class="h-4 flex-row items-center gap-2">
+    <View class="flex-row items-center gap-2">
       <View class="flex-row items-center gap-1">
         <Icon name="history" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>11-22 14:05</Text>
       </View>
-      <Divider vertical />
+      <Divider testID="demo-divider-meta" vertical length="sm" />
       <View class="flex-row items-center gap-1">
         <Icon name="globe" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>网页</Text>
       </View>
-      <Divider vertical />
+      <Divider vertical length="sm" />
       <View class="flex-row items-center gap-1">
         <Icon name="user" size={12} color="muted-foreground" />
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>陈智源</Text>
@@ -112,12 +112,12 @@ import { Button, Card, Divider, SectionHeader, TEXT_SIZE, SeparatedText } from '
 export function DividerInCard() {
   return (
     <Card size="sm">
-      <SectionHeader title="客户资料" action={<Button size="sm" variant="ghost">编辑</Button>} />
+      <SectionHeader title="客户资料" action={<Button testID="demo-divider-edit" size="sm" variant="outline">编辑</Button>} />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>姓名：林嘉怡</Text>
         <SeparatedText parts={['账户：港股', '美股']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
       </View>
-      <Divider />
+      <Divider testID="demo-divider-card" />
       <View class="gap-1">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>最近来访：11-22 14:05</Text>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>服务坐席：陈智源</Text>
@@ -151,10 +151,10 @@ export function DividerInCard() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `vertical` | `boolean` | — |  |
-| `length` | `'sm' \| 'md'` | — | 竖向线的定长：`sm` 12、`md` 16，在父行交叉轴居中；不给就撑满父行高度 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
+| `vertical` | `boolean` | — | 画竖线，隔开一行里的几组；不给是横线，撑满父容器的宽 |
+| `length` | `'sm' \| 'md'` | — | 竖线的定长：`sm` 12（小字的元信息行）、`md` 16（按钮行），在父行里垂直居中；不给就撑满父行的高 |
+| `class` | `string` | — | 布局类（外边距、self），不改颜色 |
+| `testID` | `string` | — | 测试用的标识，挂在线上 |
 
 \* 必填
 

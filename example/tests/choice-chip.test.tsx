@@ -1,5 +1,5 @@
 // covers: ChoiceChip
-import { expect, test } from 'nsh/test'
+import { expect, open, test } from 'nsh/test'
 import { checkedOf, openPage } from './gallery'
 import { shot } from 'nacre-ui/testing'
 import theme from 'nacre-ui/theme.json'
@@ -56,6 +56,20 @@ test('ChoiceChip：Tab 停在每一枚，空格切换', async () => {
   await app.keyboard.press('tab')
   await app.keyboard.press('space')
   await app.waitUntil(() => checkedOf(app, 'id:choice-usage-incomplete') === 'false')
+})
+
+test('ChoiceChip：容器比文字窄，字留在芯片里面，短的那枚不受影响', async () => {
+  const app = await open('./fixtures/narrow-text.tsx', { platform: 'macos', width: 400, height: 300 })
+  await app.waitFor('id:chip')
+  for (const id of ['chip', 'chip-wrap']) {
+    const chip = app.layout(`id:${id}`)!
+    const text = app.layout(`id:${id} >> text:回复得又快又准确而且很有耐心`)!
+    expect(chip.width).toBeLessThanOrEqual(128)
+    expect(text.x).toBeGreaterThan(chip.x)
+    expect(text.x + text.width).toBeLessThan(chip.x + chip.width)
+  }
+  const short = app.layout('id:chip-short')!
+  expect(app.layout('id:chip-short >> text:短')!.x + app.layout('id:chip-short >> text:短')!.width).toBeLessThan(short.x + short.width)
 })
 
 test('ChoiceChip：截图（浅 / 深）', async () => {

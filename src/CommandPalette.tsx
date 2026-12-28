@@ -1,5 +1,6 @@
 import { Overlay, Text, View, cleanup, computed, createMotion, effect, keymap, reduceMotion, signal, untracked, windowSize, safeArea } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
+import { fullText } from './fullText'
 import { Command } from 'nsh/base'
 import type { CommandEntry, CommandGroup, CommandRef } from 'nsh/base'
 import { menuItemHeight, themedRadius } from './controlMetrics'
@@ -8,22 +9,30 @@ import { Kbd } from './Kbd'
 import { MENU_CURRENT_ROW, MENU_CURRENT_TEXT } from './menuRow'
 import { TRANSITION } from './motionTokens'
 import { FLOAT_CLASS, OVERLAY_CLASS, floatStyle, overlayStyle } from './surface'
-import { FOCUS_RING, MOTION, POINTER } from './motion'
+import { SurfaceToneContext } from './cardSurface'
+import { FOCUS_OUTLINE, MOTION, POINTER, playOn } from './motion'
 import { uiText } from '../text'
 import { holdPopup } from './menu'
 import { useOverlayWindow } from './overlayWindow'
 import { focusedField } from './focusMemory'
+import { holdPresses, scrimPress } from './leaveGuard'
 import type { Focusable } from './focusMemory'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { usePressBlock } from './pressArea'
 
-/** 命令面板的一行：`id` 唯一、只用来识别（不显示）；`keywords` 是标签以外也能搜到它的词；同 `group` 的相邻项归在一个组标题下 */
+/** 命令面板的一行 */
 export type CommandPaletteItem = {
+  /** 唯一，只用来识别，不显示 */
   id: string
+  /** 行里的字，搜索词命中的一段加粗 */
   label: string
+  /** 组标题。相邻、同名的几项归在一个标题下 */
   group?: string
+  /** 标签以外也能搜到它的词：英文名、同义词 */
   keywords?: readonly string[]
   /** 行尾显示的快捷键，按 keymap 的写法（`"mod+shift+p"`），显示成 `⇧⌘P`；只显示，绑定由应用自己做 */
   shortcut?: string
+  /** 暂时不能执行：整行变淡，方向键跳过，点了没反应 */
   disabled?: boolean
 }
 
@@ -38,7 +47,7 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   items: readonly T[]
   /** false：按调用方给的顺序展示全部结果，不再按搜索词过滤 */
   shouldFilter?: boolean
-  /** 搜索进行中，搜索框末尾显示加载提示 */
+  /** 正在等结果：搜索框末尾转圈，上一次的结果留着；还没有结果时，列表的位置写「加载中…」 */
   loading?: boolean
   /** 自定义行内容；返回 null 时仍用默认的标签、快捷键 */
   renderItem?: (item: T) => JSX.Element | null
@@ -53,7 +62,7 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   onSelect: (item: T) => void
   /** 要关：Esc（搜索词为空时；有词时 Esc 先清空）、点面板外、选完 */
   onClose: () => void
-  /** 收起后把键盘焦点交给谁；不给时交还打开前有焦点的视图（平台的模态层自己还） */
+  /** 收起后把键盘焦点交给谁，一般是打开它的按钮。不给时只有一种接得回来：打开前正在库的输入框里打字，就还给那个输入框 */
   returnFocus?: () => ViewRef | undefined
   /** 搜索框的占位 */
   placeholder?: string
@@ -67,13 +76,13 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   testID?: string
 }
 
-/** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题桌面 30（pt-2 + caption 行高 16 + pb-1.5）、列表上下留白 8 */
+/** 列表最高多少，与估高用的尺寸：行 40、组标题桌面 30（pt-2 + caption 行高 16 + pb-1.5）、列表上下留白 8 */
 const LIST_MAX_H = 420
 const rowHeight = () => TOUCH ? Math.max(40, menuItemHeight() - 4) : menuItemHeight() + 8
 const GROUP_H = TOUCH ? 28 : 30
 const LIST_PAD = 16
 const DEFAULT_WIDTH = 620
-/** 行区内缩：列表左右各 8（p-2），行内边距左右各 10（px-2.5） */
+/** 行区内缩：列表左右各 8（p-2），行内边距左右各 10（px-2.5）。行里的字离面板边 18，搜索行和底栏的左右内边距（px-4.5）与它对齐 */
 const ROW_INSET = 8
 /** 覆盖式滚动条的让位（同 Combobox） */
 const SCROLLBAR_GUTTER = 10
@@ -83,8 +92,9 @@ const PREVIEW_GAP = 12
 /** 行标签：搜索词第一次出现的那一段加粗、用正文色，其余不变 */
 function MatchedLabel(props: { label: string; query: string }) {
   const at = () => (props.query ? props.label.toLocaleLowerCase().indexOf(props.query) : -1)
+  const full = fullText(() => props.label)
   return (
-    <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_TEXT}`}>
+    <Text tooltip={full.tip()} onTextLayout={full.onTextLayout} class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-popover-foreground ${MENU_CURRENT_TEXT}`}>
       <If when={at() >= 0} else={props.label}>
         {props.label.slice(0, at())}
         <Text class="font-semibold text-foreground">{props.label.slice(at(), at() + props.query.length)}</Text>
@@ -124,9 +134,13 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
     if (wasOpen) (props.returnFocus?.() ?? returnTo)?.focus()
   })
   const close = () => {
+    // 收起的途中又按 Esc、又点遮罩：一次收起只叫一次 onClose
+    if (untracked(leaving)) return
     selection++
     props.onClose()
   }
+  /** 点遮罩。面板常驻，每次打开换一个新的 */
+  let pressScrim = scrimPress(close)
   // 不受控时自己记搜索词（估算列表高要用）：面板常驻，每次打开清空
   const typed = signal('')
   // 受控搜索词也可能由调用方改动（包括先改走又改回）。
@@ -167,9 +181,30 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
     const groups = list.filter((item, i) => i === 0 || item.group !== list[i - 1].group).filter((item) => item.group).length
     return LIST_PAD + list.length * rowHeight() + groups * GROUP_H
   }
-  const overflow = () => contentHeight() > LIST_MAX_H
-  // 行内容定宽（FINDINGS 79）：面板宽 − 行区内缩 8×2 − 行内边距 10×2；会滚时再给覆盖式滚动条让 10（同 Combobox），快捷键不被压住
-  const rowWidth = () => width() - ROW_INSET * 2 - 20 - (props.renderItem || overflow() ? SCROLLBAR_GUTTER : 0)
+  /** 面板离窗口顶多远：12%，至少 16 */
+  const top = () => TOUCH ? safeArea().top + 16 : Math.max(16, Math.round(windowSize().height * 0.12))
+  /** 列表最高多少。窗口矮时跟着收：搜索行、底栏和最后一行都留在窗口里，离底 16 */
+  const listMax = () => Math.min(LIST_MAX_H, Math.max(2 * rowHeight(), windowSize().height - top() - (TOUCH ? 48 + 4 + safeArea().bottom : 52 + 40) - 2 - 16))
+  const overflow = () => contentHeight() > listMax()
+  /** 会滚时底边停在一行的正中，露出半行字，看得出下面还有；停在两行之间或切着组标题都不像还能滚（组件标准 6.11） */
+  const listHeight = () => {
+    const max = listMax()
+    if (!overflow()) return max
+    const list = shown()
+    let y = LIST_PAD / 2
+    let cut = max
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].group && (i === 0 || list[i].group !== list[i - 1].group)) y += GROUP_H
+      const middle = y + rowHeight() / 2
+      if (middle > max) break
+      cut = middle
+      y += rowHeight()
+    }
+    return cut
+  }
+  // 行内容定宽（FINDINGS 79）：面板宽 − 两侧描边 1×2 − 行区内缩 8×2 − 行内边距 10×2，右端和搜索行、底栏对齐；
+  // 会滚时再给覆盖式滚动条让 10（同 Combobox），快捷键不被压住
+  const rowWidth = () => width() - 2 - ROW_INSET * 2 - 20 - (props.renderItem || overflow() ? SCROLLBAR_GUTTER : 0)
   // 焦点在搜索框里时 Esc 先归输入框（清空搜索词），搜索词为空时 Command 报 onCancel；模态层的取消兜住其余情况
   const select = async (id: string) => {
     const seq = ++selection
@@ -198,6 +233,10 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
   })
   const card = createMotion({ initial: { opacity: 0, scale: 0.98, translateY: -6 } })
   const veil = createMotion({ initial: { opacity: 0 } })
+  // 焦点一关就还回去了：连按两下回车，第二下不能落进原来的输入框，把草稿发出去
+  effect(() => {
+    if (leaving()) return untracked(holdPresses)
+  })
   // 每次打开：登记浮层、清空搜索词、焦点交给搜索框、当前行回到第一项、开着时 Tab 留在搜索框，播进场；
   // 关：撤销登记与 Tab、把焦点交给 returnFocus，播完退场再隐藏
   effect(() => {
@@ -205,7 +244,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
     untracked(() => {
       selection++
       if (open) {
-        returnTo = focusedField()
+        pressScrim = scrimPress(close)
+        returnTo = focusedField(window)
         release?.()
         release = holdPopup(window)
         unbindTab?.()
@@ -213,6 +253,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
         unbindTab = keymap.bind({ tab: keep, 'shift+tab': keep })
         typed.set('')
         previewed.set(false)
+        // 退到一半又打开，从退到的样子接着进，不回到起点
+        const resuming = leaving()
         leaving.set(false)
         visible.set(true)
         // 焦点与最新的项都等面板真的可见再给：同一拍里还是 visibility hidden，原生端不把焦点交给看不见的输入框（2026-12-02 真窗口：⌘K 后按键都进不来），
@@ -227,19 +269,15 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             if (props.open && first) command?.highlight(first.id)
           })
         })
-        if (reduceMotion()) {
-          card.opacity.set(1)
-          card.scale.set(1)
-          card.translateY.set(0)
-          veil.opacity.set(1)
-          return
+        if (!resuming) {
+          // 减少动态效果时配方只淡，缩放和位移先放到终点
+          card.opacity.set(0)
+          card.scale.set(reduceMotion() ? 1 : 0.98)
+          card.translateY.set(reduceMotion() ? 0 : -6)
+          veil.opacity.set(0)
         }
-        card.opacity.set(0)
-        card.scale.set(0.98)
-        card.translateY.set(-6)
-        veil.opacity.set(0)
-        veil.play(MOTION.fadeIn).catch(() => {})
-        card.play(MOTION.paletteIn).catch(() => {})
+        playOn(veil, MOTION.fadeIn).catch(() => {})
+        playOn(card, MOTION.paletteIn).catch(() => {})
         return
       }
       release?.()
@@ -257,9 +295,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
         visible.set(false)
         leaving.set(false)
       }
-      if (reduceMotion()) return done()
-      veil.play(MOTION.fadeOut).catch(() => {})
-      card.play(MOTION.popOut).then(done, done)
+      playOn(veil, MOTION.fadeOut).catch(() => {})
+      playOn(card, MOTION.popOut).then(done, done)
     })
   })
   return (
@@ -271,20 +308,22 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
       accessibilityElementsHidden={!visible()}
       class="inset-0 px-4 items-center"
       style={{
-        paddingTop: TOUCH ? safeArea().top + 16 : Math.max(16, Math.round(windowSize().height * 0.12)),
+        paddingTop: top(),
         visibility: visible() ? 'visible' : 'hidden',
-        pointerEvents: visible() && !leaving() ? 'auto' : 'none',
+        pointerEvents: visible() ? undefined : 'none',
       }}
     >
       {/* 一层很淡的遮罩把面板从页面上托出来（只压暗，不做模糊），点它关闭；不当 Tab 停靠点 */}
-      <View class="absolute inset-0 bg-overlay" focusable={false} onPress={close} style={veil.style} />
-      <View style={{ width: width(), marginRight: 2 * shift(), pointerEvents: leaving() ? 'none' : 'auto' }}>
+      <View class="absolute inset-0 bg-overlay" focusable={false} onPress={(e) => pressScrim(e)} style={veil.style} />
+      {/* 收起的途中面板里不接点击，遮罩继续挡着 */}
+      <View style={{ width: width(), marginRight: 2 * shift(), pointerEvents: leaving() ? 'none' : undefined }}>
         <View testID={props.testID} class={TOUCH ? `pb-1 ${FLOAT_CLASS}` : `${OVERLAY_CLASS} overflow-hidden`} style={{ ...floatStyle(), ...overlayStyle(), ...card.style }}>
           <Command
             // 不用 autoFocus：面板随调用方挂上、平时隐藏，挂上就抢焦点会让页面的键盘失灵；每次打开时（可见后的下一帧）再把焦点给它
             ref={(node: CommandRef) => (command = node)}
             filterable={props.shouldFilter !== false}
-            loading={props.loading}
+            // 第一次搜还没有结果时由空态那一块写「加载中」：NSH 的 loading 会连空态一起收掉，面板先缩成一条再撑开
+            loading={props.loading === true && shown().length > 0}
             placeholder={props.placeholder}
             items={listItems()}
             query={props.query ?? typed()}
@@ -299,9 +338,10 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             accessibilityLabel={props.accessibilityLabel}
             searchPrefix={<Icon name="search" size={TOUCH ? 16 : 18} color="muted-foreground" />}
             searchSuffix={<If when={props.loading} else={TOUCH ? undefined : <Kbd>Esc</Kbd>}><Icon name="loader" size={14} color="text-tertiary" /></If>}
-            searchBarClass={`flex-row items-center px-4 border-b border-border ${TOUCH ? 'gap-2.5 h-12' : 'gap-3 h-13'}`}
+            searchBarClass={`flex-row items-center px-4.5 border-b border-border ${TOUCH ? 'gap-2.5 h-12' : 'gap-3 h-13'}`}
             searchClass={`flex-1 ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.bodyLg} text-popover-foreground placeholder:text-text-tertiary`}
-            listClass="max-h-105 py-2"
+            listClass="py-2"
+            listStyle={{ maxHeight: listHeight() }}
             itemStyle={{ minHeight: rowHeight() }}
             itemClass={`flex-row items-center px-2.5 mx-2 rounded-(--r-menu-item) ${MENU_CURRENT_ROW}`}
             groupClass="mx-2 px-2.5 pt-2 pb-1.5"
@@ -314,7 +354,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
                   {(item && props.renderItem?.(item)) ?? (
                     <>
                       <MatchedLabel label={entry.label} query={query()} />
-                      {entry.shortcutLabel ? <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums ${MENU_CURRENT_TEXT}`}>{entry.shortcutLabel}</Text> : null}
+                      {entry.shortcutLabel ? <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{entry.shortcutLabel}</Text> : null}
                     </>
                   )}
                 </View>
@@ -322,13 +362,13 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             }}
             empty={
               <View testID={props.testID ? `${props.testID}-empty` : undefined} class="h-16 items-center justify-center">
-                <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{props.emptyText ?? uiText('ui.command.no_results')}</Text>
+                <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{props.loading ? uiText('ui.panel_loading.label') : props.emptyText ?? uiText('ui.command.no_results')}</Text>
               </View>
             }
           />
           {/* 底栏：按键提示与结果数；手机上没有键盘提示 */}
           <If when={!TOUCH}>
-            <View class={`h-10 px-4 flex-row items-center gap-4 border-t border-border`}>
+            <View class="h-10 px-4.5 flex-row items-center gap-4 border-t border-border">
               <View class="flex-row items-center gap-1.5">
                 <Kbd>↑</Kbd>
                 <Kbd>↓</Kbd>
@@ -340,7 +380,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
               </View>
               <View class="flex-1" />
               <Text testID={props.testID ? `${props.testID}-count` : undefined} accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-                {uiText('ui.command.results', [shown().filter((item) => !item.disabled).length])}
+                {props.loading && shown().length === 0 ? '' : uiText('ui.command.results', [shown().filter((item) => !item.disabled).length])}
               </Text>
             </View>
           </If>
@@ -363,51 +403,89 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
 
 /**
  * 命令面板（⌘K）：模态的搜索框 + 分组命令列表。搜索按标签与 keywords 过滤，行尾显示快捷键，没有命中时说一句话。
- * ↑↓ 移动当前行、回车执行、Esc 先清空再关闭、点外面关闭；开着时 Tab 只在面板里转，关闭后焦点回到打开前的位置（或 returnFocus）。
+ * ↑↓ 移动当前行、回车执行、Esc 先清空再关闭、点外面关闭；开着时 Tab 只在面板里转，关闭后焦点交给 returnFocus；不给时，打开前正在打字的输入框接回来。
  * 命令从哪来、执行什么由应用决定：`items` 只是显示与搜索用的数据，`onSelect` 拿 id 去执行
  */
 export function CommandPalette<T extends CommandPaletteItem>(props: CommandPaletteProps<T>) {
   // 随调用方一起挂上、先隐藏，之后只切换可见性（见 Panel）：第一次打开也不用现建几百个视图。
   // 原来第一次打开时才挂，那一帧约 14ms（打包运行时），每次重启、热重载后的第一次都卡一下（2026-12-02 用户：出现的时候还是卡）
-  return <Panel p={props} />
+  return <SurfaceToneContext.Provider value="popover"><Panel p={props} /></SurfaceToneContext.Provider>
 }
 
 export type CommandTriggerProps = {
-  /** 框里的提示字（「全局搜索」），也是默认读屏名 */
+  /** 框里的字（「全局搜索」），放不下时省略，悬停看全文 */
   label: string
   /** 右侧键帽显示的快捷键，按 keymap 的写法（`"mod+k"`） */
   shortcut?: string
   /** 按下（点按、空格、回车）：打开命令面板 */
   onPress: () => void
-  /** 宽度（pt），默认 264 */
+  /**
+   * 命令面板开着吗：开着时底和按下时一样深，读屏报展开。传 CommandPalette 的 `open`
+   * @default false
+   */
+  expanded?: boolean
+  /**
+   * 暂时不能搜（还没登录、没有权限）
+   * @default false
+   */
+  disabled?: boolean
+  /**
+   * 宽度（pt）。窗口窄时自己收窄，最窄 128
+   * @default 264
+   */
   width?: number
-  /** 读屏名，默认 label；它其实是打开命令面板的按钮，可以写「命令面板」 */
+  /**
+   * 读屏名，要包含看得见的字，例如「全局搜索，打开命令面板」
+   * @default label
+   */
   accessibilityLabel?: string
-  /** 按钮的 testID */
+  /** 按钮的标识 */
   testID?: string
   /** 关闭命令面板后焦点要回到这里时，把 ref 交给 CommandPalette 的 returnFocus */
   viewRef?: (node: ViewRef) => void
+  /** 只放布局：外边距、伸缩 */
+  class?: string
 }
 
 /**
  * 长得像搜索框的按钮：顶栏中间的全局搜索入口，按下打开命令面板。
- * 桌面是小号控件高（28）的胶囊（macOS 工具栏里的搜索框，2026-12-03 由 36 / 圆角 10 收小），前景色 5% 的半透明填充 + 一圈控件线（input，线的体系里搜索框的角色），悬停时填充深一档；左边放大镜 14，右端淡一档的 ⌘K（胶囊里不再放浮起的键帽：方键帽和圆端不同心）；有焦点环
+ * 桌面高 28（sm）、两端圆，铺一层半透明的淡底，没有描边。窗口底、页面底上都看得出，
+ * 悬停和按下在这层底上再叠一层窗口材质的底色；左边放大镜 14，右端是快捷键键帽。
+ * 外圈有 1pt 透明边占位，桌面上字和搜索框里的字从同一处开始
  */
 export function CommandTrigger(props: CommandTriggerProps) {
+  const block = usePressBlock(() => props.disabled === true)
+  const full = fullText(() => props.label)
+  const shape = TOUCH ? '' : 'rounded-(--r-pill)'
+  const radius = () => (TOUCH ? { borderRadius: themedRadius(14, 'md') } : undefined)
   return (
     <View
       role="button"
       testID={props.testID}
-      ref={(node: ViewRef) => props.viewRef?.(node)}
+      ref={(node: ViewRef) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
+      accessibilityState={{ expanded: props.expanded === true }}
+      disabled={props.disabled}
+      tooltip={full.tip()}
       onPress={() => props.onPress()}
-      class={`${TOUCH ? 'h-(--control-h-md) px-(--field-px-md)' : 'h-(--control-h-sm) pl-(--control-px-sm) pr-2 rounded-(--r-pill)'} max-w-full shrink min-w-32 flex-row items-center gap-2 bg-fill-subtle border border-transparent hover:bg-chrome-press active:bg-chrome-press ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
-      style={{ width: props.width ?? 264, ...(TOUCH ? { borderRadius: themedRadius(14, 'md') } : {}) }}
+      class={`group ${TOUCH ? 'h-(--control-h-md) px-(--field-px-md)' : 'h-(--control-h-sm) pl-(--control-px-sm) pr-2'} ${shape} max-w-full shrink min-w-32 flex-row items-center gap-2 bg-fill-subtle border border-transparent disabled:opacity-40 ${FOCUS_OUTLINE} ${POINTER} ${props.class ?? ''}`}
+      style={{ width: props.width ?? 264, ...radius() }}
     >
+      <View
+        class={`absolute -inset-px ${shape} ${TRANSITION.color}`}
+        classList={{
+          'group-hover:bg-chrome-hover group-active:bg-chrome-press': !props.expanded && !props.disabled,
+          'bg-chrome-press': props.expanded === true,
+        }}
+        style={{ pointerEvents: 'none', ...radius() }}
+      />
       <Icon name="search" size={TOUCH ? 16 : 14} color="text-secondary" />
       {/* 落在窗口材质上：muted-foreground 只有 4.14:1，用 text-secondary */}
-      <Text class={`flex-1 min-w-0 truncate ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-text-secondary`}>{props.label}</Text>
-      <If when={props.shortcut && !TOUCH}>{() => <Kbd>{keymap.label(props.shortcut!)}</Kbd>}</If>
+      <Text class={`flex-1 min-w-0 truncate ${TOUCH ? TEXT_SIZE.body : TEXT_SIZE.small} text-text-secondary`} onTextLayout={full.onTextLayout}>{props.label}</Text>
+      <If when={TOUCH ? undefined : props.shortcut}>{(keys) => <Kbd surface="chrome">{keymap.label(keys())}</Kbd>}</If>
     </View>
   )
 }

@@ -1,6 +1,6 @@
 # FilterBar / FilterChip
 
-> Use FilterBar in collapsed mode to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.
+> Use FilterBar with variant="collapsed" to add filters to a records page, or use a standalone FilterChip on a list or card. KeywordSearch submits a search for the chosen field. Single, multi-select and tree choices apply on click; numeric ranges commit on Apply.
 
 Status: stable, Components: FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar
 
@@ -12,7 +12,7 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 
 ## Filter a records page
 
-Place mode="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and “+ Add” open the same picker for reviewing active filters and editing fields (ADR 0036). Pass onClear to show “Clear Filter” next to “+ Add”. Both actions wrap together. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
+Place variant="collapsed" with inset above the results. The tool row holds the keyword box, Filter and view controls (controls, such as sort). Active filters sit on a second row as capsules joined by “and”; press one to edit it in place or × to remove it. Filter and “+ Add” open the same picker for reviewing active filters and editing fields (ADR 0036). Pass onClear to show “Clear Filter” next to “+ Add”. Both actions wrap together. Set keywordField and onKeywordField to search text fields from the keyword box on Return. Omit inset inside a card or drawer.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -47,7 +47,7 @@ export function FilterBarCollapsed() {
   const keyword = signal('ticket')
   return (
     <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
-      <FilterBar mode="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
+      <FilterBar variant="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
     </View>
   )
@@ -58,7 +58,7 @@ export function FilterBarCollapsed() {
 
 ### Inline fields
 
-The default inline mode puts text and integer fields into KeywordSearch and shows other fields as individual chips. fields describes the fields and values maps field keys to string values.
+The default inline variant puts text and integer fields into KeywordSearch and shows other fields as individual chips. fields describes the fields and values maps field keys to string values.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -103,7 +103,7 @@ export function FilterBarUsage() {
           onClear={() => values.set({})}
         />
       </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`Applied ${Object.keys(values()).length} filters`}</Text>
+      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`Applied ${Object.keys(values()).length} filters`}</Text>
     </View>
   )
 }
@@ -136,13 +136,15 @@ const teams = () => [
   { value: 'aml', label: 'AML team', parent: 'compliance' },
 ]
 
-function Chip(props: { field: FilterField; initial: string }) {
+function Chip(props: { field: FilterField; initial: string; disabledReason?: string; size?: 'xs' | 'sm' }) {
   const value = signal(props.initial)
   const open = signal(false)
   return (
     <FilterChip
+      size={props.size}
       field={props.field}
       value={value()}
+      disabledReason={props.disabledReason}
       open={open()}
       onOpenChange={(next) => open.set(next)}
       onChange={(next) => value.set(next ?? '')}
@@ -169,7 +171,7 @@ export function FilterChipEditors() {
 
 ### States
 
-An empty chip has only an outline; with a value it gets a fill, and a clear button appears on the right on hover or focus. required chips have no clear button; disabled chips can be neither opened nor cleared.
+An empty chip has only an outline; with a value it gets a fill, and a clear button appears on the right on hover or focus. required chips have no clear button; disabled chips can be neither opened nor cleared, and disabledReason explains why.
 
 Phone: Empty chips are outlined; with a value they fill and always show a clear button; required chips have no clear; disabled chips can’t be opened or cleared.
 
@@ -178,13 +180,15 @@ import { View, signal } from 'nsh'
 import { FilterChip } from 'nacre-ui'
 import type { FilterField } from 'nacre-ui'
 
-function Chip(props: { field: FilterField; initial: string }) {
+function Chip(props: { field: FilterField; initial: string; disabledReason?: string; size?: 'xs' | 'sm' }) {
   const value = signal(props.initial)
   const open = signal(false)
   return (
     <FilterChip
+      size={props.size}
       field={props.field}
       value={value()}
+      disabledReason={props.disabledReason}
       open={open()}
       onOpenChange={(next) => open.set(next)}
       onChange={(next) => value.set(next ?? '')}
@@ -201,7 +205,8 @@ export function FilterChipStates() {
         initial=""
       />
       <Chip field={{ key: 'period', label: 'Period', type: 'dateRange', required: true }} initial="2026-11-01,2026-11-24" />
-      <Chip field={{ key: 'market', label: 'Market', type: 'select', disabled: true, options: [{ value: 'hk', label: 'HK stocks' }] }} initial="hk" />
+      <Chip field={{ key: 'market', label: 'Market', type: 'select', disabled: true, options: [{ value: 'hk', label: 'HK stocks' }] }} initial="hk"
+        disabledReason="This account trades HK stocks only" />
     </View>
   )
 }
@@ -260,6 +265,147 @@ export function FilterChipCompact() {
         onChange={() => {}}
         onRemove={() => {}}
       />
+    </View>
+  )
+}
+```
+
+### Editors
+
+The editors behind a chip, which can also go into your own popover. Values use the same strings as FilterBar’s values. Checkable editors apply on each click. Text and ranges apply when submitted; when Min is greater than max, the editor says so and can’t be applied. Dates open on the month of the start date, and withTime adds times; an end before the start on the same day is handled the same way. Outside a popover, pass autoFocus={false} so the editor doesn’t take keyboard focus. Multi-select is a Combobox, which always takes focus when it appears, so here it shows on press.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { Button, DateRangeEditor, MultiEditor, RangeEditor, TEXT_SIZE, TextEditor, TreeEditor } from 'nacre-ui'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+const teams = () => [
+  { value: 'cs', label: 'Customer Service Center' },
+  { value: 'cs-hk', label: 'Hong Kong team', parent: 'cs' },
+  { value: 'cs-sg', label: 'Singapore team', parent: 'cs' },
+  { value: 'compliance', label: 'Compliance' },
+  { value: 'aml', label: 'AML team', parent: 'compliance' },
+]
+
+function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
+  return (
+    <View class="gap-2">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
+      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+    </View>
+  )
+}
+
+export function FilterEditors() {
+  const issue = signal('deposit,trade')
+  const team = signal('cs-hk')
+  const wait = signal('5,30')
+  const applied = signal('')
+  const name = signal('')
+  const created = signal('2026-11-03,2026-11-20')
+  const opened = signal('2026-11-03 09:00,2026-11-04 18:00')
+  /** 多选编辑器一挂上就拿键盘焦点，点了再放出来，页面打开时不跳 */
+  const multi = signal(false)
+  const keep = (set: (value: string) => void) => (value: string | undefined) => set(value ?? '')
+  const idle = () => {}
+  const longTeams = () => [
+    { value: 'intl', label: 'International and Institutional Client Joint Service Center' },
+    { value: 'intl-hk', label: 'Hong Kong high-net-worth line (night shift)', parent: 'intl' },
+  ]
+  return (
+    <View class="gap-6">
+      <View class="flex-row flex-wrap items-start gap-6">
+        <Panel title="Tree">
+          <TreeEditor testID="editor-tree" autoFocus={false} field={{ key: 'editor-tree', label: 'Team', type: 'tree', options: teams() }} value={team()} onChange={keep(team.set)} onDone={idle} />
+        </Panel>
+        <Panel title="Tree, long names">
+          <TreeEditor testID="editor-tree-long" autoFocus={false} field={{ key: 'editor-tree-long', label: 'Shift', type: 'tree', options: longTeams() }} value="" onChange={idle} onDone={idle} />
+        </Panel>
+        <If
+          when={multi()}
+          else={<Button testID="editor-multi-show" size="sm" variant="outline" onPress={() => multi.set(true)}>Show the multi-select editor</Button>}
+        >
+          <Panel title="Multi-select, no options">
+            <MultiEditor testID="editor-multi-empty" field={{ key: 'editor-multi-empty', label: 'Tags', type: 'multi', options: [] }} value="" onChange={idle} onDone={idle} />
+          </Panel>
+          <Panel title="Multi-select">
+            <MultiEditor testID="editor-multi" field={{ key: 'editor-multi', label: 'Issue type', type: 'multi', options: issueTypes() }} value={issue()} onChange={keep(issue.set)} onDone={idle} />
+          </Panel>
+        </If>
+      </View>
+      <View class="flex-row flex-wrap items-start gap-6">
+        <Panel inset title="Text">
+          <TextEditor testID="editor-text" autoFocus={false} field={{ key: 'editor-text', label: 'Customer name', type: 'text' }} value={name()} onChange={keep(name.set)} onDone={idle} />
+        </Panel>
+        <Panel inset title="Number range">
+          <RangeEditor testID="editor-range" autoFocus={false} field={{ key: 'editor-range', label: 'Queue time', type: 'intRange' }} value={wait()} onChange={keep(wait.set)} onDone={() => applied.set(wait())} />
+        </Panel>
+        <Panel inset title="Number range, reversed">
+          <RangeEditor testID="editor-range-reversed" autoFocus={false} field={{ key: 'editor-range-reversed', label: 'Call length', type: 'intRange' }} value="30,10" onChange={idle} onDone={idle} />
+        </Panel>
+      </View>
+      <View class="flex-row flex-wrap items-start gap-6">
+        <Panel inset title="Date range">
+          <DateRangeEditor
+            testID="editor-date"
+            value={created()}
+            presets={[
+              { id: 'nov', label: 'November', value: '2026-11-01,2026-11-30' },
+              { id: 'first', label: 'Nov 3 to 20', value: '2026-11-03,2026-11-20' },
+            ]}
+            onApply={keep(created.set)}
+          />
+        </Panel>
+        <Panel inset title="With time">
+          <DateRangeEditor testID="editor-datetime" withTime value={opened()} presets={[]} onApply={keep(opened.set)}
+            footnote={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Up to 90 days at a time</Text>} />
+        </Panel>
+        <Panel inset title="With time, end before start">
+          <DateRangeEditor testID="editor-datetime-reversed" withTime value="2026-11-12 18:00,2026-11-12 09:00" presets={[]} onApply={idle} />
+        </Panel>
+      </View>
+    </View>
+  )
+}
+```
+
+### Calendar
+
+Use SkinnedCalendar when you need only the calendar, without presets or Apply. It picks one day, or a range with range. Today has an outline, selected days are solid, days in between have a soft fill, and days from the neighboring months are lighter. Days after maxDate can’t be picked. Pressing the month or year in the title switches to a table of months or years of the same size.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import type { JSX } from 'nsh'
+import { SkinnedCalendar, TEXT_SIZE } from 'nacre-ui'
+
+function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
+  return (
+    <View class="gap-2">
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
+      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+    </View>
+  )
+}
+
+export function SkinnedCalendarUsage() {
+  const day = signal<string | null>('2026-11-12')
+  const range = signal<[string, string] | null>(['2026-11-09', '2026-11-18'])
+  return (
+    <View class="flex-row flex-wrap items-start gap-6">
+      <Panel inset title="One day, nothing after the 20th">
+        <SkinnedCalendar testID="calendar-day" value={day()} defaultMonth="2026-11-01" maxDate="2026-11-20" onChange={(next) => day.set(typeof next === 'string' ? next : null)} />
+      </Panel>
+      <Panel inset title="A range">
+        <SkinnedCalendar testID="calendar-range" range value={range()} defaultMonth="2026-11-01" onChange={(next) => range.set(Array.isArray(next) ? [next[0]!, next[1]!] : null)} />
+      </Panel>
     </View>
   )
 }
@@ -359,13 +505,70 @@ export function FilterBarOverflow() {
 }
 ```
 
+### Many filters and narrow containers
+
+The same filters in both variants, at full width and at 360. Required filters have no × and disabled ones can’t be changed. When space runs out, filters wrap and the keyword box gives up width first. With loading, Refresh spins in place.
+
+```tsx
+import { View, signal } from 'nsh'
+import { FilterBar, IconButton } from 'nacre-ui'
+import type { FilterField, FilterValues } from 'nacre-ui'
+
+const issueTypes = () => [
+  { value: 'open', label: 'Account opening' },
+  { value: 'deposit', label: 'Deposit' },
+  { value: 'withdraw', label: 'Withdrawal' },
+  { value: 'trade', label: 'Trading' },
+  { value: 'security', label: 'Account security' },
+]
+
+export function FilterBarStates() {
+  const fields = (): FilterField[] => [
+    { key: 'ticket', label: 'Ticket ID', type: 'text' },
+    { key: 'account', label: 'Account ID', type: 'int' },
+    { key: 'issue', label: 'Issue type', type: 'multi', options: issueTypes() },
+    { key: 'wait', label: 'Queue time', type: 'intRange' },
+    { key: 'createdOn', label: 'Created on', type: 'dateRange', required: true },
+    { key: 'market', label: 'Market', type: 'select', disabled: true, options: [{ value: 'hk', label: 'HK stocks' }] },
+  ]
+  const initial = { issue: 'deposit,trade', wait: '5,30', createdOn: '2026-11-01,2026-11-20', market: 'hk' }
+  const bar = (variant: 'inline' | 'collapsed', full: boolean) => {
+    const values = signal<FilterValues>(initial)
+    const keyword = signal('ticket')
+    const loading = signal(false)
+    return (
+      <View testID={`filter-states-${variant}${full ? '' : '-narrow'}`} class="rounded-xl border border-border" style={full ? undefined : { width: 360 }}>
+        <FilterBar variant={variant} inset fields={fields()} values={values()} onChange={values.set} keywordField={keyword()} onKeywordField={keyword.set}
+          loading={loading()} onRefresh={() => { loading.set(true); setTimeout(() => loading.set(false), 1500) }} onClear={() => values.set({ createdOn: initial.createdOn, market: initial.market })}
+          trailing={full ? <IconButton icon="download" label="Export" /> : undefined} />
+      </View>
+    )
+  }
+  return (
+    <View class="gap-6">
+      {bar('collapsed', true)}
+      {bar('inline', true)}
+      <View class="flex-row flex-wrap items-start gap-6">
+        {bar('collapsed', false)}
+        {bar('inline', false)}
+      </View>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | Tab | Move between the search box, chips, “More” and Refresh / Clear |
+| Tab / Shift+Tab | In the Filter panel: focus starts in the search box; going back reaches the × of each active condition, the condition itself, then “Clear filters”, and in the second step “Back”. Moving past either end closes the panel |
 | Return | In the search box, text editor or range editor: submit |
 | Backspace / Delete | Clear the focused chip’s value (except required and disabled chips) |
+| ↑ ↓ / Home / End | Change the current row in the tree editor. When opened with the pointer no row is highlighted; the first press highlights the first row |
+| ← → | Collapse or expand the current row in the tree editor; when already collapsed go to the parent, when already expanded go to the first child. With text in the search box, these move the caret |
+| Space / Return | Check the current row in the tree editor; use Return while focus is in the search box |
+| ← → ↑ ↓ / Page Up / Page Down | In the calendar, move by a day, a week or a month; Return or Space picks the day |
 | Esc | Close the editor and return focus to the chip |
 
 ## Accessibility
@@ -373,7 +576,9 @@ export function FilterBarOverflow() {
 - A chip’s screen reader name is “Label: value” (“Issue type: Deposit +2”); an empty chip reads only its label.
 - The clear button reads “Clear”; the field switch on the left of the keyword search reads as a button named after the current field.
 - While an editor is open, the table’s global ↑↓ ⏎ go to the editor.
+- The tree editor is a single Tab stop and announces each row’s name and checked state as you move. Number and time inputs include the field name (“Queue time Min”, “Start Time”).
 - A chip reads as a button and reports expanded; a disabled chip reads as disabled, with disabledReason as its hover tip.
+- Clearing a condition from the keyboard keeps the focus: on the chip when the chip stays; on the next condition, or the previous one, when it goes away or folds into “More”; and when none are left, on “Filter”, or on “More” in inline mode.
 
 ## Do / Don’t
 
@@ -399,18 +604,20 @@ export function FilterBarOverflow() {
 | `fields` * | `FilterField[]` | — | Definitions for keyword fields and filter conditions. |
 | `values` * | `FilterValues` | — | Applied conditions as a map of field keys to string values. |
 | `onChange` * | `(values: FilterValues) => void` | — | Receives the full set of committed conditions. |
-| `mode` | `'inline' \| 'collapsed'` | — | Inline (default) shows the fields as chips, with overflow under More. Collapsed uses a field picker and shows only applied conditions. Set the mode when creating the bar. |
-| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 |
+| `variant` | `'inline' \| 'collapsed'` | — | inline (default) shows the fields as chips, with overflow under More. collapsed uses a field picker and shows only applied conditions. Set it when creating the bar. |
+| `mode` | `'inline' \| 'collapsed'` | — | Deprecated. Use variant. When both are given, variant wins. |
+| `sidebar` | `{ searchField: string; placeholder: string; summaryField?: string }` | — | When the collapsed variant is used in a list sidebar, field search, filter and controls share one row, and applied conditions are managed in the filter popover. |
 | `inset` | `boolean` | — | Add page padding to a collapsed toolbar. Omit inside a card or drawer that provides its own padding. |
-| `keywordField` | `string` | — | Key of the selected keyword field. In collapsed mode, supply onKeywordField to show keyword search. |
+| `keywordField` | `string` | — | Key of the selected keyword field. With variant="collapsed", supply onKeywordField to show keyword search. |
 | `onKeywordField` | `(key: string) => void` | — | Receives the key when the user switches keyword fields. |
 | `keywordRef` | `(node: InputRef) => void` | — | Provides the keyword input, for example to focus it with a shortcut. |
-| `memoryKey` | `string` | — | Remembers whether More is expanded in inline mode for the current run. |
+| `memoryKey` | `string` | — | Remembers whether More is expanded with the inline variant for the current run. |
 | `onRefresh` | `() => void` | — | Refresh the results using the current conditions. |
-| `refreshing` | `boolean` | — | Marks the refresh control as busy. |
+| `loading` | `boolean` | — | Results are being fetched: Refresh spins in place and ignores presses. |
+| `refreshing` | `boolean` | — | Deprecated. Use loading. When both are given, loading wins. |
 | `onClear` | `() => void` | — | Reset filters to the values chosen by the caller. |
 | `leading` | `JSX.Element` | — | Content before the keyword box and filters. |
-| `controls` | `JSX.Element` | — | 收起档：紧跟「筛选」按钮的视图控件（排序、列），带文字的按钮，读得出当前状态（ADR 0036） |
+| `controls` | `JSX.Element` | — | Collapsed variant: view controls (sort, columns) right after the Filter button, as text buttons that show the current state. |
 | `tools` | `JSX.Element` | — | Actions between refresh and reset, such as saved filters. |
 | `trailing` | `JSX.Element` | — | Actions at the end of the toolbar, such as column settings and export. |
 
@@ -420,16 +627,17 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — | 字段值（同 FilterBar 的 values）：多选 / 树形是逗号拼接，区间与日期是 `start,end` |
-| `open` * | `boolean` | — |  |
-| `onOpenChange` * | `(open: boolean) => void` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onRemove` * | `() => void` | — |  |
-| `size` | `'xs' \| 'sm'` | `'sm'` | sm 28（默认，筛选栏）/ xs 20（嵌在面板、卡片的一行小字里：右栏记录筛选），内边距与圆角读 xs 结构 token |
-| `clearOnReselect` | `boolean` | — | 单选（select）再点已选项清空（onChange(undefined)）；默认再点保持不变 |
-| `disabledReason` | `string` | — | 禁用（field.disabled）时悬停芯片看到的原因：「先清掉会话状态」这类 |
-| `testID` | `string` | — | 芯片的 testID，默认 `filter-chip-${field.key}`；给了时编辑器是 `${testID}-options` |
+| `field` * | `FilterField` | — | Which field to filter and how to choose: the type decides the editor, and options supplies the choices. |
+| `value` * | `string` | — | Field value (same as values of FilterBar): multiple choice and tree values are joined with commas; ranges and dates are `start,end`. |
+| `open` * | `boolean` | — | Whether the editor popover is open, managed by the caller: only one in a row of chips is open at a time. |
+| `onOpenChange` * | `(open: boolean) => void` | — | Called when the chip is pressed, on a click outside, or on Esc. |
+| `onChange` * | `(value: string \| undefined) => void` | — | Called when the value changes in the editor. Gives undefined when cleared to no value. |
+| `onRemove` * | `() => void` | — | Called on pressing ×, or Backspace / Delete while the chip has focus. |
+| `size` | `'xs' \| 'sm'` | `'sm'` | sm is 28 (the default, filter bars); xs is 20 (set in a line of small text in a panel or card, such as record filters in the right column), with padding and corner radius from the xs structure tokens. |
+| `clearOnReselect` | `boolean` | — | In single choice (select), pressing the selected item again clears it (onChange(undefined)). By default pressing again leaves it as is. |
+| `disabledReason` | `string` | — | Reason shown when hovering a disabled chip (field.disabled), such as “Clear the conversation status first”. |
+| `testID` | `string` | — | Test identifier for the chip. Defaults to `filter-chip-${field.key}`. When given, the editor is `${testID}-options`. |
+| `viewRef` | `(node: ViewRef) => void` | — | Ref to the chip itself, for giving it the keyboard focus, for example after the chip next to it goes away. |
 
 \* required
 
@@ -437,13 +645,13 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `fields` * | `FilterField[]` | — | 文本类字段（text / int） |
-| `field` * | `string` | — | 选中的字段 key，空时取第一个；由调用方持久化 |
-| `onField` * | `(key: string) => void` | — |  |
-| `values` * | `FilterValues` | — |  |
-| `onSearch` * | `(values: FilterValues) => void` | — | 回车、清空时：文本字段只保留选中的那一个 |
-| `inputRef` | `(node: InputRef) => void` | — |  |
-| `compact` | `{ searchField: string; placeholder: string }` | — | 侧栏把字段选择收进搜索框尾部。指定字段显示短提示，其余字段读出名称。 |
+| `fields` * | `FilterField[]` | — | Text fields (text / int). |
+| `field` * | `string` | — | Key of the selected field. When empty the first one is used. The caller persists it. |
+| `onField` * | `(key: string) => void` | — | Called when the searched field changes. Focus then returns to the input. |
+| `values` * | `FilterValues` | — | Applied conditions, same as values of FilterBar. The value of the selected field is shown in the box. |
+| `onSearch` * | `(values: FilterValues) => void` | — | Called on Enter and on clear, with the whole new values: among text fields only the selected one is kept. |
+| `inputRef` | `(node: InputRef) => void` | — | Receives the input (used to put focus in it with ⌘F). |
+| `compact` | `{ searchField: string; placeholder: string }` | — | In a sidebar, folds the field picker into the end of the search box. The given field shows a short placeholder; the other fields announce their names. |
 
 \* required
 
@@ -451,13 +659,14 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `width` | `number` | — | 浮层定下的宽（右边放不下时收窄过，dropdownFit）；单选 / 多选按它定宽，不给时（不在芯片里）按 anchorWidth 与选项读得全取大；树形不给时 280 |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+| `field` * | `FilterField` | — | Which field to filter: name, options and limit all come from it. |
+| `value` * | `string` | — | Field value, written the same way as values of FilterBar. |
+| `onChange` * | `(value: string \| undefined) => void` | — | Called when a value takes effect: on each check for multiple and tree selection, on submit for text and range. Passes undefined when there is no value. |
+| `onDone` * | `() => void` | — | A selection, submit or cancel is done; close the popover. |
+| `anchorWidth` | `number` | — | Outer width of the trigger. Only single and multiple selection use it to set their width. Not needed outside a chip. |
+| `width` | `number` | — | Width fixed by the popover (narrowed when it does not fit on the right, dropdownFit). Single / multiple selection size to it; without it (outside a chip), they take the larger of anchorWidth and what keeps options fully readable. Tree selection uses 280 without it. |
+| `testID` | `string` | — | testID of the editor root. Defaults to `filter-editor-${field.key}`. Apply and Clear in multiple selection append `-apply` / `-clear` to it. |
+| `autoFocus` | `boolean` | — | Put keyboard focus inside on mount. Defaults to true. Pass false when placed directly on the page (not in a popover). MultiEditor uses Combobox and always takes focus. |
 
 \* required
 
@@ -465,13 +674,14 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `width` | `number` | — | 浮层定下的宽（右边放不下时收窄过，dropdownFit）；单选 / 多选按它定宽，不给时（不在芯片里）按 anchorWidth 与选项读得全取大；树形不给时 280 |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+| `field` * | `FilterField` | — | Which field to filter: name, options and limit all come from it. |
+| `value` * | `string` | — | Field value, written the same way as values of FilterBar. |
+| `onChange` * | `(value: string \| undefined) => void` | — | Called when a value takes effect: on each check for multiple and tree selection, on submit for text and range. Passes undefined when there is no value. |
+| `onDone` * | `() => void` | — | A selection, submit or cancel is done; close the popover. |
+| `anchorWidth` | `number` | — | Outer width of the trigger. Only single and multiple selection use it to set their width. Not needed outside a chip. |
+| `width` | `number` | — | Width fixed by the popover (narrowed when it does not fit on the right, dropdownFit). Single / multiple selection size to it; without it (outside a chip), they take the larger of anchorWidth and what keeps options fully readable. Tree selection uses 280 without it. |
+| `testID` | `string` | — | testID of the editor root. Defaults to `filter-editor-${field.key}`. Apply and Clear in multiple selection append `-apply` / `-clear` to it. |
+| `autoFocus` | `boolean` | — | Put keyboard focus inside on mount. Defaults to true. Pass false when placed directly on the page (not in a popover). MultiEditor uses Combobox and always takes focus. |
 
 \* required
 
@@ -479,13 +689,14 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `width` | `number` | — | 浮层定下的宽（右边放不下时收窄过，dropdownFit）；单选 / 多选按它定宽，不给时（不在芯片里）按 anchorWidth 与选项读得全取大；树形不给时 280 |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+| `field` * | `FilterField` | — | Which field to filter: name, options and limit all come from it. |
+| `value` * | `string` | — | Field value, written the same way as values of FilterBar. |
+| `onChange` * | `(value: string \| undefined) => void` | — | Called when a value takes effect: on each check for multiple and tree selection, on submit for text and range. Passes undefined when there is no value. |
+| `onDone` * | `() => void` | — | A selection, submit or cancel is done; close the popover. |
+| `anchorWidth` | `number` | — | Outer width of the trigger. Only single and multiple selection use it to set their width. Not needed outside a chip. |
+| `width` | `number` | — | Width fixed by the popover (narrowed when it does not fit on the right, dropdownFit). Single / multiple selection size to it; without it (outside a chip), they take the larger of anchorWidth and what keeps options fully readable. Tree selection uses 280 without it. |
+| `testID` | `string` | — | testID of the editor root. Defaults to `filter-editor-${field.key}`. Apply and Clear in multiple selection append `-apply` / `-clear` to it. |
+| `autoFocus` | `boolean` | — | Put keyboard focus inside on mount. Defaults to true. Pass false when placed directly on the page (not in a popover). MultiEditor uses Combobox and always takes focus. |
 
 \* required
 
@@ -493,15 +704,16 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` * | `string` | — |  |
-| `value` * | `string` | — | `start,end`：日期 `YYYY-MM-DD`，带时间时 `YYYY-MM-DD HH:mm` |
-| `withTime` | `boolean` | — |  |
-| `granularity` | `'minute' \| 'hour'` | — | 带时间时的粒度：`hour` 只取整点（`HH:00`），结束默认 23:00 |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰 |
-| `isValid` | `(draft: string) => boolean` | — | 草稿（同 `value` 的格式）不合法时「应用」置灰 |
-| `presets` * | `readonly DatePreset[]` | — | 空数组时不渲染快捷区间一行 |
-| `onApply` * | `(value: string \| undefined) => void` | — |  |
-| `footnote` | `JSX.Element` | — |  |
+| `testID` * | `string` | — | Test identifier for the root. The two ends are `${testID}-start` and `${testID}-end`, with `-time` added for the time boxes; the buttons are `${testID}-clear` and `${testID}-apply`; preset ranges are `${testID}-${id}`. |
+| `value` * | `string` | — | `start,end`: dates as `YYYY-MM-DD`, or `YYYY-MM-DD HH:mm` with time. An empty string when nothing is selected. The calendar first shows the month of the start date. |
+| `withTime` | `boolean` | — | Give each end its own time. |
+| `granularity` | `'minute' \| 'hour'` | — | Granularity when times are included: `hour` takes whole hours only (`HH:00`), and the end defaults to 23:00. |
+| `maxDate` | `string` | — | Latest selectable date, `YYYY-MM-DD`. Later days are dimmed. |
+| `isValid` | `(draft: string) => boolean` | — | Apply is dimmed when the draft (same format as `value`) is invalid. An end before the start needs no check here: the component blocks it and says why. |
+| `presets` * | `readonly DatePreset[]` | — | Preset ranges that apply in one press. The row is not shown when the array is empty. |
+| `onApply` * | `(value: string \| undefined) => void` | — | Called when Apply or a preset range is pressed. Clear passes undefined. |
+| `footnote` | `JSX.Element` | — | A line of explanation between the calendar and the bottom buttons (“Search up to 90 days”). |
+| `clearable` | `boolean` | `true` | Whether Clear is offered. Pass false for a condition that must have a value. |
 
 \* required
 
@@ -509,13 +721,14 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `field` * | `FilterField` | — |  |
-| `value` * | `string` | — |  |
-| `onChange` * | `(value: string \| undefined) => void` | — |  |
-| `onDone` * | `() => void` | — |  |
-| `anchorWidth` | `number` | — |  |
-| `width` | `number` | — | 浮层定下的宽（右边放不下时收窄过，dropdownFit）；单选 / 多选按它定宽，不给时（不在芯片里）按 anchorWidth 与选项读得全取大；树形不给时 280 |
-| `testID` | `string` | — | 编辑器根节点的 testID，默认 `filter-editor-${field.key}`；多选的「应用」「清空」在它后面加 `-apply` / `-clear` |
+| `field` * | `FilterField` | — | Which field to filter: name, options and limit all come from it. |
+| `value` * | `string` | — | Field value, written the same way as values of FilterBar. |
+| `onChange` * | `(value: string \| undefined) => void` | — | Called when a value takes effect: on each check for multiple and tree selection, on submit for text and range. Passes undefined when there is no value. |
+| `onDone` * | `() => void` | — | A selection, submit or cancel is done; close the popover. |
+| `anchorWidth` | `number` | — | Outer width of the trigger. Only single and multiple selection use it to set their width. Not needed outside a chip. |
+| `width` | `number` | — | Width fixed by the popover (narrowed when it does not fit on the right, dropdownFit). Single / multiple selection size to it; without it (outside a chip), they take the larger of anchorWidth and what keeps options fully readable. Tree selection uses 280 without it. |
+| `testID` | `string` | — | testID of the editor root. Defaults to `filter-editor-${field.key}`. Apply and Clear in multiple selection append `-apply` / `-clear` to it. |
+| `autoFocus` | `boolean` | — | Put keyboard focus inside on mount. Defaults to true. Pass false when placed directly on the page (not in a popover). MultiEditor uses Combobox and always takes focus. |
 
 \* required
 
@@ -523,14 +736,15 @@ export function FilterBarOverflow() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `testID` | `string` | — |  |
-| `range` | `boolean` | — |  |
-| `value` * | `CalendarValue` | — |  |
-| `numberOfMonths` | `number` | `1` |  |
-| `maxDate` | `string` | — | 最晚可选的日期 `YYYY-MM-DD`，之后的日子置灰、不可点 |
-| `paint` | `(date: string) => DayPaint` | — | 区间自己画（DateRangeEditor）：给了就不用 Calendar 的选中样式 |
-| `onHoverDate` | `(date: string \| null) => void` | — |  |
-| `onChange` * | `(value: CalendarValue) => void` | — |  |
+| `testID` | `string` | — | Test identifier for the calendar root. The month and year in the title are `${testID}-month` and `${testID}-year`, and each cell of the tables they open adds `-11` or `-2026`. Find a day by its accessibility label: `label:2026-11-20`. |
+| `range` | `boolean` | — | Select a date range. Selects a single day when omitted. |
+| `value` * | `CalendarValue` | — | Selected date as `YYYY-MM-DD`, or `[start, end]` with `range`. null when nothing is selected. |
+| `defaultMonth` | `string` | — | Which month to show first when `value` is empty: any day in that month as `YYYY-MM-DD`. Defaults to today’s month. Read only once, on open. |
+| `numberOfMonths` | `number` | `1` | How many months to show side by side. Defaults to 1. Side by side, each title sits over its own month. |
+| `maxDate` | `string` | — | Latest selectable date, `YYYY-MM-DD`. Later days are dimmed and cannot be pressed. |
+| `paint` | `(date: string) => DayPaint` | — | Paint the range yourself (DateRangeEditor): when given, the Calendar selection styles are not used. |
+| `onHoverDate` | `(date: string \| null) => void` | — | Called when the pointer rests on a day. Passes null when it leaves or rests on a day that cannot be selected. |
+| `onChange` * | `(value: CalendarValue) => void` | — | Called with the new value once a selection is made. With `range`, only after both ends are selected. |
 
 \* required
 

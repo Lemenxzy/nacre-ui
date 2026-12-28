@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Combobox, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE } from 'nacre-ui'
+import { Button, Combobox, Field, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const agents = () => {
@@ -90,25 +90,68 @@ export function ComboboxNoSearch() {
 }
 
 export function ComboboxDisabled() {
+  const agent = tx('接待坐席', 'Assigned agent', '担当オペレーター', '接待坐席')
+  const channel = tx('渠道', 'Channel', 'チャネル', '渠道')
   return (
-    <SelectMenu
-      testID="example-combobox-disabled"
-      accessibilityLabel={tx('接待坐席', 'Assigned agent', '担当オペレーター', '接待坐席')}
-      options={agents()}
-      value="b"
-      onChange={() => {}}
-      disabled
-      trigger={<SelectTrigger class="w-48" value={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} disabled accessibilityLabel={tx('接待坐席', 'Assigned agent', '担当オペレーター', '接待坐席')} />}
-    />
+    <View class="flex-row flex-wrap items-start gap-4">
+      <Field size="sm" class="w-48" label={agent} description={tx('会话已结束，不能改坐席', 'This chat has ended, so the agent can’t be changed', '会話が終了したため変更できません', '會話已結束，不能改坐席')}>
+        <SelectMenu
+          block
+          testID="example-combobox-disabled"
+          accessibilityLabel={agent}
+          options={agents()}
+          value="b"
+          onChange={() => {}}
+          disabled
+          trigger={<SelectTrigger block value={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} disabled accessibilityLabel={agent} />}
+        />
+      </Field>
+      <Field size="sm" class="w-48" label={channel} description={tx('进线时已经确定，不能改', 'Set when the chat arrived and can’t be changed', '受付時に決まるため変更できません', '進線時已經確定，不能改')}>
+        <ComboboxPopover
+          block
+          testID="example-combobox-popover-disabled"
+          title={channel}
+          accessibilityLabel={channel}
+          options={channels()}
+          value={['wechat']}
+          onChange={() => {}}
+          disabled
+          trigger={<SelectTrigger block value={tx('微信公众号', 'WeChat Official Account', 'WeChat 公式アカウント', '微信公眾號')} disabled accessibilityLabel={channel} />}
+        />
+      </Field>
+    </View>
+  )
+}
+
+export function ComboboxLoading() {
+  const title = () => tx('转给谁', 'Transfer to', '転送先', '轉給誰')
+  const value = signal<string[]>([])
+  const loaded = signal(false)
+  return (
+    <View class="flex-row flex-wrap items-center gap-2">
+      <ComboboxPopover
+        testID="example-combobox-loading"
+        title={title()}
+        accessibilityLabel={title()}
+        options={loaded() ? agents() : []}
+        loading={!loaded()}
+        value={value()}
+        onChange={(values) => value.set(values)}
+        trigger={<SelectTrigger class="w-48" placeholder={tx('选坐席', 'Choose an agent', 'オペレーターを選択', '選坐席')} value={agents().find((a) => a.value === value()[0])?.label} accessibilityLabel={title()} />}
+      />
+      <Button testID="example-combobox-loaded" variant="ghost" onPress={() => loaded.set(!loaded())}>
+        {loaded() ? tx('重新加载', 'Load again', '読み込み直す', '重新載入') : tx('名单到了', 'Finish loading', '読み込み完了', '名單到了')}
+      </Button>
+    </View>
   )
 }
 
 type Client = { id: string; name: string }
 
 const directory = (): Client[] => [
-  { id: '18630613', name: tx('陈思远', 'Chen Siyuan', 'Chen Siyuan', '陳思遠') },
-  { id: '18630777', name: tx('陈嘉怡', 'Chen Jiayi', 'Chen Jiayi', '陳嘉怡') },
-  { id: '18631024', name: 'Michael Wong' },
+  { id: '10000001', name: tx('陈思远', 'Chen Siyuan', 'Chen Siyuan', '陳思遠') },
+  { id: '10000002', name: tx('陈嘉怡', 'Chen Jiayi', 'Chen Jiayi', '陳嘉怡') },
+  { id: '10000003', name: 'Michael Wong' },
 ]
 
 export function ComboboxAsync() {
@@ -197,7 +240,30 @@ export function ComboboxTouchTrigger() {
   const value = signal<string[]>([])
   const title = () => tx('渠道', 'Channel', 'チャネル', '渠道')
   return <ComboboxPopover testID="demo-responsive-channel" title={title()} options={channels()} value={value()} onChange={(v) => value.set(v)}
-    trigger={<SelectTrigger accessibilityLabel={title()} placeholder={title()} value={channels().find((c) => c.value === value()[0])?.label} />} />
+    trigger={<SelectTrigger class="w-60" accessibilityLabel={title()} placeholder={title()} value={channels().find((c) => c.value === value()[0])?.label} />} />
+}
+
+export function ComboboxTouchLoading() {
+  const open = signal(false)
+  const loading = signal(false)
+  const agent = signal<string[]>([])
+  const title = () => tx('转给谁', 'Transfer to', '転送先', '轉給誰')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // 每次打开都重新取名单：坐席在不在线随时会变
+  const show = () => {
+    open.set(true)
+    loading.set(true)
+    clearTimeout(timer)
+    timer = setTimeout(() => loading.set(false), 1200)
+  }
+  return <View>
+    <TouchGroup hint={agent().length ? undefined : tx('选好坐席才能转接', 'Choose an agent to transfer the chat', 'オペレーターを選ぶと転送できます', '選好坐席才能轉接')}>
+      <TouchValueRow testID="demo-touch-agent" invalid={!agent().length} label={title()} value={agents().find((a) => a.value === agent()[0])?.label}
+        placeholder={tx('请选择', 'Select', '選択', '請選擇')} onPress={show} />
+    </TouchGroup>
+    <TouchComboboxSheet testID="demo-touch-agents" open={open()} title={title()} searchable options={loading() ? [] : agents()} loading={loading()}
+      value={agent()} onChange={(value) => agent.set(value)} onDone={() => open.set(false)} />
+  </View>
 }
 
 export function ComboboxTouchForm() {

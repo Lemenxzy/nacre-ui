@@ -51,7 +51,7 @@ export function IconButtonVariants() {
 
 ### States
 
-Toggles use pressed to show they’re on, and also pass expanded when they open or close a panel; disabled and loading both block presses, and loading swaps the icon for a spinner (loadingIcon swaps in your own icon instead); dot is an indicator in the top-right corner (new results to see), with no number.
+Toggles use pressed to show they’re on and swap to a filled icon with pressedIcon; also pass expanded when they open or close a panel, and let label say what a press does. Put the reason for disabled in tooltip; loading swaps the icon for a spinner (loadingIcon swaps in your own icon instead) and ignores presses; dot is an indicator in the top-right corner (new results to see), with no number.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -59,10 +59,12 @@ import { AiMark, IconButton } from 'nacre-ui'
 
 export function IconButtonStates() {
   const open = signal(false)
+  const starred = signal(true)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <IconButton icon="sidebar-right" label="Hide right panel" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <IconButton icon="download" label="Download" disabled />
+      <IconButton icon="sidebar-right" label={open() ? 'Hide right panel' : 'Show right panel'} pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
+      <IconButton icon="star" pressedIcon="star-filled" label={starred() ? 'Remove from favorites' : 'Add to favorites'} pressed={starred()} onPress={() => starred.update((v) => !v)} />
+      <IconButton icon="download" label="Download" tooltip="The file has expired and can’t be downloaded" disabled />
       <IconButton icon="refresh" label="Refresh" loading />
       <IconButton icon="refresh" label="Regenerate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} />
       <IconButton icon="export" label="Export records" dot />
@@ -77,15 +79,14 @@ xs 24 / sm 28 (default) / md 32 / lg 36, width equal to height, following the co
 
 ```tsx
 import { View } from 'nsh'
-import { IconButton } from 'nacre-ui'
+import { IconButton, joinText } from 'nacre-ui'
 
 export function IconButtonSizes() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <IconButton size="xs" icon="download" label="Download" />
-      <IconButton size="sm" icon="download" label="Download" />
-      <IconButton size="md" icon="download" label="Download" />
-      <IconButton size="lg" icon="download" label="Download" />
+      <Each of={['2xs', 'xs', 'sm', 'md', 'lg'] as const}>
+        {(size) => <IconButton size={size()} icon="download" label={joinText(['Download', size()])} />}
+      </Each>
     </View>
   )
 }
@@ -102,7 +103,7 @@ import { IconButton, TEXT_SIZE } from 'nacre-ui'
 export function IconButtonSurfaces() {
   return (
     <View class="flex-row flex-wrap items-center gap-4">
-      <View class="flex-row items-center gap-1 h-7 pl-2.5 pr-1 rounded-md bg-primary">
+      <View class="flex-row items-center gap-1 p-0.5 pl-2.5 rounded-lg bg-primary">
         <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>Remember to invite a rating</Text>
         <IconButton surface="inverse" size="xs" icon="close" label="Close" />
       </View>
@@ -140,9 +141,9 @@ export function IconButtonCustomIcon() {
   return (
     <View class="flex-row items-center gap-4">
       <IconButton icon={glyph} label="Keypad" pressed={open()} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <View class="flex-row items-center gap-1 h-7 pl-2.5 pr-1 rounded-md bg-primary">
-        <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>Keypad</Text>
-        <IconButton surface="inverse" size="xs" icon={glyph} label="Keypad" />
+      <View class="flex-row items-center gap-1 p-0.5 pl-2.5 rounded-lg bg-primary">
+        <Text class={`${TEXT_SIZE.small} text-primary-foreground`}>On a call</Text>
+        <IconButton surface="inverse" size="xs" icon={glyph} label="In-call keypad" />
       </View>
     </View>
   )
@@ -180,7 +181,8 @@ export function IconButtonShortcut() {
 
 - Screen readers use label. On desktop, hovering shows the action name and its shortcut. Set tooltip to explain a disabled action or pass null to hide the hint.
 - pressed is exposed as the pressed state; when expanded is passed, it also reads expanded / collapsed.
-- Disabled and loading buttons can’t be pressed.
+- Disabled and loading buttons can’t be pressed; a loading one reads as busy and keeps keyboard focus.
+- When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus.
 
 ## Do / Don’t
 
@@ -203,29 +205,30 @@ export function IconButtonShortcut() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `icon` * | `IconName \| IconRender` | — | 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） |
-| `label` * | `string` | — | 读屏名称，也是桌面端默认的悬停提示。 |
-| `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 |
-| `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
-| `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） |
-| `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |
-| `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
-| `disabled` | `boolean` | — |  |
-| `loading` | `boolean` | — | 进行中：图标换成转圈，不可再点（刷新） |
-| `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
-| `iconColor` | `ColorToken` | — |  |
-| `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
-| `testID` | `string` | — |  |
-| `dot` | `boolean` | — | 右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge |
-| `size` | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区 |
-| `focusable` | `boolean` | — | 不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮） |
-| `viewRef` | `(node: ViewRef) => void` | — |  |
-| `onFocus` | `() => void` | — |  |
-| `onBlur` | `() => void` | — |  |
-| `variant` | `'ghost' \| 'primary' \| 'secondary' \| 'float'` | `'ghost'` | ghost 无底（默认）；primary 主色实底（发送）；secondary 浅灰实底；float 浮在内容上（图片两侧切换），不透明底 + 浮层投影 |
-| `round` | `boolean` | — | 圆形（输入区的 +、Copilot 发送），默认圆角方形 |
-| `class` | `string` | — | 根节点的布局类（外边距、self），不改颜色 |
-| `surface` | `'card' \| 'chrome' \| 'inverse' \| 'media'` | — | 放在哪一层（只对 ghost 生效）：card 白卡与浮层（hover-tint / selected-tint，默认）；chrome 窗口材质上（标题栏，chrome-*）； inverse 主色实底上（提醒气泡），图标与焦点环取 primary-foreground； media 叠在任意图片上（缩略图的移除钮），圆形半透明深底压住各种图，深色模式反过来 |
+| `icon` * | `IconName \| IconRender` | — | Library icon name, or a render function for your own icon (the app’s own icon set, which receives the size and color). |
+| `label` * | `string` | — | Accessible name, also the default hover tooltip on desktop. |
+| `tooltip` | `TooltipContent \| null` | — | Custom hover tooltip (reason for being disabled, extra explanation). Pass null to turn it off, for example while the menu opened by the button is showing. |
+| `shortcut` | `string \| null` | — | Keyboard shortcut (`⌃⌘S`), shown in the hover tooltip to the right of the text, one shade fainter. Do not append it to label / tooltip. |
+| `pressed` | `boolean` | — | Pressed / open state: the fill stays on and the icon turns to foreground. On the switch the icon scales from 0.5 to 1 over 200ms without bounce (MOTION.toggle, confirming it took effect). |
+| `pressedIcon` | `IconName` | — | Icon swapped in for the on state (favorite `star` → `star-filled`, pin): a toggle icon button uses a filled icon when on, not just a color change. |
+| `expanded` | `boolean` | — | Expanded state announced by the screen reader, for buttons that control expanding (opening and closing the sidebar or right panel). |
+| `disabled` | `boolean` | — | Not pressable: fades to 40%, does not respond to press and leaves the Tab order. Write the reason in `tooltip`. |
+| `loading` | `boolean` | — | In progress: the icon turns into a spinner and it cannot be pressed again (refresh). |
+| `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the size and color. Without it the spinner is shown. |
+| `iconColor` | `ColorToken` | — | Color of the icon. When given, it always stays that color; without it the color follows `variant` and the pressed state. |
+| `onPress` | `(event: PressEvent) => void` | — | Comes with the press event (to read modifier keys: ⌥ click). |
+| `testID` | `string` | — | Test identifier. |
+| `dot` | `boolean` | — | A 6 pt notification dot at the top right (new results to view, such as a finished export), separated from the icon by a ring of the button’s own fill; 4 pt on `2xs`. It carries no number; use Badge for numbers. |
+| `size` | `'2xs' \| 'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 2xs / xs / sm (default) / md / lg: 16 / 24 / 28 / 32 / 36 on desktop and 20 / 28 / 36 / 44 / 50 on phones. Small icon buttons on phones extend outward to a 44 pt press area. |
+| `focusable` | `boolean` | — | Set to false to leave the Tab order: for toolbar items reached with the arrow keys and buttons that appear only on hover. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the node of this button, used to return focus to it. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | For a button that goes away once pressed (a deleted row, a cleared field, a change of level): if it still has keyboard focus at that moment, focus goes to this, such as the delete button of the row that takes its place. Without it the next Tab starts at the top of the window. A mouse press does not move focus. |
+| `onFocus` | `() => void` | — | Called when focus is gained. |
+| `onBlur` | `() => void` | — | Called when focus is lost. |
+| `variant` | `'ghost' \| 'primary' \| 'secondary' \| 'float'` | `'ghost'` | ghost has no fill (default); primary is a solid primary fill (send); secondary is a solid light gray fill; float sits over content (switching on either side of an image), with an opaque fill and the popover shadow. |
+| `round` | `boolean` | — | Circular (the + in the input area, Copilot send). The default is a rounded square. |
+| `class` | `string` | — | Layout classes for the root (margin, self). They do not change colors. |
+| `surface` | `'card' \| 'chrome' \| 'inverse' \| 'media'` | — | Which layer it sits on (applies to ghost only): card for white cards and popovers (hover-tint / selected-tint, default); chrome on window material (title bar, chrome-*); inverse on a solid primary fill (reminder bubble), where the icon and focus ring take primary-foreground; media over any image (the remove button of a thumbnail), with a circular translucent dark fill that stands out on all kinds of images, inverted in dark mode. |
 
 \* required
 

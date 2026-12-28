@@ -7,7 +7,7 @@ const madeCount = signal(0)
 function CountedBadge() {
   made += 1
   madeCount.set(made)
-  return <Badge testID="item-badge" count={3} label="3 条未读" />
+  return <Badge testID="item-badge" count={3} accessibilityLabel="3 条未读" />
 }
 
 const collapsed = signal(false)

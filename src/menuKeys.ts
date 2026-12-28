@@ -5,7 +5,13 @@ import type { ViewRef } from 'nsh'
  * 自绘菜单（GrowMenu、MenuContent）里方向键走的一行：按从上到下的顺序登记；`reachable` 为假的跳过（禁用、收起的子菜单里的行）。
  * 系统菜单与 DropdownMenu 的键盘由 nsh/base Menu 负责，不走这里。库内部用，不从 index 导出
  */
-export type MenuStop = { ref: () => ViewRef | undefined; reachable: () => boolean; label: () => string }
+export type MenuStop = {
+  ref: () => ViewRef | undefined
+  reachable: () => boolean
+  label: () => string
+  /** 焦点由按键送到这一行时先告诉它：`byTab` 是按 Tab 单独停过来的，方向键走到的是假 */
+  onArrive?: (byTab: boolean) => void
+}
 export type MenuStops = { list: MenuStop[]; current?: MenuStop; footer?: MenuStop }
 
 export const createMenuStops = (): MenuStops => ({ list: [] })
@@ -46,9 +52,19 @@ export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: 
     if (footer && untracked(footer.reachable)) rows.push(footer)
     return rows
   }
-  const focusAt = (stop: MenuStop) => {
+  const focusAt = (stop: MenuStop, byTab = false) => {
     current().current = stop
+    stop.onArrive?.(byTab)
     stop.ref()?.focus()
+    scrollTo(stop)
+  }
+  // 聚焦不会带着滚动区走，长菜单要自己滚过来：上下各多露一行，当前行不压在淡出的边上；头尾两行滚到头
+  const scrollTo = (stop: MenuStop) => {
+    const rows = current().list
+    const at = rows.indexOf(stop)
+    if (at < 0) return
+    for (const near of [rows[at - 1], rows[at + 1]]) near?.ref()?.reveal({ vertical: 'nearest', animated: false })
+    if (at === 0 || at === rows.length - 1) stop.ref()?.reveal({ vertical: 'center', animated: false })
   }
   const step = (pick: (count: number, at: number) => number) => {
     const list = reachable()
@@ -86,7 +102,7 @@ export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: 
           // 有收起行（GrowMenu 底行，规范里是 Tab 停靠点）时：行上按 Tab 先到收起行，收起行上再按才收起；Shift+Tab 从收起行回到最后一行
           tab: () => {
             const footer = current().footer
-            if (footer && untracked(footer.reachable) && current().current !== footer) focusAt(footer)
+            if (footer && untracked(footer.reachable) && current().current !== footer) focusAt(footer, true)
             else onDismiss()
           },
           'shift+tab': () => {

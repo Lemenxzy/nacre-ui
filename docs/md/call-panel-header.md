@@ -12,29 +12,99 @@ import { CallPanelHeader } from 'nacre-ui/call'
 
 ## 来电与拨号表头
 
-来电显示标题和热线，拨号面板可显示外显号码与关闭按钮。标题沿用弹框表面。
+来电显示标题和热线，拨号面板显示外显号码与关闭按钮。表头沿用弹框表面，图标直接给图标名。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Button, Icon, IconButton, TEXT_SIZE } from 'nacre-ui'
+import type { JSX, ViewRef } from 'nsh'
+import { Button, IconButton, TEXT_SIZE, TextField } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 
+const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+
+const Caller = () => (
+  <View class="px-4 py-3 gap-0.5">
+    <Text class={`${TEXT_SIZE.body} font-medium text-popover-foreground`}>林嘉怡</Text>
+    <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>+852 5555 0123</Text>
+  </View>
+)
+
+const hotline = () => '香港热线'
+
+const closeLabel = () => '关闭'
+
 export function CallPanelHeaderExample() {
-  const hotline = '香港热线'
+  const ringing = signal(true)
   const dialer = signal(true)
+  const number = signal('')
+  let ring: ViewRef | undefined
+  let dial: ViewRef | undefined
   return (
-    <View class="flex-row flex-wrap gap-3">
-      <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-        <CallPanelHeader testID="demo-incoming-header" title="来电呼入" meta={hotline}
-          icon={(glyph) => <Icon name="phone" size={glyph.size} color={glyph.color} />} />
-        <Text class={`px-4 py-3 ${TEXT_SIZE.body} text-popover-foreground`}>+852 5555 0123</Text>
-      </View>
-      <If when={dialer()} else={<Button size="sm" onPress={() => dialer.set(true)}>打开拨号盘</Button>}>
-        <View class="w-64 rounded-lg border border-border bg-popover overflow-hidden">
-          <CallPanelHeader testID="demo-dialer-header" title={hotline} subtitle="+852 5555 0100"
-            actions={<IconButton icon="close" label="关闭" onPress={() => dialer.set(false)} />} />
-        </View>
+    <View class="flex-row flex-wrap items-start gap-3">
+      <If when={ringing()} else={<Button size="sm" testID="demo-incoming-again" viewRef={(node) => (ring = node)} onPress={() => ringing.set(true)}>再来一通</Button>}>
+        <Panel>
+          <CallPanelHeader testID="demo-incoming-header" title="来电呼入" meta={hotline()} icon="phone-incoming" returnFocus={() => ring}
+            actions={<IconButton icon="chevron-down" label="先收起" testID="demo-incoming-hide" onPress={() => ringing.set(false)} />} />
+          <Caller />
+        </Panel>
       </If>
+      <If when={dialer()} else={<Button size="sm" testID="demo-dialer-again" viewRef={(node) => (dial = node)} onPress={() => dialer.set(true)}>打开拨号盘</Button>}>
+        <Panel>
+          <CallPanelHeader testID="demo-dialer-header" title={hotline()} subtitle="+852 5555 0100" returnFocus={() => dial}
+            actions={<IconButton icon="close" label={closeLabel()} testID="demo-dialer-close" onPress={() => dialer.set(false)} />} />
+          <View class="px-4 py-3 flex-row items-center gap-2">
+            <TextField class="flex-1" accessibilityLabel="要拨的号码" placeholder="输入号码" value={number()} onChange={(value) => number.set(value)} />
+            <Button size="sm" variant="primary" icon="phone" disabled={!number()} onPress={() => number.set('')}>呼叫</Button>
+          </View>
+        </Panel>
+      </If>
+    </View>
+  )
+}
+```
+
+## 示例
+
+### 只有标题，和很长的字
+
+没有操作时高 40，有操作时高 48。热线名、号码太长时各自省略，悬停看全文；行尾的热线名最多占六成，标题总看得见。
+
+```tsx
+import { Text, View } from 'nsh'
+import type { JSX } from 'nsh'
+import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import { CallPanelHeader } from 'nacre-ui/call'
+
+const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+
+const Caller = () => (
+  <View class="px-4 py-3 gap-0.5">
+    <Text class={`${TEXT_SIZE.body} font-medium text-popover-foreground`}>林嘉怡</Text>
+    <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>+852 5555 0123</Text>
+  </View>
+)
+
+const hotline = () => '香港热线'
+
+const closeLabel = () => '关闭'
+
+export function CallPanelHeaderText() {
+  const long = () => '香港新客开户与入金咨询热线'
+  return (
+    <View class="flex-row flex-wrap items-start gap-3">
+      <Panel>
+        <CallPanelHeader testID="demo-plain-header" title="正在呼叫" />
+        <Caller />
+      </Panel>
+      <Panel>
+        <CallPanelHeader testID="demo-long-header" title="来电呼入" meta={long()} icon="phone-incoming" />
+        <Caller />
+      </Panel>
+      <Panel>
+        <CallPanelHeader title={long()} subtitle="外显号码 +852 5555 0100 转 8021，仅工作日可回拨"
+          actions={<IconButton icon="close" label={closeLabel()} />} />
+        <Caller />
+      </Panel>
     </View>
   )
 }
@@ -50,6 +120,7 @@ export function CallPanelHeaderExample() {
 
 - 标题与热线是文字，读屏照读。
 - 关闭等操作各有自己的名称。
+- 用键盘收起面板以后，焦点交给 returnFocus：打开面板的那颗按钮。
 
 ## 该用 / 不该用
 
@@ -68,13 +139,15 @@ export function CallPanelHeaderExample() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `title` * | `string` | — |  |
-| `subtitle` | `string` | — |  |
-| `meta` | `string` | — |  |
-| `icon` | `IconRender` | — |  |
-| `actions` | `JSX.Element` | — |  |
-| `testID` | `string` | — |  |
-| `subtitleTestID` | `string` | — |  |
+| `title` * | `string` | — | 表头的标题：来电状态，或拨号用的热线 |
+| `subtitle` | `string` | — | 标题下面一行小字：外显号码 |
+| `meta` | `string` | — | 行尾的小字：来电打的是哪条热线。最多占表头的六成，长了自己省略 |
+| `icon` | `IconName \| IconRender` | — | 标题前的图标，14，成功色。给图标名；应用自己的 SVG 传函数，按收到的大小和颜色画 |
+| `actions` | `JSX.Element` | — | 行尾的操作（关闭、收起）。给了表头就从 40 加高到 48 |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 用键盘按了表头里的操作、面板跟着收起时，焦点交给谁：打开面板的那颗按钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起 |
+| `testID` | `string` | — | 表头根节点的标识 |
+| `subtitleTestID` | `string` | — | 小字那一行的标识 |
+| `class` | `string` | — | 只放布局：外边距、伸缩 |
 
 \* 必填
 

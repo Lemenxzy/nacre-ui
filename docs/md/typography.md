@@ -38,7 +38,7 @@ import { proseClasses } from 'nacre-ui'
 
 ## 富文本编辑器：PROSE_EDITOR
 
-`RichEditor` 的段落与行内标记用 `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks`，和 `proseClasses('message')` 同字号同行距，输入时与发出去后看起来一样。内边距、光标、占位、图片按编辑器自己的位置另传：
+`RichEditor` 的段落与行内标记用 `PROSE_EDITOR.paragraph` / `PROSE_EDITOR.marks`，和 `proseClasses('message')` 同字号同行距，输入时与发出去后看起来一样。内边距、光标、占位、图片按编辑器自己的位置另传；占位字的颜色按编辑器的底选：`field`、`card` 这类底用 `text-tertiary`，灰底（`muted`、`fill-subtle`）用 `muted-foreground`。例如：
 
 ```tsx
 <RichEditor

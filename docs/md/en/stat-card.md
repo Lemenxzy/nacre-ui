@@ -18,9 +18,9 @@ import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
-      <StatCard title="Chats handled" value="1,284" delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'good' }} />
-      <StatCard title="Avg. response time" value="38s" delta={{ label: '+12.0% vs. yesterday', trend: 'up', tone: 'bad' }} />
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <StatCard title="Chats handled" value="1,284" delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'success' }} />
+      <StatCard title="Avg. response time" value="38s" delta={{ label: '+12.0% vs. yesterday', trend: 'up', tone: 'destructive' }} />
     </View>
   )
 }
@@ -30,7 +30,7 @@ export function StatCardUsage() {
 
 ### Help and secondary metrics
 
-help puts a question-mark explanation next to the title; the caller formats delta’s label, trend is the direction and tone is good or bad (the caller flips it for lower-is-better metrics); extra holds the secondary metrics below the divider, which can also carry help.
+help puts a question-mark explanation next to the title; the caller formats delta’s label, trend is the direction and tone is success when the change is good or destructive when it is bad (the caller flips it for lower-is-better metrics). With no earlier period to compare, leave trend out and write “vs. yesterday --” in label: no arrow is drawn. extra holds the secondary metrics below the divider, which can also carry help.
 
 ```tsx
 import { View } from 'nsh'
@@ -38,12 +38,12 @@ import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardDetail() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard
         title="Chats handled"
         help="Chats accepted today"
         value="1,284"
-        delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'good' }}
+        delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'success' }}
         extra={[
           { label: 'Handled by agents', value: '932', help: 'Handled by an agent after transfer to a human' },
           { label: 'Handled by bot', value: '352' },
@@ -52,7 +52,7 @@ export function StatCardDetail() {
       <StatCard
         title="Avg. queue time"
         value="1m 12s"
-        delta={{ label: '-8.0% vs. yesterday', trend: 'down', tone: 'good' }}
+        delta={{ label: '-8.0% vs. yesterday', trend: 'down', tone: 'success' }}
         extra={[
           { label: 'Longest wait', value: '6m 40s' },
           { label: 'Abandoned', value: '17' },
@@ -65,9 +65,9 @@ export function StatCardDetail() {
 
 ### Pressable and selected
 
-With onPress the card is a button: a faint border on hover, a slightly stronger border on press (no scaling), and a 1pt foreground border on the selected card.
+With onPress the whole card is a button: a faint fill on hover, one step darker on press and while selected, and the border never moves. The selected card also shows a check at the end of its title row. Give selected (true or false) to every card in a set you can pick from: the check’s place stays reserved, so titles do not shift.
 
-Phone: With onPress it is a button: the outline darkens on press (no scaling), and the selected card gets a 1 pt foreground outline.
+Phone: With onPress the whole card is a button: a faint fill on press; the selected card keeps the fill and shows a check at the end of its title row.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -76,7 +76,7 @@ import { StatCard, TOUCH } from 'nacre-ui'
 export function StatCardSelectable() {
   const metric = signal('sessions')
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" selected={metric() === 'sessions'} onPress={() => metric.set('sessions')} />
       <StatCard title="Avg. response time" value="38s" selected={metric() === 'response'} onPress={() => metric.set('response')} />
       <StatCard title="Satisfaction" value="96.2%" selected={metric() === 'csat'} onPress={() => metric.set('csat')} />
@@ -85,9 +85,9 @@ export function StatCardSelectable() {
 }
 ```
 
-### A row of tray cards (StatCardGroup)
+### A row of two-part cards (StatCardGroup)
 
-variant="tray": a muted tray holds a raised card with the title, value and change, and the secondary metrics sit on the tray. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.
+variant="tray": a full-width divider splits the card in two, with the title, value and change above (a sparkline sits to the right of the value) and the secondary metrics below. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.
 
 ```tsx
 import { Sparkline, StatCard, StatCardGroup } from 'nacre-ui'
@@ -99,7 +99,7 @@ export function StatCardTrayGroup() {
         variant="tray"
         title="Chats handled"
         value="128"
-        delta={{ label: '+28.0%', trend: 'up', tone: 'good' }}
+        delta={{ label: '+28.0%', trend: 'up', tone: 'success' }}
         viz={<Sparkline class="w-16 h-8 mb-1" values={[4, 9, 7, 15, 12, 18]} min={0} accessibilityLabel="Chats handled trend" />}
         extra={[
           { label: 'Online', value: '96' },
@@ -110,7 +110,7 @@ export function StatCardTrayGroup() {
         variant="tray"
         title="Avg. response time"
         value="38s"
-        delta={{ label: '-6.0%', trend: 'down', tone: 'good' }}
+        delta={{ label: '-6.0%', trend: 'down', tone: 'success' }}
         extra={[
           { label: 'First reply', value: '21s' },
           { label: 'Longest', value: '4m' },
@@ -122,21 +122,21 @@ export function StatCardTrayGroup() {
 }
 ```
 
-### Joined stat strip (StatCardGroup joined)
+### Joined stat strip (StatCardGroup variant="joined")
 
-joined: a row of cards merges into one flat panel with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.
+A row of cards merges into one flat panel with a hairline between cells and the secondary metrics under one line running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than separate cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by market direction instead of by good or bad, give market: only trend counts, and the red and green follow setMarketColors, red up and green down by default, or green up and red down.
 
 ```tsx
 import { StatCard, StatCardGroup } from 'nacre-ui'
 
 export function StatCardJoinedGroup() {
   return (
-    <StatCardGroup joined>
+    <StatCardGroup variant="joined">
       <StatCard
         variant="tray"
         title="Chats handled"
         value="128"
-        delta={{ label: '+28.0%', trend: 'up', tone: 'rise' }}
+        delta={{ label: '+28.0%', trend: 'up', market: true }}
         extra={[
           { label: 'Online', value: '96' },
           { label: 'Calls', value: '32' },
@@ -146,13 +146,82 @@ export function StatCardJoinedGroup() {
         variant="tray"
         title="Avg. response time"
         value="38s"
-        delta={{ label: '-6.0%', trend: 'down', tone: 'fall' }}
+        delta={{ label: '-6.0%', trend: 'down', market: true }}
         extra={[
           { label: 'First reply', value: '21s' },
           { label: 'Overdue', value: '3' },
         ]}
       />
     </StatCardGroup>
+  )
+}
+```
+
+### Empty and loading
+
+muted dims the value to the placeholder color; write the value as EMPTY_VALUE and give the reason in note. Zero is a real number, so write it as usual. Without value, the number area is a skeleton of the same height, so the card does not change size when data arrives. icon gives each card in a row its own mark, and titles and numbers stay on one line with cards that have none.
+
+```tsx
+import { View } from 'nsh'
+import { EMPTY_VALUE, StatCard, TOUCH } from 'nacre-ui'
+
+export function StatCardStates() {
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <StatCard title="First contact resolution" value={EMPTY_VALUE} muted note="Unavailable under current filters" />
+      <StatCard title="Satisfaction" />
+      <StatCard icon="headset" title="Online agents" value="42" delta={{ label: '+3 vs. yesterday', trend: 'up' }} />
+    </View>
+  )
+}
+```
+
+### Empty, loading and long titles in one row
+
+When some cards in a row are loading, some have no data and some have very long titles, they stay equal in height, and titles, numbers and dividers each stay on one line. A title that does not fit is truncated; hover to read it in full.
+
+```tsx
+import { View } from 'nsh'
+import { EMPTY_VALUE, StatCard, StatCardGroup } from 'nacre-ui'
+
+export function StatCardGroupStates() {
+  const cards = () => (
+    <>
+      <StatCard
+        variant="tray"
+        title="Chats accepted from the Hong Kong mobile site after transfer to an agent"
+        value="12,345,678"
+        delta={{ label: '+5.0% vs. yesterday', change: '+5.0%', caption: 'vs. yesterday', trend: 'up', tone: 'success' }}
+        extra={[
+          { label: 'Handled by an agent after the transfer', value: '9,876,543' },
+          { label: 'By bot', value: '0' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="First contact resolution"
+        value={EMPTY_VALUE}
+        muted
+        extra={[
+          { label: 'Rated', value: '0' },
+          { label: 'Score', value: EMPTY_VALUE, note: 'No ratings yet' },
+        ]}
+      />
+      <StatCard
+        variant="tray"
+        title="Avg. response time"
+        extra={[
+          { label: 'First reply', value: EMPTY_VALUE },
+          { label: 'Overdue', value: EMPTY_VALUE },
+        ]}
+      />
+    </>
+  )
+  return (
+    <View class="gap-4">
+      <StatCardGroup>{cards()}</StatCardGroup>
+      <StatCardGroup variant="joined">{cards()}</StatCardGroup>
+    </View>
   )
 }
 ```
@@ -175,7 +244,7 @@ export function StatStripUsage() {
           { label: 'First online', value: '09:02', testID: 'strip-first' },
           { label: 'Working', value: '5h 12m', help: 'Time online and available today' },
           { label: 'On break', value: '22m', note: '7%' },
-          { label: 'Suspended', value: '0s', muted: true },
+          { label: 'Suspended', value: '0s' },
         ]}
         trailing={<Button size="sm" variant="secondary">Reply</Button>}
       />
@@ -186,7 +255,7 @@ export function StatStripUsage() {
 
 ### Pressable, full-width StatStrip
 
-Give a figure onPress and it becomes a button that opens the work behind the number: a faint fill on hover, one step darker on press, a focus ring, with the fill reaching 8 outward so the number does not move. fill spreads the figures evenly across the row, so a strip spanning the page does not bunch up at the left (“On my plate” on the dashboard). Mark zero counts muted; empty placeholders use the regular weight.
+Give a figure onPress and it becomes a button that opens the work behind the number. An arrow after the label shows that it can be pressed; it gets a faint fill on hover, one step darker on press, and a focus ring, with the fill reaching 8 outward so the number does not move. fill spreads the figures evenly across the row, so a strip spanning the page does not bunch up at the left (“On my plate” on the dashboard).
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -205,7 +274,7 @@ export function StatStripPressable() {
         testID="strip-press"
         fill
         accessibilityLabel="On my plate"
-        items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
+        items={cells.map((cell) => ({ label: cell.label, value: cell.value, onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
       />
       <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `Opened: ${opened()}` : ' '}</Text>
     </View>
@@ -215,11 +284,11 @@ export function StatStripPressable() {
 
 ### Inline StatStrip
 
-variant="inline": no card, one line of “label value” at the same size, centered on one line, with a muted value one step quieter. It is 13pt by default with the height of a small control, for the line under a PageIntro title; size="small" is 12pt and as tall as its text, for a spot that already has a line height such as a card’s title row (“First online” on the dashboard’s Today card).
+variant="inline": no card, one line of “label value” at the same size, centered on one line, with a muted value one step quieter. The default size="sm" is 13pt with the height of a small control, for the line under a PageIntro title; size="xs" is 12pt and as tall as its text, for a spot that already has a line height such as a card’s title row (“First online” on the dashboard’s Today card).
 
 ```tsx
 import { Text, View } from 'nsh'
-import { StatStrip, TEXT_SIZE } from 'nacre-ui'
+import { EMPTY_VALUE, StatStrip, TEXT_SIZE } from 'nacre-ui'
 
 export function StatStripInline() {
   return (
@@ -229,32 +298,13 @@ export function StatStripInline() {
         variant="inline"
         items={[
           { label: 'First online', value: '09:02' },
-          { label: 'Suspended', value: '–', muted: true },
+          { label: 'Suspended', value: EMPTY_VALUE, muted: true },
         ]}
       />
       <View class="flex-row items-center justify-between gap-3 w-80 max-w-full">
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Working today</Text>
-        <StatStrip testID="strip-inline-small" variant="inline" size="small" items={[{ label: 'First online', value: '08:12', testID: 'strip-small-first' }]} />
+        <StatStrip testID="strip-inline-small" variant="inline" size="xs" items={[{ label: 'First online', value: '08:12', testID: 'strip-small-first' }]} />
       </View>
-    </View>
-  )
-}
-```
-
-### Empty and loading
-
-muted dims the value to the placeholder color, and note gives the reason; without value, the number area is a skeleton. icon gives each card a visual anchor, and the change direction becomes a small arrow next to the number.
-
-```tsx
-import { View } from 'nsh'
-import { StatCard, TOUCH } from 'nacre-ui'
-
-export function StatCardStates() {
-  return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
-      <StatCard title="First contact resolution" value="– –" muted note="Unavailable under current filters" />
-      <StatCard title="Satisfaction" />
-      <StatCard icon="headset" title="Online agents" value="42" delta={{ label: '+3 vs. yesterday', trend: 'up' }} />
     </View>
   )
 }
@@ -262,7 +312,7 @@ export function StatCardStates() {
 
 ### Needs attention
 
-attention takes the reason in a few words: a warning icon appears before the title, the border turns to the warning color, and resting the pointer on the icon shows the reason. It also opens when the keyboard reaches a pressable card; on a card you cannot press, the icon takes the Tab stop. When the card is selected the border shows the selection and the icon stays. Tray cells joined into one strip have no border of their own, so they only get the icon. Use delta, not attention, for a metric getting better or worse.
+attention takes the reason in a few words: a warning icon appears before the title, the border turns to the warning color, and resting the pointer on the icon shows the reason. It also opens when the keyboard reaches a pressable card; on a card you cannot press, the icon takes the Tab stop. When the card is selected the border and the icon stay, and the check still shows at the end of the title row. Tray cells joined into one strip have no border of their own, so they only get the icon. Use delta, not attention, for a metric getting better or worse.
 
 Phone: attention takes the reason in a few words: a warning icon appears before the title, the border turns to the warning color, and tapping the icon shows the reason. Use delta, not attention, for a metric getting better or worse.
 
@@ -290,7 +340,7 @@ export function StatCardAttention() {
 
 ## Accessibility
 
-- The accessible name is “title value”. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it. A pressable card has role button, and selected announces the selected state.
+- The accessible name is “title value”, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.
 - Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”).
 
 ## Do / Don’t
@@ -298,8 +348,9 @@ export function StatCardAttention() {
 **Do**
 
 - Place it on plane
-- Let the metric’s direction decide whether a change is good (tone)
+- Let the metric’s direction decide whether a change is good (tone); use market for price moves
 - Give cards in a row the same structure (all with or all without secondary metrics)
+- Write empty values as EMPTY_VALUE with muted; write zero as usual
 
 **Don’t**
 
@@ -312,20 +363,22 @@ export function StatCardAttention() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
-| `title` * | `string` | — |  |
-| `value` | `string` | — | 已格式化的值；加载中不给 |
-| `help` | `string` | — |  |
-| `delta` | `StatDelta` | — |  |
-| `extra` | `StatExtra[]` | — |  |
-| `muted` | `boolean` | — | 值是空占位（--） |
-| `attention` | `string` | — | 这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它 |
-| `note` | `string` | — |  |
-| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点） |
-| `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
-| `selected` | `boolean` | — | 可点的卡（留言记录的状态切换）：当前项 selected |
-| `onPress` | `() => void` | — |  |
-| `testID` | `string` | — |  |
+| `variant` | `'tile' \| 'tray'` | `'tile'` | `tile`: title, big number and period-over-period change, with secondary metrics stacked below a divider. `tray`: two sections split by a full-width divider; title, big number, change pill and sparkline on top, secondary metrics below. Put a row of them in StatCardGroup so the dividers and secondary metrics each line up. Desktop only; phones use `tile`. |
+| `title` * | `string` | — | Metric name, on one line. Truncates when it doesn’t fit, and shows in full on hover. |
+| `value` | `string` | — | The formatted value. Omit it while loading; a skeleton of the same height is drawn. |
+| `help` | `string` | — | Explains how the metric is calculated; puts a question mark after the title. |
+| `delta` | `StatDelta` | — | Change compared with the previous period. |
+| `extra` | `StatExtra[]` | — | Secondary metrics, below the divider. |
+| `muted` | `boolean` | — | The value is an empty placeholder (`EMPTY_VALUE`): one shade lighter, regular weight, announced as “No data”. 0 is a real number, so don’t set this for it. |
+| `attention` | `string` | — | The reason this number needs attention, in a few words (“Over the limit of 10”): a warning icon appears before the title and the border turns to the warning color. Rest the pointer on the icon to see the reason, or tap it on a phone. When the keyboard reaches a pressable card, the reason opens on its own and screen readers say it after the title. On a card that can’t be pressed, the icon takes the Tab stop and says it. Cells joined into one strip have no border of their own and only get the icon. Use delta, not this, for a number getting better or worse. |
+| `note` | `string` | — | One line of explanation at the bottom of the card: why there is no value, or why it can’t be pressed. |
+| `icon` | `IconName` | — | Small icon tile before the title, giving each card in a row its own mark. If you use it, give it to the whole row. |
+| `viz` | `JSX.Element` | — | Sparkline or other mini chart: `tile` puts it at the top right, and phones drop the trend block when it is present; `tray` puts it to the right of the number, bottom aligned, and leaves it out when it doesn’t fit. |
+| `selected` | `boolean` | — | The current item: light fill and a check mark at the end of the title row. Set it (true or false) on every selectable card; cards without it reserve no space for the check. |
+| `onPress` | `() => void` | — | When given, the whole card is a button: switch the metric of a trend chart, or filter by this status. |
+| `disabled` | `boolean` | `false` | Can’t be pressed for now: the whole card is at 40%, with no hover or pressed state. State the reason in note. |
+| `class` | `string` | — | Layout classes for the root (width, margin, flex). |
+| `testID` | `string` | — | Test identifier for the root. The big number is `${testID}-value`, the change is `${testID}-delta` and `${testID}-trend`, the check is `${testID}-check`, the question mark is `${testID}-help` and the attention icon is `${testID}-attention`. |
 
 \* required
 
@@ -333,10 +386,11 @@ export function StatCardAttention() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` * | `JSX.Element` | — |  |
-| `class` | `string` | — | 附加类（外边距） |
-| `testID` | `string` | — |  |
-| `joined` | `boolean` | — | 拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+| `children` * | `JSX.Element` | — | A row of StatCard, all with the same variant. |
+| `variant` | `'separate' \| 'joined'` | `'separate'` | `separate`: several cards laid out apart, spaced by --space-panel. `joined`: merged into one flat panel with a vertical hairline between cells and secondary metrics below a single horizontal line running across, for the first row of a page’s main area; cards use `variant="tray"`. Desktop only; phones still lay them out apart. |
+| `joined` | `boolean` | — | Deprecated. Use `variant="joined"`. |
+| `class` | `string` | — | Layout classes for the root (width, outer margin). |
+| `testID` | `string` | — | Test identifier for the root. When joined into one, the inner layer is `${testID}-cells`. |
 
 \* required
 
@@ -344,13 +398,14 @@ export function StatCardAttention() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` * | `readonly StatFigure[]` | — |  |
-| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充 |
-| `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
-| `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
-| `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
-| `accessibilityLabel` | `string` | — | 整条的读屏名（「今天」） |
-| `testID` | `string` | — |  |
+| `items` * | `readonly StatFigure[]` | — | Several figures in a row, measured on the same basis. Do not repeat labels. |
+| `variant` | `'tile' \| 'inline'` | `'tile'` | `tile`: in a card, a small label above and a size 20 number below, as a section of its own. `inline`: no card, a single “label value” line following the page title as an added note. |
+| `size` | `'xs' \| 'sm' \| 'body' \| 'small'` | `'sm'` | Applies to `inline` only. `sm`: size 13, with a row height leaving room for small controls, as an added line under the page title. `xs`: size 12 with the row height following the text, for places that already have a row height such as a card title row (“First online 08:12” on a dashboard’s “Today” card). `body` and `small` are old forms equal to `sm` and `xs`. |
+| `fill` | `boolean` | — | Applies to `tile` only: cells share the whole row equally (so that a row spanning the page with few cells does not bunch up on the left, as in the “On your plate” block of a dashboard). |
+| `trailing` | `JSX.Element` | — | End of the row (right aligned): a number that needs attention, or an action. |
+| `accessibilityLabel` | `string` | — | Accessible name of the whole strip (“Today”). |
+| `class` | `string` | — | Layout classes for the root (width, margin, flex). |
+| `testID` | `string` | — | Test identifier for the root. |
 
 \* required
 

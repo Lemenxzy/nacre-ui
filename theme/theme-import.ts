@@ -43,8 +43,8 @@ const STANDARD = [
  */
 const DROPPED = /^(font-(sans|serif|mono)|shadow(-.+)?|letter-spacing|tracking-.+|spacing)$/
 
-/** 必须过 WCAG AA 正文 4.5:1 的前景 / 背景配对；背景带透明度时先叠在 background 上 */
-const CONTRAST_PAIRS: Array<[string, string]> = [
+/** 必须过 WCAG AA 正文 4.5:1 的前景 / 背景配对；背景带透明度时先叠在 background 上。第三项写了 light 或 dark 的，只查那一种外观 */
+const CONTRAST_PAIRS: Array<[string, string, Mode?]> = [
   ['foreground', 'background'],
   ['card-foreground', 'card'],
   ['popover-foreground', 'popover'],
@@ -53,14 +53,35 @@ const CONTRAST_PAIRS: Array<[string, string]> = [
   ['muted-foreground', 'popover'],
   ['muted-foreground', 'selection'],
   ['muted-foreground', 'highlight'],
+  // 会话、邮件列表里打开的那一行
+  ['foreground', 'row-selected'],
+  ['text-secondary', 'row-selected'],
+  ['muted-foreground', 'row-selected'],
+  ['brand-text-selected', 'row-selected'],
+  // 最淡一档的字（占位、空值）只放在这几种静止的底上；灰底、深色的凸起面和悬停、按下、选中的底上用 muted-foreground
+  ['text-tertiary', 'background'],
+  ['text-tertiary', 'card'],
+  ['text-tertiary', 'popover'],
+  ['text-tertiary', 'field'],
+  ['text-tertiary', 'sidebar'],
+  // 浅色的选择框占位也用这一档（surface.ts SELECT_PLACEHOLDER），平常、悬停、按下和打开时都要读得清
+  ['text-tertiary', 'raised', 'light'],
+  ['text-tertiary', 'raised-hover', 'light'],
+  ['text-tertiary', 'raised-pressed', 'light'],
   ['text-secondary', 'selection'],
   ['text-secondary', 'highlight'],
   ['secondary-foreground', 'secondary'],
   ['accent-foreground', 'accent'],
   ['primary-foreground', 'primary'],
+  ['primary-foreground', 'primary-hover'],
+  ['primary-foreground', 'primary-pressed'],
+  ['primary-solid-foreground', 'primary-solid'],
+  ['primary-solid-foreground', 'primary-solid-pressed'],
   ['destructive-foreground', 'destructive'],
   ['destructive-solid-foreground', 'destructive-solid'],
+  ['destructive-solid-foreground', 'destructive-solid-pressed'],
   ['destructive-foreground', 'destructive-hover'],
+  ['destructive-foreground', 'destructive-pressed'],
   ['sidebar-foreground', 'sidebar'],
   // 点缀色（设计规范 §4.3）：链接与排队等待时间、未读数白字、自己的气泡；bg-brand 只做图表色块，不放字
   ['brand-text', 'background'],
@@ -110,7 +131,7 @@ const NON_TEXT_PAIRS: Array<[string, string]> = [
   ['menu-indicator', 'menu-current'],
   ['menu-indicator', 'popover'],
   ['menu-indicator', 'popover-glass'],
-  ...[1, 2, 3, 4, 5].flatMap((n): Array<[string, string]> => [[`chart-${n}`, 'background'], [`chart-${n}`, 'card']]),
+  ...['1', '2', '3', '4', '5', 'brand'].flatMap((n): Array<[string, string]> => [[`chart-${n}`, 'background'], [`chart-${n}`, 'card']]),
 ]
 const NON_TEXT = 3
 
@@ -122,17 +143,23 @@ const GLASS_WORST: Record<Mode, string> = { light: '#000000', dark: '#ffffff' }
 const GLASS_PAIRS: Array<[string, string]> = [['menu-indicator', 'popover-glass']]
 
 /**
- * 组件里叠出来的底：按 layers 依次叠在 ground 上（每层乘给定透明度），文字要过 4.5:1。
+ * 组件里叠出来的底：按 layers 依次叠在 ground 上（每层乘给定透明度），文字要过 4.5:1；图标给 min，过 3:1。
  * 选中行的浅底标签静止时叠 10%，有操作的提醒标签悬停或按下时叠 14%（Tag.tsx）。
  */
-type StackedPair = { fg: string; ground: string; layers: Array<[string, number]>; where: string }
+type StackedPair = { fg: string; ground: string; layers: Array<[string, number]>; where: string; min?: number }
 const STACKED_PAIRS: StackedPair[] = [
   ...['warning', 'destructive', 'success', 'info'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.1]], where: '选中行里的浅底标签' })),
   ...['warning', 'destructive'].map((tone): StackedPair => ({ fg: `${tone}-text`, ground: 'background', layers: [['row-selected', 1], [tone, 0.14]], where: '选中行里的交互标签' })),
+  // 浅红底按钮按下叠到 27%（Button.tsx ACTIVE）：再深，浅色里的红字就不到 4.5:1
+  ...['background', 'popover', 'card'].map((ground): StackedPair => ({ fg: 'destructive-text', ground, layers: [['destructive', 0.27]], where: '按住的浅红底按钮' })),
+  // 浅黄底按钮按下叠到 28%（Button.tsx WARNING）
+  ...['background', 'popover', 'card'].map((ground): StackedPair => ({ fg: 'warning-text', ground, layers: [['warning', 0.28]], where: '按住的浅黄底按钮' })),
   // 选中行可能落在窗口底、浮层、卡片、次级面（Card muted）上，或叠在 fill-subtle 淡底上；贴边行用 row-selected
   ...['background', 'popover', 'card', 'secondary'].map((ground): StackedPair => ({ fg: 'brand-text-selected', ground, layers: [['selected-tint', 1]], where: '选中行里的搜索命中' })),
   { fg: 'brand-text-selected', ground: 'background', layers: [['fill-subtle', 1], ['selected-tint', 1]], where: '淡底上选中行里的搜索命中' },
   { fg: 'brand-text-selected', ground: 'background', layers: [['row-selected', 1]], where: '贴边选中行里的搜索命中' },
+  // 提示条和 IconBadge 的成功、说明图标：旁边是中性色的字，图标在自己语气的 10% 淡底上（StatusIcon.tsx）
+  ...['success', 'info'].flatMap((tone) => ['background', 'card', 'popover', 'bubble-other'].map((ground): StackedPair => ({ fg: `${tone}-strong`, ground, layers: [[tone, 0.1]], where: '淡底上的状态图标', min: NON_TEXT }))),
 ]
 
 /**
@@ -141,8 +168,15 @@ const STACKED_PAIRS: StackedPair[] = [
  * bubble-self 由各皮肤单独指定，保证气泡上的正文、引文与图标对比度（ADR 0056）。
  */
 // 主色 primary*（主按钮、勾选、开关、半选）也在品牌层（ADR 0014 / 0016）：主色跟品牌走，青、紫、琥珀是品牌色，中性皮肤是近黑
-const SKIN_KEYS = /^(brand(-.+)?|bubble-self(-.+)?|wash-a|(sidebar-)?ring|(sidebar-)?primary(-.+)?|highlight|selection(-.+)?|menu-current(-foreground)?|menu-indicator)$/
-const SKIN_FIELDS = new Set(['format', 'name', 'base', 'source', 'scope', 'cssVars', 'derived', 'contrastWaivers'])
+const SKIN_KEYS = /^(brand(-.+)?|bubble-self(-.+)?|wash-a|(sidebar-)?ring|(sidebar-)?primary(-.+)?|highlight|row-selected|selection(-.+)?|menu-current(-foreground)?|menu-indicator)$/
+/** 跟着本色走的状态档：皮肤换了本色，这几档也要换 */
+const STATES = ['hover', 'pressed'] as const
+const SKIN_FIELDS = new Set(['format', 'name', 'base', 'source', 'scope', 'achromatic', 'cssVars', 'derived', 'contrastWaivers'])
+/** 无彩皮肤里灰色 token 允许的 OKLCH 彩度上限（取整到 8 位 sRGB 的误差约 0.001）；基础主题里彩度低于 GRAY_CHROMA 的才算灰色（灰阶最高约 0.034；头像字母底 letter-bg-* 约 0.044，是有意的淡色） */
+const ACHROMATIC_MAX = 0.004
+const GRAY_CHROMA = 0.04
+/** 头像字母底与作者色按名字分色，是有意的淡彩，不算灰色 */
+const IDENTITY_TOKEN = /^(letter|author)-/
 
 type Value = string | { from: string }
 type Extension = { note: string; light: Value; dark: Value }
@@ -169,6 +203,10 @@ type SkinSource = {
    * 可以改默认主题里的任何颜色 token（ADR 0048）
    */
   scope?: 'brand' | 'full'
+  /**
+   * 黑白灰皮肤（中性）：基础主题里是灰色的 token，在这套皮肤里也必须是纯灰，不跟品牌皮肤的偏色走（ADR 0118）
+   */
+  achromatic?: boolean
   cssVars: Partial<Overrides>
   derived?: { note: string; light?: string[]; dark?: string[] }
   contrastWaivers?: Waiver[]
@@ -417,6 +455,9 @@ function applyExtensions(base: Theme['cssVars'], ext: Extensions, overrides?: Ov
     for (const key of STANDARD) if (key in base[mode]) resolved[key] = base[mode][key]
     // 皮肤的值先放进去：扩展 token 里 from 指向它们的会跟着变
     Object.assign(resolved, overrides?.[mode] ?? {})
+    // 皮肤换了品牌色却没给图表主色：用皮肤自己的品牌色，不串成基础主题的颜色
+    const ownBrand = overrides?.[mode].brand
+    if (ownBrand !== undefined && resolved['chart-brand'] === undefined) resolved['chart-brand'] = ownBrand
 
     const resolving = new Set<string>()
     const resolveToken = (name: string, trail: string): string | undefined => {
@@ -491,7 +532,7 @@ function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inh
   const used = new Set<Waiver>()
   for (const mode of MODES) {
     const tokens = vars[mode]
-    const pairs: Array<[string, string, number]> = [...CONTRAST_PAIRS.map(([fg, bg]) => [fg, bg, AA] as [string, string, number]), ...NON_TEXT_PAIRS.map(([fg, bg]) => [fg, bg, NON_TEXT] as [string, string, number])]
+    const pairs: Array<[string, string, number]> = [...CONTRAST_PAIRS.filter(([, , only]) => !only || only === mode).map(([fg, bg]) => [fg, bg, AA] as [string, string, number]), ...NON_TEXT_PAIRS.map(([fg, bg]) => [fg, bg, NON_TEXT] as [string, string, number])]
     const glass: Array<[string, string, number, string]> = GLASS_PAIRS.map(([fg, bg]) => [fg, bg, NON_TEXT, GLASS_WORST[mode]])
     for (const [fg, bg, min, ground] of [...pairs.map(([fg, bg, min]) => [fg, bg, min, undefined] as [string, string, number, string | undefined]), ...glass]) {
       if (!(fg in tokens) || !(bg in tokens) || !('background' in tokens)) continue
@@ -520,7 +561,8 @@ function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inh
       const ink = over(parseColor(tokens[pair.fg]), ground)
       const [hi, lo] = [luminance(ink), luminance(ground)].sort((x, y) => y - x)
       const ratio = (hi + 0.05) / (lo + 0.05)
-      if (ratio < AA) fail(`对比度 ${label} ${mode} ${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（${pair.where}） = ${(Math.floor(ratio * 100) / 100).toFixed(2)}，低于 ${AA}`)
+      const min = pair.min ?? AA
+      if (ratio < min) fail(`对比度 ${label} ${mode} ${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（${pair.where}） = ${(Math.floor(ratio * 100) / 100).toFixed(2)}，低于 ${min}`)
     }
   }
   for (const waiver of own) {
@@ -542,6 +584,7 @@ function loadSkins(base: Theme['cssVars'], ext: Extensions): Skin[] {
     for (const key of Object.keys(data)) if (!SKIN_FIELDS.has(key)) fail(`${path}: 不认识的字段 ${key}（主题包只能含 token 值与来源说明）`)
     if (data.format !== 1) fail(`${path}: format 必须是 1，实际是 ${String(data.format)}`)
     if (data.scope !== undefined && data.scope !== 'brand' && data.scope !== 'full') fail(`${path}: scope 只能是 brand 或 full，实际是 ${String(data.scope)}`)
+    if (data.achromatic !== undefined && typeof data.achromatic !== 'boolean') fail(`${path}: achromatic 只能是 true 或 false`)
     const full = data.scope === 'full'
     const expected = file.slice(0, -SKIN_SUFFIX.length)
     if (data.name !== expected) fail(`${path}: name 必须与文件名一致（${expected}），实际是 ${String(data.name)}`)
@@ -559,7 +602,7 @@ function loadSkins(base: Theme['cssVars'], ext: Extensions): Skin[] {
       }
       for (const [key, value] of Object.entries(block)) {
         const where = `${path} cssVars.${mode}.${key}`
-        if (!full && !SKIN_KEYS.test(key)) fail(`${where}: 皮肤只能改品牌层（brand*、primary*、sidebar-primary*、bubble-self*、wash-a、ring、sidebar-ring、highlight、selection*、menu-current*、menu-indicator，ADR 0005 / 0010 / 0014 / 0016）`)
+        if (!full && !SKIN_KEYS.test(key)) fail(`${where}: 皮肤只能改品牌层（brand*、primary*、sidebar-primary*、bubble-self*、wash-a、ring、sidebar-ring、highlight、row-selected、selection*、menu-current*、menu-indicator，ADR 0005 / 0010 / 0014 / 0016）`)
         else if (!Object.hasOwn(base[mode], key) && !Object.hasOwn(ext.tokens, key)) fail(`${where}: 默认主题里没有这个 token`)
         else if (checkColor(where, value)) overrides[mode][key] = value
       }
@@ -570,6 +613,16 @@ function loadSkins(base: Theme['cssVars'], ext: Extensions): Skin[] {
     if (data.derived && !data.derived.note?.trim()) fail(`${path}: derived 要写 note，说明推导方法`)
     for (const key of Object.keys(overrides.light)) if (!Object.hasOwn(overrides.dark, key)) fail(`${path}: ${key} 只有 light，没有 dark`)
     for (const key of Object.keys(overrides.dark)) if (!Object.hasOwn(overrides.light, key)) fail(`${path}: ${key} 只有 dark，没有 light`)
+    for (const mode of MODES) {
+      for (const key of Object.keys(overrides[mode])) {
+        for (const state of STATES) {
+          const name = `${key}-${state}`
+          if (typeof ext.tokens?.[name]?.[mode] === 'string' && !Object.hasOwn(overrides[mode], name)) {
+            fail(`${path}: ${mode} 改了 ${key}，没给 ${name}。默认主题里它是写死的颜色，悬停或按下时会串成默认主题的颜色`)
+          }
+        }
+      }
+    }
     return { file: path, data, overrides }
   })
 }
@@ -761,6 +814,22 @@ function mergePreset(base: Record<string, unknown>, additions: Record<string, un
   return merged
 }
 
+/** 无彩皮肤：基础主题里是灰色的 token（纸面混色之后），这里彩度也不能超过 ACHROMATIC_MAX；半透明色看自身颜色 */
+function checkAchromatic(label: string, base: Theme['cssVars'], vars: Theme['cssVars']): void {
+  const chroma = (value: string) => {
+    const [, a, b] = toOklab(parseColor(value))
+    return Math.hypot(a, b)
+  }
+  for (const mode of MODES) {
+    for (const [key, value] of Object.entries(vars[mode])) {
+      const baseValue = base[mode][key]
+      if (baseValue === undefined || IDENTITY_TOKEN.test(key) || chroma(baseValue) >= GRAY_CHROMA) continue
+      const c = chroma(value)
+      if (c > ACHROMATIC_MAX) fail(`彩度 ${label} ${mode} ${key} = ${value}（OKLCH 彩度 ${c.toFixed(3)}），无彩皮肤的灰色不能超过 ${ACHROMATIC_MAX}`)
+    }
+  }
+}
+
 function addThemeFile(file: string, data: Theme & Record<string, unknown>): void {
   outputs.set(file, { content: json(data), cssVars: data.cssVars })
 }
@@ -778,6 +847,7 @@ function addThemes(dir: string, skinDir: string, defaults?: Overrides): void {
       dark: { ...skin.overrides.dark, ...defaults?.dark, ...appSkin?.dark },
     }, vars, `themes/app.json skins.${name}`))
     checkContrast(defaults ? `app/${name}` : name, merged, skin.data.contrastWaivers ?? [], baseWaivers)
+    if (skin.data.achromatic === true) checkAchromatic(defaults ? `app/${name}` : name, base, merged)
     if (name === preview) selected = merged
     addThemeFile(join(dir, skinDir, `${name}.json`), {
       format: 1, name, base: skin.data.base, source: skin.data.source, cssVars: merged,

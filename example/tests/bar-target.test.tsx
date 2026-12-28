@@ -22,6 +22,14 @@ test('目标线：没达标的读屏说明、数值前有记号，图例写清�
   expect(label(app, 'row-n0')).toBe('网页 85%，达标')
 })
 
+test('英文：图例写 Met，读屏单独念一行时说清是目标达到了', async () => {
+  const app = await start()
+  await app.press('id:english')
+  await app.wait(300)
+  expect(app.texts('id:score-legend-met')).toEqual(['Met'])
+  expect([label(app, 'row-n1'), label(app, 'row-n2')]).toEqual(['电话 89%, Target met', '邮件 82%, Below 目标'])
+})
+
 test('算出来的比例正好压在线上，算达标；多一个百分点才算超过', async () => {
   const app = await start()
   expect([label(app, 'rate-a'), label(app, 'rate-b')]).toEqual(['网页 6%，超过上限', '电话 5%，达标'])
@@ -40,6 +48,14 @@ test('自选颜色：条用它；图例里不写「达标」，那个颜色说�
   const app = await start()
   expect(app.count('id:score-legend-met')).toBe(1)
   expect(app.count('id:colors-legend-met')).toBe(0)
+})
+
+test('missed: value 只标数值：记号和读屏说明照旧；legend 关掉后不留图例', async () => {
+  const app = await start()
+  expect(app.shows('id:quiet-legend')).toBe(false)
+  expect(app.shows('id:score-legend')).toBe(true)
+  expect(app.texts('id:quiet').join('')).toContain('▼40%')
+  expect(label(app, 'quiet-y')).toBe('电话 40%，低于目标')
 })
 
 test('窄卡：名称不和条叠，数值写得全，整块不超出卡片', async () => {

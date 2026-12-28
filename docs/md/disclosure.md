@@ -12,7 +12,7 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 
 ## 用法
 
-受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 21；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
+受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 20；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -21,7 +21,7 @@ import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-u
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><SeparatedText parts={['服务态度 5 分', '问题已解决', '无违规用语']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
@@ -45,7 +45,7 @@ export function DisclosureGroups() {
   const result = signal(true)
   const hits = signal(false)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure title="整体结果" expanded={result()} onPress={() => result.update((v) => !v)} />
       <If when={result()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text></DisclosureContent>
@@ -80,7 +80,7 @@ export function DisclosureSubtle() {
         testID="subtle-reasoning"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        leading={<Icon name="sparkles" size={14} color="muted-foreground" />}
         title="思考 4 秒"
         expanded={reasoning()}
         onPress={() => reasoning.update((v) => !v)}
@@ -92,9 +92,9 @@ export function DisclosureSubtle() {
         testID="subtle-tool"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="wrench" size={13} color="muted-foreground" />}
+        leading={<Icon name="wrench" size={14} color="muted-foreground" />}
         title="query_account_status"
-        trailing={<Icon name="check" size={13} color="muted-foreground" />}
+        trailing={<Icon name="check" size={14} color="muted-foreground" />}
         expanded={tool()}
         onPress={() => tool.update((v) => !v)}
       />
@@ -102,7 +102,7 @@ export function DisclosureSubtle() {
         testID="subtle-sources"
         variant="subtle"
         chevron="end"
-        leading={<Icon name="file" size={13} color="muted-foreground" />}
+        leading={<Icon name="file" size={14} color="muted-foreground" />}
         title="引用 3 条资料"
         expanded={sources()}
         onPress={() => sources.update((v) => !v)}
@@ -114,23 +114,23 @@ export function DisclosureSubtle() {
 
 ### 面板分区头
 
-variant="section" + chevron="end"：图标、标题、紧跟标题的条数（count）、行尾的元信息（trailing，窄时先截断），箭头带悬停底。
+variant="section" + chevron="end"：图标、标题、紧跟标题的条数（count）、行尾的元信息（trailing，窄时先截断）；整个标题悬停、按下都有底。
 
 手机：variant="section" + chevron="end"：图标、标题、条数（count）、行尾元信息（trailing，窄时先截断），整行点按展开。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Disclosure, DisclosureContent, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-2">
+    <View class="w-80 max-w-full gap-1">
       <Disclosure
         testID="section-remark"
         variant="section"
         chevron="end"
-        leading={<Icon name="sparkles" size={13} color="muted-foreground" />}
+        leading={<Icon name="sparkles" size={14} color="muted-foreground" />}
         title="服务小记"
         count={3}
         trailing={<SeparatedText parts={['林嘉怡', '11-24 14:05']} class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} />}
@@ -138,7 +138,9 @@ export function DisclosureSection() {
         onPress={() => open.update((v) => !v)}
       />
       <If when={open()}>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>客户已补交地址证明，待审核后回电。</Text>
+        <DisclosureContent variant="section" chevron="end" leading={14}>
+          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>客户已补交地址证明，待审核后回电。</Text>
+        </DisclosureContent>
       </If>
     </View>
   )
@@ -151,12 +153,15 @@ variant="group" + size="sm"：列表的分组头（size 给定高与左右内边
 
 ```tsx
 import { View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, Disclosure } from 'nacre-ui'
 
 export function DisclosureActions() {
   const active = signal(true)
   const ended = signal(true)
   const endedCount = signal(12)
+  // 「清空」按完自己收走，键盘焦点交给这一组的标题
+  let header: ViewRef | undefined
   return (
     <View class="w-80 max-w-full">
       <Disclosure
@@ -170,13 +175,14 @@ export function DisclosureActions() {
       />
       <Disclosure
         testID="group-ended"
+        viewRef={(node) => { header = node }}
         variant="group"
         size="sm"
         title="已结束"
         count={endedCount()}
         actions={
           <If when={endedCount() > 0}>
-            <Button testID="group-ended-clear" variant="subtle" size="xs" onPress={() => endedCount.set(0)}>
+            <Button testID="group-ended-clear" variant="subtle" size="sm" returnFocus={() => header} onPress={() => endedCount.set(0)}>
               清空
             </Button>
           </If>
@@ -221,11 +227,11 @@ export function DisclosureSizes() {
 
 ### 记录行
 
-DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、摘要由调用方排，chevron 自己放；一次只展开一条。
+DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、摘要由调用方排，行尾自己放 Chevron；一次只展开一条。行贴着卡片边时圆角写卡片圆角减去边宽（14 的卡写 rounded-[13px]），角上才同心。展开的内容还在取时给 loading。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { DisclosureRow, Icon, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { Chevron, DisclosureRow, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
@@ -237,9 +243,10 @@ export function DisclosureRows() {
   return (
     <View class="w-80 max-w-full gap-1.5">
       {calls().map((call) => (
-        <View class="rounded-lg bg-card border border-border">
+        <View class="rounded-xl bg-card border border-border">
           <DisclosureRow
             testID={`call-row-${call.id}`}
+            class="rounded-[13px]"
             accessibilityLabel={joinText([call.time, call.direction, call.status])}
             expanded={open() === call.id}
             onPress={() => open.set(open() === call.id ? null : call.id)}
@@ -249,12 +256,12 @@ export function DisclosureRows() {
               <Tag label={call.direction} />
               <View class="flex-1" />
               <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.caption} text-muted-foreground`}>{call.status}</Text>
-              <Icon name={open() === call.id ? 'chevron-down' : 'chevron-right'} size={10} color="muted-foreground" />
+              <Chevron expanded={open() === call.id} />
             </View>
             <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
           <If when={open() === call.id}>
-            <View class="px-2.5 pb-2.5">
+            <View class="px-2.5 pt-1 pb-2">
               <Text class={`${TEXT_SIZE.small} text-text-secondary`}>小记：客户已补交地址证明，待审核后回电。</Text>
             </View>
           </If>
@@ -278,7 +285,7 @@ import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-50 max-w-full gap-2">
+    <View class="w-50 max-w-full gap-1">
       <Disclosure title={joinText(['港股开户', '未解决', '近 30 天', '二线支持'])} expanded={open()} onPress={() => open.update((v) => !v)} />
       <If when={open()}>
         <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
@@ -302,6 +309,7 @@ export function DisclosureLongTitle() {
 - 禁用项不进 Tab 序列，40% 透明。
 - leading、suffix、trailing 在展开按钮里，读屏只念读屏名（count 会自动带进读屏名，自己写在 suffix / trailing 的条数不会）；里面有要单独读的状态（工具失败），把它写进 accessibilityLabel。
 - actions 在按钮之外，各自是独立的 Tab 停靠点与读屏元素；不要把可点的控件放进 leading / suffix / trailing。
+- actions 里的「清空」按完自己收走时，焦点交给标题：用 viewRef 拿到标题的节点，传给那颗按钮的 returnFocus。
 
 ## 该用 / 不该用
 
@@ -327,20 +335,21 @@ export function DisclosureLongTitle() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `title` * | `string` | — | 分组标题，单行截断；截断了才悬停看全文 |
-| `expanded` * | `boolean` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
+| `expanded` * | `boolean` | — | 现在是不是展开着；由调用方存，内容也由调用方按它显示 |
+| `onPress` * | `() => void` | — | 按下标题时调用，在这里切换 `expanded` |
+| `disabled` | `boolean` | — | 不能展开：淡到 40%，按下没有反应，不进 Tab 顺序；原因写在旁边 |
 | `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
-| `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
+| `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 14，`muted-foreground`） |
 | `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读标题 |
 | `tooltip` | `string` | — | 悬停展开按钮时的提示（如「收起」/「展开」）；标题文字截断时仍悬停看全文 |
-| `testID` | `string` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿到标题这颗按钮的节点。`actions` 里的「清空」按完自己收走时，键盘焦点交给它：`returnFocus={() => header}` |
+| `testID` | `string` | — | 测试用的标识 |
 | `class` | `string` | — | 根节点的布局类（外边距、宽度） |
 
 \* 必填
@@ -352,9 +361,9 @@ export function DisclosureLongTitle() {
 | `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
 | `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
 | `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
-| `class` | `string` | — |  |
-| `testID` | `string` | — |  |
-| `children` | `JSX.Element` | — |  |
+| `class` | `string` | — | 布局类（间距、宽度）；左缩进由组件算，不要再写 |
+| `testID` | `string` | — | 测试用的标识 |
+| `children` | `JSX.Element` | — | 展开后的内容 |
 
 \* 必填
 
@@ -362,11 +371,12 @@ export function DisclosureLongTitle() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `expanded` * | `boolean` | — |  |
-| `onPress` * | `() => void` | — |  |
-| `disabled` | `boolean` | — |  |
+| `expanded` * | `boolean` | — | 现在是不是展开着；由调用方存 |
+| `onPress` * | `() => void` | — | 按下这一行时调用，在这里切换 `expanded` |
+| `disabled` | `boolean` | — | 不能展开：淡到 40%，按下没有反应，不进 Tab 顺序 |
+| `loading` | `boolean` | — | 展开的内容还在取：向读屏报忙，仍然可以按（再按一下收起） |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读屏念行内文字 |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 测试用的标识 |
 | `class` | `string` | — | 根节点的布局类 |
 | `children` | `JSX.Element` | — | 行的内容（时间、标签、状态、摘要），由调用方排；展开后的详情放在行外 |
 

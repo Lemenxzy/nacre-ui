@@ -11,12 +11,17 @@ import { View, createMotion, effect, signal, untracked } from 'nsh'
 import type { PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_RING, FOCUS_RING_INVERSE, MOTION, PRESS_ICON, POINTER } from './motion'
+import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVERSE, MOTION, PRESS_ICON, POINTER } from './motion'
 import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
-import { FLOAT_CONTROL_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow } from './surface'
+import { FLOAT_CONTROL_CLASS, floatShadow, pressedShadow, primaryShadow } from './surface'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
+import { atRest } from './atRest'
+import { useSurfaceFill } from './cardSurface'
+import { noticeDot } from './noticeDot'
+import { reportTriggerBusy } from './triggerBusy'
 import { usePressBlock } from './pressArea'
+import { buttonFocus } from './focusMemory'
 
 export type IconButtonProps = {
   /** 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） */
@@ -27,29 +32,37 @@ export type IconButtonProps = {
   tooltip?: TooltipContent | null
   /** 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip */
   shortcut?: string | null
-  /** 按下 / 打开态：底色常亮、图标变 foreground；切换时图标 0.8 → 1 弹一下（MOTION.toggle，确认生效） */
+  /** 按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效） */
   pressed?: boolean
   /** 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） */
   pressedIcon?: IconName
   /** 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 */
   expanded?: boolean
+  /** 不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip` */
   disabled?: boolean
   /** 进行中：图标换成转圈，不可再点（刷新） */
   loading?: boolean
   /** loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 */
   loadingIcon?: IconRender
+  /** 图标的颜色，给了就一直是它；不给时跟着 `variant` 和按下状态走 */
   iconColor?: ColorToken
   /** 带按下事件（读修饰键：⌥ 点击） */
   onPress?: (event: PressEvent) => void
+  /** 测试用的标识 */
   testID?: string
-  /** 右上角 6pt 的 brand 提示点（有新结果待看，如导出完成）；不带数字，数字用 Badge */
+  /** 右上角 6pt 的提示点（有新结果待看，如导出完成），和图标隔一圈钮自己的底；`2xs` 上 4pt。不带数字，数字用 Badge */
   dot?: boolean
   /** 2xs / xs / sm（默认）/ md / lg：桌面 16 / 24 / 28 / 32 / 36，手机 20 / 28 / 36 / 44 / 50。手机小图标按钮向外补足 44pt 点击区 */
   size?: '2xs' | 'xs' | 'sm' | 'md' | 'lg'
-  /** 不进 Tab 顺序（工具栏里由方向键走的项、悬停才出现的钮） */
+  /** 给 false 就不进 Tab 顺序：工具栏里由方向键走的项、悬停才出现的钮 */
   focusable?: boolean
+  /** 拿到这个按钮的节点，用来把焦点交还给它 */
   viewRef?: (node: ViewRef) => void
+  /** 按完自己就收走的（删掉一行、清空、换层）：收走那一刻键盘焦点还在它上面，就交给这个，例如顶上来的那一行的删除钮。不给的话焦点没了着落，下一次 Tab 从窗口开头走起。鼠标按的不动焦点 */
+  returnFocus?: () => { focus(): void } | undefined
+  /** 得到焦点时调用 */
   onFocus?: () => void
+  /** 失去焦点时调用 */
   onBlur?: () => void
   /** ghost 无底（默认）；primary 主色实底（发送）；secondary 浅灰实底；float 浮在内容上（图片两侧切换），不透明底 + 浮层投影 */
   variant?: 'ghost' | 'primary' | 'secondary' | 'float'
@@ -66,7 +79,7 @@ export type IconButtonProps = {
 }
 
 /**
- * 命令按钮按下变底色并缩到 0.95（PRESS_ICON）；弹层触发器只变底色，行内小钮只降透明度。
+ * 命令按钮按下变底色并缩到 0.95（PRESS_ICON）；弹层触发器和行内小钮（2xs）只变底色。
  * 打开态不再挂 hover：NSH 的 hover 是替换底色，挂着会让打开态悬停时反而变浅。
  */
 const BOX: Record<NonNullable<IconButtonProps['size']>, string> = { '2xs': TOUCH ? 'w-5 h-5' : 'w-4 h-4', xs: 'w-(--control-h-xs) h-(--control-h-xs)', sm: 'w-(--control-h-sm) h-(--control-h-sm)', md: 'w-(--control-h-md) h-(--control-h-md)', lg: 'w-(--control-h-lg) h-(--control-h-lg)' }
@@ -79,8 +92,17 @@ const MEDIA_GLYPH: Partial<Record<NonNullable<IconButtonProps['size']>, number>>
 // 2xs 嵌在行内，取内层圆角。
 const RADIUS = { '2xs': TOUCH ? 'rounded-(--r-pill)' : 'rounded-(--r-control-inner-xs)', ...ACTION_RADIUS }
 
+/** 提示点的大小、外圈宽和离盒子右上角的距离：压着图标的右上角，圆钮上也不出边 */
+const DOT: Record<NonNullable<IconButtonProps['size']>, { dot: number; gap: number; inset: number }> = {
+  '2xs': { dot: 4, gap: 1, inset: TOUCH ? 3 : 2 },
+  xs: { dot: 6, gap: 2, inset: 4 },
+  sm: { dot: 6, gap: 2, inset: TOUCH ? 6 : 4 },
+  md: { dot: 6, gap: 2, inset: TOUCH ? 9 : 5 },
+  lg: { dot: 6, gap: 2, inset: TOUCH ? 11 : 6 },
+}
+
 export function IconButton(props: IconButtonProps) {
-  const block = usePressBlock(() => props.disabled === true || props.loading === true)
+  const block = usePressBlock(() => disabled())
   const chrome = () => props.surface === 'chrome'
   const inverse = () => props.surface === 'inverse'
   const media = () => props.surface === 'media'
@@ -89,6 +111,10 @@ export function IconButton(props: IconButtonProps) {
   const variant = () => props.variant ?? 'ghost'
   const ghost = () => variant() === 'ghost'
   const size = () => props.size ?? 'sm'
+  reportTriggerBusy(() => props.loading === true, () => props.label)
+  /** 调用方常把 loading 和 disabled 一起传，loading 优先：禁用的控件拿不住键盘焦点（组件标准「键盘焦点不能丢」） */
+  const disabled = () => props.disabled === true && props.loading !== true
+  const focus = buttonFocus(disabled, () => props.returnFocus)
   const inline = () => ghost() && size() === '2xs' && !media() && props.expanded === undefined
   const glyph = () => {
     const s = size()
@@ -114,6 +140,9 @@ export function IconButton(props: IconButtonProps) {
     if (lastPressed !== undefined && now !== undefined && now !== lastPressed && untracked(() => props.expanded === undefined)) untracked(() => toggleMotion.play(MOTION.toggle).catch(() => {}))
     lastPressed = now
   })
+  /** 加载中、禁用时不响应悬停和按下（atRest.ts） */
+  const still = () => props.loading === true || disabled()
+  const settled = (own: string) => (still() ? atRest(own) : own)
   /** 窗口材质上的无底图标钮（顶栏）：按下只缩图标到 0.9、不缩整颗钮——与图标栏的项同一种按下反馈 */
   const chromeGlyphPress = () => ghost() && chrome() && !props.loading
   // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着按下态变
@@ -126,10 +155,37 @@ export function IconButton(props: IconButtonProps) {
     },
   }
   const touchPrimary = () => TOUCH && variant() === 'primary'
+  /** 自己的底：静止、悬停、按下；打开着停在按下那一档，和文字按钮一套（Button 的 OPEN）。手机没有悬停，次按钮按下取悬停那一档；主色实底弹的是底部面板，打开着保持原样 */
+  const fill = (): string => {
+    if (variant() === 'primary') {
+      if (TOUCH) return disabled() ? 'bg-foreground/[0.06]' : 'bg-primary-solid active:bg-primary-solid-pressed'
+      return pressed() ? 'bg-primary-pressed' : 'bg-primary hover:bg-primary-hover active:bg-primary-pressed'
+    }
+    if (variant() === 'secondary') {
+      if (pressed()) return 'bg-secondary-pressed'
+      return TOUCH ? 'bg-secondary active:bg-secondary-hover' : 'bg-secondary hover:bg-secondary-hover active:bg-secondary-pressed'
+    }
+    if (variant() === 'float') return pressed() ? 'bg-secondary-hover border border-foreground/10' : FLOAT_CONTROL_CLASS
+    if (media()) return 'bg-foreground/55 hover:bg-foreground/70 active:bg-foreground/80'
+    if (inverse()) return pressed() ? 'bg-primary-foreground/25' : 'hover:bg-primary-foreground/15 active:bg-primary-foreground/25'
+    if (chrome()) return pressed() ? 'bg-chrome-press' : 'hover:bg-chrome-hover active:bg-chrome-press'
+    return pressed() ? 'bg-selected-tint' : 'hover:bg-hover-tint active:bg-selected-tint'
+  }
+  const shape = () => (props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()])
+  const ground = useSurfaceFill()
+  /** 提示点外圈的底：所在的面，再叠上钮自己的底，悬停、按下跟着换 */
+  const dotGround = () => ground(ghost() && inverse() ? 'primary' : ghost() && chrome() ? 'chrome' : undefined)
+  const dotFill = () => settled(fill()).split(' ').filter((name) => name.includes('bg-')).map((name) => name.replace(/^(hover|active):/, 'group-$1:')).join(' ')
+  const dotBox = (grow: number) => {
+    const { inset, dot } = DOT[size()]
+    return { top: inset - grow, right: inset - grow, width: dot + grow * 2, height: dot + grow * 2 }
+  }
+  /** 品牌色的点在主色底和图片上看不见，换成图标那一色 */
+  const dotColor = () => (variant() === 'primary' || (ghost() && inverse()) ? (TOUCH ? 'bg-primary-solid-foreground' : 'bg-primary-foreground') : ghost() && media() ? 'bg-background' : noticeDot(pressed(), !still()))
   const color = (): ColorToken => {
     if (props.iconColor) return props.iconColor
     // 手机主色钮禁用（发送钮没内容时）：iOS 是浅灰圆底 + 灰箭头，不是整块变淡
-    if (variant() === 'primary' && TOUCH && props.disabled && props.loading !== true) return 'text-tertiary'
+    if (variant() === 'primary' && TOUCH && disabled()) return 'text-tertiary'
     if (variant() === 'primary') return TOUCH ? 'primary-solid-foreground' : 'primary-foreground'
     if (variant() === 'secondary') return 'secondary-foreground'
     if (variant() === 'float') return 'foreground'
@@ -137,7 +193,7 @@ export function IconButton(props: IconButtonProps) {
     if (media()) return 'background'
     // 开关开着（pressed 且不是浮层触发器）：图标换选中标记色，除了 selected-tint 底再给一路指示（component-standard §3）；浮层触发器开着、悬停：foreground
     if (pressed()) return card() && props.expanded === undefined ? 'selection-indicator' : 'foreground'
-    return hovered() && !props.disabled ? 'foreground' : 'muted-foreground'
+    return hovered() && !disabled() && !props.loading ? 'foreground' : 'muted-foreground'
   }
   return (
     <View
@@ -149,43 +205,36 @@ export function IconButton(props: IconButtonProps) {
         ...(props.expanded === undefined ? {} : { expanded: props.expanded }),
         busy: props.loading === true,
       }}
+      accessibilityValue={focus.spoken()}
       tooltip={actionTooltip(props, true)}
-      disabled={props.disabled === true || props.loading === true}
+      // 加载中只报 busy、忽略按下，不设 disabled；按完自己变灰的，焦点走开之前也不设（同 Button）
+      disabled={focus.disabled()}
       focusable={props.focusable}
       ref={(node) => {
         block(node)
+        focus.ref(node)
         props.viewRef?.(node)
       }}
-      onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
-      onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
+      onFocus={() => {
+        focus.onFocus()
+        props.onFocus?.()
+      }}
+      onBlur={() => {
+        focus.onBlur()
+        props.onBlur?.()
+      }}
       hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : TOUCH ? squareSlop(size() as 'xs' | 'sm' | 'md' | 'lg') : undefined}
-      onPress={(e) => props.onPress?.(e)}
+      onPress={(e) => {
+        if (props.loading || focus.held()) return
+        props.onPress?.(e)
+      }}
       onLayout={edgeHang.onLayout ? (e) => edgeHang.onLayout!(e.bounds) : undefined}
       onMouseEnter={() => hovered.set(true)}
       onMouseLeave={() => hovered.set(false)}
-      style={{ ...PRESS_TRANSITION_STYLE, ...hang(), ...(variant() === 'primary' ? { boxShadow: primaryShadow() } : variant() === 'float' ? { boxShadow: floatShadow() } : {}) }}
-      focusVisibleStyle={variant() === 'primary' ? { boxShadow: focusShadow(primaryShadow()) } : variant() === 'float' ? { boxShadow: focusShadow(floatShadow()) } : undefined}
-      activeStyle={props.disabled || props.loading ? undefined : variant() === 'primary' ? { boxShadow: pressedShadow('primary') } : variant() === 'float' ? { boxShadow: pressedShadow('raised') } : undefined}
-      class={`group relative items-center justify-center ${TRANSITION.press} ${inline() ? 'active:opacity-70' : props.expanded === undefined && !chromeGlyphPress() ? PRESS_ICON : ''} ${ghost() && inverse() ? FOCUS_RING_INVERSE : FOCUS_RING} ${BOX[size()]} ${props.round === true || (ghost() && media()) ? 'rounded-full' : RADIUS[size()]} ${props.class ?? ''} ${POINTER}`}
-      classList={{
-        'disabled:opacity-40': props.loading !== true && !(touchPrimary() && props.disabled),
-        'disabled:opacity-70': props.loading === true,
-        'bg-primary hover:bg-primary-hover': variant() === 'primary' && !TOUCH,
-        'bg-primary-solid active:opacity-80': touchPrimary() && !(props.disabled && props.loading !== true),
-        'bg-foreground/[0.06]': touchPrimary() && props.disabled === true && props.loading !== true,
-        'bg-secondary hover:bg-secondary-hover': variant() === 'secondary',
-        [FLOAT_CONTROL_CLASS]: variant() === 'float',
-        'bg-selected-tint': ghost() && pressed() && card(),
-        'bg-chrome-press': ghost() && pressed() && chrome(),
-        'bg-primary-foreground/25': ghost() && pressed() && inverse(),
-        'hover:bg-hover-tint': ghost() && !pressed() && card(),
-        'active:bg-selected-tint': ghost() && !pressed() && card() && !inline(),
-        'hover:bg-chrome-hover': ghost() && !pressed() && chrome(),
-        'active:bg-chrome-press': ghost() && !pressed() && chrome() && !inline(),
-        'hover:bg-primary-foreground/15': ghost() && !pressed() && inverse(),
-        'active:bg-primary-foreground/25': ghost() && !pressed() && inverse() && !inline(),
-        'bg-foreground/55 hover:bg-foreground/70 active:bg-foreground/80': ghost() && media(),
-      }}
+      style={{ ...PRESS_TRANSITION_STYLE, ...hang(), ...(variant() === 'primary' ? { boxShadow: pressed() ? pressedShadow('primary') : primaryShadow() } : variant() === 'float' ? { boxShadow: pressed() ? pressedShadow('raised') : floatShadow() } : {}) }}
+      activeStyle={disabled() || props.loading ? undefined : variant() === 'primary' ? { boxShadow: pressedShadow('primary') } : variant() === 'float' ? { boxShadow: pressedShadow('raised') } : undefined}
+      class={`${settled(`group relative items-center justify-center ${TRANSITION.press} ${!inline() && props.expanded === undefined && !chromeGlyphPress() ? PRESS_ICON : ''} ${ghost() && inverse() ? FOCUS_OUTLINE_INVERSE : FOCUS_OUTLINE} ${BOX[size()]} ${shape()}`)} ${props.class ?? ''} ${settled(fill())} ${POINTER}`}
+      classList={{ 'disabled:opacity-40': !(touchPrimary() && disabled()), 'opacity-40': focus.held() }}
     >
       <View testID={props.testID ? `${props.testID}-glyph` : undefined} style={toggleMotion.style}>
         <View class={chromeGlyphPress() ? `${TRANSITION.state} group-active:scale-90` : ''} style={chromeGlyphPress() ? { transitionProperty: 'transform' } : undefined}>
@@ -195,11 +244,19 @@ export function IconButton(props: IconButtonProps) {
         </View>
       </View>
       <If when={props.dot}>
-        <View class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-brand-strong" />
+        <If when={!(ghost() && media())}>
+          {/* 外圈按钮的形状裁：圆钮上它会鼓出边外 */}
+          <View class={`absolute inset-0 overflow-hidden ${shape()}`} style={{ pointerEvents: 'none' }}>
+            <View class="absolute rounded-full overflow-hidden" style={{ ...dotBox(DOT[size()].gap), ...dotGround() }}>
+              <View class={`absolute inset-0 ${TRANSITION.color} ${dotFill()}`} />
+            </View>
+          </View>
+        </If>
+        <View testID={props.testID ? `${props.testID}-dot` : undefined} class={`absolute rounded-full ${dotColor()}`} style={{ ...dotBox(0), pointerEvents: 'none' }} />
       </If>
-      {/* 压在图片上（media）：焦点环外圈 ring、内贴一圈 background，双色环在任何图片上都看得见（同 MediaButton；单色 ring 在中灰图上只有 1.4:1） */}
+      {/* 压在图片上（media）：环和钮之间那道 1pt 细缝里露的是图片，填成 background，双色环在任何图片上都看得见（同 MediaButton；单色 ring 在中灰图上只有 1.4:1） */}
       <If when={ghost() && media()}>
-        <View class="absolute inset-0 rounded-full border border-background opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }} />
+        <View class="absolute -inset-px rounded-full border border-background opacity-0 group-focus-visible:opacity-100" style={{ pointerEvents: 'none' }} />
       </If>
     </View>
   )

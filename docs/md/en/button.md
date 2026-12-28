@@ -23,7 +23,9 @@ export function ButtonUsage() {
       <Button variant="primary" onPress={() => count.update((n) => n + 1)}>
         Save
       </Button>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{count()}</Text>
+      <Text testID="demo-button-count" class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
+        {count() ? `Times saved ${count()}` : 'Not saved yet'}
+      </Text>
     </View>
   )
 }
@@ -33,7 +35,7 @@ export function ButtonUsage() {
 
 ### Variants
 
-primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; destructive is red text on a light red fill; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right").
+primary is the only solid colored button, for key actions only; secondary is the default; outline is raised; ghost / subtle go in toolbars and rows; link is for external links only; accent is theme-colored text with no fill or padding, for “All ›” style entries at the end of a section header (pair it with trailingIcon="chevron-right"). A dangerous action is not a variant: write tone="destructive", which is red text on a light red fill by default.
 
 ```tsx
 import { View } from 'nsh'
@@ -47,7 +49,7 @@ export function ButtonVariants() {
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="subtle">Subtle</Button>
-      <Button variant="destructive">Delete</Button>
+      <Button tone="destructive">Delete</Button>
       <Button variant="link">Link</Button>
       <Button variant="accent" trailingIcon="chevron-right">All</Button>
     </View>
@@ -57,7 +59,7 @@ export function ButtonVariants() {
 
 ### Tones
 
-tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive with primary is a solid red fill (hang up), and with other variants matches variant="destructive" (the old name danger still works). Only these two; arbitrary color classes are not open.
+tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a row or a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). Only these two; arbitrary color classes are not open.
 
 ```tsx
 import { View } from 'nsh'
@@ -67,8 +69,8 @@ export function ButtonTones() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Button tone="warning" icon="pencil">Write note 00:42</Button>
-      <Button tone="destructive" variant="primary" size="md" icon="phone">Hang up</Button>
-      <Button tone="destructive" icon="refresh">Reconnect</Button>
+      <Button tone="destructive" variant="primary" icon="phone-off">Hang up</Button>
+      <Button tone="destructive" icon="trash">Delete</Button>
     </View>
   )
 }
@@ -154,7 +156,7 @@ export function ButtonCustomIcon() {
 
 ### Submitting
 
-While loading, a loader replaces the leading icon and the button cannot be pressed again; its width does not change. loadingIcon puts your own icon in place of the loader (it receives size and color like an icon render function); everything else stays the same.
+While loading, a spinner covers the label, or replaces the leading icon if there is one. Further presses do nothing and focus stays on the button. Its width does not change, and no room is reserved for the spinner beforehand. A Cancel next to it still works. loadingIcon puts your own icon in place of the loader (it receives size and color like an icon render function); everything else stays the same.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -184,24 +186,25 @@ export function ButtonLoading() {
 
 ### Disabled
 
-A disabled button cannot be pressed and Tab skips it, but its tooltip still shows on hover and can say why. The keyboard and phones never see that tooltip, so when people need the reason to go on, write it next to the button (Dialog’s footerHint).
+A disabled button is out of the Tab order. Its tooltip still shows on hover and can say why; the keyboard and phones never see that tooltip, so when people need the reason to go on, write it next to the button (footerHint in a dialog).
 
 Phone: A disabled button drops to 40% and ignores taps; explain why next to it.
 
 ```tsx
-import { View } from 'nsh'
-import { Button } from 'nacre-ui'
+import { Text, View } from 'nsh'
+import { Button, TEXT_SIZE } from 'nacre-ui'
 
 export function ButtonDisabled() {
   return (
-    <View class="flex-row flex-wrap items-center gap-2">
-      <Button variant="primary" disabled>
-        Primary
-      </Button>
-      <Button disabled>Secondary</Button>
-      <Button variant="outline" disabled>
-        Outline
-      </Button>
+    <View class="gap-3">
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="primary" disabled>Publish</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Add a title first</Text>
+      </View>
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button variant="outline" icon="export" disabled>Export</Button>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>Nothing to export</Text>
+      </View>
     </View>
   )
 }
@@ -236,6 +239,10 @@ export function ReplyEditor() {
     message.set(previous.message)
   }
   const save = () => versions.update(list => [...list, { name: name(), message: message() }])
+  const hint = () => !name().trim() ? 'Add an agent name'
+    : !message().trim() ? 'Add a message'
+    : !changed() ? 'No new changes'
+    : `Saved versions ${versions().length}`
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title="Welcome message"
@@ -256,10 +263,8 @@ export function ReplyEditor() {
         </View>
       </View>
       <View class="flex-row items-center" style={{ gap: gap() + 2 }}>
-        <View class="flex-1 min-w-0 flex-row items-center" style={{ gap: Math.max(2, gap() - 2) }}>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground truncate`}>Version</Text>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{versions().length}</Text>
-        </View>
+        {/* 按钮点不了时，原因写在同一行左边 */}
+        <Text testID="demo-reply-hint" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{hint()}</Text>
         <Button variant="secondary" disabled={!canUndo()} onPress={undo}>
           Undo
         </Button>
@@ -282,15 +287,16 @@ export function ReplyEditor() {
 ## Accessibility
 
 - Screen readers read the button text; an icon-only button is an IconButton (label required).
-- loading reads as busy; a disclosure button passes expanded, read as expanded / collapsed.
+- loading reads as busy, not disabled, and keyboard focus stays on the button; a disclosure button passes expanded, read as expanded / collapsed.
 - A disabled button is not in the Tab order.
+- When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus.
 
 ## Do / Don’t
 
 **Do**
 
 - One or two primary buttons per view
-- Use destructive for dangerous actions, and confirm them
+- Write tone="destructive" for dangerous actions, and confirm them
 - Name the action on the button (“Save”, “Reassign”)
 
 **Don’t**
@@ -309,8 +315,8 @@ export function ReplyEditor() {
 | `size` | `ButtonSize` | `'sm'` | Control size. The default is sm. Use inline to place an action in a line of text. |
 | `tone` | `ButtonTone` | — | Semantic color treatment for the action. |
 | `disabled` | `boolean` | — | Prevents activation and exposes the disabled state to assistive technology. |
-| `loading` | `boolean` | — | Shows a spinner before the label and prevents another activation during submission. |
-| `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the icon size and color and keeps the same slot, so the label does not move. Without it the spinner is shown. |
+| `loading` | `boolean` | — | Covers the label with a spinner (or swaps the leading icon for it) and prevents another activation during submission. The width does not change. |
+| `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the icon size and color. Without it the spinner is shown. |
 | `onPress` | `(event: PressEvent) => void` | — | Receives the press event, including modifier keys. |
 | `round` | `boolean` | — | Uses a pill shape. |
 | `testID` | `string` | — | Test identifier for the root button. |
@@ -322,11 +328,13 @@ export function ReplyEditor() {
 | `icon` | `IconName \| IconRender` | — | Leading icon name or render function. The spinner replaces it while loading. |
 | `trailingIcon` | `IconName` | — | Icon after the label, such as a disclosure chevron. |
 | `iconColor` | `ColorToken` | — | Icon color token. Defaults to the foreground color of the variant. |
-| `tooltip` | `TooltipContent \| null` | — | Hover content, for example the reason an action is disabled. |
+| `tooltip` | `TooltipContent \| null` | — | Hover content, for example the reason an action is disabled. Without it, a label that had to be cut shows its full text on hover. Pass null to show nothing. |
 | `shortcut` | `string \| null` | — | Keyboard shortcut displayed in the tooltip. |
 | `expanded` | `boolean` | — | Open or closed state announced for a disclosure button. |
+| `autoFocus` | `boolean` | — | Starts with the focus when the dialog it is in opens. Set it on Cancel in a dangerous confirmation, so Enter does not run the action. A text field in the dialog still goes first. |
 | `viewRef` | `(node: ViewRef) => void` | — | Provides the root node for restoring focus. |
-| `pressed` | `boolean` | — | Keeps the pressed appearance while the attached menu is open. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | For a button that goes away once pressed (a deleted row, a cleared field, a change of level): if it still has keyboard focus at that moment, focus goes to this, such as the delete button of the row that takes its place. Without it the next Tab starts at the top of the window. A mouse press does not move focus. |
+| `pressed` | `boolean` | — | Keeps the pressed fill while the menu it opens is open. subtle has no fill and uses the foreground text color instead. |
 | `children` | `JSX.Element` | — | Label or custom contents displayed in the button. |
 
 \* required

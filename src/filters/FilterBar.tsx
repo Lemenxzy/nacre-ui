@@ -1,5 +1,6 @@
-import { Text, View, computed, effect, signal, untracked } from 'nsh'
-import type { InputRef, JSX } from 'nsh'
+import { Text, View, cleanup, computed, effect, signal, untracked } from 'nsh'
+import type { Accessor, InputRef, JSX, ViewRef } from 'nsh'
+import { PopupFocus, passFocusOut } from '../focusMemory'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
@@ -9,32 +10,46 @@ import { FilterChip } from './FilterChip'
 import { FilterCapsule, FilterPicker } from './FilterPicker'
 import { KeywordSearch } from './KeywordSearch'
 import type { FilterField, FilterValues } from './types'
-import { FOCUS_RING, POINTER } from '../motion'
+import { FOCUS_OUTLINE, POINTER } from '../motion'
 import { TRANSITION } from '../motionTokens'
+import { present, slot } from '../slot'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 
 export type FilterBarProps = {
+  /** 能筛的字段，按顺序排；text、int 并进关键词框（`chip: true` 的除外），其余各一枚芯片 */
   fields: FilterField[]
+  /** 生效的条件：字段 key 到字符串值，多选逗号拼接，区间写 `start,end`；没有的键就是没筛 */
   values: FilterValues
+  /** 任何一个条件变了就调，给出整份新的 values */
   onChange: (values: FilterValues) => void
   /**
-   * inline（默认）平铺字段，放不下的芯片收进「更多」。collapsed 用两步选择器添加条件，只显示生效条件。
-   * 两种模式都可提供关键词搜索。模式在创建时读取。
+   * inline（默认）平铺字段，放不下的芯片收进「更多」；collapsed 用两步选择器添加条件，只显示生效的条件。
+   * 两种都可以带关键词搜索。创建时读一次
    */
+  variant?: 'inline' | 'collapsed'
+  /** 已弃用，改用 `variant`；两个都给时以 variant 为准。 @deprecated 用 `variant` */
   mode?: 'inline' | 'collapsed'
   /** 收起档用于列表侧栏时，字段搜索、筛选和 controls 排成一行，生效条件在筛选浮层内管理。 */
   sidebar?: { searchField: string; placeholder: string; summaryField?: string }
   /** 收起档带上页面的版面内边距（左右 --space-panel、上下 10，同 inline 档）：记录页这类整页筛选栏；卡片、抽屉里的收起档不给 */
   inset?: boolean
-  /** 关键词框选中的字段，由调用方保存。collapsed 模式还需提供 onKeywordField 才显示关键词框。 */
+  /** 关键词框选中的字段，由调用方保存。collapsed 还需提供 onKeywordField 才显示关键词框。 */
   keywordField?: string
+  /** 换了搜哪个字段时调 */
   onKeywordField?: (key: string) => void
+  /** 拿到关键词输入框（⌘F 把焦点放进去用） */
   keywordRef?: (node: InputRef) => void
   /** 「更多」展开态在本次运行内按它记忆（每页一个），不进 Storage */
   memoryKey?: string
+  /** 给了就出刷新按钮 */
   onRefresh?: () => void
+  /** 正在刷新：刷新按钮转圈、按了没反应 */
+  loading?: boolean
+  /** 已弃用，改用 `loading`；两个都给时以 loading 为准。 @deprecated 用 `loading` */
   refreshing?: boolean
+  /** 给了就出「清空筛选」（平铺时是行尾的重置钮），回到哪组默认值由调用方定 */
   onClear?: () => void
+  /** 最左边的内容（分段、标题），在关键词框前面 */
   leading?: JSX.Element
   /** 收起档：紧跟「筛选」按钮的视图控件（排序、列），带文字的按钮，读得出当前状态（ADR 0036） */
   controls?: JSX.Element
@@ -47,6 +62,8 @@ export type FilterBarProps = {
 const isText = (f: FilterField) => (f.type === 'text' || f.type === 'int') && !f.render && !f.chip
 const expandedMemory = new Map<string, boolean>()
 const CHIP_GAP = 8
+/** 折行的那一层四周给焦点环留的地方（p-1），外面用 -m-1 抵消、不占版面 */
+const RING_ROOM = 4
 const MIN_CHIP_ROOM = 176
 
 /**
@@ -74,23 +91,29 @@ function fitRow(fields: FilterField[], rank: (f: FilterField) => number, widths:
 
 /** 同网页版的筛选栏：关键词搜索、筛选芯片（默认一行，放不下的收进「更多 N」）、刷新 / 工具位 / 清空筛选，右侧放表格设置与导出 */
 export function FilterBar(props: FilterBarProps) {
-  return untracked(() => props.mode === 'collapsed') ? collapsedBar(props) : inlineBar(props)
+  return untracked(() => (props.variant ?? props.mode) === 'collapsed') ? collapsedBar(props) : inlineBar(props)
 }
 
-/** 行尾的工具：刷新、工具位（常用筛选）、清空（收起档的清空挪到条件行尾，不在这里）、trailing */
+/** 行尾的工具：刷新、工具位（常用筛选）、清空（收起档的清空挪到条件行尾，不在这里）、trailing。哪一组没有内容就不占位，行尾的钮贴着内边 */
 function actions(props: FilterBarProps, eraser = true) {
+  const tools = slot(() => props.tools)
+  const trailing = slot(() => props.trailing)
   return (
     <>
-      <View class="shrink-0 flex-row items-center">
-        <If when={props.onRefresh}>
-          <IconButton icon="refresh" testID="filter-refresh" label={uiText('ui.filter.refresh')} loading={props.refreshing === true} onPress={() => props.onRefresh?.()} />
-        </If>
-        {props.tools}
-        <If when={eraser && props.onClear}>
-          <IconButton icon="eraser" testID="filter-clear-all" label={uiText('ui.common.reset')} onPress={() => props.onClear?.()} />
-        </If>
-      </View>
-      <View class="shrink-0 flex-row items-center gap-1">{props.trailing}</View>
+      <If when={!!props.onRefresh || present(tools()) || (eraser && !!props.onClear)}>
+        <View class="shrink-0 flex-row items-center">
+          <If when={props.onRefresh}>
+            <IconButton icon="refresh" testID="filter-refresh" label={uiText('ui.filter.refresh')} loading={(props.loading ?? props.refreshing) === true} onPress={() => props.onRefresh?.()} />
+          </If>
+          {tools() as JSX.Element}
+          <If when={eraser && props.onClear}>
+            <IconButton icon="eraser" testID="filter-clear-all" label={uiText('ui.common.reset')} onPress={() => props.onClear?.()} />
+          </If>
+        </View>
+      </If>
+      <If when={present(trailing())}>
+        <View class="shrink-0 flex-row items-center gap-1">{trailing() as JSX.Element}</View>
+      </If>
     </>
   )
 }
@@ -123,9 +146,17 @@ function collapsedBar(props: FilterBarProps) {
     else delete next[key]
     props.onChange(next)
   }
+  // 移除一条、清空以后焦点交给谁：顶上来的那枚，没有就末一枚，一枚都不剩交给「筛选」
+  const capsules = new Map<string, ViewRef>()
+  let filterStop: ViewRef | undefined
+  const heir = (at: number) => {
+    const left = untracked(shown)
+    const next = left[at] ?? left[left.length - 1]
+    return (next && capsules.get(next.key)) ?? filterStop
+  }
   const picker = (variant: 'button' | 'add') => (
     <FilterPicker fields={pickable()} values={props.values} onValue={setValue} count={active().length} onClear={props.onClear}
-      variant={variant} summaryField={props.sidebar?.summaryField} />
+      variant={variant} summaryField={props.sidebar?.summaryField} viewRef={(node) => { filterStop = node }} />
   )
   // 没有可选字段时不放「筛选」按钮，点开只会是空面板
   const filterButton = () => (
@@ -157,7 +188,9 @@ function collapsedBar(props: FilterBarProps) {
     )
   }
   // 桌面前置分段与查询区放不下时，尾部操作贴在分段右侧，下一行留给完整的查询区。
-  const grouped = !TOUCH && untracked(() => !!props.leading)
+  // 判断给没给和画出来的用同一份：插槽每读一次就建一份
+  const leading = computed(() => props.leading)
+  const grouped = !TOUCH && untracked(() => !!leading())
   const room = signal(0)
   const startWidth = signal(0)
   const queryWidth = signal(0)
@@ -185,16 +218,15 @@ function collapsedBar(props: FilterBarProps) {
     <View testID="record-filter-bar" class="shrink-0" classList={{ 'px-(--space-panel)': props.inset === true, 'gap-2': props.inset !== true }}>
       <View testID="filter-toolbar" class="flex-row items-start gap-2" classList={{ 'py-2.5': props.inset === true }}
         onLayout={grouped ? (e) => room.set(e.bounds.size.width) : undefined}>
-        {/* 关键词、筛选、视图控件在同一个流里从左往右排，折行回到左缘；内外 3pt 抵消，只为不裁掉焦点环 */}
+        {/* 关键词、筛选、视图控件在同一个流里从左往右排，折行回到左缘；内外 4pt 抵消，只为不裁掉焦点环 */}
         <View
           testID="filter-tools"
-          // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
-          class="flex-1 min-w-0 gap-2 p-[3px] -m-[3px]"
+          class="flex-1 min-w-0 gap-2 p-1 -m-1"
           classList={{ 'flex-row flex-wrap items-center': !stacked(), 'items-start': stacked() }}
         >
           {grouped ? (
             <>
-              <View class="shrink-0" onLayout={(e) => startWidth.set(e.bounds.size.width)}>{props.leading}</View>
+              <View class="shrink-0" onLayout={(e) => startWidth.set(e.bounds.size.width)}>{leading()}</View>
               {/* 排序方向按钮出现时先让搜索框收窄，留不下字段和输入区再换行。 */}
               <View class="max-w-full flex-row items-center gap-2"
                 classList={{ 'flex-wrap': !stacked() || room() - controlsWidth() < 280 }}
@@ -202,7 +234,7 @@ function collapsedBar(props: FilterBarProps) {
                 {queryTools()}
               </View>
             </>
-          ) : <>{props.leading}{queryTools()}</>}
+          ) : <>{leading()}{queryTools()}</>}
         </View>
         {grouped ? (
           <View class="shrink-0 flex-row items-center gap-2"
@@ -216,35 +248,42 @@ function collapsedBar(props: FilterBarProps) {
         <View class="flex-row items-start gap-2" classList={{ 'pb-2.5': props.inset === true }}>
           <View
             testID="filter-chips"
-            // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
-            class="flex-1 min-w-0 flex-row flex-wrap items-center gap-1.5 p-[3px] -m-[3px]"
+            class="flex-1 min-w-0 flex-row flex-wrap items-center gap-1.5 p-1 -m-1"
           >
             <Each of={shown()} key={(field) => field.key}>
-              {(field, index) => (
-                <View class="shrink-0 max-w-full flex-row items-center gap-1.5">
-                  {/* 条件之间读成「且」：同时满足（接口只有「且」） */}
-                  <If when={index() > 0}>
-                    <Text class={`${TEXT_SIZE.small} text-text-tertiary`}>{uiText('ui.filter.and')}</Text>
-                  </If>
-                  <FilterCapsule
-                    field={field()}
-                    value={props.values[field().key] ?? ''}
-                    open={openKey() === field().key}
-                    animateIn={justAdded.has(field().key)}
-                    onOpenChange={(open) => openKey.set(open ? field().key : null)}
-                    onChange={(value) => setValue(field().key, value)}
-                    onRemove={() => {
-                      if (untracked(openKey) === field().key) openKey.set(null)
-                      setValue(field().key, undefined)
-                    }}
-                  />
-                </View>
-              )}
+              {(field, index) => {
+                const key = untracked(field).key
+                const pass = passFocusOut(() => heir(untracked(index)))
+                cleanup(() => capsules.delete(key))
+                return (
+                  <PopupFocus.Provider value={pass.popup}>
+                  <View class="shrink-0 max-w-full flex-row items-center gap-1.5" {...pass.own}>
+                    {/* 条件之间读成「且」：同时满足（接口只有「且」） */}
+                    <If when={index() > 0}>
+                      <Text class={`${TEXT_SIZE.small} text-text-tertiary`}>{uiText('ui.filter.and')}</Text>
+                    </If>
+                    <FilterCapsule
+                      field={field()}
+                      value={props.values[field().key] ?? ''}
+                      open={openKey() === field().key}
+                      animateIn={justAdded.has(field().key)}
+                      viewRef={(node) => capsules.set(key, node)}
+                      onOpenChange={(open) => openKey.set(open ? field().key : null)}
+                      onChange={(value) => setValue(field().key, value)}
+                      onRemove={() => {
+                        if (untracked(openKey) === field().key) openKey.set(null)
+                        setValue(field().key, undefined)
+                      }}
+                    />
+                  </View>
+                  </PopupFocus.Provider>
+                )
+              }}
             </Each>
             <View class="flex-row items-center shrink-0 gap-1">
               {picker('add')}
               <If when={props.onClear}>
-                <Button variant="ghost" size="xs" testID="filter-clear-all" onPress={() => props.onClear?.()}>
+                <Button variant="ghost" size="xs" testID="filter-clear-all" returnFocus={() => heir(0)} onPress={() => props.onClear?.()}>
                   {uiText('ui.filter.clear')}
                 </Button>
               </If>
@@ -350,31 +389,48 @@ function inlineBar(props: FilterBarProps) {
   /** 收进「更多」里已经生效的条件数：收起时条件看不见，至少让人知道有几条在起作用 */
   const hiddenActive = () => (expanded() ? 0 : hidden().filter((f) => !!props.values[f.key]).length)
   const moreA11y = () => (hiddenActive() > 0 ? `${moreLabel()}, ${uiText('ui.filter.more_active', [hiddenActive()])}` : moreLabel())
-  const chip = (field: FilterField) => (
-    <View class="shrink-0" onLayout={(e) => measure(field.key, e.bounds.size.width)}>
-      <FilterChip
-        field={field}
-        value={props.values[field.key] ?? ''}
-        open={openKey() === field.key}
-        onOpenChange={(open) => openKey.set(open ? field.key : null)}
-        onChange={(value) => setValue(field.key, value)}
-        onRemove={() => setValue(field.key, undefined)}
-      />
-    </View>
-  )
+  // 清空以后放不下、被收进「更多」的那枚带着键盘焦点时，焦点交给顶上来的一枚，没有就末一枚，一枚都不剩给「更多」（组件标准 3.17）
+  const faces = new Map<string, ViewRef>()
+  let moreRef: ViewRef | undefined
+  const heir = (at: number) => {
+    const left = untracked(shown)
+    const next = left[at] ?? left[left.length - 1]
+    return (next && faces.get(next.key)) ?? moreRef
+  }
+  const chip = (field: Accessor<FilterField>, index: Accessor<number>) => {
+    const key = untracked(field).key
+    const pass = passFocusOut(() => heir(untracked(index)))
+    cleanup(() => faces.delete(key))
+    return (
+      <PopupFocus.Provider value={pass.popup}>
+        <View class="shrink-0" {...pass.own} onLayout={(e) => measure(field().key, e.bounds.size.width)}>
+          <FilterChip
+            field={field()}
+            value={props.values[field().key] ?? ''}
+            open={openKey() === field().key}
+            viewRef={(node) => faces.set(key, node)}
+            onOpenChange={(open) => openKey.set(open ? field().key : null)}
+            onChange={(value) => setValue(field().key, value)}
+            onRemove={() => setValue(field().key, undefined)}
+          />
+        </View>
+      </PopupFocus.Provider>
+    )
+  }
 
   const more = () => (
     <View
+      ref={(node) => { moreRef = node }}
       role="button"
       testID="filter-more"
       accessibilityLabel={moreA11y()}
       accessibilityState={{ expanded: expanded() }}
       onPress={toggleExpanded}
       onLayout={(e) => moreWidth.set(e.bounds.size.width)}
-      class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--field-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
+      class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--field-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${FOCUS_OUTLINE} ${POINTER}`}
     >
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{moreLabel()}</Text>
-      <Badge testID="filter-more-active" count={hiddenActive()} label={uiText('ui.filter.more_active', [hiddenActive()])} />
+      <Text class={`${TEXT_SIZE.small} text-text-secondary tabular-nums`}>{moreLabel()}</Text>
+      <Badge testID="filter-more-active" count={hiddenActive()} accessibilityLabel={uiText('ui.filter.more_active', [hiddenActive()])} />
       {/* 与芯片同一行、同一种箭头：芯片箭头 10（component-standard.md §2），可交互不用 text-tertiary */}
       <Icon name={expanded() ? 'chevron-up' : 'chevron-down'} size={10} color="muted-foreground" />
     </View>
@@ -400,15 +456,14 @@ function inlineBar(props: FilterBarProps) {
         </View>
       </View>
       <View class="flex-row items-start gap-1">
-        <View testID="filter-chips" onLayout={(e) => flowWidth.set(e.bounds.size.width - 6)}
-          // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
-          class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]">
+        <View testID="filter-chips" onLayout={(e) => flowWidth.set(e.bounds.size.width - 2 * RING_ROOM)}
+          class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-1 -m-1">
           <Each of={shown()} key={(field) => field.key}>
-            {(field) => chip(field())}
+            {chip}
           </Each>
           <If when={expanded()}>
             <Each of={hidden()} key={(field) => field.key}>
-              {(field) => chip(field())}
+              {chip}
             </Each>
           </If>
           <If when={canFold()}>{more()}</If>
@@ -422,9 +477,8 @@ function inlineBar(props: FilterBarProps) {
       {/* 搜索、芯片、更多在同一个流里从左往右排，折行都回到左缘；内边距只为不裁掉焦点环 */}
       <View
         testID="filter-chips"
-        onLayout={(e) => flowWidth.set(e.bounds.size.width - 6)}
-        // scale-allow: 给 1.5pt 焦点环留的 3pt 外扩，内外抵消不占版面
-        class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-[3px] -m-[3px]"
+        onLayout={(e) => flowWidth.set(e.bounds.size.width - 2 * RING_ROOM)}
+        class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-1 -m-1"
       >
         <View class="max-w-full min-w-0 flex-row flex-wrap items-center gap-2" onLayout={(e) => headWidth.set(e.bounds.size.width)}>
           {props.leading}
@@ -440,11 +494,11 @@ function inlineBar(props: FilterBarProps) {
           </If>
         </View>
         <Each of={shown()} key={(field) => field.key}>
-          {(field) => chip(field())}
+          {chip}
         </Each>
         <If when={expanded()}>
           <Each of={hidden()} key={(field) => field.key}>
-            {(field) => chip(field())}
+            {chip}
           </Each>
         </If>
         <If when={canFold()}>{more()}</If>

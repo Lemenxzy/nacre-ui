@@ -66,6 +66,7 @@
   "reply",
   "translate",
   "volume",
+  "volume-off",
   "thumbs-down",
   "thumbs-up",
   "wrench",
@@ -74,6 +75,7 @@
   "phone-incoming",
   "phone-outgoing",
   "phone-missed",
+  "phone-off",
   "headset",
   "audio-lines",
   "refresh",
@@ -110,5 +112,10 @@
   "inbox-filled",
   "ai",
   "ai-chat",
-  "ai-chat-filled"
+  "ai-chat-filled",
+  "warning-filled",
+  "circle-alert-filled",
+  "circle-check-filled",
+  "info-filled",
+  "info-small"
 ]

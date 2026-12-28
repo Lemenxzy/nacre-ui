@@ -35,15 +35,15 @@ export function KitSection() {
         </Row>
         <Row label="着色 soft">
           {TONES.map((tone) => <Tag variant="soft" tone={tone} label={NAMES[tone]} />)}
-          <Tag variant="soft" tone="warning" icon="warning" label="带图标" />
+          <Tag variant="soft" tone="warning" icon="warning-filled" label="带图标" />
         </Row>
         <Row label="选择">
           <CheckRow checked={checked()} onChange={(v) => checked.set(v)} label="同时通知协作人" />
           <CheckRow checked={false} onChange={() => {}} label="禁用" disabled />
           <RadioGroup direction="row">
-            <RadioRow variant="inline" checked={radio() === 'a'} onSelect={() => radio.set('a')} label="是" />
-            <RadioRow variant="inline" checked={radio() === 'b'} onSelect={() => radio.set('b')} label="否" />
-            <RadioRow variant="inline" checked={false} onSelect={() => {}} label="禁用" disabled />
+            <RadioRow variant="inline" checked={radio() === 'a'} onChange={() => radio.set('a')} label="是" />
+            <RadioRow variant="inline" checked={radio() === 'b'} onChange={() => radio.set('b')} label="否" />
+            <RadioRow variant="inline" checked={false} onChange={() => {}} label="禁用" disabled />
           </RadioGroup>
           <Switch checked={on()} onChange={(v) => on.set(v)} accessibilityLabel="开关" />
           <Switch checked={false} onChange={() => {}} accessibilityLabel="关" />
@@ -52,18 +52,18 @@ export function KitSection() {
         <Row label="单选整行">
           <View class="w-[260px] rounded-lg border border-border p-1">
             <RadioGroup>
-              <RadioRow checked={radio() === 'a'} onSelect={() => radio.set('a')} label="自动分配" />
-              <RadioRow checked={radio() === 'b'} onSelect={() => radio.set('b')} label="指定坐席" />
-              <RadioRow checked={false} onSelect={() => {}} label="转给主管（无权限）" disabled />
+              <RadioRow checked={radio() === 'a'} onChange={() => radio.set('a')} label="自动分配" />
+              <RadioRow checked={radio() === 'b'} onChange={() => radio.set('b')} label="指定坐席" />
+              <RadioRow checked={false} onChange={() => {}} label="转给主管（无权限）" disabled />
             </RadioGroup>
           </View>
         </Row>
         <Row label="滑条">
           <View class="w-[240px]">
-            <Slider value={progress()} max={100} label="进度" onChange={(v) => progress.set(v)} />
+            <Slider value={progress()} max={100} accessibilityLabel="进度" onChange={(v) => progress.set(v)} />
           </View>
           <View class="w-[160px]">
-            <Slider value={30} max={100} label="禁用进度" disabled />
+            <Slider value={30} max={100} accessibilityLabel="禁用进度" disabled />
           </View>
         </Row>
         <Row label="头像">

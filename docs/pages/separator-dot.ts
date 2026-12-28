@@ -15,7 +15,7 @@ export const doc: ComponentDoc = {
       'parts 传各段，空串、null、undefined、false 自动跳过。class 照抄原来那个 Text 的类（字号、颜色、截断），整段仍是一个 Text：放在原来的位置，基线、截断都不变。圆点用装饰色 text-tertiary，直径按字号推出（12–14 号字 3pt，16 号 4pt，20 号 5pt），两侧各留 4。',
   },
   examples: [
-    { fn: 'SeparatedTextSizes', title: '跟随字号', description: '圆点放在 Text 里是行内元素，中心落在数字、汉字的中线；直径从 class 里的字阶类推出，也可以用 size 指定。' },
+    { fn: 'SeparatedTextSizes', title: '跟随字号', description: '圆点放在 Text 里是行内元素，中心落在数字、汉字的中线；直径从 class 里的字阶类推出，也可以用 textSize 指定。' },
     {
       fn: 'SeparatedTextTruncate',
       title: '截断与折行',
@@ -62,7 +62,7 @@ export const doc: ComponentDoc = {
         description:
           'Pass the pieces as parts; empty strings, null, undefined and false are skipped. Copy the class of the Text it replaces (size, color, truncation): it is still one Text, so its baseline and truncation stay the same. The dot uses the decorative text-tertiary color, its diameter follows the font size (3pt for 12–14, 4pt for 16, 5pt for 20), with 4 on each side.',
       },
-      SeparatedTextSizes: { title: 'Follows the font size', description: 'Inside a Text the dot is inline and centered on the midline of digits and CJK characters; its diameter comes from the type-scale class in class, or from size.' },
+      SeparatedTextSizes: { title: 'Follows the font size', description: 'Inside a Text the dot is inline and centered on the midline of digits and CJK characters; its diameter comes from the type-scale class in class, or from textSize.' },
       SeparatedTextTruncate: {
         title: 'Truncation and wrapping',
         description:

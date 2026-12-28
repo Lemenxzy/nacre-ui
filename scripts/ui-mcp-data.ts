@@ -60,7 +60,7 @@ export function component(page: Page, locale: Locale, part: string, json: boolea
   if (part === 'guidance') return json ? { key, ...notes } : usageNotes(notes, locale)
   if (!json && part === 'api') return components.map((c) => apiTable(c, locale)).join('\n\n')
   const api = Object.fromEntries(components.map((c) => [
-    c, (API[c] ?? []).map((p) => ({ ...p, doc: propertyText(locale, c, p.name, p.doc) })),
+    c, (API[c] ?? []).map((p) => ({ ...p, doc: propertyText(locale, c, p) })),
   ]))
   if (part === 'api') return { key, api }
   const examples = page.examples!.map((ex) => ({

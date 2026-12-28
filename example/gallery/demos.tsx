@@ -1,6 +1,6 @@
 // 单个组件页的示例：每个组件一个函数，只摆这个组件（外观 × 尺寸 × 适用状态）。
 // 「总览」仍铺旧的 *Section（基线测试与评分用），这里的 testID 一律带 `demo-` 前缀，和总览不重名。
-import { Image, Text, View, createMotion, effect, signal, token } from 'nsh'
+import { Image, Text, View, signal, token } from 'nsh'
 import type { JSX, Tokens, ViewRef } from 'nsh'
 import { CONTROL_SIZES, controlTokenNames, SeparatedText, EMPTY_VALUE } from 'nacre-ui'
 import { ICONS_VARIABLE } from '../../src/icons.generated'
@@ -9,8 +9,8 @@ const COMPARE: IconName[] = ['check', 'bell', 'chat', 'search', 'send', 'trash',
 import type { ControlSize, TokenFamily } from 'nacre-ui'
 import {
   Avatar, Badge, Button, CheckBox, CheckRow, Divider, DropdownMenu, EmptyState, HelpTip, Highlight, ICONS, Icon, IconButton, Kbd, Pill,
-  PresenceDot, RadioGroup, RadioRow, SearchField, Segmented, SelectMenu, SelectTrigger, Skeleton, Slider, Switch, TextField,
-  Disclosure, DisclosureRow, TooltipLabel, textTooltip, toast, Cascader, GrowMenu, GrowMenuFooter, Field, MOTION, Presence, ContentSwap, Dialog, DialogPanel, Card, Enter, PopLayer, Chevron,
+  PresenceDot, RadioGroup, RadioRow, SearchField, Segmented, SelectMenu, SelectTrigger, Skeleton, Slider, StatusIcon, Switch, TextField,
+  Disclosure, DisclosureRow, TooltipLabel, textTooltip, toast, Cascader, GrowMenu, GrowMenuFooter, Field, MOTION, Presence, ContentSwap, Dialog, DialogPanel, Card, Enter, PopLayer, Chevron, presenceMotion,
 } from 'nacre-ui'
 import type { ButtonVariant, IconName, Leave } from 'nacre-ui'
 import { AGENTS, TREE } from './MenuSection'
@@ -171,11 +171,11 @@ export function IconDemo() {
       <Section title="尺寸 12 / 14 / 16 / 18 / 20" testID="demo-icon-sizes">
         <Row label="sizes">{[12, 14, 16, 18, 20].map((s) => <Icon name="bell" size={s} color="foreground" />)}</Row>
         <Row label="颜色">
-          <Icon name="warning" size={16} color="warning" />
-          <Icon name="circle-x" size={16} color="destructive-text" />
-          <Icon name="check" size={16} color="success-text" />
-          <Icon name="info" size={16} color="brand-text" />
-          <Icon name="info" size={16} color="muted-foreground" />
+          <StatusIcon tone="warning" size={16} />
+          <StatusIcon tone="destructive" size={16} />
+          <StatusIcon tone="success" size={16} />
+          <StatusIcon tone="info" size={16} />
+          <StatusIcon tone="neutral" size={16} />
         </Row>
       </Section>
       <Section title="可变线宽（实验）：同一批图标放大到 48，上排等宽描边、下排可变线宽（拐弯处粗、两端细）；种子栏「图标」切换全站" testID="demo-icon-variable">
@@ -320,10 +320,10 @@ export function CheckboxDemo() {
   return (
     <Section title="勾选：框 CheckBox、带文字 CheckRow；回调都是 onChange(checked)" testID="demo-checkbox">
       <Row label="CheckBox">
-        <CheckBox label="选中" checked={a()} onChange={(v) => a.set(v)} />
-        <CheckBox label="未选" checked={b()} onChange={(v) => b.set(v)} />
-        <CheckBox label="半选" checked={false} mixed onChange={() => {}} />
-        <CheckBox label="禁用" checked disabled onChange={() => {}} />
+        <CheckBox accessibilityLabel="选中" checked={a()} onChange={(v) => a.set(v)} />
+        <CheckBox accessibilityLabel="未选" checked={b()} onChange={(v) => b.set(v)} />
+        <CheckBox accessibilityLabel="半选" checked={false} mixed onChange={() => {}} />
+        <CheckBox accessibilityLabel="禁用" checked disabled onChange={() => {}} />
       </Row>
       <Row label="CheckRow">
         <CheckRow checked={a()} onChange={(v) => a.set(v)} label="同时通知协作人" />
@@ -340,17 +340,17 @@ export function RadioDemo() {
     <Section title="单选：RadioRow 放在库的 RadioGroup 里，方向键在组内走" testID="demo-radio">
       <Row label="横排">
         <RadioGroup direction="row" accessibilityLabel="是否">
-          <RadioRow variant="inline" checked={r() === 'a'} onSelect={() => r.set('a')} label="是" />
-          <RadioRow variant="inline" checked={r() === 'b'} onSelect={() => r.set('b')} label="否" />
-          <RadioRow variant="inline" checked={false} onSelect={() => {}} label="禁用" disabled />
+          <RadioRow variant="inline" checked={r() === 'a'} onChange={() => r.set('a')} label="是" />
+          <RadioRow variant="inline" checked={r() === 'b'} onChange={() => r.set('b')} label="否" />
+          <RadioRow variant="inline" checked={false} onChange={() => {}} label="禁用" disabled />
         </RadioGroup>
       </Row>
       <Row label="整行">
         <View class="w-[260px] rounded-lg border border-border p-1">
           <RadioGroup accessibilityLabel="分配方式">
-            <RadioRow checked={r() === 'a'} onSelect={() => r.set('a')} label="自动分配" />
-            <RadioRow checked={r() === 'b'} onSelect={() => r.set('b')} label="指定坐席" />
-            <RadioRow checked={false} onSelect={() => {}} label="转给主管（无权限）" disabled />
+            <RadioRow checked={r() === 'a'} onChange={() => r.set('a')} label="自动分配" />
+            <RadioRow checked={r() === 'b'} onChange={() => r.set('b')} label="指定坐席" />
+            <RadioRow checked={false} onChange={() => {}} label="转给主管（无权限）" disabled />
           </RadioGroup>
         </View>
       </Row>
@@ -377,11 +377,11 @@ export function SliderDemo() {
   return (
     <Section title="滑条：连续数值（音量、播放进度）" testID="demo-slider">
       <Row label="可用">
-        <View class="w-[260px]"><Slider value={v()} max={100} label="进度" onChange={(x) => v.set(x)} /></View>
+        <View class="w-[260px]"><Slider value={v()} max={100} accessibilityLabel="进度" onChange={(x) => v.set(x)} /></View>
         <Text class="text-small text-muted-foreground tabular-nums">{String(v())}</Text>
       </Row>
       <Row label="禁用">
-        <View class="w-[260px]"><Slider value={30} max={100} label="禁用" disabled /></View>
+        <View class="w-[260px]"><Slider value={30} max={100} accessibilityLabel="禁用" disabled /></View>
       </Row>
     </Section>
   )
@@ -404,9 +404,9 @@ export function PresenceDemo() {
   return (
     <Section title="在线状态：PresenceDot 圆点 / Pill 胶囊" testID="demo-presence">
       <Row label="圆点">
-        <PresenceDot kind="online" label="在线" />
-        <PresenceDot kind="break" label="小休" />
-        <PresenceDot kind="offline" label="离线" />
+        <PresenceDot kind="online" accessibilityLabel="在线" />
+        <PresenceDot kind="break" accessibilityLabel="小休" />
+        <PresenceDot kind="offline" accessibilityLabel="离线" />
       </Row>
       <Row label="胶囊">
         <Pill kind="online" label="在线" />
@@ -424,11 +424,11 @@ export function AvatarDemo() {
         <Avatar name="陈智源" size={24} />
         <Avatar name="陈智源" />
         <Avatar testID="demo-avatar-36" name="陈智源" size={36} />
-        <Avatar name="林嘉怡" self size={36} badge={<PresenceDot ring kind="online" label="在线" />} />
+        <Avatar name="林嘉怡" self size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel="在线" />} />
       </Row>
       <Row label="兜底">
         <Avatar name="客户" person fallbackTestID="demo-avatar-person" />
-        <Avatar name="客户" person tone={['secondary', 'foreground']} />
+        <Avatar name="客户" person colors={['secondary', 'foreground']} />
       </Row>
       <Row label="按人取色">
         <Avatar name="陈智源" colorSeed="mid-101" size={36} />
@@ -437,8 +437,8 @@ export function AvatarDemo() {
         <Avatar name="林嘉怡" colorSeed="agent:2001" size={36} />
       </Row>
       <Row label="形状">
-        <Avatar name="林嘉怡" size={36} badge={<PresenceDot ring kind="online" label="在线" />} />
-        <Avatar name="陈智源" shape="rounded" size={36} badge={<PresenceDot ring kind="online" label="在线" />} />
+        <Avatar name="林嘉怡" size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel="在线" />} />
+        <Avatar name="陈智源" shape="rounded" size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel="在线" />} />
       </Row>
     </Section>
   )
@@ -743,7 +743,7 @@ export function MotionDemo() {
       </Row>
       <Row label="Chevron">
         <View testID="demo-chevron-toggle" role="button" accessibilityLabel="切换箭头" accessibilityState={{ expanded: turned() }} onPress={() => turned.update((v) => !v)} class="flex-row items-center gap-1.5">
-          <Chevron open={turned()} />
+          <Chevron expanded={turned()} />
           <Text class="text-small text-foreground">{turned() ? '已展开' : '已收起'}</Text>
         </View>
       </Row>
@@ -758,11 +758,7 @@ export function MotionDemo() {
 }
 
 function PresenceCard(props: { leave: Leave }) {
-  const m = createMotion({ enter: MOTION.popIn })
-  effect(() => {
-    if (!props.leave.leaving()) return
-    m.play(MOTION.popOut).then(() => props.leave.done(), () => props.leave.done())
-  })
+  const m = presenceMotion(props.leave, { enter: MOTION.popIn, exit: () => MOTION.popOut })
   return (
     <View class="px-4 py-2 rounded-lg bg-plane" style={m.style}>
       <Text class="text-small text-foreground">弹入 / 弹出</Text>
@@ -800,14 +796,12 @@ export function DialogDemo() {
             onClose={() => doomed.set(null)}
             role="alertdialog"
             width="sm"
-            icon="trash"
-            tone="destructive"
             title={`删除「${name()}」？`}
             description="删除后不能恢复。"
             footer={
               <>
-                <Button onPress={() => doomed.set(null)}>取消</Button>
-                <Button variant="destructive" onPress={() => doomed.set(null)}>删除</Button>
+                <Button autoFocus onPress={() => doomed.set(null)}>取消</Button>
+                <Button variant="primary" tone="destructive" onPress={() => doomed.set(null)}>删除</Button>
               </>
             }
           />
@@ -819,8 +813,6 @@ export function DialogDemo() {
         onClose={() => confirm.set(false)}
         role="alertdialog"
         width="sm"
-        icon="warning"
-        tone="warning"
         title="还没写小记，确定结束会话吗？"
         description="结束后客户需要重新发起会话。"
         footer={

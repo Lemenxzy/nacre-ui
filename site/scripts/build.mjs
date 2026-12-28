@@ -26,7 +26,7 @@ if (mode !== '--docs-only') {
     const manifest = JSON.parse(readFileSync(join(example, 'nsh.json'), 'utf8'))
     manifest.id = 'dev.nacre.playground'
     manifest.web = { host: 'host.js', history: false }
-    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc', 'nacre.size'] }
+    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc', 'nacre.size', 'nacre.tiles'] }
     manifest.theme = relative(app, join(ui, 'theme.json'))
     manifest.dependencies['nacre-ui'].path = relative(app, ui)
     const lock = JSON.parse(readFileSync(join(example, 'nsh.lock'), 'utf8'))
@@ -36,7 +36,9 @@ if (mode !== '--docs-only') {
     // NSH 只打包应用目录内的图片。保留 player、example 和库源码的相对位置，
     // 让手机首页的 Logo、珍珠和缩略图与原生端共用同一组资源。
     for (const name of ['gallery', 'assets', 'Gallery.tsx']) cpSync(join(example, name), join(app, name), { recursive: true })
-    for (const name of ['docs', 'theme', 'src', 'exports.json']) symlinkSync(join(ui, name), join(stage, name))
+    // docs 也要复制：示例会引 example/assets 里的视频，经符号链接进来的文件按真实路径找素材，会落到应用目录外面
+    cpSync(join(ui, 'docs'), join(stage, 'docs'), { recursive: true })
+    for (const name of ['theme', 'src', 'text.ts', 'exports.json']) symlinkSync(join(ui, name), join(stage, name))
     cpSync(join(site, 'player'), join(stage, 'site/player'), { recursive: true })
     writeFileSync(join(app, 'App.tsx'), "import '../site/player/App'\n")
     cpSync(join(site, 'player/host.js'), join(app, 'host.js'))
@@ -104,6 +106,11 @@ if (mode !== '--runtime-only') {
   // NSH 要求打包资源位于原生应用内，站点构建从同一份资源复制到原有 URL。
   cpSync(join(ui, 'example/assets/site'), join(site, 'public'), { recursive: true })
   if (!existsSync(join(runtime, 'index.html'))) throw new Error('Build the NSH runtime before the documentation')
+  // 目录的小画面从刚打好的运行时录制，运行时没变就沿用上次的
+  // 用到这里才载入：只打运行时的机器没有装浏览器依赖
+  const { recordTiles } = await import('./tiles.mjs')
+  // 多半时间在等画面自己走完，不怎么占处理器，多开几个窗口更快
+  await recordTiles({ langs: DOC_LOCALES, jobs: 12 })
   const content = join(site, 'src/content/docs')
   rmSync(content, { recursive: true, force: true })
   function write(route, title, description, body, hub = false) {

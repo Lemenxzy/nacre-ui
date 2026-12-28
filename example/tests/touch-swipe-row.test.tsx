@@ -68,3 +68,31 @@ for (const platform of ['ios', 'android'] as const) {
     expect(app.texts()).toContain('open-b')
   })
 }
+
+// 无头环境里只有桌面平台能用 Tab 走焦点；组件不分平台，这里用 macOS 测外接键盘
+test('SwipeRow：收起的行里看不见的按钮不占键盘停靠点；展开后能停上去', async () => {
+  const app = await open('./fixtures/touch-swipe-row.tsx', { platform: 'macos', width: 390, height: 600 })
+  await app.waitFor('id:row-a')
+  // 移除 a、第 a 行、第 b 行：中间没有「标记」「删除」
+  for (let i = 0; i < 3; i++) await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  expect(app.texts('id:log')).toEqual(['open-b'])
+  await app.drag('id:row-b', { x: -220, y: 0 })
+  await app.waitUntil(() => revealed(app, 'id:row-b-flag'))
+  await app.keyboard.press('tab')
+  await app.keyboard.press('enter')
+  expect(app.texts('id:log')).toEqual(['open-b,flag-b'])
+})
+
+test('SwipeRow：defaultOpen 挂上就展开；禁用的动作按不动，换别的行打开后也一样', async () => {
+  const app = await open('./fixtures/touch-swipe-open.tsx', { platform: 'ios' })
+  await app.waitFor('id:swipe-open')
+  expect(revealed(app, 'id:swipe-open-end')).toBe(true)
+  await app.drag('id:swipe-locked', { x: -260, y: 0 })
+  await app.waitUntil(() => revealed(app, 'id:swipe-locked-end'))
+  expect(revealed(app, 'id:swipe-open-end')).toBe(false)
+  expect(app.enabled('id:swipe-locked-end')).toBe(false)
+  expect(app.enabled('id:swipe-locked-pending')).toBe(true)
+  expect(app.accessibility('id:swipe-body-locked')?.role).toBe('button')
+  expect(app.accessibility('id:swipe-body-locked')?.label).toBe('周可欣，由二线支持接待，不能结束')
+})

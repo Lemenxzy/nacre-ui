@@ -107,19 +107,26 @@ test('PC 画廊目录可以筛选、收藏、搜索示例，读完文档返回�
   await app.waitFor('id:home-dashboard')
 })
 
-test('PC 画廊看板能暂停、继续、循环，卡片跳转到对应的示例', async () => {
+test('PC 画廊看板播放走完三个小时就停，切到昨天整块换数，块标题进对应的例子', async () => {
   const app = await openPage('overview', { clock: {} })
-  await app.waitFor('id:home-dashboard >> text:289')
+  await app.waitFor('id:home-reading >> text:16:00')
+  expect(app.shows('id:home-reading >> text:▼ 低于目标 4 个百分点')).toBe(true)
   await app.press('id:home-playback')
-  await app.clock?.runFor(3000)
-  expect(app.shows('id:home-dashboard >> text:289')).toBe(true)
-  await app.press('id:home-playback')
-  await app.clock?.runFor(1440)
-  expect(app.shows('id:home-dashboard >> text:244')).toBe(true)
-  await app.clock?.runFor(23 * 1400)
-  expect(app.shows('id:home-dashboard >> text:289')).toBe(true)
-  for (const [card, id] of [['line', 'LineChartUsage'], ['resolution', 'ProgressRingUsage'], ['insight', 'MotionShimmer'], ['team', 'AvatarUsage']]) {
-    await app.press('id:home-' + card)
+  await app.waitFor('id:home-reading >> text:15:00')
+  expect(app.accessibility('id:home-playback')?.label).toBe('暂停演示')
+  await app.clock?.runFor(1500)
+  expect(app.shows('id:home-reading >> text:16:00')).toBe(true)
+  await app.clock?.runFor(1500)
+  expect(app.shows('id:home-reading >> text:17:00')).toBe(true)
+  expect(app.accessibility('id:home-playback')?.label).toBe('播放演示')
+  await app.clock?.runFor(4500)
+  expect(app.shows('id:home-reading >> text:17:00')).toBe(true)
+  expect(app.shows('id:home-kpi-volume >> text:776')).toBe(true)
+  await app.press('id:home-day-1')
+  await app.waitFor('id:home-kpi-volume >> text:686')
+  expect(app.shows('id:home-reading >> text:▼ 低于目标 3 个百分点')).toBe(true)
+  for (const [block, id] of [['trend', 'ComboDualUsage'], ['mix', 'DonutUsage'], ['ranking', 'BarTargetUsage']]) {
+    await app.press('id:home-open-' + block)
     await app.waitFor('id:example-' + id)
     const viewport = app.layout('id:gallery-scroll')!
     const section = app.layout('id:example-' + id)!
@@ -128,6 +135,27 @@ test('PC 画廊看板能暂停、继续、循环，卡片跳转到对应的示�
     await app.press('id:desktop-home')
     await app.waitFor('id:home-dashboard')
   }
+  await app.press('id:home-charts')
+  await app.waitFor('id:catalog-open-combo-chart')
+  expect(app.shows('id:catalog-open-button')).toBe(false)
+}, 30000)
+
+test('PC 画廊看板指着哪个小时，下面的读数就换到哪个小时，播放跟着停；减少动态效果时没有播放钮', async () => {
+  const app = await openPage('overview', { width: 1440, height: 1000, clock: {} })
+  await app.waitFor('id:home-reading >> text:16:00')
+  await app.press('id:home-playback')
+  await app.waitFor('id:home-reading >> text:15:00')
+  await app.scroll('id:gallery-scroll', 300)
+  await app.hover('id:home-trend-plot')
+  await app.waitUntil(() => app.accessibility('id:home-playback')?.label === '播放演示')
+  const read = () => ['13:00', '14:00'].find((hour) => app.shows('id:home-reading >> text:' + hour))
+  expect(read()).toBeDefined()
+  const before = read()
+  await app.clock?.runFor(3000)
+  expect(read()).toBe(before)
+  const still = await openPage('overview', { reducedMotion: true })
+  await still.waitFor('id:home-reading >> text:16:00')
+  expect(still.shows('id:home-playback')).toBe(false)
 }, 30000)
 
 test('PC 画廊调节控件高度后导出可用主题，三个例子都能复制源码，离开不影响文档', async () => {

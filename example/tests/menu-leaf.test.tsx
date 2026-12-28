@@ -28,3 +28,18 @@ test('DropdownMenu：没有 onSelect 的叶子项同样禁用，方向键跳过'
   await app.keyboard.press('enter')
   await app.waitFor('text:选择最后一项')
 })
+
+test('DropdownMenu：禁用的子菜单行指上去不变底色，也不展开', async () => {
+  const app = await fixture()
+  await app.press('id:dropdown')
+  await app.waitFor('id:sub-off')
+  const ground = (row: string) => JSON.stringify(app.viewStyle(`id:${row}`)?.backgroundColor ?? null)
+  const rest = ground('sub-off')
+  await app.hover('id:sub-on')
+  await app.waitUntil(() => ground('sub-on') !== rest)
+  await app.hover('id:sub-off')
+  // 上一行的底退掉，说明指针已经到了这一行
+  await app.waitUntil(() => ground('sub-on') === rest)
+  expect(ground('sub-off')).toBe(rest)
+  expect(app.shows('label:按渠道')).toBe(false)
+})

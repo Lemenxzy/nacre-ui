@@ -50,7 +50,7 @@ test('记录表格的行操作与批量操作反馈目标，卡片内表格可�
   await scrollToExample(app, 'TableColumnSettings')
   await app.press('id:example-TableColumnSettings >> id:column-settings')
   expect(app.enabled('id:column-toggle-id')).toBe(false)
-  await app.press('id:column-toggle-minutes')
+  await app.press('id:column-toggle-duration')
   expect(app.accessibility('id:doc-table-card-data-table')?.name).toContain('3 个数据列')
 })
 
@@ -158,5 +158,5 @@ test('表格分页、列排序和刷新状态均有可访问语义', async () =>
   expect(app.accessibility(sort)?.name).toBe('客户排序，当前未排序')
   await app.press('id:gallery-table-loading')
   await app.waitUntil(() => app.accessibility('id:demo-table')?.busy === true)
-  expect(app.texts()).toContain('更新中…')
+  await app.waitUntil(() => app.texts().includes('更新中…'))
 })

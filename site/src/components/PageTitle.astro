@@ -5,6 +5,7 @@ import CopyButton from './CopyButton.astro'
 import Preview from './Preview.astro'
 import SepDot from './SepDot.astro'
 import { groups, pages, pagePath, titleOf } from '../catalog.mjs'
+import { movedAnchors } from '../moved-anchors'
 import '../styles/document-nav.css'
 const { entry, lang } = Astro.locals.starlightRoute
 const { en, url, t, groupName, prefix } = language(lang)
@@ -13,6 +14,7 @@ const page = pages.find((item) => pagePath(item) === path)
 const doc = page?.kind === 'component' && page
 const source = page && `/md/${en ? 'en/' : ''}${page.key}.md`
 const catalog = url('components')
+const moved = page && movedAnchors(page.key)
 const ai = page?.key === 'ai'
 const crumbs = doc ? [
   { label: t('组件目录', 'Component index', 'コンポーネント一覧', '元件目錄'), href: catalog },
@@ -24,6 +26,16 @@ const crumbs = doc ? [
     : { label: t('指南', 'Guides', 'ガイド', '指南'), href: page?.key === 'quick-start' ? undefined : url('guides/quick-start') },
 ]
 ---
+{moved && <script is:inline define:vars={{ moved }}>
+  // 旧链接的锚点在拆出去的页上：正文显示前就跳过去，不在历史里留一格。
+  const follow = () => {
+    let anchor = location.hash.slice(1)
+    try { anchor = decodeURIComponent(anchor) } catch {}
+    if (Object.hasOwn(moved, anchor)) location.replace('../' + moved[anchor] + '/' + location.search + location.hash)
+  }
+  follow()
+  addEventListener('hashchange', follow)
+</script>}
 {entry.data.template !== 'splash' && <>
   {page && <nav class="doc-path" aria-label={t('面包屑', 'Breadcrumbs', 'パンくず', '導覽路徑')} data-pagefind-ignore>
     <ol>

@@ -60,7 +60,7 @@ export function FormPageUsage() {
             hint={dirty() ? 'Unsaved changes' : undefined}
             loading={saving()}
             submitDisabled={!dirty()}
-            cancelDisabled={!dirty()}
+            cancelDisabled={!dirty() || saving()}
             onCancel={() => name.set(saved())}
             onSubmit={save}
           />
@@ -129,7 +129,7 @@ export function FormDrawerUsage() {
               busy={saving()}
               header={<DrawerHeader testID="demo-form-drawer" title="New queue" closeLabel="Close" onClose={() => open.set(false)} />}
               note="Chats are assigned to it as soon as it is created."
-              footer={<FormActions size="md" submitLabel="Create" loading={saving()} submitDisabled={!name().trim()} onCancel={() => open.set(false)} onSubmit={save} />}
+              footer={<FormActions size="md" submitLabel="Create" loading={saving()} submitDisabled={!name().trim()} cancelDisabled={saving()} onCancel={() => open.set(false)} onSubmit={save} />}
             >
               <QueueFields value={name()} onChange={(value) => name.set(value)} />
             </FormPane>
@@ -141,9 +141,59 @@ export function FormDrawerUsage() {
 }
 ```
 
+### Narrow and long
+
+At 280 wide, note wraps when it doesn’t fit. hint only takes the space left of the buttons: it is truncated when it doesn’t fit, shows in full on hover, and the buttons don’t move.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Field, FormActions, FormPane, TextField } from 'nacre-ui'
+
+function QueueFields(props: { value: string; onChange: (value: string) => void }) {
+  return (
+    <>
+      <Field label="Queue name" required>
+        <TextField testID="demo-form-pane-name" value={props.value} onChange={props.onChange} accessibilityLabel="Queue name" />
+      </Field>
+      <Field label="Greeting">
+        <TextField multiline rows={3} accessibilityLabel="Greeting" />
+      </Field>
+      <Field label="Waiting message">
+        <TextField multiline rows={3} accessibilityLabel="Waiting message" />
+      </Field>
+      <Field label="Offline message">
+        <TextField multiline rows={3} accessibilityLabel="Offline message" />
+      </Field>
+    </>
+  )
+}
+
+export function FormPaneNarrow() {
+  const name = signal('After-sales')
+  return (
+    <View class="w-full flex-row flex-wrap gap-4">
+      <Each of={['page', 'drawer'] as const}>
+        {(variant) => (
+          <View class="h-60 rounded-lg border border-border bg-background overflow-hidden" style={{ width: 280 }}>
+            <FormPane
+              variant={variant()}
+              note="Takes effect as soon as you save. Chats already waiting are assigned again with the new settings."
+              footer={<FormActions size="md" hint="Unsaved changes. Save before you leave" onCancel={() => {}} onSubmit={() => {}} />}
+            >
+              <QueueFields value={name()} onChange={(value) => name.set(value)} />
+            </FormPane>
+          </View>
+        )}
+      </Each>
+    </View>
+  )
+}
+```
+
 ## Accessibility
 
-- While saving, the actions and the drawer header’s buttons are announced as disabled.
+- While saving, the submit button is announced as busy and keeps the focus. Back, Previous, Next and Close in the drawer header are announced as disabled.
+- If a save can’t be stopped once it is sent, pass cancelDisabled to FormActions while saving: leaving Cancel enabled suggests it worked.
 - Screen readers announce hint when it appears.
 
 ## Do / Don’t

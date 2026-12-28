@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 组件细节护栏：component-standard.md §15 里能静态查的几条细节规则（D1 D2 D3 D6 D10 D11），零容忍（没有基线，出现就失败）。
+// 组件细节护栏：component-standard.md 里能静态查的几条细节规则（5.1，§15 的 D1 D2 D3 D6 D10 D11 D12，11.7，加 FINDINGS 93 的指针写法），零容忍（没有基线，出现就失败）。
 //
 //   node scripts/ui-detail.ts           查 src（加 --app app 同时查应用的光标规则 D10），有违规就列出并失败（CI ui-check）
 //   node scripts/ui-detail.ts --self    自测：每条规则对正例报、对反例不报
@@ -28,24 +28,29 @@ type Rule = {
 /** 手形只给链接，只经 motion.tsx 的 LINK_POINTER 常量给；控件用默认箭头（ADR 0040 第 4 条，取代 ADR 0023） */
 const POINTER_OWNERS = new Set(['src/motion.tsx'])
 const inUi = (file: string) => file.startsWith('src/')
-// 画廊与文档页只查分隔字符：它们是给读者看的示例，其余规则管的是组件实现
+// 画廊与文档页只查 EVERYWHERE 里的几条：它们是给读者看的示例，其余规则管的是组件实现
 const dotOnly = (file: string) => file.startsWith('example/') || file.startsWith('docs/')
 
-/** 信息色（info 蓝）只给「提示 / 信息」语义的组件：标签的 info 色调、提示条 */
-const INFO_OWNERS = new Set(['src/Tag.tsx', 'src/Alert.tsx'])
+/** 这几条示例和文档页也查：读者会照抄 */
+const EVERYWHERE = new Set(['middle-dot', 'shadow-line', 'status-glyph'])
+/** 旧名在这里留作别名 */
+const RING_ALIAS_OWNER = 'src/motion.tsx'
+
+/** 信息色（info 蓝）只给「提示 / 信息」语义的组件：标签的 info 色调、提示条、一句状态 */
+const INFO_OWNERS = new Set(['src/Tag.tsx', 'src/Alert.tsx', 'src/StatusText.tsx'])
 
 export const RULES: Rule[] = [
   {
     id: 'composite-ring',
     ref: 'D1',
     why: '复合控件（菜单、列表框、命令面板、级联、表格）的当前项只用底色，不加描边 / 内环',
-    test: (cls) => /\bmenu-current\b/.test(cls) && /(?:^|[\s:])ring-(?:\[|\d|inset|menu|ring)/.test(cls),
+    test: (cls) => /\bmenu-current\b/.test(cls) && /(?:^|[\s:])(?:ring|outline)-(?:\[|\d|inset|menu|ring)/.test(cls),
   },
   {
     id: 'menu-indicator-ring',
     ref: 'D1',
     why: 'menu-indicator 只给勾与标记，不画环',
-    test: (cls) => /\bring-menu-indicator\b/.test(cls),
+    test: (cls) => /\b(?:ring|outline)-menu-indicator\b/.test(cls),
   },
   {
     id: 'overlay-frame',
@@ -62,7 +67,7 @@ export const RULES: Rule[] = [
   {
     id: 'info-hue',
     ref: 'D3',
-    why: 'info 蓝只给信息语义（Tag info 色调、Alert）；分界线、提示行跟主题强调色',
+    why: 'info 蓝只给信息语义（Tag info 色调、Alert、StatusText）；分界线、提示行跟主题强调色',
     test: (cls, file) => !INFO_OWNERS.has(file) && /(?:^|[\s:])(?:bg|text|border)-info(?:-text)?\b/.test(cls),
   },
   {
@@ -147,7 +152,38 @@ function multiArgComponents(clean: string): number[] {
   return lines
 }
 
+/** 模糊为 0、又看得见（偏移或扩散不为 0）的阴影：x y 0 [扩散] 颜色 */
+const FLAT_SHADOW = /(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+0(?:px)?\s+(?:(-?[\d.]+)(?:px)?\s+)?(?=rgba?\(|#[\da-f]|\$\{|var\()/gi
+function shadowLines(clean: string, file: string): number[] {
+  const at = (re: RegExp, keep: (m: RegExpMatchArray) => boolean = () => true) => [...clean.matchAll(re)].filter(keep).map((m) => lineAt(clean, m.index ?? 0))
+  const lines = [
+    ...at(FLAT_SHADOW, (m) => [m[1], m[2], m[3] ?? '0'].some((v) => Number(v) !== 0)),
+    ...at(/(?:^|[\s:'"`])ring-(?:\[|\d|inset\b)/gm),
+    ...at(/\bfocusShadow\b/g),
+    ...(file === RING_ALIAS_OWNER ? [] : at(/\bFOCUS_RING(?:_[A-Z]+)*\b/g)),
+  ]
+  return [...new Set(lines)].sort((a, b) => a - b)
+}
+
 export const SOURCE_RULES: SourceRule[] = [
+  {
+    rule: {
+      id: 'shadow-line',
+      ref: '5.1',
+      why: '描边、焦点环、高光不用模糊为 0 的阴影画（也包括 ring-* 类和旧名 FOCUS_RING*）：在 macOS 上化成一团渐变。边用 border，焦点环用 motion.tsx 的 FOCUS_OUTLINE*',
+      test: () => false,
+    },
+    find: (clean, file) => (inUi(file) || dotOnly(file) ? shadowLines(clean, file) : []),
+  },
+  {
+    rule: {
+      id: 'pointer-auto',
+      ref: 'FINDINGS 93',
+      why: "不明写 pointerEvents: 'auto'：组件会被放进表格单元格和悬停卡片，那里只要有一块写了它，同一格里别的按钮和悬停都收不到指针。要关时写 'none'，不关就不写（undefined）",
+      test: () => false,
+    },
+    find: (clean, file) => (inUi(file) ? [...clean.matchAll(/\bpointerEvents\s*:[^,}\n]*['"]auto['"]|\bpointer-events-auto\b/g)].map((m) => lineAt(clean, m.index ?? 0)) : []),
+  },
   {
     rule: {
       id: 'middle-dot',
@@ -203,6 +239,20 @@ export const SOURCE_RULES: SourceRule[] = [
     },
     find: (clean) => multiArgComponents(clean),
   },
+  {
+    rule: {
+      id: 'status-glyph',
+      ref: '11.7',
+      why: '状态图标不直接画线性的 warning / info / circle-x：用 StatusIcon，图标加一句话用 StatusText；说明 ⓘ 用 HelpTip',
+      scope: 'all',
+      test: () => false,
+    },
+    find: (clean) => [...clean.matchAll(/<Icon\b/g)].flatMap((m) => {
+      const start = m.index ?? 0
+      const name = /\bname=(?:"[^"]*"|'[^']*'|\{[^}]*\})/.exec(clean.slice(start, tagEnd(clean, start + m[0].length) + 1))?.[0] ?? ''
+      return /["'](?:warning|info|circle-x)["']/.test(name) ? [lineAt(clean, start)] : []
+    }),
+  },
 ]
 
 /** 去掉注释：注释里提到类名不算 */
@@ -230,7 +280,7 @@ export function scan(file: string, source: string): Hit[] {
     }
   }
   for (const { rule, find } of SOURCE_RULES) {
-    if (dotOnly(file) && rule.id !== 'middle-dot') continue
+    if (dotOnly(file) && !EVERYWHERE.has(rule.id)) continue
     for (const line of find(clean, file, source)) {
       if (raw[line - 1]?.includes(`ui-detail-allow ${rule.id}`)) continue
       hits.push({ file, line, rule, text: (raw[line - 1] ?? '').trim().slice(0, 120) })
@@ -251,7 +301,9 @@ function walk(dir: string): string[] {
 function selfTest(): void {
   const cases: { rule: string; bad: string; good: string; file?: string }[] = [
     { rule: 'composite-ring', bad: "'focus:bg-menu-current focus-visible:ring-[1.5px] focus-visible:ring-inset'", good: "'focus:bg-menu-current active:bg-menu-current'" },
+    { rule: 'composite-ring', bad: "'focus:bg-menu-current outline-ring focus-visible:outline-[1.5px]'", good: "'focus:bg-menu-current active:bg-menu-current'" },
     { rule: 'menu-indicator-ring', bad: "'ring-1 ring-menu-indicator'", good: "'text-menu-indicator'" },
+    { rule: 'menu-indicator-ring', bad: "'outline-1 outline-menu-indicator'", good: "'text-menu-indicator'" },
     { rule: 'overlay-frame', bad: '"absolute inset-1 rounded-lg border-2 border-ring"', good: '"absolute inset-0 rounded-md border-2 border-ring opacity-0"' },
     { rule: 'foreground-fill', bad: '`h-full rounded-full bg-foreground ${x}`', good: "'bg-foreground/55 hover:bg-foreground/70'" },
     { rule: 'info-hue', bad: '"flex-1 h-px bg-info/40"', good: '"flex-1 h-px bg-brand-subtle-border"', file: 'src/chat/X.tsx' },
@@ -264,6 +316,13 @@ function selfTest(): void {
     { rule: 'middle-dot', bad: "const dot = '\\u00b7' + '\u2022'", good: "const dot = SHAPES.dot" },
     { rule: 'component-arity', bad: 'null\nfunction Vertical(props: P, expanded: Signal<boolean>) {}', good: 'null\nfunction vertical(props: P, expanded: Signal<boolean>) {}\nfunction Row(props: { onPress: (a: string, b: number) => void; x: Map<string, number> }) {}', file: 'app/x/X.tsx' },
     { rule: 'component-arity', bad: 'null\nexport function Pick<T,>(props: { items: T[] }, ref: Ref) {}', good: 'null\nexport function Pick<T,>(props: { items: T[] }) {}' },
+    { rule: 'shadow-line', bad: "'0 0 0 2px rgba(0,0,0,0.2)'", good: "'0 1px 2px rgba(0,0,0,0.05), 0 0 0 0 rgba(0,0,0,0)'" },
+    { rule: 'shadow-line', bad: "`inset 0 1px 0 ${tint}`", good: "'0 8px 20px -8px rgba(0,0,0,0.08)'", file: 'example/gallery/X.tsx' },
+    { rule: 'shadow-line', bad: "'focus-visible:ring-[1.5px] ring-ring'", good: "'outline-ring focus-visible:outline-[1.5px]'", file: 'docs/pages/x.examples.tsx' },
+    { rule: 'shadow-line', bad: '`rounded-md ${FOCUS_RING_INSET}`', good: '`rounded-md ${FOCUS_OUTLINE_INSET} text-spring-1 string-2`' },
+    { rule: 'pointer-auto', bad: "{ opacity: 1, pointerEvents: leaving() ? 'none' : 'auto' }", good: "{ opacity: 1, pointerEvents: leaving() ? 'none' : undefined, overflow: 'auto' }" },
+    { rule: 'pointer-auto', bad: "'absolute inset-0 pointer-events-auto'", good: "'absolute inset-0 pointer-events-none'" },
+    { rule: 'status-glyph', bad: "<Icon name={failed() ? 'warning' : 'file'} size={14} />", good: "<Icon name={failed() ? 'close' : 'file'} size={14} /><StatusIcon tone=\"warning\" />", file: 'app/x/X.tsx' },
     { rule: 'drag-cursor', bad: '<View\n  class="w-2"\n  pan={{ x: dx }}\n/>', good: "<View\n  style={{ cursor: 'col-resize' }}\n  pan={{ x: dx }}\n/>" },
   ]
   let failed = 0

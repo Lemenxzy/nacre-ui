@@ -35,7 +35,7 @@ export function SeparatedTextUsage() {
 
 ### Follows the font size
 
-Inside a Text the dot is inline and centered on the midline of digits and CJK characters; its diameter comes from the type-scale class in class, or from size.
+Inside a Text the dot is inline and centered on the midline of digits and CJK characters; its diameter comes from the type-scale class in class, or from textSize.
 
 ```tsx
 import { View } from 'nsh'
@@ -72,7 +72,7 @@ export function SeparatedTextTruncate() {
         parts={parts}
       />
       <View class="w-40">
-        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground`} parts={[...parts, 'Tier 2 support']} />
+        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground tabular-nums`} parts={[...parts, 'Tier 2 support']} />
       </View>
     </View>
   )
@@ -119,8 +119,8 @@ export function SeparatedTextParts() {
       />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>
         3 selected
-        <SeparatorDot size="small" color="inherit" />
-        Clear all
+        <SeparatorDot textSize="small" color="inherit" />
+        128 in total
       </Text>
     </View>
   )
@@ -137,10 +137,11 @@ import { PaneHeader } from 'nacre-ui'
 
 export function SeparatedTextProps() {
   return (
-    <View class="w-96 max-w-full rounded-lg border border-border">
+    <View class="w-96 max-w-full rounded-xl border border-border">
       <PaneHeader
         testID="demo-separated-header"
         size="panel"
+        divider={false}
         title={['Chat details', '#9002', 'Chen Zhiyuan']}
         detail={['Web', 'Ended']}
       />
@@ -176,17 +177,19 @@ export function SeparatedTextProps() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `parts` * | `string \| readonly SeparatedPart[]` | — | 各段，按顺序用圆点连起来；空串、null、undefined、false 跳过，不会留下相邻的两个圆点。传字符串就是只有一段（库组件收 PartedText 的属性直接交过来） |
-| `class` | `string` | — | 原来那个 Text 的类：字号、颜色、`truncate`、`flex-1 min-w-0` 等原样给；圆点大小按其中的字阶类推出 |
-| `classList` | `Record<string, boolean \| null \| undefined>` | — |  |
-| `leading` | `boolean` | — | 第一段前面也画一个圆点：这行字接在另一个元素（徽记、可点的号码）后面时用，圆点左侧的留白由所在行的 gap 给 |
-| `size` | `TextSizeName` | — | 字阶；不给时从 class 里的字阶类推出 |
-| `dotColor` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 圆点颜色，同 SeparatorDot 的 color |
-| `tooltip` | `JSX.Element` | — | 悬停提示（截断时看全文），同 Text 的 tooltip |
-| `accessibilityLabel` | `string` | — | 读屏名；不给时各段都是文字就用 joinText 连起来（「a，b」），有元素段时由调用方给 |
-| `role` | `'header'` | — | 读屏角色：标题位置（栏头、抽屉标题）给 `header` |
-| `accessibilityLevel` | `number` | — | 读屏标题层级，配 role="header" |
-| `testID` | `string` | — | 圆点是 `<testID>-dot-<i>`（第 i 段前的那个，从 1 起；leading 的是 `-dot-lead`） |
+| `parts` * | `string \| readonly SeparatedPart[]` | — | The parts, joined in order with dots. Empty strings, null, undefined and false are skipped, leaving no two dots next to each other. A string means a single part (library components pass their PartedText props straight through). |
+| `class` | `string` | — | The classes of the Text it replaces: pass font size, color, `truncate`, `flex-1 min-w-0` and so on as they are. The dot size is inferred from the type step class among them. |
+| `classList` | `Record<string, boolean \| null \| undefined>` | — | Classes added conditionally, same as classList on Text: keys are class names, added when the value is truthy. |
+| `leading` | `boolean` | — | Draw a dot before the first part too: for a line that follows another element (a badge, a pressable number). The space to the left of the dot comes from the containing row’s gap. |
+| `textSize` | `TextSizeName` | — | Type step, which decides the dot size. Without it the step is inferred from the type step class in class. |
+| `size` | `TextSizeName` | — | Deprecated. Use `textSize`. |
+| `dotColor` | `ColorToken \| 'inherit'` | `'text-tertiary'` | Dot color, same as color on SeparatorDot. |
+| `tooltip` | `JSX.Element` | — | Hover tooltip, same as tooltip on Text. Without it, when every part is text and does not fit, hovering shows the full text. |
+| `onTruncate` | `(truncated: boolean) => void` | — | Reports true when the text does not fit and shows an ellipsis. Use it when the text’s own layer takes no pointer events and the tooltip has to go on an outer control. |
+| `accessibilityLabel` | `string` | — | Accessible name. Without it, when every part is text they are joined with joinText (“a, b”); with element parts the caller provides it. |
+| `role` | `'header'` | — | Screen reader role: pass `header` in a title position (column header, drawer title). |
+| `accessibilityLevel` | `number` | — | Screen reader heading level, used with `role="header"`. |
+| `testID` | `string` | — | Dots are `<testID>-dot-<i>` (the one before part i, counting from 1; the leading one is `-dot-lead`). |
 
 \* required
 
@@ -194,12 +197,14 @@ export function SeparatedTextProps() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `TextSizeName` | `'body'` | 所在文字的字阶，决定直径 |
-| `fontSize` | `number` | — | 直接给所在文字的字号（SeparatedText 从类名推出来的就走这里）；给了就不看 size |
-| `color` | `ColorToken \| 'inherit'` | `'text-tertiary'` | 颜色：语义 token，或 `'inherit'` 跟随所在文字的颜色（圆点要和文字同样醒目时） |
-| `inset` | `'both' \| 'end'` | `'both'` | 左右留白：`both` 两侧各 4；`end` 只留右侧，左侧由所在行的 gap 给（接在另一个元素后面的第一个圆点） |
-| `rowGap` | `number` | `0` | 不在 `<Text>` 里、直接放在 flex 行里时给：这一行 `gap-N` 的 N（没有 gap 给 0）。 圆点自带同字阶的 Text 外壳，并抵掉两侧的 gap，左右留白仍是各 4，不随行的 gap 变 |
-| `testID` | `string` | — |  |
+| `textSize` | `TextSizeName` | `'body'` | Type step of the surrounding text, which decides the diameter. |
+| `size` | `TextSizeName` | `'body'` | Deprecated. Use `textSize`. |
+| `fontSize` | `number` | — | The font size of the surrounding text given directly (what SeparatedText infers from class names comes through here). When given, textSize is ignored. |
+| `color` | `ColorToken \| 'inherit'` | `'text-tertiary'` | Color: a semantic token, or `'inherit'` to follow the surrounding text color (when the dot should be as prominent as the text). |
+| `inset` | `'both' \| 'end'` | `'both'` | Space on the left and right: `both` is 4 on each side; `end` keeps only the right side, with the left coming from the containing row’s gap (the first dot after another element). |
+| `rowGap` | `number` | `0` | Pass it when the dot is not inside `<Text>` but placed directly in a flex row: the N of the row’s `gap-N` (0 without a gap). The dot brings its own Text wrapper at the same type step and cancels the gap on both sides, so the space stays 4 on each side whatever the row’s gap. |
+| `class` | `string` | — | Layout classes, set on the outermost layer. |
+| `testID` | `string` | — | Test identifier, set on the dot. |
 
 \* required
 

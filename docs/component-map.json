@@ -1,0 +1,3153 @@
+{
+ "note": "每个公开组件的类别、页面、示例、测试。类别要有哪些状态见 component-standard.md §17。with 是代它展示和测试的父级。",
+ "components": {
+  "AiMark": {
+   "category": "动效",
+   "pages": [
+    "ai-mark"
+   ],
+   "examples": [
+    "ai-mark/AiMarkInButtons",
+    "ai-mark/AiMarkSequence",
+    "ai-mark/AiMarkUsage",
+    "button/ButtonLoading",
+    "icon-button/IconButtonStates",
+    "motion/MotionShimmerText"
+   ],
+   "tests": [
+    "example/tests/ai-mark.test.tsx"
+   ]
+  },
+  "Alert": {
+   "category": "静态",
+   "pages": [
+    "alert"
+   ],
+   "examples": [
+    "alert/AlertCompact",
+    "alert/AlertInline",
+    "alert/AlertInverse",
+    "alert/AlertLong",
+    "alert/AlertRetry",
+    "alert/AlertTable",
+    "alert/AlertTitled",
+    "alert/AlertTones",
+    "alert/AlertUsage"
+   ],
+   "tests": [
+    "example/tests/alert.test.tsx"
+   ]
+  },
+  "Avatar": {
+   "category": "图片",
+   "pages": [
+    "avatar"
+   ],
+   "examples": [
+    "avatar/AvatarColors",
+    "avatar/AvatarCropperExample",
+    "avatar/AvatarFallback",
+    "avatar/AvatarPressable",
+    "avatar/AvatarSelf",
+    "avatar/AvatarShapes",
+    "avatar/AvatarSharedHover",
+    "avatar/AvatarSizes",
+    "avatar/AvatarTable",
+    "avatar/AvatarUsage",
+    "avatar/AvatarWithPresence",
+    "button/ReplyEditor"
+   ],
+   "tests": [
+    "example/tests/avatar.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "AvatarCropper": {
+   "category": "图片",
+   "pages": [
+    "avatar"
+   ],
+   "examples": [
+    "avatar/AvatarCropperExample",
+    "avatar/AvatarCropperStates"
+   ],
+   "tests": [
+    "example/tests/avatar-cropper.test.tsx"
+   ]
+  },
+  "Badge": {
+   "category": "静态",
+   "pages": [
+    "badge"
+   ],
+   "examples": [
+    "badge/BadgeCounts",
+    "badge/BadgeDot",
+    "badge/BadgeLabel",
+    "badge/BadgeRing",
+    "badge/BadgeTones",
+    "badge/BadgeUsage",
+    "avatar/AvatarWithPresence",
+    "pane-header/PaneHeaderUsage",
+    "sidebar/SidebarItemTable",
+    "sidebar/SidebarRail",
+    "sidebar/SidebarTextRows",
+    "sidebar/SidebarUsage"
+   ],
+   "tests": [
+    "example/tests/badge.test.tsx",
+    "example/tests/notice-dot.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/surface-dots.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "BarList": {
+   "category": "图表",
+   "pages": [
+    "bar-list"
+   ],
+   "examples": [
+    "bar-list/BarListUsage",
+    "bar-list/BarTargetUsage",
+    "bar-list/BarTargetValueUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds"
+   ],
+   "tests": [
+    "example/tests/bar-target.test.tsx",
+    "example/tests/chart-bar-tip.test.ts",
+    "example/tests/chart-changes.test.tsx",
+    "example/tests/chart-hit.test.tsx",
+    "example/tests/charts.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "Button": {
+   "category": "命令按钮",
+   "pages": [
+    "button"
+   ],
+   "examples": [
+    "button/ButtonCustomIcon",
+    "button/ButtonDisabled",
+    "button/ButtonLoading",
+    "button/ButtonSizes",
+    "button/ButtonStates",
+    "button/ButtonTones",
+    "button/ButtonUsage",
+    "button/ButtonVariants",
+    "button/ButtonWithIcon",
+    "button/ReplyEditor",
+    "ai-mark/AiMarkInButtons",
+    "ai-mark/AiMarkSequence"
+   ],
+   "tests": [
+    "example/tests/ai-mark.test.tsx",
+    "example/tests/button-loading.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "CallPanelHeader": {
+   "category": "静态",
+   "pages": [
+    "call-panel-header"
+   ],
+   "examples": [
+    "call-panel-header/CallPanelHeaderExample",
+    "call-panel-header/CallPanelHeaderText"
+   ],
+   "tests": [
+    "example/tests/call-panel-header.test.tsx",
+    "example/tests/narrow-yield.test.tsx"
+   ]
+  },
+  "Card": {
+   "category": "行",
+   "pages": [
+    "card"
+   ],
+   "examples": [
+    "card/CardPressStates",
+    "card/CardPressable",
+    "card/CardSectionHeader",
+    "card/CardSizes",
+    "card/CardSurfaces",
+    "card/CardTable",
+    "card/CardTile",
+    "card/CardUsage",
+    "alert/AlertInverse",
+    "alert/AlertTable",
+    "button/ReplyEditor",
+    "description-list/DescriptionListDensity"
+   ],
+   "tests": [
+    "example/tests/card.test.tsx",
+    "example/tests/press-block.test.tsx",
+    "example/tests/pressable-card.test.tsx",
+    "example/tests/surface-dots.test.tsx"
+   ]
+  },
+  "Cascader": {
+   "category": "触发器",
+   "pages": [
+    "cascader"
+   ],
+   "examples": [
+    "cascader/CascaderDeep",
+    "cascader/CascaderSearchText",
+    "cascader/CascaderStates",
+    "cascader/CascaderUsage",
+    "cascader/CascaderVariants"
+   ],
+   "tests": [
+    "example/tests/cascader-keyboard.test.tsx",
+    "example/tests/cascader.test.tsx",
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/first-key.test.tsx",
+    "example/tests/menu-current.test.tsx"
+   ]
+  },
+  "ChartFrame": {
+   "category": "图表",
+   "pages": [
+    "chart-frame"
+   ],
+   "examples": [
+    "chart-frame/ChartFrameUsage"
+   ],
+   "tests": [
+    "example/tests/chart-overlay.test.tsx",
+    "example/tests/combo-chart.test.tsx"
+   ]
+  },
+  "ChartLegend": {
+   "category": "部件",
+   "pages": [
+    "donut-chart"
+   ],
+   "examples": [
+    "donut-chart/DonutUsage",
+    "charts/ChartStates",
+    "charts/ChartsSharedColors"
+   ],
+   "tests": [
+    "example/tests/chart-refresh.test.tsx",
+    "example/tests/chart-switch.test.tsx",
+    "example/tests/chart-touch.test.tsx",
+    "example/tests/donut-chart.test.tsx",
+    "example/tests/legend-press.test.tsx",
+    "example/tests/line-charts.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ],
+   "with": "LineChart"
+  },
+  "ChatBubble": {
+   "category": "聊天",
+   "pages": [
+    "chat-message"
+   ],
+   "examples": [
+    "chat-message/ChatBubbleTones",
+    "chat-message/ChatCurrentBubble",
+    "chat-message/ChatMessageArrival",
+    "chat-message/ChatMessageBubbles",
+    "chat-message/ChatMessageCollapsible",
+    "chat-message/ChatMessageParts",
+    "chat-message/ChatMessageTimes",
+    "chat-message/ChatMessageUsage",
+    "button/ReplyEditor",
+    "chat-reply/ChatReplyComposer",
+    "chat-reply/ChatReplyKinds",
+    "chat-reply/ChatReplyUsage"
+   ],
+   "tests": [
+    "example/tests/chat-message.test.tsx"
+   ]
+  },
+  "ChatCollapsibleMessage": {
+   "category": "聊天",
+   "pages": [
+    "chat-message"
+   ],
+   "examples": [
+    "chat-message/ChatMessageCollapsible"
+   ],
+   "tests": [
+    "example/tests/chat-message.test.tsx"
+   ]
+  },
+  "ChatDatePill": {
+   "category": "聊天",
+   "pages": [
+    "chat-timeline"
+   ],
+   "examples": [
+    "chat-timeline/ChatTimelineUsage",
+    "chat-message/ChatMessageUsage",
+    "chat-reply/ChatReplyUsage",
+    "chat-system-line/ChatSystemLineUsage"
+   ],
+   "tests": [
+    "example/tests/chat-timeline.test.tsx"
+   ]
+  },
+  "ChatDeliveryIndicator": {
+   "category": "聊天",
+   "pages": [
+    "chat-message"
+   ],
+   "examples": [
+    "chat-message/ChatMessageBubbles",
+    "chat-message/ChatMessageDelivery",
+    "chat-message/ChatMessageParts",
+    "chat-message/ChatMessageTimes",
+    "chat-message/ChatMessageUsage",
+    "chat-reply/ChatReplyUsage",
+    "chat-timeline/ChatTimelineUsage"
+   ],
+   "tests": [
+    "example/tests/chat-message.test.tsx"
+   ]
+  },
+  "ChatJumpToLatestButton": {
+   "category": "命令按钮",
+   "pages": [
+    "chat-timeline"
+   ],
+   "examples": [
+    "chat-timeline/ChatTimelineJump"
+   ],
+   "tests": [
+    "example/tests/chat-timeline.test.tsx"
+   ]
+  },
+  "ChatMessage": {
+   "category": "聊天",
+   "pages": [
+    "chat-message"
+   ],
+   "examples": [
+    "chat-message/ChatMessageArrival",
+    "chat-message/ChatMessageParts",
+    "chat-message/ChatMessageTimes",
+    "chat-message/ChatMessageUsage",
+    "chat-reply/ChatReplyComposer",
+    "chat-reply/ChatReplyUsage",
+    "chat-system-line/ChatSystemLineUsage",
+    "chat-timeline/ChatTimelineUsage"
+   ],
+   "tests": [
+    "example/tests/chat-message.test.tsx"
+   ]
+  },
+  "ChatReplyReference": {
+   "category": "行",
+   "pages": [
+    "chat-reply"
+   ],
+   "examples": [
+    "chat-reply/ChatReplyComposer",
+    "chat-reply/ChatReplyKinds",
+    "chat-reply/ChatReplyUsage",
+    "chat-message/ChatMessageUsage",
+    "composer/ComposerEditorUsage"
+   ],
+   "tests": [
+    "example/tests/chat-reply.test.tsx"
+   ]
+  },
+  "ChatSystemLine": {
+   "category": "聊天",
+   "pages": [
+    "chat-system-line"
+   ],
+   "examples": [
+    "chat-system-line/ChatSystemLineRecords",
+    "chat-system-line/ChatSystemLineUsage"
+   ],
+   "tests": [
+    "example/tests/chat-system-line.test.tsx"
+   ]
+  },
+  "ChatSystemPill": {
+   "category": "聊天",
+   "pages": [
+    "chat-timeline"
+   ],
+   "examples": [
+    "chat-timeline/ChatTimelineNotice"
+   ],
+   "tests": [
+    "example/tests/chat-timeline.test.tsx"
+   ]
+  },
+  "ChatTimelineSkeleton": {
+   "category": "聊天",
+   "pages": [
+    "chat-timeline"
+   ],
+   "examples": [
+    "chat-timeline/ChatTimelineLoading"
+   ],
+   "tests": [
+    "example/tests/chat-timeline.test.tsx"
+   ]
+  },
+  "ChatUnreadDivider": {
+   "category": "聊天",
+   "pages": [
+    "chat-timeline"
+   ],
+   "examples": [
+    "chat-timeline/ChatTimelineUsage"
+   ],
+   "tests": [
+    "example/tests/chat-timeline.test.tsx"
+   ]
+  },
+  "CheckBox": {
+   "category": "勾选开关",
+   "pages": [
+    "checkbox"
+   ],
+   "examples": [
+    "checkbox/CheckboxStates"
+   ],
+   "tests": [
+    "example/tests/checkbox.test.tsx"
+   ]
+  },
+  "CheckMark": {
+   "category": "部件",
+   "pages": [
+    "checkbox"
+   ],
+   "examples": [
+    "checkbox/CheckMarkUsage",
+    "list/ListSectionsChecked",
+    "list/ListSelectable"
+   ],
+   "tests": [
+    "example/tests/checkbox.test.tsx",
+    "example/tests/choice-on-tint.test.tsx"
+   ],
+   "with": "CheckBox"
+  },
+  "CheckRow": {
+   "category": "勾选开关",
+   "pages": [
+    "checkbox"
+   ],
+   "examples": [
+    "checkbox/CheckboxIndeterminate",
+    "checkbox/CheckboxRows",
+    "checkbox/CheckboxStates",
+    "checkbox/CheckboxUsage",
+    "scroll-area/ScrollAreaUsage"
+   ],
+   "tests": [
+    "example/tests/b10-regression.test.tsx",
+    "example/tests/checkbox.test.tsx"
+   ]
+  },
+  "Chevron": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionChevron",
+    "disclosure/DisclosureRowStates",
+    "disclosure/DisclosureRows"
+   ],
+   "tests": [
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "ChoiceChip": {
+   "category": "勾选开关",
+   "pages": [
+    "choice-chip"
+   ],
+   "examples": [
+    "choice-chip/ChoiceChipStates",
+    "choice-chip/ChoiceChipUsage"
+   ],
+   "tests": [
+    "example/tests/choice-chip.test.tsx"
+   ]
+  },
+  "ChoiceList": {
+   "category": "勾选开关",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ChoiceListStates",
+    "list/InlineChoices"
+   ],
+   "tests": [
+    "example/tests/list.test.tsx"
+   ]
+  },
+  "ColumnChart": {
+   "category": "图表",
+   "pages": [
+    "column-chart"
+   ],
+   "examples": [
+    "column-chart/ColumnChartDaily",
+    "column-chart/ColumnChartEmphasis",
+    "column-chart/ColumnChartUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds",
+    "segmented/TrafficReport"
+   ],
+   "tests": [
+    "example/tests/chart-bar-tip.test.ts",
+    "example/tests/chart-changes.test.tsx",
+    "example/tests/charts.test.tsx"
+   ]
+  },
+  "ColumnSettingsButton": {
+   "category": "触发器",
+   "pages": [
+    "table"
+   ],
+   "examples": [
+    "table/TableColumnSettings",
+    "table/TableComplete"
+   ],
+   "tests": [
+    "example/tests/column-settings-density.test.tsx",
+    "example/tests/column-settings-many.test.tsx",
+    "example/tests/column-settings.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "Combobox": {
+   "category": "触发器",
+   "pages": [
+    "combobox"
+   ],
+   "examples": [
+    "combobox/ComboboxAsync",
+    "popover/PopoverMenu"
+   ],
+   "tests": [
+    "example/tests/async-search.test.tsx",
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/first-key.test.tsx",
+    "example/tests/menu-current.test.tsx",
+    "example/tests/select.test.tsx",
+    "example/tests/table-row-swap.test.tsx"
+   ]
+  },
+  "ComboboxPopover": {
+   "category": "菜单",
+   "pages": [
+    "combobox"
+   ],
+   "examples": [
+    "combobox/ComboboxDisabled",
+    "combobox/ComboboxKeywords",
+    "combobox/ComboboxLoading",
+    "combobox/ComboboxTouchTrigger"
+   ],
+   "tests": [
+    "example/tests/async-search.test.tsx",
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/combobox-popover-remote.test.tsx",
+    "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/first-key.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "ComboChart": {
+   "category": "图表",
+   "pages": [
+    "combo-chart"
+   ],
+   "examples": [
+    "combo-chart/ComboCurrentUsage",
+    "combo-chart/ComboDualUsage",
+    "combo-chart/ComboReferenceUsage",
+    "combo-chart/ComboStackedUsage",
+    "charts/ChartsKinds",
+    "charts/ChartsSharedColors"
+   ],
+   "tests": [
+    "example/tests/chart-escape.test.tsx",
+    "example/tests/chart-hit.test.tsx",
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/chart-overlay.test.tsx",
+    "example/tests/chart-swap.test.tsx",
+    "example/tests/chart-switch.test.tsx",
+    "example/tests/combo-chart.test.tsx",
+    "example/tests/combo-current.test.tsx",
+    "example/tests/combo-geometry.test.ts"
+   ]
+  },
+  "CommandPalette": {
+   "category": "菜单",
+   "pages": [
+    "command-palette"
+   ],
+   "examples": [
+    "command-palette/CommandPaletteLoading",
+    "command-palette/CommandPaletteLong",
+    "command-palette/CommandPaletteQuery",
+    "command-palette/CommandPaletteUsage"
+   ],
+   "tests": [
+    "example/tests/command-palette.test.tsx",
+    "example/tests/leave-early.test.tsx",
+    "example/tests/menu-current.test.tsx"
+   ]
+  },
+  "CommandTrigger": {
+   "category": "触发器",
+   "pages": [
+    "command-palette"
+   ],
+   "examples": [
+    "command-palette/CommandPaletteLoading",
+    "command-palette/CommandPaletteLong",
+    "command-palette/CommandPaletteQuery",
+    "command-palette/CommandPaletteUsage",
+    "command-palette/CommandTriggerTable"
+   ],
+   "tests": [
+    "example/tests/command-palette.test.tsx"
+   ]
+  },
+  "ComposerFrame": {
+   "category": "输入",
+   "pages": [
+    "composer"
+   ],
+   "examples": [
+    "composer/ComposerDisabled",
+    "composer/ComposerEditorUsage",
+    "composer/ComposerInvalid",
+    "composer/ComposerStreaming",
+    "composer/ComposerUsage"
+   ],
+   "tests": [
+    "example/tests/chat-composer.test.tsx",
+    "example/tests/composer.test.tsx"
+   ]
+  },
+  "ConfirmPopover": {
+   "category": "浮层",
+   "pages": [
+    "popover"
+   ],
+   "examples": [
+    "popover/ConfirmPopoverDelete",
+    "popover/ConfirmPopoverRequest"
+   ],
+   "tests": [
+    "example/tests/busy-cancel.test.tsx",
+    "example/tests/confirm-async.test.tsx",
+    "example/tests/confirm-owner.test.tsx",
+    "example/tests/confirm-repeat.test.tsx",
+    "example/tests/row-actions.test.tsx"
+   ]
+  },
+  "ContentSwap": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionContentSwap",
+    "motion/MotionContentSwapBlur",
+    "motion/MotionContentSwapGlass"
+   ],
+   "tests": [
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "ContextMenuHost": {
+   "category": "菜单",
+   "pages": [
+    "dropdown-menu"
+   ],
+   "examples": [
+    "dropdown-menu/ContextMenuHostUsage"
+   ],
+   "tests": [
+    "example/tests/context-menu.test.tsx",
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/overlay-windows.test.tsx"
+   ]
+  },
+  "CopyButton": {
+   "category": "命令按钮",
+   "pages": [
+    "description-list"
+   ],
+   "examples": [
+    "description-list/CopyButtonUsage",
+    "description-list/CopyStates"
+   ],
+   "tests": [
+    "example/tests/description-list.test.tsx"
+   ]
+  },
+  "CopyText": {
+   "category": "命令按钮",
+   "pages": [
+    "description-list"
+   ],
+   "examples": [
+    "description-list/CopyStates",
+    "description-list/CopyTextUsage"
+   ],
+   "tests": [
+    "example/tests/description-list.test.tsx"
+   ]
+  },
+  "DateRangeEditor": {
+   "category": "日历",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterEditors"
+   ],
+   "tests": [
+    "example/tests/calendar.test.tsx",
+    "example/tests/filter-editors-direct.test.tsx",
+    "example/tests/filter-editors.test.tsx"
+   ]
+  },
+  "DescriptionItem": {
+   "category": "静态",
+   "pages": [
+    "description-list"
+   ],
+   "examples": [
+    "description-list/DescriptionListDensity",
+    "description-list/DescriptionListRich",
+    "description-list/DescriptionListSpread",
+    "description-list/DescriptionListTiles",
+    "description-list/DescriptionListUsage",
+    "drawer/DrawerLong"
+   ],
+   "tests": [
+    "example/tests/description-list.test.tsx"
+   ]
+  },
+  "DescriptionList": {
+   "category": "静态",
+   "pages": [
+    "description-list"
+   ],
+   "examples": [
+    "description-list/DescriptionListDensity",
+    "description-list/DescriptionListRich",
+    "description-list/DescriptionListSpread",
+    "description-list/DescriptionListTiles",
+    "description-list/DescriptionListUsage",
+    "drawer/DrawerLong"
+   ],
+   "tests": [
+    "example/tests/description-list.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "Dialog": {
+   "category": "浮层",
+   "pages": [
+    "dialog"
+   ],
+   "examples": [
+    "dialog/DialogConfirm",
+    "dialog/DialogForm",
+    "dialog/DialogLong",
+    "drawer/DrawerDismiss"
+   ],
+   "tests": [
+    "example/tests/cell-popups.test.tsx",
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/dialog.test.tsx",
+    "example/tests/fixed-text-escape.test.tsx",
+    "example/tests/leave-early.test.tsx",
+    "example/tests/small-gaps.test.tsx",
+    "example/tests/surface-dots.test.tsx"
+   ]
+  },
+  "DialogPanel": {
+   "category": "部件",
+   "pages": [
+    "dialog"
+   ],
+   "examples": [
+    "dialog/DialogWithPresence"
+   ],
+   "tests": [
+    "example/tests/dialog.test.tsx"
+   ],
+   "with": "Dialog"
+  },
+  "Disclosure": {
+   "category": "行",
+   "pages": [
+    "disclosure"
+   ],
+   "examples": [
+    "disclosure/DisclosureActions",
+    "disclosure/DisclosureContents",
+    "disclosure/DisclosureGroups",
+    "disclosure/DisclosureLongTitle",
+    "disclosure/DisclosureSection",
+    "disclosure/DisclosureSizes",
+    "disclosure/DisclosureSubtle",
+    "disclosure/DisclosureTable",
+    "disclosure/DisclosureUsage"
+   ],
+   "tests": [
+    "example/tests/disclosure.test.tsx"
+   ]
+  },
+  "DisclosureContent": {
+   "category": "部件",
+   "pages": [
+    "disclosure"
+   ],
+   "examples": [
+    "disclosure/DisclosureContents",
+    "disclosure/DisclosureGroups",
+    "disclosure/DisclosureLongTitle",
+    "disclosure/DisclosureSection",
+    "disclosure/DisclosureUsage"
+   ],
+   "tests": [
+    "example/tests/touch-alignment.test.tsx"
+   ],
+   "with": "DisclosureRow"
+  },
+  "DisclosureRow": {
+   "category": "行",
+   "pages": [
+    "disclosure"
+   ],
+   "examples": [
+    "disclosure/DisclosureRowStates",
+    "disclosure/DisclosureRows"
+   ],
+   "tests": [
+    "example/tests/disclosure.test.tsx"
+   ]
+  },
+  "Divider": {
+   "category": "静态",
+   "pages": [
+    "divider"
+   ],
+   "examples": [
+    "divider/DividerFixed",
+    "divider/DividerInCard",
+    "divider/DividerMeta",
+    "divider/DividerUsage",
+    "divider/DividerVertical"
+   ],
+   "tests": [
+    "example/tests/divider.test.tsx"
+   ]
+  },
+  "Dock": {
+   "category": "拖动",
+   "pages": [
+    "dock"
+   ],
+   "examples": [
+    "dock/DockSingle",
+    "dock/DockUsage"
+   ],
+   "tests": [
+    "example/tests/dock.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx"
+   ]
+  },
+  "DockDragPreview": {
+   "category": "部件",
+   "pages": [
+    "dock"
+   ],
+   "examples": [
+    "dock/DockParts",
+    "dock/DockUsage"
+   ],
+   "tests": [
+    "example/tests/dock.test.tsx"
+   ],
+   "with": "Dock"
+  },
+  "DockDropIndicator": {
+   "category": "部件",
+   "pages": [
+    "dock"
+   ],
+   "examples": [
+    "dock/DockParts"
+   ],
+   "tests": [
+    "example/tests/dock.test.tsx"
+   ],
+   "with": "Dock"
+  },
+  "DockIconTab": {
+   "category": "切换条",
+   "pages": [
+    "dock"
+   ],
+   "examples": [
+    "dock/DockParts",
+    "dock/DockSingle",
+    "dock/DockUsage"
+   ],
+   "tests": [
+    "example/tests/dock.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/tab-badge.test.tsx"
+   ]
+  },
+  "DockTabs": {
+   "category": "切换条",
+   "pages": [
+    "dock"
+   ],
+   "examples": [
+    "dock/DockTabsDemo"
+   ],
+   "tests": [
+    "example/tests/dock.test.tsx",
+    "example/tests/notice-dot.test.tsx",
+    "example/tests/tab-badge.test.tsx"
+   ]
+  },
+  "DonutChart": {
+   "category": "图表",
+   "pages": [
+    "donut-chart"
+   ],
+   "examples": [
+    "donut-chart/DonutPickUsage",
+    "donut-chart/DonutUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds",
+    "charts/ChartsSharedColors"
+   ],
+   "tests": [
+    "example/tests/chart-changes.test.tsx",
+    "example/tests/chart-escape.test.tsx",
+    "example/tests/chart-hit.test.tsx",
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/chart-list.test.tsx",
+    "example/tests/chart-overlay.test.tsx",
+    "example/tests/chart-refresh.test.tsx",
+    "example/tests/chart-ring.test.ts",
+    "example/tests/chart-rules.test.tsx",
+    "example/tests/chart-switch.test.tsx",
+    "example/tests/chart-touch.test.tsx",
+    "example/tests/donut-chart.test.tsx",
+    "example/tests/legend-press.test.tsx",
+    "example/tests/line-charts.test.tsx",
+    "example/tests/narrow-yield.test.tsx"
+   ]
+  },
+  "Drawer": {
+   "category": "浮层",
+   "pages": [
+    "drawer"
+   ],
+   "examples": [
+    "drawer/DrawerDismiss",
+    "drawer/DrawerLong",
+    "drawer/DrawerNarrow",
+    "drawer/DrawerStack",
+    "drawer/DrawerUsage",
+    "drawer/DrawerWidth",
+    "form-pane/FormDrawerUsage"
+   ],
+   "tests": [
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/drawer.test.tsx",
+    "example/tests/fixed-text-escape.test.tsx"
+   ]
+  },
+  "DrawerHeader": {
+   "category": "部件",
+   "pages": [
+    "drawer"
+   ],
+   "examples": [
+    "drawer/DrawerDismiss",
+    "drawer/DrawerLong",
+    "drawer/DrawerNarrow",
+    "drawer/DrawerStack",
+    "drawer/DrawerUsage",
+    "drawer/DrawerWidth",
+    "form-pane/FormDrawerUsage"
+   ],
+   "tests": [
+    "example/tests/drawer.test.tsx"
+   ],
+   "with": "Drawer"
+  },
+  "DropdownMenu": {
+   "category": "菜单",
+   "pages": [
+    "dropdown-menu"
+   ],
+   "examples": [
+    "dropdown-menu/DropdownMenuConditional",
+    "dropdown-menu/DropdownMenuEntries",
+    "dropdown-menu/DropdownMenuHover",
+    "dropdown-menu/DropdownMenuLong",
+    "dropdown-menu/DropdownMenuReason",
+    "dropdown-menu/DropdownMenuSubmenu",
+    "dropdown-menu/DropdownMenuUsage",
+    "dropdown-menu/DropdownMenuValue",
+    "card/CardPressable",
+    "dock/DockUsage"
+   ],
+   "tests": [
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/dropdown-menu.test.tsx",
+    "example/tests/first-key.test.tsx",
+    "example/tests/menu-current.test.tsx",
+    "example/tests/menu-detail-tip.test.tsx",
+    "example/tests/menu-detail.test.tsx",
+    "example/tests/menu-leaf.test.tsx",
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/menu-rows.test.tsx",
+    "example/tests/tab-badge-fit.test.tsx"
+   ]
+  },
+  "EmptyState": {
+   "category": "静态",
+   "pages": [
+    "empty-state"
+   ],
+   "examples": [
+    "empty-state/EmptyStateArt",
+    "empty-state/EmptyStateError",
+    "empty-state/EmptyStateFiltered",
+    "empty-state/EmptyStateIllustration",
+    "empty-state/EmptyStateSmall",
+    "empty-state/EmptyStateTable",
+    "empty-state/EmptyStateUsage",
+    "table/TableStates",
+    "timeline/TimelineFewItems"
+   ],
+   "tests": [
+    "example/tests/feedback.test.tsx"
+   ]
+  },
+  "Enter": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionEnter"
+   ],
+   "tests": [
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "Field": {
+   "category": "容器",
+   "pages": [
+    "field"
+   ],
+   "examples": [
+    "field/FieldAction",
+    "field/FieldHorizontal",
+    "field/FieldNarrow",
+    "field/FieldSettingRow",
+    "field/FieldUsage",
+    "field/FieldVertical",
+    "field/FormActionsExample",
+    "field/FormActionsPlain",
+    "button/ReplyEditor",
+    "cascader/CascaderStates",
+    "cascader/CascaderTouchStates",
+    "combobox/ComboboxDisabled"
+   ],
+   "tests": [
+    "example/tests/field.test.tsx",
+    "example/tests/touch-form-row.test.tsx"
+   ]
+  },
+  "FilterBar": {
+   "category": "容器",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterBarCollapsed",
+    "filter/FilterBarOverflow",
+    "filter/FilterBarStates",
+    "filter/FilterBarUsage",
+    "table/TablePaged"
+   ],
+   "tests": [
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/filter-bar.test.tsx",
+    "example/tests/filter-editors-direct.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "FilterChip": {
+   "category": "触发器",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterChipCompact"
+   ],
+   "tests": [
+    "example/tests/filter-chip.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "FixedTextField": {
+   "category": "输入",
+   "pages": [
+    "fixed-text-field"
+   ],
+   "examples": [
+    "fixed-text-field/FixedTextFieldLong",
+    "fixed-text-field/FixedTextFieldSizes",
+    "fixed-text-field/FixedTextFieldStates",
+    "fixed-text-field/FixedTextFieldTable",
+    "fixed-text-field/FixedTextFieldUsage"
+   ],
+   "tests": [
+    "example/tests/fixed-text-disable.test.tsx",
+    "example/tests/fixed-text-escape.test.tsx",
+    "example/tests/fixed-text-field.test.tsx",
+    "example/tests/fixed-text-queue.test.tsx"
+   ]
+  },
+  "FloatingLayer": {
+   "category": "部件",
+   "pages": [
+    "popover"
+   ],
+   "examples": [
+    "popover/FloatingAnchor",
+    "popover/FloatingCompact",
+    "popover/FloatingDocked",
+    "popover/FloatingPanel"
+   ],
+   "tests": [
+    "example/tests/popover.test.tsx"
+   ],
+   "with": "Popover"
+  },
+  "FocusRegion": {
+   "category": "容器",
+   "pages": [
+    "sidebar"
+   ],
+   "examples": [
+    "sidebar/SidebarFocusRegions"
+   ],
+   "tests": [
+    "example/tests/focus-region.test.tsx",
+    "example/tests/keyboard-page.test.tsx"
+   ]
+  },
+  "FormActions": {
+   "category": "静态",
+   "pages": [
+    "field"
+   ],
+   "examples": [
+    "field/FormActionsExample",
+    "field/FormActionsPlain",
+    "field/FormActionsTable",
+    "form-pane/FormDrawerUsage",
+    "form-pane/FormPageUsage",
+    "form-pane/FormPaneNarrow",
+    "select/InviteCard"
+   ],
+   "tests": [
+    "example/tests/field.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "FormGroup": {
+   "category": "容器",
+   "pages": [
+    "form-group"
+   ],
+   "examples": [
+    "form-group/FormGroupContent",
+    "form-group/FormGroupLayout",
+    "form-group/FormGroupNarrow",
+    "form-group/FormGroupUsage"
+   ],
+   "tests": [
+    "example/tests/form-group.test.tsx"
+   ]
+  },
+  "FormPane": {
+   "category": "容器",
+   "pages": [
+    "form-pane"
+   ],
+   "examples": [
+    "form-pane/FormDrawerUsage",
+    "form-pane/FormPageUsage",
+    "form-pane/FormPaneNarrow"
+   ],
+   "tests": [
+    "example/tests/form-pane.test.tsx"
+   ]
+  },
+  "FormRow": {
+   "category": "容器",
+   "pages": [
+    "form-group"
+   ],
+   "examples": [
+    "form-group/FormGroupContent",
+    "form-group/FormGroupLayout",
+    "form-group/FormGroupNarrow",
+    "form-group/FormGroupUsage"
+   ],
+   "tests": [
+    "example/tests/form-group.test.tsx",
+    "example/tests/touch-form-row.test.tsx"
+   ]
+  },
+  "GrowMenu": {
+   "category": "菜单",
+   "pages": [
+    "grow-menu"
+   ],
+   "examples": [
+    "grow-menu/GrowMenuCollapsed",
+    "grow-menu/GrowMenuTriggerUsage",
+    "grow-menu/GrowMenuUsage"
+   ],
+   "tests": [
+    "example/tests/grow-menu.test.tsx",
+    "example/tests/menu-detail.test.tsx",
+    "example/tests/menu-leaf.test.tsx",
+    "example/tests/menu-reason.test.tsx"
+   ]
+  },
+  "GrowMenuFooter": {
+   "category": "菜单",
+   "pages": [
+    "grow-menu"
+   ],
+   "examples": [
+    "grow-menu/GrowMenuCollapsed",
+    "grow-menu/GrowMenuUsage"
+   ],
+   "tests": [
+    "example/tests/grow-menu.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx"
+   ]
+  },
+  "GrowMenuTrigger": {
+   "category": "触发器",
+   "pages": [
+    "grow-menu"
+   ],
+   "examples": [
+    "grow-menu/GrowMenuTriggerTable",
+    "grow-menu/GrowMenuTriggerUsage"
+   ],
+   "tests": [
+    "example/tests/grow-menu-trigger.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx"
+   ]
+  },
+  "HelpTip": {
+   "category": "命令按钮",
+   "pages": [
+    "tooltip"
+   ],
+   "examples": [
+    "tooltip/TooltipHelpTip"
+   ],
+   "tests": [
+    "example/tests/tooltip.test.tsx"
+   ]
+  },
+  "Highlight": {
+   "category": "静态",
+   "pages": [
+    "highlight"
+   ],
+   "examples": [
+    "highlight/HighlightLines",
+    "highlight/HighlightMatches",
+    "highlight/HighlightSearch",
+    "highlight/HighlightTitle",
+    "highlight/HighlightTruncate",
+    "highlight/HighlightUsage",
+    "combobox/ComboboxAsync"
+   ],
+   "tests": [
+    "example/tests/highlight.test.tsx"
+   ]
+  },
+  "HoverPreview": {
+   "category": "浮层",
+   "pages": [
+    "popover"
+   ],
+   "examples": [
+    "popover/HoverPreviewUsage"
+   ],
+   "tests": [
+    "example/tests/popover.test.tsx"
+   ]
+  },
+  "Icon": {
+   "category": "静态",
+   "pages": [
+    "icon"
+   ],
+   "examples": [
+    "icon/IconBadges",
+    "icon/IconCatalog",
+    "icon/IconColors",
+    "icon/IconSizes",
+    "icon/IconUsage",
+    "ai-mark/AiMarkChat",
+    "badge/BadgeRing",
+    "button/ButtonCustomIcon",
+    "card/CardPressable",
+    "card/CardSectionHeader",
+    "chat-message/ChatMessageBubbles",
+    "chat-message/ChatMessageParts"
+   ],
+   "tests": [
+    "example/tests/icon.test.tsx"
+   ]
+  },
+  "IconBadge": {
+   "category": "静态",
+   "pages": [
+    "icon"
+   ],
+   "examples": [
+    "icon/IconBadges",
+    "list/ListCompound",
+    "list/ListTable"
+   ],
+   "tests": [
+    "example/tests/icon.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "IconButton": {
+   "category": "命令按钮",
+   "pages": [
+    "icon-button"
+   ],
+   "examples": [
+    "icon-button/IconButtonCustomIcon",
+    "icon-button/IconButtonShortcut",
+    "icon-button/IconButtonSizes",
+    "icon-button/IconButtonStates",
+    "icon-button/IconButtonSurfaces",
+    "icon-button/IconButtonTable",
+    "icon-button/IconButtonUsage",
+    "icon-button/IconButtonVariants",
+    "ai-mark/AiMarkInButtons",
+    "call-panel-header/CallPanelHeaderExample",
+    "call-panel-header/CallPanelHeaderText",
+    "card/CardPressable"
+   ],
+   "tests": [
+    "example/tests/ai-mark.test.tsx",
+    "example/tests/icon-button.test.tsx",
+    "example/tests/notice-dot.test.tsx"
+   ]
+  },
+  "InlineAction": {
+   "category": "命令按钮",
+   "pages": [
+    "inline-action"
+   ],
+   "examples": [
+    "inline-action/InlineActionTones",
+    "inline-action/InlineActionUsage",
+    "avatar/AvatarSharedHover"
+   ],
+   "tests": [
+    "example/tests/inline-action.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "InlineLink": {
+   "category": "链接",
+   "pages": [
+    "inline-action"
+   ],
+   "examples": [
+    "inline-action/InlineLinkTones",
+    "inline-action/InlineLinkUsage"
+   ],
+   "tests": [
+    "example/tests/inline-action.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "Kbd": {
+   "category": "静态",
+   "pages": [
+    "kbd"
+   ],
+   "examples": [
+    "kbd/KbdBare",
+    "kbd/KbdInline",
+    "kbd/KbdKeys",
+    "kbd/KbdLong",
+    "kbd/KbdSurfaces",
+    "kbd/KbdUsage"
+   ],
+   "tests": [
+    "example/tests/prop-aliases.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "KeywordSearch": {
+   "category": "触发器",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/KeywordSearchUsage",
+    "search-field/SearchFieldKeyword"
+   ],
+   "tests": [
+    "example/ui.test.tsx"
+   ]
+  },
+  "LanguagePicker": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/LanguagePickerExample",
+    "radio/PickersDisabled"
+   ],
+   "tests": [
+    "example/tests/radio.test.tsx"
+   ]
+  },
+  "LineChart": {
+   "category": "图表",
+   "pages": [
+    "line-chart"
+   ],
+   "examples": [
+    "line-chart/LineChartCompare",
+    "line-chart/LineChartUsage",
+    "chart-frame/ChartFrameUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds"
+   ],
+   "tests": [
+    "example/tests/chart-changes.test.tsx",
+    "example/tests/line-charts.test.tsx"
+   ]
+  },
+  "LinkedText": {
+   "category": "链接",
+   "pages": [
+    "inline-action"
+   ],
+   "examples": [
+    "inline-action/InlineLinkUsage"
+   ],
+   "tests": [
+    "example/tests/inline-action.test.tsx"
+   ]
+  },
+  "ListActionRow": {
+   "category": "行",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListActionRows",
+    "list/ListTable"
+   ],
+   "tests": [
+    "example/tests/list.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "ListBox": {
+   "category": "容器",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListActionRows",
+    "list/ListCompound",
+    "list/ListDisabledCompound",
+    "list/ListFixedHeight",
+    "list/ListManage",
+    "list/ListPreviewInbox",
+    "list/ListSelectable",
+    "list/ListSelectedCurrent",
+    "list/ListTable",
+    "list/ListTwoLine",
+    "list/ListUsage"
+   ],
+   "tests": [
+    "example/tests/list.test.tsx"
+   ]
+  },
+  "ListPreview": {
+   "category": "行",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListCompound",
+    "list/ListPreviewInbox",
+    "list/ListSections",
+    "list/ListSectionsChecked",
+    "list/ListTable"
+   ],
+   "tests": [
+    "example/tests/list.test.tsx"
+   ]
+  },
+  "ListRow": {
+   "category": "行",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListCompound",
+    "list/ListDisabledCompound",
+    "list/ListFixedHeight",
+    "list/ListFlush",
+    "list/ListManage",
+    "list/ListPreviewInbox",
+    "list/ListSelectable",
+    "list/ListSelectedCurrent",
+    "list/ListTable",
+    "list/ListTwoLine",
+    "list/ListUsage",
+    "motion/MotionSwap"
+   ],
+   "tests": [
+    "example/tests/choice-on-tint.test.tsx",
+    "example/tests/list.test.tsx",
+    "example/tests/pointer-current.test.tsx",
+    "example/tests/press-block.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/surface-dots.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "LoadMore": {
+   "category": "命令按钮",
+   "pages": [
+    "empty-state"
+   ],
+   "examples": [
+    "empty-state/EmptyStateTable",
+    "empty-state/LoadMoreExample",
+    "list/ListSections"
+   ],
+   "tests": [
+    "example/tests/feedback.test.tsx"
+   ]
+  },
+  "LongPressMenu": {
+   "category": "菜单",
+   "pages": [
+    "dropdown-menu"
+   ],
+   "examples": [
+    "dropdown-menu/DropdownMenuLong",
+    "dropdown-menu/DropdownMenuLongPress",
+    "chat-message/ChatMessageUsage",
+    "chat-system-line/ChatSystemLineUsage"
+   ],
+   "tests": [
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/menu-rows.test.tsx",
+    "example/tests/touch-menu.test.tsx"
+   ]
+  },
+  "MediaButton": {
+   "category": "图片",
+   "pages": [
+    "media-button"
+   ],
+   "examples": [
+    "media-button/MediaButtonRetry",
+    "media-button/MediaButtonStates",
+    "media-button/MediaButtonStrip",
+    "media-button/MediaButtonTable",
+    "media-button/MediaButtonUsage",
+    "chat-message/ChatMessageBubbles",
+    "media-viewer/MediaViewerLoading",
+    "media-viewer/MediaViewerUsage",
+    "media-viewer/MediaViewerVideo"
+   ],
+   "tests": [
+    "example/tests/busy-cancel.test.tsx",
+    "example/tests/media-button.test.tsx",
+    "example/tests/prop-aliases.test.tsx"
+   ]
+  },
+  "MediaViewer": {
+   "category": "图片",
+   "pages": [
+    "media-viewer"
+   ],
+   "examples": [
+    "media-viewer/MediaViewerFailed",
+    "media-viewer/MediaViewerLoading",
+    "media-viewer/MediaViewerUsage",
+    "media-viewer/MediaViewerVideo"
+   ],
+   "tests": [
+    "example/tests/leave-early.test.tsx",
+    "example/tests/media-viewer.test.tsx"
+   ]
+  },
+  "MenuContent": {
+   "category": "菜单",
+   "pages": [
+    "dropdown-menu"
+   ],
+   "examples": [
+    "dropdown-menu/DropdownMenuLong",
+    "dropdown-menu/MenuContentCheckable",
+    "dropdown-menu/MenuContentUsage",
+    "dropdown-menu/MenuContentValue"
+   ],
+   "tests": [
+    "example/tests/menu-content.test.tsx",
+    "example/tests/menu-rows.test.tsx"
+   ]
+  },
+  "MenuMark": {
+   "category": "部件",
+   "pages": [
+    "grow-menu"
+   ],
+   "examples": [
+    "grow-menu/MenuMarkTable"
+   ],
+   "tests": [
+    "example/tests/grow-menu.test.tsx"
+   ],
+   "with": "GrowMenu"
+  },
+  "MultiEditor": {
+   "category": "菜单",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterEditors"
+   ],
+   "tests": [
+    "example/tests/filter-editors.test.tsx"
+   ]
+  },
+  "OverlayScope": {
+   "category": "部件",
+   "pages": [
+    "dialog"
+   ],
+   "examples": [
+    "dropdown-menu/ContextMenuHostUsage",
+    "toast/ToastHostUsage"
+   ],
+   "tests": [
+    "example/tests/overlay-windows.test.tsx"
+   ],
+   "with": "Dialog"
+  },
+  "PageIntro": {
+   "category": "静态",
+   "pages": [
+    "pane-header"
+   ],
+   "examples": [
+    "pane-header/PageIntroUsage"
+   ],
+   "tests": [
+    "example/tests/page-intro.test.tsx"
+   ]
+  },
+  "Pager": {
+   "category": "切换条",
+   "pages": [
+    "table"
+   ],
+   "examples": [
+    "table/PagerVariants"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "PaneHeader": {
+   "category": "静态",
+   "pages": [
+    "pane-header"
+   ],
+   "examples": [
+    "pane-header/PaneHeaderBack",
+    "pane-header/PaneHeaderCustom",
+    "pane-header/PaneHeaderPanel",
+    "pane-header/PaneHeaderTable",
+    "pane-header/PaneHeaderTitleSelect",
+    "pane-header/PaneHeaderUsage",
+    "pane-header/PaneStackUsage",
+    "popover/PopoverCard",
+    "separator-dot/SeparatedTextProps"
+   ],
+   "tests": [
+    "example/tests/narrow-yield.test.tsx",
+    "example/tests/pane-header.test.tsx"
+   ]
+  },
+  "PanelLoading": {
+   "category": "静态",
+   "pages": [
+    "empty-state"
+   ],
+   "examples": [
+    "empty-state/PanelLoadingExample",
+    "empty-state/PanelLoadingShapes"
+   ],
+   "tests": [
+    "example/tests/feedback.test.tsx"
+   ]
+  },
+  "PaneStack": {
+   "category": "容器",
+   "pages": [
+    "pane-header"
+   ],
+   "examples": [
+    "pane-header/PaneHeaderTable",
+    "pane-header/PaneStackUsage"
+   ],
+   "tests": [
+    "example/tests/pane-header.test.tsx",
+    "example/tests/surface-dots.test.tsx"
+   ]
+  },
+  "Pill": {
+   "category": "静态",
+   "pages": [
+    "presence"
+   ],
+   "examples": [
+    "presence/PresenceInverse",
+    "presence/PresencePills",
+    "presence/PresenceUsage",
+    "separator-dot/SeparatedTextLeading"
+   ],
+   "tests": [
+    "example/tests/presence.test.tsx"
+   ]
+  },
+  "PopLayer": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionPopLayer"
+   ],
+   "tests": [
+    "example/tests/leave-early.test.tsx",
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "Popover": {
+   "category": "浮层",
+   "pages": [
+    "popover"
+   ],
+   "examples": [
+    "popover/PopoverCard",
+    "popover/PopoverControlled",
+    "popover/PopoverFocusInside",
+    "popover/PopoverMenu",
+    "popover/PopoverObscured",
+    "popover/PopoverScroll",
+    "popover/PopoverUsage",
+    "card/CardPressStates",
+    "combobox/ComboboxAsync",
+    "dropdown-menu/DropdownMenuLong",
+    "dropdown-menu/MenuContentCheckable",
+    "dropdown-menu/MenuContentUsage"
+   ],
+   "tests": [
+    "example/tests/busy-cancel.test.tsx",
+    "example/tests/cell-popups.test.tsx",
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/fixed-text-escape.test.tsx",
+    "example/tests/popover.test.tsx",
+    "example/tests/pressable-card.test.tsx"
+   ]
+  },
+  "Presence": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionPopLayer",
+    "motion/MotionPresence",
+    "dialog/DialogWithPresence",
+    "drawer/DrawerDismiss",
+    "drawer/DrawerLong",
+    "drawer/DrawerNarrow",
+    "drawer/DrawerStack",
+    "drawer/DrawerUsage",
+    "drawer/DrawerWidth",
+    "form-pane/FormDrawerUsage",
+    "popover/FloatingAnchor",
+    "popover/FloatingCompact"
+   ],
+   "tests": [
+    "example/tests/leave-early.test.tsx",
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "PresenceDot": {
+   "category": "静态",
+   "pages": [
+    "presence"
+   ],
+   "examples": [
+    "presence/PresenceDots",
+    "presence/PresenceOnAvatar",
+    "presence/PresenceUsage",
+    "avatar/AvatarShapes",
+    "avatar/AvatarWithPresence",
+    "dropdown-menu/DropdownMenuValue",
+    "grow-menu/GrowMenuTriggerTable",
+    "grow-menu/GrowMenuTriggerUsage",
+    "sidebar-status-entry/SidebarStatusEntryCollapsed",
+    "sidebar-status-entry/SidebarStatusEntryTable",
+    "sidebar-status-entry/SidebarStatusEntryUsage",
+    "sidebar/SidebarAccountMenu"
+   ],
+   "tests": [
+    "example/tests/presence.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/surface-dots.test.tsx"
+   ]
+  },
+  "Progress": {
+   "category": "静态",
+   "pages": [
+    "progress"
+   ],
+   "examples": [
+    "progress/ProgressIndeterminate",
+    "progress/ProgressSizes",
+    "progress/ProgressUsage"
+   ],
+   "tests": [
+    "example/tests/progress.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "ProgressRing": {
+   "category": "图表",
+   "pages": [
+    "progress-ring"
+   ],
+   "examples": [
+    "progress-ring/ProgressRingTones",
+    "progress-ring/ProgressRingUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds"
+   ],
+   "tests": [
+    "example/tests/line-charts.test.tsx"
+   ]
+  },
+  "QueryTable": {
+   "category": "行",
+   "pages": [
+    "table"
+   ],
+   "examples": [
+    "table/TableAutoFit",
+    "table/TableColumnSettings",
+    "table/TableComplete",
+    "table/TableExpanded",
+    "table/TableFooter",
+    "table/TableLoadMore",
+    "table/TablePaged",
+    "table/TableRowActions",
+    "table/TableRowConfirm",
+    "table/TableRowReason",
+    "table/TableStates",
+    "table/TableUsage"
+   ],
+   "tests": [
+    "example/tests/b10-regression.test.tsx",
+    "example/tests/cell-popups.test.tsx",
+    "example/tests/moving-rows.test.tsx",
+    "example/tests/press-block.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/row-actions-lane.test.tsx",
+    "example/tests/row-more-menu.test.tsx",
+    "example/tests/table-edge.test.tsx",
+    "example/tests/table-row-swap.test.tsx",
+    "example/tests/table-skeleton.test.tsx",
+    "example/tests/table-tab.test.tsx",
+    "example/tests/table.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "RadioGroup": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/RadioRows",
+    "radio/RadioTable",
+    "radio/RadioUsage",
+    "radio/RadioWithDescription"
+   ],
+   "tests": [
+    "example/tests/radio.test.tsx"
+   ]
+  },
+  "RadioMark": {
+   "category": "部件",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/RadioMarkOnly"
+   ],
+   "tests": [
+    "example/tests/radio.test.tsx"
+   ],
+   "with": "RadioRow"
+  },
+  "RadioRow": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/RadioRows",
+    "radio/RadioTable",
+    "radio/RadioUsage",
+    "radio/RadioWithDescription"
+   ],
+   "tests": [
+    "example/tests/b10-regression.test.tsx",
+    "example/tests/radio.test.tsx"
+   ]
+  },
+  "RangeEditor": {
+   "category": "输入",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterEditors"
+   ],
+   "tests": [
+    "example/tests/filter-editors-direct.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "RatioBar": {
+   "category": "图表",
+   "pages": [
+    "progress"
+   ],
+   "examples": [
+    "progress/RatioReading",
+    "progress/RatioTable"
+   ],
+   "tests": [
+    "example/tests/progress.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "RecordDisclosure": {
+   "category": "行",
+   "pages": [
+    "record-disclosure"
+   ],
+   "examples": [
+    "record-disclosure/RecordDisclosurePending",
+    "record-disclosure/RecordDisclosureUsage"
+   ],
+   "tests": [
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/record-disclosure.test.tsx",
+    "example/tests/touch-record-disclosure.test.tsx"
+   ]
+  },
+  "RetryRow": {
+   "category": "命令按钮",
+   "pages": [
+    "empty-state"
+   ],
+   "examples": [
+    "empty-state/EmptyStateTable",
+    "empty-state/RetryRowExample"
+   ],
+   "tests": [
+    "example/tests/feedback.test.tsx"
+   ]
+  },
+  "Reveal": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionReveal"
+   ],
+   "tests": [
+    "example/tests/reveal.test.tsx"
+   ]
+  },
+  "RevealableValue": {
+   "category": "命令按钮",
+   "pages": [
+    "description-list"
+   ],
+   "examples": [
+    "description-list/RevealableContact",
+    "description-list/RevealableStates"
+   ],
+   "tests": [
+    "example/tests/description-list.test.tsx"
+   ]
+  },
+  "RowActionsCell": {
+   "category": "部件",
+   "pages": [
+    "table"
+   ],
+   "examples": [],
+   "tests": [
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/row-actions-busy.test.tsx",
+    "example/tests/row-confirm-identity.test.tsx",
+    "example/tests/row-confirm-keyboard.test.tsx",
+    "example/tests/row-confirm.test.tsx",
+    "example/tests/row-more-menu.test.tsx",
+    "example/tests/table.test.tsx",
+    "example/ui.test.tsx"
+   ],
+   "with": "QueryTable"
+  },
+  "ScrollArea": {
+   "category": "静态",
+   "pages": [
+    "scroll-area"
+   ],
+   "examples": [
+    "scroll-area/ScrollAreaEdges",
+    "scroll-area/ScrollAreaHorizontal",
+    "scroll-area/ScrollAreaOnScroll",
+    "scroll-area/ScrollAreaPlain",
+    "scroll-area/ScrollAreaUsage",
+    "drawer/DrawerLong",
+    "popover/PopoverScroll"
+   ],
+   "tests": [
+    "example/tests/cell-popups.test.tsx",
+    "example/tests/scroll-area.test.tsx"
+   ]
+  },
+  "SearchField": {
+   "category": "输入",
+   "pages": [
+    "search-field"
+   ],
+   "examples": [
+    "search-field/SearchFieldArrow",
+    "search-field/SearchFieldCommit",
+    "search-field/SearchFieldFilled",
+    "search-field/SearchFieldSizes",
+    "search-field/SearchFieldStates",
+    "search-field/SearchFieldUsage",
+    "highlight/HighlightSearch",
+    "kbd/KbdBare",
+    "pane-header/PaneHeaderCustom"
+   ],
+   "tests": [
+    "example/tests/search-field.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "SectionHeader": {
+   "category": "静态",
+   "pages": [
+    "card"
+   ],
+   "examples": [
+    "card/CardSectionHeader",
+    "card/CardSizes",
+    "card/CardTile",
+    "card/CardUsage",
+    "card/SectionHeaderTable",
+    "button/ReplyEditor",
+    "divider/DividerInCard",
+    "segmented/TrafficReport",
+    "select/InviteCard"
+   ],
+   "tests": [
+    "example/tests/card.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "SectionList": {
+   "category": "容器",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListSections",
+    "list/ListSectionsChecked"
+   ],
+   "tests": [
+    "example/tests/cell-popups.test.tsx",
+    "example/tests/moving-rows.test.tsx",
+    "example/tests/pointer-current.test.tsx",
+    "example/tests/row-actions-lane.test.tsx",
+    "example/tests/section-list.test.tsx"
+   ]
+  },
+  "SegmentBar": {
+   "category": "图表",
+   "pages": [
+    "progress"
+   ],
+   "examples": [
+    "progress/SegmentComposition",
+    "progress/SegmentStates"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/segment-bar.test.tsx"
+   ]
+  },
+  "Segmented": {
+   "category": "切换条",
+   "pages": [
+    "segmented"
+   ],
+   "examples": [
+    "segmented/SegmentedCounts",
+    "segmented/SegmentedCrowded",
+    "segmented/SegmentedDisabled",
+    "segmented/SegmentedDropCounts",
+    "segmented/SegmentedErrors",
+    "segmented/SegmentedFill",
+    "segmented/SegmentedIcons",
+    "segmented/SegmentedOptionDisabled",
+    "segmented/SegmentedSizes",
+    "segmented/SegmentedTable",
+    "segmented/SegmentedUsage",
+    "segmented/TrafficReport"
+   ],
+   "tests": [
+    "example/tests/segmented-options.test.tsx",
+    "example/tests/segmented.test.tsx",
+    "example/tests/tab-focus.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "SelectionBar": {
+   "category": "部件",
+   "pages": [
+    "table"
+   ],
+   "examples": [],
+   "tests": [
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/row-actions-busy.test.tsx",
+    "example/tests/row-confirm-identity.test.tsx",
+    "example/tests/row-confirm.test.tsx",
+    "example/ui.test.tsx"
+   ],
+   "with": "QueryTable"
+  },
+  "SelectMenu": {
+   "category": "菜单",
+   "pages": [
+    "select",
+    "combobox"
+   ],
+   "examples": [
+    "combobox/ComboboxDisabled",
+    "combobox/ComboboxNoSearch",
+    "combobox/ComboboxUsage",
+    "select/InviteCard",
+    "select/SelectOptions",
+    "select/SelectPrefix",
+    "select/SelectSizes",
+    "select/SelectTones",
+    "select/SelectUsage",
+    "form-group/FormGroupUsage",
+    "segmented/TrafficReport"
+   ],
+   "tests": [
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/first-key.test.tsx",
+    "example/tests/select.test.tsx"
+   ]
+  },
+  "SelectTrigger": {
+   "category": "触发器",
+   "pages": [
+    "select"
+   ],
+   "examples": [
+    "select/InviteCard",
+    "select/SelectOptions",
+    "select/SelectPanel",
+    "select/SelectPrefix",
+    "select/SelectSizes",
+    "select/SelectStates",
+    "select/SelectTable",
+    "select/SelectTones",
+    "select/SelectUsage",
+    "combobox/ComboboxAsync",
+    "combobox/ComboboxDisabled",
+    "combobox/ComboboxKeywords"
+   ],
+   "tests": [
+    "example/tests/select.test.tsx",
+    "example/tests/touch-states.test.tsx"
+   ]
+  },
+  "SeparatedText": {
+   "category": "静态",
+   "pages": [
+    "separator-dot"
+   ],
+   "examples": [
+    "separator-dot/SeparatedTextLeading",
+    "separator-dot/SeparatedTextParts",
+    "separator-dot/SeparatedTextSizes",
+    "separator-dot/SeparatedTextTruncate",
+    "separator-dot/SeparatedTextUsage",
+    "bar-list/BarListUsage",
+    "card/CardSizes",
+    "card/CardTile",
+    "column-chart/ColumnChartDaily",
+    "column-chart/ColumnChartEmphasis",
+    "column-chart/ColumnChartUsage",
+    "command-palette/CommandPaletteQuery"
+   ],
+   "tests": [
+    "example/tests/separator-dot.test.tsx"
+   ]
+  },
+  "SeparatorDot": {
+   "category": "静态",
+   "pages": [
+    "separator-dot"
+   ],
+   "examples": [
+    "separator-dot/SeparatedTextParts"
+   ],
+   "tests": [
+    "example/tests/separator-dot.test.tsx"
+   ]
+  },
+  "Shimmer": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionShimmer",
+    "motion/MotionShimmerEdge"
+   ],
+   "tests": [
+    "example/tests/motion.test.tsx",
+    "example/tests/shimmer-text.test.tsx"
+   ]
+  },
+  "ShimmerText": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionShimmerText"
+   ],
+   "tests": [
+    "example/tests/shimmer-text.test.tsx"
+   ]
+  },
+  "Sidebar": {
+   "category": "容器",
+   "pages": [
+    "sidebar"
+   ],
+   "examples": [
+    "sidebar/SidebarAccountMenu",
+    "sidebar/SidebarCollapsible",
+    "sidebar/SidebarFocusRegions",
+    "sidebar/SidebarGroups",
+    "sidebar/SidebarHidden",
+    "sidebar/SidebarItemTable",
+    "sidebar/SidebarNested",
+    "sidebar/SidebarRail",
+    "sidebar/SidebarResultLabel",
+    "sidebar/SidebarTextRows",
+    "sidebar/SidebarUsage",
+    "sidebar-status-entry/SidebarStatusEntryTable"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/surface-dots.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "SidebarAccount": {
+   "category": "行",
+   "pages": [
+    "sidebar"
+   ],
+   "examples": [
+    "sidebar/SidebarAccountMenu"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/sidebar-account.test.tsx"
+   ]
+  },
+  "SidebarGroup": {
+   "category": "行",
+   "pages": [
+    "sidebar"
+   ],
+   "examples": [
+    "sidebar/SidebarCollapsible",
+    "sidebar/SidebarFocusRegions",
+    "sidebar/SidebarGroups",
+    "sidebar/SidebarHidden",
+    "sidebar/SidebarItemTable",
+    "sidebar/SidebarNested",
+    "sidebar/SidebarRail",
+    "sidebar/SidebarResultLabel",
+    "sidebar/SidebarTextRows",
+    "sidebar/SidebarUsage",
+    "sidebar-status-entry/SidebarStatusEntryTable"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "SidebarItem": {
+   "category": "行",
+   "pages": [
+    "sidebar"
+   ],
+   "examples": [
+    "sidebar/SidebarCollapsible",
+    "sidebar/SidebarFocusRegions",
+    "sidebar/SidebarGroups",
+    "sidebar/SidebarHidden",
+    "sidebar/SidebarItemTable",
+    "sidebar/SidebarNested",
+    "sidebar/SidebarRail",
+    "sidebar/SidebarResultLabel",
+    "sidebar/SidebarTextRows",
+    "sidebar/SidebarUsage"
+   ],
+   "tests": [
+    "example/tests/notice-dot.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "SidebarStatusEntry": {
+   "category": "触发器",
+   "pages": [
+    "sidebar-status-entry"
+   ],
+   "examples": [
+    "sidebar-status-entry/SidebarStatusEntryCollapsed",
+    "sidebar-status-entry/SidebarStatusEntryTable",
+    "sidebar-status-entry/SidebarStatusEntryUrgent",
+    "sidebar-status-entry/SidebarStatusEntryUsage"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/sidebar-status-entry.test.tsx"
+   ]
+  },
+  "Skeleton": {
+   "category": "静态",
+   "pages": [
+    "skeleton"
+   ],
+   "examples": [
+    "skeleton/SkeletonCard",
+    "skeleton/SkeletonListRow",
+    "skeleton/SkeletonLoading",
+    "skeleton/SkeletonUsage",
+    "disclosure/DisclosureRowStates"
+   ],
+   "tests": [
+    "example/tests/feedback.test.tsx"
+   ]
+  },
+  "SkeletonRows": {
+   "category": "静态",
+   "pages": [
+    "skeleton"
+   ],
+   "examples": [
+    "skeleton/SkeletonRowsBlock",
+    "skeleton/SkeletonRowsLines",
+    "skeleton/SkeletonRowsMedia"
+   ],
+   "tests": [
+    "example/tests/skeleton-rows.test.tsx"
+   ]
+  },
+  "SkinnedCalendar": {
+   "category": "日历",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/SkinnedCalendarUsage",
+    "select/SelectPanel"
+   ],
+   "tests": [
+    "example/tests/calendar.test.tsx",
+    "example/tests/filter-editors-direct.test.tsx",
+    "example/tests/filter-editors.test.tsx"
+   ]
+  },
+  "Slider": {
+   "category": "拖动",
+   "pages": [
+    "slider"
+   ],
+   "examples": [
+    "slider/SliderDisabled",
+    "slider/SliderSeek",
+    "slider/SliderStep",
+    "slider/SliderUsage"
+   ],
+   "tests": [
+    "example/tests/switch-slider.test.tsx"
+   ]
+  },
+  "SortMenu": {
+   "category": "触发器",
+   "pages": [
+    "table"
+   ],
+   "examples": [
+    "table/SortMenuVariants"
+   ],
+   "tests": [
+    "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx"
+   ]
+  },
+  "Sparkline": {
+   "category": "图表",
+   "pages": [
+    "sparkline"
+   ],
+   "examples": [
+    "sparkline/SparklineSeries",
+    "sparkline/SparklineUsage",
+    "charts/ChartStates",
+    "charts/ChartsKinds",
+    "stat-card/StatCardTrayGroup"
+   ],
+   "tests": [
+    "example/tests/chart-changes.test.tsx",
+    "example/tests/chart-escape.test.tsx",
+    "example/tests/chart-layers.test.tsx",
+    "example/tests/chart-switch.test.tsx",
+    "example/tests/line-charts.test.tsx",
+    "example/tests/sparkline.test.tsx"
+   ]
+  },
+  "StatCard": {
+   "category": "行",
+   "pages": [
+    "stat-card"
+   ],
+   "examples": [
+    "stat-card/StatCardAttention",
+    "stat-card/StatCardDetail",
+    "stat-card/StatCardGroupStates",
+    "stat-card/StatCardJoinedGroup",
+    "stat-card/StatCardSelectable",
+    "stat-card/StatCardStates",
+    "stat-card/StatCardTable",
+    "stat-card/StatCardTrayGroup",
+    "stat-card/StatCardUsage"
+   ],
+   "tests": [
+    "example/tests/pressable-card.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/stat-card.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "StatCardGroup": {
+   "category": "静态",
+   "pages": [
+    "stat-card"
+   ],
+   "examples": [
+    "stat-card/StatCardGroupStates",
+    "stat-card/StatCardJoinedGroup",
+    "stat-card/StatCardTrayGroup"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/stat-card-group.test.tsx"
+   ]
+  },
+  "StatStrip": {
+   "category": "静态",
+   "pages": [
+    "stat-card"
+   ],
+   "examples": [
+    "stat-card/StatStripInline",
+    "stat-card/StatStripPressable",
+    "stat-card/StatStripTable",
+    "stat-card/StatStripUsage",
+    "pane-header/PageIntroUsage"
+   ],
+   "tests": [
+    "example/tests/charts.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/stat-card.test.tsx"
+   ]
+  },
+  "Swap": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionSwap",
+    "drawer/DrawerStack",
+    "list/ListTouchActions",
+    "pane-header/PaneHeaderBack",
+    "tabs/TabsRail"
+   ],
+   "tests": [
+    "example/tests/motion.test.tsx"
+   ]
+  },
+  "SwatchPicker": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/PickersDisabled",
+    "radio/SwatchPickerExample",
+    "form-group/FormGroupContent"
+   ],
+   "tests": [
+    "example/tests/radio.test.tsx"
+   ]
+  },
+  "SwipeRow": {
+   "category": "行",
+   "pages": [
+    "touch-swipe-row"
+   ],
+   "examples": [
+    "touch-swipe-row/SwipeRowOpen",
+    "touch-swipe-row/SwipeRowUsage"
+   ],
+   "tests": [
+    "example/tests/touch-swipe-row.test.tsx"
+   ]
+  },
+  "Switch": {
+   "category": "勾选开关",
+   "pages": [
+    "switch"
+   ],
+   "examples": [
+    "switch/SwitchInverse",
+    "switch/SwitchSettings",
+    "switch/SwitchUsage",
+    "card/CardPressable",
+    "card/CardSectionHeader",
+    "dropdown-menu/DropdownMenuConditional",
+    "field/FieldNarrow",
+    "field/FieldSettingRow",
+    "form-group/FormGroupLayout",
+    "form-group/FormGroupNarrow",
+    "form-group/FormGroupUsage",
+    "select/InviteCard"
+   ],
+   "tests": [
+    "example/tests/leave-early.test.tsx",
+    "example/tests/switch-slider.test.tsx"
+   ]
+  },
+  "TabPanel": {
+   "category": "容器",
+   "pages": [
+    "tabs"
+   ],
+   "examples": [
+    "tabs/TabsWithPanels"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/tabs.test.tsx"
+   ]
+  },
+  "Tabs": {
+   "category": "切换条",
+   "pages": [
+    "tabs"
+   ],
+   "examples": [
+    "tabs/TabsBadge",
+    "tabs/TabsDocuments",
+    "tabs/TabsOverflow",
+    "tabs/TabsPill",
+    "tabs/TabsRail",
+    "tabs/TabsRailLayouts",
+    "tabs/TabsTable",
+    "tabs/TabsUsage",
+    "tabs/TabsWithPanels",
+    "ai-mark/AiMarkChat"
+   ],
+   "tests": [
+    "example/tests/notice-dot.test.tsx",
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/rail-tabs.test.tsx",
+    "example/tests/tab-badge-fit.test.tsx",
+    "example/tests/tab-badge.test.tsx",
+    "example/tests/tab-fit.test.ts",
+    "example/tests/tab-focus.test.tsx",
+    "example/tests/tabs.test.tsx"
+   ]
+  },
+  "Tag": {
+   "category": "行",
+   "pages": [
+    "tag"
+   ],
+   "examples": [
+    "tag/TagPressable",
+    "tag/TagSelectable",
+    "tag/TagTable",
+    "tag/TagTones",
+    "tag/TagUsage",
+    "tag/TagVariants",
+    "button/ReplyEditor",
+    "chat-message/ChatMessageBubbles",
+    "chat-message/ChatMessageParts",
+    "description-list/DescriptionListRich",
+    "disclosure/DisclosureRowStates",
+    "disclosure/DisclosureRows"
+   ],
+   "tests": [
+    "example/tests/table-row-swap.test.tsx",
+    "example/tests/tag.test.tsx"
+   ]
+  },
+  "TextEditor": {
+   "category": "输入",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterEditors"
+   ],
+   "tests": [
+    "example/tests/filter-editors.test.tsx"
+   ]
+  },
+  "TextField": {
+   "category": "输入",
+   "pages": [
+    "text-field"
+   ],
+   "examples": [
+    "text-field/TextFieldAffixes",
+    "text-field/TextFieldDial",
+    "text-field/TextFieldMultiline",
+    "text-field/TextFieldSelection",
+    "text-field/TextFieldSizes",
+    "text-field/TextFieldStates",
+    "text-field/TextFieldTable",
+    "text-field/TextFieldTouchNote",
+    "text-field/TextFieldUsage",
+    "button/ReplyEditor",
+    "call-panel-header/CallPanelHeaderExample",
+    "chat-system-line/ChatSystemLineUsage"
+   ],
+   "tests": [
+    "example/tests/narrow-yield.test.tsx",
+    "example/tests/small-gaps.test.tsx",
+    "example/tests/text-field.test.tsx"
+   ]
+  },
+  "ThemePicker": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/PickersDisabled",
+    "radio/ThemePickerExample",
+    "form-group/FormGroupContent"
+   ],
+   "tests": [
+    "example/tests/radio.test.tsx"
+   ]
+  },
+  "TimeField": {
+   "category": "输入",
+   "pages": [
+    "time-field"
+   ],
+   "examples": [
+    "time-field/TimeFieldStates",
+    "time-field/TimeFieldUsage"
+   ],
+   "tests": [
+    "example/tests/time-field.test.tsx"
+   ]
+  },
+  "Timeline": {
+   "category": "静态",
+   "pages": [
+    "timeline"
+   ],
+   "examples": [
+    "timeline/TimelineCollapse",
+    "timeline/TimelineContinues",
+    "timeline/TimelineCurrent",
+    "timeline/TimelineFewItems",
+    "timeline/TimelineHorizontal",
+    "timeline/TimelineRich",
+    "timeline/TimelineSteps",
+    "timeline/TimelineTimeStart",
+    "timeline/TimelineUsage"
+   ],
+   "tests": [
+    "example/tests/b10-regression.test.tsx",
+    "example/tests/small-gaps.test.tsx",
+    "example/tests/timeline.test.tsx"
+   ]
+  },
+  "TitleSelect": {
+   "category": "触发器",
+   "pages": [
+    "pane-header"
+   ],
+   "examples": [
+    "pane-header/PaneHeaderTable"
+   ],
+   "tests": [
+    "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/narrow-yield.test.tsx",
+    "example/tests/pane-header.test.tsx"
+   ]
+  },
+  "ToastHost": {
+   "category": "浮层",
+   "pages": [
+    "toast"
+   ],
+   "examples": [
+    "toast/ToastHostUsage"
+   ],
+   "tests": [
+    "example/tests/leave-early.test.tsx",
+    "example/tests/overlay-windows.test.tsx",
+    "example/tests/prop-aliases.test.tsx",
+    "example/tests/toast.test.tsx",
+    "example/ui.test.tsx"
+   ]
+  },
+  "ToastLayer": {
+   "category": "部件",
+   "pages": [
+    "toast"
+   ],
+   "examples": [],
+   "tests": [
+    "example/tests/toast.test.tsx"
+   ],
+   "with": "ToastHost"
+  },
+  "ToneDot": {
+   "category": "静态",
+   "pages": [
+    "tag"
+   ],
+   "examples": [
+    "tag/TagToneDots"
+   ],
+   "tests": [
+    "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/tag.test.tsx"
+   ]
+  },
+  "ToolbarButton": {
+   "category": "命令按钮",
+   "pages": [
+    "toolbar-button"
+   ],
+   "examples": [
+    "toolbar-button/ToolbarButtonCompact",
+    "toolbar-button/ToolbarButtonControl",
+    "toolbar-button/ToolbarButtonCustomIcon",
+    "toolbar-button/ToolbarButtonEmoji",
+    "toolbar-button/ToolbarButtonInverse",
+    "toolbar-button/ToolbarButtonKeypad",
+    "toolbar-button/ToolbarButtonStates",
+    "toolbar-button/ToolbarButtonTable",
+    "toolbar-button/ToolbarButtonUsage",
+    "tooltip/TooltipShortcuts"
+   ],
+   "tests": [
+    "example/tests/toolbar-button.test.tsx"
+   ]
+  },
+  "TooltipLabel": {
+   "category": "部件",
+   "pages": [
+    "tooltip"
+   ],
+   "examples": [
+    "tooltip/TooltipPlacement"
+   ],
+   "tests": [
+    "example/tests/tooltip.test.tsx"
+   ],
+   "with": "HelpTip"
+  },
+  "TouchAction": {
+   "category": "命令按钮",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListTouchActions"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-nav.test.tsx",
+    "example/tests/touch-navigation.test.tsx"
+   ]
+  },
+  "TouchCascader": {
+   "category": "菜单",
+   "pages": [
+    "cascader"
+   ],
+   "examples": [
+    "cascader/CascaderTouchPicker",
+    "cascader/CascaderTouchStates"
+   ],
+   "tests": [
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchCascaderSheet": {
+   "category": "菜单",
+   "pages": [
+    "cascader"
+   ],
+   "examples": [
+    "cascader/CascaderTouchSheet"
+   ],
+   "tests": [
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchComboboxSheet": {
+   "category": "菜单",
+   "pages": [
+    "combobox"
+   ],
+   "examples": [
+    "combobox/ComboboxTouchForm",
+    "combobox/ComboboxTouchLabels",
+    "combobox/ComboboxTouchLoading"
+   ],
+   "tests": [
+    "example/tests/chosen-in-view.test.tsx",
+    "example/tests/combobox-popover-remote.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchComposer": {
+   "category": "输入",
+   "pages": [
+    "text-field"
+   ],
+   "examples": [
+    "text-field/TextFieldTouchComposer",
+    "text-field/TextFieldTouchComposerOpen",
+    "text-field/TextFieldTouchComposerStates"
+   ],
+   "tests": [
+    "example/tests/busy-cancel.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchGroup": {
+   "category": "容器",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListTouchActions",
+    "list/ListTouchContent",
+    "list/ListTouchStates",
+    "cascader/CascaderTouchSheet",
+    "combobox/ComboboxTouchLabels",
+    "combobox/ComboboxTouchLoading",
+    "text-field/TextFieldTouchComposer",
+    "text-field/TextFieldTouchComposerOpen",
+    "text-field/TextFieldTouchComposerStates",
+    "text-field/TextFieldTouchNote",
+    "touch-sheet/TouchPageSheetPages",
+    "touch-sheet/TouchSheetConfirm"
+   ],
+   "tests": [
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchNavigationBar": {
+   "category": "静态",
+   "pages": [
+    "touch-navigation"
+   ],
+   "examples": [
+    "touch-navigation/TouchNavigationDetail",
+    "touch-navigation/TouchNavigationLongTitle",
+    "touch-navigation/TouchNavigationUsage"
+   ],
+   "tests": [
+    "example/tests/touch-navigation.test.tsx"
+   ]
+  },
+  "TouchPageSheet": {
+   "category": "浮层",
+   "pages": [
+    "touch-sheet"
+   ],
+   "examples": [
+    "touch-sheet/TouchPageSheetForm",
+    "touch-sheet/TouchPageSheetPages"
+   ],
+   "tests": [
+    "example/tests/touch-page-sheet.test.tsx"
+   ]
+  },
+  "TouchRow": {
+   "category": "行",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListTouchActions",
+    "list/ListTouchContent",
+    "list/ListTouchStates",
+    "switch/SwitchSettings",
+    "touch-sheet/TouchPageSheetPages",
+    "touch-sheet/TouchSheetConfirm",
+    "touch-sheet/TouchSheetDetents",
+    "touch-sheet/TouchSheetSearch"
+   ],
+   "tests": [
+    "example/tests/press-block.test.tsx",
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchSearchField": {
+   "category": "输入",
+   "pages": [
+    "touch-sheet"
+   ],
+   "examples": [
+    "touch-sheet/TouchSheetSearch"
+   ],
+   "tests": [
+    "example/tests/touch-states.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchSheet": {
+   "category": "浮层",
+   "pages": [
+    "touch-sheet"
+   ],
+   "examples": [
+    "touch-sheet/TouchSheetConfirm",
+    "touch-sheet/TouchSheetSearch",
+    "list/ListTouchActions"
+   ],
+   "tests": [
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchSheetFrame": {
+   "category": "部件",
+   "pages": [
+    "touch-sheet"
+   ],
+   "examples": [
+    "touch-sheet/TouchSheetDetents"
+   ],
+   "tests": [
+    "example/tests/touch.test.tsx"
+   ],
+   "with": "TouchSheet"
+  },
+  "TouchTabBar": {
+   "category": "切换条",
+   "pages": [
+    "touch-navigation"
+   ],
+   "examples": [
+    "touch-navigation/TouchNavigationFourTabs",
+    "touch-navigation/TouchNavigationUsage"
+   ],
+   "tests": [
+    "example/tests/touch-navigation.test.tsx"
+   ]
+  },
+  "TouchTabBarAction": {
+   "category": "命令按钮",
+   "pages": [
+    "touch-navigation"
+   ],
+   "examples": [
+    "touch-navigation/TouchTabBarActionAlone"
+   ],
+   "tests": [
+    "example/tests/touch-navigation.test.tsx"
+   ]
+  },
+  "TouchTrigger": {
+   "category": "触发器",
+   "pages": [
+    "touch-sheet"
+   ],
+   "examples": [
+    "touch-sheet/TouchSheetSearch",
+    "touch-sheet/TouchTriggerStates"
+   ],
+   "tests": [
+    "example/tests/touch-states.test.tsx",
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TouchValueRow": {
+   "category": "触发器",
+   "pages": [
+    "combobox"
+   ],
+   "examples": [
+    "combobox/ComboboxTouchForm",
+    "combobox/ComboboxTouchLabels",
+    "combobox/ComboboxTouchLoading",
+    "cascader/CascaderTouchSheet"
+   ],
+   "tests": [
+    "example/tests/touch.test.tsx"
+   ]
+  },
+  "TreeEditor": {
+   "category": "菜单",
+   "pages": [
+    "filter"
+   ],
+   "examples": [
+    "filter/FilterEditors"
+   ],
+   "tests": [
+    "example/tests/choice-on-tint.test.tsx",
+    "example/tests/filter-editors-direct.test.tsx",
+    "example/tests/filter-editors.test.tsx",
+    "example/tests/pointer-current.test.tsx"
+   ]
+  },
+  "StatusIcon": {
+   "category": "静态",
+   "pages": [
+    "icon"
+   ],
+   "examples": [
+    "icon/IconStatus"
+   ],
+   "tests": [
+    "example/tests/status-icon.test.tsx"
+   ]
+  },
+  "StatusText": {
+   "category": "静态",
+   "pages": [
+    "icon"
+   ],
+   "examples": [
+    "icon/IconStatusText"
+   ],
+   "tests": [
+    "example/tests/status-icon.test.tsx"
+   ]
+  }
+ }
+}

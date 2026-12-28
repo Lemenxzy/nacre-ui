@@ -1,21 +1,22 @@
-import { Canvas, Text, View, token } from 'nsh'
+import { Canvas, Text, View, signal, token } from 'nsh'
 import { Avatar as BaseAvatar, Button as BaseButton } from 'nsh/base'
 import type { JSX } from 'nsh'
 import type { ColorToken } from './Icon'
-import { FOCUS_RING, POINTER } from './motion'
+import { FOCUS_OUTLINE, POINTER } from './motion'
 import { textTooltip } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 import { avatarBadgeInset, avatarRadius } from './avatarShape'
 import { avatarToneAt, toneIndex } from './avatarTone'
-
-const RING_OUTSET = 4
+import { usePressBlock } from './pressArea'
 
 export type AvatarProps = {
   /** 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 */
   name: string
+  /** 图片地址。不给、没加载出来时露首字或人像剪影 */
   src?: string
+  /** 边长；桌面默认 28，手机 40 */
   size?: number
   /**
    * 默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。
@@ -36,6 +37,11 @@ export type AvatarProps = {
   /** 直接指定第几号色（覆盖 colorSeed 取到的号）：会话内两人撞色时顺延用，顺延由调用方算 */
   colorIndex?: number
   /** 直接给底色与前景色（优先于 colorSeed / colorIndex），一般不用 */
+  colors?: readonly [ColorToken, ColorToken]
+  /**
+   * 旧名，改用 `colors`：别的组件里 tone 都是语义色。
+   * @deprecated 用 `colors`
+   */
   tone?: readonly [ColorToken, ColorToken]
   /**
    * 没有图片时总是露出实心人像剪影（还不知道是谁的占位，如未识别的来电）。不给时露首字，名字里一个字母数字都没有（空名、纯符号）
@@ -43,18 +49,38 @@ export type AvatarProps = {
    */
   person?: boolean
   /**
-   * 给了就是可点头像：整个头像是按钮，桌面悬停、按下叠 hover-tint / selected-tint，触屏按下降到 80% 透明度，不缩放（ADR 0020），
-   * 键盘可聚焦、画焦点环，Enter / 空格触发
+   * 给了就是可点头像：整个头像是按钮，悬停、按下在脸上盖一层，照片盖中间灰，首字盖 hover-tint / selected-tint，
+   * 自己的主色底换深一档；触屏只有按下，都不缩放（ADR 0020）。键盘可聚焦、画焦点环，Enter / 空格触发
    */
   onPress?: () => void
-  /** 可点头像的读屏名和桌面提示。不给时读 name，不出提示。 */
+  /** 可点头像的读屏名，也是桌面端的悬停提示（「查看客户详情：黄诗涵」）。不给时读 name，不出提示。 */
+  accessibilityLabel?: string
+  /**
+   * 旧名，改用 `accessibilityLabel`；两个都给时以 accessibilityLabel 为准。
+   * @deprecated 用 `accessibilityLabel`
+   */
   label?: string
-  /** 可点头像：桌面悬停时在头像外画一圈品牌色环（外扩 4 点），提示随之外移，和环之间仍留普通提示的间距。头像和名字并排共用悬停态时改给 `ringed` */
+  /** 由外部控制悬停的样子：头像和旁边的名字打开同一处、共用一个悬停态时给，名字被悬停时头像一起变。给了就不再跟头像自身的悬停 */
+  hovered?: boolean
+  /**
+   * 旧写法，现在没有效果：悬停只在脸上盖一层，不再在头像外画环（和键盘焦点环分不开）。
+   * @deprecated 去掉即可
+   */
   ring?: boolean
-  /** 由外部完全控制环的显隐（如名字被悬停时头像一起亮），给了就不再跟头像自身的悬停；单给它也会画环，不必再给 `ring` */
+  /**
+   * 旧名，改用 `hovered`。
+   * @deprecated 用 `hovered`
+   */
   ringed?: boolean
   /** 可点头像打开的是可收起的面板时给：读屏读展开 / 收起 */
   expanded?: boolean
+  /** 可点头像的打开态：它打开的浮层、面板开着时，脸上一直盖着一层 */
+  pressed?: boolean
+  /** 可点头像现在点不了：整个头像压到 40%，不响应按下、不进 Tab 顺序，读屏读 disabled。原因写在旁边 */
+  disabled?: boolean
+  /** 根节点的布局类（外边距、self），不改颜色和尺寸 */
+  class?: string
+  /** 测试用的标识 */
   testID?: string
   /** 图片加载失败时调用，参数是失败的地址：调用方可据此换一张备用图（如配置的头像失效时换回默认头像） */
   onImageError?: (src: string) => void
@@ -107,6 +133,16 @@ export function avatarInitials(name: string, size = 28): string {
   return letters.toUpperCase()
 }
 
+type FaceReaction = { rest: string; hover: string; open: string; groupHover: string; groupPress: string }
+/** 首字、人形：和行、按钮一样的淡底 */
+const TINT_FACE: FaceReaction = { rest: '', hover: 'bg-hover-tint', open: 'bg-selected-tint', groupHover: 'group-hover:bg-hover-tint', groupPress: 'group-active:bg-selected-tint' }
+/** 照片：黑的白的都有，淡底在上面看不见，盖中间灰，两档和 MediaButton 一样（组件标准 3B）；打开着会一直盖着，停在浅的那档 */
+const PHOTO_FACE: FaceReaction = { rest: '', hover: 'bg-muted-foreground/35', open: 'bg-muted-foreground/35', groupHover: 'group-hover:bg-muted-foreground/35', groupPress: 'group-active:bg-muted-foreground/60' }
+/** 自己的首字：主色实底，和主按钮一样换底色 */
+const SELF_FACE: FaceReaction = TOUCH
+  ? { rest: 'bg-primary-solid', hover: '', open: 'bg-primary-solid-pressed', groupHover: '', groupPress: 'group-active:bg-primary-solid-pressed' }
+  : { rest: 'bg-primary', hover: 'bg-primary-hover', open: 'bg-primary-pressed', groupHover: 'group-hover:bg-primary-hover', groupPress: 'group-active:bg-primary-pressed' }
+
 export function Avatar(props: AvatarProps) {
   // 默认尺寸按端：桌面 28（reui 列表密度），手机 40（Ionic iOS 列表头像、antd-mobile List 的 40–44）
   const size = () => props.size ?? (TOUCH ? 40 : 28)
@@ -124,12 +160,25 @@ export function Avatar(props: AvatarProps) {
   const radius = () => avatarRadius(size(), shape()).class
   // 圆头像的角标锚在圆周 45° 处（离外框边 inset），角标自身居中在锚点上：不管角标多大都压在圆边上
   const inset = () => avatarBadgeInset(size())
-  // 按人取色：tone 直接给的优先，再 colorIndex（顺延后的号）、colorSeed 取的号；都没有是中性色，自己的头像是主色底（「我的」，ADR 0016）
+  // 按人取色：colors 直接给的优先，再 colorIndex（顺延后的号）、colorSeed 取的号；都没有是中性色，自己的头像是主色底（「我的」，ADR 0016）
   const tone = (): readonly [ColorToken, ColorToken] | undefined =>
-    props.tone ?? (props.colorIndex !== undefined ? avatarToneAt(props.colorIndex) : props.colorSeed ? avatarToneAt(toneIndex(props.colorSeed)) : undefined)
+    props.colors ?? props.tone ?? (props.colorIndex !== undefined ? avatarToneAt(props.colorIndex) : props.colorSeed ? avatarToneAt(toneIndex(props.colorSeed)) : undefined)
   const fg = (): ColorToken => tone()?.[1] ?? (props.self === true ? (TOUCH ? 'primary-solid-foreground' : 'primary-foreground') : 'avatar-foreground')
   const pressable = () => props.onPress !== undefined
-  const hasRing = () => pressable() && !TOUCH && (props.ring === true || props.ringed !== undefined)
+  const block = usePressBlock(() => pressable() && props.disabled === true)
+  /** 外部给的悬停态；undefined 时跟头像自己的 */
+  const shared = () => props.hovered ?? props.ringed
+  // 露出来的是照片，还是首字、人形（没给图、还没到、没打开）
+  const photo = signal(false)
+  const solid = () => props.self === true && !tone()
+  /** 三种脸各自的悬停、按下、打开着；打开着不再挂悬停（NSH 的悬停是替换底色，挂着反而变浅） */
+  const reaction = (look: FaceReaction): string => {
+    if (!pressable() || props.disabled) return look.rest
+    if (props.pressed) return look.open
+    const hover = TOUCH ? '' : shared() === undefined ? look.groupHover : shared() ? look.hover : ''
+    return `${look.rest} ${hover} ${look.groupPress}`
+  }
+  const name = () => props.accessibilityLabel ?? props.label
   // 角标只建一份；可点与否、形状换了外壳时重建一份，不把同一棵子树挪到新外壳里
   const badge = slot(() => (pressable(), shape(), props.badge))
   const topBadge = slot(() => (pressable(), shape(), props.topBadge))
@@ -146,11 +195,12 @@ export function Avatar(props: AvatarProps) {
         // 不先闪一下首字再换成照片（2026-12-02 用户：头像点击会闪烁一下）；没有图片时立即显示首字
         fallbackDelay={props.src ? 300 : 0}
         onStatusChange={(event) => {
+          photo.set(event.status === 'loaded')
           if (event.status === 'error' && props.src) props.onImageError?.(props.src)
         }}
         class="w-full h-full"
         imageClass={radius()}
-        fallbackClass={`items-center justify-center ${radius()} ${tone() ? '' : props.self === true ? (TOUCH ? 'bg-primary-solid' : 'bg-primary') : 'bg-avatar'}`}
+        fallbackClass={`items-center justify-center ${radius()} ${tone() ? '' : solid() ? `${TRANSITION.color} ${reaction(SELF_FACE)}` : 'bg-avatar'}`}
         fallbackStyle={tone() ? { backgroundColor: token(tone()![0]) as string } : undefined}
         fallback={
           <If
@@ -175,27 +225,17 @@ export function Avatar(props: AvatarProps) {
           </If>
         }
       />
-      {/* 1pt 内描边只给照片：浅色照片落在白底或选中行底上要有边缘；色底兜底自己就有边，再描一圈读成脏灰边 */}
-      <If when={props.src}>
-        <View class={`absolute inset-0 ${radius()} border border-foreground/10`} style={{ pointerEvents: 'none' }} />
+      {/* 1pt 内描边给照片和中性灰底：浅色照片落在白底或选中行底上要有边缘，灰底落在亮着的行上几乎同色。
+          按人取的色底自己就看得清，再描一圈读成脏灰边 */}
+      <If when={props.src || (!tone() && props.self !== true)}>
+        <View class={`absolute inset-0 ${radius()} border`} classList={{ 'border-foreground/10': !!props.src, 'border-border': !props.src }} style={{ pointerEvents: 'none' }} />
       </If>
-      {/* 可点头像的悬停、按下：脸上叠一层 hover-tint / selected-tint（同 InlineAction 的底色档），角标画在它上面不被压暗 */}
-      <If when={pressable() && !TOUCH}>
-        <View class={`absolute inset-0 ${radius()} ${TRANSITION.color} group-hover:bg-hover-tint group-active:bg-selected-tint`} style={{ pointerEvents: 'none' }} />
+      {/* 可点头像的悬停、按下：脸上盖一层，角标画在它上面不被压暗 */}
+      <If when={pressable() && (photo() || !solid())}>
+        <View class={`absolute inset-0 ${radius()} ${TRANSITION.color} ${reaction(photo() ? PHOTO_FACE : TINT_FACE)}`} style={{ pointerEvents: 'none' }} />
       </If>
       {/* 圆头像的角标不按外框角放：零尺寸锚点钉在圆周 45° 处，角标居中在它上面（一半在圆里、一半在外，贴着圆边，不悬空、不压脸）。
           形状画在图片与兜底上、不裁头像，角标在边上才完整（官方 Avatar 的做法） */}
-      <If when={hasRing()}>
-        <View
-          class={`absolute -inset-1 ${radius()} border-2 border-brand ${TRANSITION.fade}`}
-          classList={{
-            'opacity-100': props.ringed === true,
-            'opacity-0': props.ringed !== true,
-            'group-hover:opacity-100': props.ringed === undefined,
-          }}
-          style={{ pointerEvents: 'none' }}
-        />
-      </If>
       <If when={present(topBadge())}>
         <If when={shape() === 'circle'} else={<View class="absolute right-0 top-0">{topBadge() as JSX.Element}</View>}>
           <View class="absolute items-center justify-center" style={{ right: inset(), top: inset(), width: 0, height: 0 }}>{topBadge() as JSX.Element}</View>
@@ -218,20 +258,22 @@ export function Avatar(props: AvatarProps) {
     <If
       when={pressable()}
       else={
-        <View testID={props.testID} class="relative" style={{ width: size(), height: size() }}>
+        <View testID={props.testID} class={`relative ${props.class ?? ''}`} style={{ width: size(), height: size() }}>
           {picture()}
         </View>
       }
     >
-      {/* 可点头像：桌面悬停、按下叠 tint 遮罩，触屏按下降到 80% 透明度（同媒体缩略图，ADR 0020），都不缩放；键盘可聚焦、画焦点环 */}
+      {/* 可点头像：悬停、按下叠 tint 遮罩，不缩放（ADR 0020）；键盘可聚焦、画焦点环 */}
       <BaseButton
+        ref={block}
         testID={props.testID}
-        accessibilityLabel={props.label ?? props.name}
-        tooltip={TOUCH ? undefined : textTooltip(props.label, 'top', undefined, hasRing() ? RING_OUTSET : 0)}
-        accessibilityState={props.expanded !== undefined ? { expanded: props.expanded } : undefined}
+        accessibilityLabel={name() ?? props.name}
+        tooltip={TOUCH ? undefined : textTooltip(name(), 'top')}
+        accessibilityState={{ disabled: props.disabled === true, ...(props.expanded === undefined ? {} : { expanded: props.expanded }) }}
+        disabled={props.disabled}
         hitSlop={TOUCH ? Math.max(0, Math.ceil((44 - size()) / 2)) : undefined}
         onPress={() => props.onPress?.()}
-        class={`group relative ${radius()} ${TRANSITION.press} ${TOUCH ? 'active:opacity-80' : ''} ${FOCUS_RING} ${POINTER}`}
+        class={`group relative ${radius()} ${TRANSITION.press} disabled:opacity-40 ${FOCUS_OUTLINE} ${props.class ?? ''} ${POINTER}`}
         style={{ width: size(), height: size(), ...PRESS_TRANSITION_STYLE }}
       >
         {picture()}

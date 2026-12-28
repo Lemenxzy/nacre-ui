@@ -1,6 +1,6 @@
 import { proseIsEnglish } from '../../docs/locale'
 import { canonicalPageKey } from '../../docs/page-aliases'
-import { Scroll, Text, View, effect, host, mount, safeArea } from 'nsh'
+import { Scroll, Text, View, batch, effect, host, mount, safeArea, signal } from 'nsh'
 import { TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { examplesForDevice } from '../../docs/types'
 import type { DocExample } from '../../docs/types'
@@ -14,6 +14,8 @@ import { applyInitialLocale } from '../../example/gallery/lang'
 import { DESKTOP_PAGES, PAGES } from '../../example/gallery/pages'
 import { PRESETS, applyInitialTheme, applyPreset, applyPreviewTokens, applyScheme, preset } from '../../example/gallery/themes'
 import type { PresetKey } from '../../example/gallery/themes'
+import { TILES } from '../../example/gallery/tiles'
+import { useOwnWindow } from '../../example/gallery/tiles/overlay'
 
 const params = host.params
 const key = canonicalPageKey(typeof params.component === 'string' ? params.component : '')
@@ -40,7 +42,38 @@ host.on('nacre.scheme', (value) => {
   if (value === 'dark' || value === 'light') applyScheme(value)
 })
 
+// 目录格子：一格占满整个窗口。录制脚本（scripts/tiles.mjs）在同一个窗口里依次换格子、换语言、逐步往前走
+const tile = signal({ key, turn: 0 })
+const tileStep = signal(TILES[key]?.poster ?? 0)
+if (params.tile) {
+  host.on('nacre.tile', (value) => {
+    const next = value as { key: string; lang: string; step: number }
+    applyInitialLocale(next.lang)
+    batch(() => {
+      tileStep.set(next.step)
+      tile.set({ key: next.key, turn: tile().turn + 1 })
+    })
+  })
+  host.on('nacre.step', (value) => tileStep.set(Number(value)))
+  host.post('nacre.tiles', Object.fromEntries(Object.entries(TILES).map(([name, { steps, poster, touch = false, drags }]) => [name, { steps: [...steps], poster, touch, drags }])))
+}
+
 mount(() => {
+  if (params.tile) {
+    useOwnWindow()
+    return (
+      <Each of={[tile()]} key={(item) => item.turn}>
+        {(item) => {
+          const scene = TILES[item().key]!
+          return (
+            <View testID={`tile-${item().turn}`} class="flex-1 items-center" classList={{ 'justify-center': scene.align !== 'top', 'pt-6': scene.align === 'top' }}>
+              {scene.render(tileStep)}
+            </View>
+          )
+        }}
+      </Each>
+    )
+  }
   if (params.doc) {
     // 组件文档页：只跑这一页的示例，不加载整个画廊（标题、简介、API 在文档页上）
     const page = PAGES.find((p) => p.key === key)
@@ -72,10 +105,12 @@ mount(() => {
               {(example) => {
                 // 消息流示例沿用消息行自己的边距，贴满预览宽度；其余示例四周留 24
                 const thread = example().layout === 'thread'
+                // 状态总表常比预览宽：横着滚，边距放在滚动区里面，滚到头才贴边
+                const states = example().states === true
                 return (
-                  <View testID={`site-${key}-tile-${example().fn}`} class="gap-3 max-w-full" classList={{ 'px-6': !thread, 'w-full': TOUCH || thread || example().wide === true }}>
-                    <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'px-6': thread }}>{titleOf(example())}</Text>
-                    {render(example())}
+                  <View testID={`site-${key}-tile-${example().fn}`} class="gap-3 max-w-full" classList={{ 'px-6': !thread && !states, 'w-full': TOUCH || thread || states || example().wide === true }}>
+                    <Text class={`${TEXT_SIZE.small} text-muted-foreground`} classList={{ 'px-6': thread || states }}>{titleOf(example())}</Text>
+                    {states ? <Scroll horizontal testID={`site-${key}-pan-${example().fn}`}><View class="px-6">{render(example())}</View></Scroll> : render(example())}
                   </View>
                 )
               }}
@@ -109,4 +144,4 @@ setTimeout(() => {
     host.post('nacre.palette', key)
   })
 }, 0)
-host.post('nacre.ready', params.doc ? key : start)
+host.post('nacre.ready', params.doc || params.tile ? key : start)

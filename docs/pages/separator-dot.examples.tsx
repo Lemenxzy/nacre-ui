@@ -36,7 +36,7 @@ export function SeparatedTextTruncate() {
         parts={parts}
       />
       <View class="w-40">
-        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground`} parts={[...parts, tx('二线支持', 'Tier 2 support', '二次対応', '二線支援')]} />
+        <SeparatedText testID="demo-separated-wrap" class={`${TEXT_SIZE.small} text-foreground tabular-nums`} parts={[...parts, tx('二线支持', 'Tier 2 support', '二次対応', '二線支援')]} />
       </View>
     </View>
   )
@@ -65,8 +65,8 @@ export function SeparatedTextParts() {
       />
       <Text class={`${TEXT_SIZE.small} text-foreground`}>
         {tx('已选 3 项', '3 selected', '3 件選択', '已選 3 項')}
-        <SeparatorDot size="small" color="inherit" />
-        {tx('全部清除', 'Clear all', 'すべてクリア', '全部清除')}
+        <SeparatorDot textSize="small" color="inherit" />
+        {tx('共 128 项', '128 in total', '全 128 件', '共 128 項')}
       </Text>
     </View>
   )
@@ -74,10 +74,11 @@ export function SeparatedTextParts() {
 
 export function SeparatedTextProps() {
   return (
-    <View class="w-96 max-w-full rounded-lg border border-border">
+    <View class="w-96 max-w-full rounded-xl border border-border">
       <PaneHeader
         testID="demo-separated-header"
         size="panel"
+        divider={false}
         title={[tx('会话详情', 'Chat details', 'チャット詳細', '會話詳情'), '#9002', tx('陈智源', 'Chen Zhiyuan', 'チェン', '陳智源')]}
         detail={[tx('网页', 'Web', 'Web', '網頁'), tx('已结束', 'Ended', '終了', '已結束')]}
       />

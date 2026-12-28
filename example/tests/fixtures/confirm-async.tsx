@@ -101,6 +101,7 @@ mount(() => (
           onPress={(node) =>
             void confirmNear(node, { testID: 'pop', title: '有未保存的修改', confirmLabel: '保存', destructive: false, alternative: { label: '不保存' }, checkbox: { label: '记住这次选择' }, onConfirm: request, errorText }).then(note)}
         />
+        <Trigger id="near-danger" onPress={(node) => void confirmNear(node, { testID: 'pop', title: '删除这一条？', alternative: { label: '全部删除', destructive: true }, onConfirm: request, errorText }).then(note)} />
         <View onFocusIn={() => focused.set('popover')} onFocusOut={() => focused.set('-')}>
           <ConfirmPopover testID="pop" title="删除？" onConfirm={request} errorText={errorText} trigger={{ testID: 'popover', icon: 'trash', label: '删除' }} />
         </View>

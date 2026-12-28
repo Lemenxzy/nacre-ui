@@ -149,3 +149,28 @@ test('四档高度和 TextField 相同；文档页里写满一行后框长高', 
   expect(heights).toEqual([24, 28, 32, 36])
   expect(app.layout('id:example-fixed-long-box')!.height > 50).toBe(true)
 })
+
+// 原来块外面左右各留 1，块在最前面时比 TextField 的字靠右 1；占位又贴着块，像连在一起的一句话
+test('固定文字在最前面时离框边 13，前面有字时和字隔 1；占位和块隔 4', async () => {
+  const app = await openPage('fixed-text-field')
+  await app.waitFor('id:example-fixed-sm')
+  for (const size of ['xs', 'sm', 'md', 'lg']) {
+    const box = app.layout(`id:example-fixed-${size}-box`)!
+    const chip = app.layout(`id:example-fixed-${size}-fixed`)!
+    const placeholder = app.layout(`id:example-fixed-${size}-box >> text:在前后写引导语`)!
+    expect(chip.x - box.x).toBe(13)
+    // 块的外框右边自带 1
+    expect(placeholder.x - (chip.x + chip.width - 1)).toBe(4)
+  }
+})
+
+test('没给名字时不拿占位字当读屏名；只读没有描边，两段都空写「未填写」', async () => {
+  const app = await open('./fixtures/field-states.tsx', { platform: 'macos', width: 480, height: 900 })
+  await app.waitFor('id:fixed-readonly')
+  expect(app.accessibility('id:fixed-unnamed-box')?.children?.[0]?.label ?? '').toBe('')
+  expect(app.accessibility('id:text-unnamed')?.label ?? '').toBe('')
+  expect(app.shows('id:fixed-readonly-box >> text:未填写')).toBe(true)
+  expect(app.shows('id:fixed-readonly-box >> text:在前后写')).toBe(false)
+  const line = (id: string) => app.viewStyle(`id:${id}-box`)?.borderColors?.[0]
+  expect(line('fixed-readonly')).not.toBe(line('fixed-unnamed'))
+})

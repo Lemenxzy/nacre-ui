@@ -8,7 +8,7 @@ mount(() => {
   return (
     <View>
       <Button testID="enable" onPress={() => seekable.update((enabled) => !enabled)}>切换录音</Button>
-      <ChatBubble testID="line" side="incoming" current={current()} accessibilityLabel="转写"
+      <ChatBubble testID="line" side="incoming" selected={current()} accessibilityLabel="转写"
         onPress={seekable() ? () => current.update((value) => !value) : undefined}>
         <Text>转写</Text>
       </ChatBubble>

@@ -17,7 +17,7 @@ mount(() => (
     <SeparatedText testID="size-12" class="text-small text-foreground" parts={['Alpha', 'beta', '中文']} />
     <SeparatedText testID="size-13" class="text-body text-foreground" parts={['Alpha', 'beta', '中文']} />
     <SeparatedText testID="size-16" class="text-title text-foreground" parts={['Alpha', 'beta', '中文']} />
-    <SeparatedText testID="size-20" size="heading" class="text-heading text-foreground" parts={['Alpha', 'beta', '中文']} />
+    <SeparatedText testID="size-20" textSize="heading" class="text-heading text-foreground" parts={['Alpha', 'beta', '中文']} />
     <View style={{ width: 150 }}>
       <SeparatedText testID="truncate" class={`truncate ${TEXT_SIZE.body} text-foreground`} parts={['Creator Name', '2026-12-16 10:23:45', 'tail']} />
     </View>
@@ -31,7 +31,7 @@ mount(() => (
     {([0, 1, 1.5, 2] as const).map((gap) => (
       <View class={`flex-row items-center ${GAP_CLASS[gap]}`}>
         <Text testID={`row-${gap}-a`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>已处理</Text>
-        <SeparatorDot testID={`row-${gap}-dot`} size="caption" rowGap={gap} />
+        <SeparatorDot testID={`row-${gap}-dot`} textSize="caption" rowGap={gap} />
         <Text testID={`row-${gap}-b`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>10:23</Text>
       </View>
     ))}
