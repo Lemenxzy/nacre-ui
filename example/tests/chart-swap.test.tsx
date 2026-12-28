@@ -26,9 +26,11 @@ test('连续刷新：淡出只计一次时，刷新还没停就已经换成新�
 })
 
 test('连续换不同的内容：刷新途中字一直看得见，而且是新的', async () => {
-  const app = await open('./fixtures/chart-swap.tsx', { platform: 'macos', width: 400, height: 380 })
+  const app = await open('./fixtures/chart-swap.tsx', { platform: 'macos', width: 400, height: 380, clock: { time: 1000 } })
   await app.wait(700)
   await app.press('id:stream')
+  // 模拟时钟：慢的机器上 25ms 一份的刷新也不会挤到一起
+  await app.wait(700)
   const samples = () => app.texts().find((t) => t.startsWith('途中'))!.split(' ').slice(1).map((s) => s.split('=').map(Number))
   await app.waitUntil(() => samples().length === 3)
   const seen = samples().map(([k, opacity]) => ({ k, opacity }))
