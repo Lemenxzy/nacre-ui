@@ -10,7 +10,7 @@ import { DropdownMenu } from '../DropdownMenu'
 import type { MenuEntry, MenuPoint } from '../menu'
 import { useOverlayWindow } from '../overlayWindow'
 import type { OverlayWindow } from '../overlayWindow'
-import { uiText } from '../../text'
+import { joinText, uiText } from '../../text'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { FOOTER_CONTROL } from './FooterStatus'
 import { menuSource, releaseTables } from './keyboard'
@@ -42,6 +42,8 @@ export type RowAction = {
   key: string
   label: string
   disabled?: boolean
+  /** 置灰的原因，只在 disabled 时显示：直接显示的按钮和批量栏按钮悬停看到，「更多」和右键菜单里写在名称下面；都会读给读屏 */
+  disabledReason?: string
   destructive?: boolean
   /** 给了就先确认；确认钮红不红跟着 destructive */
   confirm?: RowActionConfirm
@@ -111,10 +113,16 @@ async function perform(rows: readonly unknown[], action: RowAction, place: Place
   else await confirmNear(place.anchor, options, place.align)
 }
 
+/** 要告诉用户的置灰原因。正在执行而不可点时不算，那不是 disabled 说的事 */
+const reasonOf = (action: RowAction): string | undefined => (action.disabled === true ? action.disabledReason : undefined)
+/** 按钮的读屏名：名称后面接置灰的原因，和菜单行读的一样。禁用的按钮 Tab 停不上去，读屏逐项浏览时读得到 */
+const spokenLabel = (action: RowAction): string => joinText([action.label, reasonOf(action)])
+
 const menuEntries = (actions: readonly RowAction[], rows: readonly unknown[], select: (action: RowAction) => void): MenuEntry[] =>
   actions.map((a) => ({
     label: a.label,
     disabled: a.disabled === true || actionBusy(rows, a.key),
+    disabledReason: reasonOf(a),
     destructive: a.destructive === true,
     onSelect: () => select(a),
   }))
@@ -187,7 +195,8 @@ function ActionButton(props: { action: RowAction; owner: unknown; row: unknown; 
       testID={props.testID}
       viewRef={runner.ref}
       pressed={runner.asking()}
-      accessibilityLabel={props.action.label}
+      accessibilityLabel={spokenLabel(props.action)}
+      tooltip={reasonOf(props.action)}
       size="xs"
       variant={props.action.destructive === true ? 'destructive' : 'ghost'}
       disabled={props.action.disabled === true || actionBusy([props.row], props.action.key)}
@@ -260,7 +269,7 @@ export function SelectionBar(props: {
     // 批量按钮在左边，气泡左缘对齐、往右展开
     const runner = useActionRunner({ owner: () => own, row: () => own, rows, key: () => p.action.key, align: 'start' })
     return (
-      <Button testID={`${id()}-${p.action.key}`} size={FOOTER_CONTROL} variant="ghost" class="shrink min-w-0" viewRef={runner.ref} pressed={runner.asking()} disabled={p.action.disabled === true || actionBusy(rows(), p.action.key)} onPress={() => void runner.run(p.action)}>
+      <Button testID={`${id()}-${p.action.key}`} size={FOOTER_CONTROL} variant="ghost" class="shrink min-w-0" accessibilityLabel={reasonOf(p.action) && spokenLabel(p.action)} tooltip={reasonOf(p.action)} viewRef={runner.ref} pressed={runner.asking()} disabled={p.action.disabled === true || actionBusy(rows(), p.action.key)} onPress={() => void runner.run(p.action)}>
         {p.action.label}
       </Button>
     )

@@ -87,10 +87,10 @@ export function DockUsage() {
         />
       </View>
       <Text testID="dock-demo-changes" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$Layout changes ${changes()}`}
+        {`Layout changes ${changes()}`}
       </Text>
       <Text testID="dock-demo-target" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$Drop target ${target() ? target()!.side ?? 'center' : '-'}`}
+        {`Drop target ${target() ? target()!.side ?? 'center' : '-'}`}
       </Text>
     </View>
   )
@@ -101,7 +101,7 @@ export function DockUsage() {
 
 ### Parts
 
-DockIconTab: 28 square, selected-tint fill and a selection-indicator icon when selected; its name is in the tooltip and for screen readers. DockDragPreview: the floating capsule under the pointer while dragging, icon plus full name. DockDropIndicator: a tinted fill with a ring border inset 4 over the target; Dock draws it itself.
+DockIconTab: 28 square, selected-tint fill and a selection-indicator icon when selected; its name is in the tooltip and for screen readers. With badge, a dot shows at the icon’s top right and badge.label follows the name. DockDragPreview: the floating capsule under the pointer while dragging, icon plus full name. DockDropIndicator: a tinted fill with a ring border inset 4 over the target; Dock draws it itself.
 
 ```tsx
 import { View } from 'nsh'
@@ -126,7 +126,7 @@ export function DockParts() {
 
 ### DockTabs
 
-Use it when entries only switch and nothing splits: each entry is one icon tab, or several icons side by side in one joined tab (light gray fill). entries lists each entry’s panels top to bottom, value is any panel of the current entry, and onChange reports the entry’s first panel. Icons drag; dropping on the left or right half of an entry makes the panel its own entry before or after it, and onDetach reports the dragged panel and the panel to insert before (null for the end); the caller changes the layout. Horizontal scrolling is built in, and dockDragValue reads the panel id out of a drop value so the content area can check its own drop targets.
+Use it when entries only switch and nothing splits: each entry is one icon tab, or several icons side by side in one joined tab (light gray fill). entries lists each entry’s panels top to bottom, value is any panel of the current entry, and onChange reports the entry’s first panel. Icons drag; dropping on the left or right half of an entry makes the panel its own entry before or after it, and onDetach reports the dragged panel and the panel to insert before (null for the end); the caller changes the layout. Give a panel badge while it needs attention: a dot shows at the icon’s top right and follows the panel as it is dragged. Horizontal scrolling is built in, and dockDragValue reads the panel id out of a drop value so the content area can check its own drop targets.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,7 +175,7 @@ export function DockTabsDemo() {
         />
       </View>
       <Text testID="dock-tabs-demo-detached" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$Detached ${detached()}`}
+        {`Detached ${detached()}`}
       </Text>
     </View>
   )
@@ -191,7 +191,7 @@ export function DockTabsDemo() {
 
 ## Accessibility
 
-- Each tab bar is a tablist and each tab a tab named by DockIconTab’s label, the selected one marked selected; panel content is a tabpanel.
+- Each tab bar is a tablist and each tab a tab named by DockIconTab’s label (followed by badge.label when it has a badge), the selected one marked selected; panel content is a tabpanel.
 - A DockTabs bar is a tablist and each entry a tab named by its panels’ full names joined with " + ", the current one marked selected; each icon in it keeps its own name and tooltip.
 - Split handles are adjustable elements named by handleAccessibilityLabel: say what they resize.
 - Give every drag a menu path: put split and move actions in the tab context menu or a toolbar menu and run them with the ref’s splitAt and movePanel.
@@ -264,6 +264,7 @@ export function DockTabsDemo() {
 | `icon` * | `IconName \| ImageAsset` | — | 图标名或应用自己的 SVG 资源（按 token 着色） |
 | `label` * | `string` | — | 面板全称：读屏名与悬停提示 |
 | `selected` * | `boolean` | — | 所在组正在显示它（`DockTab.active`） |
+| `badge` | `TabBadge` | — | 图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面 |
 | `testID` | `string` | — |  |
 | `onContextMenu` | `(event: ContextMenuEvent) => void` | — | 页签的右键菜单 |
 

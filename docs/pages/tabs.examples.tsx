@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { Button, Swap, TabPanel, Tabs, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconTabItem, TabItem } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -214,6 +214,42 @@ export function TabsRailLayouts() {
           value={panel()}
           onChange={(value) => panel.set(value)}
         />
+      </View>
+    </View>
+  )
+}
+
+export function TabsBadge() {
+  const section = signal<Section>('profile')
+  const panel = signal<Panel | null>('member')
+  const waiting = signal(true)
+  const unread = signal(3)
+  // 有事才给 badge：确认过、读完了就不给
+  const confirm = () => (waiting() ? { label: tx('等你确认', 'Waiting for you', '確認待ち', '等你確認') } : undefined)
+  const messages = () => ({ label: `${unread()} ${tx('条未读', 'unread', '件の未読', '條未讀')}`, count: unread() })
+  return (
+    <View class="gap-4">
+      <Tabs
+        testID="tabs-badge"
+        accessibilityLabel={tx('客户资料分区', 'Customer sections', '顧客のセクション', '客戶資料分區')}
+        items={sections().map((item) => (item.value === 'assets' ? { ...item, badge: confirm() } : item.value === 'service' ? { ...item, badge: messages() } : item))}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <If when={!TOUCH}>
+        <Tabs
+          variant="rail"
+          orientation="horizontal"
+          testID="tabs-badge-rail"
+          accessibilityLabel={tx('面板', 'Panels', 'パネル', '面板')}
+          items={panels().map((item) => (item.value === 'copilot' ? { ...item, badge: confirm() } : item.value === 'note' ? { ...item, badge: messages() } : item))}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </If>
+      <View class="flex-row gap-2">
+        <Button testID="tabs-badge-confirm" onPress={() => waiting.set(!waiting())}>{waiting() ? tx('确认', 'Confirm', '確認する', '確認') : tx('再来一件', 'Add another', 'もう一件', '再來一件')}</Button>
+        <Button testID="tabs-badge-read" onPress={() => unread.set(unread() ? 0 : 3)}>{unread() ? tx('全部已读', 'Mark all read', 'すべて既読', '全部已讀') : tx('来新消息', 'New messages', '新着メッセージ', '來新訊息')}</Button>
       </View>
     </View>
   )

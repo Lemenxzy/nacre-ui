@@ -29,7 +29,7 @@ export function DropdownMenuUsage() {
           { label: '分配', onSelect: () => last.set('分配') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -69,7 +69,43 @@ export function DropdownMenuEntries() {
           { label: '删除会话', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`选了：${last() || EMPTY_VALUE}`}</Text>
+    </View>
+  )
+}
+```
+
+### 不能选的原因与外链
+
+disabledReason 写在项名下面，长了折行、不跟着项名变淡，只在这一项不能选时出现。external 在行尾画外链图标，用在点了会打开应用外页面的项上，行首图标照常用；这一项有快捷键时，外链图标在快捷键右边。两者都会读给读屏。MenuContent 的项没有这两个字段。
+
+手机：手机上没有悬停，原因同样写在项名下面。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+
+export function DropdownMenuReason() {
+  const last = signal('')
+  const name = '使用指南'
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="demo-reason-menu"
+        align="start"
+        trigger={(open) => (
+          <Button testID="demo-reason-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            看板操作
+          </Button>
+        )}
+        items={() => [
+          { label: '推送', icon: 'send', disabled: true, disabledReason: '没有推送权限', onSelect: () => {} },
+          { label: '编辑', icon: 'pencil', disabled: true, disabledReason: '张敏正在编辑，等保存后才能修改', onSelect: () => {} },
+          { type: 'separator' },
+          { label: name, icon: 'file', external: true, onSelect: () => last.set(name) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`选了：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -113,7 +149,7 @@ export function DropdownMenuSubmenu() {
           { label: '分组方式', disabled: true, submenu: [] },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
     </View>
   )
 }
@@ -178,7 +214,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>长按这张卡片</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -223,7 +259,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>在这张卡片上右键</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -327,7 +363,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次选择：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -442,6 +478,7 @@ export function MenuContentValue() {
 **该用**
 
 - 危险项标红（destructive）放最后，前面加分隔线
+- 暂时不能选的项写 disabledReason，不把原因拼进 label
 - 组标题显式写 heading
 - 快捷键写在 shortcut，不拼进 label
 - 自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT

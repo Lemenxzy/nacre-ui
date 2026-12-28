@@ -103,7 +103,7 @@ export function FilterBarUsage() {
           onClear={() => values.set({})}
         />
       </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$已生效 ${Object.keys(values()).length}$ 个条件`}</Text>
+      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`已生效 ${Object.keys(values()).length} 个条件`}</Text>
     </View>
   )
 }
@@ -286,7 +286,7 @@ export function KeywordSearchUsage() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

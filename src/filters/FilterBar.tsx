@@ -72,7 +72,7 @@ function fitRow(fields: FilterField[], rank: (f: FilterField) => number, widths:
   return picked
 }
 
-/** 网页版 QueryTable 的 FilterBar：关键词搜索、筛选芯片（默认一行，放不下的收进「更多 N」）、刷新 / 工具位 / 清空筛选，右侧放表格设置与导出 */
+/** 同网页版的筛选栏：关键词搜索、筛选芯片（默认一行，放不下的收进「更多 N」）、刷新 / 工具位 / 清空筛选，右侧放表格设置与导出 */
 export function FilterBar(props: FilterBarProps) {
   return untracked(() => props.mode === 'collapsed') ? collapsedBar(props) : inlineBar(props)
 }
@@ -96,7 +96,7 @@ function actions(props: FilterBarProps, eraser = true) {
 }
 
 /**
- * 收起档（ADR 0036，参照 gr8r 任务表；取代 ADR 0027 里 Panelo dashboard-pages-14 的单行排法）：两行。
+ * 收起档（ADR 0036，取代 ADR 0027 的单行排法）：两行。
  * 工具行 = [leading] [关键词框（给了 onKeywordField 且有文本字段时）] [筛选 N] [controls：排序、列] …（弹性空白）… [刷新 / 工具位] [trailing]。
  * 条件行（有生效的条件才出）= [条件胶囊 且 条件胶囊 …] [+ 添加  清空筛选]；胶囊读成一句话，点开就地改值，× 移除，放不下折行。
  * 「筛选」和「+ 添加」打开同一个选择器：上半是生效的条件，下半搜索字段 → 同一浮层里编辑值。

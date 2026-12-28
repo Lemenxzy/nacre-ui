@@ -81,7 +81,7 @@ export function ComboboxTouchLabels() {
   const title = () => 'Chat labels'
   return <View>
     <TouchGroup>
-      <TouchValueRow testID="demo-touch-tags" label={title()} value={chatLabels().filter((item) => selected().includes(item.value)).map((item) => item.label).join('、')}
+      <TouchValueRow testID="demo-touch-tags" label={title()} value={chatLabels().filter((item) => selected().includes(item.value)).map((item) => item.label).join(', ')}
         placeholder="Select" onPress={() => open.set(true)} />
       <TouchValueRow disabled label="Archived labels" value="Read only" />
     </TouchGroup>
@@ -208,7 +208,7 @@ Phone: Purely numeric lists such as page size or hour pass searchable={false} ev
 import { signal } from 'nsh'
 import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
-const pageSize = (n: string) => `${n} $/ page`
+const pageSize = (n: string) => `${n} / page`
 
 const pageSizes = () => ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '200'].map((n) => ({ value: n, label: pageSize(n) }))
 

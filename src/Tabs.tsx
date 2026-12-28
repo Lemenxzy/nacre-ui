@@ -1,6 +1,7 @@
 import { Tab, Tabs as TabList } from 'nsh/base'
 import { Text, View, computed, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
+import { Badge } from './Badge'
 import { DropdownMenu } from './DropdownMenu'
 import { controlHeight } from './controlMetrics'
 import { Icon } from './Icon'
@@ -14,9 +15,14 @@ import type { DocumentTabsProps } from './DocumentTabs'
 import type { IconRailProps } from './RailTabs'
 import { TouchTabs } from './touch/Tabs'
 import { present, slot } from './slot'
+import { usePressBlock } from './pressArea'
+import { TextTabBadge, moreName, spokenTab } from './tabBadge'
+import type { TabBadge } from './tabBadge'
+import { MORE_DOT, fitTabs, shownBadge } from './tabFit'
+import type { BadgeWidths, MeasuredTab } from './tabFit'
 
-/** count：跟在名称后的计数，等宽数字、次要色 */
-export type TabItem<T extends string> = { value: T; label: string; count?: string; disabled?: boolean }
+/** count：跟在名称后的计数，等宽数字、次要色，写「有多少」。badge：有事要看或要处理，名称后面亮一个点或主题色的数字，收进「更多」时「更多」后面亮一个点，菜单里那一行的行尾写着提示的是什么 */
+export type TabItem<T extends string> = { value: T; label: string; count?: string; disabled?: boolean; badge?: TabBadge }
 
 export type TabPanelProps = {
   /** 是否为当前页。切走时隐藏内容，保留输入、分页等局部状态。 */
@@ -76,29 +82,6 @@ export type UnderlineTabsProps<T extends string> = {
 
 export type TabsProps<T extends string> = UnderlineTabsProps<T> | IconRailProps<T> & { variant: 'rail' } | DocumentTabsProps<T>
 
-const GAP = 4
-
-/** 放得下的项：按顺序装，装不下时给「更多」留位；当前项被挤掉时换到可见的最后一位。宽度没量全时先全放，量完再收 */
-function fit<T extends string>(items: readonly TabItem<T>[], current: T, widths: ReadonlyMap<T, number>, room: number, moreWidth: number): T[] {
-  const all = items.map((i) => i.value)
-  if (room <= 0 || items.some((i) => widths.get(i.value) === undefined)) return all
-  const width = (v: T) => (widths.get(v) ?? 0) + GAP
-  if (all.reduce((sum, v) => sum + width(v), 0) - GAP <= room) return all
-  const budget = room - moreWidth + GAP
-  const picked: T[] = []
-  let used = 0
-  for (const v of all) {
-    if (used + width(v) > budget) break
-    picked.push(v)
-    used += width(v)
-  }
-  if (all.includes(current) && !picked.includes(current)) {
-    while (picked.length > 0 && used + width(current) > budget) used -= width(picked.pop() as T)
-    picked.push(current)
-  }
-  return picked
-}
-
 /**
  * 下划线页签（GitHub Primer UnderlineNav）：切一块区域里的几个大分区。当前项前景色 + 底部 2pt 主题色指示条（`selection-indicator`，同列表当前行的竖条）（非文本指示 ≥ 3:1，
  * 切换时由 nsh/base Tabs 原生滑过去），其余次要色；悬停 hover-tint 底，字重不变。放不下的项收进末尾「更多 ⌄」菜单，
@@ -110,16 +93,21 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
   const pill = props.variant === 'pill'
   const trailing = slot(() => props.trailing)
   const size = () => props.size ?? 'sm'
-  const widths = signal<ReadonlyMap<T, number>>(new Map())
+  const widths = signal<ReadonlyMap<T, MeasuredTab>>(new Map())
+  const badges = signal<BadgeWidths>(new Map())
   const room = signal(0)
+  /** 「更多」的宽，不含点 */
   const moreWidth = signal(64)
-  const measure = (value: T, width: number) => {
-    if (width <= 0 || untracked(widths).get(value) === width) return
-    widths.update((map) => new Map(map).set(value, width))
+  const measure = (item: TabItem<T>, full: number) => {
+    if (full > 0) widths.update((map) => new Map(map).set(item.value, { full, badge: item.badge }))
   }
-  const visible = computed(() => new Set(fit(props.items, props.value, widths(), room(), moreWidth())))
+  const measureBadge = (length: number, width: number) => {
+    if (width > 0 && untracked(badges).get(length) !== width) badges.update((map) => new Map(map).set(length, width))
+  }
+  const visible = computed(() => new Set(fitTabs(props.items, props.value, widths(), { room: room(), more: moreWidth(), badges: badges() })))
   const shown = () => props.items.filter((i) => visible().has(i.value))
   const hidden = () => props.items.filter((i) => !visible().has(i.value))
+  const moreDot = () => hidden().some((item) => shownBadge(item.badge))
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   return (
     <View
@@ -134,16 +122,18 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
             <Each of={shown()} key={(item) => item.value}>
               {(item) => {
                 const selected = () => props.value === item().value
+                const block = usePressBlock(() => item().disabled === true)
                 return (
                   <Tab
+                    ref={block}
                     testID={id(item().value)}
                     selected={selected()}
                     disabled={item().disabled}
-                    accessibilityLabel={item().count === undefined ? undefined : `${item().label} ${item().count}`}
+                    accessibilityLabel={spokenTab(item())}
                     onPress={() => {
                       if (!selected()) props.onChange(item().value)
                     }}
-                    onLayout={(e) => measure(item().value, e.bounds.size.width)}
+                    onLayout={(e) => measure(item(), e.bounds.size.width)}
                     class={`group shrink-0 flex-row items-center gap-1.5 px-2 disabled:opacity-40 ${TRANSITION.color} ${FOCUS_RING} ${POINTER}`}
                     classList={{
                       'rounded-(--r-control-sm)': !pill, 'rounded-(--r-control-xs)': pill,
@@ -158,6 +148,7 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
                       {item().label}
                     </Text>
                     <If when={item().count}>{(count) => <Text class={`${TEXT_SIZE.small} tabular-nums text-muted-foreground`}>{count()}</Text>}</If>
+                    <TextTabBadge badge={item().badge} testID={id(`${item().value}-badge`)} onWidth={measureBadge} />
                   </Tab>
                 )
               }}
@@ -165,15 +156,15 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
           </TabList>
         </View>
         <If when={hidden().length > 0}>
-          <View class="shrink-0 pl-1" onLayout={(e) => moreWidth.set(Math.ceil(e.bounds.size.width))}>
+          <View class="shrink-0 pl-1" onLayout={(e) => moreWidth.set(Math.ceil(e.bounds.size.width) - (untracked(moreDot) ? MORE_DOT : 0))}>
             <DropdownMenu
               align="end"
-              items={() => hidden().map((item) => ({ label: item.label, disabled: item.disabled, onSelect: () => props.onChange(item.value) }))}
+              items={() => hidden().map((item) => ({ label: item.label, detail: shownBadge(item.badge)?.label, disabled: item.disabled, onSelect: () => props.onChange(item.value) }))}
               trigger={(open) => (
                 <View
                   role="button"
                   testID={id('more')}
-                  accessibilityLabel={uiText('ui.tabs.more')}
+                  accessibilityLabel={moreName(uiText('ui.tabs.more'), hidden())}
                   accessibilityState={{ expanded: open() }}
                   class={`group flex-row items-center gap-1 px-2 ${TRANSITION.color} active:bg-selected-tint ${FOCUS_RING} ${POINTER}`}
                   classList={{ 'rounded-(--r-control-sm)': !pill, 'rounded-(--r-control-xs)': pill, 'h-(--control-h-xs)': pill, 'h-(--control-h-sm)': !pill && size() === 'sm', 'h-(--control-h-md)': !pill && size() === 'md', 'bg-selected-tint': open(), 'hover:bg-hover-tint': !open() }}
@@ -181,6 +172,7 @@ function UnderlineTabs<T extends string>(props: UnderlineTabsProps<T>) {
                   <Text class="font-medium text-muted-foreground group-hover:text-foreground" classList={{ [TEXT_SIZE.small]: pill || size() === 'sm', [TEXT_SIZE.body]: !pill && size() === 'md' }}>
                     {uiText('ui.tabs.more')}
                   </Text>
+                  <If when={moreDot()}><Badge dot testID={id('more-badge')} /></If>
                   <Icon name="chevron-down" size={12} color="muted-foreground" />
                 </View>
               )}

@@ -26,7 +26,7 @@ export type ColumnChartProps = {
   onActiveChange?: (index: number | null) => void
   /**
    * 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色
-   * （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色
+   * （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色
    * @default 'elapsed'
    */
   emphasis?: 'elapsed' | 'current' | 'all'
@@ -152,7 +152,7 @@ function Column(props: {
 }
 
 /**
- * 柱图（Panelo dashboard-pages-16 的 Sprint hours）：每格一条淡色底轨，柱子按量从底部升起；当前格品牌色加一圈环。
+ * 柱图：每格一条淡色底轨，柱子按量从底部升起；当前格品牌色加一圈环。
  * 指向某一格时其余格变淡，调用方用 onActiveChange 把图上方的读数行换成这一格（读数行占固定高度）。
  * 只读：整张图是一个读屏元素，读出每一格；不进键盘焦点（数值都在读屏文字与读数行里）。
  * 换数据时柱子原生过渡，减少动态效果时直接落位

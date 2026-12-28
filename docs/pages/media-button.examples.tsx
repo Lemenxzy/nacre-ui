@@ -32,7 +32,7 @@ export function MediaButtonUsage() {
         </MediaButton>
       </View>
       <Text testID="media-usage-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {opened() ? `${tx('已打开', 'Opened', '開きました', '已打開')}：${opened()}` : tx('点一张打开预览', 'Press one to open the preview', 'クリックしてプレビュー', '點一張打開預覽')}
+        {opened() ? `${tx('已打开：', 'Opened: ', '開きました：', '已打開：')}${opened()}` : tx('点一张打开预览', 'Press one to open the preview', 'クリックしてプレビュー', '點一張打開預覽')}
       </Text>
     </View>
   )

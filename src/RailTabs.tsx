@@ -10,6 +10,9 @@ import { textTooltip } from './HelpTip'
 import { FOCUS_RING_COMPACT, animateLayout, POINTER } from './motion'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE } from './textSize'
+import { IconTabBadge, moreName, tabName } from './tabBadge'
+import type { TabBadge } from './tabBadge'
+import { shownBadge } from './tabFit'
 
 /** 一格：宽 52、高 46（图标 18 + 间距 3 + caption 行高 14，上下各留 5）；放在 60 宽的栏里两侧各留 4 */
 export const RAIL_TAB_WIDTH = 52
@@ -24,8 +27,11 @@ const LABEL_MAX = RAIL_TAB_WIDTH - 4
 const GAP = 4
 const COMPACT_GAP = 2
 
-/** `label` 是全称（读屏名、悬停提示），`shortLabel` 是图标下面那两三个字；`icon` 可以是图标名或应用自己的 SVG 资源（按 token 着色） */
-export type IconTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset }
+/**
+ * `label` 是全称（读屏名、悬停提示），`shortLabel` 是图标下面那两三个字；`icon` 可以是图标名或应用自己的 SVG 资源（按 token 着色）。
+ * `badge` 在图标右上角亮一个点，收进「更多」时点亮在「更多」按钮上，菜单里那一行的行尾写着提示的是什么
+ */
+export type IconTabItem<T extends string> = { value: T; label: string; shortLabel: string; icon: IconName | ImageAsset; badge?: TabBadge }
 
 export type IconRailProps<T extends string> = {
   /** 各项，按显示顺序；增减项（会话里多出「上下文」）时当前值由调用方决定落到哪一项 */
@@ -179,8 +185,8 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
                 }}
                 testID={testIDOf(item().value)}
                 selected={selected()}
-                accessibilityLabel={item().label}
-                tooltip={textTooltip(item().label)}
+                accessibilityLabel={tabName(item().label, item().badge)}
+                tooltip={textTooltip(tabName(item().label, item().badge))}
                 onContextMenu={props.onItemContextMenu ? (e) => props.onItemContextMenu?.(value, e) : undefined}
                 onPress={() => {
                   if (platform.desktop) tab?.focus()
@@ -194,13 +200,14 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
                 style={small() ? { width: compactSize(), height: compactSize() } : { width: RAIL_TAB_WIDTH, height: RAIL_TAB_HEIGHT }}
               >
                 {/* 按下只缩图标（同图标栏），短名不动 */}
-                <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
+                <View class={`relative ${TRANSITION.state}`} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
                   <If
                     when={typeof item().icon === 'string' ? (item().icon as IconName) : undefined}
                     else={<Image src={item().icon as ImageAsset} style={{ width: iconSize(), height: iconSize(), tintColor: token(color()) }} />}
                   >
                     {(name) => <Icon name={name()} size={iconSize()} color={color()} />}
                   </If>
+                  <IconTabBadge badge={item().badge} testID={testIDOf(item().value) && `${testIDOf(item().value)}-badge`} />
                 </View>
                 <If when={!small()}>
                   <Text class={`truncate ${TEXT_SIZE.caption}`} classList={{ 'text-foreground': selected(), 'text-muted-foreground': !selected() }} style={{ maxWidth: LABEL_MAX }}>
@@ -223,10 +230,10 @@ export function IconRail<T extends string>(props: IconRailProps<T>) {
         <DropdownMenu
           testID={menuId()}
           align="end"
-          items={() => hidden().map((item) => ({ label: item.label, onSelect: () => press(item.value) }))}
+          items={() => hidden().map((item) => ({ label: item.label, detail: shownBadge(item.badge)?.label, onSelect: () => press(item.value) }))}
           trigger={(open) => (
             <IconButton testID={props.testID ? `${props.testID}-more` : undefined} icon="more" size="sm"
-              label={props.overflowLabel!} expanded={open()} tooltip={open() ? null : undefined}
+              label={moreName(props.overflowLabel!, hidden())} dot={hidden().some((item) => shownBadge(item.badge))} expanded={open()} tooltip={open() ? null : undefined}
               viewRef={(node) => { more = node }} />
           )}
         />

@@ -290,8 +290,7 @@ export function InlineLinkUsage() {
   return (
     <View class="gap-2">
       <Text testID="demo-link-paragraph" class={`${TEXT_SIZE.body} text-foreground`}>
-        参阅：
-        <InlineLink testID="demo-inline-link" label="example.com/help" href={href} onOpen={(url) => target.set(url)} />
+        参阅：<InlineLink testID="demo-inline-link" label="example.com/help" href={href} onOpen={(url) => target.set(url)} />
       </Text>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{target()}</Text>
     </View>
@@ -455,6 +454,62 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 > 每个版本改了什么，升级时要改哪里。
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
+
+## 0.5.19（2026-12-28）
+
+「和 AI 对话」有了自己的图标，和「智能回答」这类入口放在一起时分得开。代码不用改。
+
+### 新增
+
+- 图标 `ai-chat` 和 `ai-chat-filled`：气泡里装着七个点，表示打开以后是和 AI 一来一回的对话，选中时用实心版。点一下就生成的入口、说明内容来自 AI 的标记，仍用 `ai`。
+
+## 0.5.18（2026-12-28）
+
+页签能标出「这一页有事」：点或数字跟着页签走，收进「更多」也看得到、读得到。代码不用改。
+
+### 新增
+
+- `Tabs` 的每一项新增 `badge`（下划线、胶囊、图标三种都有，手机上也有），写 `{ label, count }`。`label` 是提示的内容，比如「等你确认」，读屏跟在页签名后面念。文字页签不给 `count` 是一个点，给了是数字，0 和负数当没有提示。图标页签总是在图标右上角亮一个点，悬停提示里写着 `label`。类型 `TabBadge` 一并导出。
+- 有提示的页签收进「更多」时，点亮在「更多」上，读屏念得出是哪几项，菜单里那一行的行尾写着 `label`。
+- `DockTabs` 的面板和 `DockIconTab` 也有同样的 `badge`，面板拖到别处时点跟着走。以前自己在图标页签上叠一个定位的点，改成给 `badge`。
+
+### 改进
+
+- 菜单项的 `detail` 写得长、一行放不下时，先截断 `detail`，项名留住；桌面上悬停看全文。以前是项名被挤掉。放得下的和短的 `detail` 没有变化。
+
+## 0.5.17（2026-12-28）
+
+整张可按的卡片不用再自己包一层 `View`，指标卡能标出要注意的数。代码不用改。
+
+### 新增
+
+- `Card` 新增 `onPress`：整张卡是一个按钮，悬停和按下有底色，有焦点环，回车和空格执行。内容里的按钮、开关置灰或加载中时，按它们不会打开卡片。`onDoublePress` 是双击才打开，键盘照样用回车，手机点一下就打开。配套的有 `role`、`selected`、`expanded`、`disabled`、`onContextMenu`、`tooltip`、`onFocus`、`onBlur`，以及焦点进出整张卡的 `onFocusIn`、`onFocusOut`。
+- `Card` 新增 `actions` 和 `header`：右上角的「更多」或开关，和内容第一行对齐；按它不会触发卡片，读屏里是单独一项。第一行写进 `header`，右边自动让出位置。`flush` 的卡片用 `actionsInset` 给出操作离边多远。
+- `Card` 新增 `height`、`contentClass`（内容怎么排）、`borderTone`（只换描边的颜色，标出要处理的那张），`variant` 新增 `dashed`（「新建」那张）。
+- `Popover` 函数式触发器多给一个 `press`：触发器是可按的 `Card` 时，交给它的 `onPress`。`Button`、`IconButton` 照旧不用管。
+- `StatCard` 新增 `attention`：写一句原因，标题前出警示图标，描边换成提醒色。指针停在图标上、键盘走到卡片上都能看到原因，手机点图标看。
+
+### 修复
+
+- `ListRow`、`TouchRow` 和 `QueryTable` 的行：里面的按钮、开关、勾选框置灰或加载中时，按它们不再执行整行。以前 macOS、网页和手机都会，例如连点两下「启用」，第二下就打开了这一行。表格里按在置灰的控件上，只选中这一行，不打开。
+
+## 0.5.16（2026-12-28）
+
+菜单和行操作能写清楚「为什么不能点」，菜单项能标出外链。代码不用改。
+
+### 新增
+
+- `RowAction` 新增 `disabledReason`：置灰的原因。直接显示的按钮和批量栏按钮悬停看到，收进「更多」的和 `actionMenu` 的右键菜单写在名称下面，读屏都读得到。能点的时候、正在执行的时候不显示。
+- `MenuEntry`（`DropdownMenu`、`openContextMenu`、`LongPressMenu`、`GrowMenu`）新增 `disabledReason`：写在项名下面，长了折行，不跟着项名变淡。没写原因的禁用项和以前一样。`GrowMenu` 的子菜单里有原因时最宽 320。`MenuContent` 的项没有这个字段和下面的 `external`。
+- `MenuEntry` 新增 `external`：行尾画外链图标，在快捷键右边，和别的行的勾同一右缘；这一项自己有勾或子菜单箭头时，排在它们左边。读屏名末尾加「打开外部页面」。行首图标照常用。
+
+### 修复
+
+- `GrowMenu`：置灰的父行悬停时不再展开子菜单。以前停一会儿仍会弹出子菜单，里面的项还能执行。
+
+### 修正说明
+
+- 「禁用的按钮不响应悬停，提示出不来」写错了：禁用的 `Button`、`IconButton` 悬停仍会出 `tooltip`，只是 Tab 停不上去，键盘和手机看不到。`Dialog` 的 `footerHint` 照旧用。
 
 ## 0.5.15（2026-12-27）
 
@@ -1246,7 +1301,7 @@ export function ButtonLoading() {
 
 ### 禁用
 
-禁用的按钮不响应悬停，提示出不来：为什么不能点要写在旁边（Dialog 的 footerHint）。
+禁用的按钮不能点，Tab 也停不上去，但指针悬停仍会出 tooltip，可以在里面写为什么不能点。键盘和手机看不到提示，用户必须知道原因才能继续时，写在旁边（Dialog 的 footerHint）。
 
 手机：禁用的按钮压到 40% 且不响应点按；为什么不能点写在旁边的说明里。
 
@@ -1615,7 +1670,7 @@ export function ChoiceChipUsage() {
           )}
         </Each>
       </View>
-      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已选 ${picked().length}`}</Text>
+      <Text testID="choice-usage-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已选 ${picked().length}`}</Text>
     </View>
   )
 }
@@ -2209,7 +2264,7 @@ export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]
   return (
     <View class="gap-3">
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$图标全集（${names.length}$）`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`图标全集（${names.length}）`}</Text>
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
@@ -2395,6 +2450,46 @@ export function AiMarkInButtons() {
 }
 ```
 
+### 和 AI 对话的入口
+
+打开以后是和 AI 一来一回的对话，用图标 ai-chat，选中时换 ai-chat-filled。点一下就生成、说明内容来自 AI 的，仍用 ai。两个入口挨在一起时靠图形分得开。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Icon, Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+export function AiMarkChat() {
+  const panel = signal<'answer' | 'chat' | 'member'>('chat')
+  const names = () => ({ answer: '智能回答', chat: 'AI 助手', member: '客户资料' })
+  // 一次给出结果的用 ai，打开对话的用 ai-chat，选中换实心
+  return (
+    <If
+      when={!TOUCH}
+      else={
+        <View class="flex-row items-center gap-6">
+          <View class="flex-row items-center gap-2"><Icon name="ai" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().answer}</Text></View>
+          <View class="flex-row items-center gap-2"><Icon name="ai-chat" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().chat}</Text></View>
+        </View>
+      }
+    >
+      <Tabs
+        variant="rail"
+        orientation="horizontal"
+        testID="ai-mark-chat"
+        accessibilityLabel="面板"
+        items={[
+          { value: 'answer', label: names().answer, shortLabel: '回答', icon: 'ai' },
+          { value: 'chat', label: names().chat, shortLabel: '助手', icon: panel() === 'chat' ? 'ai-chat-filled' : 'ai-chat' },
+          { value: 'member', label: names().member, shortLabel: '资料', icon: 'user' },
+        ]}
+        value={panel()}
+        onChange={(value) => { if (value) panel.set(value) }}
+      />
+    </If>
+  )
+}
+```
+
 ## 无障碍
 
 - 默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，think、search、write 时同时报忙碌。
@@ -2406,6 +2501,7 @@ export function AiMarkInButtons() {
 **该用**
 
 - 只表示与 AI 有关的事
+- 打开对话用图标 ai-chat，其余 AI 入口和来源标记用 ai
 - 同一块区域只让一个图标在动
 - 分不清在思考还是查资料时用 think
 
@@ -3299,7 +3395,7 @@ export function ToolbarButtonEmoji() {
           </ToolbarButton>
         ))}
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() ? `$已插入 ${picked()}` : '点一个表情'}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() ? `已插入 ${picked()}` : '点一个表情'}</Text>
     </View>
   )
 }
@@ -3486,7 +3582,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -3518,14 +3614,14 @@ export function CommandPaletteLong() {
   const last = signal('')
   const items: CommandPaletteItem[] = Array.from({ length: 18 }, (_, i) => ({
     id: `cmd.${i + 1}`,
-    label: `$命令 ${i + 1}`,
+    label: `命令 ${i + 1}`,
     group: i < 9 ? '常用' : '更多',
     shortcut: i < 9 ? `mod+shift+${i + 1}` : `mod+alt+${i - 8}`,
   }))
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label="全部命令" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
@@ -3573,7 +3669,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label="搜索会话" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}
@@ -3647,7 +3743,7 @@ export function CommandPaletteQuery() {
 | `placeholder` | `string` | — | 搜索框的占位 |
 | `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
 | `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
+| `width` | `number` | — | 宽度（pt），默认 620 |
 | `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
 
 \* 必填
@@ -3827,7 +3923,7 @@ export function TextFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder="输入" accessibilityLabel={`$输入 ${size}`} />
+        <TextField testID={`demo-textfield-${size}`} class="w-50 max-w-full" size={size} placeholder="输入" accessibilityLabel={`输入 ${size}`} />
       ))}
     </View>
   )
@@ -4241,7 +4337,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID 或手机号' : '客户 ID 或手机号'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已提交：${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -4261,7 +4357,7 @@ export function SearchFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder="搜索" accessibilityLabel={`$搜索 ${size}`} />
+        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder="搜索" accessibilityLabel={`搜索 ${size}`} />
       ))}
     </View>
   )
@@ -4308,7 +4404,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -4721,7 +4817,7 @@ export function SegmentedSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md'] as const).map((size) => (
-        <Segmented size={size} accessibilityLabel={`$会话 ${size}`} value={tab()} onChange={(value) => tab.set(value)} options={sessionTabs()} />
+        <Segmented size={size} accessibilityLabel={`会话 ${size}`} value={tab()} onChange={(value) => tab.set(value)} options={sessionTabs()} />
       ))}
     </View>
   )
@@ -5262,6 +5358,74 @@ export function TabsDocuments() {
 }
 ```
 
+### 有事要看的页签
+
+给 badge，这一页有事要看或要处理时才给，处理完就不给。文字页签在名称后面亮一个点，给了 count 就显示数字，0 和负数当没有提示。图标页签总是在图标右上角亮一个点。收进「更多」的，点亮在「更多」上，菜单里那一行的行尾写 badge.label。count 是另一回事：它写这一页有多少，不表示有事。
+
+手机：点和数字跟在名称后面，随页签一起横向滚动。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Tabs, TOUCH } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: '客户资料' },
+  { value: 'assets', label: '资产' },
+  { value: 'trading', label: '交易流水' },
+  { value: 'access', label: '账户与权限' },
+  { value: 'marketing', label: '营销' },
+  { value: 'service', label: '服务' },
+]
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user' },
+  { value: 'copilot', label: '智能回答', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: '服务小记', shortLabel: '小记', icon: 'pencil' },
+  { value: 'quickReply', label: '快捷语', shortLabel: '快捷语', icon: 'zap' },
+]
+
+export function TabsBadge() {
+  const section = signal<Section>('profile')
+  const panel = signal<Panel | null>('member')
+  const waiting = signal(true)
+  const unread = signal(3)
+  // 有事才给 badge：确认过、读完了就不给
+  const confirm = () => (waiting() ? { label: '等你确认' } : undefined)
+  const messages = () => ({ label: `${unread()} 条未读`, count: unread() })
+  return (
+    <View class="gap-4">
+      <Tabs
+        testID="tabs-badge"
+        accessibilityLabel="客户资料分区"
+        items={sections().map((item) => (item.value === 'assets' ? { ...item, badge: confirm() } : item.value === 'service' ? { ...item, badge: messages() } : item))}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <If when={!TOUCH}>
+        <Tabs
+          variant="rail"
+          orientation="horizontal"
+          testID="tabs-badge-rail"
+          accessibilityLabel="面板"
+          items={panels().map((item) => (item.value === 'copilot' ? { ...item, badge: confirm() } : item.value === 'note' ? { ...item, badge: messages() } : item))}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </If>
+      <View class="flex-row gap-2">
+        <Button testID="tabs-badge-confirm" onPress={() => waiting.set(!waiting())}>{waiting() ? '确认' : '再来一件'}</Button>
+        <Button testID="tabs-badge-read" onPress={() => unread.set(unread() ? 0 : 3)}>{unread() ? '全部已读' : '来新消息'}</Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -5281,6 +5445,7 @@ export function TabsDocuments() {
 - TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。
 - 当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。
 - 图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。
+- badge.label 写明提示的是什么，读屏跟在页签名后面念（「工单，3 条未读」），图标页签的悬停提示里也有。「更多」念出收起来的哪几项有提示。
 
 ## 该用 / 不该用
 
@@ -5583,7 +5748,7 @@ export function MediaButtonUsage() {
         </MediaButton>
       </View>
       <Text testID="media-usage-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {opened() ? `$已打开：${opened()}` : '点一张打开预览'}
+        {opened() ? `已打开：${opened()}` : '点一张打开预览'}
       </Text>
     </View>
   )
@@ -5632,7 +5797,7 @@ export function MediaButtonStrip() {
         {(swatch, i) => (
           <MediaButton
             testID={`media-strip-${i()}`}
-            label={`$图片 ${i() + 1}`}
+            label={`图片 ${i() + 1}`}
             radius="md"
             width={48}
             height={48}
@@ -5790,7 +5955,7 @@ export function MediaViewerUsage() {
         index={index()}
         onIndexChange={(i) => index.set(i)}
         onClose={() => index.set(null)}
-        actions={[{ key: 'save', label: '保存', icon: 'download', onSelect: (item) => action.set(`$保存：${item.title}`) }]}
+        actions={[{ key: 'save', label: '保存', icon: 'download', onSelect: (item) => action.set(`保存：${item.title}`) }]}
       />
     </View>
   )
@@ -6058,7 +6223,7 @@ export function ComboboxKeywords() {
 import { signal } from 'nsh'
 import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
-const pageSize = (n: string) => `${n} $条/页`
+const pageSize = (n: string) => `${n} 条/页`
 
 const pageSizes = () => ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '200'].map((n) => ({ value: n, label: pageSize(n) }))
 
@@ -6740,7 +6905,7 @@ export function RadioMarkOnly() {
 
 ### 外观预览卡 ThemePicker
 
-浅色 / 深色 / 跟随系统三张并排的卡：上半是缩小的窗口预览（预览要画出没在用的那套，取默认主题两套的原始色值；accent 换成当前皮肤的主色），下面图标 + 名字 + 单选标记。是一组单选，方向键在卡间走（Panelo settings-1、gr8r 设置页）。
+浅色 / 深色 / 跟随系统三张并排的卡：上半是缩小的窗口预览（预览要画出没在用的那套，取默认主题两套的原始色值；accent 换成当前皮肤的主色），下面图标 + 名字 + 单选标记。是一组单选，方向键在卡间走。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -7136,7 +7301,7 @@ export function SliderSeek() {
       />
       <View class="flex-row justify-between">
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${clock(dragging())} / ${clock(DURATION)}`}</Text>
-        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$播放位置 ${clock(playing())}`}</Text>
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`播放位置 ${clock(playing())}`}</Text>
       </View>
     </View>
   )
@@ -7458,7 +7623,7 @@ export function TagPressable() {
       <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$已定位 ${located()}$ 次`}</Text>
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`已定位 ${located()} 次`}</Text>
     </View>
   )
 }
@@ -7509,7 +7674,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} />
       </View>
-      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$已选：${picked().join('、') || '无'}`, `$共 ${words().length}$ 个`]} />
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`已选：${picked().join('、') || '无'}`, `共 ${words().length} 个`]} />
     </View>
   )
 }
@@ -7609,7 +7774,7 @@ export function BadgeUsage() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Text class={`${TEXT_SIZE.body} text-foreground`}>会话</Text>
-      <Badge count={unread()} label={`${unread()}$ 条未读消息`} />
+      <Badge count={unread()} label={`${unread()} 条未读消息`} />
       <Button size="xs" onPress={() => unread.update((n) => n + 1)}>
         来一条新消息
       </Button>
@@ -8454,7 +8619,7 @@ export function StatCardTrayGroup() {
 
 ### 拼接式指标条 StatCardGroup joined
 
-joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
+joined：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
 
 ```tsx
 import { StatCard, StatCardGroup } from 'nacre-ui'
@@ -8489,7 +8654,7 @@ export function StatCardJoinedGroup() {
 
 ### 统计横条 StatStrip
 
-参照 Panelo dashboard-pages-11 的「Today in numbers」：同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。
+同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。
 
 ```tsx
 import { View } from 'nsh'
@@ -8537,7 +8702,7 @@ export function StatStripPressable() {
         accessibilityLabel="手上的事"
         items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
       />
-      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `$打开了：${opened()}` : ' '}</Text>
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `打开了：${opened()}` : ' '}</Text>
     </View>
   )
 }
@@ -8590,6 +8755,27 @@ export function StatCardStates() {
 }
 ```
 
+### 需要注意
+
+attention 写一句原因：标题前出警示图标，卡片描边换成提醒色，指针停在图标上看原因；用键盘走到可点的卡上时原因自己弹出，不可点的卡由图标停 Tab。选中时描边让给选中的样子，图标还在。拼成一条的托盘格没有自己的描边，只出图标。指标变好变坏用 delta，不用它。
+
+手机：attention 写一句原因：标题前出警示图标，卡片描边换成提醒色，点图标看原因。指标变好变坏用 delta，不用它。
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, TOUCH } from 'nacre-ui'
+
+export function StatCardAttention() {
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <StatCard testID="stat-attention" title="排队人数" value="12" attention="超过上限 10 人" onPress={() => {}} />
+      <StatCard title="在线坐席" value="42" onPress={() => {}} />
+      <StatCard title="满意度" value="96.2%" onPress={() => {}} />
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -8599,7 +8785,7 @@ export function StatCardStates() {
 
 ## 无障碍
 
-- 读屏名是「标题 数值」；可点时 role 是 button，selected 报选中态。
+- 读屏名是「标题 数值」。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。可点时 role 是 button，selected 报选中态。
 - 环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。
 
 ## 该用 / 不该用
@@ -8621,15 +8807,16 @@ export function StatCardStates() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
+| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
 | `title` * | `string` | — |  |
 | `value` | `string` | — | 已格式化的值；加载中不给 |
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
 | `muted` | `boolean` | — | 值是空占位（--） |
+| `attention` | `string` | — | 这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它 |
 | `note` | `string` | — |  |
-| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
+| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
 | `selected` | `boolean` | — | 可点的卡（留言记录的状态切换）：当前项 selected |
 | `onPress` | `() => void` | — |  |
@@ -8644,7 +8831,7 @@ export function StatCardStates() {
 | `children` * | `JSX.Element` | — |  |
 | `class` | `string` | — | 附加类（外边距） |
 | `testID` | `string` | — |  |
-| `joined` | `boolean` | — | 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+| `joined` | `boolean` | — | 拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
 
 \* 必填
 
@@ -8653,7 +8840,7 @@ export function StatCardStates() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `items` * | `readonly StatFigure[]` | — |  |
-| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
+| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充 |
 | `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
 | `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
 | `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |
@@ -9080,7 +9267,7 @@ export function ProgressRingUsage() {
 
 ### 横条列表
 
-参照 Panelo dashboard-pages-16 的 Delivery。每行名称、底轨上的条、条末端的数值、行尾一列。数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了，条右侧留了放数值的位置，到 100% 也放得下。tone：要强调的那一档 brand，其余 neutral，不好的档 warning / destructive。
+每行名称、底轨上的条、条末端的数值、行尾一列。数值总写在条外（前景色）：条里写字在各皮肤的品牌色上对比度保证不了，条右侧留了放数值的位置，到 100% 也放得下。tone：要强调的那一档 brand，其余 neutral，不好的档 warning / destructive。
 
 ```tsx
 import { BarList } from 'nacre-ui'
@@ -9223,7 +9410,7 @@ export function ChartFrameUsage() {
 | `describe` * | `(datum: ColumnDatum) => string` | — | 读屏里每一格的说法（「14:00，27 个会话」）；整张图读成「名称：第一格；第二格…」 |
 | `accessibilityLabel` * | `string` | — |  |
 | `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
-| `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
+| `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
 | `class` | `string` | `'flex-1'` | 布局类（高度、flex），默认撑满父容器 |
 | `testID` | `string` | — |  |
 
@@ -9621,7 +9808,7 @@ export function CopyButtonUsage() {
 | `labelWidth` | `number` | — | 标签列宽（pt），默认 72；中文四字标签 64–72，英文长标签放宽到 96 或用 truncateLabel |
 | `density` | `'default' \| 'compact' \| 'comfortable'` | `'default'` | default（默认）行高 20（文字行与带标签的行一样高）、行间 6，右栏与详情；compact 行高 18、行间 2，预览块、卡片里的几行纯文字（有 Tag 的行用默认）。 `'comfortable'` 是 default 的旧名（已弃用，改用 default），仍可用、效果相同 |
 | `truncateLabel` | `boolean` | — | 标签单行截断、悬停看全文；默认放不下时折行（英文长标签不被截掉） |
-| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
+| `layout` | `'rows' \| 'tiles' \| 'spread'` | `'rows'` | rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截 |
 | `testID` | `string` | — |  |
 | `class` | `string` | — |  |
 | `children` | `JSX.Element` | — |  |
@@ -10321,7 +10508,7 @@ export function KbdBare() {
 
 # 卡片 Card
 
-> 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
+> 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；整张可按的卡片也是它，给 onPress 就行。区块标题 SectionHeader 卡片内外通用。
 
 状态：stable，组件：Card、SectionHeader
 
@@ -10440,7 +10627,7 @@ export function CardSizes() {
 
 ### 无内边距 flush
 
-内容自带行内边距（折叠行、列表行）时用 flush，只留外框；classList 挂业务高亮，viewRef 拿节点做滚动到可见，onLayout 按卡宽排内容。
+内容自带行内边距（折叠行、列表行）时用 flush，只留外框，角上有操作时用 actionsInset 给出它离边多远，和内容的内边距写同一个数；classList 挂业务高亮，viewRef 拿节点做滚动到可见，onLayout 按卡宽排内容。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -10503,9 +10690,154 @@ export function CardSectionHeader() {
 }
 ```
 
+### 整张可按
+
+给 onPress，整张卡就是一个按钮：悬停、按下有底色，Tab 能停，回车和空格执行。右上角的「更多」、开关放进 actions，按它不会触发卡片，读屏里是单独一项；内容的第一行写进 header，右边自动让出位置。内容里也能放按钮、开关，按它们、包括它们置灰或加载中时，都不会打开卡片。onContextMenu 弹同一份菜单。一片卡片给同样的 height，用 contentClass="justify-between" 把最后一行压到底。「新建」那张用 variant="dashed"。
+
+手机：给 onPress，整张卡就是一个按钮，点一下执行。右上角的「更多」、开关放进 actions，按它不会触发卡片；内容的第一行写进 header，右边自动让出位置。内容里的按钮、开关置灰或加载中时，按它们也不会打开卡片。「新建」那张用 variant="dashed"。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Card, DropdownMenu, Icon, IconButton, Switch, TEXT_SIZE, TOUCH, joinText, openContextMenu } from 'nacre-ui'
+import type { MenuEntry } from 'nacre-ui'
+
+export function CardPressable() {
+  const last = signal('')
+  const summary = signal(true)
+  const space = '售后知识库'
+  const articles = '12 篇文章'
+  const ability = '自动小结'
+  const create = '新建知识库'
+  // 右上角的「更多」和右键是同一份菜单
+  const entries = (): MenuEntry[] => [
+    { label: '重命名…', icon: 'pencil', onSelect: () => last.set('重命名') },
+    { label: '复制链接', icon: 'copy', onSelect: () => last.set('复制链接') },
+  ]
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <View class="flex-row flex-wrap gap-3">
+        <View class="grow basis-[200px]">
+          <Card
+            testID="card-press"
+            variant="tile"
+            size="sm"
+            height={104}
+            contentClass="justify-between"
+            accessibilityLabel={joinText([space, articles])}
+            onPress={() => last.set(space)}
+            onContextMenu={TOUCH ? undefined : (e) => void openContextMenu(entries(), e.pagePosition)}
+            header={<Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{space}</Text>}
+            actions={<DropdownMenu align="end" items={entries} trigger={(open) => <IconButton testID="card-press-more" icon="more" size="sm" label="更多" pressed={open()} />} />}
+          >
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{articles}</Text>
+          </Card>
+        </View>
+        <View class="grow basis-[200px]">
+          <Card
+            testID="card-press-switch"
+            variant="tile"
+            size="sm"
+            height={104}
+            contentClass="justify-between"
+            accessibilityLabel={joinText([ability, summary() ? '已开启' : '已关闭'])}
+            onPress={() => last.set(ability)}
+            header={<Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{ability}</Text>}
+            actions={<Switch accessibilityLabel={ability} checked={summary()} onChange={(value) => summary.set(value)} />}
+          >
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>通话结束后生成</Text>
+          </Card>
+        </View>
+        <View class="grow basis-[200px]">
+          <Card testID="card-create" variant="dashed" height={104} gap={6} contentClass="flex-row" accessibilityLabel={create} onPress={() => last.set(create)}>
+            <Icon name="plus" size={16} color="muted-foreground" />
+            <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{create}</Text>
+          </Card>
+        </View>
+      </View>
+      <Text testID="card-press-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() ? joinText(['刚刚按了', last()]) : '按一张卡片试试'}</Text>
+    </View>
+  )
+}
+```
+
+### 选中、双击、弹气泡
+
+selected 是当前打开的那张。onDoublePress：单击只把焦点移过来，双击或回车才打开，用在误点代价大的地方。点卡片弹气泡时，把卡片放进 Popover 的 trigger，press 交给 onPress，open() 交给 expanded。borderTone 只换描边的颜色，标出要处理的那张，原因要写在卡片里。
+
+手机：selected 是当前打开的那张。手机没有双击，给了 onDoublePress 的卡片点一下就打开。点卡片弹气泡时，把卡片放进 Popover 的 trigger，press 交给 onPress，open() 交给 expanded。borderTone 只换描边的颜色，标出要处理的那张，原因要写在卡片里。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Card, Popover, TEXT_SIZE, TOUCH, joinText } from 'nacre-ui'
+
+export function CardPressStates() {
+  const metric = signal('rate')
+  const editing = signal(false)
+  const open = signal(false)
+  const agent = '林嘉怡'
+  const serving = '接待中'
+  const shift = '工作日排班'
+  const chat = '会话 1024'
+  const risk = '严重：承诺收益'
+  const rate = '接通率'
+  const rateNote = '接通数除以呼入数'
+  const title = (text: string) => <Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{text}</Text>
+  const note = (text: string) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{text}</Text>
+  return (
+    <View class="flex-row flex-wrap gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <View class="grow basis-[200px]">
+        <Card testID="card-selected" variant="tile" size="sm" selected={metric() === 'rate'} accessibilityLabel={joinText([rate, rateNote])} onPress={() => metric.set(metric() === 'rate' ? '' : 'rate')}>
+          {title(rate)}
+          {note(rateNote)}
+        </Card>
+      </View>
+      <View class="grow basis-[200px]">
+        <Card testID="card-double" variant="tile" size="sm" accessibilityLabel={shift} onDoublePress={() => editing.set(!editing())}>
+          {title(shift)}
+          {note(editing() ? '正在编辑' : TOUCH ? '点按编辑' : '双击编辑')}
+        </Card>
+      </View>
+      <View class="grow basis-[200px]">
+        <Popover
+          testID="card-popover"
+          accessibilityLabel="今日数据"
+          open={open()}
+          onOpenChange={(value) => open.set(value)}
+          trigger={({ open: shown, ref, press }) => (
+            <Card testID="card-trigger" variant="tile" size="sm" accessibilityLabel={joinText([agent, serving])} onPress={press} expanded={shown()} viewRef={ref}>
+              {title(agent)}
+              {note(serving)}
+            </Card>
+          )}
+        >
+          <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>今天接待 32 人，满意度 96.2%</Text>
+        </Popover>
+      </View>
+      <View class="grow basis-[200px]">
+        <Card testID="card-border" variant="tile" size="sm" borderTone="destructive" accessibilityLabel={joinText([chat, risk])} onPress={() => metric.set('chat')} selected={metric() === 'chat'}>
+          {title(chat)}
+          {note(risk)}
+        </Card>
+      </View>
+    </View>
+  )
+}
+```
+
+## 键盘
+
+| 键 | 行为 |
+|---|---|
+| Tab | 停在可按的卡片上，再按一次到它右上角的操作 |
+| Space / Return | 打开卡片（给了 onDoublePress 的也是） |
+| Shift+F10 | 弹出卡片的右键菜单（有 onContextMenu 时）。网页、Windows、Linux 和 Android 上有，macOS 没有 |
+
 ## 无障碍
 
-- Card 默认是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。
+- 不可按的 Card 是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。
+- 可按的 Card 一定要给 accessibilityLabel，把名称、状态和关键数字连成一句：读屏把它当一个按钮，只念这一句。打开外部页面的写 role="link"。
+- 只给 onContextMenu、没给 onPress 的卡片，Tab 停不上去：菜单里的操作在 actions 里也要有入口（「更多」），用键盘和读屏的人才够得到。
+- disabled 只让内容变淡、不能按，actions 和右键照常；角上的操作也要停用时，给它也传 disabled。
 - SectionHeader 的标题是读屏标题，层级默认 3（caption 默认 4）；用在栏或页面级的标题时用 level 改成 2 或 1。
 
 ## 该用 / 不该用
@@ -10518,9 +10850,14 @@ export function CardSectionHeader() {
 - 窄栏、右栏用 size="sm"
 - 区块标题统一用 SectionHeader（卡片内外同一个）
 - 卡里的小节标题用 SectionHeader size="caption"，不手写 caption 字
+- 整张可按就给 onPress，角上的操作放 actions
+- 一片可按的卡片一样高：给同一个 height
 
 **不该用**
 
+- 外面包一层 View 再写 onPress、悬停底色和焦点环
+- 在可按的卡片里再放一排按钮（只留角上一两个，其余收进「更多」）
+- 在可按的卡片里自己写 View disabled 当按钮：置灰后按它会打开卡片，用库的按钮
 - 手写 rounded-* bg-card border p-*
 - tile 直接放在白底上（投影不成立）
 - 卡片套卡片
@@ -10531,18 +10868,36 @@ export function CardSectionHeader() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `CardVariant` | `'outline'` | tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 |
+| `variant` | `CardVariant` | `'outline'` | tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 dashed 是「新建」那张卡：虚线框、没有底色，内容居中，圆角和 tile 一样，和其他卡排在一起。 |
 | `size` | `CardSize` | `'md'` | md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。 |
 | `tone` | `'neutral' \| 'success'` | `'neutral'` | outline 的描边与底色；success 标出需要关注的状态 |
 | `surface` | `'default' \| 'secondary' \| 'inverse'` | `'default'` | outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底 |
-| `accessibilityLabel` | `string` | — | 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色 |
+| `accessibilityLabel` | `string` | — | 给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色。可按的卡片一定要给：名称、状态和关键数字连成一句 |
 | `gap` | `number` | — | 子元素之间的间距，md 默认桌面 13、触控 12，sm 8、xs 2，flush 时 0 |
 | `flush` | `boolean` | — | 不加内边距：内容自带行内边距时用（折叠行 DisclosureRow、列表行、通栏分隔的行），只要外框、底色与圆角。 行要裁进圆角时再加 `class="overflow-hidden"` |
-| `class` | `string` | — |  |
+| `class` | `string` | — | 外框的类。可按的卡片里只写大小和位置（`flex-1`、`w-80`），内容怎么排写 contentClass |
+| `contentClass` | `string` | — | 内容怎么排，例如 `justify-between`、`flex-row items-center`。不可按的卡片写在 class 里也一样 |
+| `height` | `number` | — | 固定高：同一排、同一片的卡片一样高。不给就随内容 |
+| `borderTone` | `'success' \| 'warning' \| 'destructive'` | — | 只换描边的颜色，标出要处理的那张（严重、提醒）；选中时照样画，加上、去掉时内容不挪位置。只靠颜色看不出来，卡片里还要有文字或图标 |
 | `classList` | `Record<string, boolean \| null \| undefined>` | — | 随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }` |
-| `viewRef` | `(node: ViewRef) => void` | — | 拿外框节点：滚动到可见（reveal）、量位置 |
+| `onPress` | `() => void` | — | 整张可按：悬停、按下有底色，Tab 能停，回车和空格执行。内容里放库的控件各管各的，按它们不会触发这里，置灰、加载中也一样； 自己写的 `View disabled` 不在此列（按下会落到卡片上），改用库的控件或放进 actions。 点卡片弹气泡：放进 `Popover` 的 trigger，把它给的 `press` 传进来 |
+| `onDoublePress` | `() => void` | — | 双击才打开的卡片（单击只把焦点移过来），键盘回车照样执行；手机没有双击，点一下就执行。和 onPress 一起给时，单击走 onPress |
+| `role` | `'button' \| 'link'` | `'button'` | 可按时的角色：button（默认）/ link（打开外部页面） |
+| `selected` | `boolean` | — | 持久选中（当前打开的那张）：中性选中底，读屏念「已选中」 |
+| `expanded` | `boolean` | — | 卡片弹出的内容开着（`Popover` 的 `open()`）：底色停在按下那一档，读屏念「已展开」 |
+| `disabled` | `boolean` | — | 不能按：内容变淡，不响应按下和 Tab。actions 和右键照常，要一起停用就给 actions 里的控件也传 disabled |
+| `onContextMenu` | `(e: ContextMenuEvent) => void` | — | 右键：在 `e.pagePosition` 弹菜单，落在 actions 上、卡片不能按时也一样。网页、Windows、Linux、Android 上焦点在卡片时按 Shift+F10 也会来， macOS 没有这个键；只给它、没给 onPress 的卡片 Tab 停不上去。所以菜单里的操作在 actions 里也要有入口（「更多」） |
+| `actions` | `JSX.Element` | — | 右上角的独立操作（「更多」、开关）：和内容的第一行对齐，按它不触发整张卡，读屏和 Tab 里是单独一项。 第一行会被它压住，把第一行写进 header，右边会自动让出位置 |
+| `actionsInset` | `number` | — | actions 离上边和右边多远。不给时等于卡片的内边距，flush 是 8；flush 时内容自己排内边距，这里给同一个数，操作才和内容对齐 |
+| `header` | `JSX.Element` | — | 内容的第一行（名称、状态），右边让出 actions 的宽；没有 actions 时和写在 children 最前面一样 |
+| `tooltip` | `string` | — | 悬停提示：卡片点了会发生什么，或者点不了的原因 |
+| `onFocus` | `() => void` | — | 主按压区拿到 / 失去焦点 |
+| `onBlur` | `() => void` | — |  |
+| `onFocusIn` | `() => void` | — | 焦点进到卡片里 / 离开卡片：主按压区、内容里的控件、角上的操作都算，在它们之间移动不重复触发 |
+| `onFocusOut` | `() => void` | — |  |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿外框节点：滚动到可见（reveal）、量位置。可按的卡片给的是主按压区，可以让它获得焦点 |
 | `onLayout` | `(event: { bounds: Bounds }) => void` | — | 外框尺寸变化：按卡宽决定内容排法（图表刻度、放不下时换下拉） |
-| `testID` | `string` | — |  |
+| `testID` | `string` | — | 可按的卡片给主按压区（按下、读屏、焦点都在它上面），外框是 `${testID}-frame` |
 | `children` | `JSX.Element` | — |  |
 
 \* 必填
@@ -10566,6 +10921,8 @@ export function CardSectionHeader() {
 
 - 表面与层级（surface）
 - 指标卡 StatCard（stat-card）
+- 列表 List（list）
+- 浮层 Popover（popover）
 - 分隔线 Divider（divider）
 
 ---
@@ -11179,10 +11536,10 @@ export function DockUsage() {
         />
       </View>
       <Text testID="dock-demo-changes" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$布局变化 ${changes()}`}
+        {`布局变化 ${changes()}`}
       </Text>
       <Text testID="dock-demo-target" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$落点 ${target() ? target()!.side ?? 'center' : '-'}`}
+        {`落点 ${target() ? target()!.side ?? 'center' : '-'}`}
       </Text>
     </View>
   )
@@ -11193,7 +11550,7 @@ export function DockUsage() {
 
 ### 组成部分
 
-DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。
+DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里；给 badge 时图标右上角亮一个点，badge.label 跟在名字后面。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。
 
 ```tsx
 import { View } from 'nsh'
@@ -11218,7 +11575,7 @@ export function DockParts() {
 
 ### 页签栏 DockTabs
 
-只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。
+只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。面板有事要看时给 badge，图标右上角亮一个点，拖到哪跟到哪。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -11267,7 +11624,7 @@ export function DockTabsDemo() {
         />
       </View>
       <Text testID="dock-tabs-demo-detached" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$拖出 ${detached()}`}
+        {`拖出 ${detached()}`}
       </Text>
     </View>
   )
@@ -11283,7 +11640,7 @@ export function DockTabsDemo() {
 
 ## 无障碍
 
-- 每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。
+- 每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。
 - 分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。
 - DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。
 - 拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。
@@ -11356,6 +11713,7 @@ export function DockTabsDemo() {
 | `icon` * | `IconName \| ImageAsset` | — | 图标名或应用自己的 SVG 资源（按 token 着色） |
 | `label` * | `string` | — | 面板全称：读屏名与悬停提示 |
 | `selected` * | `boolean` | — | 所在组正在显示它（`DockTab.active`） |
+| `badge` | `TabBadge` | — | 图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面 |
 | `testID` | `string` | — |  |
 | `onContextMenu` | `(event: ContextMenuEvent) => void` | — | 页签的右键菜单 |
 
@@ -11851,7 +12209,7 @@ export function DisclosureGroups() {
       <Disclosure title="实时命中" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
       <If when={hits()}>
         <DisclosureContent class="gap-1">
-          {['开户', '出金', '投诉'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$命中关键词：${word}`}</Text>)}
+          {['开户', '出金', '投诉'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`命中关键词：${word}`}</Text>)}
         </DisclosureContent>
       </If>
       <Disclosure title="禁用的分组" expanded={false} disabled onPress={() => {}} />
@@ -12132,7 +12490,7 @@ export function DisclosureLongTitle() {
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 13 / 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
+| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |
@@ -12936,7 +13294,7 @@ export function ListSelectable() {
           ))}
         </ListBox>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已选：${names().join('、') || '无'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已选：${names().join('、') || '无'}`}</Text>
     </View>
   )
 }
@@ -12980,7 +13338,7 @@ export function ListActionRows() {
           <ListActionRow title="管理员共享的视图" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="删除" disabled onPress={() => {}} />} />
         </ListBox>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已套用：${applied() || '无'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已套用：${applied() || '无'}`}</Text>
     </View>
   )
 }
@@ -13054,7 +13412,7 @@ export function ListCompound() {
               accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
-              onContextMenu={() => last.set(`$右键：${notice.title}`)}
+              onContextMenu={() => last.set(`右键：${notice.title}`)}
               leading={
                 <View class="w-8 h-8 rounded-lg items-center justify-center bg-muted">
                   <Icon name="bell" size={16} color="muted-foreground" />
@@ -13062,7 +13420,7 @@ export function ListCompound() {
               }
               content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
               footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
-              actions={<IconButton icon="trash" size="xs" label="删除" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$删除：${notice.title}`)} />}
+              actions={<IconButton icon="trash" size="xs" label="删除" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`删除：${notice.title}`)} />}
             />
           ))}
         </ListBox>
@@ -13613,10 +13971,10 @@ export function ListFixedHeight() {
 | `description` | `string` | — | 标题下面的说明或所属路径。长文字换行，整行随内容增高。 |
 | `leading` | `JSX.Element` | — | 行首（色点、图标），宽度由调用方给 |
 | `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） |
-| `detailClass` | `string` | `'text-muted-foreground'` |  |
+| `detailClass` | `string` | `'text-muted-foreground'` | 行尾值的文字颜色类 |
 | `trailing` | `JSX.Element` | — | 行尾自定义内容（开关） |
 | `checked` | `boolean` | — | 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" |
-| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` |  |
+| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` | 勾选行的读屏角色 |
 | `chevron` | `boolean` | — | 进入下一级：右侧箭头 |
 | `destructive` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |
@@ -13743,7 +14101,7 @@ export function FilterBarUsage() {
           onClear={() => values.set({})}
         />
       </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$已生效 ${Object.keys(values()).length}$ 个条件`}</Text>
+      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`已生效 ${Object.keys(values()).length} 个条件`}</Text>
     </View>
   )
 }
@@ -13926,7 +14284,7 @@ export function KeywordSearchUsage() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`查询：${Object.entries(values()).map(([key, value]) => `${key}=${value}`).join('，') || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -14209,7 +14567,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14247,7 +14605,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14271,7 +14629,7 @@ export function TableRowActions() {
           columns={columns()}
           rows={data}
           rowActions={(row) => [
-            { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
+            { key: 'detail', label: '详情', run: () => last.set(`详情 ${row.id}`) },
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
@@ -14280,6 +14638,51 @@ export function TableRowActions() {
         />
       </View>
       <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### 操作置灰时写原因
+
+disabled 的操作给 disabledReason：直接显示的按钮和批量栏按钮悬停看到，收进「更多」的写在名称下面，右键菜单用 actionMenu 时也一样，读屏都读得到。能点的时候不显示。Tab 停不到禁用的按钮上，键盘用户要看原因时把这个操作收进「更多」。
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn, RowAction } from 'nacre-ui'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableRowReason() {
+  const reason = '这张工单正在被别人处理'
+  const actions = (row: Ticket, index: number): RowAction[] => {
+    const busy = index % 2 === 0
+    return [
+      { key: 'assign', label: '分配', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'close', label: '完结', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'export', label: '导出', run: () => {} },
+    ]
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -14299,7 +14702,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14362,7 +14765,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14426,7 +14829,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14477,7 +14880,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14521,7 +14924,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14567,7 +14970,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14599,7 +15002,7 @@ export function TableExpanded() {
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
             <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 创建 → 09:20 分配 → 09:47 首次回复</Text>
-            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$处理时长 ${row.minutes}m`}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`处理时长 ${row.minutes}m`}</Text>
           </View>
         )}
         testID="doc-table-expanded"
@@ -14623,7 +15026,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -14963,7 +15366,7 @@ export function SidebarGroups() {
 
 ### 收成图标
 
-collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字淡出、悬停提示里给名字；内容固定按展开宽排，只裁切不重排。组与项同样给 collapsed；开合前调 animateLayout('spatial')，右边的内容跟着让位（Panelo sidebars-1、设置页）。
+collapsed：卡内导航栏收成 48 宽一列图标，组标题收起、名字淡出、悬停提示里给名字；内容固定按展开宽排，只裁切不重排。组与项同样给 collapsed；开合前调 animateLayout('spatial')，右边的内容跟着让位。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -15193,9 +15596,9 @@ export function SidebarResultLabel() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed` |
+| `rail` | `boolean` | — | 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed` |
 | `width` | `number` | — | 卡内导航栏的宽（不是图标栏时），默认 224 |
-| `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
+| `collapsed` | `boolean` | — | 卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排 |
 | `collapsedAs` | `'icons' \| 'hidden'` | `'icons'` | 收起成什么样：icons 是 48 宽的一列图标；hidden 整栏收到 0 宽，Tab 和读屏都进不去，适合全是文字行的二级导航。 hidden 时里面的组与项不要给 `collapsed`，展开后滚动位置、分组开合都还在；打开它的按钮放在栏外 |
 | `header` | `JSX.Element` | — | 卡内导航栏顶部的一段（标题、搜索），由调用方给 |
 | `testID` | `string` | — |  |
@@ -15208,7 +15611,7 @@ export function SidebarResultLabel() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `title` | `string` | — |  |
-| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 |
+| `icon` | `IconName` | — | 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题 |
 | `collapsed` | `boolean` | — | 侧栏收成图标栏：不显示组标题，组内项照常显示 |
 | `end` | `boolean` | — | 这一组靠侧栏底部（图标栏下面那组：电话、通知、设置、坐席头像），上面空出来的高度留给它之前的组 |
 | `slide` | `boolean` | — | 当前项的选中底在组内的项之间滑（默认）；false：直接落位，没有任何过渡（切页频繁的导航，或不是并列导航页的一组） |
@@ -15242,7 +15645,7 @@ export function SidebarResultLabel() {
 | `onEnterContent` | `() => void` | — | 双栏浏览：焦点在这一项时按 →，进入它对应的正文；没给时不接管 → |
 | `tabOut` | `{ next?: () => void; previous?: () => void }` | — | 整组只算一个 Tab 停点：焦点在任一项上时 Tab 交给 next、Shift+Tab 交给 previous，不再逐项走完。 NSH 没有 tabIndex=-1（FINDINGS 76），各项仍可聚焦，这里在键盘层面做成 roving 的效果。 |
 | `navGroup` | `string` | — | 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` |
-| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12） |
+| `nested` | `boolean` | — | 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心 |
 | `buttonRef` | `(node: ViewRef) => void` | — | 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） |
 | `testID` | `string` | — |  |
 
@@ -15324,7 +15727,7 @@ export function DropdownMenuUsage() {
           { label: '分配', onSelect: () => last.set('分配') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -15364,7 +15767,43 @@ export function DropdownMenuEntries() {
           { label: '删除会话', icon: 'trash', destructive: true, onSelect: () => last.set('删除') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$选了：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`选了：${last() || EMPTY_VALUE}`}</Text>
+    </View>
+  )
+}
+```
+
+### 不能选的原因与外链
+
+disabledReason 写在项名下面，长了折行、不跟着项名变淡，只在这一项不能选时出现。external 在行尾画外链图标，用在点了会打开应用外页面的项上，行首图标照常用；这一项有快捷键时，外链图标在快捷键右边。两者都会读给读屏。MenuContent 的项没有这两个字段。
+
+手机：手机上没有悬停，原因同样写在项名下面。
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+
+export function DropdownMenuReason() {
+  const last = signal('')
+  const name = '使用指南'
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="demo-reason-menu"
+        align="start"
+        trigger={(open) => (
+          <Button testID="demo-reason-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            看板操作
+          </Button>
+        )}
+        items={() => [
+          { label: '推送', icon: 'send', disabled: true, disabledReason: '没有推送权限', onSelect: () => {} },
+          { label: '编辑', icon: 'pencil', disabled: true, disabledReason: '张敏正在编辑，等保存后才能修改', onSelect: () => {} },
+          { type: 'separator' },
+          { label: name, icon: 'file', external: true, onSelect: () => last.set(name) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`选了：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -15408,7 +15847,7 @@ export function DropdownMenuSubmenu() {
           { label: '分组方式', disabled: true, submenu: [] },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`排序：${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
     </View>
   )
 }
@@ -15473,7 +15912,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>长按这张卡片</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -15518,7 +15957,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>在这张卡片上右键</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次操作：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次操作：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -15622,7 +16061,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次选择：${last() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次选择：${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -15737,6 +16176,7 @@ export function MenuContentValue() {
 **该用**
 
 - 危险项标红（destructive）放最后，前面加分隔线
+- 暂时不能选的项写 disabledReason，不把原因拼进 label
 - 组标题显式写 heading
 - 快捷键写在 shortcut，不拼进 label
 - 自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT
@@ -16019,6 +16459,7 @@ export function GrowMenuCollapsed() {
 - 组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行
 - 同一时间只展开一个子菜单（组件已保证）
 - 连着勾几项的开关项写 keepOpen，选了不收
+- 暂时不能选的项写 disabledReason，原因在项名下面、放不下折行；打开应用外页面的项给 external
 
 **不该用**
 
@@ -16108,7 +16549,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 
 ## 用法
 
-受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。默认 card 面：内容卡动效、内缩 12。
+受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。触发器是可按的 Card 时，还要把 press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：内容卡动效、内缩 12。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -16147,7 +16588,7 @@ export function PopoverUsage() {
           </Text>
         </View>
       </Popover>
-      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次关闭原因：${reason() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-popover-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次关闭原因：${reason() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -16269,7 +16710,7 @@ export function ConfirmPopoverRequest() {
         errorText={(error) => (error as Error).message}
         trigger={{ icon: 'trash', testID: 'demo-confirm-retry-trigger', label: '删除' }}
       />
-      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已删除：${deleted()}`}</Text>
+      <Text testID="demo-confirm-retry-count" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已删除：${deleted()}`}</Text>
     </View>
   )
 }
@@ -16534,7 +16975,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | 开着吗（受控）：在 `onOpenChange` 里改它 |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | 要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里 |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger 都有），关闭后焦点才回得去。只调用一次 |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
 | `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下时换到对面 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 沿那一侧怎么对齐，默认 start |
 | `offset` | `number` | `4` | 与触发器的间距，默认 4 |
@@ -16902,7 +17343,7 @@ export function ConfirmDialogAlternative() {
 | `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里 |
 | `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
@@ -16924,7 +17365,7 @@ export function ConfirmDialogAlternative() {
 | `header` | `JSX.Element` | — | 换掉默认的标题行（图标 + 标题 + 说明）：标题旁要放标签、翻页、倒计时这类东西时用；`title` 仍是读屏名。 关于面板这种居中排版也用它 |
 | `returnFocus` | `() => ViewRef \| undefined` | — | 关闭后把键盘焦点还给谁；不给时还给打开前有焦点的视图（平台的模态层自己还） |
 | `footer` | `JSX.Element` | — | 底部按钮行（右对齐）；不给就没有按钮行 |
-| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
+| `footerHint` | `string` | — | 按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里 |
 | `bodyScroll` | `boolean` | — | 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 |
 | `testID` | `string` | — |  |
 | `children` | `JSX.Element` | — | 正文：放在可滚动区里（窗口矮时只滚正文，标题与按钮行不动），边缘渐隐 |
@@ -17066,7 +17507,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               打开详情
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次收起：${reason() || EMPTY_VALUE}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次收起：${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (
@@ -17605,7 +18046,7 @@ export function ToastRetry() {
   return (
     <View class="flex-row items-center gap-3">
       <Button variant="outline" onPress={send}>发送消息</Button>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`$已尝试 ${attempts()}$ 次`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`已尝试 ${attempts()} 次`}</Text>
     </View>
   )
 }
@@ -17788,7 +18229,7 @@ export function AlertRetry() {
           看板数据加载失败，请稍后重试
         </Alert>
       </If>
-      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$重试次数：${attempts()}`}</Text>
+      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`重试次数：${attempts()}`}</Text>
     </View>
   )
 }
@@ -18402,7 +18843,7 @@ export function ChatMessageDelivery() {
           retryLabel="重试"
           onRetry={() => retried.update((n) => n + 1)}
         />
-        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$重试 ${retried()}`}</Text>
+        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`重试 ${retried()}`}</Text>
       </View>
       <Button size="xs" variant="ghost" onPress={() => retried.set(0)}>
         清零
@@ -18876,7 +19317,7 @@ export function ChatTimelineJump() {
           labelTestID="demo-jump-label"
           visible={away()}
           label="回到底部"
-          text={fresh() > 0 ? `${fresh()} $条新消息` : undefined}
+          text={fresh() > 0 ? `${fresh()} 条新消息` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)
@@ -19209,7 +19650,7 @@ export function ComposerUsage() {
         sendIcon="sparkles"
         canSend={canSend()}
       />
-      <Text testID="demo-composer-frame-sent" class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$已发送 ${sent().length}`}</Text>
+      <Text testID="demo-composer-frame-sent" class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`已发送 ${sent().length}`}</Text>
     </View>
   )
 }
@@ -19893,7 +20334,7 @@ export function EmptyStateFiltered() {
         }
         description={
           filters().length > 0
-            ? `$当前筛选：${filters().join('、')}`
+            ? `当前筛选：${filters().join('、')}`
             : '结束的会话会出现在这里'
         }
         action={
@@ -20060,7 +20501,7 @@ export function LoadMoreExample() {
   return (
     <View class="w-65 max-w-full gap-2">
       <Each of={Array.from({ length: count() }, (_, i) => i)} key="index">
-        {(i) => <Text class={TEXT_SIZE.small}>{`$记录 ${i() + 1}`}</Text>}
+        {(i) => <Text class={TEXT_SIZE.small}>{`记录 ${i() + 1}`}</Text>}
       </Each>
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />

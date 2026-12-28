@@ -170,7 +170,7 @@ export function ListSelectable() {
           ))}
         </ListBox>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${names().join(', ') || 'None'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Selected: ${names().join(', ') || 'None'}`}</Text>
     </View>
   )
 }
@@ -214,7 +214,7 @@ export function ListActionRows() {
           <ListActionRow title="View shared by an admin" disabled onPress={() => {}} action={<IconButton icon="close" size="xs" label="Delete" disabled onPress={() => {}} />} />
         </ListBox>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Applied: ${applied() || 'None'}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Applied: ${applied() || 'None'}`}</Text>
     </View>
   )
 }
@@ -288,7 +288,7 @@ export function ListCompound() {
               accessibilityLabel={joinText([notice.title, notice.at, notice.tag, notice.body])}
               selected={opened() === notice.id}
               onPress={() => opened.set(notice.id)}
-              onContextMenu={() => last.set(`$Right-click: ${notice.title}`)}
+              onContextMenu={() => last.set(`Right-click: ${notice.title}`)}
               leading={
                 <View class="w-8 h-8 rounded-lg items-center justify-center bg-muted">
                   <Icon name="bell" size={16} color="muted-foreground" />
@@ -296,7 +296,7 @@ export function ListCompound() {
               }
               content={<ListPreview testID={`compound-body-${notice.id}`} title={notice.title} time={notice.at} excerpt={notice.body} />}
               footer={notice.tag ? <Tag variant="soft" tone="warning" label={notice.tag} /> : undefined}
-              actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`$Delete: ${notice.title}`)} />}
+              actions={<IconButton icon="trash" size="xs" label="Delete" testID={`compound-delete-${notice.id}`} onPress={() => last.set(`Delete: ${notice.title}`)} />}
             />
           ))}
         </ListBox>
@@ -847,10 +847,10 @@ export function ListFixedHeight() {
 | `description` | `string` | — | 标题下面的说明或所属路径。长文字换行，整行随内容增高。 |
 | `leading` | `JSX.Element` | — | 行首（色点、图标），宽度由调用方给 |
 | `detail` | `string` | — | 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） |
-| `detailClass` | `string` | `'text-muted-foreground'` |  |
+| `detailClass` | `string` | `'text-muted-foreground'` | 行尾值的文字颜色类 |
 | `trailing` | `JSX.Element` | — | 行尾自定义内容（开关） |
 | `checked` | `boolean` | — | 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" |
-| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` |  |
+| `checkRole` | `'checkbox' \| 'radio'` | `'radio'` | 勾选行的读屏角色 |
 | `chevron` | `boolean` | — | 进入下一级：右侧箭头 |
 | `destructive` | `boolean` | — |  |
 | `disabled` | `boolean` | — |  |

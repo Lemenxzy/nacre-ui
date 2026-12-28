@@ -53,6 +53,23 @@ export function TableRowActions() {
   )
 }
 
+export function TableRowReason() {
+  const reason = tx('这张工单正在被别人处理', 'Someone else is working on this ticket', 'ほかの人が対応中です', '這張工單正在被別人處理')
+  const actions = (row: Ticket, index: number): RowAction[] => {
+    const busy = index % 2 === 0
+    return [
+      { key: 'assign', label: tx('分配', 'Assign', '割り当て', '分配'), disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'close', label: tx('完结', 'Close', '完了', '完結'), disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'export', label: tx('导出', 'Export', 'エクスポート', '匯出'), run: () => {} },
+    ]
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
+    </View>
+  )
+}
+
 export function TableRowConfirm() {
   const data = signal(rows().slice(0, 5))
   let attempts = 0

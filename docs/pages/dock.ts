@@ -15,15 +15,15 @@ export const doc: ComponentDoc = {
     description: '布局受控：layout 传进去，onLayoutChange 报回的整份布局原样存回（id 也要留着）。renderTab 里放 DockIconTab，renderDragPreview 放 DockDragPreview，renderPanel 按面板 id 画内容，面板在组之间移动时保留状态。拖到组的边缘拆出新组，拖到中部并入该组，拖到页签栏插到那一格；onDropTarget 报出拖动中的落点。',
   },
   examples: [
-    { fn: 'DockParts', title: '组成部分', description: 'DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。' },
-    { fn: 'DockTabsDemo', title: '页签栏 DockTabs', description: '只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。' },
+    { fn: 'DockParts', title: '组成部分', description: 'DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里；给 badge 时图标右上角亮一个点，badge.label 跟在名字后面。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。' },
+    { fn: 'DockTabsDemo', title: '页签栏 DockTabs', description: '只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。面板有事要看时给 badge，图标右上角亮一个点，拖到哪跟到哪。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。' },
   ],
   keyboard: [
     { keys: '← → / Home / End', action: 'DockTabs：在条目之间移动，Home、End 到首尾条目。' },
     { keys: 'Tab / Shift+Tab', action: '焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。拆组、移组没有快捷键，从调用方给的菜单走。' },
   ],
   a11y: [
-    '每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。',
+    '每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。',
     '分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。',
     'DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。',
     '拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。',
@@ -41,16 +41,16 @@ export const doc: ComponentDoc = {
       },
       DockParts: {
         title: 'Parts',
-        description: 'DockIconTab: 28 square, selected-tint fill and a selection-indicator icon when selected; its name is in the tooltip and for screen readers. DockDragPreview: the floating capsule under the pointer while dragging, icon plus full name. DockDropIndicator: a tinted fill with a ring border inset 4 over the target; Dock draws it itself.',
+        description: 'DockIconTab: 28 square, selected-tint fill and a selection-indicator icon when selected; its name is in the tooltip and for screen readers. With badge, a dot shows at the icon’s top right and badge.label follows the name. DockDragPreview: the floating capsule under the pointer while dragging, icon plus full name. DockDropIndicator: a tinted fill with a ring border inset 4 over the target; Dock draws it itself.',
       },
       DockTabsDemo: {
         title: 'DockTabs',
-        description: 'Use it when entries only switch and nothing splits: each entry is one icon tab, or several icons side by side in one joined tab (light gray fill). entries lists each entry’s panels top to bottom, value is any panel of the current entry, and onChange reports the entry’s first panel. Icons drag; dropping on the left or right half of an entry makes the panel its own entry before or after it, and onDetach reports the dragged panel and the panel to insert before (null for the end); the caller changes the layout. Horizontal scrolling is built in, and dockDragValue reads the panel id out of a drop value so the content area can check its own drop targets.',
+        description: 'Use it when entries only switch and nothing splits: each entry is one icon tab, or several icons side by side in one joined tab (light gray fill). entries lists each entry’s panels top to bottom, value is any panel of the current entry, and onChange reports the entry’s first panel. Icons drag; dropping on the left or right half of an entry makes the panel its own entry before or after it, and onDetach reports the dragged panel and the panel to insert before (null for the end); the caller changes the layout. Give a panel badge while it needs attention: a dot shows at the icon’s top right and follows the panel as it is dragged. Horizontal scrolling is built in, and dockDragValue reads the panel id out of a drop value so the content area can check its own drop targets.',
       },
     },
     keyboard: ['DockTabs: ← → move between entries, Home and End go to the first and last.', 'Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Splitting and moving have no shortcuts; they go through the caller’s menus.'],
     a11y: [
-      'Each tab bar is a tablist and each tab a tab named by DockIconTab’s label, the selected one marked selected; panel content is a tabpanel.',
+      'Each tab bar is a tablist and each tab a tab named by DockIconTab’s label (followed by badge.label when it has a badge), the selected one marked selected; panel content is a tabpanel.',
       'A DockTabs bar is a tablist and each entry a tab named by its panels’ full names joined with " + ", the current one marked selected; each icon in it keeps its own name and tooltip.',
       'Split handles are adjustable elements named by handleAccessibilityLabel: say what they resize.',
       'Give every drag a menu path: put split and move actions in the tab context menu or a toolbar menu and run them with the ref’s splitAt and movePanel.',

@@ -11,6 +11,7 @@ import { SeparatedText, isTextParts } from './SeparatorDot'
 import type { PartedText } from '../text'
 import { TitleSelect } from './TitleSelect'
 import type { TitleSelectProps } from './TitleSelect'
+import { usePressBlock } from './pressArea'
 
 /**
  * 栏头的两档（layout.md「栏头」：高 48，左右 13，底部 1pt `border`）：
@@ -70,6 +71,7 @@ export type PaneHeaderProps = {
 }
 
 function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
+  const block = usePressBlock(() => props.back.disabled === true)
   return (
     <If
       // variant 优先，没给时兼容已弃用的 compact
@@ -79,6 +81,7 @@ function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
       {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；完整文字在悬停提示与读屏名里。
           返回标签用次级色：它是去处，不和当前标题抢层级 */}
       <View
+        ref={block}
         testID={props.testID}
         role="button"
         accessibilityLabel={props.back.label}

@@ -8,6 +8,8 @@ import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { touchSlopForHeight } from './style'
 import { present, slot } from './slot'
+import { PressAreaContext, createPressArea, usePressBlock } from './pressArea'
+import type { PressArea } from './pressArea'
 
 export type ListRowProps = {
   /** 标题模式：单行标题（与 content 二选一） */
@@ -116,15 +118,21 @@ const FADE = 16
  * 焦点用内描；按下只加深底色、不缩放（同菜单行，component-standard.md §3、ADR 0020）
  */
 export function ListRow(props: ListRowProps) {
-  // 选中态往下传给行内文字（Highlight 的命中段换选中底上的字色）。插槽在 RowBody 里取，取的时候才在 Provider 之下
+  // 选中态往下传给行内文字（Highlight 的命中段换选中底上的字色）；行里置灰的控件登记到 area，按它们不执行整行（pressArea.ts）。
+  // 插槽在 RowBody 里取，取的时候才在 Provider 之下
+  const area = createPressArea()
+  // 自己置灰、又放在可按的卡片里：登记给外面那层，要在 Provider 之上取
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <RowSelectedContext.Provider value={() => props.selected === true}>
-      <RowBody {...props} />
+      <PressAreaContext.Provider value={area}>
+        <RowBody {...props} area={area} block={block} />
+      </PressAreaContext.Provider>
     </RowSelectedContext.Provider>
   )
 }
 
-function RowBody(props: ListRowProps) {
+function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef) => void }) {
   const content = slot(() => props.content)
   const leading = slot(() => props.leading)
   const trailing = slot(() => props.trailing)
@@ -207,7 +215,10 @@ function RowBody(props: ListRowProps) {
       }}
     >
       <View
-        ref={(node) => props.viewRef?.(node)}
+        ref={(node) => {
+          props.block(node)
+          props.viewRef?.(node)
+        }}
         role={pressable() ? (props.role ?? 'button') : undefined}
         focusable={props.focusable}
         testID={props.testID}
@@ -215,7 +226,8 @@ function RowBody(props: ListRowProps) {
         accessibilityState={{ selected: props.selected === true, current: props.current === true, disabled: props.disabled === true }}
         tooltip={compound() ? textTooltip(props.tooltip) : undefined}
         disabled={props.disabled}
-        onPress={pressable() ? () => props.onPress?.() : undefined}
+        onPressDown={pressable() ? (e) => props.area.down(e) : undefined}
+        onPress={pressable() ? () => props.area.press(() => props.onPress?.()) : undefined}
         onContextMenu={props.onContextMenu ? (e) => props.onContextMenu?.(e) : undefined}
         onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
         onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
@@ -234,7 +246,7 @@ function RowBody(props: ListRowProps) {
           'px-2 py-2.5': compound() && !compact() && !fixed() && !flush() && !TOUCH && !hasFooter(),
           'px-2 pt-2 pb-1': hasFooter() && !flush() && !TOUCH,
           'px-2.5 py-2.5': compound() && !compact() && !fixed() && !flush() && TOUCH,
-          // 贴边行：左右 --space-panel（16，Panelo 收件箱行），头像左缘和栏头标题、搜索框左缘同一条竖线
+          // 贴边行：左右 --space-panel（16），头像左缘和栏头标题、搜索框左缘同一条竖线
           'px-(--space-panel) py-3': compound() && !compact() && !fixed() && flush(),
           'px-(--space-panel)': compound() && fixed() && flush() && !compact(),
           // 紧凑行的水平内边距不随定高变：同一列表里给不给 height，标题左缘都在同一条竖线上；定高的复合行同为 px-2
@@ -242,7 +254,7 @@ function RowBody(props: ListRowProps) {
           'h-(--control-h-md)': !TOUCH && compact() && !fixed(),
           'h-11': TOUCH && compact() && !fixed(),
           'min-h-11': TOUCH && interactive() && !fixed(),
-          'active:bg-selected-tint': pressable() && props.selected !== true && props.selectOnPress !== true,
+          'active:bg-selected-tint': pressable() && props.selected !== true && props.selectOnPress !== true && !props.area.dead(),
         }}
         style={{ paddingRight: padRight(), height: fixed() ? props.height : undefined }}
         hitSlop={touchSlop()}
@@ -345,6 +357,7 @@ export type ListActionRowProps = {
  * 行尾操作压在行的右端、给它让出宽度，悬停到操作上时整行底不灭。按下不缩放（同 ListRow）；放在 ListBox 或浮层的 p-2 里。
  */
 export function ListActionRow(props: ListActionRowProps) {
+  const block = usePressBlock(() => props.disabled === true)
   /** 量到的操作宽：行本体的右内边距给它让位，文字不钻到删除钮底下 */
   const actionWidth = signal(24)
   /** lg 36 行；'md' 是它的弃用旧名 */
@@ -369,6 +382,7 @@ export function ListActionRow(props: ListActionRowProps) {
       }}
     >
       <View
+        ref={block}
         role="button"
         testID={props.testID}
         accessibilityLabel={props.accessibilityLabel ?? props.title}

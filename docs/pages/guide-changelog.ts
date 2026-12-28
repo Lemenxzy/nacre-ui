@@ -8,6 +8,62 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.5.19（2026-12-28）
+
+「和 AI 对话」有了自己的图标，和「智能回答」这类入口放在一起时分得开。代码不用改。
+
+### 新增
+
+- 图标 \`ai-chat\` 和 \`ai-chat-filled\`：气泡里装着七个点，表示打开以后是和 AI 一来一回的对话，选中时用实心版。点一下就生成的入口、说明内容来自 AI 的标记，仍用 \`ai\`。
+
+## 0.5.18（2026-12-28）
+
+页签能标出「这一页有事」：点或数字跟着页签走，收进「更多」也看得到、读得到。代码不用改。
+
+### 新增
+
+- \`Tabs\` 的每一项新增 \`badge\`（下划线、胶囊、图标三种都有，手机上也有），写 \`{ label, count }\`。\`label\` 是提示的内容，比如「等你确认」，读屏跟在页签名后面念。文字页签不给 \`count\` 是一个点，给了是数字，0 和负数当没有提示。图标页签总是在图标右上角亮一个点，悬停提示里写着 \`label\`。类型 \`TabBadge\` 一并导出。
+- 有提示的页签收进「更多」时，点亮在「更多」上，读屏念得出是哪几项，菜单里那一行的行尾写着 \`label\`。
+- \`DockTabs\` 的面板和 \`DockIconTab\` 也有同样的 \`badge\`，面板拖到别处时点跟着走。以前自己在图标页签上叠一个定位的点，改成给 \`badge\`。
+
+### 改进
+
+- 菜单项的 \`detail\` 写得长、一行放不下时，先截断 \`detail\`，项名留住；桌面上悬停看全文。以前是项名被挤掉。放得下的和短的 \`detail\` 没有变化。
+
+## 0.5.17（2026-12-28）
+
+整张可按的卡片不用再自己包一层 \`View\`，指标卡能标出要注意的数。代码不用改。
+
+### 新增
+
+- \`Card\` 新增 \`onPress\`：整张卡是一个按钮，悬停和按下有底色，有焦点环，回车和空格执行。内容里的按钮、开关置灰或加载中时，按它们不会打开卡片。\`onDoublePress\` 是双击才打开，键盘照样用回车，手机点一下就打开。配套的有 \`role\`、\`selected\`、\`expanded\`、\`disabled\`、\`onContextMenu\`、\`tooltip\`、\`onFocus\`、\`onBlur\`，以及焦点进出整张卡的 \`onFocusIn\`、\`onFocusOut\`。
+- \`Card\` 新增 \`actions\` 和 \`header\`：右上角的「更多」或开关，和内容第一行对齐；按它不会触发卡片，读屏里是单独一项。第一行写进 \`header\`，右边自动让出位置。\`flush\` 的卡片用 \`actionsInset\` 给出操作离边多远。
+- \`Card\` 新增 \`height\`、\`contentClass\`（内容怎么排）、\`borderTone\`（只换描边的颜色，标出要处理的那张），\`variant\` 新增 \`dashed\`（「新建」那张）。
+- \`Popover\` 函数式触发器多给一个 \`press\`：触发器是可按的 \`Card\` 时，交给它的 \`onPress\`。\`Button\`、\`IconButton\` 照旧不用管。
+- \`StatCard\` 新增 \`attention\`：写一句原因，标题前出警示图标，描边换成提醒色。指针停在图标上、键盘走到卡片上都能看到原因，手机点图标看。
+
+### 修复
+
+- \`ListRow\`、\`TouchRow\` 和 \`QueryTable\` 的行：里面的按钮、开关、勾选框置灰或加载中时，按它们不再执行整行。以前 macOS、网页和手机都会，例如连点两下「启用」，第二下就打开了这一行。表格里按在置灰的控件上，只选中这一行，不打开。
+
+## 0.5.16（2026-12-28）
+
+菜单和行操作能写清楚「为什么不能点」，菜单项能标出外链。代码不用改。
+
+### 新增
+
+- \`RowAction\` 新增 \`disabledReason\`：置灰的原因。直接显示的按钮和批量栏按钮悬停看到，收进「更多」的和 \`actionMenu\` 的右键菜单写在名称下面，读屏都读得到。能点的时候、正在执行的时候不显示。
+- \`MenuEntry\`（\`DropdownMenu\`、\`openContextMenu\`、\`LongPressMenu\`、\`GrowMenu\`）新增 \`disabledReason\`：写在项名下面，长了折行，不跟着项名变淡。没写原因的禁用项和以前一样。\`GrowMenu\` 的子菜单里有原因时最宽 320。\`MenuContent\` 的项没有这个字段和下面的 \`external\`。
+- \`MenuEntry\` 新增 \`external\`：行尾画外链图标，在快捷键右边，和别的行的勾同一右缘；这一项自己有勾或子菜单箭头时，排在它们左边。读屏名末尾加「打开外部页面」。行首图标照常用。
+
+### 修复
+
+- \`GrowMenu\`：置灰的父行悬停时不再展开子菜单。以前停一会儿仍会弹出子菜单，里面的项还能执行。
+
+### 修正说明
+
+- 「禁用的按钮不响应悬停，提示出不来」写错了：禁用的 \`Button\`、\`IconButton\` 悬停仍会出 \`tooltip\`，只是 Tab 停不上去，键盘和手机看不到。\`Dialog\` 的 \`footerHint\` 照旧用。
+
 ## 0.5.15（2026-12-27）
 
 报表用的图表补齐：双轴、参考线、图上数值、可指向的环形图。0.5.14 的代码大多不用改；环形图的默认颜色变了，旁边另放图例的要看一眼「改进」。
@@ -418,6 +474,62 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.5.19 (2026-12-28)
+
+Chatting with AI has its own icon, so it reads apart from entries such as AI answers. No code changes are needed.
+
+### Added
+
+- Icons \`ai-chat\` and \`ai-chat-filled\`: a bubble holding the seven dots, for an entry that opens a back-and-forth conversation with AI. Use the filled one when selected. One-press generation and marks that say content came from AI keep using \`ai\`.
+
+## 0.5.18 (2026-12-28)
+
+A tab can say it needs attention: a dot or a number travels with the tab and stays visible and readable when the tab moves into More. No code changes are needed.
+
+### Added
+
+- Items of \`Tabs\` gain \`badge\` (underline, pill and rail, and on phones), written as \`{ label, count }\`. \`label\` says what it is about, such as “Waiting for you”, and screen readers say it after the tab name. Text tabs show a dot without \`count\` and a number with it; 0 and negative numbers count as no badge. Rail tabs always show a dot at the icon’s top right, with \`label\` in the tooltip. The type \`TabBadge\` is exported too.
+- When a tab with a badge moves into More, the dot moves to More, screen readers say which tabs it stands for, and the menu row ends with \`label\`.
+- The panels of \`DockTabs\` and \`DockIconTab\` gain the same \`badge\`; the dot follows a panel wherever it is dragged. If you positioned your own dot over an icon tab, pass \`badge\` instead.
+
+### Improved
+
+- When a menu item’s \`detail\` is long and the row runs out of room, \`detail\` is cut first and the item’s name stays; on desktop, hover to read it in full. Before, the name was squeezed out. A \`detail\` that fits, or a short one, looks the same.
+
+## 0.5.17 (2026-12-28)
+
+A card you can press no longer needs a hand-written \`View\` around it, and a stat card can flag a number that needs attention. No code changes are needed.
+
+### Added
+
+- \`Card\` gains \`onPress\`: the whole card is one button with hover and press fills, a focus ring, and Return and Space. Pressing a disabled or loading button or switch in the content does not open the card. \`onDoublePress\` opens on a double click; the keyboard still uses Return and phones open it on one tap. Along with it come \`role\`, \`selected\`, \`expanded\`, \`disabled\`, \`onContextMenu\`, \`tooltip\`, \`onFocus\` and \`onBlur\`, plus \`onFocusIn\` and \`onFocusOut\` for focus entering and leaving the whole card.
+- \`Card\` gains \`actions\` and \`header\`: a More button or a switch in the top-right corner, lined up with the first line. Pressing it does not press the card, and screen readers list it on its own. Put the first line in \`header\` and it leaves room for them. On a \`flush\` card, \`actionsInset\` sets how far they sit from the edges.
+- \`Card\` gains \`height\`, \`contentClass\` (how the content is laid out) and \`borderTone\` (recolors only the border, to mark a card that needs work), and \`variant\` gains \`dashed\` for the “New” card.
+- The function trigger of \`Popover\` also receives \`press\`: pass it to \`onPress\` when the trigger is a pressable \`Card\`. \`Button\` and \`IconButton\` need nothing.
+- \`StatCard\` gains \`attention\`: a short reason. A warning icon appears before the title, and the border turns to the warning color. Rest the pointer on the icon, reach the card with the keyboard, or tap the icon on a phone to see the reason.
+
+### Fixed
+
+- \`ListRow\`, \`TouchRow\` and the rows of \`QueryTable\`: pressing a disabled or loading button, switch or checkbox inside a row no longer runs the row. It used to on macOS, the web and phones: a double click on “Enable” opened the row with its second click. In a table, pressing a disabled control selects the row without opening it.
+
+## 0.5.16 (2026-12-28)
+
+Menus and row actions can say why something is disabled, and menu items can be marked as external links. No code changes are needed.
+
+### Added
+
+- \`RowAction\` gains \`disabledReason\`: why the action is disabled. Inline buttons and selection bar buttons show it on hover; actions under More, and context menus built with \`actionMenu\`, show it under the name. Screen readers hear it everywhere. It is hidden while the action is available or already running.
+- \`MenuEntry\` (\`DropdownMenu\`, \`openContextMenu\`, \`LongPressMenu\`, \`GrowMenu\`) gains \`disabledReason\`: a line under the item name that wraps and does not fade with the name. Disabled items without a reason look as before. A \`GrowMenu\` submenu that shows a reason is at most 320 wide. \`MenuContent\` items have neither this field nor \`external\`.
+- \`MenuEntry\` gains \`external\`: an external-link icon at the end of the row, to the right of the shortcut and on the same right edge as the checks of other rows. When the item itself has a check or a submenu arrow, the icon sits to the left of it. Screen readers add “opens an external page”. The leading icon stays free for the item.
+
+### Fixed
+
+- \`GrowMenu\`: hovering a disabled parent row no longer opens its submenu. It used to open after a moment although the row was disabled, and the items inside still ran.
+
+### Documentation corrected
+
+- The docs said a disabled button shows no tooltip. It does: \`tooltip\` on a disabled \`Button\` or \`IconButton\` still shows on hover. Tab skips the button, so the keyboard and phones never see it. Keep using \`footerHint\` in \`Dialog\`.
 
 ## 0.5.15 (2026-12-27)
 

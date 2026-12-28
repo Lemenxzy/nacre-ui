@@ -14,6 +14,7 @@ import { HelpTip } from '../HelpTip'
 import { CheckBox } from '../Checkbox'
 import { popupOpen } from '../menu'
 import { PopupOwner } from '../popupOwner'
+import { PressAreaContext, createPressArea } from '../pressArea'
 import type { MenuPoint } from '../menu'
 import { useOverlayWindow } from '../overlayWindow'
 import { Skeleton, delayed } from '../Skeleton'
@@ -378,7 +379,7 @@ function TableSkeleton(props: { testID: string; header: number | null; row: numb
 }
 
 /**
- * 网页版 QueryTable 的表格部分（DataTable）：分页、行操作、勾选与批量条；另有 ↑↓ 选行、⏎ 打开。
+ * 表格部分（DataTable），同网页版：分页、行操作、勾选与批量条；另有 ↑↓ 选行、⏎ 打开。
  * 重查与换行期间是加载态（busy）：行区淡化，旧结果仍能滚着看、拖滚动条；单击、回车、勾选、全选、行操作、↑↓、表头排序与右键在各自入口判 busy 后不响应
  */
 export function QueryTable<Row>(props: QueryTableProps<Row>) {
@@ -598,7 +599,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const canSelectRow = (row: Row | undefined) => row !== undefined && (props.selection?.canSelect?.(row) ?? true)
   // 按下标判「这一行能不能勾」读的是数据行（rows()）：勾选状态记的是数据行下标；格子里勾选框的禁用态按它显示的行判（见 renderCell）
   const selectable = (index: number) => canSelectRow(rows()[index])
-  // 操作列宽按当页各行的动作算；只增不减，翻页不抖（网页版 QueryTable 列宽只增不减）
+  // 操作列宽按当页各行的动作算；只增不减，翻页不抖（同网页版）
   let widestActions = 0
   const actionsColumnWidth = () => {
     widestActions = Math.max(widestActions, actionsWidth(actionLists(), props.inlineActions, props.actionsOverflow))
@@ -805,6 +806,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   }
   const selectableIndices = () => rows().flatMap((_, i) => (selectable(i) ? [i] : []))
   const allChecked = () => selectableIndices().length > 0 && selectableIndices().every((i) => state.selected().includes(i))
+  /** 格子里置灰的勾选框、按钮、行操作登记在这里：按在它们身上只选中这一行，不打开（pressArea.ts） */
+  const pressArea = createPressArea()
+  /** 固定列里的控件另记一份：横向滚动后，中间列的控件会滑到固定列底下，按在固定列上时不该算它们 */
+  const fixedArea = createPressArea()
+  const isFixed = (index: number | null | undefined) => index !== null && index !== undefined && !!columns()[index]?.fixed
   const press = (e: DataTablePress) => {
     keyboardTaken(window)
     if (untracked(busy)) return
@@ -821,7 +827,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     }
     state.active.set(row)
     // 单击即打开（同 macOS 邮件：详情在表格旁边并排显示，单击一行就看它）；带 ⌘ / ⇧ 的点只改选择，openOnPress=false 时单击只选中、双击打开
-    if (!e.platform && !e.shift && (props.openOnPress !== false || e.clicks >= 2)) open(row)
+    if (!e.platform && !e.shift && (props.openOnPress !== false || e.clicks >= 2)) (untracked(() => isFixed(e.column)) ? fixedArea : pressArea).press(() => open(row))
   }
   // 表格自己的方向键落到垫行、合计行上：顺着方向落到相邻的数据行
   const selectDisplay = (display: number | null) => {
@@ -929,6 +935,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     if (hasFooter()) classes.push('bg-surface')
     return classes
   })
+  /** 固定列的格子：里面的控件登记到 fixedArea。收函数：内容要在套上之后才建，先建好的会登记到外面那份 */
+  const inFixed = (content: () => JSX.Element) => <PressAreaContext.Provider value={fixedArea}>{content}</PressAreaContext.Provider>
   /** 勾选列的格子（表头与行内同一结构）：44 宽里居中 */
   const selectCell = (content: JSX.Element) => <View class="flex-1 flex-row items-center justify-center">{content}</View>
   const textClass = () => (dense() ? TEXT_SIZE.small : TEXT_SIZE.body)
@@ -947,7 +955,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
    * 加同样的密度偏移。表头同理（桌面 36、触控 40 / compact 32 加偏移）。DataTable 要数字，运行时从 token 读
    */
   const densityShift = () => (Number(token('control-h-lg')) || 36) - 36
-  // 默认行高 44（Panelo tables-1 的表格视图 h-11）：一行一条记录，行间有呼吸；compact 32 给嵌在面板里的小表
+  // 默认行高 44：一行一条记录，行间有呼吸；compact 32 给嵌在面板里的小表
   const rowHeight = () => (maxLines() >= 3 ? 64 : maxLines() === 2 ? 48 : dense() ? 32 : 44) + densityShift()
   const headerHeight = () => (dense() ? 32 : TOUCH ? 40 : 36) + densityShift()
   const emptyArt = () => !dense() && !TOUCH
@@ -1007,7 +1015,14 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       onFocusIn={() => focusInside.set(true)} onFocusOut={() => focusInside.set(false)}>
       {/* 格子里开的浮层记在 ownPopups 上 */}
       <PopupOwner.Provider value={holdOwnPopup}>
+        <PressAreaContext.Provider value={pressArea}>
         <View class="relative flex-1 min-h-0"
+          // 行按下（onRowPress）不带坐标，这里先记落点；鼠标和手指都会来，总在行按下之前
+          onTouchStartCapture={(e) => {
+            const point = { x: e.pageX, y: e.pageY }
+            pressArea.downAt(point)
+            fixedArea.downAt(point)
+          }}
           onFocusIn={() => {
             gridFocus.set(true)
             enterWithoutRow()
@@ -1127,7 +1142,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               return index === null ? undefined : (shownRows()[index] as Row | undefined)
             })
             if (cell.key === SELECT_KEY) {
-              return selectCell(
+              return inFixed(() => selectCell(
                 <If when={at() !== null}>
                   <CheckBox
                     testID={`${id()}-select-${at()}`}
@@ -1143,7 +1158,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
                     }}
                   />
                 </If>,
-              )
+              ))
             }
             if (cell.key === ACTIONS_KEY) {
               // 只在操作格里建：每格都建一份的话，换批时整屏格子都跟着重算一遍操作
@@ -1152,12 +1167,12 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
                 if (current === undefined) return NO_ACTIONS
                 return actionsByRow().get(current) ?? props.rowActions?.(current, untracked(at) ?? 0) ?? NO_ACTIONS
               })
-              return (
+              return inFixed(() => (
                 <RowActionsCell actions={rowActions()} owner={owner} row={row()} paused={busy} onAsk={() => state.active.set(untracked(at))} onFocusIn={focusControl} inline={props.inlineActions} overflow={props.actionsOverflow} testID={`${id()}-action-${at() ?? cell.row}`} />
-              )
+              ))
             }
             const column = columnOf().get(cell.key)
-            // 列的轻重（ADR 0027，Panelo 表格：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
+            // 列的轻重（ADR 0027：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
             const tone = column?.emphasis ?? column?.tone ?? (cell.key === leadKey() ? 'primary' : 'secondary')
             const toneClass = tone === 'primary' ? 'text-foreground font-medium' : tone === 'muted' ? 'text-muted-foreground' : 'text-text-secondary'
             const text = () =>
@@ -1198,7 +1213,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               return width - (cell.key === leadKey() ? (parseFloat(String(token('space-panel'))) || 12) + 12 : CELL_PADDING)
             })
             // 内容直接放进格子，不再包一层：格子自己是横排、带内边距（列的 cellClass，见 CELL_ROW），滚动时每格少建一个视图
-            return <CellRoom.Provider value={room}>{content}</CellRoom.Provider>
+            const body = () => <CellRoom.Provider value={room}>{content}</CellRoom.Provider>
+            return column?.fixed ? inFixed(body) : body()
           }}
           empty={props.empty ?? emptyView()}
           loadingView={
@@ -1299,6 +1315,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           </FloatSurface>
         </View>
         </View>
+        </PressAreaContext.Provider>
       </PopupOwner.Provider>
       <If when={updatingLine()}>
         <Text accessibilityLiveRegion="polite" class={`h-6.5 px-3 py-1 ${TEXT_SIZE.small} text-muted-foreground`}>{uiText('ui.table.updating')}</Text>

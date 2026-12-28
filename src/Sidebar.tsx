@@ -17,16 +17,16 @@ import { present, slot } from './slot'
 import { SeparatedText } from './SeparatorDot'
 import type { PartedText } from '../text'
 
-/** 卡内导航栏的宽：224（ADR 0027，参照 Panelo dashboard-pages-7；Panelo 的应用类模板侧栏都是固定宽） */
+/** 卡内导航栏的宽：224，固定宽（ADR 0027） */
 export const SIDEBAR_WIDTH = 224
 /**
  * 图标栏（rail）的宽 64：一列 36 见方的图标钮居中（两侧各 14）、图标 20、间距 4，上下内边距 10；不带名字，名字在悬停提示里（弹在右侧，离 8）。
  * 2026-12-15 用户：32 钮、16 图标比 macOS 新潮应用（Slack、Linear、Arc 的图标栏 36–40、图标 18–20）小一号，整栏显得拘谨；栏宽不变，红绿灯与内容左缘不动
- * 比 Panelo dashboard-pages-16 的 56 宽 8：macOS 26 的红绿灯共宽约 60（x 12 起，右缘约 71），红绿灯整组要落在图标栏这一列的正上方，
+ * 取 64 而不是 56：macOS 26 的红绿灯共宽约 60（x 12 起，右缘约 71），红绿灯整组要落在图标栏这一列的正上方，
  * 内容卡里页面内容的左缘 64 + 16 = 80 也离红绿灯够远（2026-12-02 真窗口实测；顶栏不再放页面标题，ADR 0030）
  */
 export const SIDEBAR_RAIL_WIDTH = 64
-/** 卡内导航栏收起后的宽 48：一列 32 的图标钮，两侧各 8（与展开时项的左缩进同一个数，收起时图标不挪位；Panelo sidebars-1 收起是 52） */
+/** 卡内导航栏收起后的宽 48：一列 32 的图标钮，两侧各 8（与展开时项的左缩进同一个数，收起时图标不挪位） */
 export const SIDEBAR_COLLAPSED_WIDTH = 48
 /** 整栏收起（collapsedAs="hidden"）的宽度动画走完要的时间，留了余量 */
 const HIDE_SETTLE_MS = 400
@@ -36,13 +36,13 @@ const RAIL_CELL = 36
 export type SidebarProps = {
   /**
    * 图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。
-   * 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed`
+   * 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed`
    */
   rail?: boolean
   /** 卡内导航栏的宽（不是图标栏时），默认 224 */
   width?: number
   /**
-   * 卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。
+   * 卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。
    * 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排
    */
   collapsed?: boolean
@@ -68,7 +68,7 @@ let sidebarSeq = 0
 /**
  * 侧栏，两种（ADR 0029）：
  * - `rail`：应用的图标栏，窗口底色上一列图标，没有展开态；
- * - 默认：内容卡里的二级导航栏（Panelo dashboard-pages-16 卡内那一栏），不画卡、不留边，定宽，由调用方在它右边画一条结构线。
+ * - 默认：内容卡里的二级导航栏，不画卡、不留边，定宽，由调用方在它右边画一条结构线。
  * ADR 0028 的浮起侧栏卡（展开 224 / 收起 48、拖右缘调宽、收起时让位给红绿灯）随 ADR 0029 作废，2026-12-02 删掉
  */
 export function Sidebar(props: SidebarProps) {
@@ -118,7 +118,7 @@ export function Sidebar(props: SidebarProps) {
 
 export type SidebarGroupProps = {
   title?: string
-  /** 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题 */
+  /** 给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题 */
   icon?: IconName
   /** 侧栏收成图标栏：不显示组标题，组内项照常显示 */
   collapsed?: boolean
@@ -142,7 +142,7 @@ export type SidebarGroupProps = {
 export type SidebarSeparatorProps = { testID?: string }
 
 /**
- * 组内的分隔线：图标栏里是居中的 12 宽短线（Panelo dashboard-pages-16 图标栏的 h-px w-3），上下各 4；
+ * 组内的分隔线：图标栏里是居中的 12 宽短线，上下各 4；
  * 展开的侧栏里是一条与行同宽的结构线，左右缩进与行的圆角底对齐
  */
 export function SidebarSeparator(props: SidebarSeparatorProps) {
@@ -284,7 +284,7 @@ export type SidebarItemProps = {
   tabOut?: { next?: () => void; previous?: () => void }
   /** 方向键在哪一组项之间走（同一个侧栏的项给同一个名字），默认 `sidebar` */
   navGroup?: string
-  /** 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12） */
+  /** 挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心 */
   nested?: boolean
   /** 拿到这一项的按钮（焦点区域的入口：F6 进侧栏时落在当前页那一项） */
   buttonRef?: (node: ViewRef) => void
@@ -637,7 +637,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
       <If when={nested()}>
         {/* 导轨上的圆点：中心对准父组图标的竖中线（组内左缩 28，圆点在行左外 14） */}
         <View class="absolute -left-3.5 top-0 bottom-0 justify-center" style={{ pointerEvents: 'none' }}>
-          <View class="w-1 h-1 rounded-full" classList={{ 'bg-foreground': current() === true, 'bg-foreground/25': current() !== true }} /* ui-detail-allow foreground-fill: 侧栏当前项整体改为 Panelo 的中性表达（中性底 + 500 字重 + 前景黑点），ADR 0027 取代 design-system §4.3 的侧栏品牌青 */ />
+          <View class="w-1 h-1 rounded-full" classList={{ 'bg-foreground': current() === true, 'bg-foreground/25': current() !== true }} /* ui-detail-allow foreground-fill: 侧栏当前项整体改为中性表达（中性底 + 500 字重 + 前景黑点），ADR 0027 取代 design-system §4.3 的侧栏品牌青 */ />
         </View>
       </If>
       <View
@@ -646,7 +646,7 @@ function SidebarItemBody(wrapper: { item: SidebarItemProps }) {
         classList={{ 'right-0': props.collapsed !== true }}
         style={{ ...underlayFade(props.collapsed === true), pointerEvents: 'none', width: props.collapsed && fullWidth() > collapsedWidth ? fullWidth() - collapsedWidth : undefined }}
       >
-        {/* 未选中是次一级字色、悬停提到前景色；当前页前景色 + 500（Panelo：foreground/75 → foreground，当前 font-medium） */}
+        {/* 未选中是次一级字色、悬停提到前景色；当前页前景色 + 500（foreground/75 → foreground，当前 font-medium） */}
         {/* 文字颜色直接换，不过渡：Text 颜色过渡的第一帧要 5–36ms（FINDINGS 142） */}
         <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-foreground': current() === true || hovered(), 'text-text-secondary': current() !== true && !hovered(), 'font-medium': current() === true }}>
           {props.label}

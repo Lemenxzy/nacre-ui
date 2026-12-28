@@ -205,6 +205,7 @@ export function GrowMenuCollapsed() {
 - 组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行
 - 同一时间只展开一个子菜单（组件已保证）
 - 连着勾几项的开关项写 keepOpen，选了不收
+- 暂时不能选的项写 disabledReason，原因在项名下面、放不下折行；打开应用外页面的项给 external
 
 **不该用**
 

@@ -28,6 +28,7 @@ export const jaJP: Record<UiTextKey, string> = {
   'ui.load_more.action': 'さらに読み込む',
   'ui.common.no_data': 'データがありません',
   'ui.confirm.failed': '完了できませんでした。もう一度お試しください',
+  'ui.menu.external': '外部ページを開きます',
   'ui.select.apply_count': '選択を確定（{value}）',
   'ui.select.search_placeholder': 'キーワードを検索',
   'ui.select.no_options': 'オプションがありません',

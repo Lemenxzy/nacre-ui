@@ -14,6 +14,24 @@ mount(() => {
           { label: '热线 B', checked: false, shortcut: '⌘1', onSelect: () => {} },
         ]}
       />
+      {/* 一行放得下，但写了换行：菜单里只画第一行 */}
+      <DropdownMenu
+        trigger={<Button testID="two-line-trigger">核对</Button>}
+        align="start"
+        items={() => [
+          { testID: 'two-line', label: '核对', detail: '下班前处理完\n确认后才发给客户', onSelect: () => {} },
+          { testID: 'one-line', label: '归档', detail: '下班前处理完确认后才发给客户', onSelect: () => {} },
+        ]}
+      />
+      {/* 两行一样长：不带外链图标刚好放得下，带了就差一点 */}
+      <DropdownMenu
+        trigger={<Button testID="external-trigger">帮助</Button>}
+        align="start"
+        items={() => [
+          { testID: 'external-row', label: '指南', detail: '在浏览器里打开需要先登录公司的账号再查看', external: true, onSelect: () => {} },
+          { testID: 'plain-row', label: '公告', detail: '在这个窗口里打开不需要再登录就能直接看完', onSelect: () => {} },
+        ]}
+      />
       <Button testID="grow-trigger" onPress={() => grow.set(true)}>话务状态</Button>
       <GrowMenu testID="grow-menu" open={grow()} onClose={() => grow.set(false)} left={24} bottom={24} width={240}
         items={[

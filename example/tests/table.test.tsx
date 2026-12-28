@@ -15,7 +15,7 @@ test('自带 render 的格子读本行其他字段：翻页后换成新一页的
 /** 页面上几张示例表有相同的文字：取落在指定表格里的那一个 */
 const within = (app: Awaited<ReturnType<typeof openPage>>, table: string, text: string) => {
   const box = app.layout(table)!
-  for (let n = 0; n < 8; n++) {
+  for (let n = 0; ; n++) {
     const hit = app.layout(`text:${text} >> nth=${n}`)
     if (!hit) break
     if (hit.y >= box.y && hit.y < box.y + box.height) return hit

@@ -26,7 +26,7 @@ export const doc: ComponentDoc = {
     'GrowMenuFooter 是按钮，读屏名默认是 title，可用 accessibilityLabel 换掉。',
     '一定要给 returnFocus：收起后键盘焦点回到入口（WCAG 2.4.3）。',
   ],
-  dos: ['关闭后焦点回到入口（returnFocus）', '组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行', '同一时间只展开一个子菜单（组件已保证）', '连着勾几项的开关项写 keepOpen，选了不收'],
+  dos: ['关闭后焦点回到入口（returnFocus）', '组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行', '同一时间只展开一个子菜单（组件已保证）', '连着勾几项的开关项写 keepOpen，选了不收', '暂时不能选的项写 disabledReason，原因在项名下面、放不下折行；打开应用外页面的项给 external'],
   donts: ['用于普通下拉（用 DropdownMenu）', '在入口上方空间不足时使用（面板向上展开）'],
   related: ['dropdown-menu', 'sidebar', 'avatar'],
   en: {
@@ -50,7 +50,7 @@ export const doc: ComponentDoc = {
       'GrowMenuFooter is a button whose screen reader name defaults to title; override it with accessibilityLabel.',
       'Always pass returnFocus: after closing, keyboard focus returns to the entry point (WCAG 2.4.3).',
     ],
-    dos: ['Return focus to the entry point on close (returnFocus)', 'Set heading explicitly for group titles; longer notes (error reasons) are headings too and wrap', 'Expand only one submenu at a time (the component enforces this)', 'Set keepOpen on toggles people tick several of in a row'],
+    dos: ['Return focus to the entry point on close (returnFocus)', 'Set heading explicitly for group titles; longer notes (error reasons) are headings too and wrap', 'Expand only one submenu at a time (the component enforces this)', 'Set keepOpen on toggles people tick several of in a row', 'Say why an item is disabled in disabledReason: it goes under the name and wraps. Set external on items that open a page outside the app'],
     donts: ['Use it as a regular dropdown (use DropdownMenu)', 'Use it when there is no room above the entry point (the panel only grows upward)'],
   },
 }

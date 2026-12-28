@@ -114,6 +114,46 @@ export function AiMarkInButtons() {
 }
 ```
 
+### 和 AI 对话的入口
+
+打开以后是和 AI 一来一回的对话，用图标 ai-chat，选中时换 ai-chat-filled。点一下就生成、说明内容来自 AI 的，仍用 ai。两个入口挨在一起时靠图形分得开。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Icon, Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+export function AiMarkChat() {
+  const panel = signal<'answer' | 'chat' | 'member'>('chat')
+  const names = () => ({ answer: '智能回答', chat: 'AI 助手', member: '客户资料' })
+  // 一次给出结果的用 ai，打开对话的用 ai-chat，选中换实心
+  return (
+    <If
+      when={!TOUCH}
+      else={
+        <View class="flex-row items-center gap-6">
+          <View class="flex-row items-center gap-2"><Icon name="ai" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().answer}</Text></View>
+          <View class="flex-row items-center gap-2"><Icon name="ai-chat" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().chat}</Text></View>
+        </View>
+      }
+    >
+      <Tabs
+        variant="rail"
+        orientation="horizontal"
+        testID="ai-mark-chat"
+        accessibilityLabel="面板"
+        items={[
+          { value: 'answer', label: names().answer, shortLabel: '回答', icon: 'ai' },
+          { value: 'chat', label: names().chat, shortLabel: '助手', icon: panel() === 'chat' ? 'ai-chat-filled' : 'ai-chat' },
+          { value: 'member', label: names().member, shortLabel: '资料', icon: 'user' },
+        ]}
+        value={panel()}
+        onChange={(value) => { if (value) panel.set(value) }}
+      />
+    </If>
+  )
+}
+```
+
 ## 无障碍
 
 - 默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，think、search、write 时同时报忙碌。
@@ -125,6 +165,7 @@ export function AiMarkInButtons() {
 **该用**
 
 - 只表示与 AI 有关的事
+- 打开对话用图标 ai-chat，其余 AI 入口和来源标记用 ai
 - 同一块区域只让一个图标在动
 - 分不清在思考还是查资料时用 think
 

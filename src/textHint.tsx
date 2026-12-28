@@ -63,7 +63,7 @@ export function TextHint(props: { text: TooltipContent; placement: TooltipPlacem
   )
   // 照 NSH 官方的 Tooltip（elements/tooltip）：开合全交给原生——指针停 500ms 出现，出现过一个之后 300ms 内移到下一个触发器立即出现
   // （一排图标逐个读过去），离开、按下收起，不接 Esc（同 AppKit 的 toolTip，Esc 留给输入框和浮层），键盘聚焦立即出现；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
-  // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0（照 Panelo）、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
+  // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
   return (
     <Tooltip placement={props.placement} offset={(props.placement === 'left' || props.placement === 'right' ? 8 : 4) + props.gap} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
       style={{ ...tipStyle(), ...TOOLTIP_TRANSITION_STYLE, pointerEvents: 'none' }}

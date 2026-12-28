@@ -46,7 +46,7 @@ export type DialogProps = {
   returnFocus?: () => ViewRef | undefined
   /** 底部按钮行（右对齐）；不给就没有按钮行 */
   footer?: JSX.Element
-  /** 按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里 */
+  /** 按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里 */
   footerHint?: string
   /** 正文是否由对话框滚动，默认 true。正文已经有自己的滚动容器时传 false，标题与按钮仍固定。 */
   bodyScroll?: boolean
@@ -62,7 +62,7 @@ export type DialogPanelProps = Omit<DialogProps, 'open'> & {
   leave?: Leave
 }
 
-/** 左右内边距：桌面 24（ADR 0027，Panelo dialog p-6），手机 20 */
+/** 左右内边距：桌面 24（ADR 0027），手机 20 */
 const PX = TOUCH ? 'px-5' : 'px-6'
 
 /**

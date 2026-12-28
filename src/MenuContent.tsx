@@ -11,7 +11,8 @@ import type { MenuStop } from './menuKeys'
 /**
  * MenuContent 的一项：`type` 显式区分普通项 / 组标题（`heading`）/ 分隔线（`separator`）；
  * 行首可带标识（`icon` 图标、`swatch` 色点、`presence` 状态点、`mark` 字块，同 GrowMenu）；
- * `value` 与 MenuContent 的 `value` 相等时打勾（也可直接给 `checked`）
+ * `value` 与 MenuContent 的 `value` 相等时打勾（也可直接给 `checked`）。
+ * 不支持 MenuEntry 的 `disabledReason` 和 `external`：要写不能选的原因、标外链，用 DropdownMenu
  */
 export type MenuContentItem = GrowMenuMark & {
   type?: MenuEntryType

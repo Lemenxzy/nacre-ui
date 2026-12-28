@@ -12,6 +12,7 @@ import { slot } from './slot'
 import { TRANSITION } from './motionTokens'
 import { CardSurface } from './cardSurface'
 import { TouchSheetSurface } from './touch/sheetSurface'
+import { usePressBlock } from './pressArea'
 
 export type TextFieldProps = {
   value?: string
@@ -66,6 +67,7 @@ export type TextFieldProps = {
  * invalid 时边改 destructive，聚焦时外加 2pt 65% 红环。
  */
 export function TextField(props: TextFieldProps) {
+  const block = usePressBlock(() => props.disabled === true)
   let inputNode: InputRef | undefined
   const field = FieldDetails()
   const label = () => props.accessibilityLabel ?? field?.label ?? props.placeholder
@@ -158,6 +160,7 @@ export function TextField(props: TextFieldProps) {
   )
   return (
     <View
+      ref={block}
       // 框本身的 testID（输入框是 testID）：量高、截图用
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
       // 手机 xs 默认可见 28：框上下补 8 的点击区，点在框外缘也聚焦输入（同 SelectTrigger、Button 的 xs）

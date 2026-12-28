@@ -24,7 +24,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -62,7 +62,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -86,7 +86,7 @@ export function TableRowActions() {
           columns={columns()}
           rows={data}
           rowActions={(row) => [
-            { key: 'detail', label: '详情', run: () => last.set(`$详情 ${row.id}`) },
+            { key: 'detail', label: '详情', run: () => last.set(`详情 ${row.id}`) },
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
@@ -95,6 +95,51 @@ export function TableRowActions() {
         />
       </View>
       <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### 操作置灰时写原因
+
+disabled 的操作给 disabledReason：直接显示的按钮和批量栏按钮悬停看到，收进「更多」的写在名称下面，右键菜单用 actionMenu 时也一样，读屏都读得到。能点的时候不显示。Tab 停不到禁用的按钮上，键盘用户要看原因时把这个操作收进「更多」。
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn, RowAction } from 'nacre-ui'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `客户 ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? '已完结' : '处理中',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: '工单号', width: 96 },
+  { key: 'customer', title: '客户', width: 140 },
+  { key: 'status', title: '状态', width: 96 },
+  { key: 'minutes', title: '时长（分）', width: 96, numeric: true },
+]
+
+export function TableRowReason() {
+  const reason = '这张工单正在被别人处理'
+  const actions = (row: Ticket, index: number): RowAction[] => {
+    const busy = index % 2 === 0
+    return [
+      { key: 'assign', label: '分配', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'close', label: '完结', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'export', label: '导出', run: () => {} },
+    ]
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -114,7 +159,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -177,7 +222,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -241,7 +286,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -292,7 +337,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -336,7 +381,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -382,7 +427,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,
@@ -414,7 +459,7 @@ export function TableExpanded() {
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
             <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 创建 → 09:20 分配 → 09:47 首次回复</Text>
-            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$处理时长 ${row.minutes}m`}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`处理时长 ${row.minutes}m`}</Text>
           </View>
         )}
         testID="doc-table-expanded"
@@ -438,7 +483,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$客户 ${i + 1}`,
+    customer: `客户 ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? '已完结' : '处理中',
     minutes: (i * 7) % 60,

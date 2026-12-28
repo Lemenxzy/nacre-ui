@@ -4,6 +4,7 @@ import { Icon } from '../Icon'
 import { textTooltip } from '../HelpTip'
 import { FOCUS_RING, PRESS, POINTER } from '../motion'
 import { TRANSITION } from '../motionTokens'
+import { usePressBlock } from '../pressArea'
 
 export type ChatDeliveryStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed'
 
@@ -30,6 +31,7 @@ export function ChatDeliveryIndicator(props: ChatDeliveryIndicatorProps) {
   // sm 贴我方气泡的左侧。状态切换时固定槽宽，触控热区朝外扩到 44，右边只用气泡前的 6pt 间隔。
   const box = () => (props.size === 'sm' ? (TOUCH ? 'w-5 h-5' : 'w-4 h-4') : TOUCH ? 'w-11 h-11' : 'w-5 h-5')
   const canRetry = () => !!props.onRetry && !props.retryDisabled
+  const block = usePressBlock(() => props.status === 'failed' && !canRetry())
   const icon = () => (props.status === 'sending' ? 'loader' : props.status === 'sent' ? 'check' : 'check-check')
   return (
     <If
@@ -41,6 +43,7 @@ export function ChatDeliveryIndicator(props: ChatDeliveryIndicatorProps) {
       }
     >
       <View
+        ref={block}
         role="button"
         testID={props.testID}
         accessibilityLabel={canRetry() ? props.retryLabel ?? props.label : props.label}

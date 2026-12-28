@@ -17,7 +17,7 @@ export const AVATAR_TONES = [
 export const AUTHOR_COLORS = ['author-0', 'author-1', 'author-2', 'author-3', 'author-4', 'author-5'] as const satisfies ReadonlyArray<ColorToken>
 
 /**
- * 种子取号（网页版 utils/avatar pickAvatarTone 的同一算法）：同一个种子在各处同一号。
+ * 种子取号（和网页版同一算法）：同一个种子在各处同一号。
  * 种子用人的稳定 id：客户用 member_id（会话联系人的 identity.id），坐席用 `agent:<agent_id>`（不和客户 id 撞号）
  */
 export function toneIndex(seed: string): number {

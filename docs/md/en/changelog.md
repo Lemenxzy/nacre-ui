@@ -4,6 +4,62 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.19 (2026-12-28)
+
+Chatting with AI has its own icon, so it reads apart from entries such as AI answers. No code changes are needed.
+
+### Added
+
+- Icons `ai-chat` and `ai-chat-filled`: a bubble holding the seven dots, for an entry that opens a back-and-forth conversation with AI. Use the filled one when selected. One-press generation and marks that say content came from AI keep using `ai`.
+
+## 0.5.18 (2026-12-28)
+
+A tab can say it needs attention: a dot or a number travels with the tab and stays visible and readable when the tab moves into More. No code changes are needed.
+
+### Added
+
+- Items of `Tabs` gain `badge` (underline, pill and rail, and on phones), written as `{ label, count }`. `label` says what it is about, such as “Waiting for you”, and screen readers say it after the tab name. Text tabs show a dot without `count` and a number with it; 0 and negative numbers count as no badge. Rail tabs always show a dot at the icon’s top right, with `label` in the tooltip. The type `TabBadge` is exported too.
+- When a tab with a badge moves into More, the dot moves to More, screen readers say which tabs it stands for, and the menu row ends with `label`.
+- The panels of `DockTabs` and `DockIconTab` gain the same `badge`; the dot follows a panel wherever it is dragged. If you positioned your own dot over an icon tab, pass `badge` instead.
+
+### Improved
+
+- When a menu item’s `detail` is long and the row runs out of room, `detail` is cut first and the item’s name stays; on desktop, hover to read it in full. Before, the name was squeezed out. A `detail` that fits, or a short one, looks the same.
+
+## 0.5.17 (2026-12-28)
+
+A card you can press no longer needs a hand-written `View` around it, and a stat card can flag a number that needs attention. No code changes are needed.
+
+### Added
+
+- `Card` gains `onPress`: the whole card is one button with hover and press fills, a focus ring, and Return and Space. Pressing a disabled or loading button or switch in the content does not open the card. `onDoublePress` opens on a double click; the keyboard still uses Return and phones open it on one tap. Along with it come `role`, `selected`, `expanded`, `disabled`, `onContextMenu`, `tooltip`, `onFocus` and `onBlur`, plus `onFocusIn` and `onFocusOut` for focus entering and leaving the whole card.
+- `Card` gains `actions` and `header`: a More button or a switch in the top-right corner, lined up with the first line. Pressing it does not press the card, and screen readers list it on its own. Put the first line in `header` and it leaves room for them. On a `flush` card, `actionsInset` sets how far they sit from the edges.
+- `Card` gains `height`, `contentClass` (how the content is laid out) and `borderTone` (recolors only the border, to mark a card that needs work), and `variant` gains `dashed` for the “New” card.
+- The function trigger of `Popover` also receives `press`: pass it to `onPress` when the trigger is a pressable `Card`. `Button` and `IconButton` need nothing.
+- `StatCard` gains `attention`: a short reason. A warning icon appears before the title, and the border turns to the warning color. Rest the pointer on the icon, reach the card with the keyboard, or tap the icon on a phone to see the reason.
+
+### Fixed
+
+- `ListRow`, `TouchRow` and the rows of `QueryTable`: pressing a disabled or loading button, switch or checkbox inside a row no longer runs the row. It used to on macOS, the web and phones: a double click on “Enable” opened the row with its second click. In a table, pressing a disabled control selects the row without opening it.
+
+## 0.5.16 (2026-12-28)
+
+Menus and row actions can say why something is disabled, and menu items can be marked as external links. No code changes are needed.
+
+### Added
+
+- `RowAction` gains `disabledReason`: why the action is disabled. Inline buttons and selection bar buttons show it on hover; actions under More, and context menus built with `actionMenu`, show it under the name. Screen readers hear it everywhere. It is hidden while the action is available or already running.
+- `MenuEntry` (`DropdownMenu`, `openContextMenu`, `LongPressMenu`, `GrowMenu`) gains `disabledReason`: a line under the item name that wraps and does not fade with the name. Disabled items without a reason look as before. A `GrowMenu` submenu that shows a reason is at most 320 wide. `MenuContent` items have neither this field nor `external`.
+- `MenuEntry` gains `external`: an external-link icon at the end of the row, to the right of the shortcut and on the same right edge as the checks of other rows. When the item itself has a check or a submenu arrow, the icon sits to the left of it. Screen readers add “opens an external page”. The leading icon stays free for the item.
+
+### Fixed
+
+- `GrowMenu`: hovering a disabled parent row no longer opens its submenu. It used to open after a moment although the row was disabled, and the items inside still ran.
+
+### Documentation corrected
+
+- The docs said a disabled button shows no tooltip. It does: `tooltip` on a disabled `Button` or `IconButton` still shows on hover. Tab skips the button, so the keyboard and phones never see it. Keep using `footerHint` in `Dialog`.
+
 ## 0.5.15 (2026-12-27)
 
 Charts for reports: two axes, reference lines, values on the chart, and a donut you can point at. Most code written for 0.5.14 needs no change; the default donut colors changed, so check “Improved” if you put a legend beside one.

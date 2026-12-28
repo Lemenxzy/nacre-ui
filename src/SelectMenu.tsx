@@ -23,6 +23,7 @@ import { trackPopup } from './menu'
 import { TOUCH } from './textSize'
 import { TouchComboboxSheet } from './touch/Combobox'
 import { TouchTrigger } from './touch/Sheet'
+import { usePressBlock } from './pressArea'
 
 /**
  * 选择框的一项。没有 Combobox 的 `keywords`：base Select 的搜索只按标题过滤，要按别名搜用 ComboboxPopover。
@@ -144,8 +145,10 @@ export function SelectMenu(props: SelectMenuProps) {
   const width = () => placed().width
   // 只变左侧，勾与箭头中心始终离右沿 21。行内容宽要扣掉两侧间距和滚动条。
   const rowWidth = () => width() - 26 - menu.extra() - (overflow() ? 10 : 0)
+  // 触发器可以是调用方自己写的视图，由外框登记（SelectTrigger 自己也会登记，重复没关系）
+  const block = usePressBlock(() => props.disabled === true)
   return (
-    <View ref={edge.ref} class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'} onLayout={(e) => anchorWidth.set(e.bounds.size.width)}>
+    <View ref={(node) => { edge.ref(node); block(node) }} class={props.block ? 'self-stretch flex-row' : 'flex-row items-center'} onLayout={(e) => anchorWidth.set(e.bounds.size.width)}>
       <Select
         testID={`${props.testID}-list`}
         class={props.block ? 'flex-1 min-w-0 flex-row' : undefined}

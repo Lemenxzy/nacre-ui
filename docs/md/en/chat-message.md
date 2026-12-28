@@ -274,7 +274,7 @@ export function ChatMessageDelivery() {
           retryLabel="Retry"
           onRetry={() => retried.update((n) => n + 1)}
         />
-        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Retry ${retried()}`}</Text>
+        <Text testID="demo-delivery-retried" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Retry ${retried()}`}</Text>
       </View>
       <Button size="xs" variant="ghost" onPress={() => retried.set(0)}>
         Reset

@@ -10,6 +10,8 @@ import { FOCUS_RING_COMPACT, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { FLOAT_CLASS, createSplitDrag, floatStyle, splitThumbClass } from './surface'
 import { TEXT_SIZE } from './textSize'
+import { IconTabBadge, tabName } from './tabBadge'
+import type { TabBadge } from './tabBadge'
 
 /** 拖动中的落点（`nsh/base` 的 `DockDropIndicator`）：落在哪个组、哪一侧 */
 export type DockDropTarget = DropIndicatorValue
@@ -137,6 +139,8 @@ export function DockIconTab(props: {
   label: string
   /** 所在组正在显示它（`DockTab.active`） */
   selected: boolean
+  /** 图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面 */
+  badge?: TabBadge
   testID?: string
   /** 页签的右键菜单 */
   onContextMenu?: (event: ContextMenuEvent) => void
@@ -155,16 +159,17 @@ export function DockIconTab(props: {
         if (untracked(() => props.selected)) reveal()
       }}
       testID={props.testID}
-      accessibilityLabel={props.label}
-      tooltip={textTooltip(props.label)}
+      accessibilityLabel={tabName(props.label, props.badge)}
+      tooltip={textTooltip(tabName(props.label, props.badge))}
       onContextMenu={props.onContextMenu}
       onMouseEnter={() => hovered.set(true)}
       onMouseLeave={() => hovered.set(false)}
       class={`group size-7 items-center justify-center rounded-(--r-control-sm) ${TRANSITION.color} ${POINTER}`}
       classList={{ 'bg-selected-tint': props.selected, 'hover:bg-hover-tint': !props.selected }}
     >
-      <View class={TRANSITION.state} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
+      <View class={`relative ${TRANSITION.state}`} classList={{ 'group-active:scale-90': !reduceMotion() }} style={{ transitionProperty: 'transform' }}>
         <TabIcon icon={props.icon} color={color()} />
+        <IconTabBadge badge={props.badge} testID={props.testID && `${props.testID}-badge`} />
       </View>
     </View>
   )
@@ -177,6 +182,8 @@ export type DockTabItem<T extends string> = {
   icon: IconName | ImageAsset
   /** 选中时换的图标，默认同 icon */
   selectedIcon?: IconName | ImageAsset
+  /** 图标右上角亮一个点；面板拖到别处、拆出去都跟着走 */
+  badge?: TabBadge
 }
 
 export type DockTabsProps<T extends string> = {
@@ -261,7 +268,7 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
                   testID={combined() ? props.groupTestID?.(first()) : undefined}
                   selected={current()}
                   accessibilityLabel={entry()
-                    .map((item) => item.label)
+                    .map((item) => tabName(item.label, item.badge))
                     .join(' + ')}
                   ref={(node) => (tab = node)}
                   onPress={() => {
@@ -281,6 +288,7 @@ export function DockTabs<T extends string>(props: DockTabsProps<T>) {
                           testID={props.itemTestID?.(item().value)}
                           icon={current() ? (item().selectedIcon ?? item().icon) : item().icon}
                           label={item().label}
+                          badge={item().badge}
                           selected={current()}
                           onContextMenu={props.onItemContextMenu ? (event) => props.onItemContextMenu?.(item().value, event) : undefined}
                         />

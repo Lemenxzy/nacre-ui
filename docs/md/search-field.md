@@ -60,7 +60,7 @@ export function SearchFieldCommit() {
         onCommit={(value) => committed.set(value)}
         placeholder={TOUCH ? 'ID 或手机号' : '客户 ID 或手机号'}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$已提交：${committed() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`已提交：${committed() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -80,7 +80,7 @@ export function SearchFieldSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
-        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder="搜索" accessibilityLabel={`$搜索 ${size}`} />
+        <SearchField class={TOUCH ? 'w-full' : 'w-55 max-w-full'} size={size} value="" onChange={() => {}} placeholder="搜索" accessibilityLabel={`搜索 ${size}`} />
       ))}
     </View>
   )
@@ -127,7 +127,7 @@ export function SearchFieldKeyword() {
   return (
     <View class="gap-2">
       <KeywordSearch fields={fields()} field={field()} onField={(key) => field.set(key)} values={values()} onSearch={(next) => values.set(next)} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`查询：${Object.keys(values()).length ? JSON.stringify(values()) : EMPTY_VALUE}`}</Text>
     </View>
   )
 }

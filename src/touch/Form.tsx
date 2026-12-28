@@ -10,6 +10,7 @@ import { touchPageValue, touchPressOverlay, touchTextStyle } from './page'
 import { TOUCH_ROW_MIN_H, TouchChevron, hairlineTop, touchCell, touchSeparator } from './list'
 import { Button } from '../Button'
 import { uiText } from '../../text'
+import { usePressBlock } from '../pressArea'
 
 export type TouchValueRowProps = {
   testID?: string
@@ -30,9 +31,11 @@ export type TouchValueRowProps = {
  */
 export function TouchValueRow(props: TouchValueRowProps) {
   const active = () => !!props.onPress && !props.disabled
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <View class={touchSeparator()}>
       <View
+        ref={block}
         role={props.onPress ? 'button' : undefined}
         testID={props.testID}
         accessibilityLabel={props.value ? `${props.label} ${props.value}` : props.label}

@@ -5,7 +5,7 @@ import { useActive } from './Activity'
 import { mainOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
 import type { OverlayWindow } from './overlayWindow'
 import { PopupOwner } from './popupOwner'
-import { joinText } from '../text'
+import { joinText, uiText } from '../text'
 
 /**
  * 菜单项的种类，显式写，不靠字段推断（组件库产品化 P0）：
@@ -15,15 +15,19 @@ import { joinText } from '../text'
 export type MenuEntryType = 'item' | 'heading' | 'separator'
 
 /**
- * 一条菜单项。`icon` 行首 14 图标；`detail` 行尾补充说明（状态、提示，次要色，手机上也画）；`shortcut` 行尾快捷键（muted、tabular，只在桌面画）；`destructive` 危险项红字；`checked` 行尾勾选列打勾（component-standard.md §9）
+ * 一条菜单项。`icon` 行首 14 图标；`detail` 行尾补充说明（状态、提示，次要色，手机上也画；写长了放不下时先截它，保住项名）；`disabledReason` 不能选的原因，写在项名下面；`external` 行尾画外链图标；`shortcut` 行尾快捷键（muted、tabular，只在桌面画）；`destructive` 危险项红字；`checked` 行尾勾选列打勾（component-standard.md §9）
  */
 export type MenuEntry = {
   type?: MenuEntryType
   label?: string
   disabled?: boolean
+  /** 不能选的原因：写在项名下面一行，长了折行，不跟着项名变淡；和项名一起进读屏名。能选的时候不画 */
+  disabledReason?: string
   checked?: boolean
   destructive?: boolean
-  /** 行尾的补充说明：项的状态或提示，不是快捷键；和项名一起进读屏名 */
+  /** 点了会打开应用外的页面：行尾画外链图标（在快捷键右边，自己有勾或子菜单箭头时在它们左边），读屏名末尾加「打开外部页面」。行首的 icon 照常画 */
+  external?: boolean
+  /** 行尾的补充说明：项的状态或提示，不是快捷键；和项名一起进读屏名。只写一行，写短句：`DropdownMenu` 和右键菜单里放不下或带换行的长说明会被截断，桌面悬停看全文，手机上看不到后半句；`GrowMenu`、`MenuContent` 里不截断，写长了会挤掉项名 */
   detail?: string
   shortcut?: string
   icon?: IconName
@@ -43,9 +47,15 @@ export type MenuEntry = {
 export function menuItemDisabled(item: { disabled?: boolean; onSelect?: () => void; submenu?: unknown }): boolean {
   return item.disabled === true || (!item.onSelect && item.submenu === undefined)
 }
-/** 菜单行的读屏名：项名与 detail 用当前语言的逗号连起来；快捷键不拼进去（和系统菜单一样） */
-export function menuItemLabel(item: { label?: string; detail?: string }): string {
-  return joinText([item.label, item.detail])
+
+/** 要画出来的「不能选的原因」：能选的项不画，免得原因和状态对不上 */
+export function menuItemReason(item: { disabled?: boolean; onSelect?: () => void; submenu?: unknown; disabledReason?: string }): string | undefined {
+  return menuItemDisabled(item) ? item.disabledReason : undefined
+}
+
+/** 菜单行的读屏名：项名、不能选的原因、detail、外链说明用当前语言的逗号连起来；快捷键不拼进去（和系统菜单一样） */
+export function menuItemLabel(item: { label?: string; detail?: string; disabled?: boolean; onSelect?: () => void; submenu?: unknown; disabledReason?: string; external?: boolean }): string {
+  return joinText([item.label, menuItemReason(item), item.detail, item.external === true && uiText('ui.menu.external')])
 }
 
 export type MenuPoint = { x: number; y: number }

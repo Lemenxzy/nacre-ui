@@ -27,6 +27,7 @@ export const zhCN = {
   'ui.load_more.action': '加载更多',
   'ui.common.no_data': '暂无数据',
   'ui.confirm.failed': '没有完成，请重试',
+  'ui.menu.external': '打开外部页面',
   'ui.select.apply_count': '确认选择（{value}）',
   'ui.select.search_placeholder': '输入关键字搜索',
   'ui.select.no_options': '暂无选项',

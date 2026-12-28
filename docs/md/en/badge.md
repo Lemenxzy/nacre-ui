@@ -21,7 +21,7 @@ export function BadgeUsage() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Text class={`${TEXT_SIZE.body} text-foreground`}>Chats</Text>
-      <Badge count={unread()} label={`${unread()}$ unread messages`} />
+      <Badge count={unread()} label={`${unread()} unread messages`} />
       <Button size="xs" onPress={() => unread.update((n) => n + 1)}>
         New message
       </Button>

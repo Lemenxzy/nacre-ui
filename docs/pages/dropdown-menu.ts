@@ -10,6 +10,7 @@ export const doc: ComponentDoc = {
   usage: { fn: 'DropdownMenuUsage', title: '用法', description: '最常见的是表格行尾、卡片角上的「更多」：IconButton 触发，开着时收起它的悬停提示（tooltip={open() ? null : undefined}）。', touch: '最常见的是卡片角上的「更多」：IconButton 触发，点按展开，选完收起。' },
   examples: [
     { fn: 'DropdownMenuEntries', title: '菜单项', description: 'heading 组标题、icon 图标、shortcut 行尾快捷键、checked 勾选、disabled 禁用、separator 分隔线、destructive 危险项（放最后）。', touch: '手机上菜单行 44 高、不显示 shortcut；图标、勾选、禁用、分隔线与危险项同桌面。' },
+    { fn: 'DropdownMenuReason', title: '不能选的原因与外链', description: 'disabledReason 写在项名下面，长了折行、不跟着项名变淡，只在这一项不能选时出现。external 在行尾画外链图标，用在点了会打开应用外页面的项上，行首图标照常用；这一项有快捷键时，外链图标在快捷键右边。两者都会读给读屏。MenuContent 的项没有这两个字段。', touch: '手机上没有悬停，原因同样写在项名下面。' },
     { fn: 'DropdownMenuSubmenu', title: '子菜单', description: 'submenu：从行旁弹出一级子菜单，行尾是右箭头，父行本身不可选；放不下时换到另一侧。当前值在子菜单里时父行也给 checked，两级都打勾。暂时没有可选项时给 disabled，父行淡出、保留箭头、不展开。只嵌一级，再深改用对话框或独立页面。', touch: '手机上点父行在原面板里换成子菜单的项。' },
     { fn: 'DropdownMenuConditional', title: '条件项', description: 'items 每次打开时取值；按权限出现的项写成 `cond && { … }`，假值自动跳过。给了菜单 `testID` 时，项的 id 默认是 `${testID}-item-${序号}`，中间少一项，后面的序号都会变；会增减的菜单在每一项上写 `testID`，别的项增减时它不变（MenuContent 同样）。' },
     { fn: 'DropdownMenuLongPress', title: '长按菜单', description: 'LongPressMenu：手机上长按内容弹菜单（触控端的右键菜单），整屏压暗、按住的内容原地留亮，菜单贴着它弹出；菜单项与 DropdownMenu 同一份 MenuEntry。桌面原样渲染内容，菜单走右键。内容里有自己接点按的视图时，children 写成函数，把 openMenu 交给那个视图的 onLongPress。', touch: '长按卡片弹出菜单，点蒙层收起；点按仍交给内容自己。' },
@@ -34,7 +35,7 @@ export const doc: ComponentDoc = {
     '勾选项读作 checked；没有 onSelect 的普通项读作禁用。',
     '组标题必须显式写 type: \'heading\'，读屏与键盘都跳过它。',
   ],
-  dos: ['危险项标红（destructive）放最后，前面加分隔线', '组标题显式写 heading', '快捷键写在 shortcut，不拼进 label', '自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT'],
+  dos: ['危险项标红（destructive）放最后，前面加分隔线', '暂时不能选的项写 disabledReason，不把原因拼进 label', '组标题显式写 heading', '快捷键写在 shortcut，不拼进 label', '自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT'],
   donts: ['表单里的选值字段用它（用 SelectMenu / Select；顶栏状态这类显示当前值、选中写回、菜单里还有摘要或动作的，用 selectLike）', '右键菜单用系统 Menu.popup（用 openContextMenu，同一套面与行）', '只有一两项时还收进菜单（直接放按钮）'],
   related: ['select', 'popover', 'grow-menu', 'icon-button', 'button'],
   en: {
@@ -43,6 +44,7 @@ export const doc: ComponentDoc = {
     examples: {
       DropdownMenuUsage: { title: 'Usage', description: 'The most common case is the “More” at the end of a table row or the corner of a card: an IconButton triggers it, and its tooltip is hidden while the menu is open (tooltip={open() ? null : undefined}).', touch: 'The common case is “More” in a card corner: an IconButton opens it on tap and it closes after a choice.' },
       DropdownMenuEntries: { title: 'Entries', description: 'heading for group titles, icon, shortcut at the end of the row, checked for a checkmark, disabled, separator for a divider, and destructive for dangerous items (placed last).', touch: 'On phones rows are 44 tall and shortcut is hidden; icons, checks, disabled items, separators and destructive items work as on desktop.' },
+      DropdownMenuReason: { title: 'Why an item is disabled, and external links', description: 'disabledReason goes on a line under the item name; it wraps, stays at full strength while the name fades, and shows only while the item cannot be chosen. external draws an external-link icon at the end of the row, for items that open a page outside the app; the leading icon stays free for the item, and a shortcut sits to the left of it. Screen readers hear both. MenuContent items have neither field.', touch: 'Phones have no hover; the reason is written under the item name there too.' },
       DropdownMenuSubmenu: { title: 'Submenu', description: 'submenu: a nested menu opens beside its row, which ends with a right arrow and cannot be chosen itself; it moves to the other side when there is no room. When the current value is in the submenu, give the parent row checked too so both levels show the check. Give disabled when nothing can be chosen for now: the row fades, keeps its arrow and does not open. Nest one level only; deeper choices belong in a dialog or a page.', touch: 'On phones a tap on the parent row replaces the panel\'s items with the submenu\'s.' },
       DropdownMenuConditional: { title: 'Conditional items', description: 'items is evaluated each time the menu opens; write permission-gated items as `cond && { … }`, and falsy values are skipped. With a menu `testID`, an item id defaults to `${testID}-item-${index}`, so removing one item shifts the ids after it. For a menu whose items come and go, set `testID` on each item and it stays the same when others appear or disappear (MenuContent works the same way).' },
       DropdownMenuLongPress: { title: 'Long-press menu', description: 'LongPressMenu: on phones a long press on content opens a menu (the touch counterpart of a context menu); the screen dims, the pressed content stays lit in place and the menu appears next to it. Entries are the same MenuEntry as DropdownMenu. On desktop the content renders as is and the menu comes from right-click. When the content has its own pressable view, pass children as a function and hand openMenu to that view\'s onLongPress.', touch: 'Long-press the card to open the menu; tap the scrim to close it. Taps still go to the content.' },
@@ -67,7 +69,7 @@ export const doc: ComponentDoc = {
       'Checked items read as checked; plain items without onSelect read as disabled.',
       'Group titles must set type: \'heading\' explicitly; screen readers and the keyboard both skip them.',
     ],
-    dos: ['Mark dangerous items red (destructive), put them last and add a separator before them', 'Set heading explicitly for group titles', 'Put shortcuts in shortcut, not in the label', 'For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.'],
+    dos: ['Mark dangerous items red (destructive), put them last and add a separator before them', 'Say why an item is disabled in disabledReason, not in the label', 'Set heading explicitly for group titles', 'Put shortcuts in shortcut, not in the label', 'For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.'],
     donts: ['Use it for a value field in a form (use SelectMenu or Select; for a control showing the current value with a summary or actions in its menu, such as the title bar status, use selectLike)', 'Use the system Menu.popup for a context menu (use openContextMenu: the same surface and rows)', 'Tuck one or two actions into a menu (show them as buttons)'],
   },
 }

@@ -80,7 +80,7 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
           </View>
         )}
       </If>
-      {/* 只画一个次要色图标，不套品牌色徽记块（手机：iOS ContentUnavailableView；桌面：ADR 0027 / 0028，Panelo 的空态没有彩色块） */}
+      {/* 只画一个次要色图标，不套品牌色徽记块（手机：iOS ContentUnavailableView；桌面：ADR 0027 / 0028） */}
       <If when={!present(illustration()) && !art() ? props.icon : undefined}>
         {(name) => (
           <View testID={props.testID ? `${props.testID}-icon` : undefined} classList={{ 'mb-3': !compact(), 'mb-2': compact() }}>

@@ -62,7 +62,7 @@
 
 ## Layout
 
-- [Card (SectionHeader)](md/en/card.md): The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.
+- [Card (SectionHeader)](md/en/card.md): The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block. A card you can press is the same component with onPress. The SectionHeader section title works both inside and outside cards.
 - [FormGroup (FormRow)](md/en/form-group.md): Grouped cards for desktop settings pages: a group of settings sits in one flat card, with an optional title above and a hint below; one setting per row, with a hairline between rows. Use TouchGroup / TouchRow on touch.
 - [FormPane](md/en/form-pane.md): For forms that don’t fit on one screen: the body scrolls and the actions stay at the bottom. Drawer forms and full-page forms share it, with FormActions in the footer.
 - [Divider](md/en/divider.md): A 1pt line in the border color that separates groups within one block of content; horizontal by default and filling the width, or vertical and filling the height. Separate blocks from each other with whitespace, not lines.

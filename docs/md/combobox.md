@@ -208,7 +208,7 @@ export function ComboboxKeywords() {
 import { signal } from 'nsh'
 import { SelectMenu, SelectTrigger } from 'nacre-ui'
 
-const pageSize = (n: string) => `${n} $条/页`
+const pageSize = (n: string) => `${n} 条/页`
 
 const pageSizes = () => ['10', '20', '30', '40', '50', '60', '70', '80', '90', '100', '200'].map((n) => ({ value: n, label: pageSize(n) }))
 

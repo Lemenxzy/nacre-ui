@@ -6,6 +6,7 @@ import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { usePressBlock } from './pressArea'
 
 export type ChoiceChipProps = {
   /** 芯片上的字，也是读屏名 */
@@ -26,9 +27,11 @@ export type ChoiceChipProps = {
  * 套 nsh/base `Checkbox`（ADR 0026）：角色、勾选读屏、空格与回车切换由原语负责，标记放 `indicator`，文字放 children
  */
 export function ChoiceChip(props: ChoiceChipProps) {
+  const block = usePressBlock(() => props.disabled === true)
   const size = () => props.size ?? 'sm'
   return (
     <Checkbox
+      ref={block}
       testID={props.testID}
       accessibilityLabel={props.label}
       checked={props.checked}

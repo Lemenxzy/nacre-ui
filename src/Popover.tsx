@@ -12,6 +12,7 @@ import { EscapeClose, WindowFocusContext, useWindowKeymap } from './Activity'
 import { EscapeFirstContext, createEscapeFirst } from './escapeFirst'
 import { SurfaceToneContext } from './cardSurface'
 import { useSurfaceLock } from './surfaceLock'
+import { PressAreaContext } from './pressArea'
 
 /** 内容可以登记首个焦点，等原生浮层完成定位后再聚焦。 */
 export const PopoverInitialFocus = context<((ref: ViewRef) => void) | undefined>(undefined)
@@ -29,8 +30,11 @@ export type PopoverPlacement = 'top' | 'bottom' | 'left' | 'right'
 /** 浮层每次定位后的结果：实际落在哪一侧（放不下会换到对面），那一侧离窗口边还剩多大 */
 export type PopoverPosition = { placement: PopoverPlacement; available: { width: number; height: number } }
 
-/** 函数式触发器拿到的东西：`open` 读开合（交给 `expanded` / `pressed`），`ref` 交给触发器的 `viewRef`，关闭后焦点回到它 */
-export type PopoverTriggerState = { open: () => boolean; ref: (node: ViewRef) => void }
+/**
+ * 函数式触发器拿到的东西：`open` 读开合（交给 `expanded` / `pressed`），`ref` 交给触发器的 `viewRef`，关闭后焦点回到它。
+ * `press` 只在触发器里面还分几块时用（可按的 `Card`：主按压区和角上的操作并排），交给能按的那一块的 `onPress`；Button、IconButton 不用
+ */
+export type PopoverTriggerState = { open: () => boolean; ref: (node: ViewRef) => void; press: () => void }
 
 export type PopoverProps = {
   /** 开着吗（受控）：在 `onOpenChange` 里改它 */
@@ -41,8 +45,8 @@ export type PopoverProps = {
    */
   onOpenChange: (open: boolean, reason: OpenChangeReason) => void
   /**
-   * 触发器，按下开合。写成函数时拿到 `{ open, ref }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`；
-   * `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger 都有），关闭后焦点才回得去。只调用一次
+   * 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`；
+   * `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次
    */
   trigger: JSX.Element | ((state: PopoverTriggerState) => JSX.Element)
   /** 落在触发器哪一侧，默认下；放不下时换到对面 */
@@ -114,6 +118,7 @@ export function Popover(props: PopoverProps) {
     ref: (node) => {
       triggerRef = node
     },
+    press: () => change(!props.open, 'triggerPress'),
   }
   const trigger = typeof props.trigger === 'function' ? props.trigger(state) : props.trigger
   // 排在触发器后面：自定义触发器里也可能有浮层，等接口的确认要的是外面这一个
@@ -198,8 +203,8 @@ export function Popover(props: PopoverProps) {
         <PopoverClose.Provider value={cancel}>
           <PopoverOpen.Provider value={() => props.open}>
             <PopoverInitialFocus.Provider value={registerInitialFocus}>
-              {/* 浮层不在触发器所在行里：行尾槽位（edgeSlot.ts）到这里为止 */}
-              <EdgeSlotContext.Provider value={undefined}><EscapeClose.Provider value={() => cancel}><EscapeFirstContext.Provider value={() => inner}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EscapeFirstContext.Provider></EscapeClose.Provider></EdgeSlotContext.Provider>
+              {/* 浮层不在触发器所在的行、卡片里：行尾槽位（edgeSlot.ts）、可按容器的登记（pressArea.ts）都到这里为止 */}
+              <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}><EscapeClose.Provider value={() => cancel}><EscapeFirstContext.Provider value={() => inner}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></EscapeFirstContext.Provider></EscapeClose.Provider></PressAreaContext.Provider></EdgeSlotContext.Provider>
             </PopoverInitialFocus.Provider>
           </PopoverOpen.Provider>
         </PopoverClose.Provider>

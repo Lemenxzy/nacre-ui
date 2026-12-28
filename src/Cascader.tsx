@@ -65,7 +65,7 @@ function treeWidth(nodes: readonly CascaderNode[]): number {
 const ITEM_CLASS = `h-(--menu-item-h) pr-2 mx-1 rounded-(--r-menu-item) flex-row items-center ${TEXT_SIZE.body} text-popover-foreground`
 
 /**
- * 逐级下钻的分类选择（网页版 complaint/CategoryPicker、ServiceNoteForm 分类同款交互）：
+ * 逐级下钻的分类选择（和网页版同样的交互）：
  * 浮层顶部搜索（三语命中叶子，结果是整条路径）；下钻后出面包屑「‹ 分类 / A / B」，点任一级回退；
  * 有子级的行右侧 ›，点了下钻、列表淡入；只能落在叶子上，选中即关闭。打开时停在已选叶子所在的那一级并高亮它。
  * 面、间距、行高与 Combobox / SelectMenu 一致。

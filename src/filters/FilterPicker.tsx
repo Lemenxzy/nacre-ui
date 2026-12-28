@@ -22,7 +22,7 @@ import { triggerTextPl, ValueDot, createFieldMenuFit, menuSearchWidth } from './
 import { splitValues } from './options'
 import type { FilterField, FilterValues } from './types'
 
-/** 胶囊浮层里菜单类编辑器的起始宽（Panelo dashboard-pages-14 的 w-64） */
+/** 胶囊浮层里菜单类编辑器的起始宽 */
 const PICKER_WIDTH = 256
 /** 选择器第一步的宽：放得下「字段 值」的条件行；第二步的树形、日期、区间、文本与自定义编辑器按同一宽度排 */
 const OVERVIEW_WIDTH = 300
@@ -70,7 +70,7 @@ export type FilterCapsuleProps = {
 }
 
 /**
- * 一条生效的筛选条件（ADR 0036，参照 gr8r 任务表）：一枚淡品牌底的胶囊，读成一句话「字段 关系 值」，行尾 ×。
+ * 一条生效的筛选条件（ADR 0036）：一枚淡品牌底的胶囊，读成一句话「字段 关系 值」，行尾 ×。
  * 字段与关系 muted、值 foreground 500；整句是一个触发器，点开就地改值；× 单独一个停点。必填、只读的条件没有 ×。
  * 键盘：焦点在胶囊上时 Backspace / Delete 移除（同 FilterChip）。
  */
@@ -262,7 +262,7 @@ function ActiveRow(props: { field: FilterField; value: string; onOpen: () => voi
 }
 
 /**
- * 「筛选」按钮 + 选择器（ADR 0036，参照 gr8r 任务表的 Filter 浮层；字段多时沿用 Panelo dashboard-pages-14 的两步）：
+ * 「筛选」按钮 + 选择器（ADR 0036），分两步，先选字段再改值：
  * 第一步上半是已生效的条件（点一条进它的编辑器、× 移除，标题行尾「清空筛选」；没有条件时一句说明），下半是可搜索的字段列表（已生效的打勾）；
  * 选中字段后在同一个浮层里换成该字段的编辑器，顶部一行「‹ 字段名」回到第一步。多选、树形勾一下就生效，浮层不关。
  * 步与步之间从来的方向滑入 8pt（150ms）。键盘：打开即在搜索框，↑↓ 走、⏎ 进下一步；Esc 收起；第二步的返回钮在 Tab 序列第一位。

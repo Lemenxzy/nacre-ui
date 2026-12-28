@@ -29,7 +29,7 @@ export type KeywordSearchProps = {
   compact?: { searchField: string; placeholder: string }
 }
 
-/** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（网页版 ComplexInput） */
+/** 文本字段合成一个搜索框，左侧切换搜哪个字段；回车、清空时查询（同网页版） */
 /** 字段名离字段段左沿：field-px（结构 token，sm–lg 13，同菜单文字离浮层左沿） */
 const fieldPx = () => Number.parseFloat(String(token('field-px-sm' as keyof Tokens))) || 13
 /** 搜索框 sm 档的左内边距：描边是真 border，取 field-inset（field-px − 1） */

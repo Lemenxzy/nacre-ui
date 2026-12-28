@@ -13,7 +13,8 @@
 //
 // 展示代码自给自足：示例函数用到的顶层声明（常量、类型、辅助函数）与 import 一起带上，
 // 保留可直接复制的 nshm 入口。示例里的 `tx('中', 'En', '日'?, '繁'?)` 按语言换成
-// 字面量（属性 `label={tx(…)}` → `label="…"`，JSX 子文本 → 文字，其余 → 字符串），各语言各出一份。需要 Node ≥ 22.6。
+// 字面量（属性 `label={tx(…)}` → `label="…"`，JSX 子文本 → 文字，
+// 模板字符串 `${tx(…)}` → 文字，其余 → 字符串），各语言各出一份。需要 Node ≥ 22.6。
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { GROUPS, groupLabels } from '../docs/groups.ts'
@@ -129,15 +130,16 @@ function localizeCode(code: string, locale: DocLocale): string {
     const value = pick(locale, args[0], args[1], args[2], args[3])
     let start = m.index
     let end = i + 1
-    // `{tx(...)}`：JSX 表达式容器
-    const before = code.slice(0, start).match(/\{\s*$/)
+    // `{tx(...)}`：JSX 表达式容器；前面带 `$` 的是模板字符串里的 `${tx(...)}`，连 `$` 一起换掉
+    const before = code.slice(0, start).match(/\$?\{\s*$/)
     const after = code.slice(end).match(/^\s*\}/)
     let replacement: string
     if (before && after) {
       start -= before[0].length
       end += after[0].length
       const isAttr = /=\s*$/.test(code.slice(0, start))
-      if (isAttr) replacement = value.includes('"') ? `{${JSON.stringify(value)}}` : `"${value}"`
+      if (before[0].startsWith('$')) replacement = value.replace(/[\\`]|\$\{/g, '\\$&')
+      else if (isAttr) replacement = value.includes('"') ? `{${JSON.stringify(value)}}` : `"${value}"`
       else replacement = /[{}<>]/.test(value) ? `{${JSON.stringify(value)}}` : value
     } else replacement = `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
     out += code.slice(at, start) + replacement
@@ -145,6 +147,18 @@ function localizeCode(code: string, locale: DocLocale): string {
     re.lastIndex = end
   }
   return out + code.slice(at)
+}
+
+// tx() 在四种位置各换成什么。每次生成和 --check 都先过一遍：换错了生成物照样前后一致，--check 比不出来
+for (const [code, want] of [
+  ["{`${tx('重试：', 'Retries: ')}${n()}`}", '{`Retries: ${n()}`}'],
+  ["{`${n()} ${ tx('条', 'a`b\\\\c${d}') }`}", '{`${n()} a\\`b\\\\c\\${d}`}'],
+  ["<Text>{tx('好', 'OK')}</Text>", '<Text>OK</Text>'],
+  ["<Field label={tx('名', 'Name')} />", '<Field label="Name" />'],
+  ["[a, b].join(tx('、', ', '))", "[a, b].join(', ')"],
+]) {
+  const got = localizeCode(code, 'en')
+  if (got !== want) throw new Error(`示例里的 tx() 换错了：${code}\n  应为 ${want}\n  实际 ${got}`)
 }
 
 function exampleCode(file: string, fn: string, locale: DocLocale = 'zh-CN'): string {

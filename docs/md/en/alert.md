@@ -109,7 +109,7 @@ export function AlertRetry() {
           Failed to load the dashboard. Try again later.
         </Alert>
       </If>
-      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$Retries: ${attempts()}`}</Text>
+      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`Retries: ${attempts()}`}</Text>
     </View>
   )
 }

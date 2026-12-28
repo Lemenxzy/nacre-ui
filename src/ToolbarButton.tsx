@@ -10,6 +10,7 @@ import type { TooltipContent } from './HelpTip'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { slot } from './slot'
+import { usePressBlock } from './pressArea'
 
 /** 同 IconRender（Icon.tsx），先有的名字留着 */
 export type ToolbarIconRender = IconRender
@@ -76,6 +77,7 @@ const RADIUS = { xs: 'rounded-(--r-control-xs)', sm: 'rounded-(--r-control-sm)',
  * 命令按钮按下缩到 0.98，弹浮层的触发器（给了 expanded）不缩放（ADR 0020）。
  */
 export function ToolbarButton(props: ToolbarButtonProps) {
+  const block = usePressBlock(() => props.disabled === true)
   const size = () => props.size ?? 'sm'
   // 键盘字先判断有没有再放：读一次缓存，判断与渲染用同一份（slot.ts）
   const children = slot(() => props.children)
@@ -118,7 +120,10 @@ export function ToolbarButton(props: ToolbarButtonProps) {
     <View
       role="button"
       testID={props.testID}
-      ref={(node) => props.viewRef?.(node)}
+      ref={(node) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       accessibilityLabel={props.label}

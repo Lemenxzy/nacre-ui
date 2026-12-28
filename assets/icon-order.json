@@ -108,5 +108,7 @@
   "ban",
   "inbox",
   "inbox-filled",
-  "ai"
+  "ai",
+  "ai-chat",
+  "ai-chat-filled"
 ]

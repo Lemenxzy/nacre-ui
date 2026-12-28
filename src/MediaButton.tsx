@@ -6,6 +6,7 @@ import { TOUCH } from './textSize'
 import type { JSX, ViewRef } from 'nsh'
 import { TRANSITION } from './motionTokens'
 import { present, slot } from './slot'
+import { usePressBlock } from './pressArea'
 
 export type MediaButtonRadius = 'none' | 'md' | 'lg'
 
@@ -55,6 +56,7 @@ export type MediaButtonProps = {
  * - 选中：2pt `foreground` 内描边（不只靠透明度区分），读屏读 selected
  */
 export function MediaButton(props: MediaButtonProps) {
+  const block = usePressBlock(() => props.disabled === true)
   const overlay = slot(() => props.overlay)
   const radius = () => props.radius ? RADIUS[props.radius] : TOUCH ? 'rounded-(--r-detail-lg)' : 'rounded-(--r-control-md)'
   const inSet = () => props.selected !== undefined
@@ -68,7 +70,10 @@ export function MediaButton(props: MediaButtonProps) {
     <View
       role="button"
       testID={props.testID}
-      ref={(node) => props.viewRef?.(node)}
+      ref={(node) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       accessibilityLabel={props.label}
       accessibilityState={inSet() ? { selected: !!props.selected, disabled: !!props.disabled } : { disabled: !!props.disabled }}
       disabled={props.disabled}

@@ -441,7 +441,7 @@ function applyExtensions(base: Theme['cssVars'], ext: Extensions, overrides?: Ov
       return result
     }
 
-    // 纸面（Panelo dashboard-pages-16 的 --card / --background 往点缀色混、面板环用 border/70）：页面与卡片底往品牌色偏一点，
+    // 纸面：页面与卡片底往品牌色偏一点，
     // 容器的线淡一档，卡和线的反差变小、整页成一个色调。皮肤换了品牌色，纸面跟着换；扩展 token 里 from 它们的也跟着变
     const paper = ext.paper
     if (paper) {

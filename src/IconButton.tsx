@@ -16,6 +16,7 @@ import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { FLOAT_CONTROL_CLASS, floatShadow, focusShadow, pressedShadow, primaryShadow } from './surface'
 import { PRESS_TRANSITION_STYLE, TRANSITION } from './motionTokens'
+import { usePressBlock } from './pressArea'
 
 export type IconButtonProps = {
   /** 库图标名，或自带图标的渲染函数（应用自己的图标集，拿到尺寸与颜色） */
@@ -79,6 +80,7 @@ const MEDIA_GLYPH: Partial<Record<NonNullable<IconButtonProps['size']>, number>>
 const RADIUS = { '2xs': TOUCH ? 'rounded-(--r-pill)' : 'rounded-(--r-control-inner-xs)', ...ACTION_RADIUS }
 
 export function IconButton(props: IconButtonProps) {
+  const block = usePressBlock(() => props.disabled === true || props.loading === true)
   const chrome = () => props.surface === 'chrome'
   const inverse = () => props.surface === 'inverse'
   const media = () => props.surface === 'media'
@@ -101,7 +103,7 @@ export function IconButton(props: IconButtonProps) {
     const box = size() === '2xs' ? (TOUCH ? 20 : 16) : controlHeight(size() as 'xs' | 'sm' | 'md' | 'lg')
     return edgeHang.style(Math.max(0, Math.floor((box - glyph()) / 2)))
   }
-  // 无底图标钮悬停时图标从 muted-foreground 提到 foreground（Panelo：hover:text-foreground）；图标是着色的图片，跟不了 hover: 类，用信号
+  // 无底图标钮悬停时图标从 muted-foreground 提到 foreground；图标是着色的图片，跟不了 hover: 类，用信号
   const hovered = signal(false)
   // 开关换态的弹一下：只在 pressed 真的变了时播，首次挂载不播；减少动态效果时 createMotion 不播。
   // 弹层触发器（给了 expanded）不播：打开弹层不是开关换态，和图标栏的通知、设置同一种反馈（2026-12-02 用户：工具箱与通知的点击不一样）
@@ -150,7 +152,10 @@ export function IconButton(props: IconButtonProps) {
       tooltip={actionTooltip(props, true)}
       disabled={props.disabled === true || props.loading === true}
       focusable={props.focusable}
-      ref={(node) => props.viewRef?.(node)}
+      ref={(node) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       onFocus={props.onFocus ? () => props.onFocus?.() : undefined}
       onBlur={props.onBlur ? () => props.onBlur?.() : undefined}
       hitSlop={size() === '2xs' ? (TOUCH ? 12 : 4) : TOUCH ? squareSlop(size() as 'xs' | 'sm' | 'md' | 'lg') : undefined}

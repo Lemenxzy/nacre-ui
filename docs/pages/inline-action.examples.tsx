@@ -22,8 +22,7 @@ export function InlineLinkUsage() {
   return (
     <View class="gap-2">
       <Text testID="demo-link-paragraph" class={`${TEXT_SIZE.body} text-foreground`}>
-        {tx('参阅：', 'See: ', '参照：', '參閱：')}
-        <InlineLink testID="demo-inline-link" label="example.com/help" href={href} onOpen={(url) => target.set(url)} />
+        {tx('参阅：', 'See: ', '参照：', '參閱：')}<InlineLink testID="demo-inline-link" label="example.com/help" href={href} onOpen={(url) => target.set(url)} />
       </Text>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{target()}</Text>
     </View>

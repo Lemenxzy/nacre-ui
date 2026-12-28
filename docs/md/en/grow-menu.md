@@ -205,6 +205,7 @@ export function GrowMenuCollapsed() {
 - Set heading explicitly for group titles; longer notes (error reasons) are headings too and wrap
 - Expand only one submenu at a time (the component enforces this)
 - Set keepOpen on toggles people tick several of in a row
+- Say why an item is disabled in disabledReason: it goes under the name and wraps. Set external on items that open a page outside the app
 
 **Don’t**
 

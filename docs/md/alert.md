@@ -109,7 +109,7 @@ export function AlertRetry() {
           看板数据加载失败，请稍后重试
         </Alert>
       </If>
-      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$重试次数：${attempts()}`}</Text>
+      <Text testID="alert-retry-count" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`重试次数：${attempts()}`}</Text>
     </View>
   )
 }

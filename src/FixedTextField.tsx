@@ -13,6 +13,7 @@ import { createFixedTextReplay, fixedTextRange } from './fixedTextReplay'
 import { noteFieldBlur, noteFieldFocus } from './focusMemory'
 import { FIELD_BOX_BASE_SHAPE, FIELD_IDLE_BORDER } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { usePressBlock } from './pressArea'
 
 export type { FixedTextValue } from './fixedTextEdit'
 
@@ -274,8 +275,10 @@ export function FixedTextField(props: FixedTextFieldProps) {
     />
   )
 
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <View
+      ref={block}
       testID={props.testID === undefined ? undefined : `${props.testID}-box`}
       class={`${FIELD_BOX_BASE_SHAPE} flex-row items-end ${CONTROL_RADIUS[size()]} ${props.class ?? ''}`}
       style={{ gap: controlGap(size(), 6), minHeight: controlHeight(size()) }}

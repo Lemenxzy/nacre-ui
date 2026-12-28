@@ -5,6 +5,7 @@ import { Icon } from './Icon'
 import { FOCUS_RING, POINTER } from './motion'
 import { TOUCH } from './textSize'
 import { TRANSITION } from './motionTokens'
+import { usePressBlock } from './pressArea'
 
 /** 勾选标记（桌面 16 方框，手机 22 圆——iOS、antd-mobile、Ionic 的触控勾选都是圆）：未选 1pt input 边；勾选 / 半选 primary 底 + primary-foreground 勾。只画框，点击区由外层给 */
 export function CheckMark(props: { checked: boolean; mixed?: boolean }) {
@@ -37,8 +38,10 @@ export type CheckBoxProps = {
 /** 勾选框：桌面 24 方形点击区、16 方框；手机 22 圆、hitSlop 补到 44 的点击区；只要框不要字。带文字的用 `CheckRow`，两者回调同为 `onChange(checked)`。
  * 套 nsh/base `Checkbox`（ADR 0026）：角色、勾选 / 半选读屏、空格与回车切换由原语负责，框由 `CheckMark` 画在 `indicator` 里 */
 export function CheckBox(props: CheckBoxProps) {
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <Checkbox
+      ref={block}
       testID={props.testID}
       accessibilityLabel={props.label}
       checked={props.checked}

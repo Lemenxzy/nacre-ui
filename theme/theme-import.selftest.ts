@@ -75,7 +75,7 @@ const cases: Case[] = [
   { name: 'light / dark 的 radius 不同', source: source({ ...pair({ ...baseColors, radius: '0.5rem' }, { ...darkColors, radius: '1rem' }) }), extensions: extensions(), ok: false, output: 'radius 不同' },
   { name: '扩展覆盖标准 token', source: source(), extensions: extensions({ tokens: { primary: { note: 'x', light: '#000000', dark: '#000000' } } }), ok: false, output: '与 shadcn 标准 token 重名' },
   { name: '扩展缺 note', source: source(), extensions: extensions({ tokens: { panel: { note: '', light: '#000000', dark: '#000000' } } }), ok: false, output: '缺少 note' },
-  // 纸面：页面与卡片底往品牌色混一点、容器线淡一档（Panelo dashboard-pages-16）
+  // 纸面：页面与卡片底往品牌色混一点、容器线淡一档
   { name: '纸面：底往品牌混、线淡一档', source: source({ light: { ...baseColors, border: '#e5e5e5' }, dark: { ...darkColors, border: 'rgba(255,255,255,0.10)' } }), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.015 }, border: { fade: 0.7, over: 'background' } } as never) } }), ok: true, output: '已生成 theme.json' },
   { name: '纸面：混太多被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.5 } } as never) } }), ok: false, output: 'mix 应在 0–0.2 之间' },
   { name: '纸面：不存在的 token 被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ card: { mix: 0.015 } } as never) } }), ok: false, output: '主题里没有 card' },

@@ -124,7 +124,7 @@ export function StatCardTrayGroup() {
 
 ### 拼接式指标条 StatCardGroup joined
 
-joined：一排卡合成一个平面板（Tessel、Linear Insights 的指标条），格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
+joined：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下；各格上半取最高的那格，横线连成一条。比一排托盘卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时 tone 给 rise / fall（不看好坏），红绿跟 setMarketColors 的设置：默认红涨绿跌，可换成绿涨红跌。
 
 ```tsx
 import { StatCard, StatCardGroup } from 'nacre-ui'
@@ -159,7 +159,7 @@ export function StatCardJoinedGroup() {
 
 ### 统计横条 StatStrip
 
-参照 Panelo dashboard-pages-11 的「Today in numbers」：同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。
+同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。
 
 ```tsx
 import { View } from 'nsh'
@@ -207,7 +207,7 @@ export function StatStripPressable() {
         accessibilityLabel="手上的事"
         items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
       />
-      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `$打开了：${opened()}` : ' '}</Text>
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `打开了：${opened()}` : ' '}</Text>
     </View>
   )
 }
@@ -260,6 +260,27 @@ export function StatCardStates() {
 }
 ```
 
+### 需要注意
+
+attention 写一句原因：标题前出警示图标，卡片描边换成提醒色，指针停在图标上看原因；用键盘走到可点的卡上时原因自己弹出，不可点的卡由图标停 Tab。选中时描边让给选中的样子，图标还在。拼成一条的托盘格没有自己的描边，只出图标。指标变好变坏用 delta，不用它。
+
+手机：attention 写一句原因：标题前出警示图标，卡片描边换成提醒色，点图标看原因。指标变好变坏用 delta，不用它。
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, TOUCH } from 'nacre-ui'
+
+export function StatCardAttention() {
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <StatCard testID="stat-attention" title="排队人数" value="12" attention="超过上限 10 人" onPress={() => {}} />
+      <StatCard title="在线坐席" value="42" onPress={() => {}} />
+      <StatCard title="满意度" value="96.2%" onPress={() => {}} />
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -269,7 +290,7 @@ export function StatCardStates() {
 
 ## 无障碍
 
-- 读屏名是「标题 数值」；可点时 role 是 button，selected 报选中态。
+- 读屏名是「标题 数值」。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。可点时 role 是 button，selected 报选中态。
 - 环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。
 
 ## 该用 / 不该用
@@ -291,15 +312,16 @@ export function StatCardStates() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
+| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
 | `title` * | `string` | — |  |
 | `value` | `string` | — | 已格式化的值；加载中不给 |
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
 | `muted` | `boolean` | — | 值是空占位（--） |
+| `attention` | `string` | — | 这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它 |
 | `note` | `string` | — |  |
-| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
+| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
 | `selected` | `boolean` | — | 可点的卡（留言记录的状态切换）：当前项 selected |
 | `onPress` | `() => void` | — |  |
@@ -314,7 +336,7 @@ export function StatCardStates() {
 | `children` * | `JSX.Element` | — |  |
 | `class` | `string` | — | 附加类（外边距） |
 | `testID` | `string` | — |  |
-| `joined` | `boolean` | — | 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+| `joined` | `boolean` | — | 拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
 
 \* 必填
 
@@ -323,7 +345,7 @@ export function StatCardStates() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `items` * | `readonly StatFigure[]` | — |  |
-| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
+| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充 |
 | `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
 | `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
 | `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |

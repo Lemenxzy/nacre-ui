@@ -20,6 +20,7 @@ import { flattenTree, splitValues } from './options'
 import type { FilterField } from './types'
 import { TRANSITION } from '../motionTokens'
 import { TEXT_SIZE, TOUCH } from '../textSize'
+import { usePressBlock } from '../pressArea'
 
 export type FilterChipProps = {
   field: FilterField
@@ -121,9 +122,13 @@ function ChipFace(props: ChipFaceProps) {
   const laidOut = signal<string | null>(null)
   const truncated = () => laidOut() !== null && laidOut() !== summary()
   const disabled = () => props.field.disabled === true
+  const block = usePressBlock(disabled)
   return (
     <View
-      ref={props.viewRef}
+      ref={(node: ViewRef) => {
+        block(node)
+        props.viewRef(node)
+      }}
       onLayout={(e) => props.onLayout(e.bounds.size.width)}
       role="button"
       testID={props.testID}

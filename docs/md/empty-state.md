@@ -83,7 +83,7 @@ export function EmptyStateFiltered() {
         }
         description={
           filters().length > 0
-            ? `$当前筛选：${filters().join('、')}`
+            ? `当前筛选：${filters().join('、')}`
             : '结束的会话会出现在这里'
         }
         action={
@@ -250,7 +250,7 @@ export function LoadMoreExample() {
   return (
     <View class="w-65 max-w-full gap-2">
       <Each of={Array.from({ length: count() }, (_, i) => i)} key="index">
-        {(i) => <Text class={TEXT_SIZE.small}>{`$记录 ${i() + 1}`}</Text>}
+        {(i) => <Text class={TEXT_SIZE.small}>{`记录 ${i() + 1}`}</Text>}
       </Each>
       <If when={count() < 9}>
         <LoadMore testID="demo-load-more" loading={loading()} failed={failed()} onLoad={load} />

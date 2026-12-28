@@ -9,6 +9,7 @@ import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { controlGap, controlHitSlop } from './controlMetrics'
 import { slot } from './slot'
+import { usePressBlock } from './pressArea'
 
 export type SelectTriggerProps = {
   /** 当前值的显示文字；空时显示 placeholder */
@@ -84,6 +85,7 @@ const SIZE = {
 
 /** 下拉选择的触发器：放进 `SelectMenu` / `Popover` 的 `trigger`，全应用的选择框只有这三种长相 */
 export function SelectTrigger(props: SelectTriggerProps) {
+  const block = usePressBlock(() => props.disabled === true)
   const look = () => props.variant ?? 'field'
   // 在 SelectMenu 里：至少容得下最长的选项，浮层才能与触发器同宽对齐（selectAnchor.ts）；撑满整行的不需要
   const anchor = takeTriggerAnchor()
@@ -122,7 +124,10 @@ export function SelectTrigger(props: SelectTriggerProps) {
   return (
     <View
       role="button"
-      ref={(node: ViewRef) => props.viewRef?.(node)}
+      ref={(node: ViewRef) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       testID={props.testID}
       accessibilityLabel={name()}
       // 出错同时报给读屏（红边之外），与 TextField 一致（component-standard §1 invalid）

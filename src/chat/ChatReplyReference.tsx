@@ -10,6 +10,7 @@ import { TOUCH, TEXT_SIZE } from '../textSize'
 import { joinText, uiText } from '../../text'
 import { chatAccent } from './ChatBubble'
 import type { ChatSide } from './ChatMessage'
+import { usePressBlock } from '../pressArea'
 
 export type ChatReplyReferenceProps = {
   /**
@@ -49,6 +50,7 @@ export function ChatReplyReference(props: ChatReplyReferenceProps) {
   const sub = (name: string) => (props.testID ? `${props.testID}-${name}` : undefined)
   const color = () => props.color ?? chatAccent(props.side ?? 'incoming')
   const interactive = () => !!props.onPress && !props.disabled
+  const block = usePressBlock(() => !!props.onPress && props.disabled === true)
   const hint = () => props.disabled ? props.disabledHint : props.onPress ? props.openHint : undefined
   const messageLabel = () => {
     if (props.accessibilityLabel != null || !props.onPress) return props.accessibilityLabel
@@ -60,6 +62,7 @@ export function ChatReplyReference(props: ChatReplyReferenceProps) {
       when={props.variant === 'composer'}
       else={
         <View
+          ref={block}
           // 只读引文保留原文字的可访问性，不产生空的键盘停靠点。
           role={props.onPress ? 'button' : undefined}
           testID={props.testID}

@@ -86,7 +86,7 @@ export function Pager(props: PagerProps) {
           {leading() as JSX.Element}
         </If>
       </View>
-      {/* 页脚照 Panelo tables-1：每页条数是无底的文字触发器，后面是「1–20 / 120」的范围，最右是上一页、「1 / 6」、下一页；不排页码钮 */}
+      {/* 页脚：每页条数是无底的文字触发器，后面是「1–20 / 120」的范围，最右是上一页、「1 / 6」、下一页；不排页码钮 */}
       <If when={!minimal() && props.onPageSize && (props.pageSizes?.length ?? 0) > 1}>
         <SelectMenu
           testID={`${id()}-page-size-select`}

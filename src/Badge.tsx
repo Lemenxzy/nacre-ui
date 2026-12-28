@@ -45,8 +45,8 @@ const SOLID_TEXT: Record<CountTone, string> = { destructive: 'text-destructive-f
 const countTone = (tone: BadgeProps['tone']): CountTone => (tone === 'destructive' || tone === 'attention' ? 'destructive' : tone === 'neutral' ? 'neutral' : 'brand')
 
 /**
- * 计数徽标（ADR 0027，Panelo 的侧栏计数）：默认是 18 高的淡底胶囊，同色 600 字重的数字——有事要看，但不像实心胶囊那样抢眼；
- * `plain` 只有灰色数字（待处理这类不催人的计数，Panelo dashboard-pages-9）；`solid` 是实底胶囊；叠角只亮一个点，数字进读屏名。0 不显示。
+ * 计数徽标（ADR 0027）：默认是 18 高的淡底胶囊，同色 600 字重的数字——有事要看，但不像实心胶囊那样抢眼；
+ * `plain` 只有灰色数字（待处理这类不催人的计数）；`solid` 是实底胶囊；叠角只亮一个点，数字进读屏名。0 不显示。
  * 动效：从无到有 0.96 淡入、归零缩小淡出；数字变了，新数字从变化的方向滑入 4pt（增加从下、减少从上，150ms 软落定），只动数字、框不动。
  */
 export function Badge(props: BadgeProps) {

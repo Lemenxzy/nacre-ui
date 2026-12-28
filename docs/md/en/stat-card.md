@@ -124,7 +124,7 @@ export function StatCardTrayGroup() {
 
 ### Joined stat strip (StatCardGroup joined)
 
-joined: a row of cards merges into one flat panel (the stat strips in Tessel and Linear Insights) with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.
+joined: a row of cards merges into one flat panel with a hairline between cells and the secondary metrics under one hairline running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than a row of tray cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by direction instead of by good or bad, give tone rise or fall; the red and green follow setMarketColors, red up and green down by default, or green up and red down.
 
 ```tsx
 import { StatCard, StatCardGroup } from 'nacre-ui'
@@ -159,7 +159,7 @@ export function StatCardJoinedGroup() {
 
 ### StatStrip
 
-After Panelo dashboard-pages-11’s “Today in numbers”: a few numbers of the same scope in one row (small label, 20pt number, a quieter note), wrapping when narrow. Separate two groups of different scope with separated, which draws a vertical rule; trailing holds the one number to act on or an action. Hovering a label shows its help. variant="inline" drops the card for one line of “label value” under a PageIntro title (see Page intro on the PaneHeader page).
+A few numbers of the same scope in one row (small label, 20pt number, a quieter note), wrapping when narrow. Separate two groups of different scope with separated, which draws a vertical rule; trailing holds the one number to act on or an action. Hovering a label shows its help. variant="inline" drops the card for one line of “label value” under a PageIntro title (see Page intro on the PaneHeader page).
 
 ```tsx
 import { View } from 'nsh'
@@ -207,7 +207,7 @@ export function StatStripPressable() {
         accessibilityLabel="On my plate"
         items={cells.map((cell) => ({ label: cell.label, value: cell.value, muted: cell.value === '0', onPress: () => opened.set(cell.label), testID: `strip-press-${cell.key}` }))}
       />
-      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `$Opened: ${opened()}` : ' '}</Text>
+      <Text testID="strip-press-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>{opened() ? `Opened: ${opened()}` : ' '}</Text>
     </View>
   )
 }
@@ -260,6 +260,27 @@ export function StatCardStates() {
 }
 ```
 
+### Needs attention
+
+attention takes the reason in a few words: a warning icon appears before the title, the border turns to the warning color, and resting the pointer on the icon shows the reason. It also opens when the keyboard reaches a pressable card; on a card you cannot press, the icon takes the Tab stop. When the card is selected the border shows the selection and the icon stays. Tray cells joined into one strip have no border of their own, so they only get the icon. Use delta, not attention, for a metric getting better or worse.
+
+Phone: attention takes the reason in a few words: a warning icon appears before the title, the border turns to the warning color, and tapping the icon shows the reason. Use delta, not attention, for a metric getting better or worse.
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, TOUCH } from 'nacre-ui'
+
+export function StatCardAttention() {
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <StatCard testID="stat-attention" title="In queue" value="12" attention="Over the limit of 10" onPress={() => {}} />
+      <StatCard title="Online agents" value="42" onPress={() => {}} />
+      <StatCard title="Satisfaction" value="96.2%" onPress={() => {}} />
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -269,7 +290,7 @@ export function StatCardStates() {
 
 ## Accessibility
 
-- The accessible name is “title value”; a pressable card has role button, and selected announces the selected state.
+- The accessible name is “title value”. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it. A pressable card has role button, and selected announces the selected state.
 - Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”).
 
 ## Do / Don’t
@@ -291,15 +312,16 @@ export function StatCardStates() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
+| `variant` | `'tile' \| 'tray'` | — | `tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile |
 | `title` * | `string` | — |  |
 | `value` | `string` | — | 已格式化的值；加载中不给 |
 | `help` | `string` | — |  |
 | `delta` | `StatDelta` | — |  |
 | `extra` | `StatExtra[]` | — |  |
 | `muted` | `boolean` | — | 值是空占位（--） |
+| `attention` | `string` | — | 这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它 |
 | `note` | `string` | — |  |
-| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） |
+| `icon` | `IconName` | — | 标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点） |
 | `viz` | `JSX.Element` | — | 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 |
 | `selected` | `boolean` | — | 可点的卡（留言记录的状态切换）：当前项 selected |
 | `onPress` | `() => void` | — |  |
@@ -314,7 +336,7 @@ export function StatCardStates() {
 | `children` * | `JSX.Element` | — |  |
 | `class` | `string` | — | 附加类（外边距） |
 | `testID` | `string` | — |  |
-| `joined` | `boolean` | — | 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
+| `joined` | `boolean` | — | 拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画 |
 
 \* required
 
@@ -323,7 +345,7 @@ export function StatCardStates() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` * | `readonly StatFigure[]` | — |  |
-| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行） |
+| `variant` | `'tile' \| 'inline'` | — | `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充 |
 | `size` | `'body' \| 'small'` | `'body'` | 只对 `inline` 生效。`body`（默认）：13 号，行高按小号控件留足，跟在页面标题下当一行补充； `small`：12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线 08:12」） |
 | `fill` | `boolean` | — | 只对 `tile` 生效：各格平分整行（一行横跨整页、格子少时不全挤在左边，看板「手上的事」） |
 | `trailing` | `JSX.Element` | — | 行尾（右对齐）：一个要处理的数或一个动作 |

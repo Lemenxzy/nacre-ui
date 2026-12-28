@@ -3,14 +3,15 @@ import { Text, View, cleanup, computed, effect, signal, untracked, windowSize } 
 import { Menu, MenuItem, MenuSeparator, Submenu } from 'nsh/base'
 import type { JSX } from 'nsh'
 import { menuRowClass } from './menuReveal'
+import { MenuExternal, WithMenuReason, withReasonRow } from './menuRow'
 import { popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
 import { trackPopup } from './menu'
-import { menuItemDisabled, menuItemLabel } from './menu'
+import { menuItemDisabled, menuItemLabel, menuItemReason } from './menu'
 import type { MenuEntry } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { TouchDropdownMenu } from './touch/Menu'
-import { conservativeTextWidth, createDropdownFit } from './dropdownFit'
+import { LONG_DETAIL_MIN, conservativeTextWidth, createDropdownFit, longDetail } from './dropdownFit'
 import type { DropdownPlacement } from './dropdownFit'
 import { estimateTextWidth, textTooltip } from './HelpTip'
 import { withValueAnchor } from './selectAnchor'
@@ -28,7 +29,10 @@ export const MENU_POPUP = `${FLOAT_CLASS} min-w-32 max-w-80`
  */
 // 手机：行至少 44（iOS 菜单行、antd-mobile ActionSheet），菜单弹层在别的窗口里时结构 token 可能取不到，直接写死
 const ROW_BOX = `${TOUCH ? 'min-h-11 px-3' : 'h-(--menu-item-h) px-2'} rounded-(--r-menu-item) flex-row items-center gap-2`
-const rowClass = () => `${ROW_BOX} ${menuRowClass()}`
+const rowClass = (item: MenuEntry) => {
+  const row = `${ROW_BOX} ${menuRowClass()}`
+  return menuItemReason(item) ? withReasonRow(row) : row
+}
 
 /**
  * 行首的几何：行左内边距、图标位宽、图标位到文字的距离，固定 8 / 14 / 8（行首离浮层左沿 13，有图标时文字离浮层左沿 35）。
@@ -38,18 +42,21 @@ const LEAD = { pad: 8, slot: 14, gap: 8 }
 /** 行区离浮层左沿：边 1 + 行区内缩 4 */
 const ROWS_INSET = 5
 
+/** 长的行尾说明最窄截到多宽，连同前面 16 的间距 */
+const DETAIL_MIN = LONG_DETAIL_MIN + 16
+
 /** 菜单里任一项有图标时，没图标的行也留同宽的图标位，文字起始线对齐（AppKit 同样） */
 /**
  * `trail`：行右内边距（默认 8）。字段式触发器（上下箭头）时按箭头离按钮右沿的距离改，勾对着箭头
  */
-type RowProps = { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; trail?: number; textRoom?: number; testID?: string }
+type RowProps = { item: MenuEntry; iconSlot: boolean; checkSlot: boolean; trail?: number; textRoom?: number; rowRoom?: number; testID?: string }
 
 function Row(props: RowProps) {
   return (
     <MenuItem
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
-      class={rowClass()}
+      class={rowClass(props.item)}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
       disabled={menuItemDisabled(props.item)}
       checked={props.item.checked ?? null}
@@ -67,8 +74,8 @@ function SubmenuRow(props: RowProps) {
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
       accessibilityState={{ disabled: menuItemDisabled(props.item) }}
-      class={rowClass()}
-      classList={{ 'opacity-40': menuItemDisabled(props.item) }}
+      class={rowClass(props.item)}
+      classList={{ 'opacity-40': menuItemDisabled(props.item) && !menuItemReason(props.item) }}
       style={props.trail !== undefined ? { paddingRight: props.trail } : undefined}
     >
       <RowBody {...props} />
@@ -76,9 +83,23 @@ function SubmenuRow(props: RowProps) {
   )
 }
 
+/** 外链图标画在哪：菜单留了勾的那一列、这一行又不是可勾选的，就占那一列，右缘和别的行的勾对齐；否则自己占一格 */
+const externalInCheckSlot = (item: MenuEntry, checkSlot: boolean) => item.external === true && checkSlot && item.checked === undefined
+
 function RowBody(props: RowProps) {
   const destructive = () => props.item.destructive === true
-  return (
+  const inCheckSlot = () => externalInCheckSlot(props.item, props.checkSlot)
+  const leadWidth = TOUCH ? 'w-4' : 'w-3.5'
+  const long = () => longDetail(props.item.detail)
+  /** 长说明被截断时悬停看全文：带换行的只画得出第一行，不带换行的看这一行放不放得下 */
+  const detailTip = (text: string) => {
+    if (!long()) return undefined
+    if (text.includes('\n')) return textTooltip(text)
+    if (props.rowRoom === undefined) return undefined
+    const rest = conservativeTextWidth(props.item.label ?? '', 13) + 8 + (props.item.shortcut ? conservativeTextWidth(props.item.shortcut, 12) + 24 : 0) + (props.item.submenu ? 20 : 0) + (props.item.external === true && !inCheckSlot() ? 24 : 0)
+    return rest + conservativeTextWidth(text, 12) + 16 > props.rowRoom ? textTooltip(text) : undefined
+  }
+  const line = () => (
     <>
       <If when={props.item.leading} else={
         <If when={props.item.icon} else={<If when={props.iconSlot}><View class={TOUCH ? 'w-4 h-4' : 'w-3.5 h-3.5'} /></If>}>
@@ -89,20 +110,24 @@ function RowBody(props: RowProps) {
       </If>
       {/* 浮层被收窄或封了最宽时，放不下的项悬停看全文（同 SelectMenu） */}
       <Text
-        class={`flex-1 truncate ${TEXT_SIZE.body}`}
+        class={`${long() ? 'grow shrink basis-auto min-w-0' : 'flex-1'} truncate ${TEXT_SIZE.body}`}
         tooltip={props.textRoom !== undefined && conservativeTextWidth(props.item.label ?? '', 13) > props.textRoom ? textTooltip(props.item.label ?? '') : undefined}
         classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
         {props.item.label}
       </Text>
-      <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
+      <If when={props.item.detail}>{(text) => (
+        <Text class={`${long() ? 'truncate' : 'shrink-0'} pl-4 ${TEXT_SIZE.small} text-muted-foreground`} style={long() ? { flexShrink: 1000, minWidth: DETAIL_MIN } : undefined} tooltip={detailTip(text())}>{text()}</Text>
+      )}</If>
       {/* 快捷键只在桌面画：手机没有键盘快捷键 */}
       <If when={!TOUCH && props.item.shortcut}>{(keys) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{keys()}</Text>}</If>
+      <If when={props.item.external === true && !inCheckSlot()}><MenuExternal /></If>
       {/* 勾在行尾的固定列（四种菜单统一放右）：菜单里任一项给了 checked 才留这一列，没勾的行也留位，快捷键竖向对齐 */}
       <If when={props.checkSlot}>
         <View testID={props.item.checked === true ? 'menu-check' : undefined} class="w-4 h-4 items-center justify-center">
           <If when={props.item.checked === true}>
             <Icon name="check" size={14} color="selection-indicator" />
           </If>
+          <If when={inCheckSlot()}><MenuExternal /></If>
         </View>
       </If>
       <If when={props.item.submenu}>
@@ -110,6 +135,7 @@ function RowBody(props: RowProps) {
       </If>
     </>
   )
+  return <WithMenuReason reason={menuItemReason(props.item)} line={line} lead={props.iconSlot ? leadWidth : undefined} />
 }
 
 /**
@@ -123,12 +149,13 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
     if (width === undefined) return undefined
     return estimateTextWidth(label, 12) + LEAD.pad + 8 + ROWS_INSET * 2 > width ? textTooltip(label) : undefined
   }
-  /** 项文字可用的宽：浮层宽 − 边与行区内缩 − 行左右内边距 − 图标位 − 快捷键列 − 勾列 */
+  /** 一行里项名、行尾说明、快捷键共用的宽：浮层宽 − 边与行区内缩 − 行左右内边距 − 图标位 − 勾列。没写死宽的浮层最宽 320 */
+  const rowRoom = () => (props.width ?? POPUP_MAX) - ROWS_INSET * 2 - LEAD.pad - (props.trail ?? 8) - (iconSlot() ? LEAD.slot + LEAD.gap : 0) - (checkSlot() ? 24 : 0)
+  /** 项文字可用的宽：再减快捷键列、外链图标 */
   const textRoom = () => {
-    const width = props.width
-    if (width === undefined) return undefined
-    const keys = Math.max(0, ...props.entries.map((item) => (item.shortcut ? estimateTextWidth(item.shortcut, 12) : 0) + (item.detail ? estimateTextWidth(item.detail, 12) + 16 : 0)))
-    return width - ROWS_INSET * 2 - LEAD.pad - (props.trail ?? 8) - (iconSlot() ? LEAD.slot + LEAD.gap : 0) - (keys ? 24 + keys : 0) - (checkSlot() ? 24 : 0)
+    if (props.width === undefined) return undefined
+    const keys = Math.max(0, ...props.entries.map((item) => (item.shortcut ? estimateTextWidth(item.shortcut, 12) : 0) + (item.detail ? (longDetail(item.detail) ? DETAIL_MIN : estimateTextWidth(item.detail, 12) + 16) : 0)))
+    return rowRoom() - (keys ? 24 + keys : 0) - (props.entries.some((item) => item.external === true && !externalInCheckSlot(item, checkSlot())) ? 24 : 0)
   }
   /** 可选的行（不含组标题、分隔线）按顺序编号：`${testID}-item-${n}` */
   // 按位置数，不按对象：DropdownMenu 的 items 每次取值都是新对象
@@ -147,12 +174,12 @@ export function MenuEntries(props: { entries: readonly MenuEntry[]; testID?: str
               <If when={item().type !== 'heading'} else={<Text class={`h-7 ${TOUCH ? 'px-3' : 'px-2'} leading-7 truncate ${TEXT_SIZE.small} text-muted-foreground`} tooltip={headingTip(item().label ?? '')}>{item().label}</Text>}>
                 <If
                   when={item().submenu}
-                  else={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={rowID(item(), index())} />}
+                  else={<Row item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} rowRoom={rowRoom()} testID={rowID(item(), index())} />}
                 >
                   {(sub) => (
                     <Submenu
                       disabled={menuItemDisabled(item())}
-                      trigger={<SubmenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} testID={rowID(item(), index())} />}
+                      trigger={<SubmenuRow item={item()} iconSlot={iconSlot()} checkSlot={checkSlot()} trail={props.trail} textRoom={textRoom()} rowRoom={rowRoom()} testID={rowID(item(), index())} />}
                     >
                       <MenuEntries entries={sub()} testID={rowID(item(), index()) && `${rowID(item(), index())}-sub`} />
                     </Submenu>
@@ -233,15 +260,20 @@ function estimateMenuWidth(entries: readonly MenuEntry[]): number {
       heading = Math.max(heading, lead.pad + wideTextWidth(item.label ?? '', 12) + 8)
       continue
     }
-    // 行：左内边距 + 图标位 + 文字 + 快捷键列（间距 8 + pl-4）+ 勾列（间距 8 + 16）+ 子菜单箭头（间距 8 + 12）+ 右内边距 8
-    content = Math.max(content, lead.pad + (icons ? lead.slot + lead.gap : 0) + wideTextWidth(item.label ?? '', 13) + (keys ? 24 + keys : 0) + (checks ? 24 : 0) + (item.submenu ? 20 : 0) + 8)
+    // 行：左内边距 + 图标位 + 文字 + 快捷键列（间距 8 + pl-4）+ 勾列（间距 8 + 16）+ 外链图标（间距 8 + 16）+ 子菜单箭头（间距 8 + 12）+ 右内边距 8
+    const start = lead.pad + (icons ? lead.slot + lead.gap : 0)
+    const around = start + (keys ? 24 + keys : 0) + (checks ? 24 : 0) + (item.external === true && !externalInCheckSlot(item, checks) ? 24 : 0) + (item.submenu ? 20 : 0) + 8
+    content = Math.max(content, around + wideTextWidth(item.label ?? '', 13))
+    // 不能选的原因会折行，不为它把浮层撑过 320
+    const reason = menuItemReason(item)
+    if (reason) content = Math.max(content, Math.min(POPUP_MAX - ROWS_INSET * 2 - 8, start + wideTextWidth(reason, 12) + 8))
   }
   const chrome = ROWS_INSET * 2 + 8
   return Math.ceil(Math.max(POPUP_MIN, Math.min(POPUP_MAX, heading + chrome), content + chrome))
 }
 
 /**
- * 按钮按下弹出的下拉菜单（网页版 DropdownMenu 的位置）：面、行高、字号与账号菜单 GrowMenu 一致，
+ * 按钮按下弹出的下拉菜单（位置同网页版）：面、行高、字号与账号菜单 GrowMenu 一致，
  * 不再走系统菜单（系统菜单的字号与投影和应用里的弹层对不上）。
  * 自带 ↑↓ / Home / End / 首字母跳转、Esc 与点外关闭、读屏语义；选完收起。
  * 右键菜单用 ContextMenu（同一套面与行，锚在指针处）。

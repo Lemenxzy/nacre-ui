@@ -352,6 +352,74 @@ export function TabsDocuments() {
 }
 ```
 
+### Tabs that need attention
+
+Set badge only while a tab has something to read or handle, and drop it once that is done. Text tabs show a dot after the name, or a number when badge.count is set; 0 and negative numbers count as no badge. Icon tabs always show a dot at the icon’s top right. When a tab moves into More, the dot moves to More and its menu row ends with badge.label. The item’s own count is something else: it says how many there are, not that they need attention.
+
+Phone: The dot or number follows the name and scrolls with its tab.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Tabs, TOUCH } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: 'Profile' },
+  { value: 'assets', label: 'Assets' },
+  { value: 'trading', label: 'Trading' },
+  { value: 'access', label: 'Accounts' },
+  { value: 'marketing', label: 'Marketing' },
+  { value: 'service', label: 'Service' },
+]
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: 'Customer info', shortLabel: 'Info', icon: 'user' },
+  { value: 'copilot', label: 'AI answers', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: 'Service notes', shortLabel: 'Notes', icon: 'pencil' },
+  { value: 'quickReply', label: 'Quick replies', shortLabel: 'Replies', icon: 'zap' },
+]
+
+export function TabsBadge() {
+  const section = signal<Section>('profile')
+  const panel = signal<Panel | null>('member')
+  const waiting = signal(true)
+  const unread = signal(3)
+  // 有事才给 badge：确认过、读完了就不给
+  const confirm = () => (waiting() ? { label: 'Waiting for you' } : undefined)
+  const messages = () => ({ label: `${unread()} unread`, count: unread() })
+  return (
+    <View class="gap-4">
+      <Tabs
+        testID="tabs-badge"
+        accessibilityLabel="Customer sections"
+        items={sections().map((item) => (item.value === 'assets' ? { ...item, badge: confirm() } : item.value === 'service' ? { ...item, badge: messages() } : item))}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <If when={!TOUCH}>
+        <Tabs
+          variant="rail"
+          orientation="horizontal"
+          testID="tabs-badge-rail"
+          accessibilityLabel="Panels"
+          items={panels().map((item) => (item.value === 'copilot' ? { ...item, badge: confirm() } : item.value === 'note' ? { ...item, badge: messages() } : item))}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </If>
+      <View class="flex-row gap-2">
+        <Button testID="tabs-badge-confirm" onPress={() => waiting.set(!waiting())}>{waiting() ? 'Confirm' : 'Add another'}</Button>
+        <Button testID="tabs-badge-read" onPress={() => unread.set(unread() ? 0 : 3)}>{unread() ? 'Mark all read' : 'New messages'}</Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
@@ -371,6 +439,7 @@ export function TabsDocuments() {
 - TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.
 - The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.
 - Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and size="sm" tabs show only the icon. A collapsed panel has no selected tab.
+- badge.label says what the badge is about. Screen readers say it after the tab name (“Tickets, 3 unread”), and rail tabs show it in the tooltip too. “More” says which of the tabs it holds have a badge.
 
 ## Do / Don’t
 

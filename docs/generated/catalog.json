@@ -432,6 +432,11 @@
           "fn": "AiMarkInButtons",
           "title": "放在按钮里",
           "en": "Inside buttons"
+        },
+        {
+          "fn": "AiMarkChat",
+          "title": "和 AI 对话的入口",
+          "en": "Opening a chat with AI"
         }
       ]
     },
@@ -993,6 +998,11 @@
           "title": "关闭和排列文档页签",
           "en": "Close and reorder documents",
           "device": "desktop"
+        },
+        {
+          "fn": "TabsBadge",
+          "title": "有事要看的页签",
+          "en": "Tabs that need attention"
         }
       ]
     },
@@ -1680,6 +1690,11 @@
           "fn": "StatCardStates",
           "title": "空值与加载",
           "en": "Empty and loading"
+        },
+        {
+          "fn": "StatCardAttention",
+          "title": "需要注意",
+          "en": "Needs attention"
         }
       ]
     },
@@ -1986,8 +2001,8 @@
       "groupEn": "Layout",
       "title": "卡片 Card",
       "en": "Card",
-      "summary": "把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。",
-      "summaryEn": "The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block; the SectionHeader section title works both inside and outside cards.",
+      "summary": "把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；整张可按的卡片也是它，给 onPress 就行。区块标题 SectionHeader 卡片内外通用。",
+      "summaryEn": "The one way to put content in a rounded box: tile floats on the gray plane, outline sits on a white background, and muted is a light gray inset block. A card you can press is the same component with onPress. The SectionHeader section title works both inside and outside cards.",
       "components": [
         "Card",
         "SectionHeader"
@@ -1996,6 +2011,8 @@
       "related": [
         "surface",
         "stat-card",
+        "list",
+        "popover",
         "divider"
       ],
       "examples": [
@@ -2028,6 +2045,16 @@
           "fn": "CardSectionHeader",
           "title": "区块标题",
           "en": "Section title"
+        },
+        {
+          "fn": "CardPressable",
+          "title": "整张可按",
+          "en": "Pressable card"
+        },
+        {
+          "fn": "CardPressStates",
+          "title": "选中、双击、弹气泡",
+          "en": "Selected, double-click and popover"
         }
       ]
     },
@@ -2639,6 +2666,11 @@
           "en": "Row and batch actions"
         },
         {
+          "fn": "TableRowReason",
+          "title": "操作置灰时写原因",
+          "en": "Say why an action is disabled"
+        },
+        {
           "fn": "TableRowConfirm",
           "title": "行操作先确认",
           "en": "Confirming a row action"
@@ -2774,6 +2806,11 @@
           "fn": "DropdownMenuEntries",
           "title": "菜单项",
           "en": "Entries"
+        },
+        {
+          "fn": "DropdownMenuReason",
+          "title": "不能选的原因与外链",
+          "en": "Why an item is disabled, and external links"
         },
         {
           "fn": "DropdownMenuSubmenu",

@@ -1,5 +1,5 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { AiMark, Button, IconButton, TEXT_SIZE } from 'nacre-ui'
+import { AiMark, Button, Icon, IconButton, Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { AiMarkProps, ColorToken } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -73,5 +73,36 @@ export function AiMarkInButtons() {
       </Button>
       <IconButton testID="ai-mark-icon-button" icon={mark} loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />} loading={busy()} label={tx('AI 生成', 'Generate with AI', 'AI で生成', 'AI 生成')} onPress={run} />
     </View>
+  )
+}
+
+export function AiMarkChat() {
+  const panel = signal<'answer' | 'chat' | 'member'>('chat')
+  const names = () => ({ answer: tx('智能回答', 'AI answers', 'AI 回答', '智能回答'), chat: tx('AI 助手', 'AI assistant', 'AI アシスタント', 'AI 助手'), member: tx('客户资料', 'Customer info', '顧客情報', '客戶資料') })
+  // 一次给出结果的用 ai，打开对话的用 ai-chat，选中换实心
+  return (
+    <If
+      when={!TOUCH}
+      else={
+        <View class="flex-row items-center gap-6">
+          <View class="flex-row items-center gap-2"><Icon name="ai" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().answer}</Text></View>
+          <View class="flex-row items-center gap-2"><Icon name="ai-chat" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().chat}</Text></View>
+        </View>
+      }
+    >
+      <Tabs
+        variant="rail"
+        orientation="horizontal"
+        testID="ai-mark-chat"
+        accessibilityLabel={tx('面板', 'Panels', 'パネル', '面板')}
+        items={[
+          { value: 'answer', label: names().answer, shortLabel: tx('回答', 'Answers', '回答', '回答'), icon: 'ai' },
+          { value: 'chat', label: names().chat, shortLabel: tx('助手', 'Chat', '対話', '助手'), icon: panel() === 'chat' ? 'ai-chat-filled' : 'ai-chat' },
+          { value: 'member', label: names().member, shortLabel: tx('资料', 'Info', '顧客', '資料'), icon: 'user' },
+        ]}
+        value={panel()}
+        onChange={(value) => { if (value) panel.set(value) }}
+      />
+    </If>
   )
 }

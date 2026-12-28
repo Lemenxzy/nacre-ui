@@ -114,7 +114,7 @@ export function ChatTimelineJump() {
           labelTestID="demo-jump-label"
           visible={away()}
           label="Back to latest"
-          text={fresh() > 0 ? `${fresh()} $new messages` : undefined}
+          text={fresh() > 0 ? `${fresh()} new messages` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)

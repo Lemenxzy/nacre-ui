@@ -28,7 +28,7 @@ export type ToastInput = {
    * 手机端默认不弹 success：界面本身的变化就是反馈，额外的提示只会分散注意力。
    */
   essential?: boolean
-  /** 同 key 的提示还在时替换它而不是叠一条（网页版 notification 的 key） */
+  /** 同 key 的提示还在时替换它而不是叠一条（同网页版） */
   key?: string
   /** 显示在哪个窗口（多窗口应用）：默认最近聚焦、挂了 ToastHost 的窗口；指定的窗口已关时显示在主窗口 */
   window?: OverlayTarget

@@ -21,7 +21,7 @@ export function BadgeUsage() {
   return (
     <View class="flex-row flex-wrap items-center gap-2">
       <Text class={`${TEXT_SIZE.body} text-foreground`}>会话</Text>
-      <Badge count={unread()} label={`${unread()}$ 条未读消息`} />
+      <Badge count={unread()} label={`${unread()} 条未读消息`} />
       <Button size="xs" onPress={() => unread.update((n) => n + 1)}>
         来一条新消息
       </Button>

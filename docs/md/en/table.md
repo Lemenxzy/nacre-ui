@@ -24,7 +24,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -62,7 +62,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -86,7 +86,7 @@ export function TableRowActions() {
           columns={columns()}
           rows={data}
           rowActions={(row) => [
-            { key: 'detail', label: 'Details', run: () => last.set(`$Details ${row.id}`) },
+            { key: 'detail', label: 'Details', run: () => last.set(`Details ${row.id}`) },
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
@@ -95,6 +95,51 @@ export function TableRowActions() {
         />
       </View>
       <If when={last()}>{(result) => <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>}</If>
+    </View>
+  )
+}
+```
+
+### Say why an action is disabled
+
+Give a disabled action a disabledReason. Inline buttons and selection bar buttons show it on hover; actions under More show it under their name, and so does a context menu built with actionMenu. Screen readers hear it everywhere, and it is hidden while the action is available. Tab skips disabled buttons, so keep an action under More when keyboard users need its reason.
+
+```tsx
+import { View, token } from 'nsh'
+import { QueryTable } from 'nacre-ui'
+import type { QueryColumn, RowAction } from 'nacre-ui'
+
+type Ticket = { id: string; customer: string; status: string; statusKey: string; minutes: number }
+
+const rows = (): Ticket[] =>
+  Array.from({ length: 23 }, (_, i) => ({
+    id: `T${String(i + 1).padStart(3, '0')}`,
+    customer: `Customer ${i + 1}`,
+    statusKey: i % 3 === 0 ? 'closed' : 'open',
+    status: i % 3 === 0 ? 'Closed' : 'In progress',
+    minutes: (i * 7) % 60,
+  }))
+
+const columns = (): QueryColumn<Ticket>[] => [
+  { key: 'id', title: 'Ticket no.', width: 96 },
+  { key: 'customer', title: 'Customer', width: 140 },
+  { key: 'status', title: 'Status', width: 96 },
+  { key: 'minutes', title: 'Duration (min)', width: 96, numeric: true },
+]
+
+export function TableRowReason() {
+  const reason = 'Someone else is working on this ticket'
+  const actions = (row: Ticket, index: number): RowAction[] => {
+    const busy = index % 2 === 0
+    return [
+      { key: 'assign', label: 'Assign', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'close', label: 'Close', disabled: busy, disabledReason: reason, run: () => {} },
+      { key: 'export', label: 'Export', run: () => {} },
+    ]
+  }
+  return (
+    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
+      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -114,7 +159,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -177,7 +222,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -241,7 +286,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -292,7 +337,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -336,7 +381,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -382,7 +427,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,
@@ -414,7 +459,7 @@ export function TableExpanded() {
           <View testID="doc-table-expanded-body" class="px-(--space-panel) py-3 gap-1">
             <SeparatedText class={`${TEXT_SIZE.small} font-medium text-foreground`} parts={[row.id, row.customer]} />
             <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>09:12 created → 09:20 assigned → 09:47 first reply</Text>
-            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Handling time ${row.minutes}m`}</Text>
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Handling time ${row.minutes}m`}</Text>
           </View>
         )}
         testID="doc-table-expanded"
@@ -438,7 +483,7 @@ type Ticket = { id: string; customer: string; status: string; statusKey: string;
 const rows = (): Ticket[] =>
   Array.from({ length: 23 }, (_, i) => ({
     id: `T${String(i + 1).padStart(3, '0')}`,
-    customer: `$Customer ${i + 1}`,
+    customer: `Customer ${i + 1}`,
     statusKey: i % 3 === 0 ? 'closed' : 'open',
     status: i % 3 === 0 ? 'Closed' : 'In progress',
     minutes: (i * 7) % 60,

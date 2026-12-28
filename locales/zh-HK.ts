@@ -28,6 +28,7 @@ export const zhHK: Record<UiTextKey, string> = {
   'ui.load_more.action': '載入更多',
   'ui.common.no_data': '暫無數據',
   'ui.confirm.failed': '沒有完成，請重試',
+  'ui.menu.external': '打開外部頁面',
   'ui.select.apply_count': '確認選擇（{value}）',
   'ui.select.search_placeholder': '輸入關鍵字搜索',
   'ui.select.no_options': '暫無選項',

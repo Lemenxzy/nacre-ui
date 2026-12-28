@@ -7,6 +7,7 @@ import type { IconName } from '../Icon'
 import { FOCUS_RING_INSET, springTo } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { FLOAT_RING_CLASS, glassControlStyle, glassLensStyle } from '../surface'
+import { usePressBlock } from '../pressArea'
 
 export type TouchActionProps = {
   label: string
@@ -26,8 +27,9 @@ export type TouchActionProps = {
  * 反馈的大小跟看得见的东西走，命中区再大也是看不见的（component-standard §15 D4，同 iOS 导航栏按钮）。
  */
 export function TouchAction(props: TouchActionProps) {
+  const block = usePressBlock(() => props.disabled === true)
   return (
-    <View role="button" testID={props.testID} accessibilityLabel={props.label}
+    <View ref={block} role="button" testID={props.testID} accessibilityLabel={props.label}
       accessibilityState={{ disabled: !!props.disabled, ...(props.expanded === undefined ? {} : { expanded: props.expanded }) }}
       disabled={props.disabled} onPress={props.onPress}
       class={`group min-w-12 min-h-12 items-center justify-center disabled:opacity-40 ${props.class ?? ''}`}>

@@ -114,6 +114,46 @@ export function AiMarkInButtons() {
 }
 ```
 
+### Opening a chat with AI
+
+Use the ai-chat icon, and ai-chat-filled when selected, for an entry that opens a back-and-forth conversation. One-press generation and marks that say content came from AI keep using ai. Side by side, the shapes tell the two apart.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Icon, Tabs, TEXT_SIZE, TOUCH } from 'nacre-ui'
+
+export function AiMarkChat() {
+  const panel = signal<'answer' | 'chat' | 'member'>('chat')
+  const names = () => ({ answer: 'AI answers', chat: 'AI assistant', member: 'Customer info' })
+  // 一次给出结果的用 ai，打开对话的用 ai-chat，选中换实心
+  return (
+    <If
+      when={!TOUCH}
+      else={
+        <View class="flex-row items-center gap-6">
+          <View class="flex-row items-center gap-2"><Icon name="ai" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().answer}</Text></View>
+          <View class="flex-row items-center gap-2"><Icon name="ai-chat" size={20} /><Text class={`${TEXT_SIZE.body} text-foreground`}>{names().chat}</Text></View>
+        </View>
+      }
+    >
+      <Tabs
+        variant="rail"
+        orientation="horizontal"
+        testID="ai-mark-chat"
+        accessibilityLabel="Panels"
+        items={[
+          { value: 'answer', label: names().answer, shortLabel: 'Answers', icon: 'ai' },
+          { value: 'chat', label: names().chat, shortLabel: 'Chat', icon: panel() === 'chat' ? 'ai-chat-filled' : 'ai-chat' },
+          { value: 'member', label: names().member, shortLabel: 'Info', icon: 'user' },
+        ]}
+        value={panel()}
+        onChange={(value) => { if (value) panel.set(value) }}
+      />
+    </If>
+  )
+}
+```
+
 ## Accessibility
 
 - Not in the accessibility tree by default (decorative); pass accessibilityLabel when the icon carries meaning on its own, and think, search and write are then exposed as busy too.
@@ -125,6 +165,7 @@ export function AiMarkInButtons() {
 **Do**
 
 - Use it only for things related to AI
+- Use the ai-chat icon for opening a chat, and ai for every other AI entry and source mark
 - Keep one moving icon per area
 - Use think when you can’t tell thinking from searching
 

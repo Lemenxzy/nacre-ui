@@ -13,6 +13,7 @@ import { useEdgeHang } from './edgeSlot'
 import { touchSlopForHeight } from './style'
 import { slot } from './slot'
 import { takeValueAnchor } from './selectAnchor'
+import { usePressBlock } from './pressArea'
 
 /** subtle：次要文字操作（查看、收起、编辑），muted 字、悬停加深，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影 */
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'plain' | 'subtle' | 'float' | 'destructive' | 'link' | 'accent'
@@ -150,7 +151,7 @@ const toneFg = (props: ButtonProps): ColorToken | undefined => { const tone = to
 
 /**
  * 图标与 loader 的颜色（图片跟不了文字色，按变体取 token）：实底变体跟前景；outline / ghost / secondary 的图标退一档用 muted-foreground，
- * 文字仍是 foreground——图标是标签的注脚，不和字抢（ADR 0027，Panelo dashboard-pages-9 的白底按钮）
+ * 文字仍是 foreground——图标是标签的注脚，不和字抢（ADR 0027）
  */
 const SPINNER: Record<ButtonVariant, ColorToken> = {
   primary: TOUCH ? 'primary-solid-foreground' : 'primary-foreground',
@@ -267,6 +268,7 @@ export function Button(props: ButtonProps) {
       <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
     </>
   )
+  const block = usePressBlock(() => props.disabled === true || props.loading === true)
   const loadingContents = () => {
     const slotLeft = signal(0)
     const labelLeft = signal(0)
@@ -298,6 +300,7 @@ export function Button(props: ButtonProps) {
       // 提交中不走禁用的 40% 淡出：按钮还是「正在做这件事」，只是不能再点
       classList={{ 'disabled:opacity-40': props.loading !== true, 'disabled:opacity-70': props.loading === true }}
       ref={(node) => {
+        block(node)
         props.viewRef?.(node)
         valueAnchor?.onTrigger(node)
       }}

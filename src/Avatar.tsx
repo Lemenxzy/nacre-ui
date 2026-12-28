@@ -175,7 +175,7 @@ export function Avatar(props: AvatarProps) {
           </If>
         }
       />
-      {/* 1pt 内描边只给照片：浅色照片落在白底或选中行底上要有边缘（Panelo avatar 的 after 描边）；色底兜底自己就有边，再描一圈读成脏灰边 */}
+      {/* 1pt 内描边只给照片：浅色照片落在白底或选中行底上要有边缘；色底兜底自己就有边，再描一圈读成脏灰边 */}
       <If when={props.src}>
         <View class={`absolute inset-0 ${radius()} border border-foreground/10`} style={{ pointerEvents: 'none' }} />
       </If>

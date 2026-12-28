@@ -11,6 +11,7 @@ import { ToastLayer } from './Toast'
 import { present, slot } from '../slot'
 import { TouchSheetSurface } from './sheetSurface'
 import { EdgeSlotContext } from '../edgeSlot'
+import { PressAreaContext, usePressBlock } from '../pressArea'
 
 export type TouchSheetAction = TouchNavigationAction
 
@@ -67,7 +68,7 @@ export function TouchSheetFrame(props: TouchSheetFrameProps) {
         backdropClass="bg-scrim"
       >
         {/* 面板浮在页面之上：所在行的行尾槽位（edgeSlot.ts）到这里为止，面板里的按钮按面板自己的排版 */}
-        <EdgeSlotContext.Provider value={undefined}>{props.children}</EdgeSlotContext.Provider>
+        <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}>{props.children}</PressAreaContext.Provider></EdgeSlotContext.Provider>
       </Sheet>
     </TouchSheetSurface.Provider>
     </View>
@@ -155,9 +156,13 @@ function TouchSheetBody(input: { sheet: TouchSheetProps }) {
  * 里面那个在手机上不响应激活，读屏停在它上面双击没有反应（WCAG 4.1.2）。
  */
 export function TouchTrigger(props: { onPress: () => void; disabled?: boolean; block?: boolean; label?: string; expanded?: boolean; viewRef?: (node: ViewRef) => void; children?: JSX.Element }) {
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <View
-      ref={(node: ViewRef) => props.viewRef?.(node)}
+      ref={(node: ViewRef) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       disabled={props.disabled}
       role={props.label ? 'button' : undefined}
       accessible={props.label ? true : undefined}

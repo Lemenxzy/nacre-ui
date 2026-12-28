@@ -62,7 +62,7 @@
 
 ## 布局与容器
 
-- [卡片 Card (SectionHeader)](md/card.md): 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；区块标题 SectionHeader 卡片内外通用。
+- [卡片 Card (SectionHeader)](md/card.md): 把一块内容装进圆角框的唯一写法：tile 浮在 plane 灰底上，outline 放在白底上，muted 是浅灰嵌入块；整张可按的卡片也是它，给 onPress 就行。区块标题 SectionHeader 卡片内外通用。
 - [分组设置 FormGroup (FormRow)](md/form-group.md): 桌面设置页的分组卡：一组设置装进一张平面卡，卡上可带小标题、卡下可带说明；卡里一行一项，行间细线。手机端用 TouchGroup / TouchRow。
 - [表单版面 FormPane](md/form-pane.md): 一屏放不下的表单：正文滚动，操作行固定在底部。抽屉表单和整页表单共用它，操作行里放 FormActions。
 - [分隔线 Divider](md/divider.md): 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。

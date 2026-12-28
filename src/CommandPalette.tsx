@@ -61,13 +61,13 @@ export type CommandPaletteProps<T extends CommandPaletteItem> = {
   accessibilityLabel?: string
   /** 没有命中时的一句话，默认「没有匹配的结果」 */
   emptyText?: string
-  /** 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） */
+  /** 宽度（pt），默认 620 */
   width?: number
   /** 面板的 testID（`app.type` 打字落到面板里的搜索框） */
   testID?: string
 }
 
-/** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题桌面 30（pt-2 + caption 行高 16 + pb-1.5）、列表上下留白 8（Panelo dashboard-pages-16 的搜索对话框） */
+/** 列表限高（与 listClass 的 max-h-105 同步）与估高用的尺寸：行 40、组标题桌面 30（pt-2 + caption 行高 16 + pb-1.5）、列表上下留白 8 */
 const LIST_MAX_H = 420
 const rowHeight = () => TOUCH ? Math.max(40, menuItemHeight() - 4) : menuItemHeight() + 8
 const GROUP_H = TOUCH ? 28 : 30
@@ -80,7 +80,7 @@ const SCROLLBAR_GUTTER = 10
 const PREVIEW_WIDTH = 360
 const PREVIEW_GAP = 12
 
-/** 行标签：搜索词第一次出现的那一段加粗、用正文色，其余不变（Panelo 搜索对话框的 Highlight） */
+/** 行标签：搜索词第一次出现的那一段加粗、用正文色，其余不变 */
 function MatchedLabel(props: { label: string; query: string }) {
   const at = () => (props.query ? props.label.toLocaleLowerCase().indexOf(props.query) : -1)
   return (
@@ -183,7 +183,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
     close()
     props.onSelect(chosen)
   }
-  // 出现与收起（Panelo 搜索对话框）：0.98 → 1、上移 6 淡入 200ms 软落定；退场 150ms 缩到 0.98 淡出，播完再隐藏（visible）
+  // 出现与收起：0.98 → 1、上移 6 淡入 200ms 软落定；退场 150ms 缩到 0.98 淡出，播完再隐藏（visible）
   const visible = signal(false)
   const leaving = signal(false)
   // 交给 Command 的项只在面板真正显示时更新，隐藏期间冻结在上次显示时那一份：Command 的列表是虚拟化的（只建可视区的行），
@@ -263,7 +263,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
     })
   })
   return (
-    // 铺满窗口的一层（Overlay 不带 anchor 时是窗口的 fixed 盒子）：面板在里面水平居中、离顶 12%（至少 16；Panelo top-[max(1rem,12vh)]，Spotlight 同样不居中）。
+    // 铺满窗口的一层（Overlay 不带 anchor 时是窗口的 fixed 盒子）：面板在里面水平居中、离顶 12%（至少 16），不垂直居中。
     // 隐藏时保持排版、不接指针、读屏跳过。Esc 交给 Command（有词先清空、为空时关）：Overlay 的 onCancel 会抢在它前面，所以不接
     <Overlay
       role="dialog"
@@ -276,7 +276,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
         pointerEvents: visible() && !leaving() ? 'auto' : 'none',
       }}
     >
-      {/* 一层很淡的遮罩把面板从页面上托出来（Panelo：black/10，不做模糊），点它关闭；不当 Tab 停靠点 */}
+      {/* 一层很淡的遮罩把面板从页面上托出来（只压暗，不做模糊），点它关闭；不当 Tab 停靠点 */}
       <View class="absolute inset-0 bg-overlay" focusable={false} onPress={close} style={veil.style} />
       <View style={{ width: width(), marginRight: 2 * shift(), pointerEvents: leaving() ? 'none' : 'auto' }}>
         <View testID={props.testID} class={TOUCH ? `pb-1 ${FLOAT_CLASS}` : `${OVERLAY_CLASS} overflow-hidden`} style={{ ...floatStyle(), ...overlayStyle(), ...card.style }}>
@@ -326,7 +326,7 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
               </View>
             }
           />
-          {/* 底栏：按键提示与结果数（Panelo 搜索对话框的底栏）；手机上没有键盘提示 */}
+          {/* 底栏：按键提示与结果数；手机上没有键盘提示 */}
           <If when={!TOUCH}>
             <View class={`h-10 px-4 flex-row items-center gap-4 border-t border-border`}>
               <View class="flex-row items-center gap-1.5">
@@ -390,7 +390,7 @@ export type CommandTriggerProps = {
 }
 
 /**
- * 长得像搜索框的按钮：顶栏中间的全局搜索入口，按下打开命令面板（Panelo dashboard-pages-16 的搜索框）。
+ * 长得像搜索框的按钮：顶栏中间的全局搜索入口，按下打开命令面板。
  * 桌面是小号控件高（28）的胶囊（macOS 工具栏里的搜索框，2026-12-03 由 36 / 圆角 10 收小），前景色 5% 的半透明填充 + 一圈控件线（input，线的体系里搜索框的角色），悬停时填充深一档；左边放大镜 14，右端淡一档的 ⌘K（胶囊里不再放浮起的键帽：方键帽和圆端不同心）；有焦点环
  */
 export function CommandTrigger(props: CommandTriggerProps) {

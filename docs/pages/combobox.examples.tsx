@@ -228,7 +228,7 @@ export function ComboboxTouchLabels() {
   const title = () => tx('会话标签', 'Chat labels', '会話ラベル', '會話標籤')
   return <View>
     <TouchGroup>
-      <TouchValueRow testID="demo-touch-tags" label={title()} value={chatLabels().filter((item) => selected().includes(item.value)).map((item) => item.label).join('、')}
+      <TouchValueRow testID="demo-touch-tags" label={title()} value={chatLabels().filter((item) => selected().includes(item.value)).map((item) => item.label).join(tx('、', ', ', '、', '、'))}
         placeholder={tx('请选择', 'Select', '選択', '請選擇')} onPress={() => open.set(true)} />
       <TouchValueRow disabled label={tx('归档标签', 'Archived labels', 'アーカイブラベル', '歸檔標籤')} value={tx('只读', 'Read only', '読み取り専用', '唯讀')} />
     </TouchGroup>

@@ -9,6 +9,7 @@ import { FOCUS_RING } from '../motion'
 import { PaneStack } from '../PaneStack'
 import { hairline } from './list'
 import { TouchSheetSurface } from './sheetSurface'
+import { PressAreaContext } from '../pressArea'
 
 type HeaderItem = NonNullable<NonNullable<NavPageProps['ios']>['headerRightItems']>[number]
 
@@ -132,7 +133,7 @@ function NativePageSheet(props: TouchPageSheetProps) {
       accessibilityLabel={props.title}
       onOpenChange={(e) => props.onOpenChange(e.open)}
     >
-      <EdgeSlotContext.Provider value={undefined}>
+      <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}>
         <TouchSheetSurface.Provider value={props.insetGroups !== true}>
           <View class="flex-1">
             <NavStack
@@ -148,7 +149,7 @@ function NativePageSheet(props: TouchPageSheetProps) {
             {props.overlay}
           </View>
         </TouchSheetSurface.Provider>
-      </EdgeSlotContext.Provider>
+      </PressAreaContext.Provider></EdgeSlotContext.Provider>
     </Dialog>
   )
 }
@@ -250,7 +251,7 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
         popupStyle={{ borderCurve: 'continuous' }}
         backdropClass="bg-scrim"
       >
-        <EdgeSlotContext.Provider value={undefined}>
+        <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}>
           <TouchSheetSurface.Provider value={props.insetGroups !== true}>
             <View
               testID={props.testID}
@@ -271,7 +272,7 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
               {props.overlay}
             </View>
           </TouchSheetSurface.Provider>
-        </EdgeSlotContext.Provider>
+        </PressAreaContext.Provider></EdgeSlotContext.Provider>
       </Sheet>
     </View>
   )

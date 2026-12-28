@@ -100,7 +100,7 @@ export function RadioMarkOnly() {
 
 ### Theme cards (ThemePicker)
 
-Three cards side by side for light, dark and system: a small window preview on top (it has to show the scheme not in use, so it reads the raw values of both default palettes; accent swaps in the current skin’s primary), with icon, name and radio mark below. It is one radio group, so arrow keys move between cards (Panelo settings-1, the gr8r settings page).
+Three cards side by side for light, dark and system: a small window preview on top (it has to show the scheme not in use, so it reads the raw values of both default palettes; accent swaps in the current skin’s primary), with icon, name and radio mark below. It is one radio group, so arrow keys move between cards.
 
 ```tsx
 import { View, signal } from 'nsh'

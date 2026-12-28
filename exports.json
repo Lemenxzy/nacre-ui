@@ -2329,6 +2329,12 @@
       "from": "src/menu.ts",
       "entry": "nacre-ui"
     },
+    "menuItemReason": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/menu.ts",
+      "entry": "nacre-ui"
+    },
     "MenuMark": {
       "status": "experimental",
       "kind": "value",
@@ -3671,6 +3677,12 @@
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
+      "entry": "nacre-ui"
+    },
+    "TabBadge": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/tabBadge.tsx",
       "entry": "nacre-ui"
     },
     "TabItem": {

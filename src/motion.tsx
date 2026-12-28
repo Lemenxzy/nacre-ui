@@ -14,8 +14,8 @@ export function motionRecipe(name: MotionRecipeName, options: { surface?: Motion
 }
 
 /**
- * 弹簧只给要跟手、可打断的位移（选中块、拖放吸附）。除开关滑块（switch）外全部是临界阻尼、没有回弹（ADR 0027 §5；Panelo 全库没有一处过冲，
- * 落位一律软落定）：crisp 约 250ms 停稳，crispFast 约 200ms，给退场与小件。原值 ζ 0.72、过冲 3.7%。
+ * 弹簧只给要跟手、可打断的位移（选中块、拖放吸附）。除开关滑块（switch）外全部是临界阻尼、没有回弹，
+ * 落位一律软落定（ADR 0027 §5）：crisp 约 250ms 停稳，crispFast 约 200ms，给退场与小件。原值 ζ 0.72、过冲 3.7%。
  */
 export const SPRING = {
   crisp: { stiffness: 620, damping: 50 },
@@ -44,7 +44,7 @@ export const STAGGER = STAGGER_STEP
  * 链接与文字按钮、媒体缩略图、分页、页签。缩放按比例作用，宽的东西缩 2% 也是好几 pt 的位移，读成整块被按进去。
  */
 export const PRESS = 'motion-safe:active:scale-[0.97]'
-/** 图标按钮按下缩得更多一点：小目标 0.97 看不出来（NSH「an icon button to 0.95」，Panelo 的 active:scale-95 同档，ADR 0027） */
+/** 图标按钮按下缩得更多一点：小目标 0.97 看不出来（NSH「an icon button to 0.95」，ADR 0027） */
 export const PRESS_ICON = 'motion-safe:active:scale-[0.95]'
 
 /** 按弹簧把各通道从起点推到终点；打断时从当前位置带着速度接着走。透明度也走弹簧：约 140ms 首次到位，超出 0..1 的部分被截掉 */
@@ -91,23 +91,23 @@ export const MOTION = {
   },
   /** 页面区块依次出现（Reveal）：上移 8 + 淡入，360ms 软落定；错开由调用方给 delay */
   get reveal(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [REVEAL_DISTANCE, 0] }, duration: 360, easing: [...EASE.soft] as [number, number, number, number] } },
-  /** 新消息进场（Panelo 的消息进场）：上移 4 + 淡入，300ms 减速，不缩放、只做进场 */
+  /** 新消息进场：上移 4 + 淡入，300ms 减速，不缩放、只做进场 */
   get rise(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.message, 0] }, duration: 300, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 对话里的新气泡从下方淡入。文字和图片保持原尺寸、原清晰度。 */
   get bubble(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.bubble, 0] }, duration: DURATION.base, easing: [...EASE.soft] as [number, number, number, number] } },
-  /** 新的一行到位（Panelo 的 arrive）：从上 2 落下 + 淡入，200ms 减速，只做进场 */
+  /** 新的一行到位：从上 2 落下 + 淡入，200ms 减速，只做进场 */
   get rowIn(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-DISTANCE.row, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 同一面板里前进（进详情、下一级）：新内容从右 16 滑入 + 淡入；临界阻尼不过冲，横移带回摆读成抖 */
   get paneForward() { return springMotion({ opacity: [0, 1], translateX: [DISTANCE.pane, 0] }, 'glide') },
   /** 返回上一层：从左 16 滑入，方向与前进相反，空间上「退回来」 */
   get paneBack() { return springMotion({ opacity: [0, 1], translateX: [-DISTANCE.pane, 0] }, 'glide') },
-  /** 开关类图标换态（收藏变实心、置顶、静音、复制成功）：新图标从 0.5 放大 + 淡入，200ms（Panelo 的图标互换，曲线 0.2,0,0,1），没有回弹 */
+  /** 开关类图标换态（收藏变实心、置顶、静音、复制成功）：新图标从 0.5 放大 + 淡入，200ms（曲线 0.2,0,0,1），没有回弹 */
   get toggle(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [SCALE_FROM.toggle, 1] }, duration: DURATION.normal, easing: [...EASE.swap] as [number, number, number, number] } },
   /** 状态刚接通（上线成功）：状态点后面一圈同色光晕从 1 扩到 2.6 并淡出，600ms 减速，只播一次；减少动态效果时直接落在透明 */
   get ripple(): MotionSpec { return { keyframes: { opacity: [0.45, 0], scale: [1, 2.6] }, duration: 600, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 切 tab 后的内容、依次出现的少量条目：上移 4 + 淡入，200ms 减速；第 i 项延迟 i × STAGGER，只在进场加延迟 */
   fadeUp(index = 0): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [DISTANCE.content, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as [number, number, number, number], ...(index ? { delay: index * STAGGER } : {}) } },
-  /** 对话框卡片：进 200ms 软落定（0.96 → 1，无过冲），退 150ms（→ 0.98）；ADR 0027，Panelo dialog。原先是 crisp 弹簧（约 380ms、过冲 3.7%） */
+  /** 对话框卡片：进 200ms 软落定（0.96 → 1，无过冲），退 150ms（→ 0.98）；ADR 0027。原先是 crisp 弹簧（约 380ms、过冲 3.7%） */
   get popIn(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [0.96, 1] }, duration: 200, easing: [...EASE.soft] as [number, number, number, number] } },
   get popOut(): MotionSpec { return { keyframes: { opacity: [1, 0], scale: [1, 0.98] }, duration: 150, easing: [...EASE.exit] as [number, number, number, number] } },
   /** 命令面板：0.98 → 1、下落 6 + 淡入，200ms 软落定 */
@@ -115,7 +115,7 @@ export const MOTION = {
   /** 遮罩：与它托着的卡片同时起止（200 / 150） */
   get fadeIn(): MotionSpec { return { keyframes: { opacity: [0, 1] }, duration: 200, easing: [...EASE.enter] as [number, number, number, number] } },
   get fadeOut(): MotionSpec { return { keyframes: { opacity: [1, 0] }, duration: 150, easing: [...EASE.exit] as [number, number, number, number] } },
-  /** 从上方进出（Toast、横幅、告警卡）：进 250ms 软落定、下落 12，退 150ms、上移 6；不缩放（Panelo toast） */
+  /** 从上方进出（Toast、横幅、告警卡）：进 250ms 软落定、下落 12，退 150ms、上移 6；不缩放 */
   get dropIn(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-12, 0] }, duration: 250, easing: [...EASE.soft] as [number, number, number, number] } },
   get dropOut(): MotionSpec { return { keyframes: { opacity: [1, 0], translateY: [0, -6] }, duration: 150, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 徽标出现：0.96 + 淡入 120ms（Björk / codex 2026-11-24：入场不从小于 0.9 弹出，计数是信息不是庆祝） */
@@ -125,9 +125,9 @@ export const MOTION = {
   /** 计数变化：新数字滑入 4pt + 淡入，150ms 软落定；增加从下往上、减少从上往下（数字像计数器那样滚一格） */
   get countUp(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as [number, number, number, number] } },
   get countDown(): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [-4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as [number, number, number, number] } },
-  /** 筛选胶囊出现：0.95 + 淡入，200ms 软落定（ADR 0027，参照 Panelo dashboard-pages-14 的条件胶囊） */
+  /** 筛选胶囊出现：0.95 + 淡入，200ms 软落定（ADR 0027） */
   get chipIn(): MotionSpec { return { keyframes: { opacity: [0, 1], scale: [0.95, 1] }, duration: DURATION.normal, easing: [...EASE.soft] as [number, number, number, number] } },
-  /** 同一浮层里进下一步（字段 → 值）：从右 8 滑入 + 淡入，150ms ease-out；返回从左（Panelo 两步筛选器） */
+  /** 同一浮层里进下一步（字段 → 值）：从右 8 滑入 + 淡入，150ms ease-out；返回从左 */
   get stepForward(): MotionSpec { return { keyframes: { opacity: [0, 1], translateX: [8, 0] }, duration: DURATION.fast, easing: [...EASE.enter] as [number, number, number, number] } },
   get stepBack(): MotionSpec { return { keyframes: { opacity: [0, 1], translateX: [-8, 0] }, duration: DURATION.fast, easing: [...EASE.enter] as [number, number, number, number] } },
   /** 状态刚越过告警线（会话等待超时）：左右轻晃一次（±3pt，240ms），只在越线那一刻播、不循环；常驻的告警态靠图标与颜色 */
@@ -367,7 +367,7 @@ export function popupMotion(kind: 'menu' | 'card' | 'hint', placement: Placement
   const origin = { bottom: 'origin-top', top: 'origin-bottom', left: 'origin-right', right: 'origin-left' }[placement]
   const slide = { bottom: '-translate-y-0.5', top: 'translate-y-0.5', left: 'translate-x-0.5', right: '-translate-x-0.5' }[placement]
   if (kind === 'menu') return { transition: `motion-safe:transition-opacity ${origin}`, starting: '', ending: `opacity-0 duration-[${DURATION.menuExit}ms] ease-exit` }
-  // 提示（Panelo tooltip）：SCALE_FROM.hint（0.95）+ 透明 ↔ 1，进出都是 DURATION.fast 标准缓动 (.4,0,.2,1)，从自身中心缩放（popup.hint）；
+  // 提示：SCALE_FROM.hint（0.95）+ 透明 ↔ 1，进出都是 DURATION.fast 标准缓动 (.4,0,.2,1)，从自身中心缩放（popup.hint）；
   // 缩放与时长从 token 拼类名，改 token 就改了用户看到的提示动画
   if (kind === 'hint') {
     const from = `opacity-0 scale-[${SCALE_FROM.hint}]`

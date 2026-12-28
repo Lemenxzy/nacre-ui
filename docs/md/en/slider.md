@@ -57,7 +57,7 @@ export function SliderSeek() {
       />
       <View class="flex-row justify-between">
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${clock(dragging())} / ${clock(DURATION)}`}</Text>
-        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$Playback position ${clock(playing())}`}</Text>
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`Playback position ${clock(playing())}`}</Text>
       </View>
     </View>
   )

@@ -110,7 +110,7 @@ export function DrawerDismiss() {
             <Button testID="demo-dismiss-open" size="sm" variant="secondary" onPress={() => open.set(true)}>
               Open details
             </Button>
-            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last dismissed by: ${reason() || EMPTY_VALUE}`}</Text>
+            <Text testID="demo-dismiss-reason" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last dismissed by: ${reason() || EMPTY_VALUE}`}</Text>
           </View>
           <Presence when={open()}>
             {(_, leave) => (
@@ -196,16 +196,16 @@ export function DrawerStack() {
               when={sub()}
               else={
                 <View class="flex-1">
-                  <DrawerHeader testID="demo-stack" title="通话详情" closeLabel="关闭" onClose={() => {}} />
+                  <DrawerHeader testID="demo-stack" title="Call details" closeLabel="Close" onClose={() => {}} />
                   <Button testID="demo-push" size="sm" variant="secondary" class="m-3 self-start" onPress={() => sub.set(true)}>
-                    打开客诉工单
+                    Open complaint ticket
                   </Button>
                 </View>
               }
             >
               <View class="flex-1">
-                <DrawerHeader testID="demo-stack" title="客诉工单" back={{ label: '返回 通话详情', onPress: () => sub.set(false) }} closeLabel="关闭" onClose={() => sub.set(false)} />
-                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>第 2 层盖住第 1 层，同宽</Text>
+                <DrawerHeader testID="demo-stack" title="Complaint ticket" back={{ label: 'Back to Call details', onPress: () => sub.set(false) }} closeLabel="Close" onClose={() => sub.set(false)} />
+                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>The second level covers the first at the same width</Text>
               </View>
             </If>
           </Drawer>

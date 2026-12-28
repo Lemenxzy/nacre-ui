@@ -13,7 +13,7 @@ import { touchPageOverride } from './touch/page'
  */
 export const TILE_SURFACE = TOUCH ? 'border border-transparent bg-card dark:border-foreground/10' : 'border border-border bg-card'
 /**
- * 桌面（ADR 0028，参照 Panelo dashboard-pages-16 的 panel）：平面板——card 底 + 1pt border/70 发丝边，圆角 14，**不加投影、不加渐变**；
+ * 桌面（ADR 0028）：平面板——card 底 + 1pt border/70 发丝边，圆角 14，**不加投影、不加渐变**；
  * 层级靠线与留白，长时间看不累。手机仍是上面那套投影小卡（ADR 0009），本次只改桌面
  */
 export const TILE_CLASS = TOUCH ? `rounded-2xl ${TILE_SURFACE}` : `rounded-xl ${TILE_SURFACE}`
@@ -73,7 +73,7 @@ export function tileShadow(lifted = false): string {
 }
 
 /**
- * 小卡的整套面：投影 + 上亮下暗的竖向渐变（参考视频：深色小卡顶 #1a191c → 底 #141316，光从上方来）。
+ * 小卡的整套面：投影 + 上亮下暗的竖向渐变（深色小卡顶 #1a191c → 底 #141316，光从上方来）。
  * 浅色渐变只差 2%（白 → #fafafb），读成纸面的受光，不读成灰；深色差一档，配上沿 1pt 高光。
  */
 export function tileStyle(lifted = false): Record<string, string> {
@@ -91,13 +91,13 @@ export function tileStyle(lifted = false): Record<string, string> {
 
 /**
  * 浮层（菜单、下拉、组合框、弹出卡片、Toast）的形状：1pt 发丝描边 + 圆角，**浮层圆角只在这里定**——桌面外圆角 10（rounded-lg）、
- * 内容行内缩 4、行圆角 8（ADR 0027 §3，Panelo 的 popover / menu）；手机外圆角 14（rounded-xl）、内缩 6，同心 14 − 6 = 8。
+ * 内容行内缩 4、行圆角 8（ADR 0027 §3）；手机外圆角 14（rounded-xl）、内缩 6，同心 14 − 6 = 8。
  * 面（底色与投影）由 `floatStyle()` 给：桌面实底 `popover` + 两层近影（ADR 0028 第 9 条 B）；手机玻璃 `popover-glass` + 背景模糊、
  * 投影更远更软、上沿 0.5pt 高光（光从上方来）。FloatSurface、Popover 与 FloatingLayer 的 glass 面都取这一份，不另写圆角；
  * FloatingLayer 的 compact（工具条小浮层，`rounded-md` 8）与 panel（对话框档，`OVERLAY_CLASS` 14）不是这一档
  */
 export const FLOAT_CLASS = TOUCH ? 'rounded-xl border border-foreground/10 overflow-hidden' : 'rounded-lg border border-foreground/10 overflow-hidden'
-/** 浮层里行与行区的内缩：桌面 4（Panelo p-1），手机 6 */
+/** 浮层里行与行区的内缩：桌面 4，手机 6 */
 export const FLOAT_INSET = TOUCH ? 'p-1.5' : 'p-1'
 
 const FLOAT_LIGHT = 'inset 0 0.5px 0 rgba(255,255,255,0.7), 0 0 0 0.5px rgba(0,0,0,0.04), 0 2px 6px rgba(0,0,0,0.05), 0 16px 40px -12px rgba(0,0,0,0.22)'
@@ -115,12 +115,12 @@ export function floatShadow(): string {
 const GLASS_BACKDROP = 'blur(24px) saturate(180%)'
 
 /** 桌面浮层的实底投影（ADR 0028 第 9 条 B）：近处一层托起 + 中距一层软影，不要玻璃的上沿高光；比卡片高一档、比对话框低一档 */
-// Panelo shadow-md：两层近影，最远 6px 模糊；深色同形加深
+// 两层近影，最远 6px 模糊；深色同形加深
 const SOLID_FLOAT_LIGHT = '0 2px 4px -1px rgba(0,0,0,0.06), 0 4px 6px -1px rgba(0,0,0,0.10)'
 const SOLID_FLOAT_DARK = '0 2px 4px -1px rgba(0,0,0,0.30), 0 4px 6px -1px rgba(0,0,0,0.40)'
 
 /**
- * 浮层的面。桌面一律**实底**（ADR 0028 第 9 条 B，参照 Panelo 的 popover：不透明底 + 发丝环 + 投影）：整族浮层一种表面、字永远清楚，
+ * 浮层的面。桌面一律**实底**（ADR 0028 第 9 条 B：不透明底 + 发丝环 + 投影）：整族浮层一种表面、字永远清楚，
  * 也省掉每帧的背景模糊（120fps 门槛）。手机仍是玻璃（半透明 `popover-glass` + 模糊）；`solid` 让手机也用实底（日历这类大块内容）
  */
 export function floatStyle(solid = false): Record<string, string> {
@@ -238,7 +238,7 @@ export function overlayStyle(): Record<string, string> {
  */
 /*
  * 控件的立体（不是表面层级，是控件自己的凸凹，照 macOS 控件）：
- * raised：凸起的按钮、分段选中块、下拉触发器——1pt 发丝环（border 的 80%）+ 一层 0 1 2 5% 的近影，不加上沿高光（ADR 0027 §3，Panelo dashboard-pages-9 的白底按钮）；
+ * raised：凸起的按钮、分段选中块、下拉触发器——1pt 发丝环（border 的 80%）+ 一层 0 1 2 5% 的近影，不加上沿高光（ADR 0027 §3）；
  * 输入框——见下面 FIELD_*：四边同色描边（不用内阴影：box-shadow 会盖掉聚焦光晕；不用上沿换色：圆角会丢）；
  * primary：主按钮——平的色块 + 一层近影，不加上沿高光（dp-9：高光在深色下尤其重）。
  * 深色投影看不见：raised 换成上沿亮边。
@@ -267,7 +267,7 @@ export function pressedShadow(kind: 'primary' | 'raised'): string {
 export function raisedShadow(): string {
   return colorScheme() === 'dark' ? RAISED_DARK : RAISED_LIGHT
 }
-/** 选中块：白底 + 1pt 发丝环 + 一层近影（Panelo 分段：bg-card shadow-xs ring-1）；深色只留环。键盘内环由页签绘制。 */
+/** 选中块：白底 + 1pt 发丝环 + 一层近影；深色只留环。键盘内环由页签绘制。 */
 const SEGMENTED_LIGHT = '0 0 0 1px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.05)'
 const SEGMENTED_DARK = '0 0 0 1px rgba(255,255,255,0.15)'
 export function segmentedShadow(): string {

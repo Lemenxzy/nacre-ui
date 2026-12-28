@@ -130,7 +130,7 @@ export function Field(props: FieldProps) {
           <View classList={{ 'shrink-0': horizontal() && !flexible(), 'flex-1 min-w-0': flexible(), 'pt-1.5': horizontal() && props.alignTop === true }}
             style={horizontal() && !flexible() ? { width: columnWidth() } : undefined}>
             {labelRow()}
-            {/* flex（设置行）：说明 / 错误跟在标签下面、留在左列，控件对着标签与说明整块居中（Panelo settings-1、gr8r 设置页） */}
+            {/* flex（设置行）：说明 / 错误跟在标签下面、留在左列，控件对着标签与说明整块居中 */}
             <If when={flexible() && (props.error || props.description)}>
               <View class="pt-0.5">{help()}</View>
             </If>

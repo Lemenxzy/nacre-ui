@@ -118,7 +118,7 @@ export function IconCatalog() {
   const names = Object.keys(ICONS) as IconName[]
   return (
     <View class="gap-3">
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$图标全集（${names.length}$）`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`图标全集（${names.length}）`}</Text>
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (

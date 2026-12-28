@@ -25,7 +25,7 @@ export function TouchSheetSearch() {
   const title = () => 'Language'
   const languages = ['English', '日本語', '简体中文']
   return <View>
-    <TouchTrigger label={value() ? `${title()}：${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
+    <TouchTrigger label={value() ? `${title()}: ${value()}` : title()} expanded={open()} onPress={() => { query.set(''); open.set(true) }}>
       <SelectTrigger accessibilityLabel={title()} placeholder={title()} value={value()} expanded={open()} />
     </TouchTrigger>
     <TouchSheet testID="demo-touch-sheet" open={open()} title={title()} contentHeight={176} onClose={() => open.set(false)}

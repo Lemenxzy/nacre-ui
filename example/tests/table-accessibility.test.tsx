@@ -115,7 +115,7 @@ test('排序后保留键盘焦点，分页可连续翻至末页并返回', async
     await app.keyboard.press(key)
     expect(app.accessibility(sort)?.name).toBe('客户排序，' + name)
   }
-  // 页脚是「上一页、N / M、下一页」（Panelo tables-1），当前页读作「第 N 页」
+  // 页脚是「上一页、N / M、下一页」，当前页读作「第 N 页」
   const current = () => app.accessibility('id:sample-page')?.name
   await app.press('id:after-table')
   await app.keyboard.press('shift+tab')

@@ -67,7 +67,7 @@ export function ToastRetry() {
   return (
     <View class="flex-row items-center gap-3">
       <Button variant="outline" onPress={send}>Send message</Button>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`$Attempts: ${attempts()}$`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`Attempts: ${attempts()}`}</Text>
     </View>
   )
 }

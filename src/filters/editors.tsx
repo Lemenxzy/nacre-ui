@@ -107,7 +107,7 @@ function TreeRow(props: TreeRowProps) {
   )
 }
 
-/** 树形多选（网页版 DataTreeSelect），骨架与 Combobox 一致：搜索栏（选项多于 10 个才出）加 32 行高列表（首行全选）；
+/** 树形多选（同网页版），骨架与 Combobox 一致：搜索栏（选项多于 10 个才出）加 32 行高列表（首行全选）；
  * 行内是勾选框、名称、行尾 16 的展开箭头列（同菜单子级箭头放右，文字左缘对齐触发器），间距都是 8，每层缩进 16；父节点半选；勾一下就生效（ADR 0036），清空用条件上的 × */
 export function TreeEditor(props: EditorProps) {
   const index = computed(() => treeIndex(props.field.options))

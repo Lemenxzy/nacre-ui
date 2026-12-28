@@ -352,6 +352,74 @@ export function TabsDocuments() {
 }
 ```
 
+### 有事要看的页签
+
+给 badge，这一页有事要看或要处理时才给，处理完就不给。文字页签在名称后面亮一个点，给了 count 就显示数字，0 和负数当没有提示。图标页签总是在图标右上角亮一个点。收进「更多」的，点亮在「更多」上，菜单里那一行的行尾写 badge.label。count 是另一回事：它写这一页有多少，不表示有事。
+
+手机：点和数字跟在名称后面，随页签一起横向滚动。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Tabs, TOUCH } from 'nacre-ui'
+import type { IconTabItem, TabItem } from 'nacre-ui'
+
+type Section = 'profile' | 'assets' | 'trading' | 'access' | 'marketing' | 'service'
+
+const sections = (): TabItem<Section>[] => [
+  { value: 'profile', label: '客户资料' },
+  { value: 'assets', label: '资产' },
+  { value: 'trading', label: '交易流水' },
+  { value: 'access', label: '账户与权限' },
+  { value: 'marketing', label: '营销' },
+  { value: 'service', label: '服务' },
+]
+
+type Panel = 'member' | 'copilot' | 'note' | 'quickReply'
+
+const panels = (): IconTabItem<Panel>[] => [
+  { value: 'member', label: '客户资料', shortLabel: '资料', icon: 'user' },
+  { value: 'copilot', label: '智能回答', shortLabel: 'AI', icon: 'sparkles' },
+  { value: 'note', label: '服务小记', shortLabel: '小记', icon: 'pencil' },
+  { value: 'quickReply', label: '快捷语', shortLabel: '快捷语', icon: 'zap' },
+]
+
+export function TabsBadge() {
+  const section = signal<Section>('profile')
+  const panel = signal<Panel | null>('member')
+  const waiting = signal(true)
+  const unread = signal(3)
+  // 有事才给 badge：确认过、读完了就不给
+  const confirm = () => (waiting() ? { label: '等你确认' } : undefined)
+  const messages = () => ({ label: `${unread()} 条未读`, count: unread() })
+  return (
+    <View class="gap-4">
+      <Tabs
+        testID="tabs-badge"
+        accessibilityLabel="客户资料分区"
+        items={sections().map((item) => (item.value === 'assets' ? { ...item, badge: confirm() } : item.value === 'service' ? { ...item, badge: messages() } : item))}
+        value={section()}
+        onChange={(value) => section.set(value)}
+      />
+      <If when={!TOUCH}>
+        <Tabs
+          variant="rail"
+          orientation="horizontal"
+          testID="tabs-badge-rail"
+          accessibilityLabel="面板"
+          items={panels().map((item) => (item.value === 'copilot' ? { ...item, badge: confirm() } : item.value === 'note' ? { ...item, badge: messages() } : item))}
+          value={panel()}
+          onChange={(value) => panel.set(value)}
+        />
+      </If>
+      <View class="flex-row gap-2">
+        <Button testID="tabs-badge-confirm" onPress={() => waiting.set(!waiting())}>{waiting() ? '确认' : '再来一件'}</Button>
+        <Button testID="tabs-badge-read" onPress={() => unread.set(unread() ? 0 : 3)}>{unread() ? '全部已读' : '来新消息'}</Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
@@ -371,6 +439,7 @@ export function TabsDocuments() {
 - TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。
 - 当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。
 - 图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。
+- badge.label 写明提示的是什么，读屏跟在页签名后面念（「工单，3 条未读」），图标页签的悬停提示里也有。「更多」念出收起来的哪几项有提示。
 
 ## 该用 / 不该用
 

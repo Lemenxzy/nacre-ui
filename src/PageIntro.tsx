@@ -22,7 +22,7 @@ export type PageIntroProps = {
 }
 
 /**
- * 页面开头（Panelo dashboard-pages-3 / 9 的「Welcome back」）：页面内容的第一段就是标题，不另起带分隔线的栏头、不套卡片，
+ * 页面开头：页面内容的第一段就是标题，不另起带分隔线的栏头、不套卡片，
  * 下面最多一行补充。用在看板这类「打开先看一眼」的页面；列表、详情这类工作页仍用 PaneHeader
  */
 export function PageIntro(props: PageIntroProps) {

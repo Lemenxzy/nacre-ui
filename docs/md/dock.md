@@ -87,10 +87,10 @@ export function DockUsage() {
         />
       </View>
       <Text testID="dock-demo-changes" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$布局变化 ${changes()}`}
+        {`布局变化 ${changes()}`}
       </Text>
       <Text testID="dock-demo-target" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$落点 ${target() ? target()!.side ?? 'center' : '-'}`}
+        {`落点 ${target() ? target()!.side ?? 'center' : '-'}`}
       </Text>
     </View>
   )
@@ -101,7 +101,7 @@ export function DockUsage() {
 
 ### 组成部分
 
-DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。
+DockIconTab：28 见方，选中 selected-tint 底、图标换 selection-indicator，名字在悬停提示与读屏名里；给 badge 时图标右上角亮一个点，badge.label 跟在名字后面。DockDragPreview：拖动时跟着指针的浮层胶囊，图标加面板全称。DockDropIndicator：落点上内缩 4 的淡底加 ring 描边，Dock 自己画，不用调用方传。
 
 ```tsx
 import { View } from 'nsh'
@@ -126,7 +126,7 @@ export function DockParts() {
 
 ### 页签栏 DockTabs
 
-只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。
+只切换条目、不分栏时用：每个条目是一枚独立图标页签，或并排多枚图标的连体页签（浅灰底）。entries 传每个条目自上而下的面板，value 是当前条目里的任一面板，onChange 报条目第一个面板。图标可拖，拖到条目的左右半边，面板成为独立条目插在它前后，onDetach 报被拖的面板和要插到其前的面板（null 放末尾）；布局由调用方改。面板有事要看时给 badge，图标右上角亮一个点，拖到哪跟到哪。横向滚动已含在内，dockDragValue 从拖放值取出面板 id，供内容区的放置目标校验。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -175,7 +175,7 @@ export function DockTabsDemo() {
         />
       </View>
       <Text testID="dock-tabs-demo-detached" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {`$拖出 ${detached()}`}
+        {`拖出 ${detached()}`}
       </Text>
     </View>
   )
@@ -191,7 +191,7 @@ export function DockTabsDemo() {
 
 ## 无障碍
 
-- 每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。
+- 每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。
 - 分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。
 - DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。
 - 拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。
@@ -264,6 +264,7 @@ export function DockTabsDemo() {
 | `icon` * | `IconName \| ImageAsset` | — | 图标名或应用自己的 SVG 资源（按 token 着色） |
 | `label` * | `string` | — | 面板全称：读屏名与悬停提示 |
 | `selected` * | `boolean` | — | 所在组正在显示它（`DockTab.active`） |
+| `badge` | `TabBadge` | — | 图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面 |
 | `testID` | `string` | — |  |
 | `onContextMenu` | `(event: ContextMenuEvent) => void` | — | 页签的右键菜单 |
 

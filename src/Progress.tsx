@@ -80,7 +80,7 @@ export type SegmentBarProps = {
 }
 
 /**
- * 分段条（Tessel 的预算条、macOS 存储空间条）：一根条按构成分段，底色缝默认 2pt，下方是图例。
+ * 分段条（macOS 存储空间条）：一根条按构成分段，底色缝默认 2pt，下方是图例。
  * 只读，表示「一个总量由哪几块组成」；单一比例用 RatioBar，任务进度用 Progress。合计为 0 时只画空轨
  */
 export function SegmentBar(props: SegmentBarProps) {

@@ -45,7 +45,7 @@ export function MediaButtonUsage() {
         </MediaButton>
       </View>
       <Text testID="media-usage-opened" class={`${TEXT_SIZE.small} text-muted-foreground`}>
-        {opened() ? `$Opened：${opened()}` : 'Press one to open the preview'}
+        {opened() ? `Opened: ${opened()}` : 'Press one to open the preview'}
       </Text>
     </View>
   )
@@ -94,7 +94,7 @@ export function MediaButtonStrip() {
         {(swatch, i) => (
           <MediaButton
             testID={`media-strip-${i()}`}
-            label={`$Image ${i() + 1}`}
+            label={`Image ${i() + 1}`}
             radius="md"
             width={48}
             height={48}

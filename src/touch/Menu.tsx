@@ -1,9 +1,11 @@
 import { Overlay, Text, View, createMotion, effect, pixelRatio, safeArea, signal, windowSize } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import type { DropdownEntry, DropdownMenuProps } from '../DropdownMenu'
+import { LONG_DETAIL_MIN, longDetail } from '../dropdownFit'
 import { Icon } from '../Icon'
-import { menuItemDisabled, menuItemLabel } from '../menu'
+import { menuItemDisabled, menuItemLabel, menuItemReason } from '../menu'
 import type { MenuEntry } from '../menu'
+import { WithMenuReason } from '../menuRow'
 import { Popover } from '../Popover'
 import { MOTION, Presence } from '../motion'
 import type { Leave } from '../motion'
@@ -78,6 +80,41 @@ export function TouchMenuList(props: { entries: readonly MenuEntry[]; testID?: s
 function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boolean; checkSlot: boolean; inverse: boolean; onDone: () => void; onOpen: () => void }) {
   const destructive = () => props.item.destructive === true
   const disabled = () => menuItemDisabled(props.item)
+  const reason = () => menuItemReason(props.item)
+  /** 菜单留了勾的那一列、这一行又不是可勾选的：外链图标占那一列 */
+  const externalInCheckSlot = () => props.item.external === true && props.checkSlot && props.item.checked === undefined
+  const external = () => <Icon name="external-link" size={18} color={props.inverse ? 'background' : 'muted-foreground'} />
+  const line = () => (
+    <>
+      <If
+        when={props.item.leading}
+        else={
+          <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-4.5 h-4.5" /></If>}>
+            {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : props.inverse ? 'background' : 'foreground'} />}
+          </If>
+        }
+      >
+        {/* 行首内容是装饰（读屏读行名就够），对读屏隐藏，免得在线点的名字与行名重复读两遍 */}
+        <View accessibilityElementsHidden class="w-4.5 h-4.5 items-center justify-center">{props.item.leading}</View>
+      </If>
+      <Text class={`${longDetail(props.item.detail) ? 'grow shrink basis-auto min-w-0' : 'flex-1'} truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive() && !props.inverse, 'text-background': !destructive() && props.inverse, 'text-destructive-text': destructive() }}>
+        {props.item.label}
+      </Text>
+      <If when={props.item.detail}>{(text) => <Text class={`${longDetail(text()) ? 'truncate' : 'shrink-0'} ${TEXT_SIZE.small}`} style={longDetail(text()) ? { flexShrink: 1000, minWidth: LONG_DETAIL_MIN } : undefined} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': props.inverse }}>{text()}</Text>}</If>
+      <If when={props.item.external === true && !externalInCheckSlot()}><View testID="menu-external" class="w-5 h-5 items-center justify-center">{external()}</View></If>
+      <If when={props.checkSlot}>
+        <View class="w-5 h-5 items-center justify-center">
+          <If when={props.item.checked === true}>
+            <Icon name="check" size={18} color="selection-indicator" />
+          </If>
+          <If when={externalInCheckSlot()}><View testID="menu-external">{external()}</View></If>
+        </View>
+      </If>
+      <If when={props.item.submenu}>
+        <Icon name="chevron-right" size={14} color={props.inverse ? 'background' : 'muted-foreground'} />
+      </If>
+    </>
+  )
   return (
     <View
       testID={props.testID}
@@ -91,34 +128,10 @@ function TouchMenuRow(props: { testID?: string; item: MenuEntry; iconSlot: boole
         props.onDone()
         run?.()
       }}
-      class="h-(--menu-item-h) px-3 rounded-(--r-menu-item) flex-row items-center gap-3"
-      classList={{ 'active:bg-menu-current': !disabled() && !props.inverse, 'active:bg-background/15': !disabled() && props.inverse, 'opacity-40': disabled() }}
+      class={`${reason() ? 'min-h-(--menu-item-h) py-2' : 'h-(--menu-item-h)'} px-3 rounded-(--r-menu-item) flex-row items-center gap-3`}
+      classList={{ 'active:bg-menu-current': !disabled() && !props.inverse, 'active:bg-background/15': !disabled() && props.inverse, 'opacity-40': disabled() && !reason() }}
     >
-      <If
-        when={props.item.leading}
-        else={
-          <If when={props.item.icon} else={<If when={props.iconSlot}><View class="w-4.5 h-4.5" /></If>}>
-            {(name) => <Icon name={name()} size={18} color={destructive() ? 'destructive-text' : props.inverse ? 'background' : 'foreground'} />}
-          </If>
-        }
-      >
-        {/* 行首内容是装饰（读屏读行名就够），对读屏隐藏，免得在线点的名字与行名重复读两遍 */}
-        <View accessibilityElementsHidden class="w-4.5 h-4.5 items-center justify-center">{props.item.leading}</View>
-      </If>
-      <Text class={`flex-1 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive() && !props.inverse, 'text-background': !destructive() && props.inverse, 'text-destructive-text': destructive() }}>
-        {props.item.label}
-      </Text>
-      <If when={props.item.detail}>{(text) => <Text class={`shrink-0 ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': props.inverse }}>{text()}</Text>}</If>
-      <If when={props.checkSlot}>
-        <View class="w-5 h-5 items-center justify-center">
-          <If when={props.item.checked === true}>
-            <Icon name="check" size={18} color="selection-indicator" />
-          </If>
-        </View>
-      </If>
-      <If when={props.item.submenu}>
-        <Icon name="chevron-right" size={14} color={props.inverse ? 'background' : 'muted-foreground'} />
-      </If>
+      <WithMenuReason reason={reason()} line={line} lead={props.iconSlot ? 'w-4.5' : undefined} gap="gap-3" inverse={props.inverse} />
     </View>
   )
 }

@@ -6,8 +6,10 @@ import type { UnderlineTabsProps } from '../Tabs'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { TEXT_SIZE } from '../textSize'
+import { TextTabBadge, spokenTab } from '../tabBadge'
 import { hairlineBottom } from './list'
 import { present, slot } from '../slot'
+import { usePressBlock } from '../pressArea'
 
 /**
  * 手机端的下划线页签（antd-mobile Tabs、Vant Tabs、Material tabs 的共同做法）：
@@ -30,12 +32,14 @@ export function TouchTabs<T extends string>(props: UnderlineTabsProps<T>) {
           <Each of={props.items} key={(item) => item.value}>
             {(item) => {
               const selected = () => props.value === item().value
+              const block = usePressBlock(() => item().disabled === true)
               return (
                 <Tab
+                  ref={block}
                   testID={id(item().value)}
                   selected={selected()}
                   disabled={item().disabled}
-                  accessibilityLabel={item().count === undefined ? undefined : `${item().label} ${item().count}`}
+                  accessibilityLabel={spokenTab(item())}
                   onPress={() => {
                     if (!selected()) props.onChange(item().value)
                   }}
@@ -48,6 +52,7 @@ export function TouchTabs<T extends string>(props: UnderlineTabsProps<T>) {
                     {item().label}
                   </Text>
                   <If when={item().count}>{(count) => <Text class={`${TEXT_SIZE.caption} tabular-nums text-muted-foreground`}>{count()}</Text>}</If>
+                  <TextTabBadge badge={item().badge} testID={id(`${item().value}-badge`)} />
                 </Tab>
               )
             }}

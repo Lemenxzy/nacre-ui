@@ -114,7 +114,7 @@ export function ChatTimelineJump() {
           labelTestID="demo-jump-label"
           visible={away()}
           label="回到底部"
-          text={fresh() > 0 ? `${fresh()} $条新消息` : undefined}
+          text={fresh() > 0 ? `${fresh()} 条新消息` : undefined}
           onPress={() => {
             away.set(false)
             fresh.set(0)

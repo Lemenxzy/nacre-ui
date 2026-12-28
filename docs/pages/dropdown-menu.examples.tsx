@@ -46,6 +46,31 @@ export function DropdownMenuEntries() {
   )
 }
 
+export function DropdownMenuReason() {
+  const last = signal('')
+  const name = tx('使用指南', 'User guide', '使い方ガイド', '使用指南')
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="demo-reason-menu"
+        align="start"
+        trigger={(open) => (
+          <Button testID="demo-reason-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            {tx('看板操作', 'Dashboard actions', 'ダッシュボードの操作', '看板操作')}
+          </Button>
+        )}
+        items={() => [
+          { label: tx('推送', 'Push', '配信', '推送'), icon: 'send', disabled: true, disabledReason: tx('没有推送权限', 'You can’t push this dashboard', '配信する権限がありません', '沒有推送權限'), onSelect: () => {} },
+          { label: tx('编辑', 'Edit', '編集', '編輯'), icon: 'pencil', disabled: true, disabledReason: tx('张敏正在编辑，等保存后才能修改', 'Zhang Min is editing. You can edit once it’s saved.', '張敏さんが編集中です。保存されるまで編集できません', '張敏正在編輯，等保存後才能修改'), onSelect: () => {} },
+          { type: 'separator' },
+          { label: name, icon: 'file', external: true, onSelect: () => last.set(name) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('选了：', 'Selected: ', '選択：', '選了：')}${last() || EMPTY_VALUE}`}</Text>
+    </View>
+  )
+}
+
 export function DropdownMenuSubmenu() {
   const preview = signal(true)
   const sort = signal('time')
@@ -193,7 +218,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('在这张卡片上右键', 'Right-click this card', 'このカードを右クリック', '在這張卡片上右鍵')}</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作', 'Last action', '前回の操作', '上次操作')}：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('上次操作：', 'Last action: ', '前回の操作：', '上次操作：')}${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }

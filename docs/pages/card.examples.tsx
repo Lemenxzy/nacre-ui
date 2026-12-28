@@ -1,5 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Button, Card, DisclosureRow, Icon, SectionHeader, Switch, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
+import { Button, Card, DisclosureRow, DropdownMenu, Icon, IconButton, Popover, SectionHeader, Switch, TEXT_SIZE, TOUCH, SeparatedText, joinText, openContextMenu } from 'nacre-ui'
+import type { MenuEntry } from 'nacre-ui'
 import { tx } from '../i18n'
 
 export function CardUsage() {
@@ -108,6 +109,117 @@ export function CardSurfaces() {
       <Card size="xs" tone="success" testID="card-success"><Text class={`${TEXT_SIZE.small} text-success-text`}>{tx('响铃中', 'Ringing', '着信中', '響鈴中')}</Text></Card>
       <Card size="xs" tone="success" surface="secondary"><Text class={`${TEXT_SIZE.small} text-foreground`}>{tx('已连接', 'Connected', '接続中', '已連接')}</Text></Card>
       <Card size="xs" surface="inverse" testID="card-inverse"><Text class={`${TEXT_SIZE.small} text-primary-foreground`}>{tx('强调面', 'Emphasized surface', '強調面', '強調表面')}</Text></Card>
+    </View>
+  )
+}
+
+export function CardPressable() {
+  const last = signal('')
+  const summary = signal(true)
+  const space = tx('售后知识库', 'After-sales', 'アフターサービス', '售後知識庫')
+  const articles = tx('12 篇文章', '12 articles', '記事 12 件', '12 篇文章')
+  const ability = tx('自动小结', 'Auto summary', '自動要約', '自動小結')
+  const create = tx('新建知识库', 'New knowledge base', 'ナレッジベースを新規作成', '新建知識庫')
+  // 右上角的「更多」和右键是同一份菜单
+  const entries = (): MenuEntry[] => [
+    { label: tx('重命名…', 'Rename…', '名前を変更…', '重新命名…'), icon: 'pencil', onSelect: () => last.set(tx('重命名', 'Rename', '名前を変更', '重新命名')) },
+    { label: tx('复制链接', 'Copy link', 'リンクをコピー', '複製連結'), icon: 'copy', onSelect: () => last.set(tx('复制链接', 'Copy link', 'リンクをコピー', '複製連結')) },
+  ]
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <View class="flex-row flex-wrap gap-3">
+        <View class="grow basis-[200px]">
+          <Card
+            testID="card-press"
+            variant="tile"
+            size="sm"
+            height={104}
+            contentClass="justify-between"
+            accessibilityLabel={joinText([space, articles])}
+            onPress={() => last.set(space)}
+            onContextMenu={TOUCH ? undefined : (e) => void openContextMenu(entries(), e.pagePosition)}
+            header={<Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{space}</Text>}
+            actions={<DropdownMenu align="end" items={entries} trigger={(open) => <IconButton testID="card-press-more" icon="more" size="sm" label={tx('更多', 'More', 'その他', '更多')} pressed={open()} />} />}
+          >
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{articles}</Text>
+          </Card>
+        </View>
+        <View class="grow basis-[200px]">
+          <Card
+            testID="card-press-switch"
+            variant="tile"
+            size="sm"
+            height={104}
+            contentClass="justify-between"
+            accessibilityLabel={joinText([ability, summary() ? tx('已开启', 'On', 'オン', '已開啟') : tx('已关闭', 'Off', 'オフ', '已關閉')])}
+            onPress={() => last.set(ability)}
+            header={<Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{ability}</Text>}
+            actions={<Switch accessibilityLabel={ability} checked={summary()} onChange={(value) => summary.set(value)} />}
+          >
+            <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('通话结束后生成', 'Written after each call', '通話終了後に生成', '通話結束後生成')}</Text>
+          </Card>
+        </View>
+        <View class="grow basis-[200px]">
+          <Card testID="card-create" variant="dashed" height={104} gap={6} contentClass="flex-row" accessibilityLabel={create} onPress={() => last.set(create)}>
+            <Icon name="plus" size={16} color="muted-foreground" />
+            <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{create}</Text>
+          </Card>
+        </View>
+      </View>
+      <Text testID="card-press-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{last() ? joinText([tx('刚刚按了', 'Last pressed', '直前の操作', '剛剛按了'), last()]) : tx('按一张卡片试试', 'Press a card', 'カードを押してみてください', '按一張卡片試試')}</Text>
+    </View>
+  )
+}
+
+export function CardPressStates() {
+  const metric = signal('rate')
+  const editing = signal(false)
+  const open = signal(false)
+  const agent = tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')
+  const serving = tx('接待中', 'Serving', '対応中', '接待中')
+  const shift = tx('工作日排班', 'Weekday shift', '平日シフト', '工作日排班')
+  const chat = tx('会话 1024', 'Chat 1024', 'チャット 1024', '會話 1024')
+  const risk = tx('严重：承诺收益', 'Severe: promised returns', '重大：利益の約束', '嚴重：承諾收益')
+  const rate = tx('接通率', 'Answer rate', '応答率', '接通率')
+  const rateNote = tx('接通数除以呼入数', 'Answered over inbound', '応答数 ÷ 着信数', '接通數除以呼入數')
+  const title = (text: string) => <Text class={`truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{text}</Text>
+  const note = (text: string) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{text}</Text>
+  return (
+    <View class="flex-row flex-wrap gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <View class="grow basis-[200px]">
+        <Card testID="card-selected" variant="tile" size="sm" selected={metric() === 'rate'} accessibilityLabel={joinText([rate, rateNote])} onPress={() => metric.set(metric() === 'rate' ? '' : 'rate')}>
+          {title(rate)}
+          {note(rateNote)}
+        </Card>
+      </View>
+      <View class="grow basis-[200px]">
+        <Card testID="card-double" variant="tile" size="sm" accessibilityLabel={shift} onDoublePress={() => editing.set(!editing())}>
+          {title(shift)}
+          {note(editing() ? tx('正在编辑', 'Editing', '編集中', '正在編輯') : TOUCH ? tx('点按编辑', 'Tap to edit', 'タップして編集', '點按編輯') : tx('双击编辑', 'Double-click to edit', 'ダブルクリックで編集', '雙擊編輯'))}
+        </Card>
+      </View>
+      <View class="grow basis-[200px]">
+        <Popover
+          testID="card-popover"
+          accessibilityLabel={tx('今日数据', 'Today', '今日のデータ', '今日數據')}
+          open={open()}
+          onOpenChange={(value) => open.set(value)}
+          trigger={({ open: shown, ref, press }) => (
+            <Card testID="card-trigger" variant="tile" size="sm" accessibilityLabel={joinText([agent, serving])} onPress={press} expanded={shown()} viewRef={ref}>
+              {title(agent)}
+              {note(serving)}
+            </Card>
+          )}
+        >
+          <Text class={`${TEXT_SIZE.body} text-popover-foreground`}>{tx('今天接待 32 人，满意度 96.2%', '32 chats today, 96.2% satisfied', '今日 32 件対応、満足度 96.2%', '今天接待 32 人，滿意度 96.2%')}</Text>
+        </Popover>
+      </View>
+      <View class="grow basis-[200px]">
+        <Card testID="card-border" variant="tile" size="sm" borderTone="destructive" accessibilityLabel={joinText([chat, risk])} onPress={() => metric.set('chat')} selected={metric() === 'chat'}>
+          {title(chat)}
+          {note(risk)}
+        </Card>
+      </View>
     </View>
   )
 }

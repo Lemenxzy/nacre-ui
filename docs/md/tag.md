@@ -137,7 +137,7 @@ export function TagPressable() {
       <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$已定位 ${located()}$ 次`}</Text>
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`已定位 ${located()} 次`}</Text>
     </View>
   )
 }
@@ -188,7 +188,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} />
       </View>
-      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$已选：${picked().join('、') || '无'}`, `$共 ${words().length}$ 个`]} />
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`已选：${picked().join('、') || '无'}`, `共 ${words().length} 个`]} />
     </View>
   )
 }

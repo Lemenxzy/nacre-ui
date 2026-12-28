@@ -137,7 +137,7 @@ export function TagPressable() {
       <Tag testID="tag-press" tone="destructive" label="AI error, No apology" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="Live hits 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? 'Show less' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
-      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`$Located ${located()}$ times`}</Text>
+      <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`Located ${located()} times`}</Text>
     </View>
   )
 }
@@ -188,7 +188,7 @@ export function TagSelectable() {
         </Each>
         <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} />
       </View>
-      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`$Selected: ${picked().join(', ') || 'None'}`, `$${words().length}$ total`]} />
+      <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`Selected: ${picked().join(', ') || 'None'}`, `${words().length} total`]} />
     </View>
   )
 }

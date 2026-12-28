@@ -42,7 +42,7 @@ export function CommandPaletteUsage() {
         viewRef={(node) => (trigger = node)}
         onPress={() => open.set(true)}
       />
-      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-cmdp-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp"
         open={open()}
@@ -74,14 +74,14 @@ export function CommandPaletteLong() {
   const last = signal('')
   const items: CommandPaletteItem[] = Array.from({ length: 18 }, (_, i) => ({
     id: `cmd.${i + 1}`,
-    label: `$命令 ${i + 1}`,
+    label: `命令 ${i + 1}`,
     group: i < 9 ? '常用' : '更多',
     shortcut: i < 9 ? `mod+shift+${i + 1}` : `mod+alt+${i - 8}`,
   }))
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-long-trigger" label="全部命令" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-long"
         open={open()}
@@ -129,7 +129,7 @@ export function CommandPaletteQuery() {
   return (
     <View class="flex-row flex-wrap items-center gap-3">
       <CommandTrigger testID="demo-cmdp-query-trigger" label="搜索会话" onPress={() => open.set(true)} width={200} />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$上次执行：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`上次执行：${last() || EMPTY_VALUE}`}</Text>
       <CommandPalette
         testID="demo-cmdp-query"
         open={open()}
@@ -203,7 +203,7 @@ export function CommandPaletteQuery() {
 | `placeholder` | `string` | — | 搜索框的占位 |
 | `accessibilityLabel` | `string` | — | 读屏对面板（也是对搜索框）的称呼 |
 | `emptyText` | `string` | — | 没有命中时的一句话，默认「没有匹配的结果」 |
-| `width` | `number` | — | 宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框） |
+| `width` | `number` | — | 宽度（pt），默认 620 |
 | `testID` | `string` | — | 面板的 testID（`app.type` 打字落到面板里的搜索框） |
 
 \* 必填

@@ -35,7 +35,7 @@ export type StatStripProps = {
   items: readonly StatFigure[]
   /**
    * `tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段；
-   * `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行）
+   * `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充
    */
   variant?: 'tile' | 'inline'
   /**
@@ -107,7 +107,7 @@ function Figure(props: { item: StatFigure; fill?: boolean }) {
 }
 
 /**
- * 统计横条（Panelo dashboard-pages-11 的「Today in numbers」）：一张卡里一行数字，小标签在上、20 号数字在下、注淡一档。
+ * 统计横条：一张卡里一行数字，小标签在上、20 号数字在下、注淡一档。
  * 放同一口径的几个数（今天的在线时长、小休、挂起）；口径不同的两组用 separated 隔一条竖线；行尾放要处理的那个数或动作。
  * 窄了自动换行。每项是一个读屏元素；给了 onPress 的格子可点（去处理那个数）
  */

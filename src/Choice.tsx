@@ -6,6 +6,7 @@ import { FOCUS_RING, FOCUS_RING_INSET, FOCUS_RING_INVERSE, POINTER, springEase }
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { controlHeight, controlRadius, densityStep, themedGap, themedRadius } from './controlMetrics'
+import { usePressBlock } from './pressArea'
 
 /** 勾选框 + 文字（表单里的一项）；只要框不要字时用 `CheckBox` */
 export function CheckRow(props: {
@@ -21,9 +22,13 @@ export function CheckRow(props: {
   children?: JSX.Element
 }) {
   let row: ViewRef | undefined
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <Checkbox
-      ref={(node) => (row = node)}
+      ref={(node) => {
+        row = node
+        block(node)
+      }}
       testID={props.testID}
       accessibilityLabel={props.label}
       checked={props.checked}
@@ -99,11 +104,13 @@ export function RadioRow(props: {
   class?: string
   children?: JSX.Element
 }) {
+  const block = usePressBlock(() => props.disabled === true)
   // variant 优先，没给时兼容已弃用的 inline
   const inline = () => (props.variant ?? (props.inline ? 'inline' : 'default')) === 'inline'
   const tinted = () => props.selectedTint === true && props.checked && !inline()
   return (
     <Radio
+      ref={block}
       testID={props.testID}
       accessibilityLabel={props.label}
       checked={props.checked}
@@ -136,6 +143,7 @@ export function Switch(props: {
   testID?: string
   class?: string
 }) {
+  const block = usePressBlock(() => props.disabled === true)
   const inverse = () => props.surface === 'inverse'
   // 默认桌面轨道内缩 1pt，手机内缩 2pt。两端位置相差 14 / 22pt，与 checked 位移一致。
   const inset = TOUCH ? 2 : 1
@@ -147,6 +155,7 @@ export function Switch(props: {
   const trackRadius = () => radius() > 0 ? radius() + inset : 0
   return (
     <BaseSwitch
+      ref={block}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       // 焦点环挂在拿焦点的根上（挂在 trackClass 上不生效：轨道不是焦点所在）
@@ -157,7 +166,7 @@ export function Switch(props: {
       checked={props.checked}
       disabled={props.disabled}
       onChange={(event) => props.onChange(event.checked)}
-      // 关态轨道用前景 15% 的浅灰（Panelo 设置页开关）：轮廓由带投影的白滑块交代，不再是一条深灰
+      // 关态轨道用前景 15% 的浅灰：轮廓由带投影的白滑块交代，不再是一条深灰
       // 手机开关照 iOS 26：轨道 64×28（Konsta UI v5 同值），关态 iOS systemFill 浅灰
       trackStyle={{ width: width(), height: height(), padding: inset, borderRadius: trackRadius() }}
       trackClass={`justify-center ${TRANSITION.color} ${inverse() ? 'bg-primary-foreground/45 checked:bg-primary-foreground' : TOUCH ? 'bg-switch-track-off checked:bg-primary-solid' : 'bg-foreground/15 checked:bg-primary'}`}
@@ -182,11 +191,13 @@ export function Slider(props: {
   /** 拖完松手（seek 这类只在结束时做的） */
   onChangeEnd?: (value: number) => void
 }) {
+  const block = usePressBlock(() => props.disabled === true)
   const rail = () => Math.max(2, 4 + densityStep())
   const knob = () => Math.max(12, (TOUCH ? 28 : 14) + 2 * densityStep())
   const one = (value: number | number[]) => (Array.isArray(value) ? value[0] : value)
   return (
     <BaseSlider
+      ref={(slider) => block(slider.node)}
       testID={props.testID}
       accessibilityLabel={props.label}
       // 禁用整体 40%（component-standard §3；原先禁用和可用像素一样，只有读屏知道）

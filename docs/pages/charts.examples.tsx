@@ -118,7 +118,7 @@ export function LineChartCompare() {
           { key: 'last', label: lastWeek, values: LAST_WEEK, tone: 'neutral' },
         ]}
         accessibilityLabel={tx('会话量对比', 'Chats compared', '会話数の比較', '會話量對比')}
-        describe={(i) => `${HOUR_LABELS[i]} ${today} ${CHATS[i]}，${lastWeek} ${LAST_WEEK[i]}`}
+        describe={(i) => `${HOUR_LABELS[i]} ${today} ${CHATS[i]}${tx('，', ', ', '、', '，')}${lastWeek} ${LAST_WEEK[i]}`}
       />
     </View>
   )

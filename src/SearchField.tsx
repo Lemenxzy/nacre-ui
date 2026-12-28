@@ -117,7 +117,7 @@ export function SearchField(props: SearchFieldProps) {
       onPress={TOUCH ? () => input?.focus() : undefined}
       focusable={TOUCH ? false : undefined}
       class={`border flex-row items-center ${TOUCH || props.variant === 'filled' ? 'bg-fill-subtle' : 'bg-field'} ${TRANSITION.field} ${TOUCH ? 'rounded-(--r-pill)' : SIZE[size()]} ${props.class ?? ''}`}
-      // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；桌面静止是发丝边 + 很淡的底（ADR 0027，Panelo 工具条搜索框），手机是无边的井
+      // 输入类控件的焦点（component-standard.md §3）：边换 ring + 2pt 淡光晕；桌面静止是发丝边 + 很淡的底（ADR 0027），手机是无边的井
       classList={{ [TOUCH || props.variant === 'filled' ? 'border-transparent' : 'border-input']: !focused(), 'border-ring ring-2 ring-ring/20': focused() }}
     >
       {props.leading}

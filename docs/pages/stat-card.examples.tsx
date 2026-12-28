@@ -174,3 +174,13 @@ export function StatCardJoinedGroup() {
     </StatCardGroup>
   )
 }
+
+export function StatCardAttention() {
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl bg-plane': !TOUCH }}>
+      <StatCard testID="stat-attention" title={tx('排队人数', 'In queue', '待機人数', '排隊人數')} value="12" attention={tx('超过上限 10 人', 'Over the limit of 10', '上限の 10 人を超過', '超過上限 10 人')} onPress={() => {}} />
+      <StatCard title={tx('在线坐席', 'Online agents', 'オンラインのエージェント', '在線坐席')} value="42" onPress={() => {}} />
+      <StatCard title={tx('满意度', 'Satisfaction', '満足度', '滿意度')} value="96.2%" onPress={() => {}} />
+    </View>
+  )
+}

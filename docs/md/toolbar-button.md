@@ -128,7 +128,7 @@ export function ToolbarButtonEmoji() {
           </ToolbarButton>
         ))}
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() ? `$已插入 ${picked()}` : '点一个表情'}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{picked() ? `已插入 ${picked()}` : '点一个表情'}</Text>
     </View>
   )
 }

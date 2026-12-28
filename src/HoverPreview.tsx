@@ -41,7 +41,7 @@ export function HoverPreview(props: HoverPreviewProps) {
         if (e.reason === 'triggerPress' || (e.reason === 'hover' && mode() === 'explicit')) return
         mode.set(e.open ? 'hover' : 'closed')
       }}
-      // 悬停 450ms 才开（路过不误触），离开 120ms 后关（ADR 0027，Panelo 的悬停卡）
+      // 悬停 450ms 才开（路过不误触），离开 120ms 后关（ADR 0027）
       openDelay={450}
       closeDelay={120}
       placement={side()}

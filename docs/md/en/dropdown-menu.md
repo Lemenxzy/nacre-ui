@@ -29,7 +29,7 @@ export function DropdownMenuUsage() {
           { label: 'Assign', onSelect: () => last.set('Assign') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -69,7 +69,43 @@ export function DropdownMenuEntries() {
           { label: 'Delete chat', icon: 'trash', destructive: true, onSelect: () => last.set('Delete') },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Selected: ${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Selected: ${last() || EMPTY_VALUE}`}</Text>
+    </View>
+  )
+}
+```
+
+### Why an item is disabled, and external links
+
+disabledReason goes on a line under the item name; it wraps, stays at full strength while the name fades, and shows only while the item cannot be chosen. external draws an external-link icon at the end of the row, for items that open a page outside the app; the leading icon stays free for the item, and a shortcut sits to the left of it. Screen readers hear both. MenuContent items have neither field.
+
+Phone: Phones have no hover; the reason is written under the item name there too.
+
+```tsx
+import { signal, Text, View } from 'nsh'
+import { Button, DropdownMenu, TEXT_SIZE, EMPTY_VALUE } from 'nacre-ui'
+
+export function DropdownMenuReason() {
+  const last = signal('')
+  const name = 'User guide'
+  return (
+    <View class="flex-row items-center gap-3">
+      <DropdownMenu
+        testID="demo-reason-menu"
+        align="start"
+        trigger={(open) => (
+          <Button testID="demo-reason-trigger" variant="outline" trailingIcon="chevron-down" expanded={open()} pressed={open()}>
+            Dashboard actions
+          </Button>
+        )}
+        items={() => [
+          { label: 'Push', icon: 'send', disabled: true, disabledReason: 'You can’t push this dashboard', onSelect: () => {} },
+          { label: 'Edit', icon: 'pencil', disabled: true, disabledReason: 'Zhang Min is editing. You can edit once it’s saved.', onSelect: () => {} },
+          { type: 'separator' },
+          { label: name, icon: 'file', external: true, onSelect: () => last.set(name) },
+        ]}
+      />
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Selected: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -113,7 +149,7 @@ export function DropdownMenuSubmenu() {
           { label: 'Group by', disabled: true, submenu: [] },
         ]}
       />
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Sort: ${SORTS.find((option) => option.value === sort())?.label() ?? ''}`}</Text>
     </View>
   )
 }
@@ -178,7 +214,7 @@ export function DropdownMenuLongPress() {
           <Text class={`${TEXT_SIZE.body} text-foreground`}>Long-press this card</Text>
         </View>
       </LongPressMenu>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action: ${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -223,7 +259,7 @@ export function ContextMenuUsage() {
       >
         <Text class={`${TEXT_SIZE.body} text-foreground`}>Right-click this card</Text>
       </View>
-      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last action：${last() || EMPTY_VALUE}`}</Text>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last action: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -328,7 +364,7 @@ export function MenuContentUsage() {
           ]}
         />
       </Popover>
-      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`$Last chosen: ${last() || EMPTY_VALUE}`}</Text>
+      <Text testID="demo-menuc-last" class={`${TEXT_SIZE.small} text-muted-foreground`}>{`Last chosen: ${last() || EMPTY_VALUE}`}</Text>
     </View>
   )
 }
@@ -443,6 +479,7 @@ export function MenuContentValue() {
 **Do**
 
 - Mark dangerous items red (destructive), put them last and add a separator before them
+- Say why an item is disabled in disabledReason, not in the label
 - Set heading explicitly for group titles
 - Put shortcuts in shortcut, not in the label
 - For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point.

@@ -22,7 +22,7 @@ export type SwatchPickerProps<T extends string> = {
 }
 
 /**
- * 一排色点单选（Panelo settings-1「Brand color」、gr8r 设置页 Accent）：20 的圆点、外框 28、间距 8；选中时外框画 2pt 同色环，和圆点之间隔 2pt 底色，
+ * 一排色点单选：20 的圆点、外框 28、间距 8；选中时外框画 2pt 同色环，和圆点之间隔 2pt 底色，
  * 点里一个白勾。名字在悬停提示与读屏名里。方向键在点间走、Tab 只停一次
  */
 export function SwatchPicker<T extends string>(props: SwatchPickerProps<T>) {

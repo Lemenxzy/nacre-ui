@@ -8,10 +8,10 @@ import type { JSX, PressEvent, ViewRef } from 'nsh'
 import type { IconName } from './Icon'
 import { Presence, SPRING, motionRecipe, EASE } from './motion'
 import type { PresenceKind } from './Pill'
-import { MENU_NOTE, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
+import { MENU_NOTE, MENU_ROW, MenuRowBody, hasMenuMark, withReasonRow } from './menuRow'
 import { bindMenuKeys, createMenuStops, focusOnPointer, markMenuStop } from './menuKeys'
 import type { MenuStop, MenuStops } from './menuKeys'
-import { menuItemDisabled, menuItemLabel } from './menu'
+import { menuItemDisabled, menuItemLabel, menuItemReason } from './menu'
 import type { MenuEntry } from './menu'
 import type { Leave } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
@@ -89,6 +89,7 @@ const FOOTER_HEIGHT = 51
 
 /** 行高 32、行区内缩 4（mx-1）；行的样式、标识与勾和 MenuContent 共用（menuRow.tsx） */
 const ROW = `${MENU_ROW} mx-1`
+const REASON_ROW = withReasonRow(ROW)
 
 const FooterStops = context<MenuStops | undefined>(undefined)
 
@@ -147,12 +148,13 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
       onFocus={() => {
         markMenuStop(props.stops, stop)
         // → 打开侧边子菜单并进第一项（WAI-ARIA 菜单）
-        if (cascading()) unbindRight = keymap.bind({ right: () => { if (ref) props.cascade?.show(props.item, ref, true) } })
+        if (cascading()) unbindRight = keymap.bind({ right: () => { if (ref && !off()) props.cascade?.show(props.item, ref, true) } })
       }}
       onBlur={() => { unbindRight?.(); unbindRight = undefined }}
       onMouseMove={() => {
         focusOnPointer(props.stops, stop)
-        props.cascade?.hoverOver(cascading() ? props.item : null, ref)
+        // 置灰的父行和别的行一样：不展开，停在上面会收掉已经开着的子菜单
+        props.cascade?.hoverOver(cascading() && !off() ? props.item : null, ref)
       }}
       accessibilityLabel={menuItemLabel(props.item)}
       accessibilityState={submenu() ? { expanded: expanded(), disabled: off() } : props.item.checked !== undefined ? { checked: props.item.checked, disabled: off() } : { disabled: off() }}
@@ -174,7 +176,7 @@ function Row(props: { item: GrowMenuItem; onClose: () => void; stops: MenuStops;
         props.item.onSelect?.()
         if (!keepOpen) props.onClose()
       }}
-      class={`${ROW} ${props.nested ? 'pl-6' : ''} ${POINTER}`}
+      class={`${menuItemReason(props.item) ? REASON_ROW : ROW} ${props.nested ? 'pl-6' : ''} ${POINTER}`}
     >
       <MenuRowBody item={props.item} markSlot={hasMenuMark(props.item)} checkSlot={props.checkSlot} expanded={submenu() ? (cascading() ? () => false : expanded) : undefined} />
     </View>
@@ -324,9 +326,11 @@ function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef
     if (y === null) return 0
     return Math.max(TOP_CLEARANCE, Math.min(y, windowSize().height - height() - 8))
   }
+  // 原因是一句话，不折行会把面板撑到窗口边：有原因时最宽 320，同 DropdownMenu。没有原因的子菜单仍随内容
+  const capped = () => (props.item.submenu ?? []).some((item) => Boolean(item) && menuItemReason(item as GrowMenuItem) !== undefined)
   return (
     <Overlay onPressOutside={() => props.cascade.dismiss(props.item)} onCancel={() => props.cascade.close(true)} class="absolute" style={{ ...props.side, top: clampedTop(), opacity: top() === null ? 0 : 1 }}>
-      <View testID={props.testID} role="menu" accessibilityLabel={props.item.label} class={`${FLOAT_CLASS} min-w-48`} style={floatStyle()}
+      <View testID={props.testID} role="menu" accessibilityLabel={props.item.label} class={`${FLOAT_CLASS} min-w-48`} classList={{ 'max-w-80': capped() }} style={floatStyle()}
         onLayout={(e) => height.set(e.bounds.size.height)}
         onMouseMove={() => props.cascade.hoverOver(props.item, props.anchor)}>
         <View class="py-1">{rows(props.item.submenu ?? [], props.onClose, props.stops, () => true, { open: () => null, toggle: () => {} })}</View>

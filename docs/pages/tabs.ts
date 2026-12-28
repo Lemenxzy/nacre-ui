@@ -16,6 +16,7 @@ export const doc: ComponentDoc = {
     { fn: 'TabsRail', title: '图标页签', device: 'desktop', description: '在检查器外沿用 variant="rail"。每项 52 × 46pt，用图标和短名辨认面板，悬停显示全称。collapsible 允许再点当前项收起面板，此时 onChange 收到 null，页签栏保留。' },
     { fn: 'TabsRailLayouts', title: '竖排与紧凑横排', device: 'desktop', description: '默认竖排。检查器顶栏使用 orientation="horizontal" 和 size="sm"，28pt 见方的图标项保留悬停提示与读屏全称。指定 overflowLabel 后会占满容器，放不下才收进菜单，优先保留当前项。onItemContextMenu 可为每项添加右键操作。' },
     { fn: 'TabsDocuments', title: '关闭和排列文档页签', device: 'desktop', wide: true, description: 'variant="document" 沿用桌面浏览器的标签栏。首项省略 closeLabel 可固定为首页，宽度随内容变化，窄栏只保留图标。当前页始终可见。传入 onReorder 即可拖动可见文档，松手时回传含首页与溢出项的完整顺序。调用方按此更新 items，保留当前选中项。onClose 只报告目标，调用方负责确认未保存的修改和选择下一页。' },
+    { fn: 'TabsBadge', title: '有事要看的页签', wide: true, description: '给 badge，这一页有事要看或要处理时才给，处理完就不给。文字页签在名称后面亮一个点，给了 count 就显示数字，0 和负数当没有提示。图标页签总是在图标右上角亮一个点。收进「更多」的，点亮在「更多」上，菜单里那一行的行尾写 badge.label。count 是另一回事：它写这一页有多少，不表示有事。', touch: '点和数字跟在名称后面，随页签一起横向滚动。' },
   ],
   keyboard: [
     { keys: 'Tab', action: '整组只停一次：进组落在当前项；再按到「更多」，再按离开' },
@@ -32,6 +33,7 @@ export const doc: ComponentDoc = {
     'TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。',
     '当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。',
     '图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。',
+    'badge.label 写明提示的是什么，读屏跟在页签名后面念（「工单，3 条未读」），图标页签的悬停提示里也有。「更多」念出收起来的哪几项有提示。',
   ],
   dos: ['一个区域只有一排下划线页签，二级视图放进内容区首行（pill 页签、Segmented xs 或下拉）', '项名两到四个字', '在滚动区里吸顶时给根节点一个与面同色的底'],
   donts: ['两排下划线页签叠在一起', '横向滚动放不下的项', '当值选择用（用 Segmented）'],
@@ -42,6 +44,7 @@ export const doc: ComponentDoc = {
     touchSummary: 'Primary navigation between a few large sections of an area: a 44 bar, the current item in the foreground color with a 3 pt brand-colored indicator, others secondary; when they don’t fit, the bar scrolls horizontally and fades at the right edge. Controlled value + onChange.',
     examples: {
       TabsDocuments: { title: 'Close and reorder documents', description: 'Use variant="document" for a desktop browser-style tab strip. Omit closeLabel on the first item to keep a home tab. It fits its label and collapses to its icon in narrow strips. The current document stays visible. Supply onReorder to drag visible documents. On drop it returns the full order, including home and overflow items. Update items in that order and keep the current selection. onClose reports the target. The parent handles unsaved changes and selects the next document.' },
+      TabsBadge: { title: 'Tabs that need attention', description: 'Set badge only while a tab has something to read or handle, and drop it once that is done. Text tabs show a dot after the name, or a number when badge.count is set; 0 and negative numbers count as no badge. Icon tabs always show a dot at the icon’s top right. When a tab moves into More, the dot moves to More and its menu row ends with badge.label. The item’s own count is something else: it says how many there are, not that they need attention.', touch: 'The dot or number follows the name and scrolls with its tab.' },
       TabsUsage: { title: 'Usage', description: 'Place the bar at the top of the area. The bottom divider spans its width. Each label sits 8 pt inside its tab, in addition to any horizontal padding on the bar. On desktop the default sm bar is 40 pt tall and md is 44 pt. Tab labels use body text in both sizes. More uses small text in sm and body text in md.', touch: 'On phones the bar is 44 tall, items have 12 side padding and a full-height tap area, and a hairline runs along the bottom; sm uses 14 pt text, md 16 pt. The indicator is a 3 pt rounded bar in the brand color.' },
       TabsOverflow: { title: 'When tabs don’t fit', description: 'Tabs are packed in order and the rest go into “More ⌄”; a tab chosen from the menu swaps into the last visible place and the one it pushes out goes back into the menu. A width change redistributes them.', touch: 'On phones nothing moves into “More”: the bar scrolls horizontally and fades at the right edge to show there are more items.' },
       TabsPill: { title: 'Pill tabs', description: 'Use variant="pill" on the first row of a content area for second-level views. There is no divider or underline: the current tab gets a soft fill, body color and 500 weight, the others stay muted, and hover shows a lighter fill. Tabs are 24 pt tall with 4 pt between them, and overflow goes into More. Navigation layers: underline for the first level, pill for the second, Segmented inside cards for the third.' },
@@ -64,6 +67,7 @@ export const doc: ComponentDoc = {
       'TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.',
       'The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.',
       'Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and size="sm" tabs show only the icon. A collapsed panel has no selected tab.',
+      'badge.label says what the badge is about. Screen readers say it after the tab name (“Tickets, 3 unread”), and rail tabs show it in the tooltip too. “More” says which of the tabs it holds have a badge.',
     ],
     dos: ['Use a single underline row per area and put second-level views in the first row of the content (pill tabs, Segmented xs or a dropdown)', 'Keep names to a couple of words', 'Give the root a background matching the surface when it sticks in a scroll view'],
     donts: ['Stack two rows of underline tabs', 'Scroll tabs sideways when they don’t fit', 'Use it to pick a value (use Segmented)'],

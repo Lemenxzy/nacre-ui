@@ -8,6 +8,7 @@ import { DURATION, EASE, TRANSITION } from './motionTokens'
 
 import { FOCUS_RING_COMPACT, POINTER } from './motion'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { usePressBlock } from './pressArea'
 
 /** count：跟在名称后的计数（状态分段「待处理 3」），等宽数字，与名称同字号、常规字重；选中时次要色，未选中与名称同色 */
 export type SegmentedOption<T extends string> = { value: T; label: string; count?: string }
@@ -56,6 +57,7 @@ const INNER_RADIUS = {
 type Frame = { x: number; width: number }
 
 export function Segmented<T extends string>(props: SegmentedProps<T>) {
+  const block = usePressBlock(() => props.disabled === true)
   const frames = new Map<T, Frame>()
   const motion = createMotion({ initial: { opacity: 0 } })
   /** 滑块的基准宽：第一次量到的选中项宽，之后各项宽用 scaleX 相对它 */
@@ -204,7 +206,7 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
     // 切内容面板的页签用 Tabs，不用它
     // 整组禁用时整体 40%（轨道、选中块、文字一起淡；原先只淡文字，选中块仍是实白，2026-11-27 组件交互复评）；单项禁用仍各自 40%
     // 手机档轨道撑满父级宽（iOS UISegmentedControl 惯例，各项本就 grow 平分）；桌面按内容宽，fill 时撑满
-    <View class="min-w-0 max-w-full flex-row" classList={{ 'opacity-40': props.disabled === true, 'w-full': fill }}>
+    <View ref={block} class="min-w-0 max-w-full flex-row" classList={{ 'opacity-40': props.disabled === true, 'w-full': fill }}>
     {tabs ? (
     <Tabs
       testID={props.testID}

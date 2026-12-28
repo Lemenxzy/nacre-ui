@@ -29,8 +29,8 @@ export type DescriptionListProps = {
   /**
    * rows（默认）：标签列定宽在左、值在右，一行一项。
    * tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。
-   * 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。
-   * spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）；
+   * 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。
+   * spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）；
    * 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截
    */
   layout?: 'rows' | 'tiles' | 'spread'

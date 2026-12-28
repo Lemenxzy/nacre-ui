@@ -1,6 +1,7 @@
 import { TimeField as NativeTimeField } from 'nsh/base'
 import { FIELD_BOX } from './surface'
 import { TEXT_SIZE } from './textSize'
+import { usePressBlock } from './pressArea'
 
 export type TimeFieldProps = {
   /** 24 小时制 HH:mm */
@@ -13,8 +14,10 @@ export type TimeFieldProps = {
 
 /** 按小时和分钟分段编辑；焦点环包住整框，当前编辑段用淡底和内描边。 */
 export function TimeField(props: TimeFieldProps) {
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <NativeTimeField
+      ref={block}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       value={props.value}

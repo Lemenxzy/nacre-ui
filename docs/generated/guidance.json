@@ -433,6 +433,7 @@
     "zh-CN": {
       "dos": [
         "只表示与 AI 有关的事",
+        "打开对话用图标 ai-chat，其余 AI 入口和来源标记用 ai",
         "同一块区域只让一个图标在动",
         "分不清在思考还是查资料时用 think"
       ],
@@ -449,6 +450,7 @@
     "en": {
       "dos": [
         "Use it only for things related to AI",
+        "Use the ai-chat icon for opening a chat, and ai for every other AI entry and source mark",
         "Keep one moving icon per area",
         "Use think when you can’t tell thinking from searching"
       ],
@@ -1044,7 +1046,8 @@
         "「更多」读作按钮，带展开态；菜单里是被收起的项。",
         "TabPanel 给当前内容页 tabpanel 角色与名称。切走的页及其子控件退出布局和读屏树；需要卸载时由调用方移除对应的 TabPanel。",
         "当前项靠颜色与指示条两种指示，字重不变，切换时别的项不挪动。",
-        "图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。"
+        "图标页签的读屏名和提示均取 label。标准尺寸显示 shortLabel，紧凑尺寸只显示图标。面板收起时没有选中项。",
+        "badge.label 写明提示的是什么，读屏跟在页签名后面念（「工单，3 条未读」），图标页签的悬停提示里也有。「更多」念出收起来的哪几项有提示。"
       ]
     },
     "en": {
@@ -1093,7 +1096,8 @@
         "“More” reads as a button with its expanded state; the menu holds the tabs that didn’t fit.",
         "TabPanel exposes the current content as a named tabpanel. Inactive panels and their descendants leave the layout and accessibility tree. Remove a TabPanel from the page when its content should unmount.",
         "The current tab is shown by color and the indicator; the weight never changes, so other tabs don’t move.",
-        "Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and size=\"sm\" tabs show only the icon. A collapsed panel has no selected tab."
+        "Each rail tab uses label for both its tooltip and accessible name. Standard rail tabs show shortLabel and size=\"sm\" tabs show only the icon. A collapsed panel has no selected tab.",
+        "badge.label says what the badge is about. Screen readers say it after the tab name (“Tickets, 3 unread”), and rail tabs show it in the tooltip too. “More” says which of the tabs it holds have a badge."
       ]
     }
   },
@@ -1873,7 +1877,7 @@
         }
       ],
       "a11y": [
-        "读屏名是「标题 数值」；可点时 role 是 button，selected 报选中态。",
+        "读屏名是「标题 数值」。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。可点时 role 是 button，selected 报选中态。",
         "环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。"
       ]
     },
@@ -1898,7 +1902,7 @@
         }
       ],
       "a11y": [
-        "The accessible name is “title value”; a pressable card has role button, and selected announces the selected state.",
+        "The accessible name is “title value”. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it. A pressable card has role button, and selected announces the selected state.",
         "Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”)."
       ]
     }
@@ -2179,15 +2183,37 @@
         "outline / muted 放在白底上",
         "窄栏、右栏用 size=\"sm\"",
         "区块标题统一用 SectionHeader（卡片内外同一个）",
-        "卡里的小节标题用 SectionHeader size=\"caption\"，不手写 caption 字"
+        "卡里的小节标题用 SectionHeader size=\"caption\"，不手写 caption 字",
+        "整张可按就给 onPress，角上的操作放 actions",
+        "一片可按的卡片一样高：给同一个 height"
       ],
       "donts": [
+        "外面包一层 View 再写 onPress、悬停底色和焦点环",
+        "在可按的卡片里再放一排按钮（只留角上一两个，其余收进「更多」）",
+        "在可按的卡片里自己写 View disabled 当按钮：置灰后按它会打开卡片，用库的按钮",
         "手写 rounded-* bg-card border p-*",
         "tile 直接放在白底上（投影不成立）",
         "卡片套卡片"
       ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "停在可按的卡片上，再按一次到它右上角的操作"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "打开卡片（给了 onDoublePress 的也是）"
+        },
+        {
+          "keys": "Shift+F10",
+          "action": "弹出卡片的右键菜单（有 onContextMenu 时）。网页、Windows、Linux 和 Android 上有，macOS 没有"
+        }
+      ],
       "a11y": [
-        "Card 默认是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。",
+        "不可按的 Card 是静态容器。需要标识分组时可给 accessibilityLabel，组内的按钮和列表行各自负责交互。",
+        "可按的 Card 一定要给 accessibilityLabel，把名称、状态和关键数字连成一句：读屏把它当一个按钮，只念这一句。打开外部页面的写 role=\"link\"。",
+        "只给 onContextMenu、没给 onPress 的卡片，Tab 停不上去：菜单里的操作在 actions 里也要有入口（「更多」），用键盘和读屏的人才够得到。",
+        "disabled 只让内容变淡、不能按，actions 和右键照常；角上的操作也要停用时，给它也传 disabled。",
         "SectionHeader 的标题是读屏标题，层级默认 3（caption 默认 4）；用在栏或页面级的标题时用 level 改成 2 或 1。"
       ]
     },
@@ -2198,15 +2224,37 @@
         "Put outline / muted on a white background",
         "Use size=\"sm\" in narrow columns and the right panel",
         "Use SectionHeader for every section title (the same one inside and outside cards)",
-        "Use SectionHeader size=\"caption\" for sections inside a card instead of hand-writing caption text"
+        "Use SectionHeader size=\"caption\" for sections inside a card instead of hand-writing caption text",
+        "Give the card onPress when all of it is pressable, and put corner actions in actions",
+        "Give pressable cards in a grid the same height"
       ],
       "donts": [
+        "Wrap a card in a View with its own onPress, hover fill and focus ring",
+        "Put a row of buttons inside a pressable card (keep one or two in the corner and the rest under More)",
+        "Write your own View disabled as a button inside a pressable card: pressing it opens the card once it is disabled, so use the library’s button",
         "Hand-write rounded-* bg-card border p-*",
         "Put a tile directly on a white background (the shadow doesn’t work)",
         "Nest cards in cards"
       ],
+      "keyboard": [
+        {
+          "keys": "Tab",
+          "action": "Stop on a pressable card, then on the actions in its corner"
+        },
+        {
+          "keys": "Space / Return",
+          "action": "Open the card (also with onDoublePress)"
+        },
+        {
+          "keys": "Shift+F10",
+          "action": "Open the card’s context menu (with onContextMenu). On the web, Windows, Linux and Android; macOS has no such key"
+        }
+      ],
       "a11y": [
-        "Card is a static container. Give it an accessibilityLabel when the group needs a name. Buttons and rows inside it own their interactions.",
+        "A card without onPress is a static container. Give it an accessibilityLabel when the group needs a name. Buttons and rows inside it own their interactions.",
+        "A pressable card needs an accessibilityLabel that joins the name, status and key number in one phrase: screen readers treat it as one button and read only that. Use role=\"link\" when it opens an external page.",
+        "A card with onContextMenu but no onPress takes no Tab stop: offer the menu’s actions in actions too (a More button), so keyboard and screen reader users can reach them.",
+        "disabled only dims the content and stops the press; actions and the context menu keep working. Pass disabled to the corner control as well when it should stop too.",
         "SectionHeader’s title is a screen reader heading, level 3 by default (4 for caption); pass level for a pane (2) or page (1) title."
       ]
     }
@@ -2336,7 +2384,7 @@
         }
       ],
       "a11y": [
-        "每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label，当前页签读 selected；面板内容读作 tabpanel。",
+        "每个组的页签栏读作 tablist，页签读作 tab，名字是 DockIconTab 的 label（有 badge 时后面接 badge.label），当前页签读 selected；面板内容读作 tabpanel。",
         "分隔条读作可调节（adjustable），名字由 handleAccessibilityLabel 给，写它调整的是什么。",
         "DockTabs 的页签栏读作 tablist，每个条目读作 tab，名字是各面板全称用「 + 」连起来，当前条目读 selected；条目里每枚图标另有自己的读屏名和悬停提示。",
         "拖拽要有菜单入口：拆组、移组这类操作另放进页签右键菜单或工具栏菜单，用 ref 的 splitAt、movePanel 执行。"
@@ -2366,7 +2414,7 @@
         }
       ],
       "a11y": [
-        "Each tab bar is a tablist and each tab a tab named by DockIconTab’s label, the selected one marked selected; panel content is a tabpanel.",
+        "Each tab bar is a tablist and each tab a tab named by DockIconTab’s label (followed by badge.label when it has a badge), the selected one marked selected; panel content is a tabpanel.",
         "A DockTabs bar is a tablist and each entry a tab named by its panels’ full names joined with \" + \", the current one marked selected; each icon in it keeps its own name and tooltip.",
         "Split handles are adjustable elements named by handleAccessibilityLabel: say what they resize.",
         "Give every drag a menu path: put split and move actions in the tab context menu or a toolbar menu and run them with the ref’s splitAt and movePanel."
@@ -2973,6 +3021,7 @@
     "zh-CN": {
       "dos": [
         "危险项标红（destructive）放最后，前面加分隔线",
+        "暂时不能选的项写 disabledReason，不把原因拼进 label",
         "组标题显式写 heading",
         "快捷键写在 shortcut，不拼进 label",
         "自绘菜单行从库入口引入 MENU_CURRENT_ROW，行内文字配 MENU_CURRENT_TEXT"
@@ -3018,6 +3067,7 @@
     "en": {
       "dos": [
         "Mark dangerous items red (destructive), put them last and add a separator before them",
+        "Say why an item is disabled in disabledReason, not in the label",
         "Set heading explicitly for group titles",
         "Put shortcuts in shortcut, not in the label",
         "For a custom menu row, import MENU_CURRENT_ROW and MENU_CURRENT_TEXT from the package entry point."
@@ -3067,7 +3117,8 @@
         "关闭后焦点回到入口（returnFocus）",
         "组标题显式写 heading；长说明（出错原因）也写成 heading，放不下会折行",
         "同一时间只展开一个子菜单（组件已保证）",
-        "连着勾几项的开关项写 keepOpen，选了不收"
+        "连着勾几项的开关项写 keepOpen，选了不收",
+        "暂时不能选的项写 disabledReason，原因在项名下面、放不下折行；打开应用外页面的项给 external"
       ],
       "donts": [
         "用于普通下拉（用 DropdownMenu）",
@@ -3107,7 +3158,8 @@
         "Return focus to the entry point on close (returnFocus)",
         "Set heading explicitly for group titles; longer notes (error reasons) are headings too and wrap",
         "Expand only one submenu at a time (the component enforces this)",
-        "Set keepOpen on toggles people tick several of in a row"
+        "Set keepOpen on toggles people tick several of in a row",
+        "Say why an item is disabled in disabledReason: it goes under the name and wraps. Set external on items that open a page outside the app"
       ],
       "donts": [
         "Use it as a regular dropdown (use DropdownMenu)",

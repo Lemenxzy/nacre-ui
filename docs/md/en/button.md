@@ -184,7 +184,7 @@ export function ButtonLoading() {
 
 ### Disabled
 
-A disabled button takes no hover, so no tooltip shows: say why it is disabled next to it (Dialog’s footerHint).
+A disabled button cannot be pressed and Tab skips it, but its tooltip still shows on hover and can say why. The keyboard and phones never see that tooltip, so when people need the reason to go on, write it next to the button (Dialog’s footerHint).
 
 Phone: A disabled button drops to 40% and ignores taps; explain why next to it.
 

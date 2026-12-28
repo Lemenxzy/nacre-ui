@@ -573,35 +573,35 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "CardVariant",
       "required": false,
-      "doc": "tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。",
-      "default": "'outline'"
+      "default": "'outline'",
+      "doc": "tile 用于 `plane` 上的看板小卡。触控默认圆角 18，带投影，桌面圆角 14，带细描边。 outline 用于同层分组，默认带描边，常规圆角在桌面为 14、触控为 24。 muted 用于说明和空数据框，默认圆角在桌面为 10、触控为 18。 dashed 是「新建」那张卡：虚线框、没有底色，内容居中，圆角和 tile 一样，和其他卡排在一起。"
     },
     {
       "name": "size",
       "type": "CardSize",
       "required": false,
-      "doc": "md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。",
-      "default": "'md'"
+      "default": "'md'",
+      "doc": "md / sm 内边距在桌面为 21 / 13，手机默认 16 / 12。手机 md 可用 m-card-inset 调整。xs 用于密集工具卡，内边距 8 × 4，outline 圆角收小。"
     },
     {
       "name": "tone",
       "type": "'neutral' | 'success'",
       "required": false,
-      "doc": "outline 的描边与底色；success 标出需要关注的状态",
-      "default": "'neutral'"
+      "default": "'neutral'",
+      "doc": "outline 的描边与底色；success 标出需要关注的状态"
     },
     {
       "name": "surface",
       "type": "'default' | 'secondary' | 'inverse'",
       "required": false,
-      "doc": "outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底",
-      "default": "'default'"
+      "default": "'default'",
+      "doc": "outline 默认随语气染底，secondary 用中性底强调描边，inverse 用主色实底"
     },
     {
       "name": "accessibilityLabel",
       "type": "string",
       "required": false,
-      "doc": "给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色"
+      "doc": "给有名称的分组（例如热线）标注读屏名，子控件保留各自的角色。可按的卡片一定要给：名称、状态和关键数字连成一句"
     },
     {
       "name": "gap",
@@ -618,7 +618,26 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "class",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "外框的类。可按的卡片里只写大小和位置（`flex-1`、`w-80`），内容怎么排写 contentClass"
+    },
+    {
+      "name": "contentClass",
+      "type": "string",
+      "required": false,
+      "doc": "内容怎么排，例如 `justify-between`、`flex-row items-center`。不可按的卡片写在 class 里也一样"
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "doc": "固定高：同一排、同一片的卡片一样高。不给就随内容"
+    },
+    {
+      "name": "borderTone",
+      "type": "'success' | 'warning' | 'destructive'",
+      "required": false,
+      "doc": "只换描边的颜色，标出要处理的那张（严重、提醒）；选中时照样画，加上、去掉时内容不挪位置。只靠颜色看不出来，卡片里还要有文字或图标"
     },
     {
       "name": "classList",
@@ -627,10 +646,99 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "随状态切换的类，例如业务高亮 `{ 'bg-selected-tint': lit() }`"
     },
     {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": "整张可按：悬停、按下有底色，Tab 能停，回车和空格执行。内容里放库的控件各管各的，按它们不会触发这里，置灰、加载中也一样； 自己写的 `View disabled` 不在此列（按下会落到卡片上），改用库的控件或放进 actions。 点卡片弹气泡：放进 `Popover` 的 trigger，把它给的 `press` 传进来"
+    },
+    {
+      "name": "onDoublePress",
+      "type": "() => void",
+      "required": false,
+      "doc": "双击才打开的卡片（单击只把焦点移过来），键盘回车照样执行；手机没有双击，点一下就执行。和 onPress 一起给时，单击走 onPress"
+    },
+    {
+      "name": "role",
+      "type": "'button' | 'link'",
+      "required": false,
+      "default": "'button'",
+      "doc": "可按时的角色：button（默认）/ link（打开外部页面）"
+    },
+    {
+      "name": "selected",
+      "type": "boolean",
+      "required": false,
+      "doc": "持久选中（当前打开的那张）：中性选中底，读屏念「已选中」"
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "required": false,
+      "doc": "卡片弹出的内容开着（`Popover` 的 `open()`）：底色停在按下那一档，读屏念「已展开」"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "不能按：内容变淡，不响应按下和 Tab。actions 和右键照常，要一起停用就给 actions 里的控件也传 disabled"
+    },
+    {
+      "name": "onContextMenu",
+      "type": "(e: ContextMenuEvent) => void",
+      "required": false,
+      "doc": "右键：在 `e.pagePosition` 弹菜单，落在 actions 上、卡片不能按时也一样。网页、Windows、Linux、Android 上焦点在卡片时按 Shift+F10 也会来， macOS 没有这个键；只给它、没给 onPress 的卡片 Tab 停不上去。所以菜单里的操作在 actions 里也要有入口（「更多」）"
+    },
+    {
+      "name": "actions",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "右上角的独立操作（「更多」、开关）：和内容的第一行对齐，按它不触发整张卡，读屏和 Tab 里是单独一项。 第一行会被它压住，把第一行写进 header，右边会自动让出位置"
+    },
+    {
+      "name": "actionsInset",
+      "type": "number",
+      "required": false,
+      "doc": "actions 离上边和右边多远。不给时等于卡片的内边距，flush 是 8；flush 时内容自己排内边距，这里给同一个数，操作才和内容对齐"
+    },
+    {
+      "name": "header",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "内容的第一行（名称、状态），右边让出 actions 的宽；没有 actions 时和写在 children 最前面一样"
+    },
+    {
+      "name": "tooltip",
+      "type": "string",
+      "required": false,
+      "doc": "悬停提示：卡片点了会发生什么，或者点不了的原因"
+    },
+    {
+      "name": "onFocus",
+      "type": "() => void",
+      "required": false,
+      "doc": "主按压区拿到 / 失去焦点"
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "required": false
+    },
+    {
+      "name": "onFocusIn",
+      "type": "() => void",
+      "required": false,
+      "doc": "焦点进到卡片里 / 离开卡片：主按压区、内容里的控件、角上的操作都算，在它们之间移动不重复触发"
+    },
+    {
+      "name": "onFocusOut",
+      "type": "() => void",
+      "required": false
+    },
+    {
       "name": "viewRef",
       "type": "(node: ViewRef) => void",
       "required": false,
-      "doc": "拿外框节点：滚动到可见（reveal）、量位置"
+      "doc": "拿外框节点：滚动到可见（reveal）、量位置。可按的卡片给的是主按压区，可以让它获得焦点"
     },
     {
       "name": "onLayout",
@@ -641,7 +749,8 @@ export const API: Record<string, ApiProp[]> = {
     {
       "name": "testID",
       "type": "string",
-      "required": false
+      "required": false,
+      "doc": "可按的卡片给主按压区（按下、读屏、焦点都在它上面），外框是 `${testID}-frame`"
     },
     {
       "name": "children",
@@ -1688,7 +1797,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'elapsed' | 'current' | 'all'",
       "required": false,
       "default": "'elapsed'",
-      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （Panelo dashboard-pages-16 Sprint hours：已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色"
+      "doc": "柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档，没有当前格时全部实色 （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色"
     },
     {
       "name": "class",
@@ -2208,7 +2317,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "width",
       "type": "number",
       "required": false,
-      "doc": "宽度（pt），默认 620（Panelo dashboard-pages-16 的搜索对话框）"
+      "doc": "宽度（pt），默认 620"
     },
     {
       "name": "testID",
@@ -2837,7 +2946,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "layout",
       "type": "'rows' | 'tiles' | 'spread'",
       "required": false,
-      "doc": "rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（Panelo 个人卡的 Member since / Local time）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（Panelo 会话详情的 Status / Source 行）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截",
+      "doc": "rows（默认）：标签列定宽在左、值在右，一行一项。 tiles：两列浅灰小块，标签（11 淡灰）在上、值（13 中等字重）在下，同一行的块等高；`span={2}` 的项占满一行。 用在右栏头部这类「几个关键事实」：比一长串 label / value 行松，扫一眼就找到（如注册时间、当地时间）。 spread：属性行，图标 + 淡灰标签靠左、值（12 中等字重）靠右端，值长时在右侧折行（如会话的状态、来源）； 用在右栏分区里的元信息，标签不用定宽，窄栏里也不会被值挤成两截",
       "default": "'rows'"
     },
     {
@@ -2932,7 +3041,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "footerHint",
       "type": "string",
       "required": false,
-      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里"
+      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里"
     },
     {
       "name": "bodyScroll",
@@ -3022,7 +3131,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "footerHint",
       "type": "string",
       "required": false,
-      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用的按钮不响应悬停，提示出不来，所以写在这里"
+      "doc": "按钮行左侧的一句话（「确认」点不了的原因）：禁用按钮的悬停提示键盘和手机都看不到，所以写在这里"
     },
     {
       "name": "bodyScroll",
@@ -3099,7 +3208,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "count",
       "type": "number",
       "required": false,
-      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色（Panelo 收件箱的 ALL THREADS 后跟圆点和条数）， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
+      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
     },
     {
       "name": "suffix",
@@ -3403,6 +3512,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": true,
       "doc": "所在组正在显示它（`DockTab.active`）"
+    },
+    {
+      "name": "badge",
+      "type": "TabBadge",
+      "required": false,
+      "doc": "图标右上角亮一个点，提示的是什么跟在读屏名和悬停提示后面"
     },
     {
       "name": "testID",
@@ -6180,7 +6295,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trigger",
       "type": "JSX.Element | ((state: PopoverTriggerState) => JSX.Element)",
       "required": true,
-      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger 都有），关闭后焦点才回得去。只调用一次"
+      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次"
     },
     {
       "name": "placement",
@@ -7930,7 +8045,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "rail",
       "type": "boolean",
       "required": false,
-      "doc": "图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029，Panelo dashboard-pages-16）；里面的项、组、坐席入口给 `collapsed`"
+      "doc": "图标栏：宽 64 的一列图标直接坐在窗口底色上，没有展开态——名字在悬停提示里（弹在图标右侧）。 应用的全局导航用它（ADR 0029）；里面的项、组、坐席入口给 `collapsed`"
     },
     {
       "name": "width",
@@ -7942,7 +8057,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "collapsed",
       "type": "boolean",
       "required": false,
-      "doc": "卡内导航栏收成一列图标（宽 48，Panelo sidebars-1）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排"
+      "doc": "卡内导航栏收成一列图标（宽 48）：里面的组与项同样给 `collapsed`，名字淡出、悬停提示里给名字。 收起 / 展开由调用方在改状态前 `animateLayout('spatial')`，侧栏右边的内容跟着让位；导航内容固定为展开宽、不随宽度重排"
     },
     {
       "name": "collapsedAs",
@@ -8074,7 +8189,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下（Panelo dashboard-pages-12）；不给是 12 号的分组小标题"
+      "doc": "给了图标：组标题画成和侧栏项一样的一行（图标 + 名字 + 箭头），子页（SidebarItem nested）挂在图标竖中线上的虚线导轨下；不给是 12 号的分组小标题"
     },
     {
       "name": "collapsed",
@@ -8232,7 +8347,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "nested",
       "type": "boolean",
       "required": false,
-      "doc": "挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心（Panelo dashboard-pages-12）"
+      "doc": "挂在 SidebarGroup（给了 icon 的可折叠组）下面的子页：不画图标，左侧导轨上挂一个圆点，当前页实心"
     },
     {
       "name": "buttonRef",
@@ -8618,7 +8733,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'tile' | 'tray'",
       "required": false,
-      "doc": "`tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile"
+      "doc": "`tile`（默认）：一张平面板，副指标在分隔线下； `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile"
     },
     {
       "name": "title",
@@ -8653,6 +8768,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "值是空占位（--）"
     },
     {
+      "name": "attention",
+      "type": "string",
+      "required": false,
+      "doc": "这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看； 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它"
+    },
+    {
       "name": "note",
       "type": "string",
       "required": false
@@ -8661,7 +8782,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "icon",
       "type": "IconName",
       "required": false,
-      "doc": "标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点）"
+      "doc": "标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点）"
     },
     {
       "name": "viz",
@@ -8707,7 +8828,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "joined",
       "type": "boolean",
       "required": false,
-      "doc": "拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant=\"tray\" 写，进了 joined 的组按格画"
+      "doc": "拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant=\"tray\" 写，进了 joined 的组按格画"
     }
   ],
   "StatStrip": [
@@ -8720,7 +8841,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "variant",
       "type": "'tile' | 'inline'",
       "required": false,
-      "doc": "`tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充（Panelo dashboard-pages-9 的副标题行）"
+      "doc": "`tile`（默认）：一张卡里小标签在上、20 号数字在下，自成一段； `inline`：不套卡、一行「标签 值」，跟在页面标题下面当一句补充"
     },
     {
       "name": "size",
@@ -10292,7 +10413,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "detailClass",
       "type": "string",
       "required": false,
-      "default": "'text-muted-foreground'"
+      "default": "'text-muted-foreground'",
+      "doc": "行尾值的文字颜色类"
     },
     {
       "name": "trailing",
@@ -10310,7 +10432,8 @@ export const API: Record<string, ApiProp[]> = {
       "name": "checkRole",
       "type": "'checkbox' | 'radio'",
       "required": false,
-      "default": "'radio'"
+      "default": "'radio'",
+      "doc": "勾选行的读屏角色"
     },
     {
       "name": "chevron",

@@ -123,16 +123,16 @@ export function DrawerStack() {
               when={sub()}
               else={
                 <View class="flex-1">
-                  <DrawerHeader testID="demo-stack" title="通话详情" closeLabel="关闭" onClose={() => {}} />
+                  <DrawerHeader testID="demo-stack" title={tx('通话详情', 'Call details', '通話詳細', '通話詳情')} closeLabel={tx('关闭', 'Close', '閉じる', '關閉')} onClose={() => {}} />
                   <Button testID="demo-push" size="sm" variant="secondary" class="m-3 self-start" onPress={() => sub.set(true)}>
-                    打开客诉工单
+                    {tx('打开客诉工单', 'Open complaint ticket', '苦情チケットを開く', '打開客訴工單')}
                   </Button>
                 </View>
               }
             >
               <View class="flex-1">
-                <DrawerHeader testID="demo-stack" title="客诉工单" back={{ label: '返回 通话详情', onPress: () => sub.set(false) }} closeLabel="关闭" onClose={() => sub.set(false)} />
-                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>第 2 层盖住第 1 层，同宽</Text>
+                <DrawerHeader testID="demo-stack" title={tx('客诉工单', 'Complaint ticket', '苦情チケット', '客訴工單')} back={{ label: tx('返回 通话详情', 'Back to Call details', '通話詳細に戻る', '返回 通話詳情'), onPress: () => sub.set(false) }} closeLabel={tx('关闭', 'Close', '閉じる', '關閉')} onClose={() => sub.set(false)} />
+                <Text class={`p-3 ${TEXT_SIZE.body} text-muted-foreground`}>{tx('第 2 层盖住第 1 层，同宽', 'The second level covers the first at the same width', '2 層目が同じ幅で 1 層目を覆う', '第 2 層蓋住第 1 層，同寬')}</Text>
               </View>
             </If>
           </Drawer>

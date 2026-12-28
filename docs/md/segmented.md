@@ -76,7 +76,7 @@ export function SegmentedSizes() {
   return (
     <View class="gap-2">
       {(['xs', 'sm', 'md'] as const).map((size) => (
-        <Segmented size={size} accessibilityLabel={`$会话 ${size}`} value={tab()} onChange={(value) => tab.set(value)} options={sessionTabs()} />
+        <Segmented size={size} accessibilityLabel={`会话 ${size}`} value={tab()} onChange={(value) => tab.set(value)} options={sessionTabs()} />
       ))}
     </View>
   )

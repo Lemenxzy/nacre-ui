@@ -2,11 +2,12 @@ import { Text, View, cleanup, context, effect, signal, token, untracked } from '
 import { marketColors } from './marketColors'
 import { Divider } from './Divider'
 import { HelpTip, estimateTextWidth, textTooltip } from './HelpTip'
+import { IconTip } from './iconTip'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import type { JSX } from 'nsh'
 import { Skeleton } from './Skeleton'
-import { uiText } from '../text'
+import { joinText, uiText } from '../text'
 import { EMPTY_VALUE } from './format'
 import { FOCUS_RING, POINTER } from './motion'
 import { densityStep, themedGap, themedRadius, tileRadius } from './controlMetrics'
@@ -17,7 +18,7 @@ import { touchCardPadding, touchTextStyle } from './touch/page'
 import { present, slot } from './slot'
 
 /**
- * 环比：label 由调用方格式化（「较昨日 +5.0%」），也是读屏全文；trend 是数字的方向，tone 是好坏（越低越好的指标由调用方反过来），给了才上色，同网页版 colored。
+ * 环比：label 由调用方格式化（「较昨日 +5.0%」），也是读屏全文；trend 是数字的方向，tone 是好坏（越低越好的指标由调用方反过来），给了才上色，同网页版。
  * 托盘式（variant="tray"）把变化拆成两段：胶囊里只放 change（「+5.0%」），后面淡一档跟 caption（「较昨日」）；不给 change 时胶囊放整句 label
  */
 /**
@@ -60,7 +61,7 @@ export type StatExtra = {
 export type StatCardProps = {
   /**
    * `tile`（默认）：一张平面板，副指标在分隔线下；
-   * `tray`：托盘式（Panelo stats-1、dashboard-pages-3）：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile
+   * `tray`：托盘式：凸起的内卡放标题、大数与环比胶囊，下沉的托盘放副指标，主次靠面的高低分开。只在桌面，手机按 tile
    */
   variant?: 'tile' | 'tray'
   title: string
@@ -71,8 +72,14 @@ export type StatCardProps = {
   extra?: StatExtra[]
   /** 值是空占位（--） */
   muted?: boolean
+  /**
+   * 这个数需要注意时给一句原因（「超过上限 10 个」）：标题前出警示图标，卡片描边换成提醒色。指针停在图标上看原因，手机点图标看；
+   * 键盘走到可点的卡上时原因自己弹出，读屏跟在标题后面念。不可点的卡，图标自己能停 Tab，原因由它念。
+   * 拼在一起的托盘格没有自己的描边，只出图标；好坏变化用 delta，不用它
+   */
+  attention?: string
   note?: string
-  /** 标题前的着色小图标块（看板指标卡；照参考稿：图标给每张卡一个视觉锚点） */
+  /** 标题前的着色小图标块（看板指标卡：图标给每张卡一个视觉锚点） */
   icon?: IconName
   /** 迷你图（如 Sparkline）：平面卡放右上、有它时不画趋势方块；托盘格放在数字右边、底边对齐 */
   viz?: JSX.Element
@@ -81,6 +88,9 @@ export type StatCardProps = {
   onPress?: () => void
   testID?: string
 }
+
+/** 需要注意的原因不在这里：不可点的卡由图标自己念，可点的卡是一个按钮，跟在标题后面一起念 */
+const spokenName = (props: StatCardProps) => `${props.title} ${props.value ?? ''}`.trimEnd()
 
 // 绘制与估宽共用间距，切换主题后副指标和迷你图按当前可用宽度重新取舍。
 const labelGap = () => themedGap(4, 2)
@@ -91,9 +101,12 @@ const iconBox = (radius: number) => {
   return { width: size, height: size, borderRadius: themedRadius(radius) }
 }
 
-function StatLabel(props: { label: string; help?: string; testID?: string }) {
+function StatLabel(props: { label: string; help?: string; attention?: string; testID?: string; host?: () => boolean }) {
   return (
     <View class="flex-row items-center shrink min-w-0" style={{ gap: labelGap() }}>
+      <If when={props.attention}>
+        {(reason) => <IconTip text={reason()} icon="warning" size={14} color="warning-text" placement="top" testID={props.testID ? `${props.testID}-attention` : undefined} host={props.host} />}
+      </If>
       <Text style={touchTextStyle('supporting')} class={`shrink truncate ${TEXT_SIZE.small} text-muted-foreground`}>{props.label}</Text>
       <If when={props.help}>{(help) => <HelpTip text={help()} testID={props.testID ? `${props.testID}-help` : undefined} />}</If>
     </View>
@@ -165,7 +178,7 @@ export type StatCardGroupProps = {
   class?: string
   testID?: string
   /**
-   * 拼接式（Tessel、Linear Insights 的指标条）：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。
+   * 拼接式：一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的发丝横线下。
    * 比一排托盘卡轻一层（没有托盘、没有内卡），适合页面上主区的第一行指标。卡用 variant="tray" 写，进了 joined 的组按格画
    */
   joined?: boolean
@@ -266,7 +279,7 @@ function TrayHead(props: { card: StatCardProps; onValueWidth?: (width: number) =
   const p = props.card
   return (
     <View class="flex-1 min-w-0">
-      <StatLabel label={p.title} help={p.help} testID={p.testID} />
+      <StatLabel label={p.title} help={p.help} attention={p.attention} testID={p.testID} />
       <View class="items-start mt-1.5" style={{ gap: labelGap() }}>
         <If when={p.value !== undefined} else={<Skeleton class="h-10 w-16" />}>
           <Text
@@ -332,7 +345,7 @@ function TrayStatCard(props: StatCardProps) {
     const padX = () => inset() + TRAY_INSET
     return (
       // 拼接格：每格画左边发丝线、往左挪 1pt 压在前一格右缘上，第一格那根被面板裁掉（StatGroupRow）
-      <View testID={props.testID} accessibilityLabel={`${props.title} ${props.value ?? ''}`} class="flex-1 min-w-0 -ml-px border-l border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
+      <View testID={props.testID} accessibilityLabel={spokenName(props)} class="flex-1 min-w-0 -ml-px border-l border-border" onLayout={(e) => width.set(e.bounds.size.width)}>
         {/* 上半各格取最高的那格：横线在各格同一高度连成一条（某格环比折行时也不错位） */}
         <View class="pt-3.5 pb-4" style={{ paddingHorizontal: padX(), minHeight: group.topHeight() || undefined }}>
           <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => { top.set(e.bounds.size.height + 30); fit.inner.set(e.bounds.size.width) }}>
@@ -357,7 +370,7 @@ function TrayStatCard(props: StatCardProps) {
     )
   }
   return (
-    <View testID={props.testID} accessibilityLabel={`${props.title} ${props.value ?? ''}`} class="flex-1 min-w-0 bg-muted/60 p-1" style={{ borderRadius: themedRadius(14) }} onLayout={(e) => width.set(e.bounds.size.width)}>
+    <View testID={props.testID} accessibilityLabel={spokenName(props)} class="flex-1 min-w-0 bg-muted/60 p-1" style={{ borderRadius: themedRadius(14), ...(props.attention ? { boxShadow: `0 0 0 1px ${token('warning') as string}` } : {}) }} onLayout={(e) => width.set(e.bounds.size.width)}>
       <View class={`${TILE_SURFACE} pt-3.5 pb-4`} style={{ ...tileStyle(), borderRadius: themedRadius(10), paddingHorizontal: inset() }}>
         <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => fit.inner.set(e.bounds.size.width)}>
           <TrayHead card={props} onValueWidth={(w) => fit.valueWidth.set(w)} />
@@ -376,7 +389,9 @@ function TrayStatCard(props: StatCardProps) {
   )
 }
 
-/** 指标卡（照网页版 metric-card）：标题 12 + 数字 34 tabular，右上趋势方块，副指标在分隔线下；内边 21；小卡的面（ADR 0009）；可点时悬停加淡描边、按下描边再深一档（不缩放），当前项 1pt foreground 描边 */
+const borderOf = (name: 'foreground' | 'warning' | undefined) => (name ? { borderColor: token(name) as string } : {})
+
+/** 指标卡（照网页版）：标题 12 + 数字 34 tabular，右上趋势方块，副指标在分隔线下；内边 21；小卡的面（ADR 0009）；可点时悬停加淡描边、按下描边再深一档（不缩放），当前项 1pt foreground 描边 */
 export function StatCard(props: StatCardProps) {
   if (!TOUCH && props.variant === 'tray') return TrayStatCard(props)
   const viz = slot(() => props.viz)
@@ -384,18 +399,30 @@ export function StatCard(props: StatCardProps) {
   const group = TOUCH ? StatGroup() : undefined
   const self = {}
   if (group) cleanup(() => group.reportTop(self, undefined))
-  // 桌面变差不标红（Panelo：变差是灰的，只有变好上色）；手机保留红色，和右上的趋势方块一致
+  // 桌面变差不标红（变差用灰，只有变好上色）；手机保留红色，和右上的趋势方块一致
   const toneClass = () => {
     const ink = deltaInk(props.delta?.tone)
     return { 'text-success-text': ink === 'success', 'text-destructive-text': ink === 'destructive', 'text-muted-foreground': ink === 'muted' }
   }
+  /** 可点的卡用键盘拿到焦点：需要注意的原因跟着弹出。鼠标按下也会拿到焦点，那一次不算 */
+  const keyboardFocus = signal(false)
+  let pointer = false
+  /** 描边的颜色：选中最先，其次需要注意；都不是就用卡面自己的 */
+  const edge = () => (props.selected === true ? 'foreground' : props.attention ? 'warning' : undefined)
   return (
     <View
       role={props.onPress ? 'button' : undefined}
       testID={props.testID}
-      accessibilityLabel={`${props.title} ${props.value ?? ''}`}
+      accessibilityLabel={props.onPress && props.attention ? joinText([props.title, props.attention, props.value]) : spokenName(props)}
       accessibilityState={{ selected: props.selected === true }}
       onPress={props.onPress ? () => props.onPress?.() : undefined}
+      onPressDown={props.onPress ? () => {
+        pointer = true
+        keyboardFocus.set(false)
+      } : undefined}
+      onPressUp={props.onPress ? () => { pointer = false } : undefined}
+      onFocus={props.onPress ? () => keyboardFocus.set(!pointer) : undefined}
+      onBlur={props.onPress ? () => keyboardFocus.set(false) : undefined}
       // 手机上指标卡多半竖排：flex-1 在竖排里把高度基准压到 0，副指标被截（2026-11-27 手机组件评审）；改成按内容撑高、横排时仍平分多出的宽
       class={`${TOUCH ? 'grow shrink-0 basis-auto p-4' : 'flex-1 p-(--space-section)'} min-w-0 ${TILE_CLASS} ${TRANSITION.color} ${props.onPress ? POINTER : ''}`}
       classList={{
@@ -406,13 +433,13 @@ export function StatCard(props: StatCardProps) {
       }}
       // 悬停 / 按下的描边也走内联状态样式：类名 hover:border-* 排在 TILE_CLASS 的 dark:border-foreground/10 之后不生效，深色悬停看不出（2026-11-26 组件交互评审）。
       // 由浅到深：静止透明（深色 10%）→ 悬停 text-tertiary → 按下 control-border → 选中 foreground
-      hoverStyle={props.onPress && props.selected !== true ? { borderColor: token('text-tertiary') as string } : undefined}
-      activeStyle={props.onPress && props.selected !== true ? { borderColor: token('control-border') as string } : undefined}
+      hoverStyle={props.onPress && props.selected !== true ? { borderColor: token(props.attention ? 'warning-text' : 'text-tertiary') as string } : undefined}
+      activeStyle={props.onPress && props.selected !== true ? { borderColor: token(props.attention ? 'warning-text' : 'control-border') as string } : undefined}
       // 选中边写进内联样式：tileStyle 的深色内联描边会盖掉 border-foreground 类（评分系列 B 第五轮：深色下选中看不出来）
-      style={{ ...tileStyle(), ...touchCardPadding(), borderRadius: tileRadius(), ...(props.selected === true ? { borderColor: token('foreground') as string } : {}) }}
+      style={{ ...tileStyle(), ...touchCardPadding(), borderRadius: tileRadius(), ...borderOf(edge()) }}
       // 焦点环和描边之间留 2pt 底色间隙：选中卡聚焦时选中描边仍在、焦点环在外圈，两者同时看得出（原先焦点阴影盖掉了选中描边，2026-11-27 组件交互复评）
       focusVisibleStyle={props.onPress ? {
-        ...(props.selected === true ? { borderColor: token('foreground') as string } : {}),
+        ...borderOf(edge()),
         boxShadow: [`0 0 0 2px ${token('background') as string}`, `0 0 0 3.5px ${token('ring') as string}`, tileStyle().boxShadow].filter((v) => v && v !== 'none').join(', '),
       } : undefined}
     >
@@ -434,7 +461,7 @@ export function StatCard(props: StatCardProps) {
               </View>
             )}
           </If>
-          <StatLabel label={props.title} help={props.help} testID={props.testID} />
+          <StatLabel label={props.title} help={props.help} attention={props.attention} testID={props.testID} host={props.onPress ? keyboardFocus : undefined} />
         </View>
         <If when={present(viz())}>{viz() as JSX.Element}</If>
         {/* 趋势图标块只在手机上补位；桌面平面板只留环比文字（ADR 0028：不放装饰性图标块） */}
@@ -460,7 +487,7 @@ export function StatCard(props: StatCardProps) {
         <If when={props.delta}>
           {(delta) => (
             <View class="flex-row items-center" style={{ gap: labelGap() }}>
-              {/* 桌面：环比是贴着数字的箭头 + 变化（Panelo dashboard-pages-16 的变化列）：变好绿色、变差与没有好坏都是淡一档的灰，
+              {/* 桌面：环比是贴着数字的箭头 + 变化：变好绿色、变差与没有好坏都是淡一档的灰，
                   不用红色吓人，也不再套灰胶囊（2026-12-02 看板改版）。手机上方向由右上的趋势方块表达 */}
               <If when={!TOUCH || props.icon}>
                 <View testID={props.testID ? `${props.testID}-trend` : undefined}>

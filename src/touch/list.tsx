@@ -1,9 +1,11 @@
 import { Image, Text, View, pixelRatio, signal, token } from 'nsh'
-import type { JSX } from 'nsh'
+import type { JSX, ViewRef } from 'nsh'
 import { Icon } from '../Icon'
 import { CheckMark } from '../Checkbox'
 import { FOCUS_RING_INSET } from '../motion'
 import { TRANSITION } from '../motionTokens'
+import { PressAreaContext, createPressArea, usePressBlock } from '../pressArea'
+import type { PressArea } from '../pressArea'
 import { present, slot } from '../slot'
 import { touchContentInset, touchPageValue, touchPressOverlay, touchTextStyle } from './page'
 import { TouchSheetSurface } from './sheetSurface'
@@ -87,11 +89,19 @@ export type TouchRowProps = {
   leading?: JSX.Element
   /** 行尾的说明文字（当前值、接待量），灰字；与标题同字号（iOS 设置页惯例，同 TouchValueRow 的值） */
   detail?: string
+  /**
+   * 行尾值的文字颜色类
+   * @default 'text-muted-foreground'
+   */
   detailClass?: string
   /** 行尾自定义内容（开关） */
   trailing?: JSX.Element
   /** 选中项右侧打勾；默认单选，复选行传 checkRole="checkbox" */
   checked?: boolean
+  /**
+   * 勾选行的读屏角色
+   * @default 'radio'
+   */
   checkRole?: 'checkbox' | 'radio'
   /** 进入下一级：右侧箭头 */
   chevron?: boolean
@@ -117,6 +127,14 @@ export type TouchRowProps = {
 
 /** 分组行最少 52pt（iOS 26 设置页），长标题和说明换行；分隔线只出现在相邻两行之间，两端各缩一个组内边距。 */
 export function TouchRow(props: TouchRowProps) {
+  // 行里置灰的控件登记到 area，按它们不执行整行（pressArea.ts）。插槽在 TouchRowBody 里取，取的时候才在 Provider 之下
+  const area = createPressArea()
+  // 自己置灰、又放在可按的卡片里：登记给外面那层，要在 Provider 之上取
+  const block = usePressBlock(() => props.disabled === true)
+  return <PressAreaContext.Provider value={area}><TouchRowBody {...props} area={area} block={block} /></PressAreaContext.Provider>
+}
+
+function TouchRowBody(props: TouchRowProps & { area: PressArea; block: (node: ViewRef) => void }) {
   // content 是 getter，条件渲染给的又是取值函数：缓存取到底的值，判断、渲染、读屏名用同一份，子树只建一次
   const sheet = TouchSheetSurface()
   const content = slot(() => props.content)
@@ -126,7 +144,7 @@ export function TouchRow(props: TouchRowProps) {
   // 有说明时行首对齐标题那一行
   const leadingTop = () => !!props.description && !hasContent()
   const pressable = () => !!props.onPress
-  const active = () => pressable() && !props.disabled
+  const active = () => pressable() && !props.disabled && !props.area.dead()
   const hasRole = () => pressable() || props.checked !== undefined
   // 分隔线从文字起点画起（iOS 设置页：有行首图标时线让过图标）。量文字列在行里的 x，外层左缩这么多、里层伸回来；
   // 分隔线交给外层（touchSeparator 左缩一个组内边距）时按同一个值伸回
@@ -138,6 +156,7 @@ export function TouchRow(props: TouchRowProps) {
   const inset = () => selfLine() ? contentInset() + (props.leading ? textOffset() : 0) : contentInset()
   const cell = (
       <View
+        ref={(node) => props.block(node)}
         style={{ paddingHorizontal: contentInset(), marginLeft: sheet && selfLine() ? 0 : -inset(), marginRight: sheet && selfLine() ? 0 : -contentInset(), minHeight: TOUCH_ROW_MIN_H }}
         role={props.checked !== undefined ? props.checkRole ?? 'radio' : pressable() ? 'button' : undefined}
         testID={props.testID}
@@ -149,7 +168,8 @@ export function TouchRow(props: TouchRowProps) {
         accessibilityValue={hasRole() && props.detail ? { text: props.detail } : undefined}
         accessibilityState={hasRole() ? { checked: props.checked, disabled: !!props.disabled } : undefined}
         disabled={props.disabled}
-        onPress={props.onPress}
+        onPressDown={pressable() ? (e) => props.area.down(e) : undefined}
+        onPress={pressable() ? () => props.area.press(() => props.onPress?.()) : undefined}
         onLongPress={props.onLongPress}
         class={`relative flex-row items-center gap-3 ${FOCUS_RING_INSET} ${TRANSITION.state}`}
         classList={{
@@ -160,7 +180,7 @@ export function TouchRow(props: TouchRowProps) {
           'group-active:bg-highlight': !touchPressOverlay() && !!props.pressedByParent && !props.disabled,
         }}
       >
-        <If when={touchPressOverlay() && (pressable() || props.pressedByParent) && !props.disabled}>
+        <If when={touchPressOverlay() && (active() || props.pressedByParent) && !props.disabled}>
           <View accessible={false} class="absolute inset-0 pointer-events-none group-active:bg-touch-press" />
         </If>
         {/* 选中只靠行尾打勾、不铺底色（iOS 设置页惯例）：底色叠在一组卡片里像按下没松开 */}

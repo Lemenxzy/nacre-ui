@@ -1,25 +1,44 @@
 import { Text, View } from 'nsh'
+import type { JSX } from 'nsh'
 import { Icon } from './Icon'
 import { PresenceDot } from './Pill'
 import type { GrowMenuMark } from './GrowMenu'
+import { menuItemReason } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { POINTER } from './motion'
 
 /** 行首标识与勾选、危险态：GrowMenu 与 MenuContent 的项都满足 */
-type MarkedItem = GrowMenuMark & { label?: string; checked?: boolean; destructive?: boolean; detail?: string; shortcut?: string }
+type MarkedItem = GrowMenuMark & {
+  label?: string
+  checked?: boolean
+  destructive?: boolean
+  detail?: string
+  shortcut?: string
+  external?: boolean
+  disabled?: boolean
+  disabledReason?: string
+  onSelect?: () => void
+  submenu?: unknown
+}
+
+/** 不能选的行整行变淡；写了原因的行只让名称那一行变淡，原因照常（WithMenuReason） */
+const FADED_ROW = 'disabled:opacity-40'
 
 /** 用指针操作的菜单行（menuReveal.ts）：只画指针停着的那行，焦点可能还在第一行上、不画 */
-export const MENU_PLAIN_ROW = `group hover:bg-menu-current active:bg-menu-current disabled:opacity-40 ${POINTER}`
+export const MENU_PLAIN_ROW = `group hover:bg-menu-current active:bg-menu-current ${FADED_ROW} ${POINTER}`
 
 /**
  * 指针与方向键共用一行淡品牌底（menu-current），只有底色、不加描边或内环：复合控件（菜单、列表框、命令面板、级联）里
  * 当前项就是焦点指示，同 macOS 菜单与 shadcn Command 的 `data-selected` 底（component-standard §15 D1）。
  * 只用 focus:，方向键移走后指针停留的旧行不会再亮。
  */
-export const MENU_CURRENT_ROW = `group focus:bg-menu-current active:bg-menu-current disabled:opacity-40 ${POINTER}`
+export const MENU_CURRENT_ROW = `group focus:bg-menu-current active:bg-menu-current ${FADED_ROW} ${POINTER}`
 
 /** 在自定义菜单行中使用当前行的正文色。 */
 export const MENU_CURRENT_TEXT = 'group-focus:text-menu-current-foreground group-active:text-menu-current-foreground'
+
+/** 把一行的样式换成「写了原因」的：高度随内容，整行不变淡 */
+export const withReasonRow = (row: string): string => row.replace('h-(--menu-item-h)', 'min-h-(--menu-item-h) py-1.5').replace('min-h-11', 'min-h-11 py-2').replace(FADED_ROW, '')
 
 /**
  * 自绘菜单（GrowMenu、MenuContent）的行：高 32、13pt 文字；当前行配方见 MENU_CURRENT_ROW。与 DropdownMenu 的行同尺寸
@@ -31,6 +50,33 @@ export const MENU_HEADING = `h-7 ${TOUCH ? 'px-3' : 'px-2'} leading-7 truncate $
 
 /** GrowMenu 的组标题：一行时与 MENU_HEADING 同高，放不下折行（出错原因与处理说明） */
 export const MENU_NOTE = `min-h-7 px-2 py-1.5 leading-4 ${TEXT_SIZE.small} text-muted-foreground`
+
+/**
+ * 一行菜单的内容，不能选又写了原因时在下面多一行原因：和名称左对齐，不变淡，折行不截断（手机上没有悬停，截断了就看不到全文）。
+ * `line` 是原来那一行的内容，图标、行尾都跟着名称这一行，不落到几行原因的中间；没有原因就原样画。
+ * `lead` 是名称前面那一格的宽，没有就不给；`gap` 和行里各部分的间距一样
+ */
+export function WithMenuReason(props: { reason?: string; line: () => JSX.Element; lead?: string; gap?: string; inverse?: boolean }) {
+  const gap = () => props.gap ?? 'gap-2'
+  return (
+    <If when={props.reason} else={props.line()}>
+      {(reason) => (
+        <View class="flex-1 min-w-0">
+          <View class={`flex-row items-center opacity-40 ${gap()}`}>{props.line()}</View>
+          <View class={`flex-row ${gap()}`}>
+            <If when={props.lead}>{(width) => <View class={width()} />}</If>
+            <Text class={`flex-1 min-w-0 ${TEXT_SIZE.small}`} classList={{ 'text-muted-foreground': !props.inverse, 'text-background/60': !!props.inverse }}>{reason()}</Text>
+          </View>
+        </View>
+      )}
+    </If>
+  )
+}
+
+/** 行尾的外链图标，占和勾同宽的位。行尾的顺序是说明、快捷键、外链、勾或子菜单箭头；自己没有勾和箭头的行，它和别的行的勾同一右缘 */
+export function MenuExternal() {
+  return <View testID="menu-external" class="w-4 h-4 items-center justify-center"><Icon name="external-link" size={14} color="muted-foreground" /></View>
+}
 
 /** 菜单行文字前的标识；标题栏外观菜单等自绘菜单与账号菜单共用，两处的图标、色点、勾选色一致 */
 export function MenuMark(props: { item: MarkedItem }) {
@@ -57,7 +103,7 @@ export function MenuMark(props: { item: MarkedItem }) {
 export const hasMenuMark = (item: GrowMenuMark) => item.presence !== undefined || item.icon !== undefined || item.swatch !== undefined || item.mark !== undefined
 
 /**
- * 行的内容：标识、文字、快捷键、行尾（勾 / 子菜单箭头）。
+ * 行的内容：标识、文字、说明、快捷键、外链图标、行尾（勾 / 子菜单箭头）。
  * `markSlot` 留标识位（菜单里任一项有标识时，没标识的行也留同宽的位，文字起始线对齐）；
  * `checkSlot` 留行尾勾选列（任一项可勾选时，可勾选但没勾的行也留位）；不可勾选的行不留，快捷键、箭头贴右缘，与勾同一右缘（2026-12-17 用户：「拨号…」的快捷键没右对齐）；
  * `expanded` 给了就是子菜单行：行尾换成展开 / 收起箭头（GrowMenu），父行 `checked` 时箭头前也画勾
@@ -73,7 +119,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       </View>
     </If>
   )
-  return (
+  const line = () => (
     <>
       <If when={props.markSlot}><MenuMark item={props.item} /></If>
       <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body}`} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
@@ -81,6 +127,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       </Text>
       <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
       <If when={!TOUCH && props.item.shortcut}>{(keys) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{keys()}</Text>}</If>
+      <If when={props.item.external === true}><MenuExternal /></If>
       <If when={props.expanded} else={check}>
         {(expanded) => (
           <View class="flex-row items-center gap-2">
@@ -92,4 +139,5 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
       </If>
     </>
   )
+  return <WithMenuReason reason={menuItemReason(props.item)} line={line} lead={props.markSlot ? 'w-4' : undefined} />
 }

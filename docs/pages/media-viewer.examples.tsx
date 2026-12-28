@@ -37,7 +37,7 @@ export function MediaViewerUsage() {
         index={index()}
         onIndexChange={(i) => index.set(i)}
         onClose={() => index.set(null)}
-        actions={[{ key: 'save', label: tx('保存', 'Save', '保存', '儲存'), icon: 'download', onSelect: (item) => action.set(`${tx('保存', 'Save', '保存', '儲存')}：${item.title}`) }]}
+        actions={[{ key: 'save', label: tx('保存', 'Save', '保存', '儲存'), icon: 'download', onSelect: (item) => action.set(`${tx('保存：', 'Save: ', '保存：', '儲存：')}${item.title}`) }]}
       />
     </View>
   )

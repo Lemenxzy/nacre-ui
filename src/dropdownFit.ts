@@ -85,6 +85,10 @@ export function conservativeTextWidth(text: string, fontSize: number): number {
   return w
 }
 
+/** 菜单行尾说明（`detail`）算不算长。长的在一行放不下时先截断、把项名保住，文字最窄截到 LONG_DETAIL_MIN；短的不截 */
+export const longDetail = (text: string | undefined) => text !== undefined && conservativeTextWidth(text, 12) > 104
+export const LONG_DETAIL_MIN = 64
+
 /**
  * 菜单行要完整读出最长选项要多宽（不含浮层描边）：最长标签（保守估宽，给了 leading 时加上该行行首的宽）+ 行内边距 24 + 行尾勾 24（+ 状态点 14）。
  * 逐项比较、不展开成参数：选项上万时 `Math.max(...widths)` 会超出运行时的参数个数上限、组件挂不上

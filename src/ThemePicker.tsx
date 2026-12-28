@@ -57,7 +57,7 @@ function Mini(props: { scheme: Scheme; accent?: string }) {
 }
 
 /**
- * 外观三选一（Panelo settings-1「Interface theme」、gr8r 设置页 Theme）：三张并排的卡，上半是缩小的窗口预览，下面图标 + 名字 + 单选标记。
+ * 外观三选一：三张并排的卡，上半是缩小的窗口预览，下面图标 + 名字 + 单选标记。
  * 「跟随系统」左半浅、右半深。是一组单选（nsh/base RadioGroup）：方向键在卡间走、Tab 只停一次
  */
 export function ThemePicker(props: ThemePickerProps) {

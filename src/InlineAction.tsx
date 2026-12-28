@@ -4,6 +4,7 @@ import { FOCUS_RING, LINK_POINTER, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TOUCH } from './textSize'
 import { textTooltip } from './HelpTip'
+import { usePressBlock } from './pressArea'
 
 export type InlineLinkProps = {
   /** 显示的文字；可短于完整地址 */
@@ -50,11 +51,15 @@ export type InlineActionProps = {
 
 /** 行内动作保留调用处的文字排版；按下只换底色，不缩放。 */
 export function InlineAction(props: InlineActionProps) {
+  const block = usePressBlock(() => props.disabled === true)
   return (
     <View
       role="button"
       testID={props.testID}
-      ref={(node) => props.viewRef?.(node)}
+      ref={(node) => {
+        block(node)
+        props.viewRef?.(node)
+      }}
       accessibilityLabel={props.label}
       accessibilityState={{ disabled: !!props.disabled }}
       disabled={props.disabled}

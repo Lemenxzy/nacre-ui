@@ -28,6 +28,7 @@ export const en: Record<UiTextKey, string> = {
   'ui.load_more.action': 'Load more',
   'ui.common.no_data': 'No data',
   'ui.confirm.failed': 'That didn’t go through. Try again.',
+  'ui.menu.external': 'opens an external page',
   'ui.select.apply_count': 'Apply selection ({value})',
   'ui.select.search_placeholder': 'Search by keyword',
   'ui.select.no_options': 'No options',

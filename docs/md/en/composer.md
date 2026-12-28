@@ -119,7 +119,7 @@ export function ComposerUsage() {
         sendIcon="sparkles"
         canSend={canSend()}
       />
-      <Text testID="demo-composer-frame-sent" class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`$Sent ${sent().length}`}</Text>
+      <Text testID="demo-composer-frame-sent" class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground`}>{`Sent ${sent().length}`}</Text>
     </View>
   )
 }
