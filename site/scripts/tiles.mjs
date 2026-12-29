@@ -24,7 +24,7 @@ function stampOf(langs) {
   const hash = createHash('sha256').update(langs.join())
   const add = (dir) => { for (const entry of readdirSync(dir, { withFileTypes: true })) { const path = join(dir, entry.name); if (entry.isDirectory()) add(path); else hash.update(entry.name).update(readFileSync(path)) } }
   add(join(site, 'public/runtime'))
-  for (const name of ['tiles.mjs', 'tile-film.mjs', 'tile-probe.js']) hash.update(readFileSync(join(site, 'scripts', name)))
+  for (const name of ['scripts/tiles.mjs', 'scripts/tile-film.mjs', 'scripts/tile-probe.js', 'src/tile-path.ts']) hash.update(readFileSync(join(site, name)))
   return hash.digest('hex')
 }
 

@@ -2,6 +2,8 @@
  * 把 tile-probe.js 记下的一格变成网页能直接放的片段：静止帧的 HTML，加一串按时间排的小改动。
  * 四套配色乘深浅的颜色合成变量，样式类去重改短名，图表的画布指令改成 SVG 路径。
  */
+import { arc as arcOf, svg } from '../src/tile-path.ts'
+
 export const COLOR = /rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi
 const round = (value) => String(Math.round(value * 100) / 100)
 
@@ -63,6 +65,9 @@ export class Films {
   /** raw: { poster, posterThemes, steps: [{ step, events, settled, themes }], css: { rules, statics } } */
   add(lang, key, raw, scene) {
     const { statics } = raw.css
+    for (const [step, shot] of [[scene.poster, raw.poster], ...raw.steps.map((s) => [s.step, s.settled])]) {
+      for (const text of shot.stray) this.problems.push(`${lang}/${key}：第 ${step} 步${text}`)
+    }
     // 浅色下长得一样的两个颜色，深色下可能不同（开关的滑块）。所以颜色对应按「当时整格的长相」分开记，
     // 各语言同一格的元素编号一致，后面的语言接着用第一种语言录到的
     const { looks, spare, rules } = this.known[key] ??= { looks: new Map(), spare: look(), rules: {} }
@@ -258,9 +263,12 @@ function pairUp(base, other, rules) {
 }
 const find = (node, id) => node.id === id ? node : node.kids?.reduce((hit, kid) => hit ?? find(kid, id), undefined)
 const order = (node) => [node.id, ...(node.kids ?? []).flatMap(order)]
-// 起点和终点重合的一段弧什么也画不出来：环形图长满以后，底轨会剩这么一段
-const GONE = /^M(\S+ \S+)A\S+ \S+ 0 [01] [01] \1L(\S+ \S+)A\S+ \S+ 0 [01] [01] \2Z$/
-const shape = (node) => node.text ?? `${node.cls}{${node.css}}${JSON.stringify((node.svg ?? []).filter((p) => p.alpha !== 0 && !GONE.test(p.d)))}[${unboxed(node.kids ?? []).map(shape).join()}]`
+// 长不到百分之二个像素的一段弧什么也画不出来：环形图长满以后，底轨会剩这么一段
+const gone = (d) => {
+  const [, r, from, to] = /^M@\S+ \S+ (\S+) (\S+) (\S+)L@\S+ \S+ \S+ \S+ [-\d.]+Z$/.exec(d) ?? []
+  return r !== undefined && Math.abs(to - from) * r < .02
+}
+const shape = (node) => node.text ?? `${node.cls}{${node.css}}${JSON.stringify((node.svg ?? []).filter((p) => p.alpha !== 0 && !gone(p.d)))}[${unboxed(node.kids ?? []).map(shape).join()}]`
 // 只管位置的空盒子不算差别：弹层关掉再开，里面的盒子是新建的，没动过就被去掉了，开头那一帧里的还留着
 const BARE = /^height:[\d.]+px;left:(-?[\d.]+)px;top:(-?[\d.]+)px;width:[\d.]+px$/
 const unboxed = (kids) => kids.flatMap((kid) => {
@@ -273,7 +281,7 @@ const unboxed = (kids) => kids.flatMap((kid) => {
 const sorted = (css) => (css.match(/(?:[^;(]|\([^)]*\))+/g) ?? []).map((part) => part.trim()).filter(Boolean).sort().join(';')
 const gap = (a, b) => { let i = 0; while (a[i] === b[i]) i++; return `…${a.slice(Math.max(0, i - 60), i + 80)}… 变成 …${b.slice(Math.max(0, i - 60), i + 80)}…` }
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-const path = (p) => `<path d="${p.d}"${p.fill ? ` fill="${p.fill}"` : ' fill="none"'}${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.width}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ''}${p.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}` : ''}${p.alpha === 1 ? '' : ` opacity="${p.alpha}"`}/>`
+const path = (p) => `<path d="${svg(p.d)}"${p.d.includes('@') ? ` data-path="${p.d}"` : ''}${p.fill ? ` fill="${p.fill}"` : ' fill="none"'}${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.width}"${p.dash ? ` stroke-dasharray="${p.dash}"` : ''}${p.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}` : ''}${p.alpha === 1 ? '' : ` opacity="${p.alpha}"`}/>`
 export function html(node) {
   // 空的文字浏览器不建节点，编号会错开，放一个零宽字符占住
   if (node.text !== undefined) return escape(node.text) || '\u200b'
@@ -324,14 +332,10 @@ function paint(ops, color) {
   const n = (v) => round(v)
   const X = (v) => n(v + s.x), Y = (v) => n(v + s.y)
   const arc = (cx, cy, r, from, to, ccw) => {
-    let sweep = ccw ? from - to : to - from
-    if (Math.abs(sweep) >= 2 * Math.PI - 1e-3) {
-      const start = `${X(cx + r * Math.cos(from))} ${Y(cy + r * Math.sin(from))}`
-      const half = `${X(cx - r * Math.cos(from))} ${Y(cy - r * Math.sin(from))}`
-      return `${d && !d.endsWith('Z') ? 'L' : 'M'}${start}A${n(r)} ${n(r)} 0 1 ${ccw ? 0 : 1} ${half}A${n(r)} ${n(r)} 0 1 ${ccw ? 0 : 1} ${start}`
-    }
-    sweep = ((sweep % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)
-    return `${d && !d.endsWith('Z') ? 'L' : 'M'}${X(cx + r * Math.cos(from))} ${Y(cy + r * Math.sin(from))}A${n(r)} ${n(r)} 0 ${sweep > Math.PI ? 1 : 0} ${ccw ? 0 : 1} ${X(cx + r * Math.cos(to))} ${Y(cy + r * Math.sin(to))}`
+    const full = 2 * Math.PI
+    const turn = ccw ? from - to : to - from
+    const sweep = Math.abs(turn) >= full - 1e-3 ? full : (turn % full + full) % full
+    return (d && !d.endsWith('Z') ? 'L' : 'M') + arcOf(cx + s.x, cy + s.y, r, from, from + (ccw ? -sweep : sweep))
   }
   const rounded = (x, y, w, h, radii = 0) => {
     const list = [radii].flat()

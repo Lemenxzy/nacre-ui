@@ -30,7 +30,7 @@ export const list: TileScene = {
   ),
 }
 
-/** 一个条件一个条件加上去，结果跟着变少 */
+/** 一个条件一个条件加上去，结果跟着变少。只放两个：都选上以后英文、日文也要在一行里放得下 */
 export const filter: TileScene = {
   steps: [1600, 1400, 1900], poster: 2,
   render: (step) => {
@@ -38,7 +38,6 @@ export const filter: TileScene = {
     const fields: [FilterField, () => string][] = [
       [{ key: 'state', label: tx('状态', 'Status', '状態', '狀態'), type: 'select', options: options(tx('处理中', 'Open', '対応中', '處理中'), tx('已完结', 'Closed', '完了', '已完結')) }, () => step() >= 1 ? '1' : ''],
       [{ key: 'topic', label: tx('类型', 'Topic', '種類', '類型'), type: 'select', options: options(tx('出金', 'Payout', '出金', '出金'), tx('开户', 'Opening', '口座開設', '開戶')) }, () => step() >= 2 ? '1' : ''],
-      [{ key: 'level', label: tx('优先级', 'Priority', '優先度', '優先級'), type: 'select', options: options(tx('紧急', 'Urgent', '緊急', '緊急')) }, () => ''],
     ]
     const rows = [
       [tx('出金三天未到账', 'Payout missing for 3 days', '出金が 3 日間未着', '出金三天未到賬'), customers.jason()],

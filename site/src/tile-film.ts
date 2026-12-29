@@ -3,19 +3,10 @@
  * 谁先谁后由 turns.ts 排，和本地画廊同一份规则。开了减少动态效果或省流量时不下载片段，一直是静止的那一帧。
  */
 import { createTurns, leadTime, shownAt } from '../../example/gallery/tiles/turns'
+import { svg, tween } from './tile-path'
 
 type Patch = [number, string, ...unknown[]]
 export interface Film { ids: number[]; time: number; patches: Patch[] }
-
-const NUMBER = /-?\d+(?:\.\d+)?/g
-const tween = (from: string, to: string, at: number) => {
-  const start = from.match(NUMBER) ?? []
-  let i = 0
-  return to.replace(NUMBER, (value) => {
-    const a = Number(start[i++])
-    return String(Math.round((a + (Number(value) - a) * at) * 100) / 100)
-  })
-}
 
 class Player {
   private nodes = new Map<number, Node>()
@@ -24,6 +15,8 @@ class Player {
   private timer = 0
   private frame = 0
   private tweens = new Map<Element, { from: string; to: string; start: number; time: number }>()
+  /** 图形现在画到哪。没动过的在 data-path 里，没有圆弧的就是 d */
+  private paths = new WeakMap<Element, string>()
   private still: string
   private ended = -Infinity
   private finish = () => {}
@@ -84,7 +77,9 @@ class Player {
     }
     for (const [path, move] of this.tweens) {
       const at = Math.min(1, (now - move.start) / move.time)
-      path.setAttribute('d', at === 1 ? move.to : tween(move.from, move.to, at))
+      const drawn = at === 1 ? move.to : tween(move.from, move.to, at)
+      this.paths.set(path, drawn)
+      path.setAttribute('d', svg(drawn))
       if (at === 1) this.tweens.delete(path)
     }
     if (now >= this.film.time && this.next >= this.film.patches.length) {
@@ -122,7 +117,7 @@ class Player {
       for (const [index, d, alpha] of rest[1] as [number, string, number?][]) {
         const path = node.children[index]!
         if (alpha !== undefined) path.setAttribute('opacity', String(alpha))
-        this.tweens.set(path, { from: path.getAttribute('d')!, to: d, start: now - 16, time })
+        this.tweens.set(path, { from: this.paths.get(path) ?? path.getAttribute('data-path') ?? path.getAttribute('d')!, to: d, start: now - 16, time })
       }
     } else if (kind === 'a') {
       const [frames, options, cut] = rest as [Keyframe[], KeyframeAnimationOptions, number?]

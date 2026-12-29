@@ -51,6 +51,55 @@
     return out
   }
   const root = () => document.querySelector('.nsh-root')
+  /** 目录里一格最窄 320（catalog.css 的列宽），画面居中，两侧再宽就被裁掉 */
+  const NARROWEST = 320
+  const painted = (node) => {
+    const style = getComputedStyle(node)
+    return !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) || style.backgroundImage !== 'none' || (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0)
+  }
+  /**
+   * 停下来的画面里放不下的内容：一段字、一张图或一块有底色有边的东西，伸出了它底下那一块，或者宽到会被格子裁掉。
+   * 只看单边：四周都多出一圈的是选中框这类套在外面的东西。底下那块自己会裁的不算伸出去。
+   */
+  function stray() {
+    const top = root()
+    const whole = top.getBoundingClientRect()
+    const edge = Math.max(0, (whole.width - NARROWEST) / 2)
+    const out = []
+    // 有底色的那一块自己常常没有字，字在它外面那一层
+    const called = (node) => { while (node !== top && !node.textContent.trim()) node = node.parentElement; return node === top ? '' : node.textContent.trim().slice(0, 20) }
+    const check = (node, rect, name) => {
+      const box = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }
+      if (rect.width < 1 || rect.height < 1 || rect.width >= whole.width) return
+      let under
+      for (let up = node; up && up !== top; up = up.parentElement) {
+        const style = getComputedStyle(up)
+        if (style.visibility === 'hidden' || style.opacity === '0') return
+        const own = up.getBoundingClientRect()
+        if (up !== node || name) {
+          if (style.overflowX !== 'visible') { box.left = Math.max(box.left, own.left); box.right = Math.min(box.right, own.right) }
+          if (style.overflowY !== 'visible') { box.top = Math.max(box.top, own.top); box.bottom = Math.min(box.bottom, own.bottom) }
+          if (box.left >= box.right || box.top >= box.bottom) return
+          if (!under && painted(up)) {
+            under = up
+            const past = { 左: own.left - box.left, 右: box.right - own.right, 上: own.top - box.top, 下: box.bottom - own.bottom }
+            for (const [side, other] of ['左右', '右左', '上下', '下上']) if (past[side] > 1 && past[other] <= 1) out.push(`「${name || called(node) || node.tagName}」伸出它底下那一块，${side}边多出 ${Math.round(past[side])} 像素`)
+          }
+        }
+      }
+      const cut = Math.max(whole.left + edge - box.left, box.right - (whole.right - edge))
+      if (cut > 1) out.push(`「${name || called(node) || node.tagName}」太宽，格子最窄时两侧会裁掉 ${Math.round(cut)} 像素`)
+    }
+    const walk = document.createTreeWalker(top, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => node.classList?.contains('nsh-live') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (node.nodeType === 1) { if (node.matches('img, canvas') || painted(node)) check(node, node.getBoundingClientRect()); continue }
+      if (!node.data.trim()) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const rect of range.getClientRects()) check(node.parentElement, rect, node.data.slice(0, 20))
+    }
+    return [...new Set(out)]
+  }
   function snapshot() { collect(); const t = tree(root()); return { ...t, draws: canvases() } }
   const drawn = new Map()
   const canvases = () => Object.fromEntries([...root().querySelectorAll('canvas')].filter((c) => drawn.has(c)).map((c) => [idOf(c), drawn.get(c)]))
@@ -88,7 +137,9 @@
   for (const name of Object.getOwnPropertyNames(proto)) {
     const { value, get, set } = Object.getOwnPropertyDescriptor(proto, name)
     if (typeof value === 'function' && !/^(get|measure|is|create)/.test(name)) proto[name] = function (...args) {
-      note(this, [name, ...args.map((arg) => typeof arg === 'number' ? Math.round(arg * 100) / 100 : arg)])
+      // 圆弧的角度要细一些：两位小数在半径 50 的环上就是半个像素
+      const unit = name === 'arc' ? 1e4 : 100
+      note(this, [name, ...args.map((arg) => typeof arg === 'number' ? Math.round(arg * unit) / unit : arg)])
       return value.apply(this, args)
     }
     else if (set) Object.defineProperty(proto, name, { get, set(v) { note(this, [name, v]); set.call(this, v) }, configurable: true })
@@ -139,7 +190,7 @@
       while (!document.querySelector(`[data-testid=tile-${turn}]`)?.childElementCount) await frame()
       watch ??= watching()
       await settle(200)
-      return snapshot()
+      return { ...snapshot(), stray: stray() }
     },
     /** 走到下一步。一直在转的画面没有停下来的时候，只留这一步 ms 毫秒以内的 */
     async step(step, ms, drag) {
@@ -150,7 +201,7 @@
       const done = await settle(90, 4000, 600)
       const out = done ? log : log.filter((event) => event.t < ms)
       log = undefined
-      const settled = snapshot()
+      const settled = { ...snapshot(), stray: stray() }
       if (!done) for (const { kind, id, ops } of out) if (kind === 'draw') settled.draws[id] = ops
       return { events: out, settled }
     },
@@ -161,7 +212,7 @@
       return snapshot()
     },
     release: () => { held = false },
-    rest: () => settle(200).then(snapshot),
+    rest: () => settle(200).then(() => ({ ...snapshot(), stray: stray() })),
     css: () => { collect(); return { rules, statics: Object.fromEntries(statics) } },
   }
 })()

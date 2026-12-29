@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { pages } from '../src/catalog.mjs'
 
@@ -178,4 +179,75 @@ test('on a phone the tiles take turns without a pointer and never widen the page
   await expect(page.locator('.film.on').first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   await context.close()
+})
+
+test('a ring that fills up keeps its centre: only the arc moves', async ({ page }) => {
+  await page.goto('/en/components/')
+  for (const key of ['charts', 'progress-ring']) {
+    await page.locator(`li[data-key=${key}] .tile-link`).focus()
+    await expect(page.locator(`li[data-key=${key}] .film`)).toHaveClass(/\bon\b/)
+    // 逐帧取弧线上的三个点反推圆心；两帧之间靠补间画出来的样子也算在内
+    const rings = await page.evaluate(async (key) => {
+      const film = document.querySelector(`li[data-key=${key}] .film`)
+      const centre = (path) => {
+        const length = path.getTotalLength()
+        if (length < 8) return
+        const [a, b, c] = [0, .4, .8].map((at) => path.getPointAtLength(length * at))
+        const square = (p) => p.x * p.x + p.y * p.y
+        const double = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y))
+        return [(square(a) * (b.y - c.y) + square(b) * (c.y - a.y) + square(c) * (a.y - b.y)) / double, (square(a) * (c.x - b.x) + square(b) * (a.x - c.x) + square(c) * (b.x - a.x)) / double]
+      }
+      const seen = {}
+      for (const end = performance.now() + 5000; performance.now() < end;) {
+        await new Promise(requestAnimationFrame)
+        // 只看一笔画成的弧（进度环）：占比环的一段由内外两条弧围成，按长度取的点不在同一个圆上
+        ;[...film.querySelectorAll('path[stroke]')].filter((path) => /^M[^MLCZ]*A[^MLCZ]*$/.test(path.getAttribute('d'))).forEach((path, at) => {
+          const found = centre(path)
+          if (!found) return
+          const ring = seen[at] ??= { shapes: new Set(), x: [], y: [] }
+          ring.shapes.add(path.getAttribute('d'))
+          ring.x.push(found[0])
+          ring.y.push(found[1])
+        })
+      }
+      const spread = (list) => Math.max(...list) - Math.min(...list)
+      return Object.values(seen).map(({ shapes, x, y }) => ({ shapes: shapes.size, drift: Math.max(spread(x), spread(y)) }))
+    }, key)
+    expect(Math.max(...rings.map((ring) => ring.shapes)), `${key} 的弧线在走`).toBeGreaterThan(10)
+    expect(Math.max(...rings.map((ring) => ring.drift)), `${key} 的圆心`).toBeLessThan(.2)
+  }
+})
+
+test('no window width squeezes a tile below what the recorder checks against', async ({ page }) => {
+  for (const lang of ['zh-cn', 'en']) {
+    await page.goto(`/${lang}/playground/`)
+    for (const width of [1024, 1152, 1280, 1366, 1440, 1512, 1728, 1920, 2560]) {
+      await page.setViewportSize({ width, height: 900 })
+      const narrowest = await page.locator('.catalog-layout li:visible .tile-stage').evaluateAll((all) => Math.min(...all.map((stage) => stage.getBoundingClientRect().width)))
+      expect(narrowest, `${lang} ${width}`).toBeGreaterThanOrEqual(320)
+    }
+  }
+})
+
+test('the recorder reports what sticks out of a card, and nothing else', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 240 })
+  await page.addInitScript({ path: fileURLToPath(new URL('../scripts/tile-probe.js', import.meta.url)) })
+  // 录制脚本只在播放器那一层 iframe 里起作用
+  await page.route('**/probe*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="margin:0">' + (route.request().url().endsWith('scene=tile')
+    ? '<div class="nsh-root" style="position:relative;width:480px;height:240px"></div>' : '<iframe src="/probe?scene=tile" style="display:block;border:0;width:480px;height:240px"></iframe>') }))
+  await page.goto('/probe')
+  const frame = page.frame({ url: /scene=tile$/ })
+  const card = (style, inside) => `<div style="position:absolute;left:100px;top:40px;width:280px;height:160px;background:#fff;${style}">${inside}</div>`
+  const box = (left, top, width, height, more = '') => `<div style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:#eee;${more}"></div>`
+  const stray = (html) => frame.evaluate(async (html) => {
+    document.querySelector('.nsh-root').innerHTML = html
+    return (await window.__tile.rest()).stray
+  }, html)
+  expect(await stray(card('', box(12, 12, 250, 24)))).toEqual([])
+  expect(await stray(card('', box(210, 12, 80, 24)))).toEqual([expect.stringContaining('右边多出 10 像素')])
+  expect(await stray(card('', '<div style="position:absolute;right:-10px;top:12px;white-space:nowrap">Priority Priority</div>'))).toEqual([expect.stringMatching(/Priority.*右边多出/)])
+  // 卡片自己裁掉的、套在外面一圈的，都不算伸出去
+  expect(await stray(card('overflow:hidden', box(210, 12, 80, 24)))).toEqual([])
+  expect(await stray(card('', box(-3, -3, 286, 166, 'background:none;border:2px solid blue')))).toEqual([])
+  expect(await stray('<div style="position:absolute;left:70px;top:40px;width:340px;height:160px;background:#fff"></div>')).toEqual([expect.stringContaining('太宽')])
 })
