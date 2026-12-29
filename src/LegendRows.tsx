@@ -6,6 +6,7 @@ import type { ChartPick } from './chartPick'
 import { fullText } from './fullText'
 import { FOCUS_OUTLINE_INSET } from './motion'
 import { TRANSITION } from './motionTokens'
+import { createRowStops } from './rowStops'
 import { ScrollArea } from './ScrollArea'
 import { TEXT_SIZE } from './textSize'
 
@@ -56,13 +57,26 @@ export function LegendRows(props: Omit<ChartLegendProps, 'onActiveChange'> & { p
   }
   /** 焦点停在哪一行 */
   let focused: string | null = null
+  const stops = createRowStops({ order: () => items().map((item) => item.key), at: () => props.active })
   const rows = () => (
     <View testID={props.testID} style={{ gap: live() ? 0 : chartGap() + 4 }} onMouseEnter={() => (over = true)} onMouseLeave={leave}>
       <Each of={items()} key={(item) => item.key}>
         {(item) => {
           const full = fullText(() => item().label)
+          const key = untracked(item).key
+          const stop = stops.row(key, {
+            onFocus: () => {
+              focused = key
+              pick.focus(key)
+            },
+            onBlur: () => {
+              if (focused === key) focused = null
+              pick.blur(key)
+            },
+          })
           return (
           <View
+            ref={stop.ref}
             testID={item().testID}
             class={live() ? `flex-row items-center px-1.5 -mx-1.5 rounded-(--r-detail-sm) ${TRANSITION.color} ${FOCUS_OUTLINE_INSET}` : 'flex-row items-center'}
             // 能指向时，指着哪行由「亮着的是哪一项」说；只能点时自己铺悬停的底
@@ -70,22 +84,15 @@ export function LegendRows(props: Omit<ChartLegendProps, 'onActiveChange'> & { p
             style={{ gap: chartGap() + 2, height: live() ? LEGEND_ROW : undefined }}
             accessible
             role={props.onOpen ? 'button' : undefined}
-            focusable={props.onOpen !== undefined}
+            focusable={props.onOpen !== undefined && stops.focusable(key)}
             accessibilityLabel={[item().label, item().value, item().trailing].filter(Boolean).join(' ')}
             onMouseEnter={props.pointable ? (e) => move(e, item().key) : undefined}
             onMouseMove={props.pointable ? (e) => move(e, item().key) : undefined}
-            onFocus={props.onOpen ? () => {
-              focused = item().key
-              pick.focus(item().key)
-            } : undefined}
+            onFocus={props.onOpen ? stop.onFocus : undefined}
             // 一直听着：正有焦点时 onOpen 撤掉，失焦要靠它收掉这一行
-            onBlur={() => {
-              if (focused === item().key) focused = null
-              pick.blur(item().key)
-            }}
+            onBlur={stop.onBlur}
             onPress={props.onOpen ? (e) => {
               // 选中时外面可能马上撤掉 onOpen、撤掉或者挪走这一行：先取好开哪一行、用哪个开
-              const { key } = item()
               const open = props.onOpen
               // 亮着的可能是别的行（行刚挪到指针下面、外面刚改选过、焦点停着时鼠标又指了别的）：跟着换成打开的这一行。
               // 在有焦点的行上按回车算键盘选的，指过别的行再移开会回到它

@@ -1,5 +1,5 @@
 // covers: PaneHeader, PaneStack, TitleSelect
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('PaneStack：推入中改选和返回中重开，始终停在最后一次选择的详情', async () => {

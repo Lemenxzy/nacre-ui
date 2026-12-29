@@ -1,5 +1,5 @@
 // covers: DescriptionList, DescriptionItem, CopyButton, RevealableValue, CopyText
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App, OpenOptions } from 'nsh/test'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'

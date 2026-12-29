@@ -216,6 +216,12 @@ const labelOf = (panel: Panel) =>
 
 type Entry = Panel[]
 
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
 export function DockTabsDemo() {
   const entries = signal<Entry[]>([['member'], ['copilot', 'note'], ['knowledge']])
   const value = signal<Panel | null>('member')
@@ -231,11 +237,7 @@ export function DockTabsDemo() {
           value={value()}
           onChange={(panel) => value.set(panel)}
           onDetach={(panel, before) => {
-            const rest = entries()
-              .map((entry) => entry.filter((p) => p !== panel))
-              .filter((entry) => entry.length > 0)
-            const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
-            entries.set([...rest.slice(0, at), [panel], ...rest.slice(at)])
+            entries.set(detach(entries(), panel, before))
             detached.set(`${panel} ${before ?? '-'}`)
           }}
           itemTestID={(panel) => `dock-tabs-demo-${panel}`}
@@ -250,11 +252,85 @@ export function DockTabsDemo() {
 }
 ```
 
+### 放不下收进「更多」
+
+给了 more，放不下的条目整个收进末尾的「更多」，不切一半，也不横向滚动；当前条目一直露着，被挤掉时换到最后一格。收起来的有 badge 时，点亮在「更多」上，菜单行尾写 badge.label，读屏在按钮名后面念是哪个、什么提示。菜单里的行能直接拖到页签栏或内容区，页签拖到「更多」上就排到最后；不拖的话，用「移到最前」。items 放其他操作，给了按钮就一直在；不给时，没有收起来的就没有按钮。
+
+```tsx
+import { View, signal } from 'nsh'
+import { DockTabs, Segmented } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
+
+type Panel = 'member' | 'copilot' | 'knowledge' | 'note' | 'quickReply'
+
+const ICONS: Record<Panel, IconName> = { member: 'user', copilot: 'sparkles', knowledge: 'search', note: 'pencil', quickReply: 'zap' }
+
+const labelOf = (panel: Panel) =>
+  ({
+    member: '客户资料',
+    copilot: 'AI 助手',
+    knowledge: '知识库',
+    note: '小记',
+    quickReply: '快捷语',
+  })[panel]
+
+type Entry = Panel[]
+
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
+const DEFAULT_ENTRIES: Entry[] = [['member'], ['copilot'], ['knowledge'], ['note'], ['quickReply']]
+
+export function DockTabsMoreDemo() {
+  const entries = signal(DEFAULT_ENTRIES)
+  const value = signal<Panel>('member')
+  const width = signal<'narrow' | 'wide'>('narrow')
+  const item = (panel: Panel) => ({
+    value: panel,
+    label: labelOf(panel),
+    icon: ICONS[panel],
+    badge: panel === 'quickReply' ? { label: '3 条未读' } : undefined,
+  })
+  return (
+    <View class="w-70 max-w-full items-start gap-3">
+      <Segmented
+        testID="dock-more-width"
+        size="sm"
+        accessibilityLabel="栏宽"
+        value={width()}
+        options={[{ value: 'narrow', label: '放不下' }, { value: 'wide', label: '放得下' }]}
+        onChange={(next) => width.set(next)}
+      />
+      <View class="h-12 flex-row items-center px-2 rounded-xl border border-border" style={{ width: width() === 'narrow' ? 160 : 240 }}>
+        <DockTabs
+          testID="dock-more-demo"
+          accessibilityLabel="工具"
+          entries={entries().map((entry) => entry.map(item))}
+          value={value()}
+          onChange={(panel) => value.set(panel)}
+          onDetach={(panel, before) => entries.set(detach(entries(), panel, before))}
+          itemTestID={(panel) => `dock-more-demo-${panel}`}
+          more={{
+            label: '更多工具',
+            testID: 'dock-more-demo-more',
+            items: () => [{ label: '恢复默认顺序', onSelect: () => entries.set(DEFAULT_ENTRIES) }],
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ## 键盘
 
 | 键 | 行为 |
 |---|---|
 | ← → / Home / End | DockTabs：在条目之间移动，Home、End 到首尾条目。 |
+| DockTabs 的「更多」 | 从页签按 Tab 走到。回车或空格打开，↑ ↓ 选，选完焦点到露出来的那枚页签；「移到最前」按 → 进去选一个，选完焦点留在「更多」上，能接着挪。 |
 | Tab / Shift+Tab | 焦点依次经过页签、工具栏和面板内容，顺序由 DockArea 定。Dock 的每枚页签各停一次，不用方向键。 |
 | 组的菜单 | 分隔条停不到，加宽、变窄从组的菜单走（renderToolbar 的第二个参数）。拆组、移组也没有快捷键，同样放进菜单。 |
 
@@ -274,6 +350,7 @@ export function DockTabsDemo() {
 - 组的菜单里放「加宽、变窄」，只用键盘也能调分栏
 - 面板集合固定时给 closable: false、zoomable: false，用不到的面板 visible: false 隐藏页签
 - 每个拖拽动作都给一个菜单入口
+- 条目可能放不下时给 DockTabs 的 more，别的操作放进它的 items，不在旁边另放一个「更多」
 
 **不该用**
 
@@ -324,6 +401,8 @@ export function DockTabsDemo() {
 | `testID` | `string` | — | 页签栏的 testID |
 | `itemTestID` | `(value: T) => string` | — | 每枚图标的 testID，参数是它的面板 |
 | `groupTestID` | `(first: T) => string` | — | 连体条目的 testID，参数是第一个面板 |
+| `more` | `DockTabsMore` | — | 放不下时，靠后的条目整个收进末尾的「更多」，不切一半；当前条目一直露着，收起来的有提示时点亮在「更多」上。 不给就横向滚动 |
+| `handle` | `(handle: DockTabsHandle) => void` | — | 创建时给一次。`focus()` 把焦点交给当前条目的页签，没有当前条目时不动；用快捷键跳到这一栏时用 |
 | `class` | `string` | — | 布局用，已含 flex-1 min-w-0 |
 
 \* 必填

@@ -1,5 +1,5 @@
 // covers: SidebarAccount
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const size = { platform: 'macos', width: 640, height: 480 } as const
 const MENU = 'id:account-menu'

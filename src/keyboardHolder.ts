@@ -27,6 +27,9 @@ const keyboardOf = (window: OverlayWindow): Keyboard => {
   return created
 }
 
+/** 这个窗口里此刻有没有谁拿着键盘焦点。窗口的根没有 `OverlayScope` 时不知道，返回 undefined */
+export const windowFocused = (window: OverlayWindow): boolean | undefined => keyboardOf(window).inWindow
+
 /** 确认所在的面。`entered`、`left` 接在它的 onFocusIn、onFocusOut 上 */
 export type KeyboardSurface = {
   /** 窗口的根有 `OverlayScope`，分得出「别处拿走了」和「没人拿着」 */

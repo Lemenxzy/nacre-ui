@@ -140,7 +140,8 @@
       "field": "#fafafa",
       "separator": "rgba(60,60,67,0.29)",
       "destructive-hover": "#c1382f",
-      "destructive-pressed": "#b0332b"
+      "destructive-pressed": "#b0332b",
+      "primary-solid-hover": "#4136c8"
     },
     "dark": {
       "background": "#1c1c1f",
@@ -270,11 +271,12 @@
       "brand-text-chrome": "#ccccff",
       "plane": "#1c1c1f",
       "destructive-hover": "#ff786b",
-      "destructive-pressed": "#ff887a"
+      "destructive-pressed": "#ff887a",
+      "primary-solid-hover": "#6836e4"
     }
   },
   "derived": {
-    "note": "light 抄自私有的紫色品牌色板：brand = --violet-primary-5（Brand Guidelines 主紫），brand-strong = --violet-primary-6（色板的 --ring），brand-text = --link，brand-text-chrome = --violet-primary-6（侧栏当前项压在 chrome-press 灰底上，--link 只有 3.5:1 左右），brand-subtle = --violet-primary-0，brand-subtle-border = --violet-primary-1。wash-a 是 brand 的 RGB 配 olo 同档透明度。源色板只有浅色，dark 由同一条 --violet-primary-* 色阶按 olo 的明暗关系选档：brand / brand-strong = 4，brand-foreground = 9（violet-4 上白字只有 3.88:1），brand-text = 2，brand-text-chrome = 1，brand-subtle = 8，brand-subtle-border = 7。ring / sidebar-ring 取低饱和紫色，保留对分段选中面的 3:1 对比度。主色 primary* 跟品牌走（ADR 0015，推翻 ADR 0005 第 5 条「皮肤不碰主色」）：浅色取 brand-strong（violet-primary-6，白字 7:1 以上），悬停压暗一档；深色取 brand（violet-4）配 brand-foreground 同色深字。 选中态（2026-11-24，codex 评审）：底色微染品牌、文字保持中性、标记用灰调品牌色。浅色 = 主色按 6% / 11% / 4.5% 混进白（highlight / selection / selection-raised），标记 = 主色 35% 混进 #737373；深色先取主色与 #8a8a8a 各半的灰调色，再按 10% / 20% / 12% 混进 popover / popover / raised，标记 = 灰调色 40% 混进 #d4d4d4。 菜单当前行随 selection，键盘内环和勾采用 menu-indicator。 我方气泡用皮肤的低饱和回复色。bubble-self-accent 用于已读双勾和未指定原作者色的我方引文竖线。 对齐 Whale 后台规范（2026-12-14，ADR 0048）：scope = full，灰阶、底色、描边、状态色、图表色、侧栏按 whale-admin 的 whale-theme.css 取值（foreground #18181b、muted #f4f4f5、border #e4e4e7、sidebar #fafafa、destructive #df5247 等）；主色 primary 改为规范的 --primary #7245f2（白字 5.46:1），悬停与焦点环取 --ring #4136c8；*-text 取对应的 *-strong。规范没有列出的中性 token 由原值按 zinc 灰阶着色（保留明度，色相与彩度按明度在 zinc 色阶之间插值）。规范只有浅色，深色的状态色、图表色取同色板浅一档，其余深色中性 token 同样按 zinc 着色。 规范值不到本仓库对比度门槛的，沿 OKLCH 明度调到所有相关配对达标（ADR 0048 第 5 条）：muted-foreground #71717a → #62626b，destructive #df5247 → #cf463b，destructive-solid #cf463b，destructive-hover 同色相浅色压暗 / 深色提亮 0.04，success-text #277729 → #1f7123（选中行浅底标签），chart-3 #13b38e → #00a47f，chart-4 #f2a62c → #ce8200。警告色、小休点与危险文字从公共扩展继承（ADR 0063）。 生效筛选条件的描边 filter-chip-active-border：浅色取规范灰阶第 3 档 #d4d4d8，深色取白 20%，比 border（10%）、input（15%）深一档。",
+    "note": "light 抄自私有的紫色品牌色板：brand = --violet-primary-5（Brand Guidelines 主紫），brand-strong = --violet-primary-6（色板的 --ring），brand-text = --link，brand-text-chrome = --violet-primary-6（侧栏当前项压在 chrome-press 灰底上，--link 只有 3.5:1 左右），brand-subtle = --violet-primary-0，brand-subtle-border = --violet-primary-1。wash-a 是 brand 的 RGB 配 olo 同档透明度。源色板只有浅色，dark 由同一条 --violet-primary-* 色阶按 olo 的明暗关系选档：brand / brand-strong = 4，brand-foreground = 9（violet-4 上白字只有 3.88:1），brand-text = 2，brand-text-chrome = 1，brand-subtle = 8，brand-subtle-border = 7。ring / sidebar-ring 取低饱和紫色，保留对分段选中面的 3:1 对比度。主色 primary* 跟品牌走（ADR 0015，推翻 ADR 0005 第 5 条「皮肤不碰主色」）：浅色取 brand-strong（violet-primary-6，白字 7:1 以上），悬停压暗一档；深色取 brand（violet-4）配 brand-foreground 同色深字。 选中态（2026-11-24，codex 评审）：底色微染品牌、文字保持中性、标记用灰调品牌色。浅色 = 主色按 6% / 11% / 4.5% 混进白（highlight / selection / selection-raised），标记 = 主色 35% 混进 #737373；深色先取主色与 #8a8a8a 各半的灰调色，再按 10% / 20% / 12% 混进 popover / popover / raised，标记 = 灰调色 40% 混进 #d4d4d4。 菜单当前行随 selection，键盘内环和勾采用 menu-indicator。 我方气泡用皮肤的低饱和回复色。bubble-self-accent 用于已读双勾和未指定原作者色的我方引文竖线。 对齐 Whale 后台规范（2026-12-14，ADR 0048）：scope = full，灰阶、底色、描边、状态色、图表色、侧栏按 whale-admin 的 whale-theme.css 取值（foreground #18181b、muted #f4f4f5、border #e4e4e7、sidebar #fafafa、destructive #df5247 等）；主色 primary 改为规范的 --primary #7245f2（白字 5.46:1），悬停与焦点环取 --ring #4136c8；*-text 取对应的 *-strong。规范没有列出的中性 token 由原值按 zinc 灰阶着色（保留明度，色相与彩度按明度在 zinc 色阶之间插值）。规范只有浅色，深色的状态色、图表色取同色板浅一档，其余深色中性 token 同样按 zinc 着色。 规范值不到本仓库对比度门槛的，沿 OKLCH 明度调到所有相关配对达标（ADR 0048 第 5 条）：muted-foreground #71717a → #62626b，destructive #df5247 → #cf463b，destructive-solid #cf463b，destructive-hover 同色相浅色压暗 / 深色提亮 0.04，success-text #277729 → #1f7123（选中行浅底标签），chart-3 #13b38e → #00a47f，chart-4 #f2a62c → #ce8200。警告色、小休点与危险文字从公共扩展继承（ADR 0063）。 生效筛选条件的描边 filter-chip-active-border：浅色取规范灰阶第 3 档 #d4d4d8，深色取白 20%，比 border（10%）、input（15%）深一档。 primary-solid-hover：浅色同 primary-hover；深色白字压暗，OKLCH 明度减 0.04。",
     "light": [
       "brand-text-chrome",
       "bubble-self",
@@ -286,7 +288,8 @@
       "selection",
       "selection-foreground",
       "selection-indicator",
-      "selection-raised"
+      "selection-raised",
+      "primary-solid-hover"
     ],
     "dark": [
       "brand",
@@ -310,7 +313,8 @@
       "selection-foreground",
       "selection-indicator",
       "selection-raised",
-      "sidebar-ring"
+      "sidebar-ring",
+      "primary-solid-hover"
     ]
   },
   "contrastWaivers": [],

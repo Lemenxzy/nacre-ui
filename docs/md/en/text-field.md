@@ -165,9 +165,42 @@ export function TextFieldStates() {
 }
 ```
 
+### Gray fill
+
+variant="filled" has a gray fill and no border until it is focused, when the border takes the accent color. Use it when two inputs share a screen and must read apart, such as a question for AI next to a message to a customer. Forms keep the default look.
+
+Phone: On phones a single-line field looks the same as the default, which already has a gray fill and no border. A multiline field keeps the card fill and its border takes the accent color on focus; the default multiline field draws no border on focus.
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, TextField } from 'nacre-ui'
+
+export function TextFieldFilled() {
+  const question = signal('')
+  const label = 'Ask AI'
+  return (
+    <View class="gap-2 w-80 max-w-full">
+      <TextField
+        testID="example-filled"
+        variant="filled"
+        size="md"
+        multiline
+        rows={1}
+        value={question()}
+        onChange={(value) => question.set(value)}
+        accessibilityLabel={label}
+        placeholder="Ask a question"
+        trailing={<IconButton icon="ai" variant="float" size="md" round label="Ask" disabled={!question().trim()} onPress={() => question.set('')} />}
+      />
+      <TextField testID="example-filled-disabled" variant="filled" size="md" disabled value="" placeholder="Answering" accessibilityLabel="Disabled question field" />
+    </View>
+  )
+}
+```
+
 ### Multiline and count
 
-The counter and native maxLength both count Unicode code points, so 😀 counts as one. counter with maxLength shows the count at the end of a single line or below multiline input. counterWarnAt is an absolute count: this field changes color at 180/200 without rejecting input.
+On focus only the border changes, without the soft ring a single line gets; an invalid field still has its red ring. The counter and native maxLength both count Unicode code points, so 😀 counts as one. counter with maxLength shows the count at the end of a single line or below multiline input. counterWarnAt is an absolute count: this field changes color at 180/200 without rejecting input.
 
 ```tsx
 import { signal } from 'nsh'
@@ -332,7 +365,7 @@ export function TextFieldSelection() {
 | `autoCorrect` | `boolean` | — | The system’s autocorrect. Pass false for phone numbers, codes, account numbers and the like. |
 | `autoCapitalize` | `AutoCapitalize` | — | Software keyboard auto-capitalization (defaults to sentences, capitalizing the start of each sentence). Pass none for case-sensitive values such as account numbers and IDs. |
 | `keyboardType` | `KeyboardType` | — | Native software keyboard layout. phone-pad is for dialing; it does not format or validate the number. |
-| `variant` | `'default' \| 'dial'` | — | Large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad. |
+| `variant` | `'default' \| 'filled' \| 'dial'` | — | filled: a gray fill with no border until it is focused, for telling two inputs on one screen apart, such as a question for AI; on phones a multiline field keeps the same card fill as the default and only gains the border on focus. dial: large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | Desktop heights are 24 / 28 (default) / 32 / 36 with 12 / 13 / 14 / 14 text. Use md in dialog forms. |
 | `class` | `string` | — | Box width, outer margin and the like. |
 | `leading` | `JSX.Element` | — | A prefix for single-line, or content above the multiline input (such as a quote). |

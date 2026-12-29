@@ -165,9 +165,42 @@ export function TextFieldStates() {
 }
 ```
 
+### 灰底
+
+variant="filled"：灰底、没有描边，聚焦时描边换成点缀色。同屏有两个输入框、要一眼分开时用，比如 AI 的提问框和发给客户的输入框。表单里仍用默认外观。
+
+手机：手机上单行框和默认一样，本来就是灰底无边；多行的底仍是卡片，聚焦时描边换成点缀色，默认的多行聚焦不描边。
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, TextField } from 'nacre-ui'
+
+export function TextFieldFilled() {
+  const question = signal('')
+  const label = '问 AI'
+  return (
+    <View class="gap-2 w-80 max-w-full">
+      <TextField
+        testID="example-filled"
+        variant="filled"
+        size="md"
+        multiline
+        rows={1}
+        value={question()}
+        onChange={(value) => question.set(value)}
+        accessibilityLabel={label}
+        placeholder="问一个问题"
+        trailing={<IconButton icon="ai" variant="float" size="md" round label="提问" disabled={!question().trim()} onPress={() => question.set('')} />}
+      />
+      <TextField testID="example-filled-disabled" variant="filled" size="md" disabled value="" placeholder="正在回答" accessibilityLabel="禁用的提问框" />
+    </View>
+  )
+}
+```
+
 ### 多行与计数
 
-计数与原生 maxLength 都按 Unicode 码点（😀 算一字）。counter 配 maxLength 显示「已输入 / 上限」；单行在右侧，多行在右下角。counterWarnAt 是绝对字数，本例到 180/200 换警示色，仍可继续输入。
+聚焦时只换描边，不像单行那样外加一圈淡色；填错了的仍有红圈。计数与原生 maxLength 都按 Unicode 码点（😀 算一字）。counter 配 maxLength 显示「已输入 / 上限」；单行在右侧，多行在右下角。counterWarnAt 是绝对字数，本例到 180/200 换警示色，仍可继续输入。
 
 ```tsx
 import { signal } from 'nsh'
@@ -332,7 +365,7 @@ export function TextFieldSelection() {
 | `autoCorrect` | `boolean` | — | 系统的自动纠错；号码、代码、账号这类传 false |
 | `autoCapitalize` | `AutoCapitalize` | — | 软键盘自动大写（默认 sentences，句首大写）；账号、编号这类区分大小写的值传 none |
 | `keyboardType` | `KeyboardType` | — | 原生软键盘布局；phone-pad 用于拨号，不负责号码格式化与校验 |
-| `variant` | `'default' \| 'dial'` | — | 单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框 |
+| `variant` | `'default' \| 'filled' \| 'dial'` | — | filled：灰底、没有描边，聚焦时描边换成点缀色；用在同屏有另一个输入框、要一眼分开的地方，如 AI 的提问框。手机多行的底和别的多行框一样是卡片，只多聚焦时的描边。 dial：单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框 |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | 桌面高 24 / 28（默认）/ 32 / 36，字 12 / 13 / 14 / 14；对话框表单用 md |
 | `class` | `string` | — | 框的宽度、外边距等 |
 | `leading` | `JSX.Element` | — | 单行的前缀或多行输入上方的内容（如引用） |

@@ -10,6 +10,8 @@ import { ListRow } from './ListRow'
 import { useOverlayWindow } from './overlayWindow'
 import { RowSelectedContext } from './rowState'
 import { useCovered } from './menu'
+import { ReorderArea, ReorderHandle } from './RowReorder'
+import type { RowReorder } from './RowReorder'
 import { useScrollbar } from './scrollbar'
 import { TRANSITION } from './motionTokens'
 import { stuckShadow } from './surface'
@@ -116,6 +118,8 @@ export type SectionListProps<T extends object> = {
   selectOnPress?: boolean
   /** 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 */
   handle?: (handle: SectionListHandle) => void
+  /** 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line` */
+  reorder?: RowReorder
   /** 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` */
   testID?: string
   /** 滚动区的布局类 */
@@ -123,7 +127,7 @@ export type SectionListProps<T extends object> = {
 }
 
 type SectionItem = { kind: 'section'; label: string; key: string }
-type RowItem<T> = { kind: 'row'; item: T; index: number }
+type RowItem<T> = { kind: 'row'; item: T; readonly index: number; key?: string }
 type Item<T> = SectionItem | RowItem<T>
 
 const DEFAULT_ROW_HEIGHT = 72
@@ -161,6 +165,13 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   // 吸顶的组头要垫实底盖住下面滚过的行：用列表所在的面（窗口底、抽屉与浮层的 popover、卡片），不写死窗口底
   const surface = SurfaceToneContext()
 
+  // 能排序的列表按项认行：换位只挪格子、改序号，行不重建
+  const places = computed(() => (props.reorder ? new Map(props.items.map((item, index) => [item, index])) : undefined))
+  let serial = 0
+  const movable = (item: T, index: number): RowItem<T> => {
+    let last = index
+    return { kind: 'row', item, key: `m:${serial++}`, get index() { return (last = places()?.get(item) ?? last) } }
+  }
   // 同一项、同一位置复用同一个条目：格子里的内容按条目身份重建，追加下一批时已显示的行不重画
   const cache = new WeakMap<T, RowItem<T>>()
   const items = computed<Item<T>[]>(() => {
@@ -171,8 +182,8 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       if (label !== undefined && label !== last) out.push({ kind: 'section', label, key: `s:${index}:${label}` })
       last = label
       let entry = cache.get(item)
-      if (!entry || entry.index !== index) {
-        entry = { kind: 'row', item, index }
+      if (!entry || untracked(() => entry!.index) !== index) {
+        entry = props.reorder ? movable(item, index) : { kind: 'row', item, index }
         cache.set(item, entry)
       }
       out.push(entry)
@@ -216,12 +227,12 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   }
 
   const visible = { first: 0, last: -1 }
-  const rowRefs = new Map<number, ViewRef>()
+  const rowRefs = new Map<Item<T>, ViewRef>()
   const rowFocused = signal(false)
   // 有焦点的那一行；它被回收（滚出、换结果）时收不到 blur，跟着清掉，免得默认作用域还在接键
   let focusedRow: ViewRef | null = null
   /** 整个列表一个 Tab 停靠点：焦点在一行（或它行尾的操作）上时，Tab 停不到别的行 */
-  const stops = createFocusGroup<number>()
+  const stops = createFocusGroup<RowItem<T>>()
   const positionOf = (index: number) => untracked(items).findIndex((item) => item.kind === 'row' && item.index === index)
 
   const reveal = (index: number) => {
@@ -231,14 +242,15 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     if (at <= visible.first) list.scrollToIndex({ index: at > 0 && before?.kind === 'section' ? at - 1 : at, animated: false, viewPosition: 0 })
     else if (at >= visible.last) list.scrollToIndex({ index: at, animated: false, viewPosition: 1 })
   }
-  const focus = (index: number) => setTimeout(() => rowRefs.get(index)?.focus(), 0)
+  const refAt = (index: number) => rowRefs.get(untracked(items)[positionOf(index)]!)
+  const focus = (index: number) => setTimeout(() => refAt(index)?.focus(), 0)
   props.handle?.({ reveal, focus, scrollToTop: () => list?.scrollToOffset({ offset: 0, animated: false }) })
   const window = useOverlayWindow()
   /** 换数据把带着焦点的那一行重建了：等新的行挂好，焦点还给当前行。人已经在输入框里打字、上面盖着浮层就不抢 */
   const refocus = () => setTimeout(() => {
     const at = untracked(() => cursor()())
     if (at === null || focusedField(window) || untracked(covered)) return
-    if (!rowRefs.has(at)) reveal(at)
+    if (!refAt(at)) reveal(at)
     focus(at)
   }, 0)
 
@@ -385,12 +397,12 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
   }
   const selected = (row: Item<T> | undefined) =>
     row?.kind === 'row' && (props.checked ? props.checked(row.item, row.index) : props.opened === row.index)
-  const hovered = signal<number | null>(null)
+  const hovered = signal<RowItem<T> | null>(null)
   /** 光标那一行的淡底：方向键只在焦点在行上时管用的列表，焦点走了就不画，免得和悬停分不清 */
   const marked = (index: number) => cursor()() === index && (props.keyScope === 'page' || rowFocused())
-  const filled = (row: Item<T> | undefined) => row?.kind === 'row' && (selected(row) || hovered() === row.index || marked(row.index))
+  const filled = (row: Item<T> | undefined) => row?.kind === 'row' && (selected(row) || hovered() === row || marked(row.index))
   const rowView = (row: RowItem<T>, position: () => number) => {
-    const view = props.renderRow(row.item, row.index)
+    const view = props.renderRow(row.item, untracked(() => row.index))
     // leading 可能是条件渲染（<If> 返回取值函数，本身恒为真）：取到底再判断有没有，判断与渲染用同一份
     const lead = slot(() => view.leading)
     const hasLead = () => present(lead())
@@ -403,24 +415,24 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     const endsGroup = () => items()[position() + 1]?.kind === 'section'
     let node: ViewRef | undefined
     cleanup(() => {
-      if (node && rowRefs.get(row.index) === node) rowRefs.delete(row.index)
+      if (node && rowRefs.get(row) === node) rowRefs.delete(row)
       if (node && focusedRow === node) {
         focusedRow = null
         rowFocused.set(false)
       }
       // 滚出去回收的不算，那一行的数据没变
-      if (untracked(stops.current) === row.index && untracked(() => props.items)[row.index] !== row.item) refocus()
-      stops.leave(row.index)
-      if (untracked(hovered) === row.index) hovered.set(null)
+      if (untracked(stops.current) === row && untracked(() => props.items[row.index]) !== row.item) refocus()
+      stops.leave(row)
+      if (untracked(hovered) === row) hovered.set(null)
     })
     return (
       <View
         class="relative py-0.5"
-        classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup() }}
+        classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup(), 'opacity-40': props.reorder?.lifted(row.index) === true }}
         onFocusIn={() => {
-          if (stops.enter(row.index)) land(row.index)
+          if (stops.enter(row)) land(row.index)
         }}
-        onFocusOut={() => stops.leave(row.index)}
+        onFocusOut={() => stops.leave(row)}
       >
         <If when={divided() && previous()?.kind === 'row'}>
           <View testID={`${id()}-divider-${row.index}`} class={`absolute top-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': filled(row) || filled(previous()) }}><Divider /></View>
@@ -430,17 +442,17 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
           tooltip={view.tooltip}
           viewRef={(ref) => {
             node = ref
-            stops.attach(row.index, ref)
-            rowRefs.set(row.index, ref)
+            stops.attach(row, ref)
+            rowRefs.set(row, ref)
           }}
-          focusable={stops.focusable(row.index) ?? true}
+          focusable={stops.focusable(row) ?? true}
           accessibilityLabel={view.accessibilityLabel}
           height={view.height ?? (preview() ? undefined : rowHeight())}
           selected={selected(row)}
           current={marked(row.index) && props.opened !== row.index}
           onHoverChange={(over) => {
-            if (over) hovered.set(row.index)
-            else if (untracked(hovered) === row.index) hovered.set(null)
+            if (over) hovered.set(row)
+            else if (untracked(hovered) === row) hovered.set(null)
           }}
           onPress={() => {
             cursor().set(row.index)
@@ -469,8 +481,9 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
           leading={preview() && hasLead() ? <View style={{ paddingLeft: PREVIEW_PAD }}>{lead() as JSX.Element}</View> : (lead() as JSX.Element)}
           actions={view.actions === undefined ? undefined : (
             // 焦点在别的行上时，藏着的操作不留在 Tab 序列里
-            <View class="flex-row items-center gap-1" classList={{ invisible: view.revealActions !== 'always' && stops.focusable(row.index) === false && hovered() !== row.index }}>{view.actions}</View>
+            <View class="flex-row items-center gap-1" classList={{ invisible: view.revealActions !== 'always' && stops.focusable(row) === false && hovered() !== row }}>{view.actions}</View>
           )}
+          handle={props.reorder ? <ReorderHandle reorder={props.reorder} index={row.index} testID={`${id()}-handle-${row.index}`} class="top-3" /> : undefined}
           revealActions={view.revealActions}
           footer={hasFoot() ? <View class="flex-1 min-w-0 flex-row items-center" style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{foot() as JSX.Element}</View> : undefined}
           content={preview() ? <View classList={{ 'py-0.5': !hasFoot(), 'pt-0.5': hasFoot() }} style={{ paddingLeft: contentLeft(), paddingRight: PREVIEW_PAD }}>{view.content}</View> : view.content}
@@ -479,14 +492,17 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     )
   }
 
-  return (
+  const view = () => (
     <List
-      ref={(node) => (list = node)}
+      ref={(node) => {
+        list = node
+        props.reorder?.scrollRef(node)
+      }}
       testID={`${id()}-scroll`}
       smoothWheel
       scrollbar={scrollbar}
       each={items()}
-      keyExtractor={(item) => (item.kind === 'section' ? item.key : `r:${item.index}`)}
+      keyExtractor={(item) => (item.kind === 'section' ? item.key : (item.key ?? `r:${item.index}`))}
       estimatedItemSize={rowHeight() + ROW_GAP}
       stickyHeaderIndices={sticky()}
       footer={props.footer}
@@ -495,7 +511,10 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       onLoadMore={() => {
         if (props.hasMore) props.onLoadMore?.()
       }}
-      onScroll={trackPinned}
+      onScroll={(e) => {
+        trackPinned(e)
+        props.reorder?.onScroll(e)
+      }}
       // 节流会吞掉停下前的最后一下（惯性、回弹收尾），停下时按最终位置再判断一次组头是否钉住
       onScrollEnd={trackPinned}
       scrollEventThrottle={32}
@@ -522,4 +541,6 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       )}
     </List>
   )
+  const reorder = untracked(() => props.reorder)
+  return reorder ? <ReorderArea testID={`${id()}-reorder`} reorder={reorder} class="flex-1 min-h-0">{view()}</ReorderArea> : view()
 }

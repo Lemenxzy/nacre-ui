@@ -92,6 +92,7 @@
 | 拖分栏宽度 | DragHandle、Sidebar 抓手 | 跟手 1:1，不缓动；松手停在原地 | 同左 | 代码 |
 | 拖抽屉宽度 | Drawer | 跟手 1:1，松手停在原地；键盘每按一次 16 | 同左 | `drawer.test.tsx` |
 | 左滑露出动作 | SwipeRow | 跟手 1:1，露出后行身只让出 `shift`；松手按位置加 0.2 秒惯性判断，用 `glide` 展开或收起 | 跟手照旧，松手直接到位 | `touch-swipe-row.test.tsx` |
+| 拖动列表行排序 | ReorderArea（SectionList `reorder`） | 小卡跟手 1:1，落点线直接换位置，不缓动；松手小卡用 `SPRING.crispFast` 走到落点（取消时回原行），同时按 `TRANSITION.fade` 淡出；行直接换到新位置 | 小卡直接消失 | `row-reorder.test.tsx`；逐帧：状态管控规则页 |
 | 手机底部面板下拉关闭 | touch Sheet | nsh/base `Sheet` 的 `closeOnSwipe`：跟手，松手过 30% 高或 800pt/s 关闭 | 平台处理 | 代码 |
 
 ## 8. 加载与进度

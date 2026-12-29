@@ -185,8 +185,10 @@ export function ComboCurrentUsage() {
 
 | Key | Action |
 |---|---|
-| ← → | Read the slot before or after the one being read. When the readout table stands in for the legend, this works on its rows too |
-| Home / End | Move to the first or last slot |
+| Tab | The legend is one stop and the chart is another. A readout table that stands in for the legend is one stop too |
+| ← → | On the chart: read the slot before or after the one being read; this also works on the rows of a readout table that stands in for the legend. On the legend: move to the item before or after |
+| ↑ ↓ | On a legend item or a row of the readout table: move to the one before or after |
+| Home / End | Move to the first or last slot on the chart, or to the first or last item on the legend |
 | Space / Return | On a legend item: show or hide that series; the last one stays on |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 

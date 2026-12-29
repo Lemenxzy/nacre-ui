@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 /** 手机上的对话框、底部弹层一开始收起，里面就不再接点按，遮罩撤完以前继续挡着（组件标准 3.18）。桌面的在 leaving */
 type App = Awaited<ReturnType<typeof open>>

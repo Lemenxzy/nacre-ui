@@ -1,5 +1,5 @@
 // 长文案：英文与日文下逐页打开，每页都有译文（不出「未翻译」提示），示例框不比正文列宽（长文案不把示例撑出列）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { DOCS } from '../../docs/pages/index'
 import { examplesForDevice } from '../../docs/types'
 import type { ComponentDoc, DocExample } from '../../docs/types'

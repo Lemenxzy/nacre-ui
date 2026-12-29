@@ -78,8 +78,8 @@ function wrapToWidth(text: string, width: number): string {
     .join('\n')
 }
 
-/** 文字提示的气泡，只给库内用、不从包入口导出：`text` 变了只换字，气泡不重建也不关；`textTooltip` 收的是值，文字一变就是一个新气泡 */
-export function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null; gap: number }) {
+/** 文字提示的气泡，只给库内用、不从包入口导出。`open` 不给就由原生管开合；给了就照它，用在触发器自己收不到指针的地方（滑条的标记），`'now'` 是马上出、不播进场。`text` 变了只换字，气泡不重建也不关；`textTooltip` 收的是值，文字一变就是一个新气泡 */
+export function TextHint(props: { text: TooltipContent; placement: TooltipPlacement; shortcut?: string | null; gap: number; open?: boolean | 'now' }) {
   const line = (label: string, key: string) => (
     <View class="flex-row items-center justify-between gap-2">
       <Text class={TOOLTIP_TEXT_CLASS} style={TIP_TEXT_STYLE}>{wrapToWidth(label, Math.max(12, TIP_LINE - 8 - estimateWidth(key)))}</Text>
@@ -90,10 +90,10 @@ export function TextHint(props: { text: TooltipContent; placement: TooltipPlacem
   // （一排图标逐个读过去），离开、按下收起，不接 Esc（同 AppKit 的 toolTip，Esc 留给输入框和浮层）；键盘走到时 macOS 上不出，和系统自己的提示一样，Windows、Linux、网页上立即出；提示从不接指针（关着、开着都不挡下面的单元格，FINDINGS 93）。
   // 原来受控 open + JS 定时器自己管延迟与「新的顶掉旧的」、delay 0、开着时可移入，每次悬停都要走一遍 JS（2026-12-02 对照官方改回）
   return (
-    <Tooltip placement={props.placement} offset={(props.placement === 'left' || props.placement === 'right' ? 8 : 4) + props.gap} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
+    <Tooltip open={props.open === undefined ? undefined : props.open !== false} placement={props.placement} offset={(props.placement === 'left' || props.placement === 'right' ? 8 : 4) + props.gap} class={`${TOOLTIP_CLASS} ${popupMotion('hint', props.placement).transition}`}
       style={{ ...tipStyle(), ...TOOLTIP_TRANSITION_STYLE, pointerEvents: 'none' }}
       // 进出场：0.95 + 透明 ↔ 1，进 150ms、退 100ms，标准缓动，原点在挨着触发器的那一边
-      startingClass={popupMotion('hint', props.placement).starting}
+      startingClass={props.open === 'now' ? undefined : popupMotion('hint', props.placement).starting}
       endingClass={popupMotion('hint').ending}
     >
       <If when={typeof props.text === 'string'} else={<View>{(props.text as Exclude<TooltipContent, string>).map(({ label, shortcut: key }) => line(label, key))}</View>}>

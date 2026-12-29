@@ -1,7 +1,7 @@
 // covers: DonutChart
 // 环和旁边的清单是同一份选中：从哪边指、哪边撤，外面自己选的都不清，报的也一样。
 // 普通无头里收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 
@@ -33,7 +33,7 @@ test('外面慢一拍：在清单上指过乙再移开，跟上以后甲还是�
   await point(app, 'first')
   await press(app, 'k', 'k')
   expect(state(app)).toBe('报 乙、甲；外面 甲')
-  // 焦点走过开头、环、三行，停在末尾；每一行拿到焦点都会请求亮它，离开就撤
+  // 焦点走到环上，再回到开头
   await press(app, 'tab', 'tab')
   await press(app, 'shift+tab')
   expect(state(app)).toBe('报 乙、甲；外面 甲')
@@ -95,14 +95,14 @@ for (const [where, tabs, spot, leave] of [
     expect(state(app)).toBe('报 乙、丙；外面 丙')
   })
 
-test('焦点从环走进清单、再走出去：到哪一行亮哪一行，走出去报空', async () => {
+test('焦点从环走进清单，用上下键走到底，按一下 Tab 就出去：到哪一行亮哪一行，走出去报空', async () => {
   const app = await start()
   if (!app) return
   await press(app, 'tab', 'tab')
   await press(app, 'end')
   expect(state(app)).toBe('报 丙；外面 丙')
-  await press(app, 'tab', 'tab')
+  await press(app, 'tab', 'down')
   expect(state(app)).toBe('报 丙、空、甲、空、乙；外面 乙')
-  await press(app, 'tab', 'tab')
+  await press(app, 'down', 'tab')
   expect(state(app)).toBe('报 丙、空、甲、空、乙、空、丙、空；外面 空')
 })

@@ -1,5 +1,5 @@
 // covers: ColumnSettingsButton
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('ColumnSettings 列很多：清单区限高在内部滚动，行高与底部按钮仍在面板内', async () => {
   const app = await open('./fixtures/column-settings-many.tsx', { platform: 'macos', colorScheme: 'light', width: 600, height: 800 })

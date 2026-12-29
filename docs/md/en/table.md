@@ -132,7 +132,7 @@ export function TableComplete() {
 
 ### Row and batch actions
 
-Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). When rows have different numbers of actions, set actionsOverflow="strict" to collapse even one extra action and keep every row the same. Pass selection to enable checkboxes. Batch actions receive only the checked records. While an action runs, its button spins in place without changing width and won’t run twice. Accessible names include the row: the lead column’s text by default, or rowLabel.
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). When rows have different numbers of actions, set actionsOverflow="strict" to collapse even one extra action and keep every row the same. Pass selection to enable checkboxes. Batch actions receive only the checked records. Mark actions such as Delete destructive: buttons in the row and in the selection bar have red text on a light red fill that gains a red border on hover, and items in menus have red text. While an action runs, its button spins in place without changing width and won’t run twice. Accessible names include the row: the lead column’s text by default, or rowLabel.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -164,6 +164,7 @@ export function TableRowActions() {
   const last = signal('')
   const data = rows().slice(0, 5)
   const assign = 'Assign'
+  const remove = 'Delete'
   return (
     <View class="gap-2">
       <View class="rounded-xl border border-border overflow-hidden">
@@ -177,7 +178,15 @@ export function TableRowActions() {
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
-          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          selection={{
+            actions: (selected) => {
+              const ids = selected.map((row) => row.id).join(', ')
+              return [
+                { key: 'assign', label: assign, run: () => last.set(`${assign} ${ids}`) },
+                { key: 'delete', label: remove, destructive: true, run: () => last.set(`${remove} ${ids}`) },
+              ]
+            },
+          }}
           testID="doc-table-actions"
         />
       </View>

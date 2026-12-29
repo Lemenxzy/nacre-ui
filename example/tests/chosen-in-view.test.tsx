@@ -1,6 +1,6 @@
 // covers: SelectMenu, ComboboxPopover, Combobox, DropdownMenu, Cascader, FilterBar, TouchComboboxSheet, TouchCascaderSheet
 // 组件标准 9.12、9.13：打开时已选的那一行就在眼前，键盘从它起；没选过的从头起
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 const KINDS = [

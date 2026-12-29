@@ -1,5 +1,5 @@
 // covers: GrowMenu, GrowMenuFooter, MenuMark
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { separatedTextContent, shot } from 'nacre-ui/testing'
 

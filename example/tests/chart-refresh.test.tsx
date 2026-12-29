@@ -1,7 +1,7 @@
 // covers: DonutChart, ChartLegend
 // 指针停着不动时换了数据、滚动了图例，不算用户在指：外面选的、键盘走到的都留着；指针随后移进另一项，亮的就是它。
 // 先后的穷举在 chart-pick.test.ts，这里是真的图形和行在指针下面换位置
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

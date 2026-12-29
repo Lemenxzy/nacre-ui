@@ -1,5 +1,5 @@
 // covers: ChatReplyReference
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('ChatReplyReference：引用块在正文之上，点了定位原消息；只读内容与已撤回引用均不触发', async () => {

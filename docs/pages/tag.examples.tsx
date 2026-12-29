@@ -103,7 +103,8 @@ export function TagSelectable() {
   const picked = signal([tx('需回电', 'Call back', '折り返し要', '需回電')])
   const toggle = (word: string) => picked.update((list) => (list.includes(word) ? list.filter((w) => w !== word) : [...list, word]))
   const removeButtons = new Map<string, ViewRef>()
-  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，键盘连删不丢焦点 */
+  let addTag: ViewRef | undefined
+  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，都没有给「添加标签」，键盘连删不丢焦点 */
   const remove = (word: string) => {
     const index = words().indexOf(word)
     const rest = words().filter((w) => w !== word)
@@ -111,7 +112,8 @@ export function TagSelectable() {
     const next = rest.slice(index).find(removable) ?? rest.slice(0, index).reverse().find(removable)
     removeButtons.delete(word)
     words.set(rest)
-    if (next !== undefined) removeButtons.get(next)?.focus()
+    const target = (next !== undefined && removeButtons.get(next)) || addTag
+    target?.focus()
   }
   const add = () => {
     const word = tx('新标签', 'New tag', '新しいタグ', '新標籤')
@@ -132,7 +134,7 @@ export function TagSelectable() {
             />
           )}
         </Each>
-        <Tag testID="tag-add" variant="dashed" icon="plus" label={tx('添加标签', 'Add tag', 'タグを追加', '添加標籤')} onPress={add} />
+        <Tag testID="tag-add" variant="dashed" icon="plus" label={tx('添加标签', 'Add tag', 'タグを追加', '添加標籤')} onPress={add} viewRef={(node) => { addTag = node }} />
       </View>
       <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`${tx('已选：', 'Selected: ', '選択済み：', '已選：')}${picked().join(tx('、', ', ', '、', '、')) || tx('无', 'None', 'なし', '無')}`, `${tx('共 ', '', '全 ', '共 ')}${words().length}${tx(' 个', ' total', ' 件', ' 個')}`]} />
     </View>

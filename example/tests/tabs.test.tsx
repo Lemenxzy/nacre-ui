@@ -1,5 +1,5 @@
 // covers: Tabs, TabPanel
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { shot } from 'nacre-ui/testing'
 

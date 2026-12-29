@@ -138,10 +138,10 @@ export function clipText(text: string, width: number): string {
   return `${chars.join('')}…`
 }
 
-export type XTick = { x: number; text: string; now?: boolean }
+export type XTick = { /** 第几格 */ i: number; x: number; text: string; now?: boolean }
 /**
  * 横轴文字：居中在格子下，只在超出 lo–hi 时收进来，按收进后的真实位置算相邻至少隔 12；隔格取 1 / 2 / 3 / 4 / 6 / 8 / 12 / 24。
- * now 是当前那一格：加粗、总写出来，挤到的邻居让开
+ * now 是固定的当前那一格（今天、本月）：加粗、总写出来，挤到的邻居让开。指针指着哪格不从这里走，那只换颜色（组件标准 6.3）
  */
 export function xTicks(labels: readonly string[], center: (i: number) => number, lo: number, hi: number, now?: number): XTick[] {
   const n = labels.length
@@ -154,9 +154,9 @@ export function xTicks(labels: readonly string[], center: (i: number) => number,
   }
   const clear = (a: number, b: number) => box(Math.max(a, b)).x - box(Math.min(a, b)).r >= 12
   const at = (list: number[]): XTick[] => {
-    if (now === undefined) return list.map((i) => ({ x: box(i).x, text: texts[i] }))
+    if (now === undefined) return list.map((i) => ({ i, x: box(i).x, text: texts[i] }))
     const kept = [...list.filter((i) => i !== now && clear(i, now)), now].sort((a, b) => a - b)
-    return kept.map((i) => ({ x: box(i).x, text: texts[i], now: i === now }))
+    return kept.map((i) => ({ i, x: box(i).x, text: texts[i], now: i === now }))
   }
   if (!n) return []
   for (const step of [1, 2, 3, 4, 6, 8, 12, 24]) {

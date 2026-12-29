@@ -38,6 +38,7 @@ export function TableRowActions() {
   const last = signal('')
   const data = rows().slice(0, 5)
   const assign = tx('分配', 'Assign', '割り当て', '分配')
+  const remove = tx('删除', 'Delete', '削除', '刪除')
   return (
     <View class="gap-2">
       <View class="rounded-xl border border-border overflow-hidden">
@@ -51,7 +52,15 @@ export function TableRowActions() {
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
-          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          selection={{
+            actions: (selected) => {
+              const ids = selected.map((row) => row.id).join(', ')
+              return [
+                { key: 'assign', label: assign, run: () => last.set(`${assign} ${ids}`) },
+                { key: 'delete', label: remove, destructive: true, run: () => last.set(`${remove} ${ids}`) },
+              ]
+            },
+          }}
           testID="doc-table-actions"
         />
       </View>

@@ -1,5 +1,5 @@
 // covers: PresenceDot, Pill
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('PresenceDot 与 Pill：胶囊带文字；单独放的点把状态写进读屏名', async () => {

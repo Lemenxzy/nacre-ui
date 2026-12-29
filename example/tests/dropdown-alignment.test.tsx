@@ -3,7 +3,7 @@
 // （边 1 + 行区内缩 4 + 行内边距 8），勾在行尾；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐；字段式触发器的行尾勾对着上下箭头。
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
 // 差 1 个渲染像素就是缺陷（NSH Design Guides「Inputs and lists share padding」）。新增任何下拉、选择、组合框、级联、字段切换，都要在这里加一条。
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { LayoutTreeNode } from 'nsh/test'
 import { realPlatform, shot } from 'nacre-ui/testing'
 import { openPage } from './gallery'
@@ -28,6 +28,30 @@ function popupBox(app: { layout: GalleryApp['layout'] }) {
   expect(list).not.toBe(null)
   return { x: list!.x - 1, width: list!.width + 2 }
 }
+
+/** 按内容定的宽：最少要多少才读得全，最多留到多少 */
+type Span = { least: number; most: number }
+
+/**
+ * 组件自己量字宽再定浮层的宽。无头的引擎量不出真字宽，组件和这里都退回估宽 `estimate`，一点不差；真窗口里测试进程算不出组件量到的数，
+ * 改成另开一页把字排出来量：浮层放得下最长的那段加 `rest`，又不多留（组件给每段多留 1，再取整）
+ */
+async function contentSpan(texts: string[], rest: number, estimate: number): Promise<Span> {
+  await using app = await open('./fixtures/text-ruler.tsx', { platform: 'macos', colorScheme: 'light', width: 480, height: 200, host: { params: { texts } } } as never)
+  await app.waitFor('id:text-0')
+  if (!(await realPlatform(app))) return { least: estimate, most: estimate }
+  const least = Math.ceil(Math.max(...texts.map((_, index) => app.layout(`id:text-${index}`)!.width))) + rest
+  return { least, most: least + 2 }
+}
+
+function expectSpan(width: number, { least, most }: Span) {
+  expect(width).toBeGreaterThanOrEqual(least)
+  expect(width).toBeLessThanOrEqual(most)
+}
+
+/** 选项行里文字之外的宽：行内边距 24 + 行尾勾 24 */
+const ROW_REST = 48
+const optionSpan = (options: { label: string }[]) => contentSpan(options.map((option) => option.label), ROW_REST, readableWidth(options))
 
 /** 触发器里的值与浮层里同一项的文字：左缘相同（只用于没有前缀的触发器：值离外缘 13，选项文字离浮层左缘 13） */
 function expectTextAligned(app: GalleryApp, triggerText: string, optionText: string) {
@@ -250,7 +274,8 @@ test('窗口比最长的选项还窄：浮层占满窗口（两边各留 8），
   await app.press(trigger)
   await app.waitFor('id:demo-combo-list-option-a')
   const popup = popupBox(app)
-  expect(popup.x).toBe(8)
+  // macOS 的浮层是单独的窗口，伸得出应用窗口，不用推：左沿仍贴着触发器
+  expect(popup.x).toBe((await realPlatform(app)) ? box.x : 8)
   expect(popup.width).toBe(narrow.x + narrow.width + 40 - 16)
   const row = app.layout('id:demo-combo-list-option-a')!
   expect(row.x).toBe(popup.x + 13)
@@ -768,6 +793,7 @@ test('紧凑密度：芯片与条件胶囊的字段名仍离左沿 13（菜单�
 })
 
 test('FilterChip 在默认 stretch 的列里：外层撑满列，浮层仍按能点的芯片面定宽与定位', async () => {
+  const options = await optionSpan([{ label: 'App' }, { label: '网页' }])
   const app = await openChipMenus()
   await app.waitFor('id:stretch')
   const face = app.layout('id:stretch')!
@@ -778,7 +804,7 @@ test('FilterChip 在默认 stretch 的列里：外层撑满列，浮层仍按能
   const editor = app.layout('id:stretch-options')!
   expect(editor.x - 1).toBe(face.x)
   // 空芯片不让：菜单按芯片面与选项读得全取大，不按被撑开的 240
-  expect(editor.width + 2).toBe(Math.max(face.width, readableWidth([{ label: 'App' }, { label: '网页' }]) + 2))
+  expectSpan(editor.width + 2, { least: Math.max(face.width, options.least + 2), most: Math.max(face.width, options.most + 2) })
   expect(editor.width + 2).toBeLessThan(240)
   await app.keyboard.press('escape')
 })
@@ -841,18 +867,19 @@ test('没带选项的菜单类自定义编辑器（选项异步拉取，呼入�
 })
 
 test('固定出搜索行的自定义编辑器（知识库分类的写法，字段声明 searchable / searchPlaceholder）：菜单放得下英文搜索提示；右边放不下时收窄到选项读得全，左沿仍贴芯片', async () => {
+  const hint = 'Search category names'
+  const search = await contentSpan([hint], 46 + 2, Math.ceil(labelWidth(hint)) + 46 + 2)
   const app = await openChipMenus()
   await app.waitFor('id:search')
   const chip = app.layout('id:search')!
   const options = [{ label: 'App' }, { label: '网页' }]
-  const search = Math.ceil(labelWidth('Search category names')) + 46 + 2
   // 前提：搜索提示比选项宽，也比芯片宽
-  expect(search).toBeGreaterThan(Math.max(chip.width, readableWidth(options) + 2))
+  expect(search.least).toBeGreaterThan(Math.max(chip.width, readableWidth(options) + 2))
   await app.press('id:search')
   await app.waitFor('id:search-options')
   const wide = app.layout('id:search-options')!
   expect(wide.x - 1).toBe(chip.x)
-  expect(wide.width + 2).toBe(search)
+  expectSpan(wide.width + 2, search)
   await app.keyboard.press('escape')
   await app.waitUntil(() => !app.layout('id:search-options'))
   // 右边只剩 150：比搜索提示要的窄、比选项读得全（不低于 120）宽，收窄到右边放得下，左沿仍贴芯片
@@ -954,6 +981,8 @@ test('FilterChip（平铺的短名称树，字段名长）：280 里放得下，
 })
 
 test('FilterChip（按层级缩进的分类，字段给了 leadingWidth）：浮层按「文字 + 这一行行首」定宽，第二层的长分类放得下', async () => {
+  // 第二层：13 个全角字 169 + 行首 32 + 行内边距 24 + 勾 24 = 249，比按文字算的下限 220 宽
+  const width = await contentSpan(['香港银行账户资料补充与核验'], 32 + ROW_REST, 249)
   const app = await openRound7()
   await app.waitFor('id:deep')
   const chip = app.layout('id:deep')!
@@ -961,8 +990,7 @@ test('FilterChip（按层级缩进的分类，字段给了 leadingWidth）：浮
   await app.waitFor('id:deep-options')
   const editor = app.layout('id:deep-options')!
   expect(editor.x - 1).toBe(chip.x)
-  // 第二层：13 个全角字 169 + 行首 32 + 行内边距 24 + 勾 24 = 249，比按文字算的下限 220 宽
-  expect(editor.width).toBe(249)
+  expectSpan(editor.width, width)
   const deep = app.layout('id:deep-options >> text:香港银行账户资料补充与核验')!
   expect(deep.x + 13 * 13).toBeLessThanOrEqual(editor.x + editor.width - 24)
   await app.keyboard.press('escape')
@@ -1385,6 +1413,7 @@ test('ComboboxPopover 开着时窗口变窄：整行字段跟着变窄，浮层�
 })
 
 test('ComboboxPopover 贴着窗口右缘：窄触发器右边放不下按选项定宽的浮层，改成右沿对齐、不停在两边都不齐的位置', async () => {
+  const options = await optionSpan([{ label: '林嘉怡' }, { label: '王小明' }, { label: 'Chan Ka Yi' }])
   const app = await openAlign()
   const trigger = 'id:edge-trigger'
   await app.waitFor(trigger)
@@ -1394,7 +1423,7 @@ test('ComboboxPopover 贴着窗口右缘：窄触发器右边放不下按选项�
   const list = app.layout('id:edge-list')!
   // 浮层右沿（组合框外 1pt 描边）贴着触发器右沿，宽度不缩（左边放得下）；宽按最长选项读得全定（不再有 222 下限）
   expect(list.x + list.width + 1).toBe(box.x + box.width)
-  expect(list.width + 2).toBe(readableWidth([{ label: '林嘉怡' }, { label: '王小明' }, { label: 'Chan Ka Yi' }]) + 2)
+  expectSpan(list.width, options)
   await app.keyboard.press('escape')
 })
 
@@ -1608,6 +1637,7 @@ test('ComboboxPopover 指针选中后调用方把焦点交给下一个控件：�
 })
 
 test('ComboboxPopover（10 个 W 的宽字形标签）右边只剩 160：按保守估宽定宽、不收窄截断，改右沿对齐保持整宽', async () => {
+  const options = await optionSpan([{ label: 'WWWWWWWWWW' }, { label: 'Short' }])
   const app = await openAlign()
   const trigger = 'id:wide-trigger'
   await app.waitFor(trigger)
@@ -1617,7 +1647,7 @@ test('ComboboxPopover（10 个 W 的宽字形标签）右边只剩 160：按保�
   await app.waitFor('id:wide-list')
   const list = app.layout('id:wide-list')!
   // 按保守估宽定的宽（10 个 W 估 130 + 行内边距 24 + 勾 24 + 描边 2 = 180）比右边的 160 宽，收不动：右沿对齐保持整宽
-  expect(list.width + 2).toBe(readableWidth([{ label: 'WWWWWWWWWW' }, { label: 'Short' }]) + 2)
+  expectSpan(list.width, options)
   expect(list.width + 2).toBeGreaterThan(640 - box.x - 8)
   expect(list.x + list.width + 1).toBe(box.x + box.width)
   await app.keyboard.press('escape')
@@ -1954,16 +1984,21 @@ test('列表侧栏：搜索字段、筛选和排序的浮层均锚定各自入�
 const LONG_LINES = [{ label: '香港客服热线（+852 2300 1234）' }, { label: '新加坡客服热线（+65 6123 4567）' }]
 
 /** 进第二步（宽度直接切换，不做过渡：ADR 0020 第 3 条），等 Swap 滑入结束，返回那一步的框 */
-async function pickerStep(app: Awaited<ReturnType<typeof openPickerWidth>>, key: string, width: number) {
+async function pickerStep(app: Awaited<ReturnType<typeof openPickerWidth>>, key: string, width: Span) {
   await app.press(`id:filter-field-${key}`)
   await app.waitFor(`id:filter-step-${key}`)
   await app.wait(300)
   const box = app.layout(`id:filter-step-${key}`)!
-  expect(box.width).toBe(width)
+  expectSpan(box.width, width)
   return box
 }
 
+/** 第二步的内容宽夹在 220..320 */
+const stepSpan = ({ least, most }: Span): Span => ({ least: Math.min(320, Math.max(220, least)), most: Math.min(320, Math.max(220, most)) })
+const SHORTEST = { least: 220, most: 220 }
+
 test('筛选选择器贴窗口右缘（右边只剩 120..302）：第一步、第二步都放不下整宽就改右沿对齐，宽度不收窄，不越出窗口', async () => {
+  const lines = stepSpan(await optionSpan(LONG_LINES))
   const app = await openPickerWidth()
   const id = 'id:filter-menu-right'
   await app.waitFor(id)
@@ -1979,11 +2014,11 @@ test('筛选选择器贴窗口右缘（右边只剩 120..302）：第一步、�
   // 浮层外缘 = 内容 + 1 描边：右沿贴着按钮右沿
   expect(overview.x + overview.width + 1).toBe(trigger.x + trigger.width)
   expect(overview.x - 1).toBeGreaterThanOrEqual(8)
-  const short = await pickerStep(app, 'valid', 220)
+  const short = await pickerStep(app, 'valid', SHORTEST)
   expect(short.x + short.width + 1).toBe(trigger.x + trigger.width)
   await app.press('id:filter-step-back')
   await app.waitFor('id:filter-overview')
-  const long = await pickerStep(app, 'line', Math.min(320, Math.max(220, readableWidth(LONG_LINES))))
+  const long = await pickerStep(app, 'line', lines)
   expect(long.x + long.width + 1).toBe(trigger.x + trigger.width)
   await app.keyboard.press('escape')
 })
@@ -1992,7 +2027,7 @@ test('筛选选择器第二步的树形铺满外框：行底和分隔线不在�
   const app = await openPickerWidth()
   await app.press('id:filter-menu')
   await app.waitFor('id:filter-overview')
-  const step = await pickerStep(app, 'category', 300)
+  const step = await pickerStep(app, 'category', { least: 300, most: 300 })
   const tree = app.layout('id:filter-editor-category')!
   expect(tree.x).toBe(step.x)
   expect(tree.width).toBe(step.width)
@@ -2000,6 +2035,9 @@ test('筛选选择器第二步的树形铺满外框：行底和分隔线不在�
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`筛选选择器第二步按内容定宽：「是 / 否」收到下限 220、长号码按最长选项读得全，返回第一步回到 300，左沿一直贴着筛选按钮（${scheme}）`, async () => {
+    // 长选项：按最长选项读得全定宽（内容已在浮层描边里，不多加 2）
+    const lines = stepSpan(await optionSpan(LONG_LINES))
+    expect(lines.least).toBeGreaterThan(220)
     const app = await openPickerWidth(scheme)
     await app.waitFor('id:filter-menu')
     const trigger = app.layout('id:filter-menu')!
@@ -2010,7 +2048,7 @@ for (const scheme of ['light', 'dark'] as const) {
     // 左沿贴着触发器（浮层描边 1 在外）
     expect(overview.x - 1).toBe(trigger.x)
     // 短选项：选项读得全只要 61 + 2、标题行「‹ 是否有效」92，夹到下限 220（原先占满 300）
-    const short = await pickerStep(app, 'valid', 220)
+    const short = await pickerStep(app, 'valid', SHORTEST)
     expect(short.width).toBeLessThan(300)
     expect(short.width).toBeGreaterThanOrEqual(220)
     expect(short.x).toBe(overview.x)
@@ -2022,10 +2060,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await app.waitFor('id:filter-overview')
     expect(app.layout('id:filter-overview')!.width).toBe(300)
     expect(app.layout('id:filter-overview')!.x).toBe(overview.x)
-    // 长选项：按最长选项读得全定宽（readableWidth，夹在 220..320；内容已在浮层描边里，不多加 2），左沿仍不动
-    const want = Math.min(320, Math.max(220, readableWidth(LONG_LINES)))
-    expect(want).toBeGreaterThan(220)
-    const long = await pickerStep(app, 'line', want)
+    // 长选项：左沿仍不动
+    const long = await pickerStep(app, 'line', lines)
     expect(long.x).toBe(overview.x)
     const text = app.layout('id:filter-editor-line >> text:新加坡客服热线（+65 6123 4567）')!
     expect(text.x + text.width).toBeLessThanOrEqual(long.x + long.width - 12)

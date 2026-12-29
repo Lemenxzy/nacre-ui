@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 test('别的窗口的输入框拿过焦点，这个窗口的命令面板关掉后，焦点仍回到这个窗口原来的输入框', async () => {

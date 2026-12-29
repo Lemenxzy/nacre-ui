@@ -1,5 +1,5 @@
 // covers: DonutChart, ChartLegend
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 import { readPng } from './png'
@@ -280,7 +280,7 @@ test('受控的图例：有焦点的那一行连同数据一起没了，也告�
   await app.wait(700)
   await app.press('id:cycle')
   // 环、甲、乙
-  for (let k = 0; k < 3; k++) await app.keyboard.press('tab')
+  for (const key of ['tab', 'tab', 'down']) await app.keyboard.press(key)
   expect(state()).toBe('选中 b')
   await app.wait(1200)
   expect(state()).toBe('选中 空')

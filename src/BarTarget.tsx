@@ -11,6 +11,7 @@ import { themedRadius } from './controlMetrics'
 import { fullText } from './fullText'
 import { FOCUS_OUTLINE } from './motion'
 import { TRANSITION, staggerDelay } from './motionTokens'
+import type { RowStops } from './rowStops'
 import { TEXT_SIZE } from './textSize'
 
 /** 一行的高。手机上够手指点，和不带目标线的横条一样疏 */
@@ -33,7 +34,7 @@ const unit = (ratio: number) => (Number.isFinite(ratio) ? Math.min(1, Math.max(0
  * 带目标线的横条（库内部件，BarList 给了 target 时用）：名称、条、数值各一列，竖虚线是目标，牌子在条上方，不压数据。
  * 没达标的行条换警示色、数值前加记号，不只靠颜色；读屏每行都念达标还是「低于目标」。换数据时条走到新长度，名次变了整行滑过去
  */
-export function BarTargetList(props: BarListProps & { target: BarTarget; active: number | null; onEnter: (index: number | null) => void }) {
+export function BarTargetList(props: BarListProps & { target: BarTarget; active: number | null; onEnter: (index: number | null) => void; stops: RowStops<string> }) {
   const width = signal(0)
   const nameW = computed(() => props.labelWidth ?? Math.min(NAME.most, Math.floor(width() * NAME.share) || NAME.most, Math.ceil(Math.max(0, ...props.items.map((item) => smallTextWidth(item.label)))) + 2))
   const valueW = computed(() => Math.ceil(Math.max(0, ...props.items.map((item) => smallTextWidth(MARK + item.value, 500)))) + 2)
@@ -76,6 +77,7 @@ export function BarTargetList(props: BarListProps & { target: BarTarget; active:
               dimmed={props.active !== null && props.active !== index()}
               onEnter={() => props.onEnter(index())}
               onOpen={props.onOpen}
+              stops={props.stops}
             />
           )}
         </Each>
@@ -101,9 +103,12 @@ type RowProps = {
   dimmed: boolean
   onEnter: () => void
   onOpen?: (key: string) => void
+  stops: RowStops<string>
 }
 
 function TargetRow(props: RowProps) {
+  const key = untracked(() => props.item.key)
+  const stop = props.stops.row(key)
   // 条是一根满长的实条，往左平移露出需要的长度：只动位移，圆角不变形
   const shift = createAnimatedValue(-10000)
   const y = createAnimatedValue(HEAD + untracked(() => props.index) * ROW)
@@ -157,10 +162,11 @@ function TargetRow(props: RowProps) {
   return (
     <View class="absolute -left-1 -right-1 top-0" style={{ ...(moving() ? surfaceFill() : {}), height: ROW, paddingVertical: INSET, transform: [{ translateY: y }] }} onMouseEnter={props.onEnter}>
       <View
+        {...stop}
         testID={props.item.testID}
         accessible
         role={props.onOpen ? 'button' : 'text'}
-        focusable={props.onOpen !== undefined}
+        focusable={props.onOpen !== undefined && props.stops.focusable(key)}
         accessibilityLabel={joinText([`${props.item.label} ${props.item.value}`, props.item.trailing, props.bad ? props.note : uiText('ui.chart.target_met')])}
         onPress={props.onOpen ? () => props.onOpen!(props.item.key) : undefined}
         hitSlop={props.onOpen ? { top: INSET, bottom: INSET } : undefined}

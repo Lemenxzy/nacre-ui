@@ -1,18 +1,29 @@
 import { DockArea, Tab, Tabs } from 'nsh/base'
 import type { DockAreaLayout, DockAreaProps, DockDropIndicator as DropIndicatorValue, DockNode, DockTab } from 'nsh/base'
-import { Image, Text, View, effect, reduceMotion, signal, token, untracked } from 'nsh'
+import { Image, Text, View, computed, effect, reduceMotion, signal, token, untracked } from 'nsh'
 import type { ContextMenuEvent, ImageAsset, JSX, Size, ViewRef } from 'nsh'
 import { Icon } from './Icon'
 import { ScrollArea } from './ScrollArea'
 import type { ColorToken, IconName } from './Icon'
-import { tileRadius } from './controlMetrics'
+import { controlHeight, tileRadius } from './controlMetrics'
 import { textTooltip } from './HelpTip'
 import { FOCUS_OUTLINE_INSET, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { FLOAT_CLASS, createSplitDrag, floatStyle, splitThumbClass } from './surface'
 import { TEXT_SIZE } from './textSize'
-import { IconTabBadge, tabName } from './tabBadge'
+import { IconTabBadge, moreName, tabName } from './tabBadge'
 import type { TabBadge } from './tabBadge'
+import { shownBadge } from './tabFit'
+import { TAB_GAP, dropPlace, fitEntries } from './dockFit'
+import type { Side } from './dockFit'
+import { DropdownMenu } from './DropdownMenu'
+import type { DropdownEntry } from './DropdownMenu'
+import type { MenuEntry } from './menu'
+import { MenuRowDragContext } from './menuRowDrag'
+import { IconButton } from './IconButton'
+import { controlMemory, handFocus, passFocus } from './focusMemory'
+import { useOverlayWindow } from './overlayWindow'
+import { joinText, uiText } from '../text'
 
 /** 拖动中的落点（`nsh/base` 的 `DockDropIndicator`）：落在哪个组、哪一侧 */
 export type DockDropTarget = DropIndicatorValue
@@ -309,6 +320,21 @@ export type DockTabItem<T extends string> = {
   badge?: TabBadge
 }
 
+/** `DockTabs` 末尾的「更多」 */
+export type DockTabsMore = {
+  /** 按钮的读屏名和悬停提示，默认「更多」。收起来的页签有提示时，后面接着写是哪个、什么提示 */
+  label?: string
+  /** 菜单里跟在收起来的页签后面的其他操作。给了按钮就一直在，不给只在有页签收起来时才有 */
+  items?: () => readonly DropdownEntry[]
+  /** 按钮的 testID；菜单是 `${testID}-menu` */
+  testID?: string
+  /** 拿到按钮的节点，用来把焦点交给它 */
+  viewRef?: (node: ViewRef) => void
+}
+
+/** `DockTabs` 交出来的动作 */
+export type DockTabsHandle = { focus: () => void }
+
 export type DockTabsProps<T extends string> = {
   /** 每个条目自上而下的面板；一个是独立页签，多个是连体条目 */
   entries: readonly (readonly DockTabItem<T>[])[]
@@ -328,14 +354,16 @@ export type DockTabsProps<T extends string> = {
   itemTestID?: (value: T) => string
   /** 连体条目的 testID，参数是第一个面板 */
   groupTestID?: (first: T) => string
+  /**
+   * 放不下时，靠后的条目整个收进末尾的「更多」，不切一半；当前条目一直露着，收起来的有提示时点亮在「更多」上。
+   * 不给就横向滚动
+   */
+  more?: DockTabsMore
+  /** 创建时给一次。`focus()` 把焦点交给当前条目的页签，没有当前条目时不动；用快捷键跳到这一栏时用 */
+  handle?: (handle: DockTabsHandle) => void
   /** 布局用，已含 flex-1 min-w-0 */
   class?: string
 }
-
-type Side = 'before' | 'after'
-
-/** 条目之间的间隙，由两侧条目各接一半：间隙没有条目接的话，松手时面板会掉回原处 */
-const TAB_GAP = 4
 
 /** 拖放值里取出面板 id；不是 `DockTabs` 拖出来的返回 null */
 export function dockDragValue(value: unknown): string | null {
@@ -345,106 +373,272 @@ export function dockDragValue(value: unknown): string | null {
 
 /**
  * 只切换条目、不分栏的页签栏：每个条目是一枚独立页签，或并排多枚图标的连体页签（一圈 1pt 边圈住）。悬停、按下、选中都是整颗一起变。点击与 ←→ Home End 切换条目，
- * 图标可拖动；拖到条目的左右半边，面板成为独立条目插在它前后，报 `onDetach`，布局由调用方改。横向滚动已含在内。
+ * 图标可拖动；拖到条目的左右半边，面板成为独立条目插在它前后，报 `onDetach`，布局由调用方改。放不下时横向滚动，给了 `more` 就收进「更多」。
  */
 export function DockTabs<T extends string>(props: DockTabsProps<T>) {
-  const owns = (panel: string) => props.entries.some((entry) => entry.some((item) => item.value === panel))
-  return (
-    <ScrollArea horizontal scrollbar={false} class={`flex-1 min-w-0 ${props.class ?? ''}`}>
-      <Tabs testID={props.testID} orientation="horizontal" accessibilityLabel={props.accessibilityLabel} class="flex-row items-center">
-        <Each of={props.entries} key={(entry) => entry.map((item) => item.value).join('+')}>
-          {(entry, index) => {
-            const side = signal<Side | null>(null)
-            const first = () => entry()[0].value
-            const combined = () => entry().length > 1
-            const current = () => props.value !== null && entry().some((item) => item.value === props.value)
-            const next = () => props.entries[index() + 1]?.[0].value ?? null
-            const lead = () => (index() === 0 ? 0 : TAB_GAP / 2)
-            const trail = () => (next() === null ? 0 : TAB_GAP / 2)
-            // 左右半边按页签本身算，不含两侧接下来的间隙
-            const sideOf = (e: { x: number; width: number }): Side => (e.x - lead() < (e.width - lead() - trail()) / 2 ? 'before' : 'after')
-            const dragged = (value: unknown) => {
-              const panel = dockDragValue(value)
-              return panel !== null && owns(panel) ? (panel as T) : null
-            }
-            const insert = (panel: T, at: Side) => {
-              const target = at === 'before' ? entry() : props.entries[index() + 1]
-              if (!target) return props.onDetach(panel, null)
-              // 插入位置后面正是被拖的面板：连体条目里换报同组剩下的那枚；独立页签就是放回原处
-              const before = target.find((item) => item.value !== panel)
-              if (before) props.onDetach(panel, before.value)
-            }
-            let tab: ViewRef | undefined
-            return (
-              <View
-                class="relative"
-                style={{ paddingLeft: lead(), paddingRight: trail() }}
-                canDrop={(value) => {
-                  const panel = dragged(value)
-                  return panel !== null && untracked(() => combined() || panel !== first())
+  const room = signal(0)
+  // 调用方多半在 JSX 里现拼，每读一次就是一份新的：存住一份，收放页签时没动的不跟着重画
+  const entries = computed(() => props.entries)
+  const panels = computed(() => entries().map((entry) => entry.map((item) => item.value)))
+  /** 「更多」一直在时，它占的宽先扣掉；不在时，有收起来的才扣 */
+  const always = () => props.more?.items !== undefined
+  const fit = (list: readonly (readonly T[])[], current: T | null) => {
+    if (!props.more) return list.map((_, index) => index)
+    const button = controlHeight('sm') + TAB_GAP
+    return always() ? fitEntries(list, current, room() && Math.max(1, room() - button), 0) : fitEntries(list, current, room(), button)
+  }
+  // 露着的和收着的从同一份条目里一次分好。分两步算、中间存序号的话，条目变少的那一下序号还是旧的，会取到空
+  const split = computed(() => {
+    const all = entries()
+    const shown = fit(all.map((entry) => entry.map((item) => item.value)), props.value)
+    return { visible: shown.map((index) => all[index]!), hidden: all.filter((_, index) => !shown.includes(index)) }
+  })
+  const visible = () => split().visible
+  const hidden = () => split().hidden
+  const dragged = (value: unknown): T | null => {
+    const panel = dockDragValue(value) as T | null
+    return panel !== null && panels().some((entry) => entry.includes(panel)) ? panel : null
+  }
+  const window = useOverlayWindow()
+  let currentTab: ViewRef | undefined
+  untracked(() => props.handle)?.({ focus: () => untracked(() => props.value) !== null && currentTab?.focus() })
+  /** 条目的排法，写成一串字：页签的提示、名字变了它不变 */
+  const order = computed(() => panels().map((entry) => entry.join('+')).join(' '))
+  const strip = () => (
+    <Tabs testID={props.testID} orientation="horizontal" accessibilityLabel={props.accessibilityLabel} class="flex-row items-center">
+      <Each of={visible()} key={(entry) => entry.map((item) => item.value).join('+')}>
+        {(entry, index) => {
+          const side = signal<Side | null>(null)
+          const first = () => entry()[0].value
+          const combined = () => entry().length > 1
+          const current = () => props.value !== null && entry().some((item) => item.value === props.value)
+          const last = () => index() === visible().length - 1
+          const lead = () => (index() === 0 ? 0 : TAB_GAP / 2)
+          const trail = () => (last() ? 0 : TAB_GAP / 2)
+          // 左右半边按页签本身算，不含两侧接下来的间隙
+          const place = (e: { value: unknown; x: number; width: number }) => {
+            const panel = dragged(e.value)
+            const at = panel !== null && dropPlace(panels(), props.value, panel, index(), e.x - lead() < (e.width - lead() - trail()) / 2 ? 'before' : 'after', fit)
+            return at ? { ...at, panel: panel as T } : null
+          }
+          let tab: ViewRef | undefined
+          effect(() => {
+            if (current()) currentTab = tab
+          })
+          // 正拿着焦点的条目被收进「更多」，焦点交给当前条目。只登记一次：写进 JSX 里会跟着 more 反复登记
+          const focus = untracked(() => props.more) ? keepFocus(() => currentTab) : undefined
+          return (
+            <View
+              class="relative"
+              style={{ paddingLeft: lead(), paddingRight: trail() }}
+              canDrop={(value) => {
+                const panel = dragged(value)
+                return panel !== null && untracked(() => combined() || panel !== first())
+              }}
+              onDragOver={(e) => side.set(place(e)?.side ?? null)}
+              onDragLeave={() => side.set(null)}
+              onDrop={(e) => {
+                side.set(null)
+                const at = place(e)
+                if (at && !at.stay) props.onDetach(at.panel, at.before)
+              }}
+            >
+              <Tab
+                testID={combined() ? props.groupTestID?.(first()) : undefined}
+                selected={current()}
+                accessibilityLabel={entry()
+                  .map((item) => tabName(item.label, item.badge))
+                  .join(' + ')}
+                ref={(node) => {
+                  tab = node
+                  focus?.ref(node)
+                  if (untracked(current)) currentTab = node
                 }}
-                onDragOver={(e) => side.set(sideOf(e))}
-                onDragLeave={() => side.set(null)}
-                onDrop={(e) => {
-                  side.set(null)
-                  const panel = dragged(e.value)
-                  if (panel !== null) insert(panel, sideOf(e))
+                onPress={() => {
+                  tab?.focus()
+                  props.onChange(first())
                 }}
+                onFocusIn={focus?.onFocusIn}
+                onFocusOut={focus?.onFocusOut}
+                class={`group relative flex-row rounded-(--r-control-sm) ${TRANSITION.color} ${FOCUS_OUTLINE_INSET}`}
+                classList={{ 'bg-selected-tint': current(), 'hover:bg-hover-tint active:bg-selected-tint': !current() }}
               >
-                <Tab
-                  testID={combined() ? props.groupTestID?.(first()) : undefined}
-                  selected={current()}
-                  accessibilityLabel={entry()
-                    .map((item) => tabName(item.label, item.badge))
-                    .join(' + ')}
-                  ref={(node) => (tab = node)}
-                  onPress={() => {
-                    tab?.focus()
-                    props.onChange(first())
-                  }}
-                  class={`group relative flex-row rounded-(--r-control-sm) ${TRANSITION.color} ${FOCUS_OUTLINE_INSET}`}
-                  classList={{ 'bg-selected-tint': current(), 'hover:bg-hover-tint active:bg-selected-tint': !current() }}
-                >
-                  {/* 边叠在里面画，连体页签和独立页签一样高 */}
-                  <If when={combined()}>
-                    <View class="absolute inset-0 rounded-(--r-control-sm) border border-border" style={{ pointerEvents: 'none' }} />
-                  </If>
-                  <Each of={entry()} key={(item) => item.value}>
-                    {(item) => (
-                      <View
-                        dragValue={{ dockPanel: item().value }}
-                        dragPreview={<DockDragPreview icon={item().selectedIcon ?? item().icon} label={item().label} />}
-                      >
-                        <TabGlyph
-                          tab={{
-                            get testID() { return props.itemTestID?.(item().value) },
-                            get icon() { return current() ? (item().selectedIcon ?? item().icon) : item().icon },
-                            get accessibilityLabel() { return item().label },
-                            get badge() { return item().badge },
-                            get selected() { return current() },
-                            get onContextMenu() { return props.onItemContextMenu ? (event: ContextMenuEvent) => props.onItemContextMenu?.(item().value, event) : undefined },
-                          }}
-                        />
-                      </View>
-                    )}
-                  </Each>
-                </Tab>
-                <If when={side()}>
-                  {(at) => (
-                    <View
-                      testID="dock-insert-line"
-                      class="absolute top-0 bottom-0 w-0.5 bg-brand-strong"
-                      // 线宽 2，画在间隙正中；首尾两端没有间隙，画在外面会被滚动区裁掉
-                      style={{ ...(at() === 'before' ? { left: index() === 0 ? 0 : -1 } : { right: next() === null ? 0 : -1 }), pointerEvents: 'none' }}
-                    />
-                  )}
+                {/* 边叠在里面画，连体页签和独立页签一样高 */}
+                <If when={combined()}>
+                  <View class="absolute inset-0 rounded-(--r-control-sm) border border-border" style={{ pointerEvents: 'none' }} />
                 </If>
-              </View>
-            )
-          }}
-        </Each>
-      </Tabs>
-    </ScrollArea>
+                <Each of={entry()} key={(item) => item.value}>
+                  {(item) => (
+                    <View
+                      dragValue={{ dockPanel: item().value }}
+                      dragPreview={<DockDragPreview icon={item().selectedIcon ?? item().icon} label={item().label} />}
+                    >
+                      <TabGlyph
+                        tab={{
+                          get testID() { return props.itemTestID?.(item().value) },
+                          get icon() { return current() ? (item().selectedIcon ?? item().icon) : item().icon },
+                          get accessibilityLabel() { return item().label },
+                          get badge() { return item().badge },
+                          get selected() { return current() },
+                          get onContextMenu() { return props.onItemContextMenu ? (event: ContextMenuEvent) => props.onItemContextMenu?.(item().value, event) : undefined },
+                        }}
+                      />
+                    </View>
+                  )}
+                </Each>
+              </Tab>
+              <If when={side()}>
+                {(at) => (
+                  <View
+                    testID="dock-insert-line"
+                    class="absolute top-0 bottom-0 w-0.5 bg-brand-strong"
+                    // 线宽 2，画在间隙正中；首尾两端没有间隙，画在外面会被裁掉
+                    style={{ ...(at() === 'before' ? { left: index() === 0 ? 0 : -1 } : { right: last() ? 0 : -1 }), pointerEvents: 'none' }}
+                  />
+                )}
+              </If>
+            </View>
+          )
+        }}
+      </Each>
+    </Tabs>
+  )
+  return (
+    <If when={props.more !== undefined} else={<ScrollArea horizontal scrollbar={false} class={`flex-1 min-w-0 ${props.class ?? ''}`}>{strip()}</ScrollArea>}>
+      {/* 宽量在外层，里面收几个都不影响它，不会越量越变 */}
+      <View class={`flex-1 min-w-0 flex-row items-center ${props.class ?? ''}`} onLayout={(e) => room.set(e.bounds.size.width)}>
+        {/* 变窄的那一帧还没来得及收，先裁住 */}
+        <View class="flex-1 min-w-0 flex-row overflow-hidden">{strip()}</View>
+        <If when={always() || hidden().length > 0}>
+          <MoreTabs
+            more={props.more!}
+            hidden={hidden()}
+            order={order()}
+            // 收着的本来就在里面，拖回来等于没拖
+            takes={(value) => {
+              const panel = dragged(value)
+              return panel !== null && hidden().length > 0 && !hidden().some((entry) => entry.length === 1 && entry[0]!.value === panel)
+            }}
+            onPutLast={(value) => {
+              const panel = dragged(value)
+              if (panel !== null) props.onDetach(panel, null)
+            }}
+            onPutFirst={(panel) => {
+              const first = panels()[0]!.find((item) => item !== panel)
+              // 窄到只露着当前条目时，排第一的也收着，它不用再挪
+              if (first !== undefined) props.onDetach(panel, first)
+            }}
+            onOpen={(panel) => {
+              props.onChange(panel)
+              handFocus(window, () => currentTab)
+            }}
+            currentTab={() => currentTab}
+          />
+        </If>
+      </View>
+    </If>
+  )
+}
+
+/** 能被收走的页签管好焦点：登记自己得焦、失焦，带着焦点被收走时交给 `heir` */
+function keepFocus(heir: () => ViewRef | undefined) {
+  const memory = controlMemory()
+  const pass = passFocus(heir)
+  return {
+    ref: memory.ref,
+    onFocusIn: () => {
+      memory.onFocus()
+      pass.onFocusIn?.()
+    },
+    onFocusOut: () => {
+      memory.onBlur()
+      pass.onFocusOut?.()
+    },
+  }
+}
+
+type MoreTabsProps<T extends string> = {
+  more: DockTabsMore
+  hidden: readonly (readonly DockTabItem<T>[])[]
+  /** 条目现在的排法：变了说明拖完了，菜单收起 */
+  order: string
+  takes: (value: unknown) => boolean
+  onPutLast: (value: unknown) => void
+  onPutFirst: (panel: T) => void
+  onOpen: (panel: T) => void
+  currentTab: () => ViewRef | undefined
+}
+
+/** 页签栏末尾的「更多」：菜单里先是收起来的页签，再是「移到最前」和调用方的其他操作。行能拖到页签栏上；页签拖到按钮上，排到最后收起来 */
+function MoreTabs<T extends string>(props: MoreTabsProps<T>) {
+  const over = signal(false)
+  const rows = new WeakMap<MenuEntry, DockTabItem<T>>()
+  const badged = (item: DockTabItem<T>, alone: boolean) => {
+    const badge = shownBadge(item.badge)
+    return badge && (alone ? badge.label : `${item.label} ${badge.label}`)
+  }
+  const leading = (item: DockTabItem<T>) => <View class="w-4"><TabIcon icon={item.icon} color="muted-foreground" /></View>
+  /** 连体的只能整个打开：`onDetach` 一次挪一个面板，拖出来、移到最前会把它拆散 */
+  const single = () => props.hidden.filter((entry) => entry.length === 1).map((entry) => entry[0]!)
+  const items = (): DropdownEntry[] => {
+    const tabs = props.hidden.map((entry): MenuEntry => {
+      const row: MenuEntry = {
+        label: entry.map((item) => item.label).join(' + '),
+        detail: joinText(entry.map((item) => badged(item, entry.length === 1))) || undefined,
+        leading: leading(entry[0]!),
+        onSelect: () => props.onOpen(entry[0]!.value),
+      }
+      if (entry.length === 1) rows.set(row, entry[0]!)
+      return row
+    })
+    const others = props.more.items?.() ?? []
+    return [
+      ...tabs,
+      tabs.length > 0 && (single().length > 0 || others.some(Boolean)) && { type: 'separator' },
+      single().length > 0 && { label: uiText('ui.dock.moveFirst'), submenu: single().map((item) => ({ label: item.label, leading: leading(item), onSelect: () => props.onPutFirst(item.value) })) },
+      ...others,
+    ]
+  }
+  return (
+    <View
+      class="shrink-0 rounded-(--r-control-sm)"
+      classList={{ 'bg-selected-tint': over() }}
+      canDrop={(value) => untracked(() => props.takes(value))}
+      onDragEnter={() => over.set(true)}
+      onDragLeave={() => over.set(false)}
+      onDrop={(e) => {
+        over.set(false)
+        props.onPutLast(e.value)
+      }}
+    >
+      <MenuRowDragContext.Provider
+        value={{
+          of: (row) => {
+            const item = rows.get(row)
+            return item && { value: { dockPanel: item.value }, preview: () => <DockDragPreview icon={item.selectedIcon ?? item.icon} label={item.label} /> }
+          },
+          moved: () => props.order,
+        }}
+      >
+        <DropdownMenu
+          testID={props.more.testID && `${props.more.testID}-menu`}
+          items={items}
+          trigger={(open) => (
+            <IconButton
+              testID={props.more.testID}
+              icon="more"
+              label={moreName(props.more.label ?? uiText('ui.tabs.more'), props.hidden.flat())}
+              dot={props.hidden.some((entry) => entry.some((item) => shownBadge(item.badge)))}
+              pressed={open()}
+              expanded={open()}
+              tooltip={open() ? null : undefined}
+              viewRef={props.more.viewRef}
+              returnFocus={props.currentTab}
+            />
+          )}
+        />
+      </MenuRowDragContext.Provider>
+    </View>
   )
 }
 

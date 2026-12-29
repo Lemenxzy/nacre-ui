@@ -36,7 +36,31 @@ try {
   manifest.exports.message.entry = 'nacre-ui'
   write('exports.json', JSON.stringify(manifest))
   check(false, '符号来源已变')
-  console.log('✓ 核心依赖边界和符号入口检查通过')
+  write('exports.json', JSON.stringify({ ...manifest, exports: { ...manifest.exports, message: { ...manifest.exports.message, entry: 'nacre-ui/chat' } } }))
+  mkdirSync(join(pkg, 'example/tests'), { recursive: true })
+  write('example/tests/app.ts', "import { open as openApp } from 'nsh/test'\n")
+  write('example/tests/a.test.tsx', "import { expect, test } from 'nsh/test'\nimport { open } from './app'\n")
+  check(true)
+  write('example/tests/b.test.tsx', "import {\n  expect,\n  test as it,\n  type App,\n} from 'nsh/test'\nimport type { OpenOptions } from \"nsh/test\"\n// 不直接用 `nsh/test` 的 open\n")
+  check(true)
+  // 用例、帮手、夹具都算；只列许用的写法，换个写法也躲不过
+  const around = [
+    "import { expect, open, test } from 'nsh/test'",
+    "import {\n  expect,\n  open as start,\n} from 'nsh/test'",
+    "import * as t from 'nsh/test'",
+    "const { open } = await import('nsh/test')",
+    'const { open } = await import(`nsh/test`)',
+    "export { open } from 'nsh/test'",
+    "export * from 'nsh/test'",
+  ]
+  for (const [i, code] of around.entries()) {
+    const file = ['example/tests/b.test.tsx', 'example/tests/gallery.ts', 'example/ui.test.tsx', 'example/tests/fixtures/helper.tsx'][i % 4]!
+    mkdirSync(join(pkg, 'example/tests/fixtures'), { recursive: true })
+    write(file, `${code}\n`)
+    check(false, `绕开了用例入口：${file}`)
+    rmSync(join(pkg, file))
+  }
+  console.log('✓ 核心依赖边界、符号入口和用例入口检查通过')
 } finally {
   rmSync(pkg, { recursive: true, force: true })
 }

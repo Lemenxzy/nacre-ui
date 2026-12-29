@@ -1,5 +1,5 @@
 // covers: HelpTip, TooltipLabel
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shot } from 'nacre-ui/testing'
 import { openPage } from './gallery'
 

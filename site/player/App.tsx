@@ -1,7 +1,7 @@
 import { proseIsEnglish } from '../../docs/locale'
 import { canonicalPageKey } from '../../docs/page-aliases'
 import { Scroll, Text, View, batch, effect, host, mount, safeArea, signal } from 'nsh'
-import { TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { ContextMenuHost, TEXT_SIZE, TOUCH, ToastHost } from 'nacre-ui'
 import { examplesForDevice } from '../../docs/types'
 import type { DocExample } from '../../docs/types'
 import { InviteCard } from '../../docs/pages/select.examples'
@@ -58,6 +58,16 @@ if (params.tile) {
   host.post('nacre.tiles', Object.fromEntries(Object.entries(TILES).map(([name, { steps, poster, touch = false, drags }]) => [name, { steps: [...steps], poster, touch, drags }])))
 }
 
+/** 示例里弹的通知、右键菜单由应用根上的这两件画。没有它们，点了什么都不出现 */
+function ExampleHosts() {
+  return (
+    <>
+      <ToastHost />
+      <ContextMenuHost />
+    </>
+  )
+}
+
 mount(() => {
   if (params.tile) {
     useOwnWindow()
@@ -92,6 +102,7 @@ mount(() => {
           <View class="p-6" classList={{ 'items-start': !TOUCH && !example?.wide }} onLayout={(e) => host.post('nacre.size', Math.ceil(e.bounds.size.height))}>
             {example ? render(example) : null}
           </View>
+          <ExampleHosts />
         </View>
       )
     }
@@ -117,6 +128,7 @@ mount(() => {
             </Each>
           </View>
         </Scroll>
+        <ExampleHosts />
       </View>
     )
   }

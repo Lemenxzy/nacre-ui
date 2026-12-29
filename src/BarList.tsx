@@ -7,6 +7,8 @@ import type { ChartSeries, ChartTone } from './chartKit'
 import { fullText } from './fullText'
 import { FOCUS_OUTLINE } from './motion'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
+import { createRowStops } from './rowStops'
+import type { RowStops } from './rowStops'
 import { TEXT_SIZE } from './textSize'
 
 /** 横条的语义色，同 `ChartTone`；`soft` 是旧写法，改用 `tone="brand"` 加 `soft`，仍可用、效果相同 */
@@ -96,7 +98,10 @@ function Row(props: {
   dimmed: Accessor<boolean>
   onEnter: () => void
   onOpen: Accessor<((key: string) => void) | undefined>
+  stops: RowStops<string>
 }) {
+  const key = untracked(props.item).key
+  const stop = props.stops.row(key)
   // 条是满宽的块往左平移、数值跟着条的末端走：只动变换，原生插值、不触发布局（同 ColumnChart）
   const bar = createMotion({ initial: { translateX: -10000 } })
   const value = createMotion({ initial: { opacity: 0 } })
@@ -140,10 +145,11 @@ function Row(props: {
   const name = fullText(() => props.item().label)
   return (
     <View
+      {...stop}
       testID={props.item().testID}
       accessible
       role={props.onOpen() ? 'button' : 'text'}
-      focusable={props.onOpen() !== undefined}
+      focusable={props.onOpen() !== undefined && props.stops.focusable(key)}
       onPress={props.onOpen() ? () => props.onOpen()!(props.item().key) : undefined}
       hitSlop={props.onOpen() ? chartSlop(rowHeight()) : undefined}
       accessibilityLabel={accessibility()}
@@ -193,6 +199,7 @@ export function BarList(props: BarListProps) {
     const i = untracked(active)
     if (i !== null && i >= count) untracked(() => setActive(null))
   })
+  const stops = createRowStops({ order: () => props.items.map((item) => item.key) })
   /** 能点的行隔开到上下两行的点击区不重叠 */
   const gap = () => Math.max(props.onOpen ? CHART_HIT - rowHeight() : 0, chartGap() + 6)
   const rows = () => (
@@ -205,6 +212,7 @@ export function BarList(props: BarListProps) {
             dimmed={() => active() !== null && active() !== index()}
             onEnter={() => setActive(index())}
             onOpen={() => props.onOpen}
+            stops={stops}
           />
         )}
       </Each>
@@ -212,7 +220,7 @@ export function BarList(props: BarListProps) {
   )
   return (
     <If when={props.target} else={rows()}>
-      {(target) => <BarTargetList {...props} target={target()} active={active()} onEnter={setActive} />}
+      {(target) => <BarTargetList {...props} target={target()} active={active()} onEnter={setActive} stops={stops} />}
     </If>
   )
 }

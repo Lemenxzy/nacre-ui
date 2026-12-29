@@ -2132,7 +2132,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "invalid",
       "type": "boolean",
       "required": false,
-      "doc": "没选对：外框换红色。怎么改写在外面 `Field` 的 error 里"
+      "doc": "没选对：外框换红色。怎么改写在外面 `Field` 的 error 里；不传时跟着那个字段，有 error 就红"
     },
     {
       "name": "height",
@@ -2157,7 +2157,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "测试用的标识，挂在最外层；搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading`"
+      "doc": "测试用的标识，挂在最外层；带描边的那层是 `${testID}-frame`，搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading`"
     }
   ],
   "ColumnChart": [
@@ -3628,7 +3628,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
+      "doc": "卡片的标识；报给读屏的那一层（对话框的角色在它上面）是 `<testID>-layer`，遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
     },
     {
       "name": "children",
@@ -3727,7 +3727,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
+      "doc": "卡片的标识；报给读屏的那一层（对话框的角色在它上面）是 `<testID>-layer`，遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint`"
     },
     {
       "name": "children",
@@ -4238,6 +4238,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "连体条目的 testID，参数是第一个面板"
     },
     {
+      "name": "more",
+      "type": "DockTabsMore",
+      "required": false,
+      "doc": "放不下时，靠后的条目整个收进末尾的「更多」，不切一半；当前条目一直露着，收起来的有提示时点亮在「更多」上。 不给就横向滚动"
+    },
+    {
+      "name": "handle",
+      "type": "(handle: DockTabsHandle) => void",
+      "required": false,
+      "doc": "创建时给一次。`focus()` 把焦点交给当前条目的页签，没有当前条目时不动；用快捷键跳到这一栏时用"
+    },
+    {
       "name": "class",
       "type": "string",
       "required": false,
@@ -4390,7 +4402,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起时焦点还在抽屉里，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上"
+      "doc": "收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉"
     },
     {
       "name": "level",
@@ -5081,7 +5093,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给"
+      "doc": "收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()`"
     },
     {
       "name": "accessibilityLabel",
@@ -6522,6 +6534,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "独立操作（编辑、删除、排序）：一般是 `IconButton`，读屏名带上是哪一行（「删除 有效会话」）。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled`"
     },
     {
+      "name": "handle",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位"
+    },
+    {
       "name": "revealActions",
       "type": "'hover' | 'always'",
       "required": false,
@@ -7480,7 +7498,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trigger",
       "type": "JSX.Element | ((state: PopoverTriggerState) => JSX.Element)",
       "required": true,
-      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次"
+      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次"
     },
     {
       "name": "placement",
@@ -8340,6 +8358,59 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "按条件加的布局类"
     }
   ],
+  "ReorderArea": [
+    {
+      "name": "reorder",
+      "type": "RowReorder",
+      "required": true,
+      "doc": "createRowReorder 返回的那一份，和里面的抓手用同一个"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "跟手小卡是 `${testID}-card`，落点线是 `${testID}-line`",
+      "default": "'reorder'"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层的布局类，如 `flex-1 min-h-0`"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "滚动容器，里面是能拖的行"
+    }
+  ],
+  "ReorderHandle": [
+    {
+      "name": "reorder",
+      "type": "RowReorder",
+      "required": true,
+      "doc": "createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个"
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "required": true,
+      "doc": "这一行现在排第几，从 0 起；换位以后要跟着变"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "抓手离行顶的距离，和首行文字对齐，如 `top-2`；抓手高 24。横向位置在 createRowReorder 的 handle"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在抓手上"
+    }
+  ],
   "RetryRow": [
     {
       "name": "message",
@@ -9048,6 +9119,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(handle: SectionListHandle) => void",
       "required": false,
       "doc": "拿到几个动作：滚到某一行、把焦点给某一行、回到顶部"
+    },
+    {
+      "name": "reorder",
+      "type": "RowReorder",
+      "required": false,
+      "doc": "行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line`"
     },
     {
       "name": "testID",
@@ -10413,6 +10490,18 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(value: number) => void",
       "required": false,
       "doc": "拖完松手、按完一次键时调用一次（seek 这类只在结束时做的）"
+    },
+    {
+      "name": "marks",
+      "type": "readonly SliderMark[]",
+      "required": false,
+      "doc": "轨道上的标记（录音里命中的几处）。按一下标记，值就跳到它的位置：先走 onChange，再走 onMarkPress，没给 onMarkPress 就走 onChangeEnd。从标记上开始拖和平常一样，再密也不挡拖动；按住标记往上或往下移出滑条再松手是取消，不跳。按住还没拖起来时，和取消时，都不调用 onChange。完全重叠的，按下去跳到最严重的那个；一样严重的，跳到 marks 里排在最后的那个，每次都一样。滑条聚焦时按 ⌥← / ⌥→ 跳到上一个、下一个标记，和按标记一样。 要不要这一层在创建时读一次，标记晚一点才有的先给空数组"
+    },
+    {
+      "name": "onMarkPress",
+      "type": "(mark: SliderMark) => void",
+      "required": false,
+      "doc": "按了一个标记、用 ⌥← / ⌥→ 跳到一个标记时调用，要跳到哪里在这里做。给了它，这两种都不再调用 onChangeEnd，免得跳两次；拖动和其他按键照旧走 onChangeEnd"
     }
   ],
   "SortMenu": [
@@ -11222,6 +11311,18 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点"
     },
     {
+      "name": "returnFocus",
+      "type": "() => { focus(): void } | undefined",
+      "required": false,
+      "doc": "删除钮收走那一刻键盘焦点还在它上面，就交给这个。要等接口的，标签过一会儿才没，用它；先弹确认框、删完框才关的，写在 `confirmDialog` 的 `returnFocus` 上。鼠标按的不动焦点"
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "标签本体的节点（可按的标签才接得住焦点）：一组删完了，把焦点交给「添加」那一枚；当 `Popover` 的触发器时交给它的 `ref`"
+    },
+    {
       "name": "testID",
       "type": "string",
       "required": false,
@@ -11414,9 +11515,9 @@ export const API: Record<string, ApiProp[]> = {
     },
     {
       "name": "variant",
-      "type": "'default' | 'dial'",
+      "type": "'default' | 'filled' | 'dial'",
       "required": false,
-      "doc": "单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框"
+      "doc": "filled：灰底、没有描边，聚焦时描边换成点缀色；用在同屏有另一个输入框、要一眼分开的地方，如 AI 的提问框。手机多行的底和别的多行框一样是卡片，只多聚焦时的描边。 dial：单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框"
     },
     {
       "name": "size",
@@ -12620,13 +12721,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onPop",
       "type": "() => void",
       "required": false,
-      "doc": "用户从推入页返回时调用，去掉 `pages` 里最上面一页"
+      "doc": "用户从推入页返回时调用，退几层调几次，每次去掉 `pages` 里最上面一页。不给就回不去：左上不出返回钮，右滑和返回键也不退页、不关弹层"
     },
     {
       "name": "back",
       "type": "{ label: string; testID?: string }",
       "required": false,
-      "doc": "推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称）"
+      "doc": "推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称）。不给或留空时读「返回」"
     },
     {
       "name": "detents",

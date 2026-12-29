@@ -1,5 +1,5 @@
 // covers: Sparkline
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const page = () => open('./fixtures/sparkline.tsx', { platform: 'macos', width: 900, height: 420, clock: { time: 1000 } })

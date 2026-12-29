@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { pressTouchCategory } from './gallery'
 import { shotOf } from './shotOf'

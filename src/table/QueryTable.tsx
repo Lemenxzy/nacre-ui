@@ -32,6 +32,8 @@ import type { TableKeyboard } from './keyboard'
 import { RowActionsCell, SelectionBar, actionsWidth } from './RowActions'
 import { createRowLinks, keyOf, originOf } from './rowIdentity'
 import { rowInUse } from './rowRuns'
+import { sameRecord, stepRow } from './rowSteps'
+import type { RowStep } from './rowSteps'
 import { createTableState } from './state'
 import type { QueryTableState } from './state'
 import type { ActionsOverflow, RowAction } from './RowActions'
@@ -485,6 +487,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const shownRows = signal<readonly Row[]>(untracked(rows))
   /** 显示的行还没换完（分帧换行进行中）。不拿 shownRows 与 rows() 比身份：调用方常在 JSX 里现切数组（`rows={list().slice(0, 4)}`），每读一次都是新数组 */
   const swapping = signal(false)
+  /**
+   * 换行的几帧里按下的键，换完再走（见 replayKeys）；不记的话，慢的电脑上刚好在这时按的 ↓ 就丢了。
+   * `rows`、`at`、`resume` 是换之前的样子：回车要认得出按键的人以为停在哪一条
+   */
+  let held: { rows: readonly Row[]; at: number | null; resume: number | null; keys: (RowStep | 'open')[] } | null = null
   /** 每帧换几行：按这张表实测的帧间隔收放，记在表上，下一次换行接着用 */
   let swapBatch = SWAP_ROWS
   /** 这张表的标识，给行操作认自己人 */
@@ -495,6 +502,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   cleanup(() => linkedRows.set([]))
   effect(() => {
     const next = rows()
+    const before = untracked(linkedRows)
     // 先于换行：新行画出来时已经认得出是哪条记录
     linkRows(next)
     linkedRows.set(next)
@@ -522,6 +530,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       swapping.set(false)
       return
     }
+    // 换到一半又来一批：已经记下的键是对着最早那份按的
+    if (!held?.keys.length) held = { rows: before, at: untracked(state.active), resume: resumeAt(), keys: [] }
     swapping.set(true)
     const mix = () => next.map((row, i) => (i < swapped || i >= end ? row : (prev[i] ?? row)))
     shownRows.set(mix())
@@ -544,7 +554,10 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     })
     return () => cancelAnimationFrame(frame)
   })
-  /** 加载态：从发请求（loading）到最后一批行换完。旧结果原样留着，各交互入口（open、press、toggle、全选、行操作、move、排序、右键）判它后不响应 */
+  /**
+   * 加载态：从发请求（loading）到最后一批行换完。旧结果原样留着，各交互入口（open、press、toggle、全选、行操作、move、排序、右键）判它后不响应；
+   * 只有分帧换行（几帧就完）时按的方向键和回车例外，先记下，换完再走
+   */
   const busy = computed(() => props.loading === true || swapping())
   /**
    * 该出骨架：只对给了 replacing 的表——换另一份结果的加载还没结束，或正在分帧换行。
@@ -867,13 +880,19 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       if (target !== y) table?.scrollToOffset({ x, y: target }, false)
     })
   }
-  /** 把当前行移到 `to` 算出的那一行（越界时停在头尾）；还没有当前行时 `current` 是 null */
-  const moveTo = (to: (current: number | null, last: number) => number) => {
-    if (untracked(busy)) return
-    const last = untracked(rows).length - 1
-    if (last < 0) return
+  /** 正在分帧换行、不是在等请求：键先记下。等请求时照旧不响应，不知道要等多久 */
+  const hold = (key: RowStep | 'open') => {
+    if (!held || !untracked(swapping) || untracked(() => props.loading === true)) return false
+    held.keys.push(key)
+    return true
+  }
+  /** 把当前行移到 `to` 算出的那一行 */
+  const moveTo = (to: RowStep) => {
+    if (hold(to) || untracked(busy)) return
+    const count = untracked(rows).length
+    if (count === 0) return
     const current = untracked(state.active)
-    const next = Math.max(0, Math.min(last, to(current, last)))
+    const next = stepRow(to, current, count, resumeAt())
     state.active.set(next)
     reveal(next)
     // 焦点在表头、行里的按钮或自绘格的控件上时按了方向键：焦点跟到表格本体，⏎ 打开的才是移到的这一行
@@ -890,10 +909,37 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     return opened >= 0 ? opened : anchor
   }
   const move = (delta: number) =>
-    moveTo((current) => {
-      const from = current ?? resumeAt()
+    moveTo((current, _, resume) => {
+      const from = current ?? resume
       return from === null ? 0 : from + delta
     })
+  /** 回车打开当前行 */
+  const activate = () => {
+    if (hold('open')) return
+    const index = untracked(state.active)
+    if (index !== null) open(index)
+  }
+  /**
+   * 行换完了，把记下的键照次序走一遍。同时在换之前的那份里也走一遍：两边停在同一条，回车才打开，
+   * 不然打开的不是按键的人看着的那条。打开一次就停：打开的多半会盖住表格，平时后面的键也到不了它。
+   * 焦点已经进了输入框的不补，arrowKeys="page" 也一样，平时那里的键就不归表格
+   */
+  const replayKeys = () => {
+    if (!held) return
+    const { rows: before, resume, keys } = held
+    let seen = held.at
+    held = null
+    if (busy() || !listening() || focusedField(window)) return
+    for (const key of keys) {
+      if (key === 'open') {
+        const now = state.active()
+        if (now !== null && seen !== null && sameRecord(before, seen, rows(), now, (row) => keyOf(row, props.rowKey))) return open(now)
+      } else {
+        if (before.length > 0) seen = stepRow(key, seen, before.length, resume)
+        moveTo(key)
+      }
+    }
+  }
   /** 一屏几行，给 PageUp / PageDown */
   const pageRows = () => Math.max(1, Math.floor((viewportHeight() - headerHeight()) / rowHeight()))
   const toggle = (index: number) => {
@@ -961,6 +1007,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const keyed = computed<boolean>((previous: boolean | undefined) =>
     covered() ? previous === true : (gridFocus() && headerFocus() === null) || (props.arrowKeys === 'page' && props.keyboard !== false && active()),
   )
+  /** 键盘这时收不收：没有东西盖着、页面开着、焦点在表格里（arrowKeys="page" 时不看焦点） */
+  const listening = computed(() => !covered() && active() && props.keyboard !== false && (props.arrowKeys === 'page' || (focusInside() && !accessoryFocus())))
+  effect(() => {
+    if (!swapping()) untracked(replayKeys)
+  })
   watchTab()
   /**
    * 按 Tab 走进表格本体时没有当前行，就设一行（resumeAt，都没有就是第一行）：焦点指示落在行上，不在内容上叠整块焦点框
@@ -1002,16 +1053,12 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     if (!active() && untracked(gridFocus)) table?.blur()
   })
   effect(() => {
-    if (covered() || !active() || props.keyboard === false) return
-    if (props.arrowKeys !== 'page' && (!focusInside() || accessoryFocus())) return
+    if (!listening()) return
     return windowKeys.bind(
       {
         up: () => move(-1),
         down: () => move(1),
-        enter: () => {
-          const index = untracked(state.active)
-          if (index !== null) open(index)
-        },
+        enter: activate,
       },
       { when: 'notEditing' },
     )
@@ -1027,7 +1074,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         pageup: () => move(-pageRows()),
         pagedown: () => move(pageRows()),
         home: () => moveTo(() => 0),
-        end: () => moveTo((_, last) => last),
+        end: () => moveTo((_, count) => count - 1),
       },
       { when: 'notEditing', overFocused: true, repeat: (props.opened ?? -1) < 0 },
     )
@@ -1067,6 +1114,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     <View class="flex-1 flex-row items-center justify-center" onFocusIn={focus.enter} onFocusOut={focus.leave}>{content}</View>
   )
   const textClass = () => (dense() ? TEXT_SIZE.small : TEXT_SIZE.body)
+  /** 桌面和单元格同一档，手机小一档（ADR 0054）。DataTable 按 headerCell 的字号量列宽，自绘的列名要用同一个 */
+  const headerTextClass = () => (TOUCH ? TEXT_SIZE.small : textClass())
   /**
    * 全文提示只挂在放不下的文字上（会被截断 / 夹行的那些；component-standard §6）：按列宽减格子内边距 24 粗估。
    * NSH 量不到 Text 是否真被截断，estimateTextWidth 偏窄，留 15% 余量宁可多挂；列没给宽度时照旧挂
@@ -1192,7 +1241,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         }}
         onRowActivate={(e) => {
           const row = untracked(() => rowOf(e.row))
-          if (row !== null && active() && !covered() && props.keyboard !== false) open(row)
+          if (row !== null && active() && !covered() && props.keyboard !== false && !hold('open')) open(row)
         }}
         onColumnMove={(e) => props.onColumnMove?.(e.order.filter((key) => key !== SELECT_KEY && key !== ACTIONS_KEY))}
         onColumnResize={(e) => {
@@ -1236,7 +1285,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
               <If
                 when={column()?.sortable}
                 else={
-                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`} onTextLayout={full.onTextLayout} tooltip={full.tip()}>{cell.title}</Text>
+                  <Text class={`shrink truncate ${headerTextClass()} font-medium text-muted-foreground`} onTextLayout={full.onTextLayout} tooltip={full.tip()}>{cell.title}</Text>
                 }
               >
                 {/* 可排序的列头：标题和箭头是同一个按钮（tables-1：h-7、圆角 7、左右 6、负外边距 6 让文字仍对齐列的左缘），点标题就排序；
@@ -1252,7 +1301,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
                   class={`group shrink min-w-0 h-6 -mx-1.5 px-1.5 rounded-sm flex-row items-center gap-1 ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint disabled:opacity-40 ${FOCUS_OUTLINE_INSET} ${POINTER}`}
                 >
                   {/* 文字颜色直接换，不过渡：Text 颜色过渡的第一帧要 5–36ms（FINDINGS 142） */}
-                  <Text class={`shrink truncate ${TEXT_SIZE.small} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground group-active:text-foreground': !direction() }}>
+                  <Text class={`shrink truncate ${headerTextClass()} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground group-active:text-foreground': !direction() }}>
                     {cell.title}
                   </Text>
                   <Icon name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
@@ -1383,7 +1432,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           root: 'bg-background',
           // 贴合内容的卡片表格：分隔线画在行顶，最后一行下面不画线，横向滚动条的让位与卡片底边连成内边距，不像多出一截空表尾
           header: props.sizing === 'content' && rows().length > 0 ? HEADER_BG : `${HEADER_BG} border-b border-border`,
-          headerCell: `${TOUCH ? TEXT_SIZE.small : textClass()} text-muted-foreground font-medium`,
+          headerCell: `${headerTextClass()} text-muted-foreground font-medium`,
           // 上下各 1pt 常驻（分隔线一边、另一边透明）：选中只换颜色不换线宽，行高固定时内容区不缩、文字不下移
           row: `${props.sizing === 'content' ? 'border-y border-t-border border-b-transparent' : 'border-y border-t-transparent border-b-border'} ${props.onOpen && props.openOnPress !== false ? POINTER : ''}`,
           // 当前行、打开的行见 rowClasses

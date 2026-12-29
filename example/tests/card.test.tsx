@@ -1,5 +1,5 @@
 // covers: Card, SectionHeader
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Card：tile / outline / muted × md / sm 都渲染，sm 比 md 内边距小；SectionHeader 标题、说明、操作', async () => {

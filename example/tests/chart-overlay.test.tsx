@@ -1,6 +1,6 @@
 // covers: ComboChart, ChartFrame, DonutChart
 // 图表和浮层一起用：Esc、方向键和焦点各归各的
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 const fixture = async () => {

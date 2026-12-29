@@ -6,6 +6,7 @@ import { CheckMark } from './Checkbox'
 import { CheckRow } from './Choice'
 import { controlRadius, themedGap, tileRadius } from './controlMetrics'
 import { EmptyState } from './EmptyState'
+import { FieldDetails, fieldInvalid } from './Field'
 import { LIST_BOX_FRAMED_INSET, LIST_BOX_FRAMED_PADDING } from './listBoxInset'
 import { ListBox, ListRow } from './ListRow'
 import { ScrollArea } from './ScrollArea'
@@ -60,7 +61,7 @@ export type ChoiceListProps = {
   disabledText?: string
   /** 搜索框和列表之间的一行小字（「全部坐席」） */
   heading?: string
-  /** 没选对：外框换红色。怎么改写在外面 `Field` 的 error 里 */
+  /** 没选对：外框换红色。怎么改写在外面 `Field` 的 error 里；不传时跟着那个字段，有 error 就红 */
   invalid?: boolean
   /**
    * 列表的高（pt），不算搜索框和标签
@@ -71,7 +72,7 @@ export type ChoiceListProps = {
   limit?: number
   /** 布局类（宽、外边距、flex） */
   class?: string
-  /** 测试用的标识，挂在最外层；搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading` */
+  /** 测试用的标识，挂在最外层；带描边的那层是 `${testID}-frame`，搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading` */
   testID?: string
 }
 
@@ -81,6 +82,8 @@ const ROW_GAP = 2
 /** 一直摊开的搜索选择列表，放在表单、对话框里选人、选组。搜索只过滤候选，每次选择直接交给调用方。收成一行的用 Combobox */
 export function ChoiceList(props: ChoiceListProps) {
   const keyword = signal('')
+  const field = FieldDetails()
+  const invalid = () => fieldInvalid(props.invalid, field)
   const tags = () => props.mode === 'tags'
   const several = () => props.mode === 'multiple'
   const visible = computed(() => {
@@ -122,20 +125,21 @@ export function ChoiceList(props: ChoiceListProps) {
   }
   return (
     <View testID={props.testID} class={`${tags() ? 'border' : ''} ${props.class ?? ''}`} style={{ gap: tags() ? 0 : themedGap(8), borderRadius: tags() ? tileRadius() : undefined }} classList={{
-      'border-border': tags() && !props.invalid,
-      'border-destructive': tags() && props.invalid === true,
+      'border-border': tags() && !invalid(),
+      'border-destructive': tags() && invalid(),
     }}>
       <View style={{ padding: tags() ? pad() : 0 }}>
-        <SearchField testID={id('search')} inputRef={(node) => (search = node)} value={keyword()}
+        {/* 选错了是整块的事，红边画在外框上；搜索框没填错，不跟着外面的字段标红、读屏也不念「无效」 */}
+        <SearchField testID={id('search')} inputRef={(node) => (search = node)} value={keyword()} invalid={false}
           accessibilityLabel={props.accessibilityLabel} placeholder={props.placeholder} onChange={(next) => keyword.set(next)} />
       </View>
       <If when={props.heading}>
         {(heading) => <Text class={`${TEXT_SIZE.caption} text-muted-foreground`} style={{ paddingHorizontal: tags() ? lead() : 4 }}>{heading()}</Text>}
       </If>
       {/* 框画在滚动区外面：上下两端淡出时，边不跟着淡掉 */}
-      <View class={tags() ? undefined : 'border'} classList={{
-        'border-destructive': !tags() && props.invalid === true,
-        'border-border': !tags() && !props.invalid,
+      <View testID={id('frame')} class={tags() ? undefined : 'border'} classList={{
+        'border-destructive': !tags() && invalid(),
+        'border-border': !tags() && !invalid(),
       }} style={{ height: height(), borderRadius: tags() ? undefined : tileRadius() }}>
         <ScrollArea fade class="grow shrink min-h-0">
           <If when={visible().length > 0} else={

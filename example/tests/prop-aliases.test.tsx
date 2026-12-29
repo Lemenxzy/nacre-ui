@@ -1,6 +1,6 @@
 // covers: ListRow, ListActionRow, IconBadge, Button, Badge, ToastHost, QueryTable, DescriptionList, Kbd, PresenceDot, InlineAction, InlineLink, Avatar, MediaButton, RecordDisclosure, FormActions
 // 尺寸与语气参数按组件标准改名（component-standard §1、§2）：新名生效，弃用旧名仍兼容且效果相同
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { touchSlopForHeight } from 'nacre-ui'
 
 const openFixture = () => open('./fixtures/prop-aliases.tsx', { platform: 'macos', width: 1100, height: 900 })

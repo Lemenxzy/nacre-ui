@@ -1,6 +1,6 @@
 import { Text, View, cleanup, signal } from 'nsh'
 import type { InputRef } from 'nsh'
-import { Button, Field, Icon, TextField, TouchComposer, TouchGroup, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { Button, Field, Icon, IconButton, TextField, TouchComposer, TouchGroup, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { FieldSelection, TouchComposerProps } from 'nacre-ui'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
@@ -35,6 +35,28 @@ export function TextFieldStates() {
       <Field class="w-50 max-w-full" label={tx('推荐人', 'Referrer', '紹介者', '推薦人')} description={tx('先填客户姓名', 'Enter the customer name first', '先に顧客名を入力してください', '先填客戶姓名')}>
         <TextField size="md" placeholder={tx('输入推荐人姓名', 'Enter the referrer’s name', '紹介者の名前を入力', '輸入推薦人姓名')} disabled />
       </Field>
+    </View>
+  )
+}
+
+export function TextFieldFilled() {
+  const question = signal('')
+  const label = tx('问 AI', 'Ask AI', 'AI に質問', '問 AI')
+  return (
+    <View class="gap-2 w-80 max-w-full">
+      <TextField
+        testID="example-filled"
+        variant="filled"
+        size="md"
+        multiline
+        rows={1}
+        value={question()}
+        onChange={(value) => question.set(value)}
+        accessibilityLabel={label}
+        placeholder={tx('问一个问题', 'Ask a question', '質問を入力', '問一個問題')}
+        trailing={<IconButton icon="ai" variant="float" size="md" round label={tx('提问', 'Ask', '質問する', '提問')} disabled={!question().trim()} onPress={() => question.set('')} />}
+      />
+      <TextField testID="example-filled-disabled" variant="filled" size="md" disabled value="" placeholder={tx('正在回答', 'Answering', '回答中', '正在回答')} accessibilityLabel={tx('禁用的提问框', 'Disabled question field', '無効な質問欄', '停用的提問框')} />
     </View>
   )
 }

@@ -1,5 +1,5 @@
 // covers: ListBox, ListActionRow, ListRow, ListPreview, ChoiceList
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('ListActionRow：点行套用，行尾删除钮删掉这一行且不触发套用；禁用行不可点', async () => {
@@ -383,4 +383,16 @@ test('行尾还有角标时，浮出来的操作照样盖着时间，时间让�
   expect(app.viewStyle('id:mail-body-time')!.opacity).toBe(1)
   await app.hover('id:mail')
   await app.waitUntil(() => app.viewStyle('id:mail-body-time')!.opacity === 0)
+})
+
+// 原来搜索框跟着外面的字段标红、读屏念「无效」，而没选对的是整块
+test('ChoiceList 放在出错的 Field 里：红的是整块的外框，搜索框不红', async () => {
+  const app = await open('./fixtures/choice-error.tsx', { platform: 'macos', width: 360, height: 320 })
+  await app.waitFor('id:teams-search')
+  const line = (id: string) => app.viewStyle(`id:${id}`)?.borderColors?.[0]
+  const plain = await open('./fixtures/choice-modes.tsx', { platform: 'macos', width: 360, height: 700 })
+  await plain.waitFor('id:choice-search')
+  const calm = (id: string) => plain.viewStyle(`id:${id}`)?.borderColors?.[0]
+  expect(line('teams-search-frame')).toEqual(calm('choice-search-frame'))
+  expect(line('teams-frame')).not.toEqual(calm('choice-frame'))
 })

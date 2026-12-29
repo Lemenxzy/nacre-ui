@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type App = Awaited<ReturnType<typeof open>>
 const press = async (app: App, ...keys: string[]) => {

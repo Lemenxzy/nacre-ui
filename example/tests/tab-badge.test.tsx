@@ -1,6 +1,6 @@
 // covers: Tabs, DockTabs, DockIconTab
 // 页签上的提示：跟着页签走，收进「更多」也看得到、读得到；处理完、数到 0 就没有；不给时和原来一样
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shot } from 'nacre-ui/testing'
 
 const page = (params: Record<string, unknown> = {}, platform: 'macos' | 'ios' = 'macos') =>

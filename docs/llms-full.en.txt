@@ -625,6 +625,74 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.27 (2026-12-29)
+
+The selection bar marks destructive actions, table headers match the size of the cells, and TextField gains a gray fill. List rows can be dragged to reorder. Grouped rows on phones are a little tighter, and the arrow at the end of a row is easier to see. No code changes are needed.
+
+### Added
+
+- Colors `chat-surface` (behind the message list, the same as `background`), `rating-star` (a lit satisfaction star) and `primary-solid-hover` (hover fill for `primary-solid`, for pages that draw their own solid brand blocks; the library’s buttons do not use it).
+- `TextField` gains `variant="filled"`: a gray fill with no border until it is focused, when the border takes the accent color, and a darker placeholder. Use it when two inputs share a screen and must read apart, such as a question for AI next to a message to a customer. The fill is the one `SearchField` uses for `filled`. On phones a multiline field keeps the card fill of other multiline fields and gains a border while focused.
+- Icon `shield`: marks sensitive or protected content. Keep `lock` for no access and for locked items.
+- Icons `book` and `book-filled`: for entries such as a knowledge base or a set of documents. Use the filled one for the current page; the icon rail has its own drawing at 20. Keep `file` for a single file.
+- List rows can be dragged to reorder: `createRowReorder` handles the drag, the drop position and auto-scrolling, `ReorderHandle` is the handle on a row, and `ReorderArea` wraps the scroll container to draw the drop line and the card that follows the pointer. `SectionList` takes `reorder` directly; other lists put the handle in the new `handle` prop of `ListRow`. On drop it only calls `onMove(from, to)`; the caller reorders and saves. The drop is judged against where the list is at that moment, and releasing outside it calls nothing; neither does a drag during which, from press to release, rows were added, removed, reordered or replaced. The area you can grab is 24 × 24 and works with a mouse only, so also provide Move up and Move down for keyboards and screen readers. Desktop and web only, phones show no handle.
+- Icon `grip`: six dots, for the reorder handle.
+
+### Changed
+
+- Batch actions in `SelectionBar` and `QueryTable` marked `destructive` have red text, like the buttons at the end of a row. Before, only row buttons, menus and the confirm button turned red.
+- Red buttons at the end of a row and in batch actions (`Button` with `ghost` and `tone="destructive"`) no longer darken their fill on hover, on press or while their confirmation is open. They gain a 1pt red border instead, so the text stays readable when the row itself darkens: across six skins in light and dark, the lowest contrast goes from 3.65 to 4.54. The size is the same, and red text in other variants is unchanged.
+- Column names in `QueryTable` on desktop go from 12 to the size of the cells: 13 by default, still 12 when compact. A column sized tightly for 12 may now cut its name off; give it a few more points. Phones are unchanged.
+- A focused multiline `TextField` only changes its border, without the soft ring around it. Single-line fields are unchanged, and an invalid field keeps its red ring.
+- Read-only gray tags (`Tag` with `soft` and `neutral`) are filled with the translucent `fill-subtle` instead of `secondary`, so they show on hovered rows, open rows and cards. Across six skins in light and dark, the smallest color difference from the ground goes from 0.002 to 0.034; the standard asks for 0.025. At rest they are slightly darker in light mode and slightly fainter in dark mode, at the same size. Pressable gray tags keep their solid fill, because hover and press each go a step darker.
+- `TouchRow` and `TouchValueRow` on phones are at least 48 tall instead of 52, so a group of ten is 40 shorter. The line between rows runs from the text to the right edge of the card instead of stopping short.
+- The arrow at the end of a row on phones is now `chevron-right` from the icon set, in `text-tertiary` instead of a 30% gray. Its contrast on the card goes from between 1.7 and 2.5:1 to over 4.5:1. The color name `disclosure` stays and equals `text-tertiary`.
+- `grouped`, the page color behind grouped rows on phones, now equals `plane` on desktop. Light mode no longer uses its own `#f2f2f7`.
+
+### Fixed
+
+- When a pushed page in `TouchPageSheet` has no `back`, or a blank name, the back button on Android reads “Back”; it used to have no name. Without `onPop` there is no back button, which used to do nothing when pressed; swiping right and the system back stay on that page, without popping it or closing the sheet.
+- With `dismissible` set to `false`, `TouchPageSheet` on iOS is no longer closed by the system back, such as the screen reader’s back gesture.
+- While `QueryTable` swaps rows over a few frames, ↑↓, page keys, Home, End and Enter are no longer lost: they replay in order once the swap is done. Enter opens a row only if it is still the one you were on when you pressed. Keys pressed while a request is pending are still ignored.
+
+## 0.5.26 (2026-12-29)
+
+Sliders can point out places on the track, and pressing one jumps there. When an icon tab bar runs out of room, the extra tabs can go into More. No code changes needed.
+
+### Added
+
+- `Slider` takes `marks` and `onMarkPress`: points out places on the track, such as issues found in a recording. Pressing one jumps there, and dragging still works however many there are. Point near a mark, or hold a finger on it, and it darkens, with its label above it; the jump happens on release. With the slider focused, ⌥← / ⌥→ go to the previous / next mark, the same as pressing it. With `onMarkPress`, pressing a mark no longer calls `onChangeEnd`. Neutral, warning and error marks differ in height as well as color. The type `SliderMark` is exported too.
+- `DockTabs` takes `more`: entries that do not fit move whole into More at the end, none cut in half, and the current entry always shows. When a hidden one has a badge, the dot is on More and the menu says which. Menu rows drag back onto the tab bar, or use Move to front from the keyboard. Without it the bar scrolls sideways as before. The type `DockTabsMore` is exported too.
+- `DockTabs` takes `handle`: called once on creation with `focus()`, which moves focus to the current entry's tab. Use it when a shortcut jumps to this bar. The type `DockTabsHandle` is exported too.
+
+## 0.5.25 (2026-12-29)
+
+A round of keyboard and focus fixes. A group of rows you can press, such as a legend or a bar list, is now a single Tab stop. No code changes needed; tests that press Tab several times to reach a row, or that find a dialog by its role, need changing.
+
+### Changes required when upgrading
+
+- A legend, a bar list with `onOpen` and a readout table that stands in for the legend are now one Tab stop each. Arrow keys move inside, and Home and End go to the first and last row. Every row used to be a stop, so tests that press Tab several times to reach a row should use the arrow keys.
+- `Dialog` reports its dialog role once, on the modal layer, whose test ID is `<testID>-layer`. The card at `<testID>` still takes the focus and keeps its name, but no longer calls itself a dialog too.
+- A placeholder that does not fit is no longer covered by an extra layer, so `<testID>-placeholder-tip` is gone. To check whether a placeholder is cut, hover the field and look for the full text in the tooltip.
+
+### Added
+
+- The placeholder of `ComposerFrame` ends in an ellipsis when it does not fit and shows in full on hover, like the other fields.
+- `Tag` gains `returnFocus` and `viewRef`. When removing a tag waits for a request, `returnFocus` takes the focus as the tag goes away. If a confirmation dialog stays open until the tag is gone, set `returnFocus` on `confirmDialog` instead. When the last one is gone, `viewRef` lets you move the focus to the “add” tag.
+- `ChoiceList` without `invalid` follows the `Field` around it: with an `error`, the frame of the whole list turns red. The search box inside does not, and screen readers do not call it invalid.
+
+### Fixed
+
+- With the command palette open, Tab no longer reaches the page behind it. Moving down to the last row keeps the 8 points below it, so the row no longer touches the footer.
+- After a drawer closes because you pressed a blank area, the focus returns to the button that opened it (the window root needs an `OverlayScope`). Escape pressed on the resize edge returns the focus too.
+- When `Drawer`, `FloatingLayer`, `GrowMenu` or `Popover` closes with Escape, Return and Space pressed on a button or field outside before the animation ends are no longer swallowed. The same goes for a `GrowMenu` closed by a press outside. After closing with Return or a button inside, and for ⌘Return, presses still count only once the layer is gone.
+- While `Drawer`, `FloatingLayer` or `Popover` is closing with the focus still inside, because a right click outside closed it or you tabbed back in, its buttons no longer respond. A left click outside is not covered yet for `FloatingLayer` and `Popover`: until they are gone, Return and Space still press the button inside.
+- Right-clicking a `TextField` or `SearchField` whose placeholder is cut opens the paste menu as usual. The cut is also more exact: every character that fits stays, and combined ones such as が, keycaps and family emoji are never split.
+- `SelectMenu` searches option names only. Searching for “error” used to find options marked with an error, and the reason an option is disabled was searched too.
+- In `ComboChart`, the slot you point at changes color only. It no longer turns bold, so its neighbors on the x axis stay. The focus ring now also goes around the values above and below the chart, and the seams in stacked bars sit on whole points, so they are no longer blurry at 1x.
+- The dash of a mixed `CheckBox` is a solid 8 × 2 bar, clear at 1x.
+- When `AvatarCropper` is too narrow for two columns, its previews go under the crop area instead of out of the dialog.
+
 ## 0.5.24 (2026-12-28)
 
 You can now choose the slot a combo chart rests on and where its readout goes, and a target line on a bar list can mark only the values. No code changes needed; tests that find charts by English legend or screen reader text need a look.
@@ -1566,7 +1634,7 @@ export function ButtonVariants() {
 
 ### Tones
 
-tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a row or a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). Only these two; arbitrary color classes are not open.
+tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). In table rows and batch actions use variant="ghost": it rests on the same light red fill, but hover and press add a red border instead of a darker fill, so the red text stays readable when the row itself darkens. Only these two; arbitrary color classes are not open.
 
 ```tsx
 import { View } from 'nsh'
@@ -1578,6 +1646,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">Write note 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">Hang up</Button>
       <Button tone="destructive" icon="trash">Delete</Button>
+      <Button tone="destructive" variant="ghost">Remove</Button>
     </View>
   )
 }
@@ -2796,7 +2865,7 @@ export function IconStatusText() {
 
 ### All icons
 
-Every name available in ICONS, written under its icon.
+Every name available in ICONS, written under its icon. Use shield for sensitive or protected content and lock for no access or locked items; book for a knowledge base or a set of documents and file for a single file.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -4654,9 +4723,42 @@ export function TextFieldStates() {
 }
 ```
 
+### Gray fill
+
+variant="filled" has a gray fill and no border until it is focused, when the border takes the accent color. Use it when two inputs share a screen and must read apart, such as a question for AI next to a message to a customer. Forms keep the default look.
+
+Phone: On phones a single-line field looks the same as the default, which already has a gray fill and no border. A multiline field keeps the card fill and its border takes the accent color on focus; the default multiline field draws no border on focus.
+
+```tsx
+import { View, signal } from 'nsh'
+import { IconButton, TextField } from 'nacre-ui'
+
+export function TextFieldFilled() {
+  const question = signal('')
+  const label = 'Ask AI'
+  return (
+    <View class="gap-2 w-80 max-w-full">
+      <TextField
+        testID="example-filled"
+        variant="filled"
+        size="md"
+        multiline
+        rows={1}
+        value={question()}
+        onChange={(value) => question.set(value)}
+        accessibilityLabel={label}
+        placeholder="Ask a question"
+        trailing={<IconButton icon="ai" variant="float" size="md" round label="Ask" disabled={!question().trim()} onPress={() => question.set('')} />}
+      />
+      <TextField testID="example-filled-disabled" variant="filled" size="md" disabled value="" placeholder="Answering" accessibilityLabel="Disabled question field" />
+    </View>
+  )
+}
+```
+
 ### Multiline and count
 
-The counter and native maxLength both count Unicode code points, so 😀 counts as one. counter with maxLength shows the count at the end of a single line or below multiline input. counterWarnAt is an absolute count: this field changes color at 180/200 without rejecting input.
+On focus only the border changes, without the soft ring a single line gets; an invalid field still has its red ring. The counter and native maxLength both count Unicode code points, so 😀 counts as one. counter with maxLength shows the count at the end of a single line or below multiline input. counterWarnAt is an absolute count: this field changes color at 180/200 without rejecting input.
 
 ```tsx
 import { signal } from 'nsh'
@@ -4821,7 +4923,7 @@ export function TextFieldSelection() {
 | `autoCorrect` | `boolean` | — | The system’s autocorrect. Pass false for phone numbers, codes, account numbers and the like. |
 | `autoCapitalize` | `AutoCapitalize` | — | Software keyboard auto-capitalization (defaults to sentences, capitalizing the start of each sentence). Pass none for case-sensitive values such as account numbers and IDs. |
 | `keyboardType` | `KeyboardType` | — | Native software keyboard layout. phone-pad is for dialing; it does not format or validate the number. |
-| `variant` | `'default' \| 'dial'` | — | Large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad. |
+| `variant` | `'default' \| 'filled' \| 'dial'` | — | filled: a gray fill with no border until it is focused, for telling two inputs on one screen apart, such as a question for AI; on phones a multiline field keeps the same card fill as the default and only gains the border on focus. dial: large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'sm'` | Desktop heights are 24 / 28 (default) / 32 / 36 with 12 / 13 / 14 / 14 text. Use md in dialog forms. |
 | `class` | `string` | — | Box width, outer margin and the like. |
 | `leading` | `JSX.Element` | — | A prefix for single-line, or content above the multiline input (such as a quote). |
@@ -8941,6 +9043,60 @@ export function SliderSeek() {
 }
 ```
 
+### Marks
+
+marks points out places on the track, such as issues found in a recording, as neutral, warning or error: each has its own color, and the more severe, the taller. Pressing a mark moves the thumb there and calls onChange, then onMarkPress, where the jump belongs. onChangeEnd is called only when onMarkPress is not given, never both. Dragging that starts on a mark works like any other drag; moving up or down off the slider before releasing cancels it. No callback runs while a mark is held and not yet dragged, or when the press is cancelled. A press within 12 points of a mark counts as pressing it, and a mark near either end reaches further inwards, so its area is still 24 wide; when marks sit close together it goes to the nearest one, to the more severe one at equal distance, and to the last one in marks when they are equally severe. Point near a mark and it darkens; rest there for half a second and its label shows above it, so it is clear where a press would go. Marks are not in the Tab order; with the slider focused, ⌥← / ⌥→ step through them, the same as pressing one. Also list what each one is and when it happens, and let each entry open its place.
+
+Phone: marks points out places on the track, such as issues found in a recording, as neutral, warning or error: each has its own color, and the more severe, the taller. Tapping a mark moves the thumb there and calls onChange, then onMarkPress, where the jump belongs. onChangeEnd is called only when onMarkPress is not given, never both. Dragging that starts on a mark works like any other drag. A tap within 22 points of a mark counts as tapping it, and a mark near either end reaches further inwards, so its area is still 44 wide; when marks sit close together it goes to the nearest one, to the more severe one at equal distance, and to the last one in marks when they are equally severe. While a finger rests on a mark, the one it would go to darkens and its label shows above the finger. The jump happens on release. Sliding sideways carries on as a normal drag, and sliding up or down off the slider cancels; either way the label goes away and nothing jumps to the mark. No callback runs while a mark is held and not yet dragged, or when the press is cancelled. Leave about 90 points free above the slider: without the room, the label flips below and the finger covers it. Also list what each one is and when it happens, and let each entry open its place.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { ListBox, ListRow, Slider, TEXT_SIZE, joinText } from 'nacre-ui'
+import type { SliderMark } from 'nacre-ui'
+
+const DURATION = 185
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
+export function SliderMarks() {
+  const dragging = signal(12)
+  const playing = signal(12)
+  const seek = (seconds: number) => {
+    dragging.set(seconds)
+    playing.set(seconds)
+  }
+  const mark = (key: string, value: number, tone: SliderMark['tone'], name: string): SliderMark => ({ key, value, tone, label: joinText([name, clock(value)]) })
+  const marks = [
+    mark('identity', 38, 'destructive', 'Identity not verified'),
+    mark('speed', 96, 'warning', 'Speaking too fast'),
+    mark('fee', 141, 'neutral', 'Fees mentioned'),
+  ]
+  return (
+    <View class="w-75 max-w-full gap-1">
+      <Slider
+        testID="slider-marks"
+        accessibilityLabel="Reviewed recording"
+        value={dragging()}
+        max={DURATION}
+        marks={marks}
+        onChange={(value) => dragging.set(value)}
+        onChangeEnd={seek}
+        onMarkPress={(pressed) => seek(pressed.value)}
+      />
+      <View class="flex-row justify-between">
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${clock(dragging())} / ${clock(DURATION)}`}</Text>
+        <Text testID="slider-marks-playing" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`Playback position ${clock(playing())}`}</Text>
+      </View>
+      <ListBox variant="framed" class="mt-2 w-full">
+        {marks.map((item) => (
+          <ListRow testID={`slider-marks-row-${item.key}`} title={item.label} onPress={() => seek(item.value)} />
+        ))}
+      </ListBox>
+    </View>
+  )
+}
+```
+
 ### Step
 
 min / max / step set the range and step; each key press moves one step.
@@ -8991,11 +9147,13 @@ export function SliderDisabled() {
 | Tab | Focus the slider |
 | ← → / ↑ ↓ | Decrease / increase by one step |
 | Home / End | Jump to the minimum / maximum |
+| ⌥← / ⌥→ | With marks, go to the previous / next one; nothing happens past the last |
 
 ## Accessibility
 
 - accessibilityLabel is required and is the slider’s accessible name; screen readers read it as an adjustable control and announce the current value.
 - Show the current value as text next to it, not just through the thumb position.
+- Screen readers read neutral marks first, then warnings, then errors, not in track order, so each mark’s label must say when it happens. The same label shows when the pointer rests near the mark or a finger holds it, and is not read a second time. After ⌥← / ⌥→ jumps to a mark, screen readers announce its label.
 
 ## Do / Don’t
 
@@ -9003,6 +9161,8 @@ export function SliderDisabled() {
 
 - Use onChangeEnd for seeking
 - Show the current value next to it
+- With marks, list them next to the slider yourself: one row per place, saying what it is and when it happens, every row opens its place, and none is left out. It is the way in when marks sit too close together for a full 24-point target (44 on touch)
+- Marks without a full target need all four: that list; every mark reachable from the keyboard (⌥← / ⌥→); the place a press would go to named before it happens (when the pointer rests nearby, or on touch while the finger is still down); and, where marks sit exactly on top of each other, a press that goes to the most severe one, or to the last one in marks when they are equally severe. The slider does the last three; the list is up to the page
 
 **Don’t**
 
@@ -9026,6 +9186,8 @@ export function SliderDisabled() {
 | `class` | `string` | `w-full` | Layout classes (width, flex). Fills the available width by default. |
 | `onChange` | `(value: number) => void` | — | Called on every new value during a drag and on every arrow key press. |
 | `onChangeEnd` | `(value: number) => void` | — | Called once when a drag is released or a key press ends (for work done only at the end, such as seek). |
+| `marks` | `readonly SliderMark[]` | — | Marks on the track, such as places found in a recording. Pressing one moves the value there: onChange runs first, then onMarkPress, or onChangeEnd when onMarkPress is not given. Dragging that starts on a mark works as usual, however many there are; moving up or down off the slider before releasing cancels, and nothing jumps. onChange is not called while a mark is held and not yet dragged, or when the press is cancelled. Where marks sit exactly on top of each other, a press goes to the most severe one, and among equally severe ones always to the last one in `marks`. With the slider focused, ⌥← / ⌥→ go to the previous / next mark, the same as pressing it. Whether the slider has marks is read once when it is created, so pass an empty array if they arrive later. |
+| `onMarkPress` | `(mark: SliderMark) => void` | — | Called when a mark is pressed or reached with ⌥← / ⌥→; do the jump here. When given, neither calls onChangeEnd, so the caller does not jump twice. Dragging and the other keys still call onChangeEnd. |
 
 \* required
 
@@ -9187,7 +9349,7 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (soft’s gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill matches the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
+dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. A read-only gray tag has a translucent fill, so it shows on hovered rows, open rows and cards; a pressable one has a solid fill, so hover and press can each go a step darker. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker that needs a visible outline on a gray or selected fill; dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill is only slightly darker than the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
 
 Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline, dashed and surface are used as on desktop.
 
@@ -9301,7 +9463,7 @@ export function TagPressable() {
 
 ### Selectable, removable, add
 
-Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button, so the keyboard can keep removing. Give a wrapping row a line gap of 8 so taps don’t land on the wrong line.
+Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button; once none is left, viewRef hands it to the add tag, so the keyboard can keep going. Give a wrapping row a line gap of 8 so taps don’t land on the wrong line.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -9313,7 +9475,8 @@ export function TagSelectable() {
   const picked = signal(['Call back'])
   const toggle = (word: string) => picked.update((list) => (list.includes(word) ? list.filter((w) => w !== word) : [...list, word]))
   const removeButtons = new Map<string, ViewRef>()
-  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，键盘连删不丢焦点 */
+  let addTag: ViewRef | undefined
+  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，都没有给「添加标签」，键盘连删不丢焦点 */
   const remove = (word: string) => {
     const index = words().indexOf(word)
     const rest = words().filter((w) => w !== word)
@@ -9321,7 +9484,8 @@ export function TagSelectable() {
     const next = rest.slice(index).find(removable) ?? rest.slice(0, index).reverse().find(removable)
     removeButtons.delete(word)
     words.set(rest)
-    if (next !== undefined) removeButtons.get(next)?.focus()
+    const target = (next !== undefined && removeButtons.get(next)) || addTag
+    target?.focus()
   }
   const add = () => {
     const word = 'New tag'
@@ -9342,7 +9506,7 @@ export function TagSelectable() {
             />
           )}
         </Each>
-        <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} />
+        <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} viewRef={(node) => { addTag = node }} />
       </View>
       <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`Selected: ${picked().join(', ') || 'None'}`, `${words().length} total`]} />
     </View>
@@ -9385,7 +9549,7 @@ export function TagToneDots() {
 | Key | Action |
 |---|---|
 | Tab | Focus a pressable tag; on a removable tag, the remove button is a separate stop |
-| Space / Return | Press (toggle selection, expand); on a remove button, remove the tag and move the focus where removeRef points |
+| Space / Return | Press (toggle selection, expand); on a remove button, remove the tag and move the focus to a neighboring tag’s remove button (removeRef). When the removal waits for a request, returnFocus takes the focus as the tag goes away; after a confirmation dialog, set returnFocus on confirmDialog instead |
 
 ## Accessibility
 
@@ -9428,6 +9592,8 @@ export function TagToneDots() {
 | `onRemove` | `() => void` | — | Remove this tag. When given, a 16 remove button sits at the end. |
 | `removeLabel` | `string` | `「移除」加标签上的字` | Accessible name and tooltip of the remove button. Defaults to “Remove” plus the text of the tag. |
 | `removeRef` | `(node: ViewRef) => void` | — | Node of the remove button: after removing one, move focus to the remove button of the neighboring tag (or the input), so repeated keyboard removal doesn’t lose focus. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus if the remove button still has it when the tag goes away. For removals that wait for a request, where the tag stays on screen for a while; when the tag goes away at once, `removeRef` is enough. If a confirmation dialog stays open until the tag is gone, set `returnFocus` on `confirmDialog` instead. A mouse press does not move focus. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the node of the tag itself (a pressable tag can take focus): once the last tag of a group is removed, move focus to the add tag; when the tag triggers a `Popover`, pass its `ref` here. |
 | `testID` | `string` | — | Test identifier for the tag body. The remove button is `${testID}-remove`. |
 | `class` | `string` | — | Layout only: margin, flex. |
 | `medium` | `boolean` | — | Deprecated. |
@@ -11522,8 +11688,10 @@ export function ComboCurrentUsage() {
 
 | Key | Action |
 |---|---|
-| ← → | Read the slot before or after the one being read. When the readout table stands in for the legend, this works on its rows too |
-| Home / End | Move to the first or last slot |
+| Tab | The legend is one stop and the chart is another. A readout table that stands in for the legend is one stop too |
+| ← → | On the chart: read the slot before or after the one being read; this also works on the rows of a readout table that stands in for the legend. On the legend: move to the item before or after |
+| ↑ ↓ | On a legend item or a row of the readout table: move to the one before or after |
+| Home / End | Move to the first or last slot on the chart, or to the first or last item on the legend |
 | Space / Return | On a legend item: show or hide that series; the last one stays on |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 
@@ -11674,8 +11842,9 @@ export function DonutPickUsage() {
 
 | Key | Action |
 |---|---|
-| ← → ↑ ↓ | When it can be pointed at: move to the previous or next segment |
-| Home / End | Move to the first or last segment |
+| Tab | The ring is one stop, and a legend or list with onOpen is one more: it lands on the lit row, or on the row you left |
+| ← → ↑ ↓ | When it can be pointed at: move to the previous or next segment; in a legend or list, Up and Down move between rows |
+| Home / End | Move to the first or last segment, or to the first or last row |
 | Return | With onOpen on the ring or the legend: open the selected segment or row |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 
@@ -11841,6 +12010,9 @@ export function BarTargetValueUsage() {
 
 | Key | Action |
 |---|---|
+| Tab | With onOpen: the whole list is one stop, and the next press leaves it; coming back lands on the row you left |
+| ↑ ↓ | Move to the previous or next row, without wrapping |
+| Home / End | Move to the first or last row |
 | Return | With onOpen: open the selected row |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 
@@ -14645,6 +14817,12 @@ const labelOf = (panel: Panel) =>
 
 type Entry = Panel[]
 
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
 export function DockTabsDemo() {
   const entries = signal<Entry[]>([['member'], ['copilot', 'note'], ['knowledge']])
   const value = signal<Panel | null>('member')
@@ -14660,11 +14838,7 @@ export function DockTabsDemo() {
           value={value()}
           onChange={(panel) => value.set(panel)}
           onDetach={(panel, before) => {
-            const rest = entries()
-              .map((entry) => entry.filter((p) => p !== panel))
-              .filter((entry) => entry.length > 0)
-            const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
-            entries.set([...rest.slice(0, at), [panel], ...rest.slice(at)])
+            entries.set(detach(entries(), panel, before))
             detached.set(`${panel} ${before ?? '-'}`)
           }}
           itemTestID={(panel) => `dock-tabs-demo-${panel}`}
@@ -14679,11 +14853,85 @@ export function DockTabsDemo() {
 }
 ```
 
+### Entries that do not fit go into More
+
+With more, entries that do not fit move whole into the More button at the end: none is cut in half and nothing scrolls. The current entry always shows, taking the last place when it would be pushed out. When a hidden entry has a badge, the dot is on More, the menu row ends with badge.label, and screen readers hear which one and what after the button’s name. Menu rows drag straight onto the tab bar or the content area, and a tab dropped on More goes to the end; without dragging, use Move to front. items adds other actions and keeps the button there all the time; without it the button is gone when nothing is hidden.
+
+```tsx
+import { View, signal } from 'nsh'
+import { DockTabs, Segmented } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
+
+type Panel = 'member' | 'copilot' | 'knowledge' | 'note' | 'quickReply'
+
+const ICONS: Record<Panel, IconName> = { member: 'user', copilot: 'sparkles', knowledge: 'search', note: 'pencil', quickReply: 'zap' }
+
+const labelOf = (panel: Panel) =>
+  ({
+    member: 'Profile',
+    copilot: 'AI assistant',
+    knowledge: 'Knowledge base',
+    note: 'Notes',
+    quickReply: 'Quick replies',
+  })[panel]
+
+type Entry = Panel[]
+
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
+const DEFAULT_ENTRIES: Entry[] = [['member'], ['copilot'], ['knowledge'], ['note'], ['quickReply']]
+
+export function DockTabsMoreDemo() {
+  const entries = signal(DEFAULT_ENTRIES)
+  const value = signal<Panel>('member')
+  const width = signal<'narrow' | 'wide'>('narrow')
+  const item = (panel: Panel) => ({
+    value: panel,
+    label: labelOf(panel),
+    icon: ICONS[panel],
+    badge: panel === 'quickReply' ? { label: '3 unread' } : undefined,
+  })
+  return (
+    <View class="w-70 max-w-full items-start gap-3">
+      <Segmented
+        testID="dock-more-width"
+        size="sm"
+        accessibilityLabel="Width"
+        value={width()}
+        options={[{ value: 'narrow', label: 'Tight' }, { value: 'wide', label: 'Roomy' }]}
+        onChange={(next) => width.set(next)}
+      />
+      <View class="h-12 flex-row items-center px-2 rounded-xl border border-border" style={{ width: width() === 'narrow' ? 160 : 240 }}>
+        <DockTabs
+          testID="dock-more-demo"
+          accessibilityLabel="Tools"
+          entries={entries().map((entry) => entry.map(item))}
+          value={value()}
+          onChange={(panel) => value.set(panel)}
+          onDetach={(panel, before) => entries.set(detach(entries(), panel, before))}
+          itemTestID={(panel) => `dock-more-demo-${panel}`}
+          more={{
+            label: 'More tools',
+            testID: 'dock-more-demo-more',
+            items: () => [{ label: 'Reset order', onSelect: () => entries.set(DEFAULT_ENTRIES) }],
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | ← → / Home / End | DockTabs: ← → move between entries, Home and End go to the first and last. |
+| DockTabs 的「更多」 | More in DockTabs: Tab from the tabs reaches it. Return or Space opens it and ↑ ↓ move; after choosing, the focus is on the tab that came out. → on Move to front lists the hidden ones; after choosing, the focus stays on More so you can move another. |
 | Tab / Shift+Tab | Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Each Dock tab is its own stop; arrow keys do not move between them. |
 | 组的菜单 | The split handles take no focus: make a group wider or narrower from its menu (renderToolbar’s second argument). Splitting and moving go through menus too. |
 
@@ -14703,6 +14951,7 @@ export function DockTabsDemo() {
 - Put wider and narrower in each group’s menu so the splits can be resized from the keyboard
 - With a fixed set of panels give closable: false and zoomable: false, and hide unused ones with visible: false
 - Give every drag a menu path
+- Give DockTabs more when entries may not fit, and put other actions in its items instead of a second More button beside it
 
 **Don’t**
 
@@ -14753,6 +15002,8 @@ export function DockTabsDemo() {
 | `testID` | `string` | — | Test identifier for the tab bar. |
 | `itemTestID` | `(value: T) => string` | — | testID of each icon. Receives its panel. |
 | `groupTestID` | `(first: T) => string` | — | testID of a joined entry. Receives its first panel. |
+| `more` | `DockTabsMore` | — | When entries do not fit, the later ones move whole into More at the end and none is cut in half. The current entry always shows, and a badge on a hidden one lights the dot on More. Without it the bar scrolls sideways. |
+| `handle` | `(handle: DockTabsHandle) => void` | — | Given once on creation. focus() moves the focus to the tab of the current entry and does nothing when there is no current entry; use it for a shortcut that jumps to this bar. |
 | `class` | `string` | — | For layout. flex-1 min-w-0 is already included. |
 
 \* required
@@ -16277,12 +16528,12 @@ export function PaneHeaderCustom() {
 
 > Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListPreview is the standard content of a record list compound row (title and time, subject and status, excerpt, detail lines), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox; SectionList is a long virtualized list with sticky section headers, keyboard browsing and load-more.
 
-Status: stable, Components: ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
+Status: stable, Components: ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle
 
 ## Import
 
 ```tsx
-import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'
 ```
 
 ## Usage
@@ -16876,6 +17127,64 @@ export function ListManage() {
 }
 ```
 
+### Drag to reorder
+
+Give createRowReorder ids, label and onMove; on drop it reports from and to, and the caller reorders and saves. From press to release, the drag is cancelled when rows are added, removed, reordered or replaced, reordering becomes unavailable, the window loses focus or Escape is pressed; changing only the text in a row does not cancel it. Releasing outside the list, judged by where it is at that moment and even by a point, changes nothing. Put ReorderHandle in ListRow’s handle: it floats over the row, always visible, without moving the content; the icon sits in the row’s left inset by default, or in another gap set by createRowReorder’s handle. The area you can grab is 24 × 24 and covers the row, so keep it clear of nearby buttons. When enabled is false the handle fades, can’t be dragged, keeps the arrow cursor and its tooltip gives the reason. SectionList takes reorder directly and doesn’t rebuild rows when they move, so look up the current position by item for anything that depends on it, such as a row number, instead of using renderRow’s index; wrap other lists’ scroll container in ReorderArea and connect scrollRef and onScroll for auto-scrolling at the edges. The handle works with a mouse only, so always provide Move up and Move down for keyboards and screen readers, ending in the same onMove, like the two buttons at the end of each row here.
+
+Phone: Phones show no handle; reorder with commands such as Move up and Move down.
+
+```tsx
+import { View, signal } from 'nsh'
+import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, TOUCH } from 'nacre-ui'
+
+export function ListReorder() {
+  const queues = signal([
+    { id: 'vip', name: 'High-net-worth desk' },
+    { id: 'hk', name: 'HK account opening' },
+    { id: 'option', name: 'Options support' },
+    { id: 'all', name: 'Global queue' },
+  ])
+  const move = (from: number, to: number) =>
+    queues.update((list) => {
+      const next = [...list]
+      next.splice(to, 0, ...next.splice(from, 1))
+      return next
+    })
+  const reorder = createRowReorder({
+    ids: () => queues().map((queue) => queue.id),
+    enabled: () => true,
+    label: () => 'Drag to reorder',
+    preview: (index) => queues()[index]?.name ?? '',
+    onMove: move,
+  })
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
+      <ReorderArea testID="list-reorder" reorder={reorder}>
+        <ListBox>
+          <Each of={queues()} key={(queue) => queue.id}>
+            {(queue, index) => (
+              <ListRow
+                title={queue().name}
+                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                revealActions="always"
+                actions={
+                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                    <IconButton icon="chevron-up" size="xs" label={`Move up ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                    <IconButton icon="chevron-down" size="xs" label={`Move down ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                  </View>
+                }
+              />
+            )}
+          </Each>
+        </ListBox>
+      </ReorderArea>
+    </View>
+  )
+}
+```
+
 ### Disabled compound row
 
 A disabled row shows at 40% opacity, takes no press and is not in the Tab order.
@@ -17010,6 +17319,7 @@ export function ListFixedHeight() {
 - Without accessibilityLabel, a ListRow reads its text; a ListActionRow reads its title by default.
 - A trailing action is a separate button whose label names the action and the row (“Delete Valid chats”); if every row just says “Delete”, a listener can’t tell which one goes.
 - Disabled rows are not in the Tab order and show at 40% opacity.
+- The reorder handle reads its label, or the reason when reordering is unavailable, followed by the row name; it is not in the Tab order, so provide a keyboard command for reordering.
 - selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone="strong", the menu-current brand-tinted fill, which selected doesn’t hide).
 - Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.
 - SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item.
@@ -17049,6 +17359,7 @@ export function ListFixedHeight() {
 | `trailingWidth` | `number` | `16` | Width of the trailing lane. |
 | `checked` | `boolean` | — | Single-choice lists: true on the chosen row draws a check at the end (14, in a 16 wide lane right of trailing); false on the others keeps the lane, so the text stays put when the choice changes. Add `selected` for the fill. For lists where several can be picked, put a `CheckMark` in leading instead. |
 | `actions` | `JSX.Element` | — | Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. Name the row in each button’s label (“Delete Active chats”). A disabled row does not fade them; disable them one by one. |
+| `handle` | `JSX.Element` | — | Reorder handle at the start of the row; put a ReorderHandle here. Like actions, it is outside the main press area, so pressing it does not trigger the row. It floats over the row and does not move the content. |
 | `revealActions` | `'hover' \| 'always'` | `'hover'` | When actions appear on desktop: hover shows them when hovered or when focus is inside the row, always keeps them visible. Phones always show them. |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | Named after the control sizes: lg is the default, with single-line rows in title mode at 36 on desktop (growing with content, 52 for two lines) and at least 48 / 64 on phones; md is a compact fixed-height row, 32 on desktop and 44 on phones. `'sm'` is the old name of md (deprecated, use md); it still works and has the same effect. The old `'md'` (36) has been renamed to lg. |
 | `height` | `number` | — | Fixed row height (for equal-height rows in virtual lists): the row no longer grows with content or adds vertical padding, and content and leading are centered vertically. When given explicitly it wins, at any size. |
@@ -17132,6 +17443,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | `'focus'` | Where ↑↓ ⏎ Home End work. `focus`: only when focus is on a row of the list, so several lists on one page do not compete for keys. `page`: anywhere on the page unless text is being edited, for a page with this one main list and its detail in the right panel (record pages, mail). |
 | `selectOnPress` | `boolean` | — | Deprecated. |
 | `handle` | `(handle: SectionListHandle) => void` | — | Receives a few actions: scroll to a row, give focus to a row, go back to the top. |
+| `reorder` | `RowReorder` | — | Shows a handle at the start of each row for dragging it to a new position (createRowReorder). Rows are not rebuilt when they move: the index passed to renderRow is the one at build time, so look up the current position by item for anything that changes with it, such as a row number. Only for the preview layout without sections. The handle is `${testID}-handle-${index}` and the drop line is `${testID}-reorder-line`. |
 | `testID` | `string` | — | Rows are `${testID}-row-${index}`, group headers `${testID}-section-${label}`, the currently pinned group header `${testID}-pinned-section`, the divider above a row `${testID}-divider-${index}` and the scroll area `${testID}-scroll`. |
 | `class` | `string` | — | Layout classes for the scroll area. |
 
@@ -17231,6 +17543,28 @@ export function ListFixedHeight() {
 | `content` | `JSX.Element` | — | Composite content that replaces the title and description column (record card, note, field name + value): 12 above and below, full width, with the start, end and chevron as usual. The content lays itself out, with font sizes from TEXT_SIZE. Give the accessible name through accessibilityLabel; without it the text in the content is read. |
 | `accessibilityLabel` | `string` | — | Accessible name. Without it the title and description are read. |
 | `separatorByParent` | `boolean` | — | The outer layer handles the divider and left indent: when the row is wrapped by something like LongPressMenu, the outer layer uses `touchSeparator()` to draw the line and take up the 16 on the left, and the row draws no line. A wrapped row is always the only child of the wrapper, so a line it drew itself would be removed by `last:pb-0`, which is why it must be left to the outer layer. Don’t pass it on rows placed directly in TouchGroup. |
+
+\* required
+
+### ReorderArea
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | The object returned by createRowReorder, shared with the handles inside. |
+| `testID` | `string` | `'reorder'` | The card that follows the pointer is `${testID}-card` and the drop line is `${testID}-line`. |
+| `class` | `string` | — | Layout classes for the outer wrapper, such as `flex-1 min-h-0`. |
+| `children` | `JSX.Element` | — | The scroll container that holds the draggable rows. |
+
+\* required
+
+### ReorderHandle
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | The object returned by createRowReorder, shared with the ReorderArea around the list. |
+| `index` * | `number` | — | Current position of the row, starting at 0; it must follow the row when it moves. |
+| `class` | `string` | — | Distance from the top of the row, such as `top-2`, to line up with the first line of text. The handle is 24 tall. The horizontal position is handle in createRowReorder. |
+| `testID` | `string` | — | Test identifier, set on the handle. |
 
 \* required
 
@@ -18136,7 +18470,7 @@ export function TableComplete() {
 
 ### Row and batch actions
 
-Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). When rows have different numbers of actions, set actionsOverflow="strict" to collapse even one extra action and keep every row the same. Pass selection to enable checkboxes. Batch actions receive only the checked records. While an action runs, its button spins in place without changing width and won’t run twice. Accessible names include the row: the lead column’s text by default, or rowLabel.
+Set rowActions for per-row commands. inlineActions controls how many are visible, with the rest in More; when only one would be left over, all are shown inline (a menu with one item saves no space). When rows have different numbers of actions, set actionsOverflow="strict" to collapse even one extra action and keep every row the same. Pass selection to enable checkboxes. Batch actions receive only the checked records. Mark actions such as Delete destructive: buttons in the row and in the selection bar have red text on a light red fill that gains a red border on hover, and items in menus have red text. While an action runs, its button spins in place without changing width and won’t run twice. Accessible names include the row: the lead column’s text by default, or rowLabel.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -18168,6 +18502,7 @@ export function TableRowActions() {
   const last = signal('')
   const data = rows().slice(0, 5)
   const assign = 'Assign'
+  const remove = 'Delete'
   return (
     <View class="gap-2">
       <View class="rounded-xl border border-border overflow-hidden">
@@ -18181,7 +18516,15 @@ export function TableRowActions() {
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
-          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          selection={{
+            actions: (selected) => {
+              const ids = selected.map((row) => row.id).join(', ')
+              return [
+                { key: 'assign', label: assign, run: () => last.set(`${assign} ${ids}`) },
+                { key: 'delete', label: remove, destructive: true, run: () => last.set(`${remove} ${ids}`) },
+              ]
+            },
+          }}
           testID="doc-table-actions"
         />
       </View>
@@ -20977,7 +21320,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | Whether it is open (controlled): change it in `onOpenChange`. |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | Wants to open or close, with a reason (`OpenChangeReason` from nsh/base): `triggerPress` pressed the trigger, `pressOutside` pressed outside, `cancel` Esc or Tabbed out of the popover. When the content closes itself (after a selection, or Cancel is pressed), set `open` to false directly; it does not go through here. |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger all have it) so focus can return after closing. Called only once. |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref, press }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger / Tag / Card all have it) so focus can return after closing; `press` is only for the `onPress` of a pressable `Card`. Called only once. |
 | `placement` | `PopoverPlacement` | `'bottom'` | Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it aligns along that side. Defaults to start. |
 | `offset` | `number` | `4` | Gap from the trigger. Defaults to 4. |
@@ -22412,8 +22755,8 @@ export function TouchSearchFieldStates() {
 | `right` | `TouchNavigationAction` | — | Top right action of the root page. primary is drawn as the system done button on iOS (✓ in the accent color); otherwise it is a text button. |
 | `rootHeader` | `boolean` | — | No top bar on the root page (the root page draws its own title area, such as the identity block and segmented control of a customer profile). Pushed pages still have a top bar. |
 | `pages` | `readonly TouchSheetPage[]` | — | Pushed pages stacked on the root page, from bottom to top. Use with detents (a sheet sized to its content does not push pages). onPop is called when the user goes back (top left Back, swipe right), and the caller removes the topmost page. |
-| `onPop` | `() => void` | — | Called when the user goes back from a pushed page. Remove the topmost page from `pages`. |
-| `back` | `{ label: string; testID?: string }` | — | Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name). |
+| `onPop` | `() => void` | — | Called when the user goes back from a pushed page, once per page. Remove the topmost page from `pages` each time. Without it there is no way back: no back button at the top left, and neither swiping right nor the back key pops the page or closes the sheet. |
+| `back` | `{ label: string; testID?: string }` | — | Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name). When missing or blank it reads “Back”. |
 | `detents` | `SheetDetent[]` | — | Detents to rest at. When omitted, the height follows the content. |
 | `detent` | `SheetDetent` | — | The detent it currently rests at, kept by the caller. Not needed when the height follows the content. |
 | `onDetentChange` | `(detent: SheetDetent) => void` | — | Called when the user drags to another detent. |

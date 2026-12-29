@@ -3,7 +3,7 @@
 // - 占 Esc：所在的一层在最上面、焦点在环上、亮着的是自己报的而且外面照做了；缺一条就让开。
 // - 撤销：只撤自己报的，只撤一次；外面自己亮着别的，报回那一项，不报 null。
 // 先后的穷举在 chart-pick.test.ts，这里是真的按键、失焦、关框。普通无头里环收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

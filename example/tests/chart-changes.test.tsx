@@ -1,5 +1,5 @@
 // covers: LineChart, ColumnChart, BarList, DonutChart, Sparkline
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { chartFill, chartFillClass, chartHue, chartLine, chartLineClass } from '../../src/chartKit'
 import { LINE_STRIDE, curveHeights, curveStops, lineCoords, lineShape, refitLines } from '../../src/chartMotion'
 

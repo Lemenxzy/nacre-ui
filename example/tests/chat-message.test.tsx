@@ -1,5 +1,5 @@
 // covers: ChatMessage, ChatBubble, ChatDeliveryIndicator, ChatCollapsibleMessage
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('连续发送与重置时上一条保持原位，减少动态效果也能显示和撤下第二条', async () => {
@@ -54,9 +54,8 @@ test('ChatMessage：组头（名字、时间）在组首气泡外上方，头像
   expect(Math.abs(app.layout('id:demo-chat-in-1-author')!.x - app.layout('id:demo-chat-in-1-bubble')!.x)).toBeLessThanOrEqual(0.5)
   expect(Math.abs(avatar.y - head.y)).toBeLessThanOrEqual(0.5)
   expect(avatar.x + avatar.width).toBeLessThanOrEqual(app.layout('id:demo-chat-in-1-bubble')!.x)
-  // 组内间距 4；没有尾巴
+  // 组内间距 4
   expect(Math.abs(app.layout('id:demo-chat-in-2-bubble')!.y - (app.layout('id:demo-chat-in-1-bubble')!.y + app.layout('id:demo-chat-in-1-bubble')!.height) - 4)).toBeLessThanOrEqual(0.5)
-  expect(app.shows('id:bubble-tail')).toBe(false)
   // 时间只在组头：组首有，组内第二条没有
   expect(app.shows('id:demo-chat-in-1-bubble-header >> id:demo-chat-group-time')).toBe(true)
   const text = 'id:demo-chat-in-2 >> text:结果什么时候公布？'

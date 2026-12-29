@@ -1,5 +1,5 @@
 // covers: ConfirmPopover, TouchComposer, MediaButton, Popover
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = (platform: 'macos' | 'ios' = 'macos') => open('./fixtures/busy-cancel.tsx', { platform, colorScheme: 'light', width: 420, height: 700 })
 

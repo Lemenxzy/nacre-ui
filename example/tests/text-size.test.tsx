@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 // TEXT_SIZE 按端取字阶：smallLoose 桌面 12 / 18、手机 14 / 22，字号与行高打包，不在 small 上叠 leading。
 // 手机档用触屏预览 fixture（同 MobilePreview），headless 与 --target macos 都能跑。

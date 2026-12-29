@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 for (const platform of ['macos', 'ios', 'android'] as const) {
   test(`${platform} 只调整元素间距时分段、图例和统计项一起重排，读数与图形高度不变`, async () => {

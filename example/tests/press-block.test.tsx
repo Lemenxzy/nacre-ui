@@ -1,6 +1,6 @@
 // covers: Card, ListRow, TouchRow, QueryTable
 // 整张可按的卡片、整行可按的列表行和手机分组行、单击打开的表格行：内容里的控件加载中、置灰时，按在它们身上什么都不发生，不会把外面打开
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const CONTROLS = ['button', 'icon', 'switch', 'check', 'checkrow', 'radio', 'chip', 'tool', 'inline', 'segment', 'select', 'field', 'time', 'slider', 'media', 'tab', 'filter', 'fold']
 /** 第二页：自己也能按的行、卡片、触控行，和触发器由调用方写的下拉 */

@@ -4,17 +4,36 @@ import type { Leave } from './motion'
 
 const nothing = () => {}
 
-/**
- * 从现在起按下的回车、空格、⌘⏎ 都不算，返回放开它的函数。浮层开始收起时接上、收完放开（组件标准 3.18）：
- * 连按两下回车只执行一次，第二下也不会落到刚拿回焦点的触发器或输入框上，把关掉的又打开、把草稿发出去。
- * 控件自己会接回车和空格，调用方也会绑 ⌘⏎ 提交；后绑的先响应，所以在窗口上抢先接下来。输入框里的空格是打字，照常
- */
-export function holdPresses(): () => void {
-  const enter = keymap.bind({ enter: nothing, 'shift+enter': nothing, 'mod+enter': nothing }, { when: 'always', forFocus: true })
+/** 绑在窗口上的不算：⌘⏎，和没有控件接的回车、空格。后绑的先响应，所以抢先接下来；焦点在控件上、在输入框里的回车和空格照常 */
+const holdWindow = () => {
+  const submit = keymap.bind({ 'mod+enter': nothing }, { when: 'always', forFocus: true })
+  const loose = keymap.bind({ enter: nothing, 'shift+enter': nothing, space: nothing, 'shift+space': nothing }, { when: 'notEditing' })
+  return () => {
+    submit()
+    loose()
+  }
+}
+
+/** 焦点在哪个控件上，回车、空格都不算。输入框里的空格是打字，照常 */
+const holdFocused = () => {
+  const enter = keymap.bind({ enter: nothing, 'shift+enter': nothing }, { when: 'always', forFocus: true })
   const space = keymap.bind({ space: nothing, 'shift+space': nothing }, { when: 'notEditing', forFocus: true })
   return () => {
     enter()
     space()
+  }
+}
+
+/**
+ * 从现在起按下的回车、空格、⌘⏎ 都不算，返回放开它的函数。浮层开始收起时接上、收完放开（组件标准 3.18）：
+ * 连按两下回车只执行一次，第二下也不会落到刚拿回焦点的触发器或输入框上，把关掉的又打开、把草稿发出去
+ */
+export function holdPresses(): () => void {
+  const bound = holdWindow()
+  const focused = holdFocused()
+  return () => {
+    bound()
+    focused()
   }
 }
 
@@ -41,21 +60,57 @@ export function closeOnce<A extends unknown[]>(leave: Leave | undefined, close: 
   }
 }
 
+/** 该拦的时候接上，不该拦的时候放开 */
+const latch = (bind: () => () => void) => {
+  let off: (() => void) | undefined
+  return (on: boolean) => {
+    if (on) off ??= untracked(bind)
+    else {
+      off?.()
+      off = undefined
+    }
+  }
+}
+
 /**
- * 同上，给没有 `leave` 的浮层（NSH 自己管进退场的）：收起时 `hold`，收完（`onClose`）或又打开时 `release`；卸下也会放开
+ * 不挡住页面的浮层收起的途中，哪些回车、空格、⌘⏎ 不算（组件标准 3.18）。每次开始收起都 `hold`，收完或又打开时 `release`，卸下也会放开：
+ * - 焦点在正在收起的面里（`inside`）的一直不算，走出去又走回来的也一样；
+ * - 收起时人还在里面操作（`hold(true)`）的，绑在窗口上的到收完都不算：面里绑的 ⌘⏎ 卸下才解除，刚按 Esc 取消的紧接着就被它提交了；
+ * - 焦点到了外面的控件上，只有可能是连按的第二下才不算：它还在路上，会把刚拿回焦点的按钮又打开。
+ *   按 Esc 收起的没有第二下，收起以前先叫 `single`，焦点一到外面就放开，紧接着按的回车、空格归外面的控件。
+ *
+ * 是不是按回车收起的不去猜，不认得的一律拦到收完：按 ⌘⏎ 时 `inputModality` 不变，等接口的隔了很久才收。
+ * `inside` 变了就叫 `check`
  */
-export function createPressHold(): { hold: () => void; release: () => void } {
-  let held: (() => void) | undefined
+export function createPressHold(inside: () => boolean): { single: () => void; hold: (mine: boolean) => void; check: () => void; release: () => void } {
+  const bound = latch(holdWindow)
+  const focused = latch(holdFocused)
+  let closing = false
+  let within = false
+  let second = false
+  let once = false
+  const check = () => {
+    bound(closing && (within || inside()))
+    focused(closing && (second || inside()))
+  }
   const release = () => {
-    held?.()
-    held = undefined
+    closing = false
+    check()
   }
   cleanup(release)
   return {
-    hold: () => {
-      release()
-      held = untracked(holdPresses)
+    single: () => {
+      once = true
+      // 没有跟着收起的（先问要不要保存），不留到下一次
+      setTimeout(() => { once = false }, 0)
     },
+    hold: (mine) => {
+      closing = true
+      within = mine
+      second = mine && !once
+      check()
+    },
+    check,
     release,
   }
 }

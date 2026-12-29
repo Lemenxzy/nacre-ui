@@ -1,5 +1,5 @@
 // covers: TouchSheetFrame, TouchSheet, TouchTrigger, TouchGroup, TouchRow, TouchSearchField, TouchComboboxSheet, ComboboxPopover, TouchValueRow, TouchComposer, TouchCascaderSheet, TouchCascader
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openAs = (platform: 'ios' | 'macos') => open('./fixtures/touch-pickers.tsx', { colorScheme: 'light', platform, width: 402, height: 874 })
 

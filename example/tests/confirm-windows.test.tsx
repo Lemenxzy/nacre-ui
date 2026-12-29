@@ -1,5 +1,5 @@
 // 两个窗口画着同一条记录时的确认：不重复执行，失败提示出在原来的窗口；组件覆盖登记在 confirm-async、row-confirm
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const fixture = async () => {

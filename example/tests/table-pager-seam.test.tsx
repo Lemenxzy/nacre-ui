@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('分页栏顶线压住表格底边 1pt：滚到底时最后一行的下分隔线与它重成一条，不叠成 2pt', async () => {
   const app = await open('./fixtures/table-pager-seam.tsx', { platform: 'macos', width: 1200, height: 500 })

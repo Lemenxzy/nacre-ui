@@ -3,7 +3,7 @@
 // 结果是搜索词被本地过滤、加载提示与自定义行都不出现。
 // 结果由夹具按手动时钟延时返回：原先点浮层外面的「返回结果」按钮，那一下 pressOutside 会关掉浮层，
 // 新结果只在浮层退场动画还没走完时才看得到，跑得快慢决定过不过（偶发失败的根因）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('ComboboxPopover 远程搜索：搜索词交给调用方、不本地过滤，加载中出提示行，结果用自定义行画', async () => {
   const app = await open('./fixtures/combobox-popover-remote.tsx', { platform: 'macos', colorScheme: 'light', width: 520, height: 420, clock: {} })

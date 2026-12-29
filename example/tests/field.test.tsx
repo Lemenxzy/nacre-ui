@@ -1,5 +1,5 @@
 // covers: Field, FormActions
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Field：标签、说明、错误文字都显示；标签旁的操作可点；横排也带错误文字', async () => {

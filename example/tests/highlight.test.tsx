@@ -1,5 +1,5 @@
 // covers: Highlight
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Highlight：命中关键字的那段用品牌文字色（brand-text）并加到 500，不加底色', async () => {

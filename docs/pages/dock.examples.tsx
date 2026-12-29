@@ -111,6 +111,13 @@ export function DockParts() {
 
 type Entry = Panel[]
 
+/** 面板拆出来成为独立条目，插到 `before` 前面；null 放末尾 */
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
 export function DockTabsDemo() {
   const entries = signal<Entry[]>([['member'], ['copilot', 'note'], ['knowledge']])
   const value = signal<Panel | null>('member')
@@ -126,11 +133,7 @@ export function DockTabsDemo() {
           value={value()}
           onChange={(panel) => value.set(panel)}
           onDetach={(panel, before) => {
-            const rest = entries()
-              .map((entry) => entry.filter((p) => p !== panel))
-              .filter((entry) => entry.length > 0)
-            const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
-            entries.set([...rest.slice(0, at), [panel], ...rest.slice(at)])
+            entries.set(detach(entries(), panel, before))
             detached.set(`${panel} ${before ?? '-'}`)
           }}
           itemTestID={(panel) => `dock-tabs-demo-${panel}`}
@@ -140,6 +143,48 @@ export function DockTabsDemo() {
       <Text testID="dock-tabs-demo-detached" class={`${TEXT_SIZE.small} text-muted-foreground`}>
         {`${tx('拖出', 'Detached', '分離', '拖出')} ${detached()}`}
       </Text>
+    </View>
+  )
+}
+
+const DEFAULT_ENTRIES: Entry[] = [['member'], ['copilot'], ['knowledge'], ['note'], ['quickReply']]
+
+export function DockTabsMoreDemo() {
+  const entries = signal(DEFAULT_ENTRIES)
+  const value = signal<Panel>('member')
+  const width = signal<'narrow' | 'wide'>('narrow')
+  const item = (panel: Panel) => ({
+    value: panel,
+    label: labelOf(panel),
+    icon: ICONS[panel],
+    badge: panel === 'quickReply' ? { label: tx('3 条未读', '3 unread', '未読 3 件', '3 條未讀') } : undefined,
+  })
+  return (
+    <View class="w-70 max-w-full items-start gap-3">
+      <Segmented
+        testID="dock-more-width"
+        size="sm"
+        accessibilityLabel={tx('栏宽', 'Width', '幅', '欄寬')}
+        value={width()}
+        options={[{ value: 'narrow', label: tx('放不下', 'Tight', '狭い', '放不下') }, { value: 'wide', label: tx('放得下', 'Roomy', '広い', '放得下') }]}
+        onChange={(next) => width.set(next)}
+      />
+      <View class="h-12 flex-row items-center px-2 rounded-xl border border-border" style={{ width: width() === 'narrow' ? 160 : 240 }}>
+        <DockTabs
+          testID="dock-more-demo"
+          accessibilityLabel={tx('工具', 'Tools', 'ツール', '工具')}
+          entries={entries().map((entry) => entry.map(item))}
+          value={value()}
+          onChange={(panel) => value.set(panel)}
+          onDetach={(panel, before) => entries.set(detach(entries(), panel, before))}
+          itemTestID={(panel) => `dock-more-demo-${panel}`}
+          more={{
+            label: tx('更多工具', 'More tools', 'その他のツール', '更多工具'),
+            testID: 'dock-more-demo-more',
+            items: () => [{ label: tx('恢复默认顺序', 'Reset order', '並び順を元に戻す', '恢復預設順序'), onSelect: () => entries.set(DEFAULT_ENTRIES) }],
+          }}
+        />
+      </View>
     </View>
   )
 }

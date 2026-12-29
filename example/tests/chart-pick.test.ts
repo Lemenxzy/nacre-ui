@@ -5,6 +5,16 @@ import { createPick } from '../../src/chartPick'
 
 type Key = string | null
 
+let rested = 0
+/** 一次脚本调用最多跑 2 秒，过了会被打断；慢机器上同样的步数要算几倍久，所以按时间让出，不按步数 */
+async function rest() {
+  if (Date.now() - rested < 100) return
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  rested = Date.now()
+}
+/** 把先后全走一遍的用例只有计算，慢机器上要二十多秒，单条 30 秒的上限不够 */
+const LONG = 120_000
+
 /** 一个受控的组件：外面照着报的改 active。lag 是外面慢几步才跟上 */
 function rig(lag = 0) {
   const active = signal<Key>(null)
@@ -28,7 +38,7 @@ function rig(lag = 0) {
   return { active, keys, heard, told, pick, catchUp }
 }
 
-test('外面当场照做：指针、键盘、外面改选、清空、恢复、撤下和恢复回调，任意四步的先后都对', () => {
+test('外面当场照做：指针、键盘、外面改选、清空、恢复、撤下和恢复回调，任意四步的先后都对', async () => {
   const steps = ['point a', 'point b', 'leave', 'step a', 'step b', 'esc', 'blur', 'outer a', 'outer b', 'outer null', 'empty', 'restore', 'deaf', 'hear'] as const
   // 每条先后都用新的一个；放在 effect 里建，换下一个时旧的才会撤掉
   let made!: ReturnType<typeof rig>
@@ -91,19 +101,19 @@ test('外面当场照做：指针、键盘、外面改选、清空、恢复、�
       if (!right) throw new Error(`${list.join(' → ')}：走到「${step}」时亮着 ${active()}，应当是 ${want}；这一步报了 ${JSON.stringify(heard)}`)
     }
   }
-  const LENGTH = 4
   let count = 0
-  const visit = (list: (typeof steps)[number][]) => {
-    if (list.length === LENGTH) {
-      walk(list)
-      count++
-    } else for (const step of steps) visit([...list, step])
-  }
-  visit([])
-  expect(count).toBe(steps.length ** LENGTH)
-})
+  for (const a of steps)
+    for (const b of steps) {
+      for (const c of steps) for (const d of steps) {
+        walk([a, b, c, d])
+        count++
+      }
+      await rest()
+    }
+  expect(count).toBe(steps.length ** 4)
+}, LONG)
 
-test('外面晚一步，在下一次之前跟上：任意五步的先后，报的和当场照做一样，最后也一样；之后外面改选的不清', () => {
+test('外面晚一步，在下一次之前跟上：任意五步的先后，报的和当场照做一样，最后也一样；之后外面改选的不清', async () => {
   const steps = ['point a', 'point b', 'leave', 'step a', 'step b', 'blur'] as const
   let made!: ReturnType<typeof rig>
   const turn = signal(0)
@@ -135,9 +145,12 @@ test('外面晚一步，在下一次之前跟上：任意五步的先后，报�
     if (late !== usual || !usual.endsWith('true]')) throw new Error(`${list.join(' → ')}：晚一步是 ${late}，当场照做是 ${usual}`)
     count++
   }
-  visit([])
+  for (const first of steps) {
+    visit([first])
+    await rest()
+  }
   expect(count).toBe(steps.length ** 5)
-})
+}, LONG)
 
 /**
  * 一个外面，中途能换做法，也能换成不受控。写法：
@@ -401,9 +414,6 @@ const walker = () => {
     }
   }
 }
-// 单次同步执行有时间上限，分开跑
-const pause = () => new Promise((resolve) => setTimeout(resolve, 0))
-
 test('外面随时换做法（采纳、拒绝、只拒选中、攒着）、自己改选、撤下回调，任意四步：Esc 最多用掉一下，外面给的不清', async () => {
   const walk = walker()
   let count = 0
@@ -413,18 +423,18 @@ test('外面随时换做法（采纳、拒绝、只拒选中、攒着）、自�
         walk(base, [a, b, c, d])
         count++
       }
-      await pause()
+      await rest()
     }
   expect(count).toBe(18 ** 4 * 2)
-})
+}, LONG)
 
 test('外面给了一项图没请求过的：之前不管怎么选、答不答应，之后用户没再选，任意两件被动的事都换不掉它', async () => {
   const walk = walker()
   const before = ['k甲', 'k乙', 'p甲', 'p乙', '点乙', '移开', '采纳', '拒绝', '慢'] as const
   const given = { 外甲: 'a', 外乙: 'b', 外丙: 'c' } as const
   let count = 0
-  for (const a of before) {
-    for (const b of before)
+  for (const a of before)
+    for (const b of before) {
       for (const c of before)
         for (const outer of ['外甲', '外乙', '外丙'] as const)
           for (const x of PASSIVE)
@@ -438,17 +448,17 @@ test('外面给了一项图没请求过的：之前不管怎么选、答不答�
                 if (at > 3 && now.given() !== given[outer]) throw new Error(`${[a, b, c, outer, x, y].join(' ')}：外面给的换成了 ${now.given()}`)
                 return false
               })
-    await pause()
-  }
+      await rest()
+    }
   expect(count).toBeGreaterThan(100_000)
-})
+}, LONG)
 
 test('外面当场照做：指、走、按 Esc、失焦、外面改选、换数据、图形停下或正在变，任意四步之后，指针移进另一项，亮的就是它', async () => {
   const walk = walker()
   const steps = ['p甲', 'p乙', '移开', 'k甲', 'Esc', '失焦', '外甲', '外丙', '外空', '静甲', '静乙', '静空', '变甲', '变空', '撤乙', '补回', '微动'] as const
   let count = 0
-  for (const a of steps) {
-    for (const b of steps)
+  for (const a of steps)
+    for (const b of steps) {
       for (const c of steps)
         for (const d of steps)
           for (const e of ['p甲', 'p乙', 'p丙'] as const) walk(null, [a, b, c, d, e], (at, now) => {
@@ -456,12 +466,12 @@ test('外面当场照做：指、走、按 Esc、失焦、外面改选、换数�
             if (at === 4 && now.did()) count++
             return true
           })
-    await pause()
-  }
+      await rest()
+    }
   expect(count).toBeGreaterThan(50_000)
-})
+}, LONG)
 
-// 分四条走，每条起点不同：合在一条里慢的机器要二十多秒，离 30 秒的上限太近
+// 分四条走，每条起点不同：没过时看得出是哪个起点
 for (const start of [20261225, 20261226, 20261227, 20261228]) test(`同样这些，加上换数据、图形停下、行的焦点，随机走 5 万次、每次 14 步，也守得住（起点 ${start}）`, async () => {
   const walk = walker()
   const all = [...STEPS, ...MORE, ...SHIFTS, ...PASSIVE.slice(2)]
@@ -472,9 +482,9 @@ for (const start of [20261225, 20261226, 20261227, 20261228]) test(`同样这些
   }
   for (let round = 0; round < 100; round++) {
     for (let k = 0; k < 500; k++) walk(next() < 0.5 ? 'a' : null, Array.from({ length: 14 }, () => all[Math.floor(next() * all.length)]!))
-    await pause()
+    await rest()
   }
-})
+}, LONG)
 
 test('外面不管亮着哪一项（不受控）：任意四步，报的和最后亮的，都和外面原来空着、当场照做一样', () => {
   const steps = ['p甲', 'p乙', '移开', 'k甲', 'k乙', 'Esc', '失焦']

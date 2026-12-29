@@ -1,6 +1,6 @@
 // 二级导航的纯文字行、行尾的数量与外链标记、整栏收起（Sidebar variant="hidden"）；组件覆盖登记在 sidebar-account.test.tsx
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/sidebar-text.tsx', { platform: 'macos', width: 560, height: 360 })
 const log = (app: App, text: string) => app.waitFor(`text:${text}`, { timeout: 1500 })

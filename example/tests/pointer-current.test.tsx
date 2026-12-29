@@ -1,7 +1,7 @@
 // covers: ListRow, SectionList, TreeEditor
 // 当前项跟着指针走的列表：只认真的移动。方向键把列表滚起来以后，行会挪到不动的指针下面，那不算用户指的。
 // 无头测试里指针不动就不会重新判断，抢不走；要看出这个毛病得跑真窗口：nsh test tests/pointer-current.test.tsx --target macos --headless
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openList = () => open('./fixtures/suggest-list.tsx', { platform: 'macos', colorScheme: 'light', width: 420, height: 560 })
 

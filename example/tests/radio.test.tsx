@@ -1,5 +1,5 @@
 // covers: RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import olo from 'nacre-ui/theme.json'
 import amber from '../../theme/amber.json'
 import neutral from '../../theme/neutral.json'

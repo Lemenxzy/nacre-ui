@@ -16,8 +16,9 @@ import { SurfaceToneContext } from './cardSurface'
 import { createEntryFocus, createLanding } from './entryFocus'
 import { FirstField } from './firstField'
 import { FieldDetails } from './Field'
-import { focusedField } from './focusMemory'
-import { holdPresses, leavingPointer } from './leaveGuard'
+import { focusLoose } from './focusMemory'
+import { windowFocused } from './keyboardHolder'
+import { createPressHold, leavingPointer } from './leaveGuard'
 import { useOverlayWindow } from './overlayWindow'
 
 export const DRAWER_MIN = 480
@@ -66,7 +67,10 @@ export type DrawerProps = {
    * @default true
    */
   autoFocus?: boolean
-  /** 收起时焦点还在抽屉里，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上 */
+  /**
+   * 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。
+   * 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉
+   */
   returnFocus?: () => ViewRef | undefined
   /** 现在是第几层，从 1 数。进下一层、返回上一层时焦点重新交给抽屉，读屏读新一层的标题；只有一层时不用给 */
   level?: number
@@ -177,7 +181,11 @@ export function Drawer(props: DrawerProps) {
     pressedOutside = true
     if (!ignored) dismiss('pressOutside', at)
   }
-  const cancel = () => dismiss('cancel')
+  const cancel = () => {
+    pressedOutside = false
+    presses.single()
+    dismiss('cancel')
+  }
   const outer = EscapeFirstContext()
   const inner = createEscapeFirst()
   const area = DrawerAreaContext()
@@ -189,16 +197,24 @@ export function Drawer(props: DrawerProps) {
 
   // 焦点（component-standard 3.21）。带着焦点的视图被卸掉时 NSH 不报焦点离开，inside 仍是 true：换层、整块卸掉时正好据此交接
   let inside = false
+  /** 焦点在左缘的把手上。改成不能改宽时把手跟着卸掉，不报焦点离开 */
+  let onGrip = false
+  effect(() => {
+    if (props.onWidthChange === undefined) onGrip = false
+  })
   /** 最近一次按下是不是落在抽屉里。只有听得到外面的按下（在 DrawerArea 里，或能关掉）才记 */
   let pressedInside = false
-  /** 最近一次按下是不是落在抽屉外面。焦点要跟着指针走，平台先报按下、晚一两帧才报焦点，这时 inside 还是旧的 */
+  /** 最近一次按下是不是落在抽屉外面。焦点要跟着指针走，平台常常先报按下、晚一两帧才报焦点，这时 inside 还是旧的 */
   let pressedOutside = false
-  /**
-   * 人还在抽屉里操作。真窗里用鼠标按里面的按钮，焦点会离开抽屉、又不落到别处，只看 inside 会当成已经移走；
-   * 按到外面，或者外面的输入框正有焦点，才算移走
-   */
   const window = useOverlayWindow()
-  const engaged = () => inside || (pressedInside && focusedField(window) === null)
+  /** 窗口的根有 `OverlayScope`，焦点落在外面哪里都查得到 */
+  const scoped = windowFocused(window) !== undefined
+  /** 人还在抽屉里操作。真窗里用鼠标按里面的按钮，焦点会离开抽屉、又不落到别处，只看 inside 会当成已经移走 */
+  const engaged = () => inside || onGrip || (pressedInside && focusLoose(window))
+  /** 谁也没拿着焦点：点在空白处、一段字上。点的那一下打开了别的浮层，焦点归它。查不全的窗口里不算：点的可能是直接用的 nsh 输入框，宁可不还，也不抢 */
+  const adrift = () => scoped && focusLoose(window) && !untracked(popupOpen)
+  /** 收起时焦点归打开抽屉的控件：还在抽屉里，或者谁也没拿着。落在外面别处的不抢 */
+  const holding = () => engaged() || adrift()
   let returned = false
   const landing = createLanding()
   const entry = createEntryFocus(() => landing, () => props.level)
@@ -206,26 +222,31 @@ export function Drawer(props: DrawerProps) {
   const giveBack = () => {
     entry.cancel()
     landing.cancel()
-    if (returned || !engaged()) return
+    if (returned || !holding()) return
     returned = true
     props.returnFocus?.()?.focus()
   }
   cleanup(giveBack)
+  const presses = createPressHold(() => inside || onGrip)
   effect(() => {
     if (!props.leave?.leaving()) return
-    let release: (() => void) | undefined
-    const handBack = () => {
-      // 人已经在外面操作时不接管按键：在外面的输入框里打的空格、回车照常
-      if (engaged()) release = holdPresses()
+    // 人已经在外面操作的不接管按键：在外面的输入框里打的空格、回车照常
+    presses.hold(!pressedOutside && untracked(holding))
+    let frame = 0
+    const settle = () => {
+      // 右键点外面不挪焦点，人还在里面：接下来和按 Esc 收起的一样
+      if (inside || onGrip) {
+        presses.single()
+        presses.hold(true)
+      }
       giveBack()
     }
-    let frame = 0
-    // 点外面收起的，等两帧看清楚焦点去了哪：点的是外面的输入框，焦点就留在那里，不抢回来
-    if (pressedOutside) frame = requestAnimationFrame(() => { frame = requestAnimationFrame(handBack) })
-    else untracked(handBack)
+    // 点外面收起的，等两帧看清楚焦点去了哪：点的是外面的输入框，焦点就留在那里，不抢回来；谁也没接住，照样还回去
+    if (pressedOutside) frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle) })
+    else untracked(giveBack)
     return () => {
       cancelAnimationFrame(frame)
-      release?.()
+      presses.release()
     }
   })
   let level = untracked(() => props.level)
@@ -283,9 +304,11 @@ export function Drawer(props: DrawerProps) {
           inside = true
           pressedOutside = false
           entry.arrived()
+          presses.check()
         }}
         onFocusOut={() => {
           inside = false
+          presses.check()
         }}
         class={`flex-1 overflow-hidden bg-popover border-l border-foreground/10 ${FOCUS_HOST}`}
       >
@@ -314,10 +337,16 @@ export function Drawer(props: DrawerProps) {
           focusable
           class={`absolute top-0 bottom-0 -left-1 w-2.25 group ${FOCUS_HOST}`}
           onFocus={() => {
+            onGrip = true
+            presses.check()
             releaseKeys()
             unbind = keys.bind({ left: () => resizeTo(size() + KEY_STEP), right: () => resizeTo(size() - KEY_STEP) })
           }}
-          onBlur={releaseKeys}
+          onBlur={() => {
+            onGrip = false
+            presses.check()
+            releaseKeys()
+          }}
           onTouchStart={() => pressed.set(true)}
           onTouchEnd={() => pressed.set(false)}
           onTouchCancel={() => pressed.set(false)}

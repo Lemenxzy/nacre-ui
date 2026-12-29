@@ -1,5 +1,5 @@
 // covers: SearchField
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('SearchField onArrowDown：焦点在框里按 ↓ 调用一次；没给时按 ↓ 什么也不做', async () => {
@@ -48,15 +48,19 @@ test('SearchField：占位字放得下就不截，放不下才截、悬停看全
   const natural = app.layout('id:natural')!.width
   /** 框里除了字还占多宽 */
   const chrome = 400 - app.layout('id:fit-input-box')!.width
+  const full = app.texts('id:natural')[0]
+  /** 停上去，屏上多出一份全文，就是截了、提示出来了 */
   const cut = async (room: number) => {
     await app.host.send('width', chrome + room)
     await app.waitUntil(() => Math.abs(app.layout('id:fit-input-box')!.width - room) < 0.5)
-    await app.wait(50)
-    return app.shows('id:fit-placeholder-tip')
+    await app.hover('id:natural')
+    await app.wait(300)
+    await app.hover('id:fit')
+    await app.wait(800)
+    return app.texts().filter((text) => text === full).length === 2
   }
   expect(await cut(natural)).toBe(false)
-  expect(await cut(natural - 1)).toBe(false)
-  expect(await cut(natural - 6)).toBe(true)
+  expect(await cut(natural - 1)).toBe(true)
   expect(await cut(natural + 20)).toBe(false)
 })
 

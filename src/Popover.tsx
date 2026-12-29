@@ -62,7 +62,7 @@ export type PopoverProps = {
   onOpenChange: (open: boolean, reason: OpenChangeReason) => void
   /**
    * 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`；
-   * `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次
+   * `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次
    */
   trigger: JSX.Element | ((state: PopoverTriggerState) => JSX.Element)
   /** 落在触发器哪一侧，默认下；放不下时换到对面 */
@@ -134,7 +134,7 @@ export function Popover(props: PopoverProps) {
   /** 焦点此刻在内容里 */
   let engaged = false
   /** 平台晚一两帧才把焦点挪回触发器：连按两下回车，第二下还会落到里面的按钮上，再执行一次（组件标准 3.18） */
-  const presses = createPressHold()
+  const presses = createPressHold(() => engaged)
   const owner = PopupFocus()
   const card = () => (props.surface ?? 'card') === 'card'
   let frame = 0
@@ -175,9 +175,10 @@ export function Popover(props: PopoverProps) {
   effect(() => {
     const open = props.open
     if (open) presses.release()
-    if (wasOpen && !open && lastReason !== 'pressOutside') {
-      if (engaged) presses.hold()
-      if (untracked(() => props.returnFocus ?? true)) triggerRef?.focus()
+    if (wasOpen && !open) {
+      const away = lastReason === 'pressOutside'
+      presses.hold(!away && engaged)
+      if (!away && untracked(() => props.returnFocus ?? true)) triggerRef?.focus()
     }
     if (open !== wasOpen) lastReason = null
     // 内容每次打开都重建：上一次登记的输入框已经不在了
@@ -192,6 +193,10 @@ export function Popover(props: PopoverProps) {
     props.onOpenChange(open, reason)
   }
   const cancel = () => change(false, 'cancel')
+  const escape = () => {
+    presses.single()
+    cancel()
+  }
   // 外层对话框也绑着 Esc，后绑的先收到：不能关的这段时间由这里吞掉，不让它关掉外层。
   // 上面又开了别的浮层、焦点在别的窗口时不吞，那一下归它们
   const keys = useWindowKeymap()
@@ -209,8 +214,8 @@ export function Popover(props: PopoverProps) {
       // 不能关的时候也要收到 Esc：里面可能有要先收的。关不关由 change 定
       closeOnPressOutside={props.dismissible !== false}
       onOpenChange={(e) => {
-        if (e.reason === 'cancel' && inner.take()) return
-        change(e.open, e.reason)
+        if (e.reason !== 'cancel') change(e.open, e.reason)
+        else if (!inner.take()) escape()
       }}
       onPosition={(e) => {
         room.set(e.available.height)
@@ -251,6 +256,7 @@ export function Popover(props: PopoverProps) {
         onFocusIn={() => {
           focusInside = true
           engaged = true
+          presses.check()
           owner?.onFocusIn?.()
           keyboard?.entered()
         }}
@@ -260,6 +266,7 @@ export function Popover(props: PopoverProps) {
         // Tab 走出浮层就收起，焦点回到触发器（组件标准 3.21）：不收的话浮层还开着，键盘已经在页面别处
         onFocusOut={() => {
           engaged = false
+          presses.check()
           owner?.onFocusOut?.()
           keyboard?.left()
           const left = tabbing && untracked(inputModality) !== 'pointer' && untracked(() => props.open)
@@ -277,7 +284,7 @@ export function Popover(props: PopoverProps) {
             <PopoverInitialFocus.Provider value={registerInitialFocus}>
               <FirstField.Provider value={TOUCH ? undefined : registerField}>
                 {/* 浮层不在触发器所在的行、卡片里：行尾槽位（edgeSlot.ts）、可按容器的登记（pressArea.ts）、外面那个字段的标签和报错（Field.tsx）都到这里为止 */}
-                <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}><FieldDetails.Provider value={undefined}><EscapeClose.Provider value={() => cancel}><EscapeFirstContext.Provider value={() => inner}><PopupOnTop.Provider value={onTop}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></PopupOnTop.Provider></EscapeFirstContext.Provider></EscapeClose.Provider></FieldDetails.Provider></PressAreaContext.Provider></EdgeSlotContext.Provider>
+                <EdgeSlotContext.Provider value={undefined}><PressAreaContext.Provider value={undefined}><FieldDetails.Provider value={undefined}><EscapeClose.Provider value={() => escape}><EscapeFirstContext.Provider value={() => inner}><PopupOnTop.Provider value={onTop}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></PopupOnTop.Provider></EscapeFirstContext.Provider></EscapeClose.Provider></FieldDetails.Provider></PressAreaContext.Provider></EdgeSlotContext.Provider>
               </FirstField.Provider>
             </PopoverInitialFocus.Provider>
             </PopoverRoom.Provider>

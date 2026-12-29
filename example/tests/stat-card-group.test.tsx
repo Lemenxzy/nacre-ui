@@ -1,5 +1,5 @@
 // covers: StatCardGroup
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('StatCardGroup：整排放得下时副指标横排；有一张放不下就整排竖排。两种排法下两项的卡底下都不空一行', async () => {
   const app = await open('./fixtures/stat-card-group.tsx', { platform: 'macos', colorScheme: 'light', width: 1000, height: 700 })

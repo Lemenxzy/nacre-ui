@@ -1,7 +1,7 @@
 // covers: FormPane
 // 抽屉表单与整页表单共用的版面：正文滚动、操作行固定、下面还有内容时出分隔线、左侧提示、保存中关不掉
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/form-pane.tsx', { platform: 'macos', width: 760, height: 480 })
 const log = (app: App, text: string) => app.waitFor(`text:${text}`, { timeout: 1500 })

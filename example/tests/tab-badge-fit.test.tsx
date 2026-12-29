@@ -1,6 +1,6 @@
 // covers: Tabs, DropdownMenu
 // 提示来了、没了时，页签在边界宽度上一次收对、一次回来；「更多」菜单里提示再长也看得到页签名。宽度从画出来的结果量，真窗口和无头都能跑
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { TabBadge } from 'nacre-ui'
 
 type Variant = 'line' | 'pill' | 'row'

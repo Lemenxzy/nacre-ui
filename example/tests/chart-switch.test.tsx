@@ -1,7 +1,7 @@
 // covers: ComboChart, DonutChart, ChartLegend, Sparkline
 // 挂上以后属性才变：回调后来才给或撤掉、labels 撤掉再给、数据清空再回来。读数不凭空出现，Esc 不被没东西可收的图占着。
 // 普通无头里收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

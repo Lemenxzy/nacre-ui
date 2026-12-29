@@ -1,5 +1,6 @@
 import { Text, View, signal } from 'nsh'
-import { Slider, TEXT_SIZE } from 'nacre-ui'
+import { ListBox, ListRow, Slider, TEXT_SIZE, joinText } from 'nacre-ui'
+import type { SliderMark } from 'nacre-ui'
 import { tx } from '../i18n'
 import { StateGrid } from '../StateGrid'
 
@@ -34,6 +35,45 @@ export function SliderSeek() {
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${clock(dragging())} / ${clock(DURATION)}`}</Text>
         <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${tx('播放位置', 'Playback position', '再生位置', '播放位置')} ${clock(playing())}`}</Text>
       </View>
+    </View>
+  )
+}
+
+/** 录音里命中的几处：拖动时只跟着显示，松手、按标记、点清单里的一行都走同一个 seek，跳过去接着播 */
+export function SliderMarks() {
+  const dragging = signal(12)
+  const playing = signal(12)
+  const seek = (seconds: number) => {
+    dragging.set(seconds)
+    playing.set(seconds)
+  }
+  const mark = (key: string, value: number, tone: SliderMark['tone'], name: string): SliderMark => ({ key, value, tone, label: joinText([name, clock(value)]) })
+  const marks = [
+    mark('identity', 38, 'destructive', tx('未核实身份', 'Identity not verified', '本人確認なし', '未核實身份')),
+    mark('speed', 96, 'warning', tx('语速过快', 'Speaking too fast', '話すのが速い', '語速過快')),
+    mark('fee', 141, 'neutral', tx('提到费用', 'Fees mentioned', '手数料に言及', '提到費用')),
+  ]
+  return (
+    <View class="w-75 max-w-full gap-1">
+      <Slider
+        testID="slider-marks"
+        accessibilityLabel={tx('质检录音', 'Reviewed recording', '品質確認の録音', '質檢錄音')}
+        value={dragging()}
+        max={DURATION}
+        marks={marks}
+        onChange={(value) => dragging.set(value)}
+        onChangeEnd={seek}
+        onMarkPress={(pressed) => seek(pressed.value)}
+      />
+      <View class="flex-row justify-between">
+        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${clock(dragging())} / ${clock(DURATION)}`}</Text>
+        <Text testID="slider-marks-playing" class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${tx('播放位置', 'Playback position', '再生位置', '播放位置')} ${clock(playing())}`}</Text>
+      </View>
+      <ListBox variant="framed" class="mt-2 w-full">
+        {marks.map((item) => (
+          <ListRow testID={`slider-marks-row-${item.key}`} title={item.label} onPress={() => seek(item.value)} />
+        ))}
+      </ListBox>
     </View>
   )
 }

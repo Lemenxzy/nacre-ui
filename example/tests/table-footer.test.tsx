@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shotOf } from './shotOf'
 
 const openFooter = (width = 1000) => open('./fixtures/table-footer.tsx', { platform: 'macos', width, height: 640, clock: {} })

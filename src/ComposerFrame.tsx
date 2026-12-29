@@ -2,6 +2,7 @@ import { Text, View, cleanup, effect, signal, untracked } from 'nsh'
 import { fieldMemory } from './focusMemory'
 import { controlHeight, controlRadius, themedGap, themedRadius } from './controlMetrics'
 import { FieldDetails, fieldInvalid } from './Field'
+import { fitPlaceholder } from './fitPlaceholder'
 import { warnUnnamed } from './fieldName'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import type { InputRef, JSX, ViewRef } from 'nsh'
@@ -164,6 +165,12 @@ export function ComposerFrame(props: ComposerFrameProps) {
     if (now !== action && onAction && !TOUCH) setTimeout(() => composerInput?.focus(), 0)
     action = now
   })
+  const fit = fitPlaceholder({
+    text: () => (locked() ? uiText('ui.field.not_filled') : props.placeholder),
+    textClass: () => TEXT_SIZE.body,
+    visible: () => !props.value && !inputFocused(),
+    testID: () => sub('input'),
+  })
   const inline = () => (props.orientation ?? (props.stacked ? 'vertical' : 'horizontal')) === 'horizontal'
   // 横排：外框的圆角是单行高的一半，桌面 46 高取 23，减掉边 1 和内边距 6，正好是行尾 32 圆钮的 16；写成多行也不换
   const lineHeight = TOUCH ? TOUCH_BODY_LINE + 12 : LINE_HEIGHT + 12
@@ -173,7 +180,7 @@ export function ComposerFrame(props: ComposerFrameProps) {
   // 底栏只在上下排时有：横排不读，免得建出看不见的子树；判断与渲染用同一份（slot.ts）
   const footer = slot(() => (inline() ? undefined : props.footer))
   return (
-    <View // ui-detail-allow pressable-pointer: 点外框只是把焦点交给输入框，不是动作；输入区是 I 形
+    <View // 点外框只是把焦点交给输入框，不是动作；输入区是 I 形（标准 §18 的 D10）
       testID={props.testID}
       class={`border outline-2 ${props.class ?? ''}`}
       style={{ borderRadius: radius() }}
@@ -229,38 +236,41 @@ export function ComposerFrame(props: ComposerFrameProps) {
       >
         <If when={inline()}>{props.leading}</If>
         {props.children ?? (
-          <Input
-            testID={sub('input')}
-            ref={(node) => {
-              composerInput = node
-              memory.ref(node)
-              props.inputRef?.(node)
-            }}
-            accessibilityLabel={label()}
-            accessibilityHint={joinText([field?.required ? uiText('ui.field.required') : '', field?.error || field?.description]) || undefined}
-            accessibilityState={{ invalid: invalid(), disabled: disabled() }}
-            readonly={locked()}
-            multiline
-            submitBehavior="submit"
-            value={props.value ?? ''}
-            onChange={(e) => props.onChange?.(e.value)}
-            onSubmit={() => props.onSubmit?.()}
-            onFocus={() => {
-              memory.onFocus()
-              inputFocused.set(true)
-            }}
-            onBlur={() => {
-              memory.onBlur()
-              inputFocused.set(false)
-            }}
-            onContentSizeChange={(e) => height.set(Math.min(props.maxHeight ?? 108, Math.max(LINE_HEIGHT, e.size.height)))}
-            placeholder={locked() ? uiText('ui.field.not_filled') : props.placeholder}
-            disabled={disabled()}
-            class={`flex-1 mx-2 my-1.5 ${TEXT_SIZE.body} text-foreground`}
-            // 禁用时占位字常常在说为什么不能发（「会话已结束」），灰底上用深一档的灰才读得清
-            classList={{ 'placeholder:text-text-tertiary': !disabled(), 'placeholder:text-muted-foreground': disabled() }}
-            style={{ height: height() }}
-          />
+          <View class="flex-1 min-w-0 mx-2 my-1.5" style={{ height: height() }} onLayout={fit.onLayout} tooltip={fit.tooltip()} accessible={false}>
+            <Input
+              testID={sub('input')}
+              ref={(node) => {
+                composerInput = node
+                memory.ref(node)
+                props.inputRef?.(node)
+              }}
+              accessibilityLabel={label()}
+              accessibilityHint={joinText([field?.required ? uiText('ui.field.required') : '', field?.error || field?.description]) || undefined}
+              accessibilityState={{ invalid: invalid(), disabled: disabled() }}
+              readonly={locked()}
+              multiline
+              submitBehavior="submit"
+              value={props.value ?? ''}
+              onChange={(e) => props.onChange?.(e.value)}
+              onSubmit={() => props.onSubmit?.()}
+              onFocus={() => {
+                memory.onFocus()
+                inputFocused.set(true)
+              }}
+              onBlur={() => {
+                memory.onBlur()
+                inputFocused.set(false)
+              }}
+              onContentSizeChange={(e) => height.set(Math.min(props.maxHeight ?? 108, Math.max(LINE_HEIGHT, e.size.height)))}
+              placeholder={fit.shown()}
+              disabled={disabled()}
+              class={`flex-1 ${TEXT_SIZE.body} text-foreground`}
+              // 禁用时占位字常常在说为什么不能发（「会话已结束」），灰底上用深一档的灰才读得清
+              classList={{ 'placeholder:text-text-tertiary': !disabled(), 'placeholder:text-muted-foreground': disabled() }}
+              style={{ height: height() }}
+            />
+            {fit.layers()}
+          </View>
         )}
         <If when={inline()}>
           {props.trailing}

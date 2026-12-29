@@ -1,4 +1,4 @@
-import { Text, View, createAnimatedValue, effect } from 'nsh'
+import { Text, View, createAnimatedValue, effect, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { CHART_LINE, DRAW_IN, LEGEND_LINE, chartGap, chartSlop, chartTextWidth, legendSpacing } from './chartKit'
 import type { PlacedLabel, XTick } from './chartLayout'
@@ -9,6 +9,7 @@ import { controlRadius, themedRadius } from './controlMetrics'
 import { DURATION, TRANSITION } from './motionTokens'
 import { fullText } from './fullText'
 import { FOCUS_OUTLINE } from './motion'
+import { createRowStops } from './rowStops'
 import { TEXT_SIZE } from './textSize'
 
 /** 图表共用的小零件（库内部件）：色标、可点的图例、轴上的字、图上的数值、参考线的牌子 */
@@ -68,11 +69,14 @@ export function legendHeight(items: SeriesLegendItem[], w: number): number {
 /** 横排图例：系列可以点开点关，参考线和标记只作说明。不在图上的留在原处变淡，图例不会跳动 */
 export function SeriesLegend(props: { items: SeriesLegendItem[]; onToggle: (key: string) => void; testID?: string }) {
   const id = (key: string) => (props.testID ? `${props.testID}-${key}` : undefined)
+  const stops = createRowStops({ order: () => props.items.filter((item) => item.toggle).map((item) => item.key), keys: 'wrap' })
   return (
     <View testID={props.testID} class="flex-row flex-wrap items-center" style={spacingOf(props.items)}>
       <Each of={props.items} key={(item) => item.key}>
         {(item) => {
           const full = fullText(() => item().name)
+          const key = untracked(item).key
+          const stop = stops.row(key)
           return (
           <If
             when={item().toggle}
@@ -84,6 +88,8 @@ export function SeriesLegend(props: { items: SeriesLegendItem[]; onToggle: (key:
             }
           >
             <View
+              {...stop}
+              focusable={stops.focusable(key)}
               testID={id(item().key)}
               role="checkbox"
               accessibilityLabel={item().name}
@@ -209,15 +215,15 @@ export function YAxisLabels(props: { side: 'left' | 'right'; ticks: () => { y: n
   )
 }
 
-/** 横轴文字：居中在格子下 */
-export function XAxisLabels(props: { ticks: () => XTick[]; left: () => number; top: () => number }) {
+/** 横轴文字：居中在格子下。`lit` 是指着的那一格，只换颜色，字重和排布都不动 */
+export function XAxisLabels(props: { ticks: () => XTick[]; lit: () => number | null; left: () => number; top: () => number }) {
   return (
     <View class="absolute right-0" style={{ left: props.left(), top: props.top(), height: CHART_LINE, pointerEvents: 'none' }}>
       <Each of={props.ticks()} key={(_, k) => k}>
         {(t) => (
           <Text
             class={`absolute ${TEXT_SIZE.caption} tabular-nums whitespace-nowrap`}
-            classList={{ 'font-semibold text-foreground': !!t().now, 'text-muted-foreground': !t().now }}
+            classList={{ 'font-medium': !!t().now, 'text-foreground': !!t().now || props.lit() === t().i, 'text-muted-foreground': !t().now && props.lit() !== t().i }}
             style={{ left: t().x, lineHeight: CHART_LINE }}
           >
             {t().text}

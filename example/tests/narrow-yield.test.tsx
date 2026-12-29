@@ -1,6 +1,6 @@
 // covers: TitleSelect, PaneHeader, CallPanelHeader, TextField, DonutChart
 // 放不下时次要的先让、主要的后让，让到最后出省略号，不压到旁边（组件标准 6.6）；一组文字在圆心里左右居中（2.6）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type App = Awaited<ReturnType<typeof open>>
 const start = async () => {
@@ -41,30 +41,37 @@ test('来电表头：热线名放不下时只有它让，标题照原宽写全',
   expect(meta.x + meta.width).toBeLessThanOrEqual(right(app, 'id:call') - 15)
 })
 
-// 原来占位的最后一个字被切掉一半
-test('TextField：占位放不下时出省略号，悬停看全文，点上去照样能写；放得下、写了字都不盖', async () => {
+// 原来占位的最后一个字被切掉一半；后来出了省略号，却在输入框上面盖了一层接悬停的，右键点不到输入框
+test('TextField：占位放不下时出省略号，悬停看全文；放得下、没有占位、写了字都不出提示', async () => {
   const app = await start()
+  const full = app.texts('id:natural')[0]!
   const natural = app.layout('id:natural')!.width
-  const covered = async (room: number) => {
+  // 停上去，屏上多出一份全文，就是提示出来了。量宽的那行字藏着，不算屏上多出来的一句
+  const tipped = async () => {
+    await app.hover('id:natural')
+    await app.wait(300)
+    await app.hover('id:fit')
+    await app.wait(800)
+    return app.texts().filter((text) => text === full).length === 2
+  }
+  const cut = async (room: number) => {
     // 左右内边距各 12、描边各 1
     await app.host.send('width', room + 26)
     await app.wait(50)
-    return app.shows('id:fit-placeholder-tip')
+    return tipped()
   }
-  expect(await covered(natural + 20)).toBe(false)
-  // 量宽的那行字藏着，不算屏上多出来的一句：等「提示没了」的用例不会被它骗到
-  expect(app.texts().filter((text) => text === app.texts('id:natural')[0]).length).toBe(1)
-  expect(await covered(natural)).toBe(false)
-  expect(await covered(natural - 6)).toBe(true)
+  expect(await cut(natural + 20)).toBe(false)
+  expect(await cut(natural)).toBe(false)
+  expect(await cut(natural - 6)).toBe(true)
   // 占位拿掉以后框里什么都不剩：原来量到的还是上一句的宽，会留下一个「…」
   await app.host.send('hint', '')
-  await app.waitUntil(() => !app.shows('id:fit-placeholder-tip'))
-  await app.host.send('hint', app.texts('id:natural')[0])
-  await app.waitFor('id:fit-placeholder-tip')
-  await app.press('id:fit-placeholder-tip')
+  await app.wait(50)
+  expect([await tipped(), app.shows('text:…')]).toEqual([false, false])
+  await app.host.send('hint', full)
+  await app.wait(50)
+  expect(await tipped()).toBe(true)
   await app.type('id:fit', '林')
-  expect(app.value('id:fit')).toBe('林')
-  await app.waitUntil(() => !app.shows('id:fit-placeholder-tip'))
+  expect([app.value('id:fit'), await tipped()]).toEqual(['林', false])
 })
 
 // 原来两行字左边对齐，短的那行偏在一边

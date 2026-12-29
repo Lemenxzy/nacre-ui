@@ -94,7 +94,6 @@ export function SearchField(props: SearchFieldProps) {
     textClass: () => fieldText(size()),
     visible: () => !props.value && !focused(),
     testID: () => props.testID,
-    onPress: () => (props.disabled ? undefined : () => input?.focus()),
   })
   // 灰底（手机、filled）时底、边、占位字一起换：浅色的 fill-subtle 上 text-tertiary 不到 4.5:1
   const filled = () => TOUCH || props.variant === 'filled'
@@ -126,7 +125,7 @@ export function SearchField(props: SearchFieldProps) {
   })
 
   return (
-    <View // ui-detail-allow pressable-pointer: 只在触屏上点外框把焦点交给输入框，不是动作；输入区是 I 形
+    <View // 只在触屏上点外框把焦点交给输入框，不是动作；输入区是 I 形（标准 §18 的 D10）
       ref={block}
       testID={props.testID ? `${props.testID}-frame` : undefined}
       hitSlop={TOUCH ? touchSlopForHeight(searchHeight()) : undefined}
@@ -143,6 +142,8 @@ export function SearchField(props: SearchFieldProps) {
         testID={props.testID ? `${props.testID}-input-box` : undefined}
         class="flex-1 min-w-0 self-stretch flex-row items-center"
         onLayout={fit.onLayout}
+        tooltip={fit.tooltip()}
+        accessible={false}
       >
         <Input
           testID={props.testID}

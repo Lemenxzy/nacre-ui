@@ -1,6 +1,6 @@
 // covers: TreeEditor, RangeEditor, DateRangeEditor, SkinnedCalendar, FilterBar
 // 编辑器不在浮层里、直接摆在页面上：键盘、读屏名、出错提示和对齐
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { ratio, rgba } from './contrast'
 
 const openCase = (kind: string, width = 900) => open('./fixtures/filter-editors-direct.tsx', { platform: 'macos', colorScheme: 'light', width, height: 720, storage: { case: kind } })

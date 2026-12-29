@@ -1,5 +1,5 @@
 // covers: SeparatorDot, SeparatedText
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform, separatedTextContent } from 'nacre-ui/testing'
 import { WRAP_WIDTHS } from './fixtures/separator-dot-widths'
 import { shotOf } from './shotOf'

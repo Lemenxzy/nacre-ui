@@ -1,5 +1,5 @@
 // covers: DropdownMenu, GrowMenu
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const fixture = (platform: 'macos' | 'ios') => open('./fixtures/menu-detail.tsx', { platform, colorScheme: 'light', width: 402, height: 600 })

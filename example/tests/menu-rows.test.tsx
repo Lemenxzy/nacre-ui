@@ -1,5 +1,5 @@
 // covers: DropdownMenu, MenuContent, LongPressMenu
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

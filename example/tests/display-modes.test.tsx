@@ -1,5 +1,5 @@
 // 显示形态与尺寸改用 variant / size / display（component-standard §1），旧的布尔参数标弃用但仍生效；两者都给时以新参数为准
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const desktop = () => open('./fixtures/display-modes.tsx', { platform: 'macos', width: 800, height: 900 })
 

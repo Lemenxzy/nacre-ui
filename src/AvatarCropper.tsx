@@ -12,6 +12,8 @@ import { uiText } from '../text'
 const VIEW = 280
 /** 右边两个预览的边长：大图看细节、小图看列表里的实际效果 */
 const PREVIEWS = [64, 32] as const
+/** 裁剪区和预览之间 */
+const GAP = 24
 /** 遮罩的圆角：按大预览的圆角等比放大到裁剪区（圆头像即半边长），看到的就是头像最后的样子 */
 const MASK_RADIUS = (VIEW * avatarRadius(PREVIEWS[0]).px) / PREVIEWS[0]
 const MAX_ZOOM = 4
@@ -56,7 +58,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 /**
  * 头像裁剪（上传前）：280 见方的裁剪区里图按短边铺满，拖动或用方向键调位置、滑条放大（1–4 倍，绕中心缩放），圆形遮罩外压暗；
- * 右边两个预览实际显示大小。确认回调给原图像素里的正方形，交给 `renderCrop` 出图。
+ * 右边两个预览实际显示大小，对话框窄得并排放不下时（手机、小窗口）排到下面。确认回调给原图像素里的正方形，交给 `renderCrop` 出图。
  * 图拖不出裁剪区：任何时候遮罩里都没有空白
  */
 export function AvatarCropper(props: AvatarCropperProps) {
@@ -66,6 +68,9 @@ export function AvatarCropper(props: AvatarCropperProps) {
   const offset = signal({ x: 0, y: 0 })
   let grab = { x: 0, y: 0, ox: 0, oy: 0 }
   const loading = () => (props.loading ?? props.busy) === true
+  const room = signal(0)
+  /** 预览和裁剪区并排放得下 */
+  const beside = () => room() === 0 || room() >= VIEW + GAP + PREVIEWS[0]
 
   // 短边铺满裁剪区的基础倍率
   const base = () => {
@@ -163,7 +168,7 @@ export function AvatarCropper(props: AvatarCropperProps) {
         </>
       }
     >
-      <View class="flex-row gap-6">
+      <View class={beside() ? 'flex-row' : 'items-center'} style={{ gap: beside() ? GAP : 16 }} onLayout={(e) => room.set(e.bounds.size.width)}>
         <View class="gap-3">
           <View
             testID={props.testID ? `${props.testID}-area` : undefined}
@@ -214,7 +219,7 @@ export function AvatarCropper(props: AvatarCropperProps) {
           </View>
           <Slider testID={props.testID ? `${props.testID}-zoom` : undefined} accessibilityLabel={props.zoomLabel} min={1} max={MAX_ZOOM} step={0.01} value={zoom()} onChange={setZoom} />
         </View>
-        <View class="flex-1 min-w-0 gap-4 items-center pt-2">
+        <View testID={props.testID ? `${props.testID}-previews` : undefined} class={beside() ? 'flex-1 min-w-0 gap-4 items-center pt-2' : 'flex-row gap-4 items-center'}>
           <Each of={[...PREVIEWS]} key={(size) => size}>
             {(size) => (
               <View class={`${avatarRadius(size()).class} overflow-hidden bg-muted border border-border`} style={{ width: size(), height: size() }}>

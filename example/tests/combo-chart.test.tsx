@@ -1,5 +1,5 @@
 // covers: ComboChart, ChartFrame
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 
@@ -219,7 +219,7 @@ test('焦点停在图例上时只剩这一条：按空格不改「它是关着�
   const app = await states({ drop: '4500' })
   if (!(await realPlatform(app))) return
   const checked = () => app.accessibility('id:r-legend-b')?.checked
-  for (const key of ['tab', 'tab', 'space']) await app.keyboard.press(key)
+  for (const key of ['tab', 'right', 'space']) await app.keyboard.press(key)
   expect(checked()).toBe('false')
   await app.waitFor('text:顺序：乙')
   await app.keyboard.press('space')
@@ -405,6 +405,17 @@ const table = async () => {
   return { app, title: () => app.accessibility('id:t-readout-title')?.name }
 }
 
+// 原来指着的那格字加粗变宽，挤到的邻居让开，指针一路划过去，横轴的字跟着一个个消失
+test('指着哪一格，横轴上的字都在原地，一个也不少', async () => {
+  const { app } = await table()
+  const axis = () => ['N1', 'N2', 'N4'].map((name) => app.layout(`text:${name}`)).map((box) => box && [box.x, box.width])
+  await app.hover('id:outside')
+  const still = axis()
+  // 指着正中的 N3
+  await app.hover('id:t-plot')
+  expect(axis()).toEqual(still)
+})
+
 test('滚动的读数表：指针从图移进表里，还是刚才那一格；离开整块才回到最后一格', async () => {
   const { app, title } = await table()
   expect(title()).toBe('N5')
@@ -424,8 +435,8 @@ test('滚动的读数表：按 Home 选中第一格再按 Tab 进表，还是第
   await app.keyboard.press('tab')
   await app.keyboard.press('home')
   expect(title()).toBe('N1')
-  for (let k = 0; k < 3; k++) {
-    await app.keyboard.press('tab')
+  for (const key of ['tab', 'down', 'down']) {
+    await app.keyboard.press(key)
     expect(title()).toBe('N1')
   }
   await app.keyboard.press('right')

@@ -574,7 +574,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | 开着吗（受控）：在 `onOpenChange` 里改它 |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | 要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc 或用 Tab 走出浮层。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里 |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
 | `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下时换到对面 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 沿那一侧怎么对齐，默认 start |
 | `offset` | `number` | `4` | 与触发器的间距，默认 4 |
@@ -640,7 +640,7 @@ export function PopoverFocusInside() {
 | `leave` * | `Leave` | — | 外层 `Presence` 给的退场句柄：播完退场才卸载 |
 | `onCancel` | `() => void` | — | 按了 Esc。只在传入时监听；来电卡不接管 Esc 或点外事件 |
 | `onPressOutside` | `(event: { pagePosition: Point }) => void` | — | 点了浮层外面。只在传入时监听 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()` |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼 |
 | `class` | `string` | — | 布局类（内边距、宽度） |
 | `testID` | `string` | — | 测试用的标识 |

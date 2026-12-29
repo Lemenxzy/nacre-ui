@@ -106,12 +106,14 @@
       "primary-solid": "#0075a2",
       "primary-solid-foreground": "#ffffff",
       "primary-solid-pressed": "#016085",
+      "primary-solid-hover": "#016085",
       "chart-brand": "#038bbf",
       "destructive-text": "#a52b3a",
       "popover-glass": "rgba(255,255,255,0.72)",
       "plane": "#f1f2f4",
-      "grouped": "#f2f2f7",
-      "disclosure": "rgba(60,60,67,0.3)",
+      "grouped": "#f1f2f4",
+      "text-tertiary": "#696a6e",
+      "disclosure": "#696a6e",
       "surface": "#f7f8f9",
       "success": "#38c04e",
       "success-strong": "#00875a",
@@ -124,7 +126,6 @@
       "ai": "#00b89c",
       "ai-dot": "#2f6bff",
       "text-secondary": "#38414f",
-      "text-tertiary": "#696a6e",
       "avatar": "#e2e5e9",
       "avatar-foreground": "#38414f",
       "bubble-other": "#eff0f3",
@@ -194,7 +195,9 @@
       "destructive-pressed": "#bb1c26",
       "field": "#f9fafb",
       "touch-press": "rgba(10,14,25,0.05)",
-      "separator": "rgba(60,60,67,0.29)"
+      "separator": "rgba(60,60,67,0.29)",
+      "chat-surface": "#fcfdfe",
+      "rating-star": "#ac7600"
     },
     "dark": {
       "background": "#1b1e26",
@@ -247,12 +250,14 @@
       "primary-solid": "#0075a2",
       "primary-solid-foreground": "#ffffff",
       "primary-solid-pressed": "#016085",
+      "primary-solid-hover": "#006995",
       "chart-brand": "#4cbef7",
       "destructive-text": "#ff9b9b",
       "popover-glass": "rgba(40,44,55,0.72)",
       "plane": "#1b1e26",
       "grouped": "#1b1e26",
-      "disclosure": "rgba(235,235,245,0.3)",
+      "text-tertiary": "#898fa1",
+      "disclosure": "#898fa1",
       "surface": "#20232c",
       "success": "#38c04e",
       "success-strong": "#00bc7d",
@@ -265,7 +270,6 @@
       "ai": "#00dcb5",
       "ai-dot": "#6f9bff",
       "text-secondary": "#d1d4dd",
-      "text-tertiary": "#898fa1",
       "avatar": "#454a59",
       "avatar-foreground": "#e3e5eb",
       "bubble-other": "#2c303c",
@@ -335,7 +339,9 @@
       "destructive-pressed": "#ff6378",
       "field": "#1a1c23",
       "touch-press": "rgba(255,255,255,0.10)",
-      "separator": "rgba(79,84,101,0.65)"
+      "separator": "rgba(79,84,101,0.65)",
+      "chat-surface": "#1b1e26",
+      "rating-star": "#efb746"
     }
   }
 }

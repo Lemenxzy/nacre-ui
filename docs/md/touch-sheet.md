@@ -377,8 +377,8 @@ export function TouchSearchFieldStates() {
 | `right` | `TouchNavigationAction` | — | 根页右上操作。primary 在 iOS 画成系统的完成钮（主题色 ✓），否则是文字钮 |
 | `rootHeader` | `boolean` | — | 根页不要顶栏（根页自己画标题区，如客户资料的身份区与分段）；推入页照常有顶栏 |
 | `pages` | `readonly TouchSheetPage[]` | — | 压在根页上的推入页，从下到上，要配合 detents（按内容定高的弹层不推页）。用户返回（左上返回、右滑）时调 onPop，由调用方去掉最上面一页 |
-| `onPop` | `() => void` | — | 用户从推入页返回时调用，去掉 `pages` 里最上面一页 |
-| `back` | `{ label: string; testID?: string }` | — | 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称） |
+| `onPop` | `() => void` | — | 用户从推入页返回时调用，退几层调几次，每次去掉 `pages` 里最上面一页。不给就回不去：左上不出返回钮，右滑和返回键也不退页、不关弹层 |
+| `back` | `{ label: string; testID?: string }` | — | 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称）。不给或留空时读「返回」 |
 | `detents` | `SheetDetent[]` | — | 停靠档位；省略时按内容定高 |
 | `detent` | `SheetDetent` | — | 现在停在哪一档，由调用方保管；按内容定高时不用给 |
 | `onDetentChange` | `(detent: SheetDetent) => void` | — | 用户拖到另一档时调用 |

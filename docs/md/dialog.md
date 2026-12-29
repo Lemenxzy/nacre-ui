@@ -343,7 +343,7 @@ export function ConfirmDialogAlternative() {
 | `footer` | `JSX.Element` | — | 底部按钮行，靠右排；先写取消，再写确认。不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话，写「确认」为什么点不了：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
 | `bodyScroll` | `boolean` | `true` | 正文是否由对话框滚动。正文已经有自己的滚动容器时给 false，标题与按钮仍固定 |
-| `testID` | `string` | — | 卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` |
+| `testID` | `string` | — | 卡片的标识；报给读屏的那一层（对话框的角色在它上面）是 `<testID>-layer`，遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` |
 | `children` | `JSX.Element` | — | 正文。窗口矮时只有它滚，标题与按钮行不动，还有内容的一边淡出 |
 
 \* 必填
@@ -365,7 +365,7 @@ export function ConfirmDialogAlternative() {
 | `footer` | `JSX.Element` | — | 底部按钮行，靠右排；先写取消，再写确认。不给就没有按钮行 |
 | `footerHint` | `string` | — | 按钮行左侧的一句话，写「确认」为什么点不了：禁用的按钮不响应悬停，提示出不来，所以写在这里 |
 | `bodyScroll` | `boolean` | `true` | 正文是否由对话框滚动。正文已经有自己的滚动容器时给 false，标题与按钮仍固定 |
-| `testID` | `string` | — | 卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` |
+| `testID` | `string` | — | 卡片的标识；报给读屏的那一层（对话框的角色在它上面）是 `<testID>-layer`，遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` |
 | `children` | `JSX.Element` | — | 正文。窗口矮时只有它滚，标题与按钮行不动，还有内容的一边淡出 |
 | `leave` | `Leave` | — | 外层 `Presence` 给的退场句柄，关闭时播完退场再卸载 |
 

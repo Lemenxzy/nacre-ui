@@ -1,5 +1,5 @@
 // covers: ContentSwap, Enter, Presence, PopLayer, Swap, Chevron, Shimmer
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Enter：挂载即进场，换 key 重播', async () => {

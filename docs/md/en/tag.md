@@ -31,7 +31,7 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker on a gray or selected fill (soft’s gray fill disappears on a fill of the same color); dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill matches the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
+dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. A read-only gray tag has a translucent fill, so it shows on hovered rows, open rows and cards; a pressable one has a solid fill, so hover and press can each go a step darker. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker that needs a visible outline on a gray or selected fill; dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill is only slightly darker than the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
 
 Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline, dashed and surface are used as on desktop.
 
@@ -145,7 +145,7 @@ export function TagPressable() {
 
 ### Selectable, removable, add
 
-Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button, so the keyboard can keep removing. Give a wrapping row a line gap of 8 so taps don’t land on the wrong line.
+Note tags: selected changes the fill and adds a checkmark at the end; unselected tags get a remove button via onRemove. The checkmark and remove button share one slot, so the width doesn’t change when toggling. A dashed tag at the end adds a tag. After a removal, removeRef hands the focus to a neighboring tag’s remove button; once none is left, viewRef hands it to the add tag, so the keyboard can keep going. Give a wrapping row a line gap of 8 so taps don’t land on the wrong line.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -157,7 +157,8 @@ export function TagSelectable() {
   const picked = signal(['Call back'])
   const toggle = (word: string) => picked.update((list) => (list.includes(word) ? list.filter((w) => w !== word) : [...list, word]))
   const removeButtons = new Map<string, ViewRef>()
-  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，键盘连删不丢焦点 */
+  let addTag: ViewRef | undefined
+  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，都没有给「添加标签」，键盘连删不丢焦点 */
   const remove = (word: string) => {
     const index = words().indexOf(word)
     const rest = words().filter((w) => w !== word)
@@ -165,7 +166,8 @@ export function TagSelectable() {
     const next = rest.slice(index).find(removable) ?? rest.slice(0, index).reverse().find(removable)
     removeButtons.delete(word)
     words.set(rest)
-    if (next !== undefined) removeButtons.get(next)?.focus()
+    const target = (next !== undefined && removeButtons.get(next)) || addTag
+    target?.focus()
   }
   const add = () => {
     const word = 'New tag'
@@ -186,7 +188,7 @@ export function TagSelectable() {
             />
           )}
         </Each>
-        <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} />
+        <Tag testID="tag-add" variant="dashed" icon="plus" label="Add tag" onPress={add} viewRef={(node) => { addTag = node }} />
       </View>
       <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`Selected: ${picked().join(', ') || 'None'}`, `${words().length} total`]} />
     </View>
@@ -229,7 +231,7 @@ export function TagToneDots() {
 | Key | Action |
 |---|---|
 | Tab | Focus a pressable tag; on a removable tag, the remove button is a separate stop |
-| Space / Return | Press (toggle selection, expand); on a remove button, remove the tag and move the focus where removeRef points |
+| Space / Return | Press (toggle selection, expand); on a remove button, remove the tag and move the focus to a neighboring tag’s remove button (removeRef). When the removal waits for a request, returnFocus takes the focus as the tag goes away; after a confirmation dialog, set returnFocus on confirmDialog instead |
 
 ## Accessibility
 
@@ -272,6 +274,8 @@ export function TagToneDots() {
 | `onRemove` | `() => void` | — | Remove this tag. When given, a 16 remove button sits at the end. |
 | `removeLabel` | `string` | `「移除」加标签上的字` | Accessible name and tooltip of the remove button. Defaults to “Remove” plus the text of the tag. |
 | `removeRef` | `(node: ViewRef) => void` | — | Node of the remove button: after removing one, move focus to the remove button of the neighboring tag (or the input), so repeated keyboard removal doesn’t lose focus. |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | Who gets keyboard focus if the remove button still has it when the tag goes away. For removals that wait for a request, where the tag stays on screen for a while; when the tag goes away at once, `removeRef` is enough. If a confirmation dialog stays open until the tag is gone, set `returnFocus` on `confirmDialog` instead. A mouse press does not move focus. |
+| `viewRef` | `(node: ViewRef) => void` | — | Receives the node of the tag itself (a pressable tag can take focus): once the last tag of a group is removed, move focus to the add tag; when the tag triggers a `Popover`, pass its `ref` here. |
 | `testID` | `string` | — | Test identifier for the tag body. The remove button is `${testID}-remove`. |
 | `class` | `string` | — | Layout only: margin, flex. |
 | `medium` | `boolean` | — | Deprecated. |

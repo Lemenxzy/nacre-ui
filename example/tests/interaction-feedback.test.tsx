@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shotOf } from './shotOf'
 
 test('Segmented 重新激活当前页签只保持焦点，切到另一项只通知一次', async () => {

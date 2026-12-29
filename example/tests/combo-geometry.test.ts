@@ -616,3 +616,22 @@ test('只有折线时，当前格的竖线不从数字中间穿过；数字挪�
   const q = planCombo(bars)
   expect(Math.round(middle(planSlotLabels(bars, q, 1).find((l) => l.key === 'now s')!) - q.cx(1))).toBe(0)
 })
+
+// 原来分界落在半个点上，1 的缝在 1 倍屏上摊成两排浅灰
+test('堆叠柱：段和段之间的缝正好 1，落在整数上；一摞的两头照实画，很矮的一段也还在', () => {
+  for (const h of [173, 220, 251]) {
+    const values = [[13, 28, -17], [19, 25, -21], [27, 31, -14]]
+    const p = planCombo(input({ count: 3, stacked: true, box: { w: 400, h }, series: values.map((v, k) => series(`s${k}`, 'bar', v)) }))
+    const y = p.y('left')
+    for (let i = 0; i < 3; i++) {
+      const rects = p.barRects.filter((b) => b.i === i).map((b) => b.rect).sort((a, b) => a.y - b.y)
+      const seams = rects.slice(1).map((r, k) => [rects[k]!.y + rects[k]!.h, r.y])
+      for (const [from, to] of seams) expect([h, i, Number.isInteger(from), Math.abs(to! - from! - 1) < 1e-9]).toEqual([h, i, true, true])
+      const total = values.reduce((sum, v) => sum + v[i]!, 0)
+      const ends = [rects[0]!.y, rects[2]!.y + rects[2]!.h]
+      expect(ends.map((end, k) => near(end, [y(Math.max(0, total)), y(Math.min(0, total))][k]!, 1e-6))).toEqual([true, true])
+    }
+  }
+  const thin = planCombo(input({ count: 1, stacked: true, box: { w: 300, h: 300 }, series: [100, 0.5, 100].map((v, k) => series(`s${k}`, 'bar', [v])) }))
+  expect(thin.barRects[1]!.rect.h).toBeGreaterThan(0.4)
+})

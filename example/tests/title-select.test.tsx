@@ -1,5 +1,5 @@
 // TitleSelect 的边界（fixtures/title-select.tsx）：16 号英文标题的行高、当前值不在选项里时的留宽
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const openFixture = () => open('./fixtures/title-select.tsx', { platform: 'macos', colorScheme: 'light', width: 600, height: 300 })

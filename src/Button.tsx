@@ -30,6 +30,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'pla
 export type ButtonSize = 'inline' | 'xs' | 'sm' | 'md' | 'lg'
 /**
  * 语义色调：warning 浅黄底深黄字（话后小记、要尽快处理的提醒动作）；destructive 配 primary 是红色实底（挂断），配其它变体是浅红底红字（删除）。
+ * 行尾和批量操作的删除用 ghost：停上去、按下时底不加深，换成加一圈红边，行变深了字也看得清
  * `'danger'` 是 destructive 的旧名（已弃用，改用 destructive），仍可用、效果相同
  */
 export type ButtonTone = 'warning' | 'destructive' | 'danger'
@@ -93,7 +94,7 @@ export type ButtonProps = {
 /** components.md §1：主按钮跟品牌主色（ADR 0016）；危险是浅红底红字；link 给外部链接和信息卡里的轻量去处（「定位原话」），配 size="inline" */
 const VARIANTS: Record<ButtonVariant, string> = {
   // 悬停照 reui cn-button-variant-*（components.md Button）
-  // 手机用实心主色 primary-solid（深色下紫色皮肤是饱和色配白字，青色与中性皮肤是近白底配深字），桌面仍是 primary
+  // 桌面用 primary，和勾上的方框、开着的开关同一个颜色（component-standard §4.8）；手机用实心主色 primary-solid，它的开关、勾选也是这一套
   primary: TOUCH ? 'bg-primary-solid text-primary-solid-foreground' : 'bg-primary text-primary-foreground hover:bg-primary-hover',
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
   // outline 是 macOS 的凸起按钮：不画 1pt 硬线，0.5pt 环 + 接触影（surface.ts raised）
@@ -119,7 +120,7 @@ const INLINE_PLAIN = { rest: 'text-foreground hover:underline', active: 'active:
  * 没有底的字按下换字色，不降透明度：变淡以后字不到 4.5:1，也和禁用分不开（component-standard.md §3 按下）
  */
 const ACTIVE: Record<ButtonVariant, string> = {
-  // 手机主按钮按下变暗（iOS）：不用 primary-hover，深色下那是更浅的紫，按到实心主色上会闪一下
+  // 手机主按钮按下变暗（iOS）：不用 primary-pressed，深色下那是更浅的紫，按到实心主色上会闪一下
   primary: TOUCH ? 'active:bg-primary-solid-pressed' : 'active:bg-primary-pressed',
   secondary: TOUCH ? 'active:bg-secondary-hover' : 'active:bg-secondary-pressed',
   outline: TOUCH ? 'active:bg-raised-hover' : 'active:bg-raised-pressed',
@@ -180,16 +181,24 @@ const WARNING: Look = {
 const SOLID_DESTRUCTIVE: Look = TOUCH
   ? { rest: 'bg-destructive-solid text-destructive-solid-foreground active:bg-destructive-solid-pressed', open: 'bg-destructive-solid text-destructive-solid-foreground', fg: 'destructive-solid-foreground' }
   : { rest: 'bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-pressed', open: 'bg-destructive-pressed text-destructive-foreground', fg: 'destructive-foreground' }
-/** 色调：solid 给 primary（实底），soft 给其余变体；tone="destructive" 的 soft 和 variant="destructive" 是同一个样子 */
+/** 色调：solid 给 primary（实底），soft 给其余变体（ghost 的危险色另有一套，见 EDGED_DESTRUCTIVE）；tone="destructive" 的 soft 和 variant="destructive" 是同一个样子 */
 const TONES: Record<Exclude<ButtonTone, 'danger'>, { solid: Look; soft: Look }> = {
   warning: { solid: WARNING, soft: WARNING },
   destructive: { solid: SOLID_DESTRUCTIVE, soft: { rest: `${VARIANTS.destructive} ${ACTIVE.destructive}`, open: OPEN.destructive, fg: 'destructive-text' } },
 }
+/**
+ * ghost 的危险色给行尾和批量操作用（component-standard.md 3.28）：底一直是 10%，停上去、按下和打开靠 1pt 的边。
+ * 行自己会变深，底再叠到 20%、27%，红字就不到 4.5:1。
+ */
+const EDGED_DESTRUCTIVE: Look = { rest: 'bg-destructive/10 text-destructive-text', open: 'bg-destructive/10 text-destructive-text', fg: 'destructive-text' }
+/** 边的颜色，和能点的有色标签同两档（Tag.tsx SOFT_EDGE）；手机没有悬停，只有按下那一档 */
+const EDGE_REACT = `${TOUCH ? '' : 'group-hover/edge:border-destructive/25 '}group-active/edge:border-destructive/45`
 /** 旧名 danger 归到 destructive */
 const toneOf = (props: ButtonProps) => (props.tone === 'danger' ? 'destructive' : props.tone)
 /** 色调实底只有 destructive 有（warning 没有实底前景 token，退回浅底） */
 const solidTone = (props: ButtonProps) => toneOf(props) === 'destructive' && (props.variant ?? 'secondary') === 'primary'
-const toneLook = (props: ButtonProps): Look | undefined => { const tone = toneOf(props); return tone && TONES[tone][solidTone(props) ? 'solid' : 'soft'] }
+const edged = (props: ButtonProps) => toneOf(props) === 'destructive' && props.variant === 'ghost'
+const toneLook = (props: ButtonProps): Look | undefined => { const tone = toneOf(props); return edged(props) ? EDGED_DESTRUCTIVE : tone && TONES[tone][solidTone(props) ? 'solid' : 'soft'] }
 
 /**
  * 图标与 loader 的颜色（图片跟不了文字色，按变体取 token）：实底变体跟前景；outline / ghost / secondary 的图标退一档用 muted-foreground，
@@ -255,7 +264,10 @@ const linkRoom = (props: ButtonProps) => (props.size === 'inline' && props.varia
 const INLINE_SLOP = { top: 4, bottom: 4, left: 0, right: 0 }
 
 /** 加载中、禁用时不响应悬停和按下（atRest.ts） */
-const settled = (props: ButtonProps, own: string) => (props.loading || props.disabled ? atRest(own) : own)
+const idle = (props: ButtonProps) => props.loading === true || props.disabled === true
+const settled = (props: ButtonProps, own: string) => (idle(props) ? atRest(own) : own)
+/** EDGED_DESTRUCTIVE 的边：平常透明，叠在按钮里面，不占内边距，几种状态一样大 */
+const edgeColor = (props: ButtonProps) => (props.pressed ? 'border-destructive/45' : `border-transparent ${idle(props) ? '' : EDGE_REACT}`)
 
 export function Button(props: ButtonProps) {
   // 在 DropdownMenu selectLike 的触发器里：把自己与宽报给菜单，浮层左沿贴着按钮（下拉对齐铁规）。
@@ -305,6 +317,7 @@ export function Button(props: ButtonProps) {
     const variant = props.variant ?? 'secondary'
     return (props.pressed && PRESSED_SHADOW[variant]) || SHADOW[variant]
   }
+  const radius = () => (props.round ? 'rounded-full' : RADII[props.size ?? 'sm'])
   /** 描边按钮的 1pt 边（RaisedEdge）：和 SHADOW.outline 同条件，换了语气色的不画 */
   const raisedEdge = () => !(props.tone && !solidTone(props)) && (props.variant ?? 'secondary') === 'outline'
   // 文字先判断有没有再放：读一次缓存，判断与渲染用同一份（slot.ts）
@@ -399,7 +412,7 @@ export function Button(props: ButtonProps) {
       onBlur={focus.onBlur}
       style={{ ...PRESS_TRANSITION_STYLE, ...hang(), ...shadow()?.(), ...(fieldLike() ? { minWidth: valueAnchor!.fieldMinWidth() } : {}) }}
       activeStyle={props.disabled || props.loading || !shadow() ? undefined : PRESSED_SHADOW[props.variant ?? 'secondary']?.()}
-      class={`${settled(props, `flex-row items-center disabled:opacity-40 ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${FOCUS_OUTLINE} ${surface(props)} ${sizeClass(props)} ${linkRoom(props)}`)} ${props.class ?? ''} ${props.variant === 'link' ? LINK_POINTER : POINTER}`}
+      class={`${settled(props, `flex-row items-center disabled:opacity-40 ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${radius()} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${FOCUS_OUTLINE} ${surface(props)} ${sizeClass(props)} ${linkRoom(props)}`)} ${edged(props) ? 'group/edge' : ''} ${props.class ?? ''} ${props.variant === 'link' ? LINK_POINTER : POINTER}`}
       classList={{ 'opacity-40': focus.held() }}
     >
       <If when={'loading' in props && !props.icon && hasLabel()} else={<>
@@ -418,7 +431,15 @@ export function Button(props: ButtonProps) {
         {coveredContents()}
       </If>
       <If when={raisedEdge()}>
-        <RaisedEdge radius={props.round ? 'rounded-full' : RADII[props.size ?? 'sm']} />
+        <RaisedEdge radius={radius()} />
+      </If>
+      <If when={edged(props)}>
+        <View
+          testID={props.testID === undefined ? undefined : `${props.testID}-edge`}
+          accessible={false}
+          class={`absolute inset-0 border ${radius()} ${TRANSITION.color} ${edgeColor(props)}`}
+          style={{ pointerEvents: 'none' }}
+        />
       </If>
     </View>
   )

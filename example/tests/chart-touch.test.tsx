@@ -1,6 +1,6 @@
 // covers: DonutChart, ChartLegend
 // 手机上没有悬停，全靠点。平台写死 iOS、Android，只在无头里跑
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('点环上一段就亮它、打开它，点圆心就灭', async () => {
   const app = await open('./fixtures/chart-refresh.tsx', { platform: 'ios', width: 390, height: 844 })

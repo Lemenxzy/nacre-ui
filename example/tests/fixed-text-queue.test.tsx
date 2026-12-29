@@ -1,5 +1,5 @@
 // covers: FixedTextField
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 import { sequences, show, text } from './fixtures/fixedTextKeys'
 import type { Key } from './fixtures/fixedTextKeys'

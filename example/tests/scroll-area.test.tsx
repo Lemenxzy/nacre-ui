@@ -1,5 +1,5 @@
 // covers: ScrollArea
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('ScrollArea：内容超出时能滚，滚到底露出最后一行', async () => {

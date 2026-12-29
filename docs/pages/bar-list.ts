@@ -13,6 +13,9 @@ export const doc: ComponentDoc = {
     { fn: 'BarTargetValueUsage', title: '只标没达标的数值', description: '看板上几张图放在一起时，整条换警示色太抢眼：missed: \'value\' 只让数值和记号变红，条保持自己的颜色。旁边已经说清楚时用 legend={false} 收起图例。', wide: true },
   ],
   keyboard: [
+    { keys: 'Tab', action: '给了 onOpen 时：整份横条只停一次，再按就离开；往回走停在上次那一行' },
+    { keys: '↑ ↓', action: '移到上一行、下一行，到头不绕回去' },
+    { keys: 'Home / End', action: '移到第一行、最后一行' },
     { keys: 'Return', action: '给了 onOpen 时：打开选中的那一行' },
     { keys: 'Esc', action: '焦点在图上、正指着时取消指向；图在对话框、抽屉、气泡里时，图最多用掉一下，再按就关外面那层；亮着的是固定住的（只给 active、不给 onActiveChange），图一下也不占。图上面还开着别的层，先关那一层' },
   ],
@@ -40,6 +43,9 @@ export const doc: ComponentDoc = {
       BarTargetValueUsage: { title: 'Mark only the values that miss', description: 'On a dashboard with several charts, whole bars in the alert color draw too much attention. missed: \'value\' turns only the value and its mark red and leaves the bars in their own color. Use legend={false} when the page already explains the target.' },
     },
     keyboard: [
+      'With onOpen: the whole list is one stop, and the next press leaves it; coming back lands on the row you left',
+      'Move to the previous or next row, without wrapping',
+      'Move to the first or last row',
       'With onOpen: open the selected row',
       'Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first',
     ],

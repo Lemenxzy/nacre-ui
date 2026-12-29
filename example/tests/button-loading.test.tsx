@@ -1,5 +1,5 @@
 // covers: Button
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shotOf } from './shotOf'
 
 for (const platform of ['macos', 'ios', 'android'] as const) {

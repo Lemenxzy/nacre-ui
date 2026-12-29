@@ -1,6 +1,6 @@
 // covers: StatusIcon, StatusText
 // 状态图标的读屏名与首行对齐；字段报错只剩文字以后，里面的控件自己变红，不用每处再写 invalid（ADR 0121）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 const start = () => open('./fixtures/status-icon.tsx', { platform: 'macos', width: 900, height: 1000 })

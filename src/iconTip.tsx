@@ -103,7 +103,7 @@ export function IconTip(props: IconTipProps) {
 function TouchIconTip(props: IconTipProps) {
   const inCard = untracked(() => props.host !== undefined)
   return (
-    <View // ui-detail-allow pressable-pointer: 只在触屏用，没有指针
+    <View // 只在触屏用，没有指针（标准 §18 的 D10）
       role={inCard ? undefined : 'button'}
       testID={props.testID}
       accessibilityLabel={inCard ? undefined : props.text}

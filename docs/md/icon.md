@@ -155,7 +155,7 @@ export function IconStatusText() {
 
 ### 图标全集
 
-ICONS 里所有可用的名字，写在图标下面。
+ICONS 里所有可用的名字，写在图标下面。敏感、受保护的内容用 shield，没有权限或已锁定用 lock；知识库、文档集用 book，单篇文件用 file。
 
 ```tsx
 import { Text, View } from 'nsh'

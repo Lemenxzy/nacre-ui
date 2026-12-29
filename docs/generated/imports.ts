@@ -57,7 +57,7 @@ export const PAGE_IMPORTS: Record<string, string> = {
   "disclosure": "import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'",
   "record-disclosure": "import { RecordDisclosure, joinRecordParts } from 'nacre-ui'",
   "pane-header": "import { PaneHeader, TitleSelect, PageIntro, PaneStack } from 'nacre-ui'",
-  "list": "import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'",
+  "list": "import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'",
   "filter": "import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar } from 'nacre-ui'",
   "table": "import { QueryTable, Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu } from 'nacre-ui'",
   "sidebar": "import { Sidebar, SidebarGroup, SidebarItem, SidebarAccount, FocusRegion } from 'nacre-ui'",

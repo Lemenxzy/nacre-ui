@@ -1,5 +1,5 @@
 // covers: QueryTable, SectionList
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/row-actions-lane.tsx', { platform: 'macos', colorScheme: 'light', width: 480, height: 600 })
 

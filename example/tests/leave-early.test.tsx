@@ -1,7 +1,7 @@
 // covers: Presence, Dialog, CommandPalette, MediaViewer, ToastHost, PopLayer, Switch
 // 动到一半的样子（组件标准 7.2、D17）：进场没播完就关，从当时的样子往下退，不先闪成全显；退到一半又打开，从退到的样子接着进；开关的圆钮是滑过去的。
 // 要看画出来的像素，只在真窗口里测：nsh test <文件> --target macos --headless
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { readPng } from './png'
 
 const start = async (name: string) => {

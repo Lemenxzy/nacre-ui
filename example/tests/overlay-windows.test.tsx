@@ -1,6 +1,6 @@
 // covers: OverlayScope, ContextMenuHost, ToastHost
 // 多窗口：确认框、右键菜单和提示显示在触发的窗口（测试选择器合并所有窗口，落在哪个窗口看遮罩铺满的尺寸：main 900、a 500、b 700）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { chooseContextMenuItem, closeContextMenu, onRealTarget, rightClickMenu } from 'nacre-ui/testing'
 

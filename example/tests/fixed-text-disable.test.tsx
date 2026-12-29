@@ -1,5 +1,5 @@
 // covers: FixedTextField
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openField = (params: Record<string, string | boolean> = {}) =>
   open('./fixtures/fixed-text-disable.tsx', { platform: 'macos', width: 420, height: 320, colorScheme: 'light', clipboard: '', host: { params } })

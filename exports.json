@@ -1039,6 +1039,12 @@
       "from": "src/touch/Menu.tsx",
       "entry": "nacre-ui"
     },
+    "createRowReorder": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
     "createSeriesColors": {
       "status": "experimental",
       "kind": "value",
@@ -1303,6 +1309,18 @@
       "from": "src/Dock.tsx",
       "entry": "nacre-ui"
     },
+    "DockTabsHandle": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
+    "DockTabsMore": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/Dock.tsx",
+      "entry": "nacre-ui"
+    },
     "DockTabsProps": {
       "status": "experimental",
       "kind": "type",
@@ -1526,6 +1544,12 @@
       "entry": "nacre-ui"
     },
     "FIELD_BOX_BASE_SHAPE": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre-ui"
+    },
+    "FIELD_BOX_FILLED_SHAPE": {
       "status": "internal",
       "kind": "value",
       "from": "src/surface.ts",
@@ -2473,6 +2497,12 @@
       "from": "src/marketColors.ts",
       "entry": "nacre-ui"
     },
+    "markTintClass": {
+      "status": "internal",
+      "kind": "value",
+      "from": "src/surface.ts",
+      "entry": "nacre-ui"
+    },
     "MAX_SELECTED": {
       "status": "internal",
       "kind": "value",
@@ -3235,6 +3265,30 @@
       "from": "src/AvatarCropper.tsx",
       "entry": "nacre-ui"
     },
+    "ReorderArea": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
+    "ReorderAreaProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
+    "ReorderHandle": {
+      "status": "experimental",
+      "kind": "value",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
+    "ReorderHandleProps": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
     "ResolvedMotion": {
       "status": "experimental",
       "kind": "type",
@@ -3317,6 +3371,18 @@
       "status": "stable",
       "kind": "value",
       "from": "src/table/RowActions.tsx",
+      "entry": "nacre-ui"
+    },
+    "RowReorder": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RowReorder.tsx",
+      "entry": "nacre-ui"
+    },
+    "RowReorderOptions": {
+      "status": "experimental",
+      "kind": "type",
+      "from": "src/RowReorder.tsx",
       "entry": "nacre-ui"
     },
     "SCALE_FROM": {
@@ -3755,6 +3821,12 @@
       "status": "stable",
       "kind": "value",
       "from": "src/Choice.tsx",
+      "entry": "nacre-ui"
+    },
+    "SliderMark": {
+      "status": "stable",
+      "kind": "type",
+      "from": "src/SliderMarks.tsx",
       "entry": "nacre-ui"
     },
     "SliderProps": {

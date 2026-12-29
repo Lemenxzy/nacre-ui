@@ -1,5 +1,5 @@
 // covers: SwipeRow
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 // 收起时动作层平移在行外、对读屏隐藏；无头布局不算平移，所以看动作是否进了读屏树
 const revealed = (app: Awaited<ReturnType<typeof open>>, selector: string) => app.accessibility(selector) !== null

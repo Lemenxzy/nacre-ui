@@ -14,7 +14,20 @@ const railProps = {
 
 /** 每个公开属性的英文说明。少一条、或者写给了已经没有的属性，`node scripts/ui-api.ts --rules` 会报（组件标准 14.3） */
 export const english: Record<string, Record<string, string>> = {
+  ReorderArea: {
+    reorder: 'The object returned by createRowReorder, shared with the handles inside.',
+    testID: 'The card that follows the pointer is `${testID}-card` and the drop line is `${testID}-line`.',
+    class: 'Layout classes for the outer wrapper, such as `flex-1 min-h-0`.',
+    children: 'The scroll container that holds the draggable rows.',
+  },
+  ReorderHandle: {
+    reorder: 'The object returned by createRowReorder, shared with the ReorderArea around the list.',
+    index: 'Current position of the row, starting at 0; it must follow the row when it moves.',
+    class: 'Distance from the top of the row, such as `top-2`, to line up with the first line of text. The handle is 24 tall. The horizontal position is handle in createRowReorder.',
+    testID: 'Test identifier, set on the handle.',
+  },
   ListRow: {
+    handle: 'Reorder handle at the start of the row; put a ReorderHandle here. Like actions, it is outside the main press area, so pressing it does not trigger the row. It floats over the row and does not move the content.',
     actions: 'Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. Name the row in each button’s label (“Delete Active chats”). A disabled row does not fade them; disable them one by one.',
     accessibilityLabel: 'Accessible name. Without it the screen reader reads the text in the row.',
     footer: 'Bottom info of a composite row with automatic height, such as tags or shortcuts, 4 below the content above. Row actions sit beside its last line, so hover and focus never change the width available to the body above.',
@@ -695,6 +708,8 @@ export const english: Record<string, Record<string, string>> = {
     onChange: 'Called when an entry is pressed or reached with ←→, with the first panel of the entry.',
     onDetach: 'Called when a panel is dragged onto the tab bar: before is the panel to insert it in front of, and null puts it at the end.',
     groupTestID: 'testID of a joined entry. Receives its first panel.',
+    more: 'When entries do not fit, the later ones move whole into More at the end and none is cut in half. The current entry always shows, and a badge on a hidden one lights the dot on More. Without it the bar scrolls sideways.',
+    handle: 'Given once on creation. focus() moves the focus to the tab of the current entry and does nothing when there is no current entry; use it for a shortcut that jumps to this bar.',
     class: 'For layout. flex-1 min-w-0 is already included.',
   },
   Pager: {
@@ -1162,7 +1177,7 @@ export const english: Record<string, Record<string, string>> = {
     counter: 'Show “typed / limit” (with maxLength): at the end of the row for single-line, in the bottom right corner for multiline.',
     autoCapitalize: 'Software keyboard auto-capitalization (defaults to sentences, capitalizing the start of each sentence). Pass none for case-sensitive values such as account numbers and IDs.',
     keyboardType: 'Native software keyboard layout. phone-pad is for dialing; it does not format or validate the number.',
-    variant: 'Large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad.',
+    variant: 'filled: a gray fill with no border until it is focused, for telling two inputs on one screen apart, such as a question for AI; on phones a multiline field keeps the same card fill as the default and only gains the border on focus. dial: large single-line monospaced digits, for a number box shared by keyboard entry and an on-screen dial pad.',
     leading: 'A prefix for single-line, or content above the multiline input (such as a quote).',
     trailing: 'Action at the end of the row. In multiline it aligns to the bottom of the input area.',
     footer: 'Bottom row of a multiline box (things other than the counter: attachments, hints).',
@@ -1467,6 +1482,7 @@ export const english: Record<string, Record<string, string>> = {
     keyboard: 'When false, ↑↓ ⏎ Home End are not handled (for example when covered by a drawer). They are also not handled while a popup menu is open or the window is not in front.',
     keyScope: 'Where ↑↓ ⏎ Home End work. `focus`: only when focus is on a row of the list, so several lists on one page do not compete for keys. `page`: anywhere on the page unless text is being edited, for a page with this one main list and its detail in the right panel (record pages, mail).',
     handle: 'Receives a few actions: scroll to a row, give focus to a row, go back to the top.',
+    reorder: 'Shows a handle at the start of each row for dragging it to a new position (createRowReorder). Rows are not rebuilt when they move: the index passed to renderRow is the one at build time, so look up the current position by item for anything that changes with it, such as a row number. Only for the preview layout without sections. The handle is `${testID}-handle-${index}` and the drop line is `${testID}-reorder-line`.',
     class: 'Layout classes for the scroll area.',
     section: 'Inserts a sticky group header wherever adjacent items differ in value (grouping by day: Today / Yesterday / Sunday, December 14). Without it there are no groups.',
     dividers: 'Dividers between rows (also one between a group header and its first row). Hidden when either neighboring row is hovered, selected or the current keyboard row. Drawn by default in preview, not in fixed.',
@@ -1499,6 +1515,8 @@ export const english: Record<string, Record<string, string>> = {
     class: 'Layout classes (width, flex). Fills the available width by default.',
     onChange: 'Called on every new value during a drag and on every arrow key press.',
     onChangeEnd: 'Called once when a drag is released or a key press ends (for work done only at the end, such as seek).',
+    marks: 'Marks on the track, such as places found in a recording. Pressing one moves the value there: onChange runs first, then onMarkPress, or onChangeEnd when onMarkPress is not given. Dragging that starts on a mark works as usual, however many there are; moving up or down off the slider before releasing cancels, and nothing jumps. onChange is not called while a mark is held and not yet dragged, or when the press is cancelled. Where marks sit exactly on top of each other, a press goes to the most severe one, and among equally severe ones always to the last one in `marks`. With the slider focused, ⌥← / ⌥→ go to the previous / next mark, the same as pressing it. Whether the slider has marks is read once when it is created, so pass an empty array if they arrive later.',
+    onMarkPress: 'Called when a mark is pressed or reached with ⌥← / ⌥→; do the jump here. When given, neither calls onChangeEnd, so the caller does not jump twice. Dragging and the other keys still call onChangeEnd.',
   },
   DateRangeEditor: {
     testID: 'Test identifier for the root. The two ends are `${testID}-start` and `${testID}-end`, with `-time` added for the time boxes; the buttons are `${testID}-clear` and `${testID}-apply`; preset ranges are `${testID}-${id}`.',
@@ -1547,7 +1565,7 @@ export const english: Record<string, Record<string, string>> = {
     onOpen: 'Called once the popover is open and its content rendered: to give focus to an item, `focus()` it here (take its `viewRef` in the content). Without it, focus goes to the first text input, or stays on the popover when there is none, and the next Tab reaches the first item.',
     accessibilityLabel: 'Accessible name of the popover (“Transfer to…”, “Custom time”). Without it, the trigger’s name is used.',
     open: 'Whether it is open (controlled): change it in `onOpenChange`.',
-    trigger: 'Trigger; pressing it opens and closes. As a function it receives `{ open, ref }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger all have it) so focus can return after closing. Called only once.',
+    trigger: 'Trigger; pressing it opens and closes. As a function it receives `{ open, ref, press }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger / Tag / Card all have it) so focus can return after closing; `press` is only for the `onPress` of a pressable `Card`. Called only once.',
     placement: 'Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit.',
     align: 'How it aligns along that side. Defaults to start.',
     offset: 'Gap from the trigger. Defaults to 4.',
@@ -1564,7 +1582,7 @@ export const english: Record<string, Record<string, string>> = {
   TouchPageSheet: {
     open: 'Whether the sheet is open, kept by the caller.',
     onOpenChange: 'Called with the new open state when the user swipes down, presses the backdrop or presses the back key. Cancel and Done in the top bar must close it in their own `onPress`.',
-    onPop: 'Called when the user goes back from a pushed page. Remove the topmost page from `pages`.',
+    onPop: 'Called when the user goes back from a pushed page, once per page. Remove the topmost page from `pages` each time. Without it there is no way back: no back button at the top left, and neither swiping right nor the back key pops the page or closes the sheet.',
     detent: 'The detent it currently rests at, kept by the caller. Not needed when the height follows the content.',
     onDetentChange: 'Called when the user drags to another detent.',
     testID: 'Test identifier, set on the sheet content.',
@@ -1574,7 +1592,7 @@ export const english: Record<string, Record<string, string>> = {
     right: 'Top right action of the root page. primary is drawn as the system done button on iOS (✓ in the accent color); otherwise it is a text button.',
     rootHeader: 'No top bar on the root page (the root page draws its own title area, such as the identity block and segmented control of a customer profile). Pushed pages still have a top bar.',
     pages: 'Pushed pages stacked on the root page, from bottom to top. Use with detents (a sheet sized to its content does not push pages). onPop is called when the user goes back (top left Back, swipe right), and the caller removes the topmost page.',
-    back: 'Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name).',
+    back: 'Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name). When missing or blank it reads “Back”.',
     detents: 'Detents to rest at. When omitted, the height follows the content.',
     insetGroups: 'The content is page-style rounded groups (iOS inset grouped, such as a customer profile): the library’s lists, search fields and inputs are drawn as on a page rather than flat on the sheet material. Defaults to false: in pickers and form sheets, lists and inputs lie flat on the sheet material (as in TouchSheet).',
     surfaceClass: 'Background color of the content area and top bar (both match). Defaults to bg-card.',
@@ -1999,6 +2017,8 @@ export const english: Record<string, Record<string, string>> = {
     class: 'Layout only: margin, flex.',
     expanded: 'Expanded state reported to screen readers for a tag that controls expansion (“+N / Collapse”).',
     removeRef: 'Node of the remove button: after removing one, move focus to the remove button of the neighboring tag (or the input), so repeated keyboard removal doesn’t lose focus.',
+    returnFocus: 'Who gets keyboard focus if the remove button still has it when the tag goes away. For removals that wait for a request, where the tag stays on screen for a while; when the tag goes away at once, `removeRef` is enough. If a confirmation dialog stays open until the tag is gone, set `returnFocus` on `confirmDialog` instead. A mouse press does not move focus.',
+    viewRef: 'Receives the node of the tag itself (a pressable tag can take focus): once the last tag of a group is removed, move focus to the add tag; when the tag triggers a `Popover`, pass its `ref` here.',
   },
   CommandTrigger: {
     class: 'Layout only: margin, flex.',

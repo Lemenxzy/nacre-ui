@@ -14,7 +14,7 @@ export const doc: ComponentDoc = {
     { fn: 'IconColors', title: '颜色', description: 'color 传 theme.json 的颜色 token 名（SVG 用 tintColor 着色，text-* 类管不到）。' },
     { fn: 'IconStatus', title: '状态图标', description: 'StatusIcon 按 tone 给图形和颜色：警告是三角，出错是圆圈感叹号，成功是圆圈勾，说明是圆圈 i，只看轮廓也分得开。大小跟旁边的字：12 号字配 14，13 号字配 16，16 号标题配 20。旁边的字也染了状态色时给 beside="toned"，图标和字同色。' },
     { fn: 'IconStatusText', title: '图标加一句状态', description: 'StatusText 跟在字段、列表行或消息旁边；放不下时折行，图标留在首行。带底色、带操作的说明用 Alert。操作之后才出现的结果给 announce，读屏会念。' },
-    { fn: 'IconCatalog', title: '图标全集', description: 'ICONS 里所有可用的名字，写在图标下面。', wide: true },
+    { fn: 'IconCatalog', title: '图标全集', description: 'ICONS 里所有可用的名字，写在图标下面。敏感、受保护的内容用 shield，没有权限或已锁定用 lock；知识库、文档集用 book，单篇文件用 file。', wide: true },
   ],
   a11y: [
     '默认不进读屏树（装饰）；图标单独表达含义时传 accessibilityLabel，它才会被读出。StatusIcon 用 label，旁边有文字就不给。',
@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
       IconColors: { title: 'Colors', description: 'color takes a color token name from theme.json (SVGs are colored with tintColor, which text-* classes don’t reach).' },
       IconStatus: { title: 'Status icons', description: 'StatusIcon picks the shape and color from tone: a triangle for warning, an exclamation mark in a circle for error, a check in a circle for success and an i in a circle for info, so the outline alone tells them apart. Size it to the text beside it: 14 with 12pt text, 16 with 13pt, 20 with a 16pt title. When that text is tinted too, pass beside="toned" so both share one color.' },
       IconStatusText: { title: 'Icon with one line of status', description: 'StatusText sits next to a field, a row or a message. When it wraps, the icon stays on the first line. For a note with a fill or actions use Alert. For a result that appears after an action, pass announce so screen readers say it.' },
-      IconCatalog: { title: 'All icons', description: 'Every name available in ICONS, written under its icon.' },
+      IconCatalog: { title: 'All icons', description: 'Every name available in ICONS, written under its icon. Use shield for sensitive or protected content and lock for no access or locked items; book for a knowledge base or a set of documents and file for a single file.' },
     },
     a11y: [
       'Not in the accessibility tree by default (decorative); pass accessibilityLabel only when the icon carries meaning on its own, and then it is read. StatusIcon takes label for this; leave it out when text says the same.',

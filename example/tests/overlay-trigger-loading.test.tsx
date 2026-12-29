@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 // 加载中的按钮不设 disabled（焦点要留在上面），浮层照样收得到那一下按下：忙的时候不能展开，忙完照常
 test('触发器加载中：Popover、DropdownMenu 不展开，ConfirmPopover 不重复执行', async () => {

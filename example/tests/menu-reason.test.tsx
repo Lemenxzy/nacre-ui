@@ -1,6 +1,6 @@
 // covers: DropdownMenu, GrowMenu, LongPressMenu, RowActionsCell, SelectionBar, ContextMenuHost
 // 不能选的原因与外链标记：原因看得全、不跟着变淡、读得出；能选的时候不画；外链图标在行尾，和勾同一右缘
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shot } from 'nacre-ui/testing'
 import { over, ratio, rgba } from './contrast'
 

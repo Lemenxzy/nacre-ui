@@ -1,7 +1,7 @@
 // covers: ComboChart, DonutChart, Sparkline, Dialog, Drawer, Popover
 // Esc 归本窗口最上面的一层：上面开着别的时，焦点怎么换，底下的图都不占；上面收起后，图先收读数，再按才关图所在的那一层。
 // 普通无头里环形图和迷你线收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 
@@ -14,8 +14,10 @@ const press = async (app: App, ...keys: string[]) => {
   for (const key of keys) await app.keyboard.press(key)
   await app.wait(250)
 }
-const land = async (app: App, name: string) => {
-  for (let k = 0; k < 24 && at(app) !== name; k++) await app.keyboard.press('tab')
+const STOPS = ['combo', 'ring', 'fixed', 'line']
+/** 走到这张图上。已经走过头的往回走，不绕圈：Tab 走出气泡，气泡就收起了 */
+const land = async (app: App, name: string, key = STOPS.includes(name) && STOPS.indexOf(at(app)) > STOPS.indexOf(name) ? 'shift+tab' : 'tab') => {
+  for (let k = 0; k < 24 && at(app) !== name; k++) await app.keyboard.press(key)
   expect(at(app)).toBe(name)
 }
 const enter = async (place: Place) => {
@@ -54,22 +56,21 @@ for (const [where, place] of [['对话框', 'big'], ['抽屉', 'side'], ['气泡
     await leave(app, place)
   })
 
-  test(`${where}：弹着确认时焦点回到环上，Esc 先收确认；等接口时关不掉，图也不动`, async () => {
+  test(`${where}：弹着确认时走回环上，确认算取消；等接口时关不掉，焦点在环上按 Esc 图也不动`, async () => {
     const app = await enter(place)
     if (!(await realPlatform(app))) return
     await app.press(`id:${place}-remove`)
     await app.waitFor('id:ask-confirm')
-    await land(app, 'ring')
+    await land(app, 'ring', 'shift+tab')
+    expect([app.shows('id:ask-confirm'), app.shows('text:结果 false，重试 0 次')]).toEqual([false, true])
     await press(app, 'end', 'escape')
-    // 取消确认后焦点还给按钮（507 的规矩），环是因为失焦才收起的
-    expect([app.shows('id:ask-confirm'), at(app), value(app, ring), app.shows(`id:${place}-remove`)]).toEqual([false, '', '甲 3；乙 5', true])
-    expect(app.shows('text:结果 false，重试 0 次')).toBe(true)
+    expect([value(app, ring), app.shows(`id:${place}-remove`)]).toEqual(['甲 3；乙 5', true])
     await app.press(`id:${place}-remove`)
     await app.waitFor('id:ask-confirm')
     // 用键盘确认：在气泡里弹的确认，鼠标点「移除」算点在外层气泡外面，会把它一起关掉（以前就这样）
     await press(app, 'tab', 'enter')
     expect(app.accessibility('id:ask-confirm')?.busy).toBe(true)
-    await land(app, 'ring')
+    await land(app, 'ring', 'shift+tab')
     await press(app, 'end', 'escape')
     expect([app.shows('id:ask-confirm'), value(app, ring)]).toEqual([true, SECOND])
     await press(app, 'd')
@@ -111,7 +112,8 @@ test('读数成了一张表：上面开着面板时从图上按 Tab 走进表里
   await press(app, 'm', 'tab', 'right', 'escape')
   expect([app.shows('id:panel'), reading()]).toEqual([false, 'N2'])
   await onRow('分类 0')
-  await press(app, 'b', 'tab', 'right', 'escape')
+  // 表只占 Tab 的一站，行与行之间用 ↑↓
+  await press(app, 'b', 'down', 'right', 'escape')
   expect([app.shows('id:panel'), reading()]).toEqual([true, 'N3'])
   await onRow('分类 1')
   await press(app, 'b', 'escape')

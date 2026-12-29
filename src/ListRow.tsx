@@ -50,6 +50,8 @@ export type ListRowProps = {
    * 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled`
    */
   actions?: JSX.Element
+  /** 行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位 */
+  handle?: JSX.Element
   /**
    * 桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在
    * @default 'hover'
@@ -233,6 +235,7 @@ function rowLook(props: ListRowProps, area: PressArea) {
 function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef) => void; look: ReturnType<typeof rowLook>; covers: (read: () => boolean) => void }) {
   const { pressable, strong, flush, accent, washes, presses, layer } = props.look
   const actions = slot(() => props.actions)
+  const handle = slot(() => props.handle)
   const footer = slot(() => props.footer)
   const memory = controlMemory()
   /** md 紧凑定高行；'sm' 是它的弃用旧名 */
@@ -466,6 +469,7 @@ function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef)
           {actions() as JSX.Element}
         </View>
       </If>
+      <If when={present(handle())}>{handle() as JSX.Element}</If>
     </View>
   )
 }

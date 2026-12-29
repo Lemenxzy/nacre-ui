@@ -1,6 +1,6 @@
 // covers: SectionList
 import { closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre-ui/testing'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('SectionList：按天插组头；点行打开、↑↓ 换打开的那条；组尾多留 12；滚过才吸顶带投影，回到原位就不画', async () => {

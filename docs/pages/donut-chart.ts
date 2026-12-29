@@ -12,8 +12,9 @@ export const doc: ComponentDoc = {
     { fn: 'DonutPickUsage', title: '可以指向和点击的环形图', description: '给 labels 后图占满容器，每段的名称和占比写在环外；小于 4% 的不写，超过 8 段或放不下时改成清单，段数不限。指着一段它抬起、其余变淡，圆心换成它的占比；onOpen 打开这一类。要和旁边的列表联动时，两边用同一个 active。', wide: true },
   ],
   keyboard: [
-    { keys: '← → ↑ ↓', action: '能指向时：移到上一段、下一段' },
-    { keys: 'Home / End', action: '移到第一段、最后一段' },
+    { keys: 'Tab', action: '环停一次，给了 onOpen 的图例和清单再停一次：落在亮着的那一行，没有就是上次停的那一行' },
+    { keys: '← → ↑ ↓', action: '能指向时：移到上一段、下一段；在图例和清单里用上下键换行' },
+    { keys: 'Home / End', action: '移到第一段、最后一段，或第一行、最后一行' },
     { keys: 'Return', action: '给了 onOpen 的环形图和图例：打开选中的那一段或一行' },
     { keys: 'Esc', action: '焦点在图上、正指着时取消指向；图在对话框、抽屉、气泡里时，图最多用掉一下，再按就关外面那层；亮着的是固定住的（只给 active、不给 onActiveChange），图一下也不占。图上面还开着别的层，先关那一层' },
   ],
@@ -41,8 +42,9 @@ export const doc: ComponentDoc = {
       DonutPickUsage: { title: 'A donut to point at and press', description: 'With labels the chart fills its container and writes each name and share outside the ring; shares under 4% are left out, and past 8 segments or in tight space it switches to a list, with no limit on segments. The segment you point at lifts, the rest fade and the center shows its share; onOpen opens it. To link it with a list beside it, give both the same active.' },
     },
     keyboard: [
-      'When it can be pointed at: move to the previous or next segment',
-      'Move to the first or last segment',
+      'The ring is one stop, and a legend or list with onOpen is one more: it lands on the lit row, or on the row you left',
+      'When it can be pointed at: move to the previous or next segment; in a legend or list, Up and Down move between rows',
+      'Move to the first or last segment, or to the first or last row',
       'With onOpen on the ring or the legend: open the selected segment or row',
       'Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first',
     ],

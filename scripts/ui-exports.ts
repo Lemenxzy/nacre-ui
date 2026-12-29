@@ -8,6 +8,8 @@
 //
 // 测试覆盖：每个公开组件（.tsx 导出的、非 internal 的 PascalCase 值）都要被至少一个 packages/ui 下的
 // *.test.tsx 用 `// covers: A, B` 声明覆盖；covers 里写了不存在的组件名也算错。
+// 打开应用只经 example/tests/app.ts 的 open（默认手动时钟，慢机器上不抢跑）。用例、帮手和夹具从 `nsh/test`
+// 只许引类型和 expect、test 这几个名字，别的引法都算错。
 //
 // 只认顶层 `export function / const / class / type / interface / enum` 与 `export { a, b }`；
 // 不做类型解析（API 表的类型由后续的 TypeChecker 生成脚本负责）。需要 Node ≥ 22.6。
@@ -102,22 +104,33 @@ for (const [name, info] of found) {
 }
 for (const name of Object.keys(manifest.exports)) if (!found.has(name)) problems.push(`已不再导出：${name}`)
 
-/** packages/ui 下所有测试文件（跳过 .nsh 生成物） */
+const TESTS = join(PKG, 'example/tests')
+/** packages/ui 下所有测试文件，和 example/tests 里给它们用的帮手、夹具（跳过 .nsh 生成物） */
 function testFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (name === '.nsh' || name === 'node_modules') continue
     const path = join(dir, name)
     if (statSync(path).isDirectory()) testFiles(path, out)
-    else if (/\.test\.tsx?$/.test(name)) out.push(path)
+    else if (/\.test\.tsx?$/.test(name) || (dir.startsWith(TESTS) && /\.tsx?$/.test(name))) out.push(path)
   }
   return out
 }
 const COVERS = /^\/\/\s*covers:\s*(.+)$/gm
+const PLAIN = ['afterAll', 'afterEach', 'beforeAll', 'beforeEach', 'describe', 'expect', 'test']
+const NAMED_FROM_TEST = /\b(import|export)\s+(type\s+)?\{([^}]*)\}\s*from\s*(['"])nsh\/test\4/g
+/** 列出许用的写法，剩下的都算：整个引进来、动态引、转手再导出，不用一种一种去拦 */
+const reachesOpen = (code: string) =>
+  /(['"])nsh\/test\1|\(\s*`nsh\/test`/.test(
+    code.replace(NAMED_FROM_TEST, (all, _verb, type, names: string) =>
+      type || names.split(',').map((name) => name.trim()).every((name) => !name || name.startsWith('type ') || PLAIN.includes(name.split(/\s/)[0]!)) ? '' : all),
+  )
 const isComponent = (name: string, info: { kind: string; from: string }) =>
   info.kind === 'value' && info.from.endsWith('.tsx') && /^[A-Z][a-z]/.test(name) && manifest.exports[name]?.status !== 'internal'
 const covered = new Set<string>()
 for (const file of testFiles(PKG)) {
-  for (const m of readFileSync(file, 'utf8').matchAll(COVERS)) {
+  const code = readFileSync(file, 'utf8')
+  if (file !== join(TESTS, 'app.ts') && reachesOpen(code)) problems.push(`绕开了用例入口：${file.slice(PKG.length + 1)}`)
+  for (const m of code.matchAll(COVERS)) {
     for (const name of m[1].split(',').map((x) => x.trim()).filter(Boolean)) {
       const info = found.get(name)
       if (!info || !isComponent(name, info)) problems.push(`covers 写了不是公开组件的名字：${name}（${file.slice(PKG.length + 1)}）`)
@@ -131,10 +144,11 @@ for (const name of components) if (!covered.has(name)) problems.push(`没有测�
 if (boundaries.length && !check) throw new Error(boundaries.join('\n'))
 if (check) {
   if (problems.length) {
-    console.error(`✗ packages/ui/exports.json 与 index.ts 的导出不一致（${problems.length} 处）：`)
+    console.error(`✗ 导出清单或用例不合要求（${problems.length} 处）：`)
     for (const p of problems) console.error(`  ${p}`)
     console.error('  导出不一致：跑 node scripts/ui-exports.ts 补齐后，把新名字的 status 改成 stable / experimental / internal')
     console.error('  没有测试：给组件写测试，并在文件开头写 // covers: 组件名')
+    console.error('  绕开了用例入口：从 nsh/test 只许引类型和 expect、test 这几个；open 改成 import { expect, open, test } from \'./app\'，原因写在 example/tests/app.ts')
     process.exit(1)
   }
   const count = (s: Status) => Object.values(manifest.exports).filter((e) => e.status === s).length

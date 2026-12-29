@@ -1,6 +1,6 @@
 // covers: ConfirmPopover
 // 行尾操作：悬停才显现的操作不占宽（平时行尾和没有操作的行对齐）、悬停时行尾内容不挪位、删除钮上的气泡确认、图标页签的滑动选中底
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shotOf } from './shotOf'
 
 const fixture = () => open('./fixtures/row-actions.tsx', { platform: 'macos', width: 600, height: 400 })

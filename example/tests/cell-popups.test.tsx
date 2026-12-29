@@ -1,7 +1,7 @@
 // covers: QueryTable, Dialog, Popover, ScrollArea, SectionList
 // 表格的格子里自己画的按钮，和从它们打开的对话框、气泡、确认
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 async function fixture() {
   const app = await open('./fixtures/cell-popups.tsx', { platform: 'macos', width: 900, height: 560, reducedMotion: true })

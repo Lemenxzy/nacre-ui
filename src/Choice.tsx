@@ -1,4 +1,4 @@
-import { Text, View, platform } from 'nsh'
+import { Text, View, platform, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { Checkbox, Radio, RadioGroup as BaseRadioGroup, Slider as BaseSlider, Switch as BaseSwitch } from 'nsh/base'
 import { CheckMark } from './Checkbox'
@@ -8,6 +8,8 @@ import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { controlHeight, controlRadius, densityStep, themedGap, themedRadius } from './controlMetrics'
 import { usePressBlock } from './pressArea'
+import { MarkedTrack } from './SliderMarks'
+import type { SliderMark } from './SliderMarks'
 
 /** 框、圆点外面套一格，和首行字一样高（桌面 20、手机 24），框在里面居中：文字折行或带说明时，框对着第一行，不落到两行中间 */
 const MARK_LINE = TOUCH ? 'h-6 justify-center' : 'h-5 justify-center'
@@ -294,6 +296,13 @@ export type SliderProps = {
   onChange?: (value: number) => void
   /** 拖完松手、按完一次键时调用一次（seek 这类只在结束时做的） */
   onChangeEnd?: (value: number) => void
+  /**
+   * 轨道上的标记（录音里命中的几处）。按一下标记，值就跳到它的位置：先走 onChange，再走 onMarkPress，没给 onMarkPress 就走 onChangeEnd。从标记上开始拖和平常一样，再密也不挡拖动；按住标记往上或往下移出滑条再松手是取消，不跳。按住还没拖起来时，和取消时，都不调用 onChange。完全重叠的，按下去跳到最严重的那个；一样严重的，跳到 marks 里排在最后的那个，每次都一样。滑条聚焦时按 ⌥← / ⌥→ 跳到上一个、下一个标记，和按标记一样。
+   * 要不要这一层在创建时读一次，标记晚一点才有的先给空数组
+   */
+  marks?: readonly SliderMark[]
+  /** 按了一个标记、用 ⌥← / ⌥→ 跳到一个标记时调用，要跳到哪里在这里做。给了它，这两种都不再调用 onChangeEnd，免得跳两次；拖动和其他按键照旧走 onChangeEnd */
+  onMarkPress?: (mark: SliderMark) => void
 }
 
 /** 数值滑条：4pt 轨道，走过的一段用主色；把手桌面 14、手机 28（iOS 原生滑块），点击区高 24、手机 44。把手到两头时和轨道的端点齐平，不伸到外面 */
@@ -304,9 +313,9 @@ export function Slider(props: SliderProps) {
   // 点击区不会因紧凑密度小于桌面 24 / 触控 44。
   const track = () => Math.max(TOUCH ? 44 : 24, controlHeight('sm') - 4)
   const one = (value: number | number[]) => (Array.isArray(value) ? value[0] : value)
-  return (
-    // 禁用整体 40%（component-standard §3；原先禁用和可用像素一样，只有读屏知道）
-    <View class={props.class ?? 'w-full'} classList={{ 'opacity-40': props.disabled === true }}>
+  // 轨道和滑条：有没有标记都一样
+  const bar = (on: Pick<SliderProps, 'onChange' | 'onChangeEnd'>) => (
+    <>
       {/* 轨道垫在后面铺满全宽：值映射的那段两头各收半个把手，把手到最小、最大时才不伸出去。
           没走到的一段也对底 3:1 以上（control-border，8 组最低 3.36）：裁剪、播放要看得出全长（4.3） */}
       <View accessible={false} class="absolute left-0 right-0 rounded-(--r-pill) bg-control-border" style={{ top: (track() - rail()) / 2, height: rail(), pointerEvents: 'none' }} />
@@ -320,8 +329,8 @@ export function Slider(props: SliderProps) {
         step={props.step ?? 1}
         value={props.value}
         disabled={props.disabled}
-        onChange={(e) => props.onChange?.(one(e.value))}
-        onChangeEnd={(e) => props.onChangeEnd?.(one(e.value))}
+        onChange={(e) => on.onChange?.(one(e.value))}
+        onChangeEnd={(e) => on.onChangeEnd?.(one(e.value))}
         trackClass="justify-center"
         trackStyle={{ height: track(), paddingHorizontal: knob() / 2 }}
         indicatorStyle={{ height: rail() }}
@@ -332,6 +341,26 @@ export function Slider(props: SliderProps) {
         // 整条轨道都能点：指针停在哪一段，把手的边都深一档；按住、拖着再深一档
         thumbClass={`${TOUCH ? 'shadow-md' : 'shadow-sm'} rounded-full bg-background border border-control-border ${props.disabled ? '' : 'group-hover:border-muted-foreground active:border-foreground data-dragging:border-foreground'} ${TRANSITION.color} ${FOCUS_OUTLINE}`}
       />
-    </View>
+    </>
+  )
+  // 禁用整体 40%（component-standard §3；原先禁用和可用像素一样，只有读屏知道）
+  if (untracked(() => props.marks === undefined)) return <View class={props.class ?? 'w-full'} classList={{ 'opacity-40': props.disabled === true }}>{bar(props)}</View>
+  return (
+    <MarkedTrack
+      marks={props.marks ?? []}
+      value={props.value}
+      min={props.min ?? 0}
+      max={props.max}
+      step={props.step ?? 1}
+      disabled={props.disabled}
+      class={props.class ?? 'w-full'}
+      knob={knob()}
+      testID={props.testID}
+      onChange={props.onChange}
+      onChangeEnd={props.onChangeEnd}
+      onMarkPress={props.onMarkPress}
+    >
+      {bar}
+    </MarkedTrack>
   )
 }

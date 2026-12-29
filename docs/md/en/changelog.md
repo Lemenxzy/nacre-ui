@@ -4,6 +4,74 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.27 (2026-12-29)
+
+The selection bar marks destructive actions, table headers match the size of the cells, and TextField gains a gray fill. List rows can be dragged to reorder. Grouped rows on phones are a little tighter, and the arrow at the end of a row is easier to see. No code changes are needed.
+
+### Added
+
+- Colors `chat-surface` (behind the message list, the same as `background`), `rating-star` (a lit satisfaction star) and `primary-solid-hover` (hover fill for `primary-solid`, for pages that draw their own solid brand blocks; the library’s buttons do not use it).
+- `TextField` gains `variant="filled"`: a gray fill with no border until it is focused, when the border takes the accent color, and a darker placeholder. Use it when two inputs share a screen and must read apart, such as a question for AI next to a message to a customer. The fill is the one `SearchField` uses for `filled`. On phones a multiline field keeps the card fill of other multiline fields and gains a border while focused.
+- Icon `shield`: marks sensitive or protected content. Keep `lock` for no access and for locked items.
+- Icons `book` and `book-filled`: for entries such as a knowledge base or a set of documents. Use the filled one for the current page; the icon rail has its own drawing at 20. Keep `file` for a single file.
+- List rows can be dragged to reorder: `createRowReorder` handles the drag, the drop position and auto-scrolling, `ReorderHandle` is the handle on a row, and `ReorderArea` wraps the scroll container to draw the drop line and the card that follows the pointer. `SectionList` takes `reorder` directly; other lists put the handle in the new `handle` prop of `ListRow`. On drop it only calls `onMove(from, to)`; the caller reorders and saves. The drop is judged against where the list is at that moment, and releasing outside it calls nothing; neither does a drag during which, from press to release, rows were added, removed, reordered or replaced. The area you can grab is 24 × 24 and works with a mouse only, so also provide Move up and Move down for keyboards and screen readers. Desktop and web only, phones show no handle.
+- Icon `grip`: six dots, for the reorder handle.
+
+### Changed
+
+- Batch actions in `SelectionBar` and `QueryTable` marked `destructive` have red text, like the buttons at the end of a row. Before, only row buttons, menus and the confirm button turned red.
+- Red buttons at the end of a row and in batch actions (`Button` with `ghost` and `tone="destructive"`) no longer darken their fill on hover, on press or while their confirmation is open. They gain a 1pt red border instead, so the text stays readable when the row itself darkens: across six skins in light and dark, the lowest contrast goes from 3.65 to 4.54. The size is the same, and red text in other variants is unchanged.
+- Column names in `QueryTable` on desktop go from 12 to the size of the cells: 13 by default, still 12 when compact. A column sized tightly for 12 may now cut its name off; give it a few more points. Phones are unchanged.
+- A focused multiline `TextField` only changes its border, without the soft ring around it. Single-line fields are unchanged, and an invalid field keeps its red ring.
+- Read-only gray tags (`Tag` with `soft` and `neutral`) are filled with the translucent `fill-subtle` instead of `secondary`, so they show on hovered rows, open rows and cards. Across six skins in light and dark, the smallest color difference from the ground goes from 0.002 to 0.034; the standard asks for 0.025. At rest they are slightly darker in light mode and slightly fainter in dark mode, at the same size. Pressable gray tags keep their solid fill, because hover and press each go a step darker.
+- `TouchRow` and `TouchValueRow` on phones are at least 48 tall instead of 52, so a group of ten is 40 shorter. The line between rows runs from the text to the right edge of the card instead of stopping short.
+- The arrow at the end of a row on phones is now `chevron-right` from the icon set, in `text-tertiary` instead of a 30% gray. Its contrast on the card goes from between 1.7 and 2.5:1 to over 4.5:1. The color name `disclosure` stays and equals `text-tertiary`.
+- `grouped`, the page color behind grouped rows on phones, now equals `plane` on desktop. Light mode no longer uses its own `#f2f2f7`.
+
+### Fixed
+
+- When a pushed page in `TouchPageSheet` has no `back`, or a blank name, the back button on Android reads “Back”; it used to have no name. Without `onPop` there is no back button, which used to do nothing when pressed; swiping right and the system back stay on that page, without popping it or closing the sheet.
+- With `dismissible` set to `false`, `TouchPageSheet` on iOS is no longer closed by the system back, such as the screen reader’s back gesture.
+- While `QueryTable` swaps rows over a few frames, ↑↓, page keys, Home, End and Enter are no longer lost: they replay in order once the swap is done. Enter opens a row only if it is still the one you were on when you pressed. Keys pressed while a request is pending are still ignored.
+
+## 0.5.26 (2026-12-29)
+
+Sliders can point out places on the track, and pressing one jumps there. When an icon tab bar runs out of room, the extra tabs can go into More. No code changes needed.
+
+### Added
+
+- `Slider` takes `marks` and `onMarkPress`: points out places on the track, such as issues found in a recording. Pressing one jumps there, and dragging still works however many there are. Point near a mark, or hold a finger on it, and it darkens, with its label above it; the jump happens on release. With the slider focused, ⌥← / ⌥→ go to the previous / next mark, the same as pressing it. With `onMarkPress`, pressing a mark no longer calls `onChangeEnd`. Neutral, warning and error marks differ in height as well as color. The type `SliderMark` is exported too.
+- `DockTabs` takes `more`: entries that do not fit move whole into More at the end, none cut in half, and the current entry always shows. When a hidden one has a badge, the dot is on More and the menu says which. Menu rows drag back onto the tab bar, or use Move to front from the keyboard. Without it the bar scrolls sideways as before. The type `DockTabsMore` is exported too.
+- `DockTabs` takes `handle`: called once on creation with `focus()`, which moves focus to the current entry's tab. Use it when a shortcut jumps to this bar. The type `DockTabsHandle` is exported too.
+
+## 0.5.25 (2026-12-29)
+
+A round of keyboard and focus fixes. A group of rows you can press, such as a legend or a bar list, is now a single Tab stop. No code changes needed; tests that press Tab several times to reach a row, or that find a dialog by its role, need changing.
+
+### Changes required when upgrading
+
+- A legend, a bar list with `onOpen` and a readout table that stands in for the legend are now one Tab stop each. Arrow keys move inside, and Home and End go to the first and last row. Every row used to be a stop, so tests that press Tab several times to reach a row should use the arrow keys.
+- `Dialog` reports its dialog role once, on the modal layer, whose test ID is `<testID>-layer`. The card at `<testID>` still takes the focus and keeps its name, but no longer calls itself a dialog too.
+- A placeholder that does not fit is no longer covered by an extra layer, so `<testID>-placeholder-tip` is gone. To check whether a placeholder is cut, hover the field and look for the full text in the tooltip.
+
+### Added
+
+- The placeholder of `ComposerFrame` ends in an ellipsis when it does not fit and shows in full on hover, like the other fields.
+- `Tag` gains `returnFocus` and `viewRef`. When removing a tag waits for a request, `returnFocus` takes the focus as the tag goes away. If a confirmation dialog stays open until the tag is gone, set `returnFocus` on `confirmDialog` instead. When the last one is gone, `viewRef` lets you move the focus to the “add” tag.
+- `ChoiceList` without `invalid` follows the `Field` around it: with an `error`, the frame of the whole list turns red. The search box inside does not, and screen readers do not call it invalid.
+
+### Fixed
+
+- With the command palette open, Tab no longer reaches the page behind it. Moving down to the last row keeps the 8 points below it, so the row no longer touches the footer.
+- After a drawer closes because you pressed a blank area, the focus returns to the button that opened it (the window root needs an `OverlayScope`). Escape pressed on the resize edge returns the focus too.
+- When `Drawer`, `FloatingLayer`, `GrowMenu` or `Popover` closes with Escape, Return and Space pressed on a button or field outside before the animation ends are no longer swallowed. The same goes for a `GrowMenu` closed by a press outside. After closing with Return or a button inside, and for ⌘Return, presses still count only once the layer is gone.
+- While `Drawer`, `FloatingLayer` or `Popover` is closing with the focus still inside, because a right click outside closed it or you tabbed back in, its buttons no longer respond. A left click outside is not covered yet for `FloatingLayer` and `Popover`: until they are gone, Return and Space still press the button inside.
+- Right-clicking a `TextField` or `SearchField` whose placeholder is cut opens the paste menu as usual. The cut is also more exact: every character that fits stays, and combined ones such as が, keycaps and family emoji are never split.
+- `SelectMenu` searches option names only. Searching for “error” used to find options marked with an error, and the reason an option is disabled was searched too.
+- In `ComboChart`, the slot you point at changes color only. It no longer turns bold, so its neighbors on the x axis stay. The focus ring now also goes around the values above and below the chart, and the seams in stacked bars sit on whole points, so they are no longer blurry at 1x.
+- The dash of a mixed `CheckBox` is a solid 8 × 2 bar, clear at 1x.
+- When `AvatarCropper` is too narrow for two columns, its previews go under the crop area instead of out of the dialog.
+
 ## 0.5.24 (2026-12-28)
 
 You can now choose the slot a combo chart rests on and where its readout goes, and a target line on a bar list can mark only the values. No code changes needed; tests that find charts by English legend or screen reader text need a look.

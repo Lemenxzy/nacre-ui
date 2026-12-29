@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { EXAMPLE_CODE } from '../../docs/generated/examples'
 import { PAGE_MARKDOWN } from '../../docs/generated/markdown'
 import { examplesForDevice } from '../../docs/types'

@@ -1,5 +1,6 @@
 import { cleanup, context, inputModality, signal, untracked } from 'nsh'
 import { uiText } from '../text'
+import { windowFocused } from './keyboardHolder'
 import { activeOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
 import type { OverlayWindow } from './overlayWindow'
 import { TOUCH } from './textSize'
@@ -47,6 +48,15 @@ export function focusedField(window: OverlayWindow = activeOverlayWindow()): Foc
 export function focusedControl(window: OverlayWindow): Focusable | null {
   const held = heldIn(window)
   return held.field ?? held.control
+}
+
+/**
+ * 这个窗口里此刻谁也没拿着键盘焦点：点在空白处、一段字上，或者用鼠标按了按钮（真窗里焦点会离开，又不落到按钮上）。
+ * 窗口的根有 `OverlayScope` 时照它说的，直接用的 nsh `Input` 也认得出；没有时只认得登记过的控件
+ */
+export function focusLoose(window: OverlayWindow): boolean {
+  const held = windowFocused(window)
+  return held === undefined ? focusedControl(window) === null : !held
 }
 
 /**

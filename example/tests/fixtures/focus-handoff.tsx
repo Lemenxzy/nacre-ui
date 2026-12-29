@@ -1,7 +1,7 @@
-import { Storage, Text, View, mount, signal } from 'nsh'
+import { Storage, Text, View, mount, signal, untracked } from 'nsh'
 import type { InputRef, JSX, ViewRef } from 'nsh'
 import { DocumentTabs } from '../../../src/DocumentTabs'
-import { Alert, Button, Cascader, EmptyState, FilterBar, FocusRegion, QueryTable, SearchField, ToastHost, toast } from 'nacre-ui'
+import { Alert, Button, Cascader, EmptyState, FilterBar, FocusRegion, QueryTable, SearchField, Tag, ToastHost, toast } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 import { ChatJumpToLatestButton, ChatReplyReference, ComposerFrame } from 'nacre-ui/chat'
@@ -40,6 +40,10 @@ const tab = signal('二')
 const path = signal(['a'])
 const query = signal('')
 const shown = signal(true)
+/** 按了 ×，过一会儿才删掉的标签 */
+const words = signal(['甲', '乙'])
+const crosses = new Map<string, ViewRef>()
+const heir = (at: number) => crosses.get(untracked(words)[at] ?? untracked(words)[at - 1] ?? '')
 const send = () => {
   say('发送')
   text.set('')
@@ -49,6 +53,7 @@ const send = () => {
 mount(() => {
   let home: ViewRef | undefined
   let input: InputRef | undefined
+  let add: ViewRef | undefined
   return (
     <View class="flex-1 bg-background p-4 gap-3 items-start">
       <Button testID="before" onPress={() => say('前')}>前</Button>
@@ -79,6 +84,17 @@ mount(() => {
         <View class="w-150" style={{ height: 200 }}>
           <QueryTable testID="t" columns={[{ key: 'id', title: '编号' }]} rows={[{ id: 'T1' }, { id: 'T2' }]} onOpen={(row) => say(`打开 ${row.id}`)}
             selection={{ actions: () => [{ key: 'x', label: '分配', run: () => {} }] }} />
+        </View>
+      </Case>
+      <Case name="tags">
+        <View class="flex-row gap-2">
+          <Each of={words()} key={(word) => word}>
+            {(word, index) => (
+              <Tag testID={`word-${word()}`} variant="soft" label={word()} removeRef={(node) => crosses.set(word(), node)} returnFocus={() => heir(untracked(index)) ?? add}
+                onRemove={() => { const gone = word(); setTimeout(() => words.update((all) => all.filter((one) => one !== gone)), 60) }} />
+            )}
+          </Each>
+          <Tag testID="word-add" variant="dashed" icon="plus" label="添加" viewRef={(node) => { add = node }} onPress={() => say('添加')} />
         </View>
       </Case>
       <Case name="search"><View class="w-60"><SearchField testID="s" value={query()} onChange={query.set} /></View></Case>

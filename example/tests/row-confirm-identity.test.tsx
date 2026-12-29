@@ -1,7 +1,7 @@
 // covers: RowActionsCell, SelectionBar
 // 行操作的确认只按「哪几条记录、哪个操作」判重：上一个还在等接口时，另一条记录或另一个操作照常问、照常提交，哪怕弹在同一处、问同一句话
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/row-confirm-identity.tsx', { platform: 'macos', width: 760, height: 560 })
 const calls = (app: App, text: string) => app.waitFor(`text:calls ${text}`, { timeout: 1500 })

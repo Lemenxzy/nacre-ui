@@ -1,6 +1,6 @@
 // covers: SegmentBar
 // 分段条：段宽按值占合计的比例，0 值的段不画条、图例照列；合计为 0 只画空轨
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('SegmentBar：段宽按比例，0 值的段只在图例里', async () => {
   const app = await open('./fixtures/segment-bar.tsx', { platform: 'macos', width: 600, height: 300 })

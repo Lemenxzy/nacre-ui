@@ -1,5 +1,5 @@
 // 插槽只建一次：`<If when={props.x}>{props.x}</If>` 对 JSX 插槽读两次，每读一次建一份，白建的那份连同里面的 effect 都是浪费（看板进入那一帧多建了一个时段切换）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('插槽内容只建一次：SectionHeader、ListRow、StatStrip、EmptyState、Disclosure、Tabs、StatCard、Alert、Avatar、MediaButton、Button、ToolbarButton、SelectTrigger、CallPanelHeader、ComposerFrame、ChatMessage、ChatBubble、TextField、Pager、PageIntro、Sidebar', async () => {
   const app = await open('./fixtures/slot-once.tsx', { platform: 'macos', width: 600, height: 1800 })

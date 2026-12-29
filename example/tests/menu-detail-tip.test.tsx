@@ -1,5 +1,5 @@
 // covers: DropdownMenu
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const TEXT = {

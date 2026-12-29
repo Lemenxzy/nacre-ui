@@ -6,12 +6,12 @@ import { Section } from './Section'
 type Name = keyof Tokens
 
 /** 品牌层：接入方换主题的主入口 */
-const BRAND: Name[] = ['primary', 'primary-hover', 'primary-foreground', 'brand', 'brand-strong', 'chart-brand', 'brand-subtle', 'brand-subtle-border', 'brand-text', 'brand-text-chrome', 'brand-foreground', 'ring']
+const BRAND: Name[] = ['primary', 'primary-hover', 'primary-foreground', 'primary-solid', 'primary-solid-hover', 'primary-solid-pressed', 'primary-solid-foreground', 'brand', 'brand-strong', 'chart-brand', 'brand-subtle', 'brand-subtle-border', 'brand-text', 'brand-text-chrome', 'brand-foreground', 'ring']
 
 /** 语义层：可覆盖，须浅深两套都给并过对比度校验 */
 const SEMANTIC: { title: string; names: Name[] }[] = [
   { title: '底与文字', names: ['background', 'foreground', 'muted', 'muted-foreground', 'text-secondary', 'text-tertiary', 'border', 'input', 'control-border'] },
-  { title: '表面', names: ['plane', 'surface', 'card', 'tile-top', 'tile-bottom', 'raised', 'raised-hover', 'popover', 'fill-subtle', 'hover-tint', 'selected-tint', 'accent', 'overlay'] },
+  { title: '表面', names: ['plane', 'chat-surface', 'surface', 'card', 'tile-top', 'tile-bottom', 'raised', 'raised-hover', 'popover', 'fill-subtle', 'hover-tint', 'selected-tint', 'accent', 'overlay'] },
   { title: '操作', names: ['secondary', 'secondary-hover', 'secondary-foreground'] },
   { title: '状态', names: ['destructive', 'destructive-text', 'success', 'success-strong', 'success-text', 'warning', 'warning-text', 'info', 'info-strong', 'info-text'] },
 ]

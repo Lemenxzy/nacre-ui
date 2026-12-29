@@ -120,7 +120,8 @@
     "example/tests/chart-changes.test.tsx",
     "example/tests/chart-hit.test.tsx",
     "example/tests/charts.test.tsx",
-    "example/tests/prop-aliases-data.test.tsx"
+    "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/row-stops.test.tsx"
    ]
   },
   "Button": {
@@ -145,7 +146,9 @@
    "tests": [
     "example/tests/ai-mark.test.tsx",
     "example/tests/button-loading.test.tsx",
+    "example/tests/button-primary.test.tsx",
     "example/tests/prop-aliases.test.tsx",
+    "example/tests/row-delete-edge.test.tsx",
     "example/ui.test.tsx"
    ]
   },
@@ -416,6 +419,7 @@
     "checkbox/CheckboxStates"
    ],
    "tests": [
+    "example/tests/button-primary.test.tsx",
     "example/tests/checkbox.test.tsx"
    ]
   },
@@ -587,7 +591,8 @@
     "example/tests/chart-switch.test.tsx",
     "example/tests/combo-chart.test.tsx",
     "example/tests/combo-current.test.tsx",
-    "example/tests/combo-geometry.test.ts"
+    "example/tests/combo-geometry.test.ts",
+    "example/tests/row-stops.test.tsx"
    ]
   },
   "CommandPalette": {
@@ -637,7 +642,8 @@
    ],
    "tests": [
     "example/tests/chat-composer.test.tsx",
-    "example/tests/composer.test.tsx"
+    "example/tests/composer.test.tsx",
+    "example/tests/letters.test.ts"
    ]
   },
   "ConfirmPopover": {
@@ -923,9 +929,11 @@
     "dock"
    ],
    "examples": [
-    "dock/DockTabsDemo"
+    "dock/DockTabsDemo",
+    "dock/DockTabsMoreDemo"
    ],
    "tests": [
+    "example/tests/dock-tabs-more.test.tsx",
     "example/tests/dock.test.tsx",
     "example/tests/notice-dot.test.tsx",
     "example/tests/tab-badge.test.tsx"
@@ -1150,6 +1158,7 @@
     "popover/FloatingPanel"
    ],
    "tests": [
+    "example/tests/drawer.test.tsx",
     "example/tests/popover.test.tsx"
    ],
    "with": "Popover"
@@ -1378,6 +1387,7 @@
    ],
    "tests": [
     "example/tests/ai-mark.test.tsx",
+    "example/tests/button-primary.test.tsx",
     "example/tests/icon-button.test.tsx",
     "example/tests/notice-dot.test.tsx"
    ]
@@ -1510,6 +1520,7 @@
     "list/ListFixedHeight",
     "list/ListManage",
     "list/ListPreviewInbox",
+    "list/ListReorder",
     "list/ListSelectable",
     "list/ListSelectedCurrent",
     "list/ListTable",
@@ -1548,12 +1559,12 @@
     "list/ListFlush",
     "list/ListManage",
     "list/ListPreviewInbox",
+    "list/ListReorder",
     "list/ListSelectable",
     "list/ListSelectedCurrent",
     "list/ListTable",
     "list/ListTwoLine",
-    "list/ListUsage",
-    "motion/MotionSwap"
+    "list/ListUsage"
    ],
    "tests": [
     "example/tests/choice-on-tint.test.tsx",
@@ -1564,6 +1575,30 @@
     "example/tests/prop-aliases.test.tsx",
     "example/tests/surface-dots.test.tsx",
     "example/ui.test.tsx"
+   ]
+  },
+  "ReorderArea": {
+   "category": "容器",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListReorder"
+   ],
+   "tests": [
+    "example/tests/row-reorder.test.tsx"
+   ]
+  },
+  "ReorderHandle": {
+   "category": "拖动",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListReorder"
+   ],
+   "tests": [
+    "example/tests/row-reorder.test.tsx"
    ]
   },
   "LoadMore": {
@@ -1920,12 +1955,14 @@
    "tests": [
     "example/tests/b10-regression.test.tsx",
     "example/tests/cell-popups.test.tsx",
+    "example/tests/keys-while-swapping.test.tsx",
     "example/tests/moving-rows.test.tsx",
     "example/tests/press-block.test.tsx",
     "example/tests/prop-aliases.test.tsx",
     "example/tests/row-actions-lane.test.tsx",
     "example/tests/row-more-menu.test.tsx",
     "example/tests/table-edge.test.tsx",
+    "example/tests/table-header-size.test.tsx",
     "example/tests/table-row-swap.test.tsx",
     "example/tests/table-skeleton.test.tsx",
     "example/tests/table-tab.test.tsx",
@@ -2069,6 +2106,7 @@
     "example/tests/row-confirm-identity.test.tsx",
     "example/tests/row-confirm-keyboard.test.tsx",
     "example/tests/row-confirm.test.tsx",
+    "example/tests/row-delete-edge.test.tsx",
     "example/tests/row-more-menu.test.tsx",
     "example/tests/table.test.tsx",
     "example/ui.test.tsx"
@@ -2111,6 +2149,7 @@
     "pane-header/PaneHeaderCustom"
    ],
    "tests": [
+    "example/tests/letters.test.ts",
     "example/tests/search-field.test.tsx",
     "example/ui.test.tsx"
    ]
@@ -2150,6 +2189,7 @@
     "example/tests/moving-rows.test.tsx",
     "example/tests/pointer-current.test.tsx",
     "example/tests/row-actions-lane.test.tsx",
+    "example/tests/row-reorder.test.tsx",
     "example/tests/section-list.test.tsx"
    ]
   },
@@ -2204,6 +2244,8 @@
     "example/tests/row-actions-busy.test.tsx",
     "example/tests/row-confirm-identity.test.tsx",
     "example/tests/row-confirm.test.tsx",
+    "example/tests/row-delete-edge.test.tsx",
+    "example/tests/table-header-size.test.tsx",
     "example/ui.test.tsx"
    ],
    "with": "QueryTable"
@@ -2470,11 +2512,13 @@
    ],
    "examples": [
     "slider/SliderDisabled",
+    "slider/SliderMarks",
     "slider/SliderSeek",
     "slider/SliderStep",
     "slider/SliderUsage"
    ],
    "tests": [
+    "example/tests/slider-marks.test.tsx",
     "example/tests/switch-slider.test.tsx"
    ]
   },
@@ -2720,6 +2764,7 @@
    "examples": [
     "text-field/TextFieldAffixes",
     "text-field/TextFieldDial",
+    "text-field/TextFieldFilled",
     "text-field/TextFieldMultiline",
     "text-field/TextFieldSelection",
     "text-field/TextFieldSizes",
@@ -2728,12 +2773,13 @@
     "text-field/TextFieldTouchNote",
     "text-field/TextFieldUsage",
     "button/ReplyEditor",
-    "call-panel-header/CallPanelHeaderExample",
-    "chat-system-line/ChatSystemLineUsage"
+    "call-panel-header/CallPanelHeaderExample"
    ],
    "tests": [
+    "example/tests/letters.test.ts",
     "example/tests/narrow-yield.test.tsx",
     "example/tests/small-gaps.test.tsx",
+    "example/tests/text-field-focus.test.tsx",
     "example/tests/text-field.test.tsx"
    ]
   },
@@ -2965,6 +3011,7 @@
    ],
    "tests": [
     "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/touch-grouped-rows.test.tsx",
     "example/tests/touch.test.tsx"
    ]
   },
@@ -3013,6 +3060,7 @@
    "tests": [
     "example/tests/press-block.test.tsx",
     "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/touch-grouped-rows.test.tsx",
     "example/tests/touch.test.tsx"
    ]
   },
@@ -3107,6 +3155,7 @@
     "cascader/CascaderTouchSheet"
    ],
    "tests": [
+    "example/tests/touch-grouped-rows.test.tsx",
     "example/tests/touch.test.tsx"
    ]
   },

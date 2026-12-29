@@ -1,5 +1,5 @@
 // covers: Dock, DockTabs, DockIconTab, DockDragPreview, DockDropIndicator
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { openPage } from './gallery'
 import type { GalleryApp } from './gallery'

@@ -11,7 +11,8 @@ test('Cascader：逐级下钻，只能选叶子；选完写回路径并收起；
   // 选到非叶子不收起，接着出下一级
   await app.waitFor('text:出金')
   await app.press('text:出金')
-  await app.waitUntil(() => app.texts().some((s) => s.includes('出金')) && !app.shows('text:入金 >> nth=1'))
+  // 收起了：同一层没选的那一项也不在了
+  await app.waitFor('text:入金', { state: 'gone' })
   expect(app.texts().some((s) => s.includes('资金') && s.includes('出金'))).toBe(true)
 })
 

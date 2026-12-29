@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('content 档表格的横向滚动条让位只看列宽与视口：略宽于视口时也留，不够宽时不留', async () => {
   const app = await open('./fixtures/table-gutter.tsx', { platform: 'macos', width: 800, height: 600 })

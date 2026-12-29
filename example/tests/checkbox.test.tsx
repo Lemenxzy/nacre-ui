@@ -1,5 +1,5 @@
 // covers: CheckBox, CheckRow, CheckMark
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { checkedOf, openPage } from './gallery'
 
 test('CheckBox：点击走 onChange(checked)，受控值回写；半选读作 mixed；禁用的都不可点', async () => {
@@ -62,4 +62,12 @@ test('CheckBox：读屏名改叫 accessibilityLabel，旧名 label 仍读得到�
   const app = await open('./fixtures/choice-names.tsx', { platform: 'macos', width: 480, height: 640 })
   await app.waitFor('id:box-new')
   for (const id of ['box-new', 'box-old', 'box-both']) expect(app.accessibility(`id:${id}`)?.label).toBe('选择第 2 行')
+})
+
+// 原来用减号图标：那一横只有 1 粗，1 倍屏上落在两行像素中间，淡到看不清
+test('CheckBox：半选的一横 8 × 2，四边都在整数上', async () => {
+  const app = await open('./fixtures/checkbox-mixed.tsx', { platform: 'macos', width: 200, height: 80 })
+  await app.waitFor('id:half-box-mixed')
+  const { x, y, width, height } = app.layout('id:half-box-mixed')!
+  expect([width, height, x % 1, y % 1]).toEqual([8, 2, 0, 0])
 })

@@ -1,6 +1,6 @@
 // covers: FocusRegion
 // 焦点区域的入口与保活：图标页签（focusRef）、表格（focusRef）做入口；保活隐藏的页面里同名的区域不参与 F6
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 async function openFixture() {
   const app = await open('./fixtures/focus-regions.tsx', { platform: 'macos', width: 700, height: 500 })

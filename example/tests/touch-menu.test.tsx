@@ -1,5 +1,5 @@
 // covers: LongPressMenu
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { AccessibilityNode, App } from 'nsh/test'
 
 /** 菜单读屏树里名字为 label 的那一行（行首在线点也带同名，按 menuitem 角色挑行本身） */

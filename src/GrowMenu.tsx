@@ -15,7 +15,7 @@ import type { MenuStop, MenuStops } from './menuKeys'
 import { menuItemDisabled, menuItemLabel, menuItemReason } from './menu'
 import type { MenuEntry } from './menu'
 import type { Leave } from './motion'
-import { closeOnce, holdPressesOnLeave, leavingPointer } from './leaveGuard'
+import { closeOnce, createPressHold, leavingPointer } from './leaveGuard'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { present, slot } from './slot'
 import { SeparatedText } from './SeparatorDot'
@@ -276,8 +276,24 @@ function Panel(props: GrowMenuProps & { leave: Leave; onPressAway: () => void })
   // 子菜单贴哪一侧：向上长的面板在窗口左侧，子菜单从右缘弹出；向下展开的面板贴窗口右缘，子菜单从左缘弹出
   const side = (): SubmenuSide => (down() ? { right: (props.right ?? 0) + props.width - 4 } : { left: (props.left ?? 0) + props.width - 4 })
   const close = closeOnce(props.leave, () => props.onClose())
-  bindMenuKeys(() => (sideOpen() ? subStops : stops), close)
-  holdPressesOnLeave(props.leave)
+  let inside = false
+  let insideSub = false
+  const presses = createPressHold(() => inside || insideSub)
+  /** 按 Esc、Tab 收起的不是选了一项，没有连按的第二下；点外面的也一样 */
+  const cancel = () => {
+    presses.single()
+    close()
+  }
+  const pressAway = closeOnce(props.leave, () => {
+    presses.single()
+    props.onPressAway()
+  })
+  bindMenuKeys(() => (sideOpen() ? subStops : stops), cancel)
+  effect(() => {
+    if (!props.leave.leaving()) return
+    presses.hold(true)
+    return presses.release
+  })
   if (untracked(() => props.focusFirst === true)) {
     // 推到下一拍：浮层挂载当拍同步 focus 在真窗口里落空（FINDINGS 53）
     const first = setTimeout(() => stops.list.find((stop) => untracked(stop.reachable))?.ref()?.focus(), 0)
@@ -291,7 +307,7 @@ function Panel(props: GrowMenuProps & { leave: Leave; onPressAway: () => void })
     motion.play({ keyframes: { opacity: [1, 0] }, duration: exit.duration, easing: [...EASE[exit.easing]] as [number, number, number, number] }).then(props.leave.done, props.leave.done)
   })
   return (
-    <Overlay onPressOutside={closeOnce(props.leave, () => props.onPressAway())} onCancel={close} class="absolute" style={{ ...(down() ? { top: props.top, right: props.right } : { left: props.left, bottom: props.bottom }), ...leavingPointer(props.leave) }}>
+    <Overlay onPressOutside={pressAway} onCancel={cancel} class="absolute" style={{ ...(down() ? { top: props.top, right: props.right } : { left: props.left, bottom: props.bottom }), ...leavingPointer(props.leave) }}>
       {/* 收起行在 Provider 里建（footerFocus 要读到 stops），且只建一份 */}
       <FooterStops.Provider value={stops}>
       {/* 菜单的面是 popover：底行里的头像状态点按它画外圈，不跟着菜单外面的图标栏 */}
@@ -300,6 +316,14 @@ function Panel(props: GrowMenuProps & { leave: Leave; onPressAway: () => void })
       <View
         testID={props.testID}
         role="menu"
+        onFocusIn={() => {
+          inside = true
+          presses.check()
+        }}
+        onFocusOut={() => {
+          inside = false
+          presses.check()
+        }}
         class={FLOAT_CLASS}
         style={[floatStyle(), motion.style, { width: props.width }]}
       >
@@ -319,7 +343,7 @@ function Panel(props: GrowMenuProps & { leave: Leave; onPressAway: () => void })
       <If when={sideOpen()}>
         {(sub) => (
           <SidePanel testID={props.testID ? `${props.testID}-submenu` : undefined} item={sub().item} anchor={sub().anchor} side={side()}
-            stops={subStops} focusFirst={focusSubFirst} onClose={close} cascade={cascade} leave={props.leave} />
+            stops={subStops} focusFirst={focusSubFirst} onClose={close} onInside={(on) => { insideSub = on; presses.check() }} cascade={cascade} leave={props.leave} />
         )}
       </If>
     </Overlay>
@@ -329,7 +353,9 @@ function Panel(props: GrowMenuProps & { leave: Leave; onPressAway: () => void })
 /** 侧边子菜单：贴着主面板右缘弹出，第一项与父行同高；放不下就往上收，不出窗口 */
 type SubmenuSide = { left: number } | { right: number }
 
-function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef; side: SubmenuSide; stops: MenuStops; focusFirst: boolean; onClose: () => void; cascade: Cascade; leave: Leave }) {
+function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef; side: SubmenuSide; stops: MenuStops; focusFirst: boolean; onClose: () => void; onInside: (on: boolean) => void; cascade: Cascade; leave: Leave }) {
+  // 带着焦点卸掉时不报焦点离开
+  cleanup(() => props.onInside(false))
   const top = signal<number | null>(null)
   const height = signal(0)
   void props.anchor.measure().then((m) => {
@@ -354,6 +380,8 @@ function SidePanel(props: { testID?: string; item: GrowMenuItem; anchor: ViewRef
     <Overlay onPressOutside={() => props.cascade.dismiss(props.item)} onCancel={() => props.cascade.close(true)} class="absolute" style={{ ...props.side, top: clampedTop(), opacity: top() === null ? 0 : 1, ...leavingPointer(props.leave) }}>
       <View testID={props.testID} role="menu" accessibilityLabel={props.item.label} class={`${FLOAT_CLASS} min-w-48`} classList={{ 'max-w-80': capped() }} style={floatStyle()}
         onLayout={(e) => height.set(e.bounds.size.height)}
+        onFocusIn={() => props.onInside(true)}
+        onFocusOut={() => props.onInside(false)}
         onMouseMove={() => props.cascade.hoverOver(props.item, props.anchor)}>
         <View class="py-1">{rows(props.item.submenu ?? [], props.onClose, props.stops, () => true, { open: () => null, toggle: () => {} })}</View>
       </View>

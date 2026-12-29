@@ -125,6 +125,7 @@ export const zhCN = {
   'ui.table.sort_desc': '降序',
   'ui.table.columns_button': '列',
   'ui.segmented.error': '有错误',
+  'ui.dock.moveFirst': '移到最前',
   'ui.tabs.more': '更多',
   'ui.tabs.reorder': '按 Ctrl 和 Shift 加左右方向键移动标签页',
   'ui.composer.send': '发送',

@@ -1,5 +1,5 @@
 // covers: StatCard, StatStrip
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 const openCards = () => open('./fixtures/stat-card.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 700 })

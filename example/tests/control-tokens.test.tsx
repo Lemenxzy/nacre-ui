@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 for (const platform of ['macos', 'ios', 'android'] as const) {
   test(`${platform} 只调整元素间距时表单标签、状态图标和操作按钮重排，输入内容保留`, async () => {

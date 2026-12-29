@@ -1,5 +1,5 @@
 // covers: Switch, Slider
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Switch：点击走 onChange(checked)；禁用的开、关都不可点', async () => {

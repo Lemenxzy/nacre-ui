@@ -1,4 +1,4 @@
-import { Text, View, computed } from 'nsh'
+import { Text, View, computed, effect, untracked } from 'nsh'
 import type { ViewRef } from 'nsh'
 import { choiceHeight, controlGap, themedGap, themedRadius } from './controlMetrics'
 import { touchSlopForHeight } from './style'
@@ -19,10 +19,10 @@ export type TagTone = 'neutral' | 'quiet' | 'success' | 'warning' | 'destructive
  * 一个标签只用一个通道表达语义（底色、字色、色点、图标选一种，不叠加；design-system.md §6「标签」）：
  * - `dot`：状态（工单状态、有效性、通话结果）。6pt 色点 + 正文色字，无底、无左右内缩；不给 tone 只显示文字。给了 onPress 加一圈 1pt 描边
  * - `text`：等级、警示（重大、质检严重度）。只有状态色字，无底；`quiet` 是弱化的正文。给了 onPress 自动画成 soft，光有字看不出能点
- * - `soft`：需要整块着色才分得清的（通知类型、配置检查结果）。状态色 10% 底 + 同色字；`neutral` 是灰底正文色字，给分类、属性
- * - `outline`：标签行里的小操作（「+N / 收起」）；也用于灰底、选中底上的静态标记（soft 的灰底在同色底上看不出框）。1pt 描边、无底、次要色字
+ * - `soft`：需要整块着色才分得清的（通知类型、配置检查结果）。状态色 10% 底 + 同色字；`neutral` 是灰底正文色字，给分类、属性。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出
+ * - `outline`：标签行里的小操作（「+N / 收起」）；也用于灰底、选中底上要一圈框的静态标记。1pt 描边、无底、次要色字
  * - `dashed`：往标签组里加一个（「+ 添加标签」）。虚线描边、无底、次要色字
- * - `surface`：放在聊天气泡等有色面上（soft 的灰底和气泡底几乎同色，outline 描边太淡）。页面底色块 + 正文色字，无描边，盒子左边对齐内容边；不分色调
+ * - `surface`：放在聊天气泡等有色面上（soft 的灰底只比气泡深一点，outline 描边太淡）。页面底色块 + 正文色字，无描边，盒子左边对齐内容边；不分色调
  */
 export type TagVariant = 'dot' | 'text' | 'soft' | 'outline' | 'dashed' | 'surface'
 
@@ -71,6 +71,10 @@ export type TagProps = {
   removeLabel?: string
   /** 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 */
   removeRef?: (node: ViewRef) => void
+  /** 删除钮收走那一刻键盘焦点还在它上面，就交给这个。要等接口的，标签过一会儿才没，用它；先弹确认框、删完框才关的，写在 `confirmDialog` 的 `returnFocus` 上。鼠标按的不动焦点 */
+  returnFocus?: () => { focus(): void } | undefined
+  /** 标签本体的节点（可按的标签才接得住焦点）：一组删完了，把焦点交给「添加」那一枚；当 `Popover` 的触发器时交给它的 `ref` */
+  viewRef?: (node: ViewRef) => void
   /** 标签本体的标识；删除钮是 `${testID}-remove` */
   testID?: string
   /** 只放布局：外边距、伸缩 */
@@ -110,7 +114,8 @@ const SOFT_EDGE: Partial<Record<TagTone, string>> = {
 }
 
 const SOFT: Record<TagTone, string> = {
-  neutral: 'bg-secondary',
+  // 半透明：压在哪种底上都比那个底深一档（component-standard 3.16）。实色的灰和指针停着的行、深色卡片几乎一样
+  neutral: 'bg-fill-subtle',
   quiet: '',
   success: 'bg-success/10',
   warning: 'bg-warning/10',
@@ -118,6 +123,9 @@ const SOFT: Record<TagTone, string> = {
   info: 'bg-info/10',
   brand: 'bg-brand-subtle',
 }
+
+/** 能点的灰底用实色：悬停、按下换的是同一组实色，才能一档比一档深。平时换成半透明的，深色卡片上停上去就看不出变化 */
+const SOFT_PRESSABLE = 'bg-secondary'
 
 /** 描边类变体：无底、次要色字，悬停 hover-tint、按下 selected-tint（透明底的状态，component-standard.md §3） */
 const LINED: Partial<Record<TagVariant, string>> = {
@@ -147,7 +155,8 @@ export function Tag(props: TagProps) {
     if (lined()) return LINED[look()] ?? LINED.outline ?? ''
     if (look() === 'surface') return 'bg-background'
     if (look() !== 'soft') return ''
-    return tone() === 'quiet' && command() ? SOFT.neutral : SOFT[tone()]
+    if (tone() === 'neutral' ? pressable() : tone() === 'quiet' && command()) return SOFT_PRESSABLE
+    return SOFT[tone()]
   }
   /** 平时就有底的标签，悬停、按下、选中在自己的底上加深；平时没有底的铺 hover-tint / selected-tint（组件标准 3B） */
   const solid = () => look() === 'soft' || look() === 'surface'
@@ -197,6 +206,18 @@ export function Tag(props: TagProps) {
   const inner = () => pressable() && split()
   const touchAction = () => TOUCH && (pressable() || !!props.onRemove)
   const radius = () => (touchAction() ? choiceHeight('sm') / 2 : themedRadius(TOUCH ? 5 : 6))
+  // 拿焦点的那一层会换：整枚是按钮时是最外层，旁边另有删除钮、勾时是本体那段
+  const layers: { whole?: ViewRef; body?: ViewRef } = {}
+  const report = () => {
+    const node = split() ? layers.body : layers.whole
+    if (node) untracked(() => props.viewRef?.(node))
+  }
+  const wanted = untracked(() => props.viewRef) !== undefined
+  if (wanted) effect(report)
+  const layerRef = (part: keyof typeof layers) => (wanted ? (node: ViewRef) => {
+    layers[part] = node
+    untracked(report)
+  } : undefined)
   const line = () => (lined() ? 1 : 0)
   /** 整颗标签的框：拿焦点、收按下的是本体那段，从它的边往外到标签的边，左边是内边距，右边是间距 + 行尾槽 + 右内边距。焦点环和按下的底画在这里 */
   const wholeBox = () => ({
@@ -223,6 +244,7 @@ export function Tag(props: TagProps) {
   return (
     <If when={props.label}>
       <View
+        ref={layerRef('whole')}
         role={root() ? 'button' : undefined}
         testID={split() ? undefined : props.testID}
         accessibilityLabel={root() ? props.label : undefined}
@@ -254,6 +276,7 @@ export function Tag(props: TagProps) {
           {(tint) => <View class={`absolute inset-0 border border-transparent ${TRANSITION.color} ${tint()}`} style={{ borderRadius: radius(), pointerEvents: 'none' }} />}
         </If>
         <View
+          ref={layerRef('body')}
           role={inner() ? 'button' : undefined}
           testID={split() ? props.testID : undefined}
           // 只读的选中标签（如客户点过的意图）不可点也要读出选中态：给它读屏名，NSH 才把这一层作为读屏节点暴露（没有角色和名字的容器会被跳过，选中态就丢了）
@@ -308,6 +331,7 @@ export function Tag(props: TagProps) {
                   class={touchAction() ? '' : `rounded-[${Math.max(0, radius() - 2)}px]`}
                   label={props.removeLabel ?? uiText('ui.tag.remove', { label: props.label })}
                   viewRef={(node) => props.removeRef?.(node)}
+                  returnFocus={props.returnFocus}
                   onPress={() => remove()()}
                 />
               )}

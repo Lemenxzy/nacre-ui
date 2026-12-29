@@ -60,13 +60,11 @@
       "cutout": "#f4f4f4",
       "destructive-foreground": "#ffffff",
       "destructive-solid-foreground": "#ffffff",
-      "disclosure": "rgba(61,61,61,0.3)",
       "field": "#fafafa",
       "fill-strong": "#e5e5e5",
       "fill-subtle": "rgba(10,10,10,0.05)",
       "filter-chip-active-border": "#d5d5d5",
       "foreground": "#0a0a0a",
-      "grouped": "#f2f2f2",
       "hover-tint": "rgba(0,0,0,0.04)",
       "input": "#e7e7e7",
       "media-backdrop": "#000000",
@@ -112,7 +110,8 @@
       "tile-top": "#ffffff",
       "tooltip": "#383838",
       "tooltip-foreground": "#fafafa",
-      "touch-press": "rgba(14,14,14,0.05)"
+      "touch-press": "rgba(14,14,14,0.05)",
+      "primary-solid-hover": "#333333"
     },
     "dark": {
       "brand": "#d4d4d4",
@@ -161,13 +160,11 @@
       "cutout": "#1b1b1b",
       "destructive-foreground": "#070707",
       "destructive-solid-foreground": "#ffffff",
-      "disclosure": "rgba(236,236,236,0.3)",
       "field": "#1c1c1c",
       "fill-strong": "#323232",
       "fill-subtle": "rgba(250,250,250,0.08)",
       "filter-chip-active-border": "#383838",
       "foreground": "#fafafa",
-      "grouped": "#171717",
       "hover-tint": "rgba(255,255,255,0.06)",
       "input": "#252525",
       "media-backdrop": "#000000",
@@ -213,11 +210,12 @@
       "tile-top": "#272727",
       "tooltip": "#373737",
       "tooltip-foreground": "#f4f4f4",
-      "touch-press": "rgba(255,255,255,0.1)"
+      "touch-press": "rgba(255,255,255,0.1)",
+      "primary-solid-hover": "#dddddd"
     }
   },
   "derived": {
-    "note": "中性主题（ADR 0016）：黑白灰，不带品牌色，对应 shadcn 的 neutral 基色。主色近黑 / 近白（即原 olo 的主色）；点缀全部换灰：brand（点、图标）= neutral-700 / 300，brand-strong 与 brand-foreground 是承载文字的实心块（同主色），brand-text = neutral-800 / 200，brand-subtle 取 #ececec / neutral-700；焦点环 ring = neutral-500 / 400，白底与深底上都在 3:1 以上；壳底光晕 wash-a 只留一层很淡的灰。成功、警告、错误等功能色不动。 选中态（2026-11-24，codex 评审）：底色微染品牌、文字保持中性、标记用灰调品牌色。浅色 = 主色按 6% / 11% / 4.5% 混进白（highlight / selection / selection-raised），标记 = 主色 35% 混进 #737373；深色先取主色与 #8a8a8a 各半的灰调色，再按 10% / 20% / 12% 混进 popover / popover / raised，标记 = 灰调色 40% 混进 #d4d4d4。 菜单当前行随 selection，键盘内环和勾采用 menu-indicator。 我方气泡用皮肤的低饱和回复色。bubble-self-accent 用于已读双勾和未指定原作者色的我方引文竖线。 2026-12-24 回到纯灰（ADR 0118，取代 ADR 0048 第 3 条末句）：基础主题里的灰色 token 去掉彩度、保留明度；深色不透明深面整体沉到底色 #171717，文字四档 #fafafa / #d4d4d4 / #b5b5b5 / #999999，侧栏 #1b1b1b 只比底色亮一点；浮层 #262626 比卡片亮一档，按钮底 secondary / muted / accent 一起抬到 #313131（悬停 #3b3b3b、按下 #454545），浮层里的次按钮仍分得出；分段选中块 #383838、输入框底 #1c1c1c，凸起控件（描边按钮、选择框）平常 #343434、悬停 #3b3b3b、按下 #434343，每一档都看得出变化；菜单当前行 menu-current #e9e9e9 / #3c3c3c、侧栏当前行 chrome-press 黑 10% / 白 13%，和悬停的一行分得开，浅色第三级 #8a8a8a。achromatic 由 theme-import 检查。",
+    "note": "中性主题（ADR 0016）：黑白灰，不带品牌色，对应 shadcn 的 neutral 基色。主色近黑 / 近白（即原 olo 的主色）；点缀全部换灰：brand（点、图标）= neutral-700 / 300，brand-strong 与 brand-foreground 是承载文字的实心块（同主色），brand-text = neutral-800 / 200，brand-subtle 取 #ececec / neutral-700；焦点环 ring = neutral-500 / 400，白底与深底上都在 3:1 以上；壳底光晕 wash-a 只留一层很淡的灰。成功、警告、错误等功能色不动。 选中态（2026-11-24，codex 评审）：底色微染品牌、文字保持中性、标记用灰调品牌色。浅色 = 主色按 6% / 11% / 4.5% 混进白（highlight / selection / selection-raised），标记 = 主色 35% 混进 #737373；深色先取主色与 #8a8a8a 各半的灰调色，再按 10% / 20% / 12% 混进 popover / popover / raised，标记 = 灰调色 40% 混进 #d4d4d4。 菜单当前行随 selection，键盘内环和勾采用 menu-indicator。 我方气泡用皮肤的低饱和回复色。bubble-self-accent 用于已读双勾和未指定原作者色的我方引文竖线。 2026-12-24 回到纯灰（ADR 0118，取代 ADR 0048 第 3 条末句）：基础主题里的灰色 token 去掉彩度、保留明度；深色不透明深面整体沉到底色 #171717，文字四档 #fafafa / #d4d4d4 / #b5b5b5 / #999999，侧栏 #1b1b1b 只比底色亮一点；浮层 #262626 比卡片亮一档，按钮底 secondary / muted / accent 一起抬到 #313131（悬停 #3b3b3b、按下 #454545），浮层里的次按钮仍分得出；分段选中块 #383838、输入框底 #1c1c1c，凸起控件（描边按钮、选择框）平常 #343434、悬停 #3b3b3b、按下 #434343，每一档都看得出变化；菜单当前行 menu-current #e9e9e9 / #3c3c3c、侧栏当前行 chrome-press 黑 10% / 白 13%，和悬停的一行分得开，浅色第三级 #8a8a8a。achromatic 由 theme-import 检查。 primary-solid-hover：浅色同 primary-hover；深色近白底压暗一档，按下再深一档。",
     "light": [
       "brand-subtle",
       "bubble-self",
@@ -230,7 +228,8 @@
       "selection",
       "selection-foreground",
       "selection-indicator",
-      "selection-raised"
+      "selection-raised",
+      "primary-solid-hover"
     ],
     "dark": [
       "bubble-self",
@@ -243,7 +242,8 @@
       "selection",
       "selection-foreground",
       "selection-indicator",
-      "selection-raised"
+      "selection-raised",
+      "primary-solid-hover"
     ]
   },
   "contrastWaivers": []

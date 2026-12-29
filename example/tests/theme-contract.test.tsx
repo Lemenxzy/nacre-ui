@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('theme contract reports the missing runtime token in both appearances', async () => {
   const app = await open('./fixtures/theme-contract.tsx', { platform: 'macos', width: 400, height: 280, colorScheme: 'light' })

@@ -22,7 +22,7 @@ export type OverlayScopeProps = {
 
 /**
  * 多窗口应用里包在每个窗口的根：里面触发的确认框、右键菜单和提示显示在这个窗口。
- * 单窗口应用可以不用；用 `<OverlayScope main>` 包上，等接口的确认才分得出用户是去了别处还是只点了空白处（分不出时当去了别处，不还焦点）。
+ * 单窗口应用可以不用；用 `<OverlayScope main>` 包上，等接口的确认、抽屉收起时才分得出用户是去了别处还是只点了空白处（分不出时当去了别处，不还焦点）。
  * 窗口关闭（本组件卸载）时，这个窗口里没回答的确认按取消处理，菜单的 Promise 完成，没收起的提示移到主窗口
  */
 export function OverlayScope(props: OverlayScopeProps) {

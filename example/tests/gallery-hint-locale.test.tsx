@@ -1,5 +1,5 @@
 // 侧栏底部的键盘提示跟随画廊语言：进正文后的两句（组件页、文档页）在英文、日文、繁体下都有译文，不退回简体
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const cases = [
   { lang: 'en', browse: '↑↓ Browse　→ Read', component: '← / Esc Sidebar　→ Example', guide: '← / Esc Sidebar　Tab Controls' },

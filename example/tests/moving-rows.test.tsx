@@ -1,6 +1,6 @@
 // covers: SectionList, QueryTable
 // 组件标准 3.25：数据换了，当前行跟着原来那条走，回车打开的也是它
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 for (const kind of ['list', 'table'] as const) {
   const start = async (table: string) => {
@@ -18,9 +18,13 @@ for (const kind of ['list', 'table'] as const) {
       : Number(/当前第 (\d+) 行/.exec(app.accessibility('id:table-data-table')?.label ?? '')?.[1] ?? 0) - 1
     return at < 0 ? 'none' : `${names[at]}@${at + 1}`
   }
-  /** 按回车，看打开了谁。表格换数据要分几帧，换完以前本来就不理回车，免得开错：等它换完再按 */
-  const enter = async (app: App) => {
+  /** 等表格把新数据换完。换数据要分几帧，换完以前本来就不理 ↑↓ 和回车，慢机器上按早了那一下就没了 */
+  const swapped = async (app: App) => {
     for (let i = 0; i < 100 && app.accessibility('id:table-table')?.busy; i++) await app.wait(10)
+  }
+  /** 等换完再按回车，看打开了谁 */
+  const enter = async (app: App) => {
+    await swapped(app)
     const before = lit(app)
     await app.keyboard.press('enter')
     return `${before} / ${read(app, 'opened')}`
@@ -44,14 +48,18 @@ for (const kind of ['list', 'table'] as const) {
   test(`${name}：两条 id 一样，对调以后还认得原来那个`, async () => {
     const app = await start(kind)
     await app.keyboard.press('f7')
+    await swapped(app)
     await app.keyboard.press('down')
+    expect(lit(app)).toBe('a1@1')
     await app.keyboard.press('f8')
     expect(await enter(app)).toBe('a1@2 / a1')
   })
   test(`${name}：两条 id 一样，又都换了新对象，认不出就没有当前行`, async () => {
     const app = await start(kind)
     await app.keyboard.press('f7')
+    await swapped(app)
     await app.keyboard.press('down')
+    expect(lit(app)).toBe('a1@1')
     await app.keyboard.press('f6')
     expect(await enter(app)).toBe('none / none')
   })

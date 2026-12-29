@@ -19,7 +19,7 @@ import type { ComboInput, ComboPlan, ComboSide } from './comboGeometry'
 import { themedRadius } from './controlMetrics'
 import { EmptyState } from './EmptyState'
 import { useEscapeFirst } from './escapeFirst'
-import { FOCUS_OUTLINE } from './motion'
+import { FOCUS_HOST, FOCUS_OUTLINE_PART } from './motion'
 import { DURATION, TRANSITION } from './motionTokens'
 
 export type ComboSeries = {
@@ -459,7 +459,7 @@ export function ComboChart(props: ComboChartProps) {
   const covered = () => tip().mode === 'float' && reading()
   const frame = () => (p().ready ? p().frame : '')
   // 首尾的字可以伸到两侧轴字下面，间距才匀
-  const xLabels = computed(() => (p().ready ? xTicks(names(), p().cx, -p().gutterL, p().w + p().gutterR, rest() === null ? undefined : look() ?? undefined) : []))
+  const xLabels = computed(() => (p().ready ? xTicks(names(), p().cx, -p().gutterL, p().w + p().gutterR, rest() ?? undefined) : []))
 
   const morph = createMorph(() => p().shape, refitCombo)
   const drawIn = createDrawIn()
@@ -646,7 +646,7 @@ export function ComboChart(props: ComboChartProps) {
               />
               <YAxisLabels side="left" top={PAD.top} gutter={() => p().gutterL} ticks={() => p().leftTicks} />
               <YAxisLabels side="right" top={PAD.top} gutter={() => p().gutterR} ticks={() => p().rightTicks} />
-              <XAxisLabels left={() => p().gutterL} top={() => PAD.top + p().h + p().foot + 6} ticks={xLabels} />
+              <XAxisLabels left={() => p().gutterL} top={() => PAD.top + p().h + p().foot + 6} ticks={xLabels} lit={look} />
               <Each of={p().ready ? references() : []} key={(r) => r.key}>
                 {(r, k) => {
                   const tag = () => p().tags[k()]
@@ -679,6 +679,7 @@ export function ComboChart(props: ComboChartProps) {
               <PlotArea
                 testID={id('plot')}
                 style={{ left: p().gutterL, top: PAD.top, width: p().w, height: p().h }}
+                ring={{ top: -PAD.top, bottom: -p().foot }}
                 label={uiText('ui.chart.describe', { label: props.accessibilityLabel, series: joinText(series().map((s) => s.label)) })}
                 value={spoken()}
                 keys={stepKeys}
@@ -712,6 +713,8 @@ export function ComboChart(props: ComboChartProps) {
 function PlotArea(props: {
   testID?: string
   style: { left: number; top: number; width: number; height: number }
+  /** 焦点环往外让开多少：顶上、底下写着数值的那一条也圈进去，环不从数字中间穿过 */
+  ring: { top: number; bottom: number }
   label: string
   value: string
   keys: () => FocusHandlers
@@ -723,7 +726,7 @@ function PlotArea(props: {
   return (
     <View
       testID={props.testID}
-      class={`absolute rounded-(--r-detail-sm) ${FOCUS_OUTLINE}`}
+      class={`absolute ${FOCUS_HOST}`}
       style={props.style}
       accessible
       role="image"
@@ -736,7 +739,9 @@ function PlotArea(props: {
       onMouseLeave={props.onLeave}
       onFocus={keys.onFocus}
       onBlur={keys.onBlur}
-    />
+    >
+      <View class={`absolute inset-x-0 rounded-(--r-detail-sm) ${FOCUS_OUTLINE_PART}`} style={{ ...props.ring, pointerEvents: 'none' }} />
+    </View>
   )
 }
 

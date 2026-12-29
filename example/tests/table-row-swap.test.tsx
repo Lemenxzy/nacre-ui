@@ -1,5 +1,5 @@
 // covers: QueryTable, Tag, Combobox
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 /** 加载态里去点：点会落到表格上、由各交互入口忽略；真窗口与无头的点法差异不是这里要钉的，结果才是 */
 async function tryPress(app: { press: (selector: string) => Promise<void> }, selector: string): Promise<void> {

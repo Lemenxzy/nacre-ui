@@ -1,5 +1,5 @@
 // covers: ChoiceChip
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { checkedOf, openPage } from './gallery'
 import { shot } from 'nacre-ui/testing'
 import theme from 'nacre-ui/theme.json'

@@ -1,5 +1,5 @@
 // 默认系列色：createSeriesColors、chartPalette
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 /** 同一个颜色的几种写法（大小写、带不带不透明的 ff）算一个 */
 const plain = (color: string) => color.toLowerCase().replace(/^(#.{6})ff$/, '$1')

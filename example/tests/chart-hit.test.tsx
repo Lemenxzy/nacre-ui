@@ -1,6 +1,6 @@
 // covers: ComboChart, DonutChart, BarList
 // 图上能点的行：桌面上下至少接住 24，手机 44；上下两行的点击区不重叠，点在交界两侧各归各的
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 for (const [platform, width, hit] of [['macos', 420, 24], ['ios', 390, 44], ['android', 390, 44]] as const) {

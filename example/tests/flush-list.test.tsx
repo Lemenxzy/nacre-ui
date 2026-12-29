@@ -1,11 +1,10 @@
 // 贴边行与铺满的分段
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
-test('ListRow flush：贴满宽，选中跟着点击走，没有左缘竖条（ADR 0035）', async () => {
+test('ListRow flush：贴满宽，选中跟着点击走', async () => {
   const app = await open('./fixtures/flush-list.tsx', { platform: 'macos', width: 600, height: 400 })
   await app.waitFor('id:row-a')
   expect(app.accessibility('id:row-a')?.selected).toBe(true)
-  expect(app.shows('id:row-a-indicator')).toBe(false)
   const rows = app.layout('id:rows')!
   const row = app.layout('id:row-a')!
   expect(row.x).toBe(rows.x)

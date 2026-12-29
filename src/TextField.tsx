@@ -3,7 +3,7 @@ import type { AutoCapitalize, InputRef, JSX, KeyboardType } from 'nsh'
 import { Input } from 'nsh/base'
 import { fieldMemory } from './focusMemory'
 import { charLength } from './format'
-import { FIELD_BOX_BASE_SHAPE, FIELD_HALO, FIELD_HALO_INVALID, FIELD_IDLE_BORDER, FIELD_INPUT_PLACEHOLDER, FIELD_PLACEHOLDER } from './surface'
+import { FIELD_BOX_BASE_SHAPE, FIELD_BOX_FILLED_SHAPE, FIELD_HALO, FIELD_HALO_INVALID, FIELD_IDLE_BORDER, FIELD_INPUT_PLACEHOLDER, FIELD_PLACEHOLDER } from './surface'
 import { FieldDetails, fieldInvalid } from './Field'
 import { warnUnnamed } from './fieldName'
 import { fieldText } from './fieldText'
@@ -72,8 +72,11 @@ export type TextFieldProps = {
   autoCapitalize?: AutoCapitalize
   /** 原生软键盘布局；phone-pad 用于拨号，不负责号码格式化与校验 */
   keyboardType?: KeyboardType
-  /** 单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框 */
-  variant?: 'default' | 'dial'
+  /**
+   * filled：灰底、没有描边，聚焦时描边换成点缀色；用在同屏有另一个输入框、要一眼分开的地方，如 AI 的提问框。手机多行的底和别的多行框一样是卡片，只多聚焦时的描边。
+   * dial：单行大号等宽数字，适合键盘输入与屏上拨号键共用的号码框
+   */
+  variant?: 'default' | 'filled' | 'dial'
   /** 桌面高 24 / 28（默认）/ 32 / 36，字 12 / 13 / 14 / 14；对话框表单用 md */
   size?: 'xs' | 'sm' | 'md' | 'lg'
   /** 框的宽度、外边距等 */
@@ -101,9 +104,9 @@ export type TextFieldProps = {
 }
 
 /**
- * 全应用的输入框（搜索框除外，用 `SearchField`）：框画在外层（1pt `input` 边、field 底、聚焦时点缀色边 + 2pt 20% 光晕），
+ * 全应用的输入框（搜索框除外，用 `SearchField`）：框画在外层（1pt `input` 边、field 底、聚焦时点缀色边；单行再加 2pt 20% 光晕，多行块头大，不加），
  * 输入框本身不画边——NSH 的 Input 只画一边颜色时圆角会丢（见 src/surface.ts 的 FIELD_BOX），焦点环也要包住前后的附加元素。
- * invalid 时边改 destructive，聚焦时外加 2pt 65% 红色光晕。
+ * invalid 时边改 destructive，聚焦时单行、多行都外加 2pt 65% 红色光晕。
  */
 export function TextField(props: TextFieldProps) {
   const block = usePressBlock(() => props.disabled === true)
@@ -138,11 +141,11 @@ export function TextField(props: TextFieldProps) {
   const hasFooter = () => multiline() && (footer() !== undefined || counted())
   // 多行编辑区的基准留白与单行框不同。高度增量平分到上下，触控卡片上方多留 2pt。
   const multilinePadding = () => controlHeight(size(), TOUCH ? 20 : big() ? 16 : 12) / 2
-  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录），出错仍描红边。
+  // 手机多行是卡片：无边、无焦点环（光标即焦点，同 iOS 备忘录；filled 除外，见 edge），出错仍描红边。
   // 放在卡片色的面上（Card、卡片色的面板）时卡片和底同色、框看不见：退成和单行框一样的浅灰实底与 field-inset 内边距
   const onCard = CardSurface() || TouchSheetSurface()
+  const filled = () => props.variant === 'filled'
   const card = () => TOUCH && multiline() && !onCard
-  const touchFill = () => TOUCH && multiline() && onCard
   // 只读：没有描边和填写底，占位换成「未填写」。键盘走到时仍换点缀色描边，焦点看得见
   const bare = () => props.readOnly === true && !props.disabled
   const placeholder = () => (props.readOnly ? uiText('ui.field.not_filled') : props.placeholder)
@@ -153,14 +156,16 @@ export function TextField(props: TextFieldProps) {
     textClass: text,
     visible: () => count() === 0 && !focused(),
     testID: () => props.testID,
-    onPress: () => (props.disabled ? undefined : () => inputNode?.focus()),
   })
-  const surface = () => bare() ? `border ${TRANSITION.color}` : card() ? `border bg-card ${TRANSITION.color}` : FIELD_BOX_BASE_SHAPE
-  /** 描边与光晕：出错优先，其次只读。手机多行卡片可以改时光标就是焦点，不另外画 */
+  const surface = () => bare() ? `border ${TRANSITION.color}` : card() ? `border bg-card ${TRANSITION.color}` : filled() ? FIELD_BOX_FILLED_SHAPE : FIELD_BOX_BASE_SHAPE
+  /**
+   * 描边与光晕：出错优先，其次只读。多行聚焦只换描边，不加光晕（组件标准 3F）。
+   * 手机多行卡片可以改时光标就是焦点，不另外画；灰底那种（filled）同屏还有一个输入框，要看得出焦点在哪个，照画
+   */
   const edge = () => {
-    const idle = invalid() ? 'border-destructive' : bare() ? 'border-transparent' : FIELD_IDLE_BORDER
-    if (props.disabled || (card() && !bare())) return idle
-    return invalid() ? `${idle} ${FIELD_HALO_INVALID}` : `${idle} focus-within:border-ring ${FIELD_HALO}`
+    const idle = invalid() ? 'border-destructive' : bare() || filled() ? 'border-transparent' : FIELD_IDLE_BORDER
+    if (props.disabled || (card() && !bare() && !filled())) return idle
+    return invalid() ? `${idle} ${FIELD_HALO_INVALID}` : `${idle} focus-within:border-ring ${multiline() ? '' : FIELD_HALO}`
   }
   // 手机多行的受控值超出上限（外部回填的长文本）：计数变红，提示要删；桌面计数配色不变
   const over = () => TOUCH && multiline() && props.maxLength !== undefined && count() > props.maxLength
@@ -169,9 +174,9 @@ export function TextField(props: TextFieldProps) {
   )
   // iOS 真机上多行 Input 的原生占位不显示（FINDINGS 118）：手机多行不传 placeholder，空值时自己叠一行灰字，不接点按
   const drawnPlaceholder = () => TOUCH && multiline() && !!placeholder()
-  // 手机多行、桌面单行各包一层（由端与 multiline 定，建时判断一次）：输入框只建一个，占位、看全文的那一层叠在它上面
+  // 手机多行、桌面单行各包一层（由端与 multiline 定，建时判断一次）：输入框只建一个；手机的占位叠在它上面，桌面的提示挂在这一层
   const inputArea = () => (fitted ? (
-    <View class="flex-1 min-w-0 self-stretch flex-row items-center" onLayout={fit.onLayout}>
+    <View class="flex-1 min-w-0 self-stretch flex-row items-center" onLayout={fit.onLayout} tooltip={fit.tooltip()} accessible={false}>
       {input()}
       {fit.layers()}
     </View>
@@ -235,7 +240,7 @@ export function TextField(props: TextFieldProps) {
       }}
       onContentSizeChange={(e) => props.onContentSizeChange?.(e)}
       // 占位走 token（原生占位色是另一个灰），深浅跟着框的底走
-      class={`text-foreground ${FIELD_INPUT_PLACEHOLDER} ${text()}`}
+      class={`text-foreground ${filled() ? 'placeholder:text-muted-foreground' : FIELD_INPUT_PLACEHOLDER} ${text()}`}
       classList={{ 'flex-1 min-w-0': !multiline() || trailing() !== undefined, 'self-stretch': TOUCH && !multiline() }}
       style={multiline() ? { height: props.height ?? (props.rows ?? (TOUCH ? 5 : 3)) * (TOUCH ? 24 : 20) } : undefined}
       // 禁用：不可编辑、退出 Tab 序列（nsh #3038 起禁用的 Input 不再停 Tab、不画焦点环）

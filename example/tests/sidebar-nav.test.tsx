@@ -1,5 +1,5 @@
 // 侧栏的方向键（SidebarItem arrowActivates / navGroup）与收起后的角标；组件覆盖登记在 sidebar-account.test.tsx
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('侧栏 ↑↓：点过一项后方向键按显示顺序切页，Home / End 到首尾，到头停住', async () => {

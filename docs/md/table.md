@@ -132,7 +132,7 @@ export function TableComplete() {
 
 ### 行操作与批量操作
 
-rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」；只多出一个时不收，全部直接显示（只有一项的菜单不省地方）；各行操作个数不同时给 actionsOverflow="strict"，多出一个也收，行尾个数一致。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。操作在跑时按钮原地转圈、不重复触发，行宽不变。读屏名带上这一行是谁：默认取打头那一列的文字，要换就给 rowLabel。
+rowActions 定义逐行操作，inlineActions 决定直接显示几个，其余收进「更多」；只多出一个时不收，全部直接显示（只有一项的菜单不省地方）；各行操作个数不同时给 actionsOverflow="strict"，多出一个也收，行尾个数一致。selection 给可勾选的行添加勾选框，选中后批量栏的操作只收到已勾选的记录。删除这类操作给 destructive：行尾和批量栏的按钮是浅红底红字，悬停加一圈红边；「更多」和右键菜单里的项是红字。操作在跑时按钮原地转圈、不重复触发，行宽不变。读屏名带上这一行是谁：默认取打头那一列的文字，要换就给 rowLabel。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -164,6 +164,7 @@ export function TableRowActions() {
   const last = signal('')
   const data = rows().slice(0, 5)
   const assign = '分配'
+  const remove = '删除'
   return (
     <View class="gap-2">
       <View class="rounded-xl border border-border overflow-hidden">
@@ -177,7 +178,15 @@ export function TableRowActions() {
             { key: 'assign', label: assign, run: () => last.set(`${assign} ${row.id}`) },
           ]}
           inlineActions={1}
-          selection={{ actions: (selected) => [{ key: 'assign', label: assign, run: () => last.set(`${assign} ${selected.map((row) => row.id).join(', ')}`) }] }}
+          selection={{
+            actions: (selected) => {
+              const ids = selected.map((row) => row.id).join(', ')
+              return [
+                { key: 'assign', label: assign, run: () => last.set(`${assign} ${ids}`) },
+                { key: 'delete', label: remove, destructive: true, run: () => last.set(`${remove} ${ids}`) },
+              ]
+            },
+          }}
           testID="doc-table-actions"
         />
       </View>

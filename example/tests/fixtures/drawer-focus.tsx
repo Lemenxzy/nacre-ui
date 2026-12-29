@@ -1,4 +1,4 @@
-import { Text, View, mount, signal } from 'nsh'
+import { Text, View, host, mount, signal } from 'nsh'
 import type { InputRef, ViewRef } from 'nsh'
 import { Button, Drawer, DrawerHeader, Presence, TextField } from 'nacre-ui'
 
@@ -11,6 +11,8 @@ const inner = signal('')
 const outer = signal('')
 let trigger: ViewRef | undefined
 let outside: InputRef | undefined
+// 不动鼠标就撤掉把手：点按钮的话，焦点先被带走
+host.on('fixed', () => resizable.set(false))
 
 mount(() => (
   <View class="flex-1 bg-background">

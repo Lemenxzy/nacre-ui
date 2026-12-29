@@ -1,5 +1,5 @@
 // covers: ToastHost, ToastLayer
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App, OpenOptions } from 'nsh/test'
 import { openPage } from './gallery'
 

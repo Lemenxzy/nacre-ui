@@ -1,6 +1,6 @@
 // covers: Combobox, ComboboxPopover
 // 组件标准 9.14：等结果时，上一次搜索的行选不中，「重试」也按不动。晚到的旧结果由调用方丢，不在这里测
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const start = async () => {

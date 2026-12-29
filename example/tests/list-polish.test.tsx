@@ -1,5 +1,5 @@
 // 列表三件套的边界情况（fixtures/list-polish.tsx）：长标题与无时间、SectionList 各种选中模式下的命中色、条件头像
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openFixture = (platform: 'macos' | 'ios' = 'macos') =>
   open('./fixtures/list-polish.tsx', { platform, colorScheme: 'light', ...(platform === 'macos' ? { width: 900, height: 620 } : {}) })

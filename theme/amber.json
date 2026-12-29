@@ -120,12 +120,10 @@
       "control-border": "#8a8a8a",
       "cutout": "#f4f4f4",
       "destructive-solid-foreground": "#ffffff",
-      "disclosure": "rgba(61,61,61,0.3)",
       "field": "#fafafa",
       "fill-strong": "#e5e5e5",
       "fill-subtle": "rgba(10,10,10,0.05)",
       "filter-chip-active-border": "#d5d5d5",
-      "grouped": "#f2f2f2",
       "hover-tint": "rgba(0,0,0,0.04)",
       "media-backdrop": "#000000",
       "media-foreground": "rgba(255,255,255,0.92)",
@@ -162,7 +160,10 @@
       "tooltip": "#383838",
       "tooltip-foreground": "#fafafa",
       "touch-press": "rgba(14,14,14,0.05)",
+      "primary-solid-hover": "#92400e",
       "destructive-text": "#a52b3a",
+      "grouped": "#f2f2f2",
+      "disclosure": "#6a6a6a",
       "success": "#38c04e",
       "success-strong": "#00875a",
       "success-text": "#004f3b",
@@ -194,7 +195,9 @@
       "author-4": "#45509a",
       "author-5": "#7c3b77",
       "destructive-solid": "#db3035",
-      "destructive-hover": "#cd1d29"
+      "destructive-hover": "#cd1d29",
+      "chat-surface": "#fffefc",
+      "rating-star": "#ac7600"
     },
     "dark": {
       "background": "#181716",
@@ -261,12 +264,10 @@
       "control-border": "#7d7d7d",
       "cutout": "#1b1b1b",
       "destructive-solid-foreground": "#ffffff",
-      "disclosure": "rgba(236,236,236,0.3)",
       "field": "#1c1c1c",
       "fill-strong": "#323232",
       "fill-subtle": "rgba(250,250,250,0.08)",
       "filter-chip-active-border": "#383838",
-      "grouped": "#171717",
       "hover-tint": "rgba(255,255,255,0.06)",
       "media-backdrop": "#000000",
       "media-foreground": "rgba(255,255,255,0.92)",
@@ -303,7 +304,10 @@
       "tooltip": "#373737",
       "tooltip-foreground": "#f4f4f4",
       "touch-press": "rgba(255,255,255,0.1)",
+      "primary-solid-hover": "#a74700",
       "destructive-text": "#ff9b9b",
+      "grouped": "#171717",
+      "disclosure": "#999999",
       "success": "#38c04e",
       "success-strong": "#00bc7d",
       "success-text": "#21c586",
@@ -335,7 +339,9 @@
       "author-4": "#b0bfff",
       "author-5": "#eaade3",
       "destructive-solid": "#e02a4f",
-      "destructive-hover": "#ff4e6a"
+      "destructive-hover": "#ff4e6a",
+      "chat-surface": "#181716",
+      "rating-star": "#efb746"
     }
   }
 }

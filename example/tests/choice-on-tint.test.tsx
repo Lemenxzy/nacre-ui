@@ -1,5 +1,5 @@
 // covers: CheckMark, ListRow, TreeEditor
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { over, ratio, rgba } from './contrast'
 
 // 打开着的行、当前的行底深一档，平常那档边线压在上面只有 2.5 到 2.9，看不出这里有个能勾的框（组件标准 4.2）

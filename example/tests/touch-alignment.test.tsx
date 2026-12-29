@@ -1,5 +1,5 @@
 // covers: DisclosureContent
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 // 手机端对齐与层级（fixtures/touch-align.tsx）：模拟卡内容左缘 x=32、右缘 x=358。

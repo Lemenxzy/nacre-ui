@@ -1,5 +1,5 @@
 // covers: ComboChart
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('文字淡到一半又换回原样：要淡回来，不能一直看不见', async () => {
   const app = await open('./fixtures/chart-swap.tsx', { platform: 'macos', width: 400, height: 300 })

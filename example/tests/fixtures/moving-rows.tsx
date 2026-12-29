@@ -1,8 +1,8 @@
 import { Text, View, keymap, mount, signal } from 'nsh'
-import { QueryTable, SectionList, TextField, createTableState } from 'nacre-ui'
+import { Dialog, QueryTable, SectionList, TextField, createTableState } from 'nacre-ui'
 
 type Row = { id: string; n?: number }
-/** 上面一个列表、下面一张表，各有各的数据和当前行。F 键模拟后台刷新，不挪焦点 */
+/** 上面一个列表、下面一张表，各有各的数据和当前行。F 键模拟后台刷新，不挪焦点；F11 切换表格在不在等请求；F12 弹出盖住整页的对话框 */
 const refresh = {
   // 上面来了一条新的
   f1: (old: Row[]) => [{ id: 'new' }, ...old],
@@ -26,32 +26,43 @@ const kind = signal<'list' | 'table'>('list')
 const scope = signal<'page' | 'focus'>('page')
 const rows = signal(start())
 const opened = signal('none')
+/** 前后打开过的，一次一个 */
+const openings = signal<string[]>([])
+const loading = signal(false)
+const dialog = signal(false)
 /** 焦点在不在旁边那个输入框里 */
 const away = signal('不在')
 const state = createTableState()
 const name = (row: Row) => `${row.id}${row.n ?? ''}`
-const open = (row: Row) => opened.set(name(row))
+const open = (row: Row) => {
+  opened.set(name(row))
+  openings.set([...openings(), name(row)])
+}
 
 mount(() => {
   keymap.bind({
     f9: () => { kind.set('table'); rows.set(start()); state.active.set(null) },
     f10: () => scope.set('focus'),
+    f11: () => loading.set(!loading()),
+    f12: () => dialog.set(true),
     ...Object.fromEntries(Object.entries(refresh).map(([key, change]) => [key, () => rows.set(change(rows()))])),
   }, { when: 'always' })
   return (
     <View class="flex-1 bg-background p-4 gap-2">
       <Text testID="names" accessibilityLabel={rows().map(name).join(' ')}>{rows().map(name).join(' ')}</Text>
       <Text testID="opened" accessibilityLabel={opened()}>{opened()}</Text>
+      <Text testID="openings" accessibilityLabel={openings().join(' ')}>{openings().join(' ')}</Text>
       <TextField testID="elsewhere" accessibilityLabel={away()} value="" onChange={() => {}} onFocus={() => away.set('在')} onBlur={() => away.set('不在')} />
       <View class="h-60">
         <If when={kind() === 'list'} else={
-          <QueryTable testID="table" state={state} rows={rows()} rowKey={(row: Row) => row.id} arrowKeys={scope()}
+          <QueryTable testID="table" state={state} rows={rows()} loading={loading()} rowKey={(row: Row) => row.id} arrowKeys={scope()}
             columns={[{ key: 'id', title: '名字', width: 200, render: (row: Row) => <Text>{`cell ${name(row)}`}</Text> }]} onOpen={open} />
         }>
           <SectionList testID="list" active={state.active} items={rows()} rowHeight={36} keyScope={scope()} onOpen={open}
             renderRow={(row) => ({ accessibilityLabel: name(row), content: <Text>{`row ${name(row)}`}</Text> })} />
         </If>
       </View>
+      <Dialog open={dialog()} title="盖住整页" testID="cover" onClose={() => dialog.set(false)}><Text>先看这个</Text></Dialog>
     </View>
   )
 })

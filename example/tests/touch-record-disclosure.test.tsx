@@ -1,6 +1,6 @@
 // covers: RecordDisclosure
 // 手机上主行放不下时只截最后一段：时间、类型完整，渠道名截断（各段等比收会成「12-09…·呼…」）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('手机 RecordDisclosure：主行放不下时时间、类型保持完整，只截最后一段', async () => {
   const app = await open('./fixtures/touch-record.tsx', { platform: 'ios', width: 320, height: 480, colorScheme: 'light' })

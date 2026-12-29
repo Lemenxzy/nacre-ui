@@ -1,7 +1,7 @@
 // covers: ComboChart, DonutChart, Sparkline
 // 图放在对话框、抽屉、气泡里，正读着数时按 Esc：第一下收起读数，第二下才关外面那层。
 // 环形图和迷你线的按键在普通无头里不派发，它们的用例在那里直接返回；真正查到要带 `--target macos`（加不加 `--headless` 都行）或 `--target web`
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

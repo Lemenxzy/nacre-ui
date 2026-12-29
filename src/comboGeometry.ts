@@ -155,6 +155,23 @@ export function planCombo(input: ComboInput) {
   const fullW = widthOf(input.stacked ? 1 : Math.max(1, bars.length))
   /** 堆叠：正的从 0 往上叠、负的往下叠，各叠到多少；合计是两头相抵后的数 */
   const piles = { up: new Array<number>(count).fill(0), down: new Array<number>(count).fill(0) }
+  /**
+   * 一摞从 0 往外的每条分界。两头照实画，才对得上刻度；中间的落在整数上，1 的缝在 1 倍屏上才是清楚的一条。
+   * 旁边有一段矮得缝都要变细时照实画，取整会把它舍没了
+   */
+  const cutsOf = (i: number, sign: 1 | -1) => {
+    const cuts = [zero]
+    let sum = 0
+    for (const s of bars) {
+      const v = s.visible ? s.values[i] ?? 0 : 0
+      if (v * sign > 0) cuts.push(clampY(y(s.axis)(sum += v)))
+    }
+    const tall = (k: number) => Math.abs(cuts[k] - cuts[k - 1]) >= BAR.seam * 6 + 1
+    return cuts.map((cut, k) => (k > 0 && k < cuts.length - 1 && tall(k) && tall(k + 1) ? Math.round(cut) : cut))
+  }
+  const cuts = input.stacked ? Array.from({ length: count }, (_, i) => ({ up: cutsOf(i, 1), down: cutsOf(i, -1) })) : []
+  /** 每一摞已经叠了几段 */
+  const stackedSoFar = { up: new Array<number>(count).fill(0), down: new Array<number>(count).fill(0) }
   let column = 0
   const barRects: { key: string; i: number; rect: Rect }[] = []
   for (const s of bars) {
@@ -163,14 +180,16 @@ export function planCombo(input: ComboInput) {
       let rect: Rect
       if (input.stacked) {
         const own = s.values[i] ?? 0
-        const pile = own < 0 ? piles.down : piles.up
+        const side = own < 0 ? 'down' : 'up'
         const v = s.visible ? own : 0
-        const near = clampY(y(s.axis)(pile[i]))
-        const far = clampY(y(s.axis)(pile[i] + v))
+        const at = stackedSoFar[side][i]
+        const near = cuts[i][side][at]
+        const far = v === 0 ? near : cuts[i][side][at + 1]
         // 段很矮时缝跟着变细，不然几十段叠起来只看得见缝。缝留在靠 0 的那头，一摞的外沿才对得上刻度
-        const seam = pile[i] !== 0 && v !== 0 ? Math.min(BAR.seam, Math.abs(near - far) / 6) : 0
+        const seam = at > 0 && v !== 0 ? Math.min(BAR.seam, Math.abs(near - far) / 6) : 0
         rect = { x: x0, y: own < 0 ? near + seam : far, w: barW, h: Math.max(0, Math.abs(near - far) - seam) }
-        pile[i] += v
+        piles[side][i] += v
+        if (v !== 0) stackedSoFar[side][i]++
       } else {
         // 关掉的系列收成零宽，旁边的柱顺势补上
         const end = clampY(y(s.axis)(s.values[i] ?? 0))

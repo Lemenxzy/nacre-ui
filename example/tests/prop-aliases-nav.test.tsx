@@ -1,6 +1,6 @@
 // covers: Dock, DockIconTab, Sidebar, SidebarGroup, SidebarItem, SidebarAccount, SidebarStatusEntry, GrowMenuTrigger, GrowMenuFooter, Tabs, TabPanel, TouchAction
 // 导航这一组按组件标准改名的属性：弃用的旧名仍然有效，和新名同时给时听新名的
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openFixture = async () => {
   const app = await open('./fixtures/prop-aliases-nav.tsx', { platform: 'macos', width: 1580, height: 760 })

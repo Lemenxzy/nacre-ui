@@ -1,5 +1,5 @@
 // 截断的字悬停看得到全文（组件标准 6.6）。无头排版不截断（FINDINGS 153），只在真窗口里测：nsh test <文件> --target macos --headless
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type App = Awaited<ReturnType<typeof open>>
 const flat = (text: string) => text.replace(/\s/g, '')

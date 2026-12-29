@@ -8,6 +8,74 @@ export const doc: GuideDoc = {
   summary: '每个版本改了什么，升级时要改哪里。',
   markdown: `版本号写在 \`nsh.json\`，每个版本在仓库里有同名 tag（如 \`v0.3.0\`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 \`exports.json\`。
 
+## 0.5.27（2026-12-29）
+
+批量栏标得出危险操作，表头和单元格一样大，输入框多一种灰底外观。列表行能拖动排序。手机的分组行收紧了一点，行尾的箭头看得更清楚。代码不用改。
+
+### 新增
+
+- 颜色 \`chat-surface\`（消息区的底，和 \`background\` 同色）、\`rating-star\`（满意度点亮的星）、\`primary-solid-hover\`（\`primary-solid\` 的悬停底，给自己画实心主色块的页面用，组件库里的按钮不用它）。
+- \`TextField\` 的 \`variant\` 新增 \`filled\`：灰底、没有描边，聚焦时描边换成点缀色，占位字深一档。同屏有两个输入框、要一眼分开时用，如 AI 的提问框和发给客户的输入框。底色和 \`SearchField\` 的 \`filled\` 相同。手机多行的底和别的多行框一样是卡片，聚焦时多一道描边。
+- 图标 \`shield\`：标出敏感、受保护的内容。没有权限、已锁定仍用 \`lock\`。
+- 图标 \`book\` 和 \`book-filled\`：知识库、文档集这类入口，当前页用实心版，图标栏的 20 号有专用图形。单篇文件仍用 \`file\`。
+- 列表行能拖动排序：\`createRowReorder\` 管拖动、落点和自动滚动，\`ReorderHandle\` 是行上的抓手，\`ReorderArea\` 包在滚动容器外面画落点线和跟手小卡。\`SectionList\` 直接给 \`reorder\`，其他列表把抓手放进 \`ListRow\` 新增的 \`handle\`。松手只报 \`onMove(from, to)\`，换位和保存由调用方做。松手时按列表当时的位置判，在列表外松手不报；从按下到松手，列表有增减、换了顺序或换成另一条，也不报。抓手能按住的范围是 24 × 24，只有鼠标能用，另给键盘和读屏能用的「上移」「下移」。仅桌面和网页，手机上不出抓手。
+- 图标 \`grip\`：六个点，排序抓手用。
+
+### 调整
+
+- \`SelectionBar\` 和 \`QueryTable\` 的批量操作给了 \`destructive\` 时是红字，和行尾按钮一样。以前只有行尾按钮、菜单和确认钮会变红。
+- 行尾按钮和批量操作的红字（\`Button\` 的 \`ghost\` 加 \`tone="destructive"\`），停上去、按下和确认气泡开着时，红底不再加深，改成加一圈 1pt 的红边。行自己变深以后红字也看得清：六套皮肤、深浅两色里，对比最低从 3.65 提到 4.54。按钮大小不变，别的外观的红字不变。
+- \`QueryTable\` 桌面的列名从 12 号改成和单元格同一档：默认 13，紧凑仍是 12。列宽按 12 号字卡得很紧的列，列名可能截断，要放宽几个点。手机不变。
+- 多行的 \`TextField\` 聚焦时只换描边，外面不再加一圈淡色。单行不变，填错了的仍有红圈。
+- 只读的灰底标签（\`Tag\` 的 \`soft\` 加 \`neutral\`）底色从 \`secondary\` 换成半透明的 \`fill-subtle\`，压在悬停、打开着的行和卡片上都看得出。六套皮肤、深浅两色里，和底的色差最低从 0.002 提到 0.034，标准要 0.025。平常的样子浅色稍深、深色稍淡，尺寸不变。能点的灰底标签不变：它的悬停、按下是一档比一档深的实色。
+- 手机的 \`TouchRow\`、\`TouchValueRow\` 最少高从 52 改成 48，十行的一组矮 40。行间的线从文字画到卡片右边，不再缩进。
+- 手机行尾的箭头换成图标库的 \`chevron-right\`，颜色从 30% 的灰换成 \`text-tertiary\`，对卡片底从 1.7 到 2.5:1 提到 4.5:1 以上。颜色 \`disclosure\` 的名字还在，和 \`text-tertiary\` 同色。
+- 手机分组页面的底 \`grouped\` 和桌面的 \`plane\` 同色，浅色不再单独用 \`#f2f2f7\`。
+
+### 修复
+
+- \`TouchPageSheet\` 的推入页没给 \`back\`、或名字留空时，安卓的返回钮读「返回」，原来没有名字。没给 \`onPop\` 时不出返回钮，原来按了没反应；右滑和系统返回留在这一页，不退页，也不关弹层。
+- \`TouchPageSheet\` 的 \`dismissible\` 是 \`false\` 时，iOS 的系统返回（如读屏的返回手势）不再关掉弹层。
+- \`QueryTable\` 换数据时要分几帧换行，这几帧里按的 ↑↓、翻页、Home、End 和回车不再丢，换完照次序补上。回车只在停着的还是按键时那一条才打开，换成别的行就不打开。等请求时按的键照旧不理。
+
+## 0.5.26（2026-12-29）
+
+滑条能在轨道上标出几处位置，按一下跳过去；图标页签栏放不下时，能把多出来的收进「更多」。代码不用改。
+
+### 新增
+
+- \`Slider\` 新增 \`marks\` 和 \`onMarkPress\`：在轨道上标出几处位置（录音里命中的问题），按一下跳过去，标记再密也不挡拖动。指针停在标记旁、手指按住标记时，它变深，上方写着是什么，松手才跳。滑条聚焦时按 ⌥← / ⌥→ 跳到上一个、下一个标记，和按标记一样。给了 \`onMarkPress\`，按标记就不再调用 \`onChangeEnd\`。中性、警示、出错除了颜色不同，高度也不同。类型 \`SliderMark\` 一并导出。
+- \`DockTabs\` 新增 \`more\`：放不下的条目整个收进末尾的「更多」，不切一半；当前条目一直露着。收起来的有提示时，点亮在「更多」上，菜单里写明是哪个。菜单里的行能拖回页签栏，也能用键盘「移到最前」。不给时照旧横向滚动。类型 \`DockTabsMore\` 一并导出。
+- \`DockTabs\` 新增 \`handle\`：创建时交出 \`focus()\`，把焦点放到当前条目的页签上。用快捷键跳到这一栏时用。类型 \`DockTabsHandle\` 一并导出。
+
+## 0.5.25（2026-12-29）
+
+键盘和焦点修了一批，图例、横条这类一组能点的行现在只占一次 Tab。代码不用改；测试里连按 Tab 走到第几行、按角色找对话框的，要跟着改。
+
+### 升级时要改
+
+- 图例、给了 \`onOpen\` 的横条、顶替图例的读数表，一组在 Tab 顺序里只占一站，组里用方向键走，Home、End 到头尾。原来每一行都停。测试里连按几下 Tab 走到某一行的，改成按方向键。
+- \`Dialog\` 的对话框角色只报一次，报在模态层上，标识是 \`<testID>-layer\`。\`<testID>\` 那张卡片还接焦点、还有名字，不再说自己也是对话框。
+- 占位字放不下时，输入框上面不再另盖一层，\`<testID>-placeholder-tip\` 没有了。要验占位看不看得全，悬停后找提示里的全文。
+
+### 新增
+
+- \`ComposerFrame\` 的占位字放不下时出省略号，悬停看全文，和其他输入框一样。
+- \`Tag\` 新增 \`returnFocus\`、\`viewRef\`。删一枚要等接口的，标签没了那一刻焦点交给 \`returnFocus\`；先弹确认框、删完框才关的，写在 \`confirmDialog\` 的 \`returnFocus\` 上。一组删完了，用 \`viewRef\` 把焦点交给「添加」那一枚。
+- \`ChoiceList\` 没写 \`invalid\` 时跟着外面的 \`Field\`：有 \`error\` 就红整块的外框。里面的搜索框不红，读屏也不念「无效」。
+
+### 修复
+
+- 命令面板开着时，Tab 不再走到背后的页面。方向键走到最后一行，下面照样留 8，不贴着底栏。
+- 抽屉点空白处收起后，焦点回到打开它的按钮（窗口的根要有 \`OverlayScope\`）；停在左缘改宽的地方按 Esc 收起，也回得去。
+- \`Drawer\`、\`FloatingLayer\`、\`GrowMenu\`、\`Popover\` 按 Esc 收起后，动画没放完就在外面的按钮、输入框上按的回车、空格不再被吞掉，\`GrowMenu\` 点外面收起的也一样。按回车、点里面的按钮收起的，和 ⌘⏎，照旧到收完才算。
+- \`Drawer\`、\`FloatingLayer\`、\`Popover\` 收起的途中焦点还在里面时（右键点外面收起，或者又按 Tab 走了回去），里面的按钮不再响应。左键点外面收起的 \`FloatingLayer\`、\`Popover\` 还不行：没收完就按回车、空格，仍会按到里面的按钮。
+- \`TextField\`、\`SearchField\` 的占位字被截断时，右键照常弹出粘贴菜单。截得也更准：能放下的字都留着，「が」、键帽和一家人的表情这类组合字不会被拆开。
+- \`SelectMenu\` 只按选项的名字搜。原来搜「错误」会搜出标了错的选项，搜得到不能选的原因。
+- \`ComboChart\` 指着的那一格只换颜色，不加粗，横轴上旁边的字不再跟着消失。焦点环把图上沿、下沿的数值一起圈进去。堆叠柱之间的缝落在整数上，1 倍屏上不再发虚。
+- \`CheckBox\` 半选的那一横是 8 × 2 的实心条，1 倍屏上看得清。
+- \`AvatarCropper\` 窄到两列放不下时，预览排到裁剪区下面，不再挤出对话框。
+
 ## 0.5.24（2026-12-28）
 
 组合图能指定停在哪一格、读数放哪里，横条的目标线可以只标数值。代码不用改；测试里按英文图例或读屏文字找图表的，要跟着看一下。
@@ -694,6 +762,74 @@ export const doc: GuideDoc = {
     title: 'Changelog',
     summary: 'What changed in each version and what to change when upgrading.',
     markdown: `Each version has a tag of the same name in the repository (for example \`v0.3.0\`); the version is in \`nsh.json\`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see \`exports.json\`.
+
+## 0.5.27 (2026-12-29)
+
+The selection bar marks destructive actions, table headers match the size of the cells, and TextField gains a gray fill. List rows can be dragged to reorder. Grouped rows on phones are a little tighter, and the arrow at the end of a row is easier to see. No code changes are needed.
+
+### Added
+
+- Colors \`chat-surface\` (behind the message list, the same as \`background\`), \`rating-star\` (a lit satisfaction star) and \`primary-solid-hover\` (hover fill for \`primary-solid\`, for pages that draw their own solid brand blocks; the library’s buttons do not use it).
+- \`TextField\` gains \`variant="filled"\`: a gray fill with no border until it is focused, when the border takes the accent color, and a darker placeholder. Use it when two inputs share a screen and must read apart, such as a question for AI next to a message to a customer. The fill is the one \`SearchField\` uses for \`filled\`. On phones a multiline field keeps the card fill of other multiline fields and gains a border while focused.
+- Icon \`shield\`: marks sensitive or protected content. Keep \`lock\` for no access and for locked items.
+- Icons \`book\` and \`book-filled\`: for entries such as a knowledge base or a set of documents. Use the filled one for the current page; the icon rail has its own drawing at 20. Keep \`file\` for a single file.
+- List rows can be dragged to reorder: \`createRowReorder\` handles the drag, the drop position and auto-scrolling, \`ReorderHandle\` is the handle on a row, and \`ReorderArea\` wraps the scroll container to draw the drop line and the card that follows the pointer. \`SectionList\` takes \`reorder\` directly; other lists put the handle in the new \`handle\` prop of \`ListRow\`. On drop it only calls \`onMove(from, to)\`; the caller reorders and saves. The drop is judged against where the list is at that moment, and releasing outside it calls nothing; neither does a drag during which, from press to release, rows were added, removed, reordered or replaced. The area you can grab is 24 × 24 and works with a mouse only, so also provide Move up and Move down for keyboards and screen readers. Desktop and web only, phones show no handle.
+- Icon \`grip\`: six dots, for the reorder handle.
+
+### Changed
+
+- Batch actions in \`SelectionBar\` and \`QueryTable\` marked \`destructive\` have red text, like the buttons at the end of a row. Before, only row buttons, menus and the confirm button turned red.
+- Red buttons at the end of a row and in batch actions (\`Button\` with \`ghost\` and \`tone="destructive"\`) no longer darken their fill on hover, on press or while their confirmation is open. They gain a 1pt red border instead, so the text stays readable when the row itself darkens: across six skins in light and dark, the lowest contrast goes from 3.65 to 4.54. The size is the same, and red text in other variants is unchanged.
+- Column names in \`QueryTable\` on desktop go from 12 to the size of the cells: 13 by default, still 12 when compact. A column sized tightly for 12 may now cut its name off; give it a few more points. Phones are unchanged.
+- A focused multiline \`TextField\` only changes its border, without the soft ring around it. Single-line fields are unchanged, and an invalid field keeps its red ring.
+- Read-only gray tags (\`Tag\` with \`soft\` and \`neutral\`) are filled with the translucent \`fill-subtle\` instead of \`secondary\`, so they show on hovered rows, open rows and cards. Across six skins in light and dark, the smallest color difference from the ground goes from 0.002 to 0.034; the standard asks for 0.025. At rest they are slightly darker in light mode and slightly fainter in dark mode, at the same size. Pressable gray tags keep their solid fill, because hover and press each go a step darker.
+- \`TouchRow\` and \`TouchValueRow\` on phones are at least 48 tall instead of 52, so a group of ten is 40 shorter. The line between rows runs from the text to the right edge of the card instead of stopping short.
+- The arrow at the end of a row on phones is now \`chevron-right\` from the icon set, in \`text-tertiary\` instead of a 30% gray. Its contrast on the card goes from between 1.7 and 2.5:1 to over 4.5:1. The color name \`disclosure\` stays and equals \`text-tertiary\`.
+- \`grouped\`, the page color behind grouped rows on phones, now equals \`plane\` on desktop. Light mode no longer uses its own \`#f2f2f7\`.
+
+### Fixed
+
+- When a pushed page in \`TouchPageSheet\` has no \`back\`, or a blank name, the back button on Android reads “Back”; it used to have no name. Without \`onPop\` there is no back button, which used to do nothing when pressed; swiping right and the system back stay on that page, without popping it or closing the sheet.
+- With \`dismissible\` set to \`false\`, \`TouchPageSheet\` on iOS is no longer closed by the system back, such as the screen reader’s back gesture.
+- While \`QueryTable\` swaps rows over a few frames, ↑↓, page keys, Home, End and Enter are no longer lost: they replay in order once the swap is done. Enter opens a row only if it is still the one you were on when you pressed. Keys pressed while a request is pending are still ignored.
+
+## 0.5.26 (2026-12-29)
+
+Sliders can point out places on the track, and pressing one jumps there. When an icon tab bar runs out of room, the extra tabs can go into More. No code changes needed.
+
+### Added
+
+- \`Slider\` takes \`marks\` and \`onMarkPress\`: points out places on the track, such as issues found in a recording. Pressing one jumps there, and dragging still works however many there are. Point near a mark, or hold a finger on it, and it darkens, with its label above it; the jump happens on release. With the slider focused, ⌥← / ⌥→ go to the previous / next mark, the same as pressing it. With \`onMarkPress\`, pressing a mark no longer calls \`onChangeEnd\`. Neutral, warning and error marks differ in height as well as color. The type \`SliderMark\` is exported too.
+- \`DockTabs\` takes \`more\`: entries that do not fit move whole into More at the end, none cut in half, and the current entry always shows. When a hidden one has a badge, the dot is on More and the menu says which. Menu rows drag back onto the tab bar, or use Move to front from the keyboard. Without it the bar scrolls sideways as before. The type \`DockTabsMore\` is exported too.
+- \`DockTabs\` takes \`handle\`: called once on creation with \`focus()\`, which moves focus to the current entry's tab. Use it when a shortcut jumps to this bar. The type \`DockTabsHandle\` is exported too.
+
+## 0.5.25 (2026-12-29)
+
+A round of keyboard and focus fixes. A group of rows you can press, such as a legend or a bar list, is now a single Tab stop. No code changes needed; tests that press Tab several times to reach a row, or that find a dialog by its role, need changing.
+
+### Changes required when upgrading
+
+- A legend, a bar list with \`onOpen\` and a readout table that stands in for the legend are now one Tab stop each. Arrow keys move inside, and Home and End go to the first and last row. Every row used to be a stop, so tests that press Tab several times to reach a row should use the arrow keys.
+- \`Dialog\` reports its dialog role once, on the modal layer, whose test ID is \`<testID>-layer\`. The card at \`<testID>\` still takes the focus and keeps its name, but no longer calls itself a dialog too.
+- A placeholder that does not fit is no longer covered by an extra layer, so \`<testID>-placeholder-tip\` is gone. To check whether a placeholder is cut, hover the field and look for the full text in the tooltip.
+
+### Added
+
+- The placeholder of \`ComposerFrame\` ends in an ellipsis when it does not fit and shows in full on hover, like the other fields.
+- \`Tag\` gains \`returnFocus\` and \`viewRef\`. When removing a tag waits for a request, \`returnFocus\` takes the focus as the tag goes away. If a confirmation dialog stays open until the tag is gone, set \`returnFocus\` on \`confirmDialog\` instead. When the last one is gone, \`viewRef\` lets you move the focus to the “add” tag.
+- \`ChoiceList\` without \`invalid\` follows the \`Field\` around it: with an \`error\`, the frame of the whole list turns red. The search box inside does not, and screen readers do not call it invalid.
+
+### Fixed
+
+- With the command palette open, Tab no longer reaches the page behind it. Moving down to the last row keeps the 8 points below it, so the row no longer touches the footer.
+- After a drawer closes because you pressed a blank area, the focus returns to the button that opened it (the window root needs an \`OverlayScope\`). Escape pressed on the resize edge returns the focus too.
+- When \`Drawer\`, \`FloatingLayer\`, \`GrowMenu\` or \`Popover\` closes with Escape, Return and Space pressed on a button or field outside before the animation ends are no longer swallowed. The same goes for a \`GrowMenu\` closed by a press outside. After closing with Return or a button inside, and for ⌘Return, presses still count only once the layer is gone.
+- While \`Drawer\`, \`FloatingLayer\` or \`Popover\` is closing with the focus still inside, because a right click outside closed it or you tabbed back in, its buttons no longer respond. A left click outside is not covered yet for \`FloatingLayer\` and \`Popover\`: until they are gone, Return and Space still press the button inside.
+- Right-clicking a \`TextField\` or \`SearchField\` whose placeholder is cut opens the paste menu as usual. The cut is also more exact: every character that fits stays, and combined ones such as が, keycaps and family emoji are never split.
+- \`SelectMenu\` searches option names only. Searching for “error” used to find options marked with an error, and the reason an option is disabled was searched too.
+- In \`ComboChart\`, the slot you point at changes color only. It no longer turns bold, so its neighbors on the x axis stay. The focus ring now also goes around the values above and below the chart, and the seams in stacked bars sit on whole points, so they are no longer blurry at 1x.
+- The dash of a mixed \`CheckBox\` is a solid 8 × 2 bar, clear at 1x.
+- When \`AvatarCropper\` is too narrow for two columns, its previews go under the crop area instead of out of the dialog.
 
 ## 0.5.24 (2026-12-28)
 

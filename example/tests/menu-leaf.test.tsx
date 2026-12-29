@@ -1,6 +1,6 @@
 // covers: GrowMenu, DropdownMenu
 // 没有 onSelect 的叶子菜单项：两套菜单同一条规则（component-standard §1），键盘跳过、读屏报禁用、不可点
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/menu-leaf.tsx', { platform: 'macos', colorScheme: 'light', width: 440, height: 360 })
 

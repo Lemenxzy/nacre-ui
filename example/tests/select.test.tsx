@@ -1,5 +1,5 @@
 // covers: SelectTrigger, SelectMenu, Combobox
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('SelectMenu + SelectTrigger：触发器是 combobox，名称是字段名、值是当前项；点开选一项写回值并收起，expanded 跟着变', async () => {
@@ -216,4 +216,22 @@ test('SelectTrigger 出错：那圈边换成危险色，改对了变回来，框
   expect(box()).toEqual(size)
   await app.press('id:pick-toggle')
   await app.waitUntil(() => edge() === plain)
+})
+
+// 原来连「有错误」和不能选的原因一起搜，搜出名字里没有这两个字的
+test('SelectMenu：能搜的下拉只按选项的名字搜；每次打开都从全部选项开始', async () => {
+  const app = await open('./fixtures/select-search.tsx', { platform: 'macos', width: 420, height: 360 })
+  const rows = () => ['plain', 'wealth', 'corp'].filter((value) => app.shows(`id:kind-list-option-${value}`))
+  for (const [word, found] of [['错误', []], ['额度', []], ['净值', ['wealth']]] as const) {
+    await app.press('id:kind-field')
+    await app.waitFor('id:kind-list-search')
+    expect([app.value('id:kind-list-search'), rows()]).toEqual(['', ['plain', 'wealth', 'corp']])
+    await app.type('id:kind-list-search', word)
+    await app.wait(80)
+    expect([word, rows()]).toEqual([word, [...found]])
+    if (!found.length) await app.keyboard.press('escape')
+    else await app.press('id:kind-list-option-wealth')
+    await app.waitFor('id:kind-list-search', { state: 'gone' })
+  }
+  expect(app.shows('id:kind-field >> text:高净值客户')).toBe(true)
 })

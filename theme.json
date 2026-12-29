@@ -77,8 +77,9 @@
       "destructive-text": "#a52b3a",
       "popover-glass": "rgba(255,255,255,0.72)",
       "plane": "#f1f2f4",
-      "grouped": "#f2f2f7",
-      "disclosure": "rgba(60,60,67,0.3)",
+      "grouped": "#f1f2f4",
+      "text-tertiary": "#696a6e",
+      "disclosure": "#696a6e",
       "surface": "#f7f8f9",
       "success": "#38c04e",
       "success-strong": "#00875a",
@@ -98,7 +99,6 @@
       "brand-subtle": "#e5f8f8",
       "brand-subtle-border": "#b3eaea",
       "text-secondary": "#38414f",
-      "text-tertiary": "#696a6e",
       "avatar": "#e2e5e9",
       "avatar-foreground": "#38414f",
       "bubble-other": "#eff0f3",
@@ -183,7 +183,10 @@
       "selection-indicator": "#007a7a",
       "field": "#f9fafb",
       "touch-press": "rgba(10,14,25,0.05)",
-      "separator": "rgba(60,60,67,0.29)"
+      "separator": "rgba(60,60,67,0.29)",
+      "chat-surface": "#fcfefe",
+      "rating-star": "#ac7600",
+      "primary-solid-hover": "#006e6e"
     },
     "dark": {
       "background": "#1b1e25",
@@ -219,7 +222,8 @@
       "popover-glass": "rgba(40,44,55,0.72)",
       "plane": "#1b1e25",
       "grouped": "#1b1e25",
-      "disclosure": "rgba(235,235,245,0.3)",
+      "text-tertiary": "#898fa1",
+      "disclosure": "#898fa1",
       "surface": "#20232c",
       "success": "#38c04e",
       "success-strong": "#00bc7d",
@@ -239,7 +243,6 @@
       "brand-subtle": "#09252a",
       "brand-subtle-border": "#074a46",
       "text-secondary": "#d1d4dd",
-      "text-tertiary": "#898fa1",
       "avatar": "#454a59",
       "avatar-foreground": "#e3e5eb",
       "bubble-other": "#2c303c",
@@ -324,7 +327,10 @@
       "selection-indicator": "#00b8b8",
       "field": "#1a1c23",
       "touch-press": "rgba(255,255,255,0.10)",
-      "separator": "rgba(79,84,101,0.65)"
+      "separator": "rgba(79,84,101,0.65)",
+      "chat-surface": "#1b1e25",
+      "rating-star": "#efb746",
+      "primary-solid-hover": "#006e6e"
     }
   }
 }

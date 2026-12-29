@@ -216,6 +216,12 @@ const labelOf = (panel: Panel) =>
 
 type Entry = Panel[]
 
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
 export function DockTabsDemo() {
   const entries = signal<Entry[]>([['member'], ['copilot', 'note'], ['knowledge']])
   const value = signal<Panel | null>('member')
@@ -231,11 +237,7 @@ export function DockTabsDemo() {
           value={value()}
           onChange={(panel) => value.set(panel)}
           onDetach={(panel, before) => {
-            const rest = entries()
-              .map((entry) => entry.filter((p) => p !== panel))
-              .filter((entry) => entry.length > 0)
-            const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
-            entries.set([...rest.slice(0, at), [panel], ...rest.slice(at)])
+            entries.set(detach(entries(), panel, before))
             detached.set(`${panel} ${before ?? '-'}`)
           }}
           itemTestID={(panel) => `dock-tabs-demo-${panel}`}
@@ -250,11 +252,85 @@ export function DockTabsDemo() {
 }
 ```
 
+### Entries that do not fit go into More
+
+With more, entries that do not fit move whole into the More button at the end: none is cut in half and nothing scrolls. The current entry always shows, taking the last place when it would be pushed out. When a hidden entry has a badge, the dot is on More, the menu row ends with badge.label, and screen readers hear which one and what after the button’s name. Menu rows drag straight onto the tab bar or the content area, and a tab dropped on More goes to the end; without dragging, use Move to front. items adds other actions and keeps the button there all the time; without it the button is gone when nothing is hidden.
+
+```tsx
+import { View, signal } from 'nsh'
+import { DockTabs, Segmented } from 'nacre-ui'
+import type { IconName } from 'nacre-ui'
+
+type Panel = 'member' | 'copilot' | 'knowledge' | 'note' | 'quickReply'
+
+const ICONS: Record<Panel, IconName> = { member: 'user', copilot: 'sparkles', knowledge: 'search', note: 'pencil', quickReply: 'zap' }
+
+const labelOf = (panel: Panel) =>
+  ({
+    member: 'Profile',
+    copilot: 'AI assistant',
+    knowledge: 'Knowledge base',
+    note: 'Notes',
+    quickReply: 'Quick replies',
+  })[panel]
+
+type Entry = Panel[]
+
+function detach(entries: Entry[], panel: Panel, before: Panel | null): Entry[] {
+  const rest = entries.map((entry) => entry.filter((p) => p !== panel)).filter((entry) => entry.length > 0)
+  const at = before === null ? rest.length : rest.findIndex((entry) => entry.includes(before))
+  return [...rest.slice(0, at), [panel], ...rest.slice(at)]
+}
+
+const DEFAULT_ENTRIES: Entry[] = [['member'], ['copilot'], ['knowledge'], ['note'], ['quickReply']]
+
+export function DockTabsMoreDemo() {
+  const entries = signal(DEFAULT_ENTRIES)
+  const value = signal<Panel>('member')
+  const width = signal<'narrow' | 'wide'>('narrow')
+  const item = (panel: Panel) => ({
+    value: panel,
+    label: labelOf(panel),
+    icon: ICONS[panel],
+    badge: panel === 'quickReply' ? { label: '3 unread' } : undefined,
+  })
+  return (
+    <View class="w-70 max-w-full items-start gap-3">
+      <Segmented
+        testID="dock-more-width"
+        size="sm"
+        accessibilityLabel="Width"
+        value={width()}
+        options={[{ value: 'narrow', label: 'Tight' }, { value: 'wide', label: 'Roomy' }]}
+        onChange={(next) => width.set(next)}
+      />
+      <View class="h-12 flex-row items-center px-2 rounded-xl border border-border" style={{ width: width() === 'narrow' ? 160 : 240 }}>
+        <DockTabs
+          testID="dock-more-demo"
+          accessibilityLabel="Tools"
+          entries={entries().map((entry) => entry.map(item))}
+          value={value()}
+          onChange={(panel) => value.set(panel)}
+          onDetach={(panel, before) => entries.set(detach(entries(), panel, before))}
+          itemTestID={(panel) => `dock-more-demo-${panel}`}
+          more={{
+            label: 'More tools',
+            testID: 'dock-more-demo-more',
+            items: () => [{ label: 'Reset order', onSelect: () => entries.set(DEFAULT_ENTRIES) }],
+          }}
+        />
+      </View>
+    </View>
+  )
+}
+```
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | ← → / Home / End | DockTabs: ← → move between entries, Home and End go to the first and last. |
+| DockTabs 的「更多」 | More in DockTabs: Tab from the tabs reaches it. Return or Space opens it and ↑ ↓ move; after choosing, the focus is on the tab that came out. → on Move to front lists the hidden ones; after choosing, the focus stays on More so you can move another. |
 | Tab / Shift+Tab | Focus moves through the tabs, the toolbar and the panel content in DockArea’s order. Each Dock tab is its own stop; arrow keys do not move between them. |
 | 组的菜单 | The split handles take no focus: make a group wider or narrower from its menu (renderToolbar’s second argument). Splitting and moving go through menus too. |
 
@@ -274,6 +350,7 @@ export function DockTabsDemo() {
 - Put wider and narrower in each group’s menu so the splits can be resized from the keyboard
 - With a fixed set of panels give closable: false and zoomable: false, and hide unused ones with visible: false
 - Give every drag a menu path
+- Give DockTabs more when entries may not fit, and put other actions in its items instead of a second More button beside it
 
 **Don’t**
 
@@ -324,6 +401,8 @@ export function DockTabsDemo() {
 | `testID` | `string` | — | Test identifier for the tab bar. |
 | `itemTestID` | `(value: T) => string` | — | testID of each icon. Receives its panel. |
 | `groupTestID` | `(first: T) => string` | — | testID of a joined entry. Receives its first panel. |
+| `more` | `DockTabsMore` | — | When entries do not fit, the later ones move whole into More at the end and none is cut in half. The current entry always shows, and a badge on a hidden one lights the dot on More. Without it the bar scrolls sideways. |
+| `handle` | `(handle: DockTabsHandle) => void` | — | Given once on creation. focus() moves the focus to the tab of the current entry and does nothing when there is no current entry; use it for a shortcut that jumps to this bar. |
 | `class` | `string` | — | For layout. flex-1 min-w-0 is already included. |
 
 \* required

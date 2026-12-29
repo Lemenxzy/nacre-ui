@@ -8,6 +8,7 @@ void Storage.getItem('case').then((value) => kind.set(value ?? ''))
 const log = signal<string[]>([])
 const note = (word: string) => log.update((all) => [...all, word])
 const on = signal(false)
+const draft = signal('草稿')
 const run = () => note('执行')
 const runAndClose = () => {
   run()
@@ -40,13 +41,15 @@ mount(() => (
     {only('popover', () => <Popover open={on()} onOpenChange={on.set} trigger={({ ref }) => <Button testID="go" viewRef={ref} onPress={open}>打开</Button>}><Yes /></Popover>)}
     {only('menu', () => <DropdownMenu testID="layer" align="start" trigger={() => <Button testID="go">打开</Button>} items={() => [{ label: '执行', onSelect: run }, { label: '别的', onSelect: () => {} }]} />)}
     {/* 这两样放在浮层都压不到的地方，第二下点的才是页面 */}
-    <View class="absolute w-60" style={{ left: 300, top: 16 }}><TextField testID="outside" accessibilityLabel="外面" value="草稿" onChange={() => {}} onSubmit={() => note('发出')} inputRef={(node: InputRef) => { field = node }} /></View>
+    <View class="absolute w-60" style={{ left: 300, top: 16 }}><TextField testID="outside" accessibilityLabel="外面" value={draft()} onChange={draft.set} onSubmit={() => note('发出')} inputRef={(node: InputRef) => { field = node }} /></View>
     <Text testID="log" class="absolute text-body text-foreground" style={{ left: 300, bottom: 16 }}>{log().join(' ')}</Text>
     {only('dialog', () => <Dialog testID="layer" open={on()} onClose={close} title="确定结束吗？" footer={<Yes />} />)}
     {only('field', () => <Dialog testID="layer" open={on()} onClose={close} title="重命名"><TextField testID="name" accessibilityLabel="名称" value="甲" onChange={() => {}} onSubmit={runAndClose} /></Dialog>)}
     {only('drawer', () => <Presence when={on()}>{(_, leave) => <Drawer testID="layer" width={360} minWidth={280} room={900} leave={leave} accessibilityLabel="详情" returnFocus={() => go} onDismiss={close}><Yes /></Drawer>}</Presence>)}
     {only('float', () => <Presence when={on()}>{(_, leave) => <FloatingLayer testID="layer" leave={leave} position={{ anchor: go!, placement: 'bottom' }} onCancel={close} onPressOutside={close}><View class="p-6"><Yes /></View></FloatingLayer>}</Presence>)}
     {only('grow', () => <GrowMenu testID="layer" open={on()} onClose={close} left={40} bottom={40} width={220} focusFirst returnFocus={() => go} items={[{ label: '执行', onSelect: run }]} />)}
+    {/* 不写 returnFocus：收起的途中焦点还停在子菜单的项上 */}
+    {only('submenu', () => <GrowMenu testID="layer" open={on()} onClose={close} left={40} bottom={40} width={220} focusFirst items={[{ label: '更多', submenu: [{ label: '执行', onSelect: run }] }]} />)}
     {only('viewer', () => (
       <MediaViewer items={[{ key: 'a', kind: 'image', src: '', title: '甲' }, { key: 'b', kind: 'image', src: '', title: '乙' }]} index={on() ? 0 : null} onIndexChange={() => {}} onClose={close}
         actions={[{ key: 'yes', icon: 'copy', label: '执行', onSelect: runAndClose }]} />

@@ -1,4 +1,4 @@
-import { Text, View, computed, createAnimatedValue, effect, signal } from 'nsh'
+import { Text, View, computed, createAnimatedValue, effect, signal, untracked } from 'nsh'
 import type { JSX } from 'nsh'
 import { CHART_LINE } from './chartKit'
 import { glide } from './chartMotion'
@@ -9,6 +9,8 @@ import type { TipAnchor, TipBounds, TipCell, TipPlan, TipRow, TipSide } from './
 import { fullText } from './fullText'
 import { FOCUS_OUTLINE } from './motion'
 import { TRANSITION } from './motionTokens'
+import { createRowStops } from './rowStops'
+import type { RowStops } from './rowStops'
 import { ScrollArea } from './ScrollArea'
 import { FLOAT_CLASS, floatStyle } from './surface'
 import { TEXT_SIZE } from './textSize'
@@ -117,6 +119,7 @@ const HIT = { x: 4, y: tipGap('table') / 2 }
 function Readout(props: { cell: TipCell; plan: TipPlan; testID?: string; legendID?: string; onToggle?: (key: string) => void; rowKeys?: () => FocusHandlers }) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   const gap = () => tipGap(props.plan.mode)
+  const stops = createRowStops({ order: () => props.cell.rows.map((r) => r.key), keys: 'cells' })
   const rows = () => (
     <View class="flex-row" style={{ gap: COL_GAP }}>
       <Each of={tipRows(props.cell, props.plan.cols)} key={(_, k) => k}>
@@ -124,7 +127,7 @@ function Readout(props: { cell: TipCell; plan: TipPlan; testID?: string; legendI
           <View style={{ width: props.plan.colW, gap: gap() }}>
             <Each of={rows()} key={(r) => (r.sum ? 'sum' : `row-${r.key}`)}>
               {(r) => (
-                <ToggleRow row={r()} testID={props.legendID && `${props.legendID}-${r().key}`} onToggle={props.onToggle} keys={props.rowKeys}>
+                <ToggleRow row={r()} testID={props.legendID && `${props.legendID}-${r().key}`} onToggle={props.onToggle} keys={props.rowKeys} stops={stops}>
                   <ReadoutRow row={r()} plan={props.plan} id={id} />
                 </ToggleRow>
               )}
@@ -161,17 +164,18 @@ function Readout(props: { cell: TipCell; plan: TipPlan; testID?: string; legendI
 }
 
 /** 顶替图例时，一行就是一个系列的开关 */
-function ToggleRow(props: { row: TipRow; testID?: string; onToggle?: (key: string) => void; keys?: () => FocusHandlers; children: JSX.Element }) {
+function ToggleRow(props: { row: TipRow; testID?: string; onToggle?: (key: string) => void; keys?: () => FocusHandlers; stops: RowStops<string>; children: JSX.Element }) {
+  const key = untracked(() => props.row.key)
   return (
     <If when={props.onToggle} else={props.children}>
       {(toggle) => {
-        const keys = props.keys?.()
+        const stop = props.stops.row(key, props.keys?.())
         return (
           <View
+            {...stop}
+            focusable={props.stops.focusable(key)}
             testID={props.testID}
             role="checkbox"
-            onFocus={keys?.onFocus}
-            onBlur={keys?.onBlur}
             accessibilityLabel={props.row.name}
             accessibilityState={{ checked: !props.row.off }}
             onPress={() => toggle()(props.row.key)}

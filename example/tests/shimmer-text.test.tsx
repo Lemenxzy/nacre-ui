@@ -1,5 +1,5 @@
 // covers: ShimmerText, Shimmer
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { AccessibilityNode } from 'nsh/test'
 import { openPage } from './gallery'
 

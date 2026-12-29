@@ -1,5 +1,5 @@
 // 没有选项的下拉：「暂无选项」在浮层里上下居中（2026-12-03 用户：上下没居中）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('SelectMenu 无选项：「暂无选项」上下居中', async () => {
   const app = await open('./fixtures/menu-empty.tsx', { platform: 'macos', width: 500, height: 400 })

@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 for (const platform of ['macos', 'ios', 'android'] as const) {
   test(`${platform} 默认主题保留多行输入、命令入口和折线图的原始坐标`, async () => {

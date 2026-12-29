@@ -31,7 +31,7 @@ export function TagUsage() {
 
 ### 外观
 
-dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字；不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上的静态标记（soft 的灰底在同色底上看不出框）；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底和气泡同色看不出，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
+dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出；能点的是实色，悬停、按下才能一档比一档深。不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上要一圈框的静态标记；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底只比气泡深一点，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
 
 手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed、surface 的用法同桌面。
 
@@ -145,7 +145,7 @@ export function TagPressable() {
 
 ### 可选、可删、添加
 
-备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，键盘可以连删。会折行的一排，行间距给 8，上下两行不会点错。
+备注标签：selected 选中换底并在行尾打勾，未选中的给 onRemove 放删除钮，勾与删除钮共用一个槽，切换时宽度不变；末尾用 dashed 标签添加。删掉一个后用 removeRef 把焦点交给相邻标签的删除钮，都删完了用 viewRef 交给「添加标签」，键盘可以连删。会折行的一排，行间距给 8，上下两行不会点错。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -157,7 +157,8 @@ export function TagSelectable() {
   const picked = signal(['需回电'])
   const toggle = (word: string) => picked.update((list) => (list.includes(word) ? list.filter((w) => w !== word) : [...list, word]))
   const removeButtons = new Map<string, ViewRef>()
-  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，键盘连删不丢焦点 */
+  let addTag: ViewRef | undefined
+  /** 删掉后焦点交给后面（没有就前面）最近一个可删标签的删除钮，都没有给「添加标签」，键盘连删不丢焦点 */
   const remove = (word: string) => {
     const index = words().indexOf(word)
     const rest = words().filter((w) => w !== word)
@@ -165,7 +166,8 @@ export function TagSelectable() {
     const next = rest.slice(index).find(removable) ?? rest.slice(0, index).reverse().find(removable)
     removeButtons.delete(word)
     words.set(rest)
-    if (next !== undefined) removeButtons.get(next)?.focus()
+    const target = (next !== undefined && removeButtons.get(next)) || addTag
+    target?.focus()
   }
   const add = () => {
     const word = '新标签'
@@ -186,7 +188,7 @@ export function TagSelectable() {
             />
           )}
         </Each>
-        <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} />
+        <Tag testID="tag-add" variant="dashed" icon="plus" label="添加标签" onPress={add} viewRef={(node) => { addTag = node }} />
       </View>
       <SeparatedText class={`${TEXT_SIZE.caption} text-muted-foreground`} parts={[`已选：${picked().join('、') || '无'}`, `共 ${words().length} 个`]} />
     </View>
@@ -229,7 +231,7 @@ export function TagToneDots() {
 | 键 | 行为 |
 |---|---|
 | Tab | 聚焦到可点的标签；可删的标签，删除钮单独一站 |
-| Space / Return | 按下（切换选中、展开）；在删除钮上删掉标签，焦点交给 removeRef 指定的位置 |
+| Space / Return | 按下（切换选中、展开）；在删除钮上删掉标签，焦点交给相邻标签的删除钮（removeRef）。要等接口才删的，标签没了那一刻交给 returnFocus；先弹确认框的，写在 confirmDialog 的 returnFocus 上 |
 
 ## 无障碍
 
@@ -272,6 +274,8 @@ export function TagToneDots() {
 | `onRemove` | `() => void` | — | 删掉这个标签。给了就在行尾放 16 的删除钮 |
 | `removeLabel` | `string` | `「移除」加标签上的字` | 删除钮的读屏名与提示 |
 | `removeRef` | `(node: ViewRef) => void` | — | 删除钮的节点：删掉一个后把焦点交给相邻标签的删除钮（或输入框），键盘连删不丢焦点 |
+| `returnFocus` | `() => { focus(): void } \| undefined` | — | 删除钮收走那一刻键盘焦点还在它上面，就交给这个。要等接口的，标签过一会儿才没，用它；先弹确认框、删完框才关的，写在 `confirmDialog` 的 `returnFocus` 上。鼠标按的不动焦点 |
+| `viewRef` | `(node: ViewRef) => void` | — | 标签本体的节点（可按的标签才接得住焦点）：一组删完了，把焦点交给「添加」那一枚；当 `Popover` 的触发器时交给它的 `ref` |
 | `testID` | `string` | — | 标签本体的标识；删除钮是 `${testID}-remove` |
 | `class` | `string` | — | 只放布局：外边距、伸缩 |
 | `medium` | `boolean` | — | 已弃用，字重一律 500，不用再给 |

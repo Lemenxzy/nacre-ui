@@ -39,6 +39,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">{tx('写小记 00:42', 'Write note 00:42', 'メモを書く 00:42', '寫小記 00:42')}</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">{tx('挂断', 'Hang up', '切断', '掛斷')}</Button>
       <Button tone="destructive" icon="trash">{tx('删除', 'Delete', '削除', '刪除')}</Button>
+      <Button tone="destructive" variant="ghost">{tx('移除', 'Remove', '取り除く', '移除')}</Button>
     </View>
   )
 }

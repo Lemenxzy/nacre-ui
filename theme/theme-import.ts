@@ -76,6 +76,7 @@ const CONTRAST_PAIRS: Array<[string, string, Mode?]> = [
   ['primary-foreground', 'primary-hover'],
   ['primary-foreground', 'primary-pressed'],
   ['primary-solid-foreground', 'primary-solid'],
+  ['primary-solid-foreground', 'primary-solid-hover'],
   ['primary-solid-foreground', 'primary-solid-pressed'],
   ['destructive-foreground', 'destructive'],
   ['destructive-solid-foreground', 'destructive-solid'],
@@ -89,6 +90,10 @@ const CONTRAST_PAIRS: Array<[string, string, Mode?]> = [
   ['brand-foreground', 'brand-strong'],
   ['bubble-self-foreground', 'bubble-self'],
   ['foreground', 'bubble-other'],
+  ['muted-foreground', 'bubble-other'],
+  // 组头、时间、系统记录直接画在消息区底上
+  ['foreground', 'chat-surface'],
+  ['muted-foreground', 'chat-surface'],
   // 气泡里的名字与引用块的名字：两种名字色都可能落在两种气泡底上
   ['bubble-self-accent', 'bubble-self'],
   ['bubble-self-accent', 'bubble-other'],
@@ -127,6 +132,10 @@ const NON_TEXT_PAIRS: Array<[string, string]> = [
   ['success-strong', 'fill-strong'],
   ['control-border', 'field'],
   ['control-border', 'background'],
+  ['control-border', 'card'],
+  ['control-border', 'chat-surface'],
+  ['ring', 'chat-surface'],
+  ['bubble-self-accent', 'chat-surface'],
   // 键盘内环的两侧都要清楚；菜单勾在当前行与普通行上也要可辨。
   ['menu-indicator', 'menu-current'],
   ['menu-indicator', 'popover'],
@@ -160,6 +169,11 @@ const STACKED_PAIRS: StackedPair[] = [
   { fg: 'brand-text-selected', ground: 'background', layers: [['row-selected', 1]], where: '贴边选中行里的搜索命中' },
   // 提示条和 IconBadge 的成功、说明图标：旁边是中性色的字，图标在自己语气的 10% 淡底上（StatusIcon.tsx）
   ...['success', 'info'].flatMap((tone) => ['background', 'card', 'popover', 'bubble-other'].map((ground): StackedPair => ({ fg: `${tone}-strong`, ground, layers: [[tone, 0.1]], where: '淡底上的状态图标', min: NON_TEXT }))),
+  // 图标栏的两种底只在应用主题里有，组件库自己的主题跳过
+  ...['ground-solid', 'rail-solid'].flatMap((ground): StackedPair[] => [
+    { fg: 'muted-foreground', ground, layers: [], where: '图标栏的图标' },
+    { fg: 'selection-indicator', ground, layers: [['chrome-press', 1]], where: '图标栏的当前项', min: NON_TEXT },
+  ]),
 ]
 
 /**

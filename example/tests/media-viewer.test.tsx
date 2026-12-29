@@ -1,5 +1,5 @@
 // covers: MediaViewer
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { realPlatform, separatedTextContent, shot } from 'nacre-ui/testing'
 

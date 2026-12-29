@@ -786,6 +786,11 @@
           "en": "States"
         },
         {
+          "fn": "TextFieldFilled",
+          "title": "灰底",
+          "en": "Gray fill"
+        },
+        {
           "fn": "TextFieldMultiline",
           "title": "多行与计数",
           "en": "Multiline and count"
@@ -1539,6 +1544,11 @@
           "fn": "SliderSeek",
           "title": "松手才生效",
           "en": "Apply on release"
+        },
+        {
+          "fn": "SliderMarks",
+          "title": "标记",
+          "en": "Marks"
         },
         {
           "fn": "SliderStep",
@@ -2670,6 +2680,11 @@
           "fn": "DockTabsDemo",
           "title": "页签栏 DockTabs",
           "en": "DockTabs"
+        },
+        {
+          "fn": "DockTabsMoreDemo",
+          "title": "放不下收进「更多」",
+          "en": "Entries that do not fit go into More"
         }
       ]
     },
@@ -2940,7 +2955,9 @@
         "ChoiceList",
         "TouchAction",
         "TouchGroup",
-        "TouchRow"
+        "TouchRow",
+        "ReorderArea",
+        "ReorderHandle"
       ],
       "status": "stable",
       "related": [
@@ -3016,6 +3033,11 @@
           "fn": "ListManage",
           "title": "管理列表",
           "en": "Management list"
+        },
+        {
+          "fn": "ListReorder",
+          "title": "拖动排序",
+          "en": "Drag to reorder"
         },
         {
           "fn": "ListDisabledCompound",
@@ -4261,5 +4283,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 187
+  "componentCount": 189
 }

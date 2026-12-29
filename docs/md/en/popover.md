@@ -574,7 +574,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | Whether it is open (controlled): change it in `onOpenChange`. |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | Wants to open or close, with a reason (`OpenChangeReason` from nsh/base): `triggerPress` pressed the trigger, `pressOutside` pressed outside, `cancel` Esc or Tabbed out of the popover. When the content closes itself (after a selection, or Cancel is pressed), set `open` to false directly; it does not go through here. |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger all have it) so focus can return after closing. Called only once. |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref, press }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger / Tag / Card all have it) so focus can return after closing; `press` is only for the `onPress` of a pressable `Card`. Called only once. |
 | `placement` | `PopoverPlacement` | `'bottom'` | Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it aligns along that side. Defaults to start. |
 | `offset` | `number` | `4` | Gap from the trigger. Defaults to 4. |

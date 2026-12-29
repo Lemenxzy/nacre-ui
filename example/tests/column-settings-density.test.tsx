@@ -1,5 +1,5 @@
 // covers: ColumnSettingsButton
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const isOn = (node: { selected?: boolean; checked?: string | null } | null) => node?.selected === true || node?.checked === 'true'
 

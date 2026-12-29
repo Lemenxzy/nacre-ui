@@ -1,6 +1,6 @@
 // covers: SelectMenu, ComboboxPopover, Combobox, DropdownMenu, Cascader
 // 组件标准 9.13：下拉用鼠标点开时没有当前行。第一下 ↓ 落在第一个能选的，↑ 落在最后一个能选的，跳过禁用的
-import { open, test } from 'nsh/test'
+import { open, test } from './app'
 
 for (const [id, name] of [
   ['select', 'SelectMenu'],

@@ -1,5 +1,5 @@
 // covers: Badge
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 

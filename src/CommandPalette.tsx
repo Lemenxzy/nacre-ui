@@ -89,6 +89,23 @@ const SCROLLBAR_GUTTER = 10
 const PREVIEW_WIDTH = 360
 const PREVIEW_GAP = 12
 
+/**
+ * 最后一行下面的留白。方向键走到最后一行时，NSH 只滚到行的下沿贴着列表的下沿，留白还藏在下面，行就压着底栏；
+ * 这一小块从行的下沿往下占满留白，走到时再把它滚出来。指针指过来的不滚，免得行在指针底下跳
+ */
+function TailSpace(props: { lit: () => boolean; pointed: () => boolean }) {
+  let space: ViewRef | undefined
+  effect(() => {
+    if (!props.lit()) return
+    // 等 NSH 自己那一下滚动先落定
+    const frame = requestAnimationFrame(() => {
+      if (!props.pointed()) space?.reveal({ vertical: 'nearest', animated: false })
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+  return <View ref={space} class="absolute left-0 w-px" style={{ bottom: -LIST_PAD / 2, height: LIST_PAD / 2, pointerEvents: 'none' }} />
+}
+
 /** 行标签：搜索词第一次出现的那一段加粗、用正文色，其余不变 */
 function MatchedLabel(props: { label: string; query: string }) {
   const at = () => (props.query ? props.label.toLocaleLowerCase().indexOf(props.query) : -1)
@@ -151,6 +168,9 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
   const query = () => (props.query ?? typed()).trim().toLocaleLowerCase()
   const byId = computed(() => new Map(props.items.map((item) => [item.id, item])))
   const highlighted = signal<string | null>(null)
+  /** 当前行是不是指针指过去的：指针刚在面板里动过 */
+  let movedAt = -Infinity
+  const pointed = () => performance.now() - movedAt < 100
   const preview = computed(() => {
     const id = highlighted()
     const item = id == null ? undefined : byId().get(id)
@@ -250,7 +270,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
         release = holdPopup(window)
         unbindTab?.()
         const keep = () => command?.focus()
-        unbindTab = keymap.bind({ tab: keep, 'shift+tab': keep })
+        // 焦点一直在搜索框里，默认的绑法正在打字时不接：不写 always 的话 Tab 会走到背后的页面，再按回车就按到那里的按钮（组件标准 3.23）
+        unbindTab = keymap.bind({ tab: keep, 'shift+tab': keep }, { when: 'always' })
         typed.set('')
         previewed.set(false)
         // 退到一半又打开，从退到的样子接着进，不回到起点
@@ -317,7 +338,8 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
       <View class="absolute inset-0 bg-overlay" focusable={false} onPress={(e) => pressScrim(e)} style={veil.style} />
       {/* 收起的途中面板里不接点击，遮罩继续挡着 */}
       <View style={{ width: width(), marginRight: 2 * shift(), pointerEvents: leaving() ? 'none' : undefined }}>
-        <View testID={props.testID} class={TOUCH ? `pb-1 ${FLOAT_CLASS}` : `${OVERLAY_CLASS} overflow-hidden`} style={{ ...floatStyle(), ...overlayStyle(), ...card.style }}>
+        <View testID={props.testID} class={TOUCH ? `pb-1 ${FLOAT_CLASS}` : `${OVERLAY_CLASS} overflow-hidden`} style={{ ...floatStyle(), ...overlayStyle(), ...card.style }}
+          onMouseMove={TOUCH ? undefined : () => { movedAt = performance.now() }}>
           <Command
             // 不用 autoFocus：面板随调用方挂上、平时隐藏，挂上就抢焦点会让页面的键盘失灵；每次打开时（可见后的下一帧）再把焦点给它
             ref={(node: CommandRef) => (command = node)}
@@ -349,8 +371,13 @@ function Panel<T extends CommandPaletteItem>(outer: { p: CommandPaletteProps<T> 
             renderGroup={(group: CommandGroup) => <Text class={`${TEXT_SIZE.caption} font-medium text-muted-foreground`}>{group.heading}</Text>}
             renderItem={(entry: CommandEntry) => {
               const item = byId().get(entry.id)
+              const last = () => shown().at(-1)?.id === entry.id
               return (
-                <View class="flex-row items-center gap-2" style={{ width: rowWidth() }}>
+                // 和行一样高：最后一行的留白从它的下沿量起
+                <View class="flex-row items-center gap-2" style={{ width: rowWidth(), minHeight: rowHeight() }}>
+                  <If when={last() && overflow()}>
+                    <TailSpace lit={() => highlighted() === entry.id} pointed={pointed} />
+                  </If>
                   {(item && props.renderItem?.(item)) ?? (
                     <>
                       <MatchedLabel label={entry.label} query={query()} />

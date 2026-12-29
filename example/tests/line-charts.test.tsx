@@ -1,5 +1,5 @@
 // covers: LineChart, Sparkline, DonutChart, ProgressRing, ChartLegend
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { axisTop, monotoneControls, niceMax, segments } from '../../src/chartKit'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'

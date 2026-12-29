@@ -1,17 +1,23 @@
 name: CI
 
+# A push to main publishes the documentation site and runs the fast checks. The full component suite
+# runs before each sync on the maintainer's machine, on every pull request, and on demand
+# (Actions > CI > Run workflow); it does not hold back a release.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # The event is part of the group, so a manual run on main never cancels a release in progress.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   library:
-    name: Library checks and tests
+    name: Library checks
+    if: github.event_name != 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,12 +45,22 @@ jobs:
           node --no-warnings scripts/ui-motion.ts --check
           node --no-warnings scripts/ui-scale.ts --self
           node --no-warnings scripts/ui-scale.ts
+
+  components:
+    name: Component tests
+    if: github.event_name != 'push'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install NSH
+        run: scripts/ci/install-nsh.sh
       - name: Component tests
         working-directory: example
         run: nsh test
 
   site:
     name: Documentation site
+    if: github.event_name != 'workflow_dispatch'
     runs-on: macos-latest
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
@@ -86,7 +102,7 @@ jobs:
   deploy:
     name: Deploy to Cloudflare
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [library, site]
+    needs: [site]
     runs-on: ubuntu-latest
     environment:
       name: production

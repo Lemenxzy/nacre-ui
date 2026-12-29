@@ -2,7 +2,7 @@
 // 等接口时键盘归谁：焦点还在这个确认里，结果回来才归还焦点、回车才是重试；去了别处就不抢。
 // 「别处」包括直接用的 nsh/base 输入框、代码里 ref.focus() 的控件、后开的对话框；无关的区域隐藏不算。Esc 归最上面的一层
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type Params = { scope?: boolean; inDialog?: boolean; inPopover?: boolean; banner?: boolean; takeover?: boolean }
 /** 弹出确认的同一拍里，哪一块隐藏或卸载了 */

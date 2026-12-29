@@ -1,6 +1,6 @@
 // covers: RowActionsCell, SelectionBar
 // RowAction 的约定「返回 Promise 时结束前不可再点」：收进「…」菜单的操作也要遵守，菜单重开、操作移到内联后读同一份执行中状态
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 const fixture = () => open('./fixtures/row-actions-busy.tsx', { platform: 'macos', colorScheme: 'light', width: 480, height: 480 })

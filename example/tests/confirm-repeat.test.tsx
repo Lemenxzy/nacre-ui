@@ -2,7 +2,7 @@
 // 同一个操作的接口没回来之前再问：不换成新的确认，也不会提交第二次。登记跟着请求走，不跟着界面走：
 // 中间换成过别的确认、手机上没有等待界面，都一样；请求结束（成功或失败）才放开。行操作按记录认，见 row-confirm
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type Ask = { kind?: 'dialog' | 'at' | 'near'; id: string; title?: string; description?: string; key?: string; button?: string; x?: number; times?: number }
 const fixture = () => open('./fixtures/confirm-owner.tsx', { platform: 'macos', width: 760, height: 560 })

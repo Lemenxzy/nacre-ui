@@ -159,8 +159,10 @@ export function SelectMenu(props: SelectMenuProps) {
   // 行内容外面隔着一层按内容定宽的容器，行宽要写死，勾才落在行尾。勾的中线始终离右沿 21，对着上下箭头：
   // 滚动条画在离右沿 2 到 8 的地方，勾从 13 起，能滚的列表也不用再让
   const rowWidth = () => width() - 26 - menu.extra()
+  // 搜索词由这里管：行是按它先筛好的，和搜索框里的字要一直对得上。列表收完才清，提前清，正在淡出的列表会一下子长回全部选项
   const query = signal('')
-  const list = computed(() => menuListHeight(menuBlocks(menuMatches(props.options, query()))))
+  const matched = computed(() => [...menuMatches(props.options, query())])
+  const list = computed(() => menuListHeight(menuBlocks(matched())))
   // 触发器可以是调用方自己写的视图，由外框登记（SelectTrigger 自己也会登记，重复没关系）
   const block = usePressBlock(() => props.disabled === true)
   return (
@@ -168,17 +170,19 @@ export function SelectMenu(props: SelectMenuProps) {
       <Select
         testID={`${props.testID}-list`}
         class={whole() ? 'flex-1 min-w-0 flex-row' : 'shrink min-w-0'}
-        items={props.options.map((o) => ({ value: o.value, title: spokenOption(o), disabled: o.disabled, group: o.group }))}
+        // title 是读屏念的，拼着「有错误」和不能选的原因；NSH 也拿它来搜，搜「错误」会搜出名字里没有这两个字的。所以按名字先筛好再给
+        items={matched().map((o) => ({ value: o.value, title: spokenOption(o), disabled: o.disabled, group: o.group }))}
         value={props.value}
         open={open()}
         onOpenChange={(e) => {
           // 打开前先量触发器离窗口右边还有多宽，浮层第一帧就是最终宽度
           if (e.open && (props.disabled === true || untracked(busy))) return
-          if (e.open) void edge.measure().then(() => open.set(true))
-          else {
-            open.set(false)
-            query.set('')
-          }
+          if (e.open) {
+            void edge.measure().then(() => {
+              query.set('')
+              open.set(true)
+            })
+          } else open.set(false)
           // 带搜索时焦点在浮层的搜索框里：按 Tab 走开，NSH 先收起浮层（reason 是 focus）、焦点就没了着落，还给触发器，再按一下从它往后走。
           // 点到别处也是这个 reason，那时焦点已经有去处，不抢
           const tabbedAway = e.reason === 'focus' && untracked(searchable) && untracked(inputModality) === 'keyboard'
@@ -197,7 +201,9 @@ export function SelectMenu(props: SelectMenuProps) {
         margin={placed().margin}
         offset={4}
         searchable={searchable()}
+        query={query()}
         onQueryChange={(e) => query.set(e.query)}
+        onClose={() => query.set('')}
         searchPlaceholder={searchHint()}
         searchAccessibilityLabel={props.accessibilityLabel}
         searchTestID={`${props.testID}-list-search`}

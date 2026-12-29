@@ -1,5 +1,8 @@
 // covers: Tag, ToneDot
-import { expect, open, test } from 'nsh/test'
+import type { App } from 'nsh/test'
+import { describe, expect, open, test } from './app'
+import { MODES, SKINS, apart, over, parse } from './color'
+import type { Vars } from './color'
 import { openPage } from './gallery'
 
 test('Tag：可点计数；expanded 的标签切换文字与展开态；可选标签切换选中；删除钮删掉标签、焦点交给下一个删除钮；虚线标签添加', async () => {
@@ -73,4 +76,61 @@ test('truncate：换文字只改字，不重建提示', async () => {
   await app.wait(1000)
   // 重建提示时这里是 19 个操作
   expect(app.workCounts().ops - before).toBeLessThanOrEqual(5)
+})
+
+describe('灰底标签和它压着的底分得开（组件标准 3.16、3.2）', () => {
+  const STEP = 0.025
+  /** 标签会压着的底，从下往上叠 */
+  const GROUNDS = {
+    '指针停着的行': ['background', 'hover-tint'],
+    '卡片里指针停着的行': ['card', 'hover-tint'],
+    '会话列表里打开着的行': ['background', 'row-selected'],
+    '表格里打开着的行': ['background', 'selected-tint'],
+    '资料卡片': ['card'],
+  }
+  /** 屏幕上量到的颜色，写成 color.ts 认得的样子 */
+  const painted = (hex: string) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${parseInt(hex.slice(7) || 'ff', 16) / 255})`
+  /** 六套皮肤乘深浅，逐组取一次颜色 */
+  const each = async (measure: (app: App, colors: Vars, group: string) => Promise<void>) => {
+    const app = await open('./fixtures/tag-gray-ground.tsx', { platform: 'macos', width: 400, height: 300, colorScheme: 'light' })
+    for (const skin of Object.keys(SKINS)) {
+      await app.waitFor(`text:${skin}`)
+      for (const mode of MODES) {
+        await app.setColorScheme(mode)
+        await measure(app, SKINS[skin][mode], `${skin} ${mode}`)
+      }
+      await app.press('id:next')
+    }
+  }
+  const fill = (app: App, id: string) => painted(app.viewStyle(`id:${id}`)!.backgroundColor!)
+
+  test('只读的：五种位置、十二组颜色都不低于 0.025', async () => {
+    const faint: string[] = []
+    let groups = 0
+    await each(async (app, colors, group) => {
+      groups++
+      for (const [place, layers] of Object.entries(GROUNDS)) {
+        const ground = layers.slice(1).reduce((under, token) => over(colors[token], under), parse(colors[layers[0]]))
+        const gap = apart(over(fill(app, 'read'), ground), ground)
+        if (gap < STEP) faint.push(`${group} ${place} ${gap.toFixed(4)}`)
+      }
+    })
+    expect(groups).toBe(12)
+    expect(faint).toEqual([])
+  })
+
+  test('能点的：窗口底和卡片上，停上去都比平时深一档', async () => {
+    const faint: string[] = []
+    await each(async (app, colors, group) => {
+      await app.hover('id:skin')
+      const rest = fill(app, 'press')
+      await app.hover('id:press')
+      const hovered = fill(app, 'press')
+      for (const ground of ['background', 'card']) {
+        const gap = apart(over(hovered, parse(colors[ground])), over(rest, parse(colors[ground])))
+        if (gap < STEP) faint.push(`${group} ${ground} ${gap.toFixed(4)}`)
+      }
+    })
+    expect(faint).toEqual([])
+  })
 })

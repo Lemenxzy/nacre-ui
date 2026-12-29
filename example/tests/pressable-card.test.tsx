@@ -1,6 +1,6 @@
 // covers: Card, StatCard, Popover
 // 整张可按的卡片：主按压区和角上的操作分开；双击、右键、键盘、选中、气泡触发、虚线新建卡；不给新参数时还是原来的静态容器
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shot } from 'nacre-ui/testing'
 
 const cards = (options: { platform?: 'macos' | 'ios' | 'windows'; disabled?: boolean } = {}) =>

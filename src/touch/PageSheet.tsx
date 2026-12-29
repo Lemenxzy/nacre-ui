@@ -7,6 +7,7 @@ import type { TouchNavigationAction } from './Navigation'
 import { EdgeSlotContext } from '../edgeSlot'
 import { FOCUS_OUTLINE } from '../motion'
 import { PaneStack } from '../PaneStack'
+import { uiText } from '../../text'
 import { hairline } from './list'
 import { TouchSheetSurface } from './sheetSurface'
 import { SurfaceToneContext, surfaceOfClass } from '../cardSurface'
@@ -22,11 +23,15 @@ const NATIVE = platform.os === 'ios'
 export type TouchSheetPage = {
   /** 页的身份：同一 key 的页保留状态，推入两次要用两个 key */
   key: string
+  /** 顶栏中间的标题，读屏进这一页时念它 */
   title: string
+  /** 画这一页的内容；滚动和内边距由它自己排 */
   render: () => JSX.Element
+  /** 顶栏右上的操作（「完成」「编辑」），写法同根页的 right */
   right?: TouchNavigationAction
   /** 这一页内容区的底色，默认同弹层的 surfaceClass。iOS 的系统顶栏跟内容同底；自绘面板的顶栏留在弹层底色上，和抓手一截连成一片 */
   surfaceClass?: string
+  /** 测试用的标识，挂在这一页上 */
   testID?: string
 }
 
@@ -45,9 +50,9 @@ export type TouchPageSheetProps = {
   rootHeader?: boolean
   /** 压在根页上的推入页，从下到上，要配合 detents（按内容定高的弹层不推页）。用户返回（左上返回、右滑）时调 onPop，由调用方去掉最上面一页 */
   pages?: readonly TouchSheetPage[]
-  /** 用户从推入页返回时调用，去掉 `pages` 里最上面一页 */
+  /** 用户从推入页返回时调用，退几层调几次，每次去掉 `pages` 里最上面一页。不给就回不去：左上不出返回钮，右滑和返回键也不退页、不关弹层 */
   onPop?: () => void
-  /** 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称） */
+  /** 推入页左上返回钮的读屏名称与 testID（iOS 是系统返回钮，用系统的名称）。不给或留空时读「返回」 */
   back?: { label: string; testID?: string }
   /** 停靠档位；省略时按内容定高 */
   detents?: SheetDetent[]
@@ -97,7 +102,7 @@ function headerItem(action: TouchNavigationAction, side: 'left' | 'right'): Head
 function HeaderStandIn(props: { action: TouchNavigationAction }) {
   return (
     <TouchAction testID={props.action.testID} accessibilityLabel={props.action.label} disabled={props.action.disabled} onPress={() => props.action.onPress()}>
-      <Text class="text-foreground">{props.action.label}</Text>
+      <Text class="text-m-body text-foreground">{props.action.label}</Text>
     </TouchAction>
   )
 }
@@ -134,6 +139,8 @@ function NativePageSheet(props: TouchPageSheetProps) {
       class="flex-1"
       presentation="pageSheet"
       grabber
+      // 系统返回只有在根页才关整层，和下面的 Android 一样（组件标准 3.21）
+      closeOnEscape={pages().length === 0 && props.dismissible !== false}
       closeOnSwipe={props.dismissible !== false}
       closeOnBackdropPress={props.dismissible !== false}
       detents={fit() ? [fitDetent()] : props.detents}
@@ -207,6 +214,9 @@ function NativePage(props: { sheet: TouchPageSheetProps; page: TouchSheetPage | 
       title={page.title}
       headerShadowVisible={false}
       headerClass={`tint-primary ${surface}`}
+      // 没给 onPop：退了页调用方也不知道，返回钮、右滑和返回键都关掉
+      headerBackVisible={props.sheet.onPop !== undefined}
+      popOnBack={props.sheet.onPop !== undefined}
       ios={{ headerRightItems: page.right ? [headerItem(page.right, 'right')] : [] }}
       headerRight={page.right ? <HeaderStandIn action={page.right} /> : undefined}
     >
@@ -252,7 +262,7 @@ function DrawnPageSheet(props: TouchPageSheetProps) {
         grabberAccessibilityLabel={props.title}
         closeOnSwipe={props.dismissible !== false}
         closeOnBackdropPress={props.dismissible !== false}
-        // Android 返回键：有推入页时先退一页，退到根页再关弹层
+        // Android 返回键：有推入页时只退一页，没给 onPop 就留在这一页；只有在根页才关弹层（组件标准 3.21）
         closeOnEscape={pages().length === 0 && props.dismissible !== false}
         onCancel={() => {
           if (pages().length > 0) props.onPop?.()
@@ -312,7 +322,7 @@ function DrawnPage(props: { sheet: TouchPageSheetProps; page: TouchSheetPage }) 
     <View testID={props.page.testID} class={`flex-1 ${sheetSurface()}`}>
       <View>
         <TouchNavigationBar title={props.page.title} right={props.page.right}
-          left={{ testID: props.sheet.back?.testID, label: props.sheet.back?.label ?? '', back: true, onPress: () => props.sheet.onPop?.() }} />
+          left={props.sheet.onPop ? { testID: props.sheet.back?.testID, label: props.sheet.back?.label.trim() || uiText('ui.common.back'), back: true, onPress: () => props.sheet.onPop?.() } : undefined} />
         {/* 底线单独画：外层用 border-b 时 iOS 在上沿也多描一道通栏细线（FINDINGS 111） */}
         <View class="absolute bottom-0 left-0 right-0 bg-separator" style={{ height: hairline(), pointerEvents: 'none' }} />
       </View>

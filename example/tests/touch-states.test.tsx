@@ -1,5 +1,5 @@
 // covers: TouchTrigger, SelectTrigger, TouchSearchField
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 const start = () => open('./fixtures/touch-states.tsx', { platform: 'macos', colorScheme: 'light', width: 390, height: 844 })

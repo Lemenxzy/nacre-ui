@@ -86,8 +86,9 @@ export function DonutPickUsage() {
 
 | Key | Action |
 |---|---|
-| ← → ↑ ↓ | When it can be pointed at: move to the previous or next segment |
-| Home / End | Move to the first or last segment |
+| Tab | The ring is one stop, and a legend or list with onOpen is one more: it lands on the lit row, or on the row you left |
+| ← → ↑ ↓ | When it can be pointed at: move to the previous or next segment; in a legend or list, Up and Down move between rows |
+| Home / End | Move to the first or last segment, or to the first or last row |
 | Return | With onOpen on the ring or the legend: open the selected segment or row |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 

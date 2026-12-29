@@ -1,5 +1,5 @@
 // covers: Badge, Button, Segmented, SearchField, ToastHost, QueryTable, Pager, SelectionBar, RowActionsCell, FilterBar, FilterChip, KeywordSearch, RangeEditor, Sidebar, SidebarGroup, SidebarItem, Kbd, ListRow, StatCard
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './tests/app'
 import { formatBadge, holdPopup, popupOpen, SKELETON_DELAY, setUiLocale, setUiText, uiText } from 'nacre-ui'
 import { shot } from 'nacre-ui/testing'
 import { signal } from 'nsh'
@@ -43,7 +43,7 @@ test('desktop gallery opens in English, including built-in component text', asyn
 })
 
 const openGallery = async (clock = false) => {
-  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1100, height: 520, clock: clock ? {} : null })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1100, height: 520, clock: clock ? {} : undefined })
   await app.press('id:gallery-go-baseline')
   return app
 }
@@ -151,7 +151,7 @@ test('gallery baseline: every screen, light and dark, focused input', async () =
 
 // 宽 1140：画廊的壳是内容卡 + 卡内导航（ADR 0029），正文比原来窄约 20，1100 时筛选栏的第三枚芯片会被收进「更多」
 const openTall = async (clock = false) => {
-  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1140, height: 1400, clock: clock ? {} : null })
+  const app = await open('./App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1140, height: 1400, clock: clock ? {} : undefined })
   await app.press('id:gallery-go-baseline')
   return app
 }

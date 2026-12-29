@@ -2,7 +2,7 @@
 // 表格还没有当前行时点格子里的菜单：菜单一次就开、不会随格子重建关掉（FINDINGS 208，只有真窗口才出，用 --target macos 跑）。
 // 表格放在对话框、气泡里时，外层也是浮层，不能和格子里开的混在一起：Tab 进来照常有当前行
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type Where = 'page' | 'dialog' | 'popover'
 async function fixture(where: Where = 'page', plain = false) {

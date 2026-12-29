@@ -1,5 +1,5 @@
 // covers: QueryTable
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 test('固定列的分隔线：行不满一屏时停在最后一行，满了画到底，没有行时只有表头那一段；左右一样', async () => {
   const app = await open('./fixtures/table-edge.tsx', { platform: 'macos', width: 600, height: 460 })

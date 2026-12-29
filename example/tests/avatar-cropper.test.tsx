@@ -1,5 +1,5 @@
 // covers: AvatarCropper
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
 
@@ -78,4 +78,17 @@ test('AvatarCropper：图片读不出来时说一声，不留一块空白', asyn
   const app = await open('./fixtures/avatar-crop.tsx', { platform: 'macos', width: 700, height: 600 })
   await app.waitFor('id:crop-broken')
   expect(app.texts()).toContain('这张图打不开，换一张试试')
+})
+
+// 原来预览总在右边，窄的时候只剩一条缝，圆被挤到对话框外面
+test('AvatarCropper：并排放不下时预览排到裁剪区下面，都在窗口里', async () => {
+  for (const [width, beside] of [[700, true], [375, false]] as const) {
+    const app = await open('./fixtures/avatar-crop.tsx', { platform: 'macos', width, height: 720 })
+    await app.waitFor('id:crop-previews')
+    await app.wait(300)
+    const area = app.layout('id:crop-area')!
+    const previews = app.layout('id:crop-previews')!
+    expect([width, previews.x >= area.x + area.width, previews.y >= area.y + area.height]).toEqual([width, beside, !beside])
+    for (const box of [area, previews]) expect([width, box.x >= 0 && box.x + box.width <= width]).toEqual([width, true])
+  }
 })

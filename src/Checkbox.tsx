@@ -33,7 +33,10 @@ export function CheckMark(props: CheckMarkProps) {
       classList={{ [CHOICE_BOX_ON]: on(), [`bg-field ${CHOICE_EDGE}`]: !on() && !tinted(), [`bg-field ${CHOICE_EDGE_ON_TINT}`]: !on() && tinted() }}
     >
       <If when={on()}>
-        <Icon name={props.mixed ? 'minus' : 'check'} size={12} color={TOUCH ? 'primary-solid-foreground' : 'primary-foreground'} />
+        {/* 半选画实心条，不用减号图标：图标那一横只有 1 粗，1 倍屏上落在两行像素中间，摊开以后淡到看不清 */}
+        <If when={props.mixed} else={<Icon name="check" size={12} color={TOUCH ? 'primary-solid-foreground' : 'primary-foreground'} />}>
+          <View testID={props.testID ? `${props.testID}-mixed` : undefined} class={`w-2 h-0.5 ${TOUCH ? 'bg-primary-solid-foreground' : 'bg-primary-foreground'}`} />
+        </If>
       </If>
     </View>
   )

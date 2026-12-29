@@ -1,7 +1,7 @@
 // covers: RowActionsCell, SelectionBar
 // 行操作的确认：轻的气泡贴着按钮或「更多」，重的居中对话框；键盘触发也贴着按钮；等接口、失败留在原处沿用确认框那一套
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/row-confirm.tsx', { platform: 'macos', width: 760, height: 640 })
 const calls = (app: App, text: string) => app.waitFor(`text:calls ${text}`, { timeout: 1500 })
@@ -96,7 +96,7 @@ test('重的操作用居中对话框：勾选结果交给 run；失败留在原�
   await app.press('id:table-action-2-more')
   await app.press('label:清空')
   await app.waitFor('id:row-confirm-backdrop')
-  expect(app.accessibility('id:row-confirm')?.role).toBe('alertdialog')
+  expect(app.accessibility('id:row-confirm-layer')?.role).toBe('alertdialog')
   await app.press('id:row-confirm-check')
   await app.press('id:row-confirm-confirm')
   await calls(app, 'purge c true')

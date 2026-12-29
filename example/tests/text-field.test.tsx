@@ -1,5 +1,6 @@
 // covers: TextField
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
+import theme from '../../theme.json'
 import { openPage } from './gallery'
 
 test('TextField：输入走 onChange，受控值回写；禁用不渲染可聚焦的输入', async () => {
@@ -63,3 +64,38 @@ test('手机多行只读：空值写「未填写」，不留填写提示', async
   await app.waitFor('text:未填写')
   expect(app.texts()).not.toContain('请输入备注')
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`灰底输入框（${colorScheme}）：没有描边，聚焦才出描边；能输入，禁用的不能`, async () => {
+    const app = await openPage('text-field', { colorScheme })
+    const field = 'id:example-filled'
+    await app.waitFor(field)
+    const border = () => app.viewStyle(`${field}-box`)?.borderColors?.[0]
+    expect(border()).toBe('#00000000')
+    await app.type(field, '怎么重置交易密码')
+    await app.waitUntil(() => border() !== '#00000000')
+    expect(app.value(field)).toBe('怎么重置交易密码')
+    expect(app.enabled(`${field}-disabled`)).toBe(false)
+  })
+}
+
+for (const platform of ['ios', 'android'] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`手机 ${platform} ${colorScheme}：灰底多行框的底是卡片，聚焦时描边换点缀色，出错的留红边，禁用的不变`, async () => {
+      const app = await open('./fixtures/text-field-focus.tsx', { platform, colorScheme, width: 390, height: 700 })
+      await app.waitFor('id:multi')
+      const colors = theme.cssVars[colorScheme]
+      const box = (id: string) => app.viewStyle(`id:${id}-box`)
+      const edge = (id: string) => box(id)?.borderColors?.[0]
+      for (const id of ['multi', 'filled', 'filled-invalid', 'filled-off']) expect([id, box(id)?.backgroundColor]).toEqual([id, `${colors.card}ff`])
+      expect([edge('filled'), edge('filled-invalid'), edge('filled-off')]).toEqual(['#00000000', `${colors.destructive}ff`, '#00000000'])
+      await app.type('id:filled', 'a')
+      await app.wait(250)
+      expect(edge('filled')).toBe(`${colors.ring}ff`)
+      await app.type('id:filled-invalid', 'a')
+      await app.wait(250)
+      expect([edge('filled'), edge('filled-invalid')]).toEqual(['#00000000', `${colors.destructive}ff`])
+      expect(app.enabled('id:filled-off')).toBe(false)
+    })
+  }
+}

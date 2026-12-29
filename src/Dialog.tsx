@@ -78,7 +78,7 @@ export type DialogProps = {
    * @default true
    */
   bodyScroll?: boolean
-  /** 卡片的标识；遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` */
+  /** 卡片的标识；报给读屏的那一层（对话框的角色在它上面）是 `<testID>-layer`，遮罩是 `<testID>-backdrop`，标题是 `<testID>-title`，按钮行左侧那句是 `<testID>-hint` */
   testID?: string
   /** 正文。窗口矮时只有它滚，标题与按钮行不动，还有内容的一边淡出 */
   children?: JSX.Element
@@ -198,6 +198,8 @@ function CardLayer(props: CardLayerProps) {
     <ModalLayer
       open
       animation="none"
+      testID={p.testID ? `${p.testID}-layer` : undefined}
+      // 「对话框」只由这一层报：NSH 的模态层总带着这个角色，去不掉。卡片再报一次，读屏会念两遍
       role={p.role ?? 'dialog'}
       accessibilityLabel={p.title}
       accessibilityDescription={p.description}
@@ -224,7 +226,8 @@ function CardLayer(props: CardLayerProps) {
           keyboard?.entered()
         }}
         onFocusOut={keyboard?.left}
-        role={p.role ?? 'dialog'}
+        // 确认型的焦点落在卡片上，要有名字可念
+        role="group"
         accessibilityLabel={p.title}
         accessibilityHint={p.description}
         class={`max-h-[85%] max-w-full ${TOUCH ? 'pt-5 pb-4 gap-4' : 'pt-5 pb-5 gap-4'} ${TOUCH ? OVERLAY_CLASS.replace('rounded-xl', 'rounded-4xl') : OVERLAY_CLASS}`}

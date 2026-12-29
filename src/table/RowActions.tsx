@@ -350,7 +350,7 @@ export function SelectionBar(props: {
     // 批量按钮在左边，气泡左缘对齐、往右展开
     const runner = useActionRunner({ owner: () => own, row: () => own, rows, key: () => p.action.key, align: 'start' })
     return (
-      <Button testID={`${id()}-${p.action.key}`} size={FOOTER_CONTROL} variant="ghost" class="shrink min-w-0" accessibilityLabel={reasonOf(p.action) && spokenLabel(p.action)} tooltip={reasonOf(p.action)} viewRef={runner.ref} pressed={runner.asking()} disabled={p.action.disabled === true} loading={actionRunning(rows(), p.action.key) && !runner.asking()} onPress={() => void runner.run(p.action)}>
+      <Button testID={`${id()}-${p.action.key}`} size={FOOTER_CONTROL} variant="ghost" tone={p.action.destructive === true ? 'destructive' : undefined} class="shrink min-w-0" accessibilityLabel={reasonOf(p.action) && spokenLabel(p.action)} tooltip={reasonOf(p.action)} viewRef={runner.ref} pressed={runner.asking()} disabled={p.action.disabled === true} loading={actionRunning(rows(), p.action.key) && !runner.asking()} onPress={() => void runner.run(p.action)}>
         {p.action.label}
       </Button>
     )

@@ -1,6 +1,6 @@
 // 换层、展开、变灰、加载完以后，键盘焦点还在原处或交给接替它的那个（组件标准 3.17）。
 // 每条都是按完接着再按一下，看按到了谁；焦点丢了的话，回车没反应、Tab 回到最前面
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const start = async (kind: string) => {
   const app = await open('./fixtures/focus-keep.tsx', { platform: 'macos', width: 900, height: 640, reducedMotion: true, storage: { case: kind } })

@@ -1,6 +1,6 @@
 // covers: Dialog, Timeline, TextField
 // 另有 chartClass（函数，不是组件）
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 type Params = { show: 'dialog' | 'timeline' | 'selection' | 'tones'; [key: string]: unknown }

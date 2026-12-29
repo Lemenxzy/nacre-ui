@@ -541,7 +541,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | `'调整宽度'` | 拖宽把手的读屏名 |
 | `accessibilityLabel` | `string` | — | 读屏对这块面的称呼。不给时用里面 DrawerHeader 的标题 |
 | `autoFocus` | `boolean` | `true` | 打开时把键盘焦点移进抽屉：里面有输入框进第一个输入框，没有就落在抽屉这块面上。页面一进来就开着的抽屉给 false |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时焦点还在抽屉里，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉 |
 | `level` | `number` | — | 现在是第几层，从 1 数。进下一层、返回上一层时焦点重新交给抽屉，读屏读新一层的标题；只有一层时不用给 |
 | `leave` | `Leave` | — | 外面 `Presence` 给的退场句柄：给了，收起时先滑出再卸载 |
 | `surfaceRef` | `(node: ViewRef) => void` | — | 抽屉面板的节点，要量它、往里滚动时用 |

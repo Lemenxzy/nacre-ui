@@ -62,16 +62,22 @@
       }
     },
     "grouped": {
-      "note": "手机分组列表（iOS inset grouped）的页面底：浅色取 iOS systemGroupedBackground #F2F2F7；深色沿用 plane，已与 iOS 弹层里的分组底 #1C1C1E 同档。桌面看板仍用 plane",
-      "light": "#f2f2f7",
+      "note": "手机分组列表的页面底：和 plane 同一个颜色，两端一套灰（ADR 0128）。名字留给手机页面用",
+      "light": {
+        "from": "plane"
+      },
       "dark": {
         "from": "plane"
       }
     },
     "disclosure": {
-      "note": "手机分组行尾的进入下一级箭头：iOS tertiaryLabel（浅色 rgba(60,60,67,0.3)、深色 rgba(235,235,245,0.3)）",
-      "light": "rgba(60,60,67,0.3)",
-      "dark": "rgba(235,235,245,0.3)"
+      "note": "「点进下一级」的箭头：和 text-tertiary 同一个颜色，对卡片底 ≥ 3:1（ADR 0128）。组件里直接用 text-tertiary，名字留给已经在用的调用方",
+      "light": {
+        "from": "text-tertiary"
+      },
+      "dark": {
+        "from": "text-tertiary"
+      }
     },
     "surface": {
       "note": "见 docs/design/2026-11-workbench/tokens.md §8",
@@ -307,7 +313,9 @@
     "chart-brand": {
       "note": "图表里要强调的那条线、那根柱：对 background、card ≥ 3:1（组件标准 4.11）。皮肤没给就等于 brand；品牌色太亮、对比不够的皮肤给深一档的（琥珀浅色）",
       "light": "#007a7a",
-      "dark": { "from": "brand" }
+      "dark": {
+        "from": "brand"
+      }
     },
     "raised": {
       "note": "凸起控件（outline 按钮、选择框、分段选中块）的底：浅色白，深色比 secondary 亮一档，深色下和次按钮分得开",
@@ -549,7 +557,7 @@
       "dark": "#353946"
     },
     "primary-solid": {
-      "note": "手机上承载白字的实心主色（主按钮、我方气泡、开关开态、勾选）：浅色同 primary；深色按皮肤：紫色与青色皮肤保持饱和色配白字，同 iOS 深色的 tint（白字 ≥ 4.5:1）；中性皮肤按 Pro 规范用近白底配深字。只在触控端用，桌面仍用 primary",
+      "note": "手机上承载白字的实心主色（主按钮、开关开态、勾选）：浅色同 primary；深色按皮肤：紫色与青色皮肤保持饱和色配白字，同 iOS 深色的 tint（白字 ≥ 4.5:1）；中性皮肤按 Pro 规范用近白底配深字。只在触控端用；桌面的主按钮和勾选、开关一样用 primary（ADR 0128）",
       "light": {
         "from": "primary"
       },
@@ -562,7 +570,9 @@
     },
     "primary-solid-pressed": {
       "note": "手机上主色实底按下的那一档：手机没有悬停，按下直接比平常深一步，整颗不变淡（白字 ≥ 4.5:1）。只在触控端用",
-      "light": { "from": "primary-hover" },
+      "light": {
+        "from": "primary-hover"
+      },
       "dark": "#006e6e"
     },
     "destructive-solid": {
@@ -577,7 +587,9 @@
     },
     "destructive-solid-pressed": {
       "note": "手机上危险实底按下的那一档：比平常深一步，整颗不变淡（白字 ≥ 4.5:1）。只在触控端用",
-      "light": { "from": "destructive-hover" },
+      "light": {
+        "from": "destructive-hover"
+      },
       "dark": "#cc2547"
     },
     "destructive-hover": {
@@ -618,6 +630,31 @@
       "note": "手机分组列表、导航栏、tab 栏的发丝分隔线（一个物理像素粗，packages/ui touch/list.tsx hairline）；取 UIKit separator，桌面不用",
       "light": "rgba(60,60,67,0.29)",
       "dark": "rgba(79,84,101,0.65)"
+    },
+    "chat-surface": {
+      "note": "聊天消息区的底：浅色深色都和页面底同色。会话、会话记录、监控等所有消息流都铺它，要单独换消息区的底只改这一处（ADR 0128）",
+      "light": {
+        "from": "background"
+      },
+      "dark": {
+        "from": "background"
+      }
+    },
+    "rating-star": {
+      "note": "满意度星级点亮的颜色。现在与 warning 同值，但它不是警示",
+      "light": {
+        "from": "warning"
+      },
+      "dark": {
+        "from": "warning"
+      }
+    },
+    "primary-solid-hover": {
+      "note": "primary-solid 的悬停底：浅色同 primary-hover；深色比平常压暗一档（OKLCH 明度减 0.04 左右）。组件库自己不用：手机没有悬停，桌面主按钮的悬停是 primary-hover（ADR 0128）。名字留给已经在用的调用方",
+      "light": {
+        "from": "primary-hover"
+      },
+      "dark": "#006e6e"
     }
   },
   "paper": {

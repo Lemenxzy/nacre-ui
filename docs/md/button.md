@@ -59,7 +59,7 @@ export function ButtonVariants() {
 
 ### 色调
 
-tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（行内、表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。只有这两种，不开放任意颜色类。
+tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。行尾和批量操作用 variant="ghost"：平常一样是浅红底，停上去、按下时底不加深，加一圈红边，行变深了红字也看得清。只有这两种，不开放任意颜色类。
 
 ```tsx
 import { View } from 'nsh'
@@ -71,6 +71,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">写小记 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">挂断</Button>
       <Button tone="destructive" icon="trash">删除</Button>
+      <Button tone="destructive" variant="ghost">移除</Button>
     </View>
   )
 }

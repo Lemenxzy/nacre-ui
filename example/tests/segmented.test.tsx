@@ -1,5 +1,5 @@
 // covers: Segmented
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openFixture = async () => {
   const app = await open('./fixtures/segmented-fit.tsx', { platform: 'macos', width: 560, height: 520 })

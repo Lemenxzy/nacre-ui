@@ -191,7 +191,8 @@ test('Dialog opens its confirmation example on desktop; the searchable sheet bel
   const frame = page.frameLocator('nacre-preview iframe')
   await frame.getByTestId('demo-dialog-confirm-open').click()
   const dialog = frame.getByTestId('demo-dialog-confirm')
-  await expect(dialog).toHaveAttribute('role', 'alertdialog')
+  // 对话框的角色报在模态层上，卡片只有名字
+  await expect(frame.getByTestId('demo-dialog-confirm-layer')).toHaveAttribute('role', 'alertdialog')
   await expect(dialog).toBeVisible()
   await expect(dialog.getByRole('button', { name: '取消' })).toBeVisible()
   const stage = await preview.locator('iframe').boundingBox()

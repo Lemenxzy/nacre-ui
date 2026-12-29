@@ -1,7 +1,7 @@
 // covers: RowActionsCell
 // 等接口的确认和键盘：这期间键盘归了别处（另一个确认、对话框、菜单、输入框、表格的另一行），旧接口回来得再晚也不抢；没去别处才还给表格或按钮
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/row-confirm.tsx', { platform: 'macos', width: 760, height: 640 })
 const calls = (app: App, text: string) => app.waitFor(`text:calls ${text}`, { timeout: 1500 })

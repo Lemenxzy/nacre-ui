@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 for (const platform of ['ios', 'android'] as const) {
   test(`${platform}：行尾复制无需悬停，按钮不撑高所在行，复制不触发链接`, async () => {

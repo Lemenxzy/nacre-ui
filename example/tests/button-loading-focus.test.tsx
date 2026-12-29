@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 // 加载中只报 busy、不设 disabled：键盘焦点留在按钮上，加载中连按只触发一次，做完直接再按还落在这个按钮上
 test('Button、IconButton 加载中焦点不掉，连按只触发一次', async () => {

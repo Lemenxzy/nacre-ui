@@ -1,6 +1,6 @@
 // covers: ChartLegend, DonutChart
 // 点图例的一行、环上的一段：选中、环心读数、打开的是同一项，各报一次
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 

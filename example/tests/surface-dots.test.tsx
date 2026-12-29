@@ -1,5 +1,5 @@
 // covers: PresenceDot, Badge, Card, ListRow, Sidebar, PaneStack, Dialog
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 /** 外圈以前写死一个颜色，只有图标栏上对得上；放到卡片、对话框上就是一圈灰晕 */
 test('状态点的外圈和它压着的那块面同色', async () => {

@@ -1,6 +1,6 @@
 // 按了自己就消失的钮：键盘焦点交给接替它的那个，下一次按键还落在原处（组件标准 3.17）。
 // 每条都是按完接着再按一下，看按到了谁；焦点丢了的话，回车没反应、Tab 回到最前面
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const start = async (kind: string) => {
   const app = await open('./fixtures/focus-handoff.tsx', { platform: 'macos', width: 900, height: 640, reducedMotion: true, storage: { case: kind } })
@@ -143,6 +143,16 @@ test('输入区删引用：焦点落到顶上来的那枚，删完回到输入�
   expect(app.shows('text:第二句')).toBe(false)
   await press(app, 'x')
   expect(app.value('id:c-input')).toBe('x')
+})
+
+test('标签按了 × 过一会儿才删掉：没了那一刻焦点给顶上来的那枚，删完给「添加」', async () => {
+  const app = await start('tags')
+  await press(app, 'tab', 'tab', 'space')
+  await app.waitFor('id:word-甲', { state: 'gone' })
+  await press(app, 'space')
+  await app.waitFor('id:word-乙', { state: 'gone' })
+  await press(app, 'space')
+  expect(text(app, 'did')).toBe('添加')
 })
 
 test('键盘按「发送」「停止」：两次都回到输入框接着打字', async () => {

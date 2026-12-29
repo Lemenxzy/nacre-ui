@@ -155,7 +155,7 @@ export function IconStatusText() {
 
 ### All icons
 
-Every name available in ICONS, written under its icon.
+Every name available in ICONS, written under its icon. Use shield for sensitive or protected content and lock for no access or locked items; book for a knowledge base or a set of documents and file for a single file.
 
 ```tsx
 import { Text, View } from 'nsh'

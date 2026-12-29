@@ -1,5 +1,5 @@
 // covers: CommandPalette, CommandTrigger
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { separatedTextContent, shot } from 'nacre-ui/testing'
 
@@ -260,11 +260,15 @@ test('CommandPalette：窗口矮时列表跟着收，最后一行和说明条都
     const panel = app.layout('id:short')!
     const last = app.layout('text:第 20 条')!
     const count = app.layout('id:short-count')!
-    return { panel: panel.height, rest: height - panel.y - panel.height, above: count.y - last.y - last.height }
+    // 行的下沿离说明条多远：一行有多高看相邻两行差多少；说明条连上沿的线 40 高，面板描边 1
+    const row = last.y - app.layout('text:第 19 条')!.y
+    const tail = panel.y + panel.height - 41 - (last.y + last.height / 2 + row / 2)
+    return { panel: panel.height, rest: height - panel.y - panel.height, tail: count.y > last.y ? tail : 0 }
   }
   for (const height of [600, 480, 360]) {
-    const { rest, above } = await measure(height)
-    expect([height, rest >= 16, above > 0]).toEqual([height, true, true])
+    const { rest, tail } = await measure(height)
+    // 走到最后一行，下面照样留 8，不贴着说明条
+    expect([height, rest >= 16, Math.round(tail)]).toEqual([height, true, 8])
   }
   // 够高时再高也不变
   expect((await measure(900)).panel).toBe((await measure(700)).panel)

@@ -6,7 +6,7 @@
 | --- | --- |
 | 表面 | `background` 用于页面，`plane` 托住内容卡，`tile` 和 `float` 配方提供对应的表面与投影。 |
 | 主操作与品牌 | `primary` 用于主要动作。选中、进度和未读提示取 `brand` 系列。小字使用 `brand-text` 或适合背景的文字角色，图形指示用 `brand-strong`，图表里的线和柱用 `chart-brand`。 |
-| 文字 | 正文用 `foreground`，说明用 `muted-foreground`，占位字和空值用 `text-tertiary`：它只放在 `background`、`card`、`popover`、`field`、`sidebar` 上，浅色的 `raised` 也行；灰底、深色的凸起面，以及悬停、按下、选中的底上换 `muted-foreground`。禁用是整体 40%，不换颜色。字号从 `TEXT_SIZE` 选择：桌面正文、控件、表格与表头 13，标签、时间戳与元信息 12，标题 16 / 20，指标 30；行高 20 / 16 / 24 / 28 / 36。 |
+| 文字 | 正文用 `foreground`，说明用 `muted-foreground`，占位字和空值用 `text-tertiary`：它只放在 `background`、`card`、`popover`、`field`、`sidebar` 上，浅色的 `raised` 也行；灰底、深色的凸起面，以及悬停、按下、选中的底上换 `muted-foreground`。禁用是整体 40%，不换颜色。字号从 `TEXT_SIZE` 选择：桌面正文、控件、表格与表头 13，紧凑表格的表头和单元格都是 12，标签、时间戳与元信息 12，标题 16 / 20，指标 30；行高 20 / 16 / 24 / 28 / 36。 |
 | 筛选 | 生效的筛选芯片与条件胶囊用 `muted` 底配 `filter-chip-active-border` 描边，不用品牌色。 |
 | 焦点与状态 | 焦点环用 `ring`。错误、告警和成功状态配上文字或有意义的图形，同时使用对应的文字颜色。 |
 | 尺寸 | `src/style.ts` 的 `structureTokens` 按密度和圆角生成控件尺寸。触控目标叠加 `touchStructureTokens()`。桌面密度挪高度和按钮内边距，不挪输入类的左右内边距 `field-px`（四档都固定 13，同菜单行左右内边距），好让输入框、选择框、搜索框里的值与展开后的选项文字在任何密度下同一竖线（下拉对齐铁规）。代价是紧凑 / 宽松档的输入框左右内边距不再 −2 / +2。`field-px` 是值离控件外缘的距离：选择框的描边是阴影、不占布局，直接用它作左内边距；输入框、搜索框、时间框、筛选编辑器里的输入是 1pt 真描边，用 `field-inset`（`field-px` − 1 = 12）作左右内边距，值离外缘同为 13。手机端（`touchStructureTokens`）同一规则：`field-px` xs / sm / md / lg = 8 / 10 / 12 / 14，`field-inset` = 7 / 9 / 11 / 13（各少 1），手机输入框的值离外缘与手机选择框的值一样，sm 档都是 10。 |

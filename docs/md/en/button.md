@@ -59,7 +59,7 @@ export function ButtonVariants() {
 
 ### Tones
 
-tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a row or a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). Only these two; arbitrary color classes are not open.
+tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). In table rows and batch actions use variant="ghost": it rests on the same light red fill, but hover and press add a red border instead of a darker fill, so the red text stays readable when the row itself darkens. Only these two; arbitrary color classes are not open.
 
 ```tsx
 import { View } from 'nsh'
@@ -71,6 +71,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">Write note 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">Hang up</Button>
       <Button tone="destructive" icon="trash">Delete</Button>
+      <Button tone="destructive" variant="ghost">Remove</Button>
     </View>
   )
 }

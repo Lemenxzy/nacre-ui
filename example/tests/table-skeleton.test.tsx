@@ -1,6 +1,6 @@
 // covers: QueryTable
 // 骨架和真表同一套几何：每条灰条的左缘就是真文字的左缘，数据到了只换内容、不挪位
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/table-skeleton.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 420 })
 

@@ -95,6 +95,9 @@ export function BarTargetValueUsage() {
 
 | Key | Action |
 |---|---|
+| Tab | With onOpen: the whole list is one stop, and the next press leaves it; coming back lands on the row you left |
+| ↑ ↓ | Move to the previous or next row, without wrapping |
+| Home / End | Move to the first or last row |
 | Return | With onOpen: open the selected row |
 | Esc | Stop pointing, while the chart has the focus; in a dialog, drawer or popover the chart uses Esc at most once, and the next press closes that layer. When the lit item is pinned (active without onActiveChange), the chart does not use Esc at all. A layer open above the chart closes first |
 

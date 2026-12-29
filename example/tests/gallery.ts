@@ -1,4 +1,4 @@
-import { open } from 'nsh/test'
+import { open } from './app'
 
 /**
  * 组件测试的入口：打开组件库画廊，切到某个组件页（gallery/pages.tsx 的 key）。
@@ -6,7 +6,7 @@ import { open } from 'nsh/test'
  * 每个组件页一个测试文件（tests/<key>.test.tsx），文件开头用 `// covers: 组件名` 声明覆盖了哪些公开组件，
  * scripts/ui-exports.ts --check 据此检查每个公开组件都有测试。
  */
-export async function openPage(key: string, options: { colorScheme?: 'light' | 'dark'; width?: number; height?: number; /** 手动时钟（`clock: {}`）：计时类断言不受机器快慢影响 */ clock?: {}; reducedMotion?: boolean } = {}) {
+export async function openPage(key: string, options: { colorScheme?: 'light' | 'dark'; width?: number; height?: number; /** 不写就和机器快慢无关；要自己掌握时间才写 `clock: {}`，见 app.ts */ clock?: {}; reducedMotion?: boolean } = {}) {
   const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: options.colorScheme ?? 'light', platform: 'macos', width: options.width ?? 1280, height: options.height ?? 900, clock: options.clock, reducedMotion: options.reducedMotion })
   await app.waitFor('id:gallery-topbar')
   if (key !== 'overview') await app.press(`id:gallery-go-${key}`)

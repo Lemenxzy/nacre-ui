@@ -2,12 +2,12 @@
 
 > Vertical lists for picking people, popover lists, notifications, search results and management lists: ListRow is a list row (36 / 52 for one or two lines on desktop, at least 48 / 64 on phones, or a compound row with any content, optionally with separate trailing actions), ListPreview is the standard content of a record list compound row (title and time, subject and status, excerpt, detail lines), ListActionRow is a compact row with a trailing delete, and all go in the inset container ListBox; SectionList is a long virtualized list with sticky section headers, keyboard browsing and load-more.
 
-Status: stable, Components: ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow
+Status: stable, Components: ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle
 
 ## Import
 
 ```tsx
-import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'
 ```
 
 ## Usage
@@ -601,6 +601,64 @@ export function ListManage() {
 }
 ```
 
+### Drag to reorder
+
+Give createRowReorder ids, label and onMove; on drop it reports from and to, and the caller reorders and saves. From press to release, the drag is cancelled when rows are added, removed, reordered or replaced, reordering becomes unavailable, the window loses focus or Escape is pressed; changing only the text in a row does not cancel it. Releasing outside the list, judged by where it is at that moment and even by a point, changes nothing. Put ReorderHandle in ListRow’s handle: it floats over the row, always visible, without moving the content; the icon sits in the row’s left inset by default, or in another gap set by createRowReorder’s handle. The area you can grab is 24 × 24 and covers the row, so keep it clear of nearby buttons. When enabled is false the handle fades, can’t be dragged, keeps the arrow cursor and its tooltip gives the reason. SectionList takes reorder directly and doesn’t rebuild rows when they move, so look up the current position by item for anything that depends on it, such as a row number, instead of using renderRow’s index; wrap other lists’ scroll container in ReorderArea and connect scrollRef and onScroll for auto-scrolling at the edges. The handle works with a mouse only, so always provide Move up and Move down for keyboards and screen readers, ending in the same onMove, like the two buttons at the end of each row here.
+
+Phone: Phones show no handle; reorder with commands such as Move up and Move down.
+
+```tsx
+import { View, signal } from 'nsh'
+import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, TOUCH } from 'nacre-ui'
+
+export function ListReorder() {
+  const queues = signal([
+    { id: 'vip', name: 'High-net-worth desk' },
+    { id: 'hk', name: 'HK account opening' },
+    { id: 'option', name: 'Options support' },
+    { id: 'all', name: 'Global queue' },
+  ])
+  const move = (from: number, to: number) =>
+    queues.update((list) => {
+      const next = [...list]
+      next.splice(to, 0, ...next.splice(from, 1))
+      return next
+    })
+  const reorder = createRowReorder({
+    ids: () => queues().map((queue) => queue.id),
+    enabled: () => true,
+    label: () => 'Drag to reorder',
+    preview: (index) => queues()[index]?.name ?? '',
+    onMove: move,
+  })
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
+      <ReorderArea testID="list-reorder" reorder={reorder}>
+        <ListBox>
+          <Each of={queues()} key={(queue) => queue.id}>
+            {(queue, index) => (
+              <ListRow
+                title={queue().name}
+                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                revealActions="always"
+                actions={
+                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                    <IconButton icon="chevron-up" size="xs" label={`Move up ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                    <IconButton icon="chevron-down" size="xs" label={`Move down ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                  </View>
+                }
+              />
+            )}
+          </Each>
+        </ListBox>
+      </ReorderArea>
+    </View>
+  )
+}
+```
+
 ### Disabled compound row
 
 A disabled row shows at 40% opacity, takes no press and is not in the Tab order.
@@ -735,6 +793,7 @@ export function ListFixedHeight() {
 - Without accessibilityLabel, a ListRow reads its text; a ListActionRow reads its title by default.
 - A trailing action is a separate button whose label names the action and the row (“Delete Valid chats”); if every row just says “Delete”, a listener can’t tell which one goes.
 - Disabled rows are not in the Tab order and show at 40% opacity.
+- The reorder handle reads its label, or the reason when reordering is unavailable, followed by the row name; it is not in the Tab order, so provide a keyboard command for reordering.
 - selected reads as selected and current as the current item (aria-current); they also look different: a selection fill / a highlight fill (with currentTone="strong", the menu-current brand-tinted fill, which selected doesn’t hide).
 - Actions are separately named buttons after the row in the Tab order. Include the title, time and visible summary in a custom compound row’s accessible name.
 - SectionList headers are level-3 headers so screen readers can jump between groups; the opened row reads as selected and the keyboard cursor row as the current item.
@@ -774,6 +833,7 @@ export function ListFixedHeight() {
 | `trailingWidth` | `number` | `16` | Width of the trailing lane. |
 | `checked` | `boolean` | — | Single-choice lists: true on the chosen row draws a check at the end (14, in a 16 wide lane right of trailing); false on the others keeps the lane, so the text stays put when the choice changes. Add `selected` for the fill. For lists where several can be picked, put a `CheckMark` in leading instead. |
 | `actions` | `JSX.Element` | — | Separate actions (edit, delete, reorder), usually IconButton. They sit at the right end of the row, outside the main press area, so pressing them does not trigger the row, and each is its own Tab stop. By default they appear on hover or when focus is inside the row (revealActions). When they appear on hover they float over the content on a backdrop that matches the row (the color comes from the container through SurfaceToneContext), so the content does not move or rewrap. When they always show (always, or on phones) the main press area makes room for them so text never runs under the buttons. Name the row in each button’s label (“Delete Active chats”). A disabled row does not fade them; disable them one by one. |
+| `handle` | `JSX.Element` | — | Reorder handle at the start of the row; put a ReorderHandle here. Like actions, it is outside the main press area, so pressing it does not trigger the row. It floats over the row and does not move the content. |
 | `revealActions` | `'hover' \| 'always'` | `'hover'` | When actions appear on desktop: hover shows them when hovered or when focus is inside the row, always keeps them visible. Phones always show them. |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | Named after the control sizes: lg is the default, with single-line rows in title mode at 36 on desktop (growing with content, 52 for two lines) and at least 48 / 64 on phones; md is a compact fixed-height row, 32 on desktop and 44 on phones. `'sm'` is the old name of md (deprecated, use md); it still works and has the same effect. The old `'md'` (36) has been renamed to lg. |
 | `height` | `number` | — | Fixed row height (for equal-height rows in virtual lists): the row no longer grows with content or adds vertical padding, and content and leading are centered vertically. When given explicitly it wins, at any size. |
@@ -857,6 +917,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | `'focus'` | Where ↑↓ ⏎ Home End work. `focus`: only when focus is on a row of the list, so several lists on one page do not compete for keys. `page`: anywhere on the page unless text is being edited, for a page with this one main list and its detail in the right panel (record pages, mail). |
 | `selectOnPress` | `boolean` | — | Deprecated. |
 | `handle` | `(handle: SectionListHandle) => void` | — | Receives a few actions: scroll to a row, give focus to a row, go back to the top. |
+| `reorder` | `RowReorder` | — | Shows a handle at the start of each row for dragging it to a new position (createRowReorder). Rows are not rebuilt when they move: the index passed to renderRow is the one at build time, so look up the current position by item for anything that changes with it, such as a row number. Only for the preview layout without sections. The handle is `${testID}-handle-${index}` and the drop line is `${testID}-reorder-line`. |
 | `testID` | `string` | — | Rows are `${testID}-row-${index}`, group headers `${testID}-section-${label}`, the currently pinned group header `${testID}-pinned-section`, the divider above a row `${testID}-divider-${index}` and the scroll area `${testID}-scroll`. |
 | `class` | `string` | — | Layout classes for the scroll area. |
 
@@ -956,6 +1017,28 @@ export function ListFixedHeight() {
 | `content` | `JSX.Element` | — | Composite content that replaces the title and description column (record card, note, field name + value): 12 above and below, full width, with the start, end and chevron as usual. The content lays itself out, with font sizes from TEXT_SIZE. Give the accessible name through accessibilityLabel; without it the text in the content is read. |
 | `accessibilityLabel` | `string` | — | Accessible name. Without it the title and description are read. |
 | `separatorByParent` | `boolean` | — | The outer layer handles the divider and left indent: when the row is wrapped by something like LongPressMenu, the outer layer uses `touchSeparator()` to draw the line and take up the 16 on the left, and the row draws no line. A wrapped row is always the only child of the wrapper, so a line it drew itself would be removed by `last:pb-0`, which is why it must be left to the outer layer. Don’t pass it on rows placed directly in TouchGroup. |
+
+\* required
+
+### ReorderArea
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | The object returned by createRowReorder, shared with the handles inside. |
+| `testID` | `string` | `'reorder'` | The card that follows the pointer is `${testID}-card` and the drop line is `${testID}-line`. |
+| `class` | `string` | — | Layout classes for the outer wrapper, such as `flex-1 min-h-0`. |
+| `children` | `JSX.Element` | — | The scroll container that holds the draggable rows. |
+
+\* required
+
+### ReorderHandle
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | The object returned by createRowReorder, shared with the ReorderArea around the list. |
+| `index` * | `number` | — | Current position of the row, starting at 0; it must follow the row when it moves. |
+| `class` | `string` | — | Distance from the top of the row, such as `top-2`, to line up with the first line of text. The handle is 24 tall. The horizontal position is handle in createRowReorder. |
+| `testID` | `string` | — | Test identifier, set on the handle. |
 
 \* required
 

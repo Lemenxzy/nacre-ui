@@ -2,7 +2,7 @@
 // 确认框等接口返回：等待中转圈且关不掉、连点只发一次、失败留在原处可重试或取消、第三个按钮、勾选项、键盘与焦点归还；
 // 只拿布尔值的老用法不变。手机走系统确认框，见文件末尾
 import type { App } from 'nsh/test'
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const fixture = () => open('./fixtures/confirm-async.tsx', { platform: 'macos', width: 720, height: 560 })
 /** 接口收到的请求，每次一个勾选项的值；ok、fail 应答最早的一个 */

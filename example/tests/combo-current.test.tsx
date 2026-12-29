@@ -1,5 +1,5 @@
 // covers: ComboChart
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 
 const start = async () => {

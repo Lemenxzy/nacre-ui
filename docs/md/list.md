@@ -2,12 +2,12 @@
 
 > 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 
-状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow
+状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow、ReorderArea、ReorderHandle
 
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'
 ```
 
 ## 用法
@@ -601,6 +601,64 @@ export function ListManage() {
 }
 ```
 
+### 拖动排序
+
+createRowReorder 给 ids、label、onMove，松手报 from 和 to，换位和保存由调用方做；从按下到松手，行有增减、换了顺序、换成另一条、不能排了、窗口失焦或按 Esc 都取消，只改行里的字不算；在列表外松手也不换位，按松手时列表的位置判，只差一点也算在外面。ReorderHandle 放 ListRow 的 handle，浮在行上，内容不挪位，一直显示；图标默认占行的左内缩，用 createRowReorder 的 handle 能挪到别的空当。能按住的范围是 24 × 24，盖在行上，和旁边的按钮留开。enabled 为假时抓手整体变淡、拖不动、鼠标是箭头，提示写 reason。SectionList 直接给 reorder，换位时行不重建，序号这类随位置变的内容要按项查当前位置，不能用 renderRow 的 index；其他列表用 ReorderArea 包住滚动容器，把 scrollRef、onScroll 接上才会在边缘自动滚动。抓手只有鼠标能用，一定要另给键盘和读屏能用的「上移」「下移」，和拖动落到同一个 onMove，如本例行尾的两个按钮。
+
+手机：手机上不出抓手，用「上移」「下移」这类命令排序。
+
+```tsx
+import { View, signal } from 'nsh'
+import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, TOUCH } from 'nacre-ui'
+
+export function ListReorder() {
+  const queues = signal([
+    { id: 'vip', name: '高净值专线' },
+    { id: 'hk', name: '港股开户' },
+    { id: 'option', name: '期权咨询' },
+    { id: 'all', name: '全局队列' },
+  ])
+  const move = (from: number, to: number) =>
+    queues.update((list) => {
+      const next = [...list]
+      next.splice(to, 0, ...next.splice(from, 1))
+      return next
+    })
+  const reorder = createRowReorder({
+    ids: () => queues().map((queue) => queue.id),
+    enabled: () => true,
+    label: () => '拖动调整顺序',
+    preview: (index) => queues()[index]?.name ?? '',
+    onMove: move,
+  })
+  return (
+    <View class={`${TOUCH ? 'w-full' : 'w-70 max-w-full rounded-xl border border-border'}`}>
+      <ReorderArea testID="list-reorder" reorder={reorder}>
+        <ListBox>
+          <Each of={queues()} key={(queue) => queue.id}>
+            {(queue, index) => (
+              <ListRow
+                title={queue().name}
+                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                revealActions="always"
+                actions={
+                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                    <IconButton icon="chevron-up" size="xs" label={`上移 ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                    <IconButton icon="chevron-down" size="xs" label={`下移 ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                  </View>
+                }
+              />
+            )}
+          </Each>
+        </ListBox>
+      </ReorderArea>
+    </View>
+  )
+}
+```
+
 ### 禁用的复合行
 
 disabled 时整行 40% 透明，不可点，不进 Tab 序列。
@@ -735,6 +793,7 @@ export function ListFixedHeight() {
 - ListRow 不给 accessibilityLabel 时读行内文字；ListActionRow 默认读标题。
 - 行尾操作是独立的按钮，读屏名写上动作和是哪一行（「删除 有效会话」）：每行都叫「删除」，听不出删的是哪一个。
 - 禁用行不进 Tab 序列，40% 透明。
+- 排序抓手读 label 加行名，不能排时读原因加行名；它不进 Tab 序列，排序要另有键盘能用的命令。
 - selected 读作「已选中」，current 读作「当前项」（aria-current），两者外观也不同：selection 底 / highlight 底（currentTone="strong" 时 menu-current 淡品牌底，不被 selected 盖住）。
 - 行内操作各自有名称，Tab 在行之后依次进入。自定义复合行的读屏名包含标题、时间及可见摘要，保持与行内独立操作分开。
 - SectionList 的组头是三级标题（header），读屏可按标题跳组；打开的行读作已选中，键盘光标所在的行读作当前项。
@@ -774,6 +833,7 @@ export function ListFixedHeight() {
 | `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
 | `checked` | `boolean` | — | 只能选一个的列表：选中的那行给 true，行尾打勾（14，占 16 宽的一列，在 trailing 右边）；其余行给 false，这一列照样留着，换选时文字不挪。 要铺底再给 `selected`。能选几个的不用它，把 `CheckMark` 放进 leading |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`，读屏名带上是哪一行（「删除 有效会话」）。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled` |
+| `handle` | `JSX.Element` | — | 行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位 |
 | `revealActions` | `'hover' \| 'always'` | `'hover'` | 桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -857,6 +917,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | `'focus'` | ↑↓ ⏎ Home End 在哪儿生效。`focus`：焦点在列表的行上才接，同页放几个列表互不抢键； `page`：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 已弃用，传不传都一样：按下底和选中底是同一个颜色，换行时不会闪（同 `ListRow`） 已弃用，不用传 |
 | `handle` | `(handle: SectionListHandle) => void` | — | 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 |
+| `reorder` | `RowReorder` | — | 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line` |
 | `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — | 滚动区的布局类 |
 
@@ -894,11 +955,11 @@ export function ListFixedHeight() {
 | `loadingText` | `string` | — | 旧名，改用 `loading`；给了非空的字就当成正在加载，只念给读屏听。两个都给时以 loading 为准。 |
 | `disabledText` | `string` | — | 不能选的行在行尾写的原因（「已在列表」），两三个字；tags 模式不显示 |
 | `heading` | `string` | — | 搜索框和列表之间的一行小字（「全部坐席」） |
-| `invalid` | `boolean` | — | 没选对：外框换红色。怎么改写在外面 `Field` 的 error 里 |
+| `invalid` | `boolean` | — | 没选对：外框换红色。怎么改写在外面 `Field` 的 error 里；不传时跟着那个字段，有 error 就红 |
 | `height` | `number` | `220` | 列表的高（pt），不算搜索框和标签 |
 | `limit` | `number` | — | 最多列几项，多的靠搜索找；不给就全列 |
 | `class` | `string` | — | 布局类（宽、外边距、flex） |
-| `testID` | `string` | — | 测试用的标识，挂在最外层；搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading` |
+| `testID` | `string` | — | 测试用的标识，挂在最外层；带描边的那层是 `${testID}-frame`，搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading` |
 
 \* 必填
 
@@ -956,6 +1017,28 @@ export function ListFixedHeight() {
 | `content` | `JSX.Element` | — | 复合内容，替换标题与说明那一列（记录卡、小记、字段名 + 值）：上下各 12，宽度占满，行首、行尾、箭头照常。 内容自己排版，字号走 TEXT_SIZE；读屏名用 accessibilityLabel 给，不给就念内容里的文字。 |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时念标题和说明 |
 | `separatorByParent` | `boolean` | — | 分隔线与左缩进由外层负责：行被 LongPressMenu 这类包裹层包着时，外层带 `touchSeparator()` 画线并吃掉左 16，行不再画线。 行被包住后永远是包裹层的唯一子元素，自己画的线会被 `last:pb-0` 吃掉，所以必须交给外层。直接放在 TouchGroup 里的行不要传。 |
+
+\* 必填
+
+### ReorderArea
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和里面的抓手用同一个 |
+| `testID` | `string` | `'reorder'` | 跟手小卡是 `${testID}-card`，落点线是 `${testID}-line` |
+| `class` | `string` | — | 外层的布局类，如 `flex-1 min-h-0` |
+| `children` | `JSX.Element` | — | 滚动容器，里面是能拖的行 |
+
+\* 必填
+
+### ReorderHandle
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个 |
+| `index` * | `number` | — | 这一行现在排第几，从 0 起；换位以后要跟着变 |
+| `class` | `string` | — | 抓手离行顶的距离，和首行文字对齐，如 `top-2`；抓手高 24。横向位置在 createRowReorder 的 handle |
+| `testID` | `string` | — | 测试用的标识，挂在抓手上 |
 
 \* 必填
 

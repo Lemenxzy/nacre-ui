@@ -1,6 +1,6 @@
 // covers: ColumnSettingsButton, SortMenu, Pager, Progress, RatioBar, SegmentBar, BarList, ChartLegend, StatCard, StatCardGroup, StatStrip, SectionHeader, ListRow, IconBadge, TouchGroup, TouchRow
 // 数据展示、筛选、表格类组件按组件标准 §1 改名：新名生效，弃用的旧名仍兼容且效果相同
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 const openCase = (kind: string) => open('./fixtures/prop-aliases-data.tsx', { platform: 'macos', colorScheme: 'light', width: 900, height: 640, storage: { case: kind } })
 

@@ -384,6 +384,8 @@ export const FIELD_INPUT_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL_IN
 export const FIELD_BOX_BASE = `rounded-(--r-control-sm) border ${FIELD_FILL} ${TRANSITION.color}`
 /** 框的底与描边过渡，不含圆角、边色与光晕：TextField 按高度取圆角（≤ 28 → 8，≥ 32 → 10）、按 invalid 取边色与光晕 */
 export const FIELD_BOX_BASE_SHAPE = `border ${FIELD_FILL} ${TRANSITION.color}`
+/** 灰底无边的框（TextField 的 filled，和 SearchField 的 filled 同一种底）。手机的输入框本来就是灰底无边，不另做 */
+export const FIELD_BOX_FILLED_SHAPE = TOUCH ? FIELD_BOX_BASE_SHAPE : `border bg-fill-subtle ${TRANSITION.color}`
 
 /**
  * token 颜色换成带透明度的 rgba（box-shadow 里用）：token 返回 `#rrggbb` / `#rrggbbaa`，直接拼透明度后缀成 10 位 hex
@@ -415,4 +417,13 @@ export function mixHex(base: string, top: string, amount: number): string {
   const b = parse(top)
   if (!a || !b) return base
   return `#${a.map((v, i) => Math.round(v * (1 - amount) + b[i] * amount).toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * 滑条的标记指着、按着时盖的一层：正文色 `foreground` 按比例叠上去，浅色往深走，深色往亮走，大小不变。
+ * 深色的三种标记色本来就离正文色近，要盖得多才看得出。六套皮肤里，指着最少差 0.07，按下再差 0.037
+ */
+export function markTintClass(pressed: boolean): string {
+  const [hover, press] = colorScheme() === 'dark' ? ['bg-foreground/55', 'bg-foreground/85'] : ['bg-foreground/30', 'bg-foreground/55']
+  return pressed ? press! : hover!
 }

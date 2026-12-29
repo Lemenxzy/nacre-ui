@@ -20,6 +20,7 @@ import { fullText } from './fullText'
 import { withValueAnchor } from './selectAnchor'
 import { fillSlot } from './slot'
 import { withTriggerBusy } from './triggerBusy'
+import { MenuRowDragContext } from './menuRowDrag'
 
 /** 条件项写成 `cond && { … }`，假值跳过（与系统菜单、GrowMenu 一致） */
 export type DropdownEntry = MenuEntry | null | undefined | false
@@ -56,7 +57,8 @@ const DETAIL_MIN = LONG_DETAIL_MIN + 16
 type RowProps = { item: MenuEntry; lead: MenuLead; checkSlot: boolean; trail?: number; textRoom?: number; testID?: string }
 
 function Row(props: RowProps) {
-  return (
+  const drags = MenuRowDragContext()
+  const row = (
     <MenuItem
       testID={props.testID}
       accessibilityLabel={menuItemLabel(props.item)}
@@ -69,6 +71,10 @@ function Row(props: RowProps) {
       <RowBody {...props} />
     </MenuItem>
   )
+  if (!drags) return row
+  // MenuItem 自己不收拖放的属性，套一层
+  const drag = () => drags.of(props.item)
+  return <View dragValue={drag()?.value} dragPreview={drag()?.preview()}>{row}</View>
 }
 
 // Submenu 自己就是一行：触发器再套 MenuItem 会吃掉悬停，指针移上去不展开，只能点开
@@ -289,6 +295,11 @@ export function DropdownMenu(props: DropdownMenuProps) {
   })
   const open = signal(false)
   trackPopup(open)
+  const drags = MenuRowDragContext()
+  if (drags) effect(() => {
+    drags.moved()
+    untracked(() => open.set(false))
+  })
   // selectLike：触发器里的 Button 报上自己（量它在窗口里的左右沿、宽）；没报（不是 Button，或是不支持的 inline / accent 按钮）时退回 align
   const anchored = signal(false)
   // 字段式按钮行尾上下箭头的左缘与宽（离按钮左沿）；没报（不是字段式）时 undefined

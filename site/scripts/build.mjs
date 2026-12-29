@@ -53,8 +53,9 @@ if (mode !== '--docs-only') {
 }
 
 const attr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-/** 带浮层的页（菜单、弹窗、选择框）给示例留出展开的地方；手机示例按一屏高 */
+/** 带浮层的页（菜单、弹窗、选择框）和通知给示例留出展开的地方；手机示例按一屏高 */
 const OVERLAY_GROUPS = new Set(['浮层', '菜单', '输入与选择'])
+const OVERLAY_PAGES = new Set(['toast'])
 /**
  * 组件页正文：每个示例标题下先放现场渲染（nacre-example，滚到附近才起运行时），源码收进「查看代码」默认折叠。
  * 只改站点页面；docs/md、llms.txt 给 AI 读的仍是完整代码。
@@ -72,7 +73,7 @@ function liveExamples(body, page, { lang, en, t }) {
     if (heading && !fence) pending = byTitle.get(heading[1].trim())
     if (!fence && pending && line.startsWith('```tsx')) {
       const device = pending.device ?? page.device
-      const floor = device === 'touch' ? 640 : OVERLAY_GROUPS.has(page.group) ? 320 : 0
+      const floor = device === 'touch' ? 640 : OVERLAY_GROUPS.has(page.group) || OVERLAY_PAGES.has(page.key) ? 320 : 0
       out.push('<nacre-example data-component="' + attr(page.key) + '" data-example="' + attr(pending.fn) + '" data-title="' + attr(en ? pending.en : pending.title) + '" data-lang="' + lang + '"' + (device === 'touch' ? ' data-device="touch"' : '') + (floor ? ' data-min-height="' + floor + '"' : '') + '></nacre-example>', '')
       out.push('<details class="code-fold"><summary>' + t('查看代码', 'View code', 'コードを表示', '查看程式碼') + '</summary>', '')
       const id = page.key + '/' + pending.fn

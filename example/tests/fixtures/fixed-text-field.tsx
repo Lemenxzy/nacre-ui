@@ -36,6 +36,7 @@ mount(() => (
       <Text testID="other">{show(other())}</Text>
       <Text testID="tiny-value">{show(tiny())}</Text>
       <Text testID="submitted">{submitted()}</Text>
+      <Text testID="popover-state">{popover() ? '开着' : '收着'}</Text>
       <View class="flex-row flex-wrap gap-2">
         <Button testID="set" onPress={() => value.set({ before: '外部', after: '改值' })}>外部改值</Button>
         <Button testID="set-long" onPress={() => value.set({ before: '一二三四五六七八九十一二三四五六七八九十', after: '多出来' })}>外部超长</Button>
@@ -44,7 +45,7 @@ mount(() => (
         <Button testID="open-dialog" onPress={() => dialog.set(true)}>对话框</Button>
         <Button testID="open-locked" onPress={() => (locked.set(true), dialog.set(true))}>不可关闭的对话框</Button>
         <Button testID="open-drawer" onPress={() => drawer.set(true)}>抽屉</Button>
-        <Popover open={popover()} onOpenChange={popover.set} accessibilityLabel="气泡" surface="card" trigger={<Button testID="open-popover">气泡</Button>}>
+        <Popover open={popover()} onOpenChange={popover.set} accessibilityLabel="气泡" surface="card" trigger={({ ref }) => <Button testID="open-popover" viewRef={ref}>气泡</Button>}>
           <View style={{ width: 200 }}>{inside('in-popover')}</View>
         </Popover>
       </View>

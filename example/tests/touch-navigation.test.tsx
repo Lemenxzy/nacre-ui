@@ -1,5 +1,5 @@
 // covers: TouchAction, TouchNavigationBar, TouchTabBar, TouchTabBarAction
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { shotOf } from './shotOf'
 
 test('手机导航文档只列一次，底部选择同步更新顶部标题', async () => {

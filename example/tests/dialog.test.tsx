@@ -1,5 +1,5 @@
 // covers: Dialog, DialogPanel
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
 test('Dialog 确认型：标题与说明；取消、Esc 都能关', async () => {
@@ -7,7 +7,8 @@ test('Dialog 确认型：标题与说明；取消、Esc 都能关', async () => 
   await app.waitFor('id:example-DialogConfirm')
   await app.press('id:demo-dialog-confirm-open')
   await app.waitFor('id:demo-dialog-confirm')
-  expect(app.accessibility('id:demo-dialog-confirm')?.role).toBe('alertdialog')
+  // 角色只由模态层报一次；卡片接焦点，留着名字，不再说自己也是对话框
+  expect(['id:demo-dialog-confirm-layer', 'id:demo-dialog-confirm'].map((id) => app.accessibility(id)).map((one) => [one?.role, one?.name])).toEqual([['alertdialog', '还没写小记，确定结束会话吗？'], ['group', '还没写小记，确定结束会话吗？']])
   expect(app.texts()).toContain('还没写小记，确定结束会话吗？')
   await app.press('text:取消')
   await app.waitFor('id:demo-dialog-confirm', { state: 'gone' })

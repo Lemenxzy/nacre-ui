@@ -1,5 +1,5 @@
 // covers: ColumnChart, BarList, StatStrip
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { axisLabels } from '../../src/chartKit'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'

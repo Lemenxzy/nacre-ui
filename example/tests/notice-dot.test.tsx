@@ -1,5 +1,5 @@
 // covers: Tabs, DockTabs, IconButton, Badge, SidebarItem
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { over, ratio, rgba } from './contrast'
 
 const page = async (scheme: 'light' | 'dark') => {

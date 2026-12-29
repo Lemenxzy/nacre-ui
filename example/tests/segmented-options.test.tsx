@@ -1,6 +1,6 @@
 // covers: Segmented
 // 单项禁用和原因、标错、放不下先去掉计数。不传这些参数时和以前一样，由各页面的用例守着
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 
 type Params = { fill?: boolean; tabs?: boolean; marked?: boolean; narrow?: number }
 const page = (params: Params = {}, platform: 'macos' | 'ios' = 'macos') =>

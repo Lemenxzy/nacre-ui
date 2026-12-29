@@ -1,4 +1,4 @@
-import { expect, open, test } from 'nsh/test'
+import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
 
 /**
@@ -13,8 +13,10 @@ const clockOf = (app: App) => (app as unknown as { clock: Clock }).clock
 const time = Date.UTC(2026, 11, 28, 12)
 
 /** 里面那个「执行」。没有自己标识的按文字找 */
-const TARGET: Record<string, string> = { grow: 'id:layer >> text:执行', viewer: 'id:viewer-action-yes', field: 'id:name', ask: 'text:执行', bubble: 'text:执行', menu: 'text:执行', palette: 'text:执行', toast: 'text:执行' }
+const TARGET: Record<string, string> = { grow: 'id:layer >> text:执行', submenu: 'id:layer >> text:更多', viewer: 'id:viewer-action-yes', field: 'id:name', ask: 'text:执行', bubble: 'text:执行', menu: 'text:执行', palette: 'text:执行', toast: 'text:执行' }
 const target = (kind: string) => TARGET[kind] ?? 'id:yes'
+/** 浮层还看不看得见。按文字找的那几种，「执行」会和记账的那行字撞上，改看浮层里别的东西 */
+const visible = (app: App, kind: string) => app.shows(kind === 'menu' ? 'text:别的' : TARGET[kind]?.startsWith('text:') ? 'id:layer' : target(kind))
 const start = async (kind: string): Promise<App> => {
   const app = await open('./fixtures/leaving.tsx', { platform: 'macos', width: 900, height: 640, storage: { case: kind }, clock: { time } } as Options)
   await app.waitFor('id:go')
@@ -35,6 +37,14 @@ const middle = (app: App, selector: string) => {
 }
 const wait = async (app: App, ms: number) => {
   if (ms) await clockOf(app).runFor(ms)
+}
+
+/** 收完以后，回车在窗口里照常：收起时接管的按键都还了 */
+const back = async (app: App) => {
+  await app.type('id:outside', '字')
+  await app.keyboard.press('return')
+  await wait(app, 40)
+  expect(count(app, '发出')).toBe(1)
 }
 
 /** 按 Tab、方向键换焦点以后等一等：真窗里焦点晚几帧才到，不等的话回车可能没按在按钮上，用例就白跑了 */
@@ -87,12 +97,15 @@ for (const kind of ['dialog', 'field', 'ask', 'palette', 'drawer', 'bubble', 'po
       // 危险确认打开时焦点在「取消」上
       else if (kind !== 'palette' && kind !== 'field' && kind !== 'float' && kind !== 'grow') await app.keyboard.press('tab')
       await settle(app)
+      expect(visible(app, kind)).toBe(true)
       await app.keyboard.press('return')
       expect(count(app, '执行')).toBe(1)
       await wait(app, gap)
       await app.keyboard.press('return')
       await wait(app, 600)
-      expect([gap, count(app, '执行'), count(app, '发出')]).toEqual([gap, 1, 0])
+      // 也没有把它又打开
+      expect([gap, count(app, '执行'), count(app, '发出'), visible(app, kind)]).toEqual([gap, 1, 0, false])
+      await back(app)
     }
   })
 }
@@ -106,6 +119,7 @@ for (const kind of ['dialog', 'viewer', 'palette', 'drawer', 'float', 'grow']) {
     await app.keyboard.press('escape')
     await wait(app, 600)
     expect(count(app, '关')).toBe(1)
+    await back(app)
   })
 }
 
@@ -147,11 +161,82 @@ for (const kind of ['drawer', 'menu', 'grow']) {
     const app = await start(kind)
     await app.type('id:outside', '字')
     await wait(app, 600)
+    // 不开窗口时点不中原生输入框，浮层还开着
+    if (await realPlatform(app)) expect(app.shows(target(kind))).toBe(false)
     await app.keyboard.press('return')
     await wait(app, 100)
     expect([count(app, '执行'), count(app, '发出')]).toEqual([0, 1])
   })
 }
+
+for (const kind of ['drawer', 'bubble', 'popover', 'float', 'grow']) {
+  test(`${NAMES[kind]}：按 Esc 收起，还没收完就去外面的输入框打字，回车归那个输入框`, async () => {
+    const app = await start(kind)
+    await app.keyboard.press('escape')
+    await wait(app, 30)
+    await app.type('id:outside', '字')
+    await wait(app, 30)
+    // 还在收
+    expect(app.shows(target(kind))).toBe(true)
+    await app.keyboard.press('return')
+    await wait(app, 30)
+    expect([count(app, '执行'), count(app, '发出')]).toEqual([0, 1])
+    expect(app.value('id:outside')).toContain('字')
+  })
+}
+
+test('账号菜单：焦点在子菜单里，按 Tab 收起，还没收完就按回车，子菜单的项没有反应', async () => {
+  const app = await start('submenu')
+  await app.keyboard.press('right')
+  await wait(app, 60)
+  await app.waitFor('id:layer-submenu')
+  await settle(app)
+  await app.keyboard.press('tab')
+  await wait(app, 40)
+  // 还在收
+  expect([count(app, '关'), app.shows('id:layer')]).toEqual([1, true])
+  await app.keyboard.press('return')
+  await wait(app, 600)
+  expect(count(app, '执行')).toBe(0)
+})
+
+test('账号菜单：点外面的输入框收起，紧接着按的回车也归那个输入框', async () => {
+  const app = await start('grow')
+  // 不开窗口时点不中原生输入框：先点空白收起，再把光标放进去
+  await again(app, { x: 600, y: 300 })
+  await app.type('id:outside', '字')
+  await app.keyboard.press('return')
+  await wait(app, 40)
+  expect([count(app, '执行'), count(app, '发出')]).toEqual([0, 1])
+})
+
+// 右键点外面不挪焦点；账号菜单的方向键绑到卸下为止，点了空白处还能走回来。焦点都停在正在收起的浮层里
+for (const [kind, right] of [['grow', true], ['popover', true], ['float', true], ['grow', false]] as const) {
+  test(`${NAMES[kind]}：${right ? '右键点外面' : '点空白处'}收起，还没收完就按${right ? '' : ' ↓、'}回车，里面没有反应`, async () => {
+    const app = await start(kind)
+    if (kind === 'popover') await app.keyboard.press('tab')
+    await settle(app)
+    if (right) await app.rightClick('id:page')
+    else await app.press('id:page', { position: { x: 600, y: 300 } })
+    await wait(app, 40)
+    // 还在收
+    expect(visible(app, kind)).toBe(true)
+    if (!right) await app.keyboard.press('down')
+    await settle(app)
+    await app.keyboard.press('return')
+    await wait(app, 600)
+    expect([count(app, '执行'), visible(app, kind)]).toEqual([0, false])
+  })
+}
+
+test('命令面板：Tab、Shift+Tab 走不到背后的页面，接着打的字还在搜索框里', async () => {
+  const app = await start('palette')
+  for (const key of ['tab', 'tab', 'tab', 'shift+tab', 'shift+tab', 'x']) {
+    await app.keyboard.press(key)
+    await settle(app)
+  }
+  expect(app.value('id:layer')).toBe('x')
+})
 
 test('人在抽屉外面打字时，抽屉收起的途中回车照常', async () => {
   const app = await start('drawer')

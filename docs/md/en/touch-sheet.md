@@ -377,8 +377,8 @@ export function TouchSearchFieldStates() {
 | `right` | `TouchNavigationAction` | — | Top right action of the root page. primary is drawn as the system done button on iOS (✓ in the accent color); otherwise it is a text button. |
 | `rootHeader` | `boolean` | — | No top bar on the root page (the root page draws its own title area, such as the identity block and segmented control of a customer profile). Pushed pages still have a top bar. |
 | `pages` | `readonly TouchSheetPage[]` | — | Pushed pages stacked on the root page, from bottom to top. Use with detents (a sheet sized to its content does not push pages). onPop is called when the user goes back (top left Back, swipe right), and the caller removes the topmost page. |
-| `onPop` | `() => void` | — | Called when the user goes back from a pushed page. Remove the topmost page from `pages`. |
-| `back` | `{ label: string; testID?: string }` | — | Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name). |
+| `onPop` | `() => void` | — | Called when the user goes back from a pushed page, once per page. Remove the topmost page from `pages` each time. Without it there is no way back: no back button at the top left, and neither swiping right nor the back key pops the page or closes the sheet. |
+| `back` | `{ label: string; testID?: string }` | — | Accessible name and testID of the top left back button on pushed pages (iOS uses the system back button and the system’s name). When missing or blank it reads “Back”. |
 | `detents` | `SheetDetent[]` | — | Detents to rest at. When omitted, the height follows the content. |
 | `detent` | `SheetDetent` | — | The detent it currently rests at, kept by the caller. Not needed when the height follows the content. |
 | `onDetentChange` | `(detent: SheetDetent) => void` | — | Called when the user drags to another detent. |
