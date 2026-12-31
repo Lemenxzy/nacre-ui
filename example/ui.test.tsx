@@ -39,7 +39,9 @@ test('desktop gallery opens in English, including built-in component text', asyn
   await app.waitFor('id:gallery-page-overview')
   expect(app.texts()).toContain('Open gallery')
   await app.press('id:gallery-baseline')
-  expect(app.texts()).toContain('120 total')
+  // 筛选条收起的个数、表格的排序说明，都是组件自带的字
+  expect(app.texts().filter((text) => /^More \d+$/.test(text))).toHaveLength(1)
+  expect(app.texts()).toContain('Sort: ')
 })
 
 const openGallery = async (clock = false) => {

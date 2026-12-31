@@ -3,7 +3,7 @@ import { closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre-ui/t
 import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
-test('SectionList：按天插组头；点行打开、↑↓ 换打开的那条；组尾多留 12；滚过才吸顶带投影，回到原位就不画', async () => {
+test('SectionList：按天插组头；点行打开、↑↓ 换打开的那条；组与组隔 16、组头到首行 8；滚过才吸顶带投影，回到原位就不画', async () => {
   const app = await openPage('list')
   await app.waitFor('id:example-ListSections')
   await app.waitFor('id:sections-section-今天')
@@ -19,13 +19,14 @@ test('SectionList：按天插组头；点行打开、↑↓ 换打开的那条�
   await app.keyboard.press('up')
   expect(app.accessibility('id:sections-m1')?.selected).toBe(true)
 
-  // 今天组最后一行（5）到「昨天」组头的距离，比「今天」组头到本组首行多 12
+  // 上一组末行到组头文字 16、组头文字到本组首行 8
   await app.scroll('id:sections-scroll', 300)
   await app.waitFor('id:sections-section-昨天')
-  const today = app.layout('id:sections-m5')!
-  const yesterday = app.layout('id:sections-section-昨天')!
+  const last = app.layout('id:sections-m5')!
+  const label = app.layout('id:sections-section-昨天 >> text:昨天')!
   const first = app.layout('id:sections-m6')!
-  expect(Math.round((yesterday.y - (today.y + today.height)) - (first.y - (yesterday.y + yesterday.height)))).toBe(12)
+  expect(Math.round(label.y - (last.y + last.height))).toBe(16)
+  expect(Math.round(first.y - (label.y + label.height))).toBe(8)
 
   await app.waitFor('id:sections-pinned-section')
   await app.scroll('id:sections-scroll', -2000)

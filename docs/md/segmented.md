@@ -278,6 +278,45 @@ export function SegmentedErrors() {
 }
 ```
 
+### 别的段有动静
+
+dot：那一段来了没看过的内容，右上角亮一个主色圆点，切过去看到后由调用方去掉，读屏念「有新内容」。flash：东西刚归到那一段，把这个数加一，那一段亮一下主色淡底，900ms 后自己退掉。都不改分段的宽。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Segmented } from 'nacre-ui'
+
+export function SegmentedSignals() {
+  const tab = signal<'open' | 'waiting' | 'closed'>('waiting')
+  const unseen = signal(false)
+  const closed = signal(0)
+  const pick = (value: 'open' | 'waiting' | 'closed') => {
+    tab.set(value)
+    if (value === 'open') unseen.set(false)
+  }
+  return (
+    <View class="w-72 max-w-full gap-3">
+      <Segmented
+        fill
+        testID="seg-signals"
+        accessibilityLabel="会话筛选"
+        value={tab()}
+        onChange={pick}
+        options={[
+          { value: 'open', label: '处理中', dot: unseen() },
+          { value: 'waiting', label: '待办' },
+          { value: 'closed', label: '已关闭', flash: closed() },
+        ]}
+      />
+      <View class="flex-row gap-2">
+        <Button size="sm" variant="outline" testID="seg-signals-arrive" onPress={() => unseen.set(tab() !== 'open')}>来一条</Button>
+        <Button size="sm" variant="outline" testID="seg-signals-close" onPress={() => closed.update((n) => n + 1)}>关一条</Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### 会话统计
 
 切换时间段或渠道，查看会话总量和高峰时段。指向柱形可查看该时段的会话量。

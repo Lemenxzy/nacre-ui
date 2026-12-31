@@ -5,7 +5,7 @@ import type { JSX, ViewRef } from 'nsh'
 import { useActive } from '../Activity'
 import { colonOf, labelled } from '../colon'
 import { Popover } from '../Popover'
-import { cardWidth, triggerTextPl, ValueDot, createFieldMenuFit } from './menuFit'
+import { InlineChipFit, cardWidth, triggerTextPl, ValueDot, createFieldMenuFit } from './menuFit'
 import { Combobox } from '../Combobox'
 import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
@@ -52,18 +52,18 @@ type Size = NonNullable<FilterChipProps['size']>
 
 /** 两档的几何：xs 高 20（与 Tag / Pill 的行内高度一致）、字 caption；箭头 lane 与 2xs 清除钮同为 16 见方 */
 /** 手机档默认可见 32 / 28，视觉高度、圆角随主题，点击区补足 44 */
-const TOUCH_FACE: Record<Size, { box: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
-  sm: { box: 'pr-1 rounded-(--r-pill)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
-  xs: { box: 'pr-0.5 rounded-(--r-pill)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
+const TOUCH_FACE: Record<Size, { box: string; radius: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = {
+  sm: { box: 'pr-1', radius: 'rounded-(--r-pill)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-6 h-6', chevron: 12, clear: '', maxValue: 200 },
+  xs: { box: 'pr-0.5', radius: 'rounded-(--r-pill)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-5 h-5', chevron: 10, clear: '', maxValue: 120 },
 }
 /**
  * 桌面两档的文字都离芯片左沿 13（描边 1 + 左内边距 triggerTextPl() 12）= 菜单文字离浮层左沿 13（MENU_TEXT_INSET：边 1 + 行区内缩 4 + 行内边距 8）：
  * 空芯片的字段名与选项文字天然在同一条竖线上，浮层不平移（2026-12-09 用户定，原先 sm 11 / xs 7、浮层靠 translate 左移补差）。
  * 左内边距取 field-px − 描边：field-px 与菜单行左右内边距一样不随密度变，任何密度都在同一竖线
  */
-const FACE: Record<Size, { box: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
-  sm: { box: 'h-(--control-h-sm) pr-1 rounded-(--r-control-sm)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5', maxValue: 220 },
-  xs: { box: 'pr-0.5 rounded-(--r-control-inner-xs)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 10, clear: 'right-0.5', maxValue: 160 },
+const FACE: Record<Size, { box: string; radius: string; gap: string; text: string; lane: string; chevron: number; clear: string; maxValue: number }> = TOUCH ? TOUCH_FACE : {
+  sm: { box: 'h-(--control-h-sm) pr-1', radius: 'rounded-(--r-control-sm)', gap: 'gap-1', text: `${TEXT_SIZE.small}`, lane: 'w-5 h-5', chevron: 10, clear: 'right-1.5', maxValue: 220 },
+  xs: { box: 'pr-0.5', radius: 'rounded-(--r-control-inner-xs)', gap: 'gap-0.5', text: `${TEXT_SIZE.caption}`, lane: 'w-4 h-4', chevron: 10, clear: 'right-0.5', maxValue: 160 },
 }
 
 export { TREE_WIDTH } from './menuFit'
@@ -72,15 +72,17 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const formatDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const shortDay = (part: string) => part.trim().replace('T', ' ')
 
-/** chip 上「标签：值」的值部分 */
-export function summarize(field: FilterField, raw: string | undefined): string {
+/** chip 上「标签：值」的值部分。`brief`：头尾同一年的日期，后一个不再写年份，手机的窄芯片放得下两头 */
+export function summarize(field: FilterField, raw: string | undefined, brief = false): string {
   if (!raw) return ''
   switch (field.type) {
     case 'dateRange':
     case 'dateTimeRange': {
       const [start = '', end = ''] = raw.split(',')
       if (!start || !end) return ''
-      return start === end ? shortDay(start) : `${shortDay(start)} – ${shortDay(end)}`
+      if (start === end) return shortDay(start)
+      const [from, to] = [shortDay(start), shortDay(end)]
+      return `${from} – ${brief && /^\d{4}-/.test(to) && from.slice(0, 5) === to.slice(0, 5) ? to.slice(5) : to}`
     }
     case 'select':
       return field.options?.find((o) => o.value === raw)?.label ?? raw
@@ -101,6 +103,9 @@ export function summarize(field: FilterField, raw: string | undefined): string {
   }
 }
 
+/** 生效的条件在主色淡底上叠的一层：悬停 8%，按下与打开 14%。再深，主色字就不到 4.5∶1 */
+export const CHIP_REACT = { rest: `${TOUCH ? '' : 'group-hover/chip:bg-brand/8 '}group-active/chip:bg-brand/14`, open: 'bg-brand/14' }
+
 type ChipFaceProps = {
   field: FilterField
   value: string
@@ -116,12 +121,50 @@ type ChipFaceProps = {
   onLayout: (width: number) => void
 }
 
-/** 空值只有 1pt 描边、悬停 hover-tint、打开与按下 selected-tint；有值换成 secondary 填充、去掉描边，悬停 secondary-hover、打开与按下 secondary-pressed；按下不缩放（弹浮层的触发器只变底色）、键盘焦点环（FOCUS_OUTLINE）/ 禁用 40%。右侧固定 lane 放下拉箭头，可清除的有值芯片在悬停或键盘焦点时箭头淡出、换成清除钮，宽度不变 */
+/** 空值只有 1pt 描边、悬停 hover-tint、打开与按下 selected-tint；有值换成主色淡底、淡边、主色字（brand-subtle、brand-subtle-border、brand-text-selected），值加粗，悬停、打开与按下在淡底上再叠一层主色；按下不缩放（弹浮层的触发器只变底色）、键盘焦点环（FOCUS_OUTLINE）/ 禁用 40%。右侧固定 lane 放下拉箭头，可清除的有值芯片在悬停或键盘焦点时箭头淡出、换成清除钮，宽度不变 */
 function ChipFace(props: ChipFaceProps) {
-  const summary = () => (props.field.summary && props.value ? props.field.summary(props.value) : summarize(props.field, props.value))
+  const summary = (brief = TOUCH) => (props.field.summary && props.value ? props.field.summary(props.value) : summarize(props.field, props.value, brief))
   const hint = () => (props.value ? props.field.hint?.(props.value) : undefined)
   const geo = () => FACE[props.size]
-  const maxValue = () => geo().maxValue
+  const fit = TOUCH ? InlineChipFit() : undefined
+  const date = () => !!fit && !!summary() && (props.field.type === 'dateRange' || props.field.type === 'dateTimeRange')
+  const selected = () => {
+    if (!fit || !props.value || props.field.render || props.field.summary) return undefined
+    if (props.field.type === 'multi' || props.field.type === 'tree') return splitValues(props.value).length
+    return props.field.type === 'select' ? 1 : undefined
+  }
+  const natural = signal(0)
+  const short = signal(0)
+  const room = () => fit?.room() || Infinity
+  const brief = () => selected() !== undefined && natural() > room()
+  const smaller = () => (brief() ? short() : natural()) > room() && (brief() || date())
+  // 放大字体后，短写也可能比整行宽。数量保留原宽，名称换行，芯片随内容长高。
+  const wrap = () => date() || brief() || (!!fit && !summary() && natural() > room())
+  const textClass = () => smaller() ? TEXT_SIZE.caption : geo().text
+  const label = (compact: boolean) => summary() && !compact ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label
+  // 极窄时先换字阶并收紧左右内距，清除钮和整枚的触控范围都不缩小。
+  const padding = (small: boolean) => fieldPadding(props.size, small ? 8 : props.size === 'xs' ? 10 : 12)
+  const boxClass = (small: boolean) => small ? TOUCH_FACE.xs.box : geo().box
+  // 用同样的字阶、字重、点列和清除钮占位量自然宽，不拿已经压窄的值决定能否恢复原文。
+  const sample = (compact: boolean, small: boolean, report: (width: number) => void) => {
+    const size = () => small ? TEXT_SIZE.caption : geo().text
+    const count = () => compact && selected() !== undefined
+    return (
+      <View class={`shrink-0 flex-row items-center border ${boxClass(small)} ${geo().gap}`} style={{ paddingLeft: padding(small) }}
+        onLayout={(e) => report(e.bounds.size.width)}>
+        <Text class={`shrink-0 ${size()} text-text-secondary`} style={{ numberOfLines: 1 }}>{label(count())}</Text>
+        <If when={summary()}>
+          <View class="shrink-0 flex-row items-center gap-2">
+            <If when={!count()}><ValueDot field={props.field} value={props.value} testID={`${props.testID}-sample-dot`} /></If>
+            <Text class={`shrink-0 ${size()} text-brand-text-selected font-semibold tabular-nums`} style={{ numberOfLines: 1 }}>
+              {count() ? selected() : summary()}
+            </Text>
+          </View>
+        </If>
+        <View class={`shrink-0 ${props.revealed ? 'w-8' : geo().lane}`} />
+      </View>
+    )
+  }
   const full = fullText(() => summary())
   const disabled = () => props.field.disabled === true
   const block = usePressBlock(disabled)
@@ -134,7 +177,7 @@ function ChipFace(props: ChipFaceProps) {
       onLayout={(e) => props.onLayout(e.bounds.size.width)}
       role="button"
       testID={props.testID}
-      accessibilityLabel={labelled(props.field.label, summary())}
+      accessibilityLabel={labelled(brief() ? `${props.field.label} ${selected()}` : props.field.label, summary(false))}
       accessibilityState={{ expanded: props.open, disabled: disabled() }}
       focusable
       disabled={disabled()}
@@ -142,8 +185,8 @@ function ChipFace(props: ChipFaceProps) {
       hitSlop={TOUCH ? touchSlopForHeight(choiceHeight(props.size)) : props.size === 'xs' ? { top: 2, bottom: 2 } : undefined}
       onFocus={props.onFocus}
       onBlur={props.onBlur}
-      class={`max-w-full flex-row items-center ${geo().box} ${geo().gap} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_OUTLINE} ${POINTER}`}
-      style={TOUCH ? { height: choiceHeight(props.size), paddingLeft: fieldPadding(props.size, props.size === 'xs' ? 10 : 12) } : {
+      class={`group/chip max-w-full flex-row items-center ${boxClass(smaller())} ${geo().radius} ${geo().gap} border ${TRANSITION.color} disabled:opacity-40 ${FOCUS_OUTLINE} ${POINTER}`}
+      style={TOUCH ? { height: wrap() ? undefined : choiceHeight(props.size), minHeight: wrap() ? choiceHeight(props.size) : undefined, paddingLeft: padding(smaller()) } : {
         paddingLeft: triggerTextPl(),
         height: props.size === 'xs' ? Math.max(20, choiceHeight('xs') - 4) : undefined,
       }}
@@ -152,35 +195,49 @@ function ChipFace(props: ChipFaceProps) {
         'border-border': !summary(),
         'hover:bg-hover-tint active:bg-selected-tint': !summary() && !props.open,
         'bg-selected-tint': !summary() && props.open,
-        'border-transparent': !!summary() && TOUCH,
-        'border-filter-chip-active-border': !!summary() && !TOUCH,
-        // 有值：悬停 secondary-hover，按下与打开 secondary-pressed（比悬停深一档，打开时和悬停分得开）
-        'bg-secondary hover:bg-secondary-hover active:bg-secondary-pressed': !!summary() && !props.open,
-        'bg-secondary-pressed': !!summary() && props.open,
+        'border-brand-subtle-border bg-brand-subtle': !!summary(),
       }}
     >
+      <If when={fit}>
+        {(host) => (
+          <View class="absolute left-0 top-0 w-0 h-0 overflow-hidden" style={{ visibility: 'hidden' }} accessibilityElementsHidden>
+            <View class="items-start" style={{ width: 4000 }}>
+              {sample(false, false, (width) => {
+                natural.set(width)
+                if (selected() === undefined && !date()) host().minimum(width)
+              })}
+              <If when={selected() !== undefined}>{sample(true, false, short.set)}</If>
+              <If when={selected() !== undefined || date()}>{sample(true, true, (width) => host().minimum(width))}</If>
+            </View>
+          </View>
+        )}
+      </If>
+      <If when={summary()}>
+        {/* 盖住 1pt 的边，圆角和芯片一样 */}
+        <View class={`absolute -left-px -right-px -top-px -bottom-px ${geo().radius} ${TRANSITION.color} ${props.open ? CHIP_REACT.open : disabled() ? '' : CHIP_REACT.rest}`} style={{ pointerEvents: 'none' }} />
+      </If>
       {/* 字段名和值按基线对齐：截断的字比不截断的画得高 1（根目录 FINDINGS 220），按中线对齐会一高一低。值往下让的这 1 用 -mb-px 收回来，行高不变、字段名不跟着动 */}
       <View class={`shrink min-w-0 flex-row items-baseline ${geo().gap}`}>
-        {/* 有值时字段名退到 muted，值用 foreground；没值时字段名自己就是这枚芯片的字，和没选中的页签、侧栏项同一档 */}
-        <Text class={`shrink-0 ${geo().text}`} classList={{ 'text-muted-foreground': !!summary(), 'text-text-secondary': !summary() }}>
-          {summary() ? `${props.field.label}${colonOf(props.field.label)}` : props.field.label}
+        {/* 有值时字段名和值都是主色字，靠字重分开；没值时字段名自己就是这枚芯片的字，和没选中的页签、侧栏项同一档 */}
+        <Text class={`${wrap() ? 'shrink min-w-0' : 'shrink-0'} ${textClass()}`} classList={{ 'text-brand-text-selected': !!summary(), 'text-text-secondary': !summary() }}>
+          {label(brief())}
         </Text>
         <If when={summary()}>
           {/* 值是用户数据，超过限宽截断时悬停看全文；浮层开着不出提示，不可用时让位给芯片上的原因（嵌套的提示只出最里面那个） */}
           {/* 限宽放在外层 View：只给 Text 写 max-w 时芯片仍按全文宽度排版，截断后留一大段空白尾巴 */}
           {/* 选项带状态色时值前面有同色的点（同 SelectMenu 的触发器）：点 6 + 间距 8 */}
-          <View class="shrink min-w-0 -mb-px flex-row items-center gap-2" style={{ maxWidth: maxValue() }}>
-            <ValueDot field={props.field} value={props.value} testID={`${props.testID}-value-dot`} />
-            <Text testID={`${props.testID}-value`} class={`shrink min-w-0 self-baseline truncate ${geo().text} font-medium text-foreground tabular-nums`} tooltip={props.open || (disabled() && props.disabledReason) ? undefined : hint() ? textTooltip(hint()) : full.tip()}
+          <View class={`${brief() ? 'shrink-0' : 'shrink min-w-0'} -mb-px flex-row items-center gap-2`} style={{ maxWidth: fit && (date() || selected() !== undefined) ? undefined : geo().maxValue }}>
+            <If when={!brief()}><ValueDot field={props.field} value={props.value} testID={`${props.testID}-value-dot`} /></If>
+            <Text testID={`${props.testID}-value`} class={`shrink min-w-0 self-baseline ${textClass()} font-semibold text-brand-text-selected tabular-nums`} classList={{ truncate: !date() && !brief() }} tooltip={props.open || (disabled() && props.disabledReason) ? undefined : hint() ? textTooltip(hint()) : full.tip()}
               // 按实际排出来的文字判断：容器被挤得比限宽还窄、点列占去 14 时估宽都会漏判
               onTextLayout={full.onTextLayout}>
-              {summary()}
+              {brief() ? selected() : summary()}
             </Text>
           </View>
         </If>
       </View>
       <View class={`${TOUCH && props.revealed ? 'w-8' : geo().lane} shrink-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': props.revealed }}>
-        <Icon name="chevron-down" size={geo().chevron} color="muted-foreground" />
+        <Icon name="chevron-down" size={geo().chevron} color={summary() ? 'brand-text-selected' : 'muted-foreground'} />
       </View>
     </View>
   )
@@ -412,7 +469,7 @@ export function FilterChip(props: FilterChipProps) {
           classList={{ 'opacity-0': !revealed(), 'opacity-100': revealed() }}
           style={{ pointerEvents: revealed() ? undefined : 'none' }}
         >
-          <IconButton testID={`filter-clear-${id}`} icon="circle-x" size={TOUCH ? 'xs' : '2xs'} class={!TOUCH && size() === 'xs' ? FOCUS_OUTLINE_INSET : undefined} label={uiText('ui.common.clear')} returnFocus={() => face} onPress={clear} />
+          <IconButton testID={`filter-clear-${id}`} icon="circle-x" size={TOUCH ? 'xs' : '2xs'} class={!TOUCH && size() === 'xs' ? FOCUS_OUTLINE_INSET : undefined} iconColor="brand-text-selected" label={uiText('ui.common.clear')} returnFocus={() => face} onPress={clear} />
         </View>
       </If>
     </View>

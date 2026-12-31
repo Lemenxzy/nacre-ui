@@ -1,7 +1,7 @@
 // covers: Combobox, ComboboxPopover
 // 组件标准 9.14：等结果时，上一次搜索的行选不中，「重试」也按不动。晚到的旧结果由调用方丢，不在这里测
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { headlessTest } from './window'
 
 const start = async () => {
   const app = await open('./fixtures/async-search.tsx', { platform: 'macos', colorScheme: 'light', width: 520, height: 420, clock: {} })
@@ -67,10 +67,9 @@ test('还没打过字，只是后台重取：列出来的照样能选', async ()
   await app.waitFor('text:picked old2')
 })
 
-test('手机上也一样：结果没回来，点上一次的人和「重试」都没反应', async () => {
+headlessTest('手机上也一样：结果没回来，点上一次的人和「重试」都没反应', async () => {
   const app = await open('./fixtures/async-search.tsx', { clock: {} })
   // macOS 真窗里摆不出手机的底部面板
-  if (await realPlatform(app)) return
   await app.press('id:open')
   await app.waitFor('id:who-search')
   await app.type('id:who-search', 'chen')

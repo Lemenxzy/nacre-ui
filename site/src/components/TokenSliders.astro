@@ -1,0 +1,17 @@
+---
+import defaults from '../content/docs/_tokens.json'
+import { KNOBS } from '../knobs'
+import { language } from '../language'
+const { t } = language(Astro.locals.starlightRoute.lang)
+const { desktop, touch } = defaults
+---
+<fieldset class="token-sliders" disabled>
+  <legend class="sr-only">{t('调整主题参数', 'Edit theme tokens', 'テーマを調整', '調整主題參數')}</legend>
+  {KNOBS.map(({ token, name, min, max, touchMin, label }) => <label>
+    <span>{t(...label)}</span>
+    <output for={token}>{desktop[token]}</output>
+    <input id={token} type="range" name={token} min={min} max={max} value={parseInt(desktop[token]!)}
+      data-desktop={parseInt(desktop[token]!)} data-touch={parseInt(touch[token]!)}
+      data-desktop-min={min} data-touch-min={touchMin ?? min} data-param={name} aria-label={t(...label)} />
+  </label>)}
+</fieldset>

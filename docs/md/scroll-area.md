@@ -250,6 +250,7 @@ export function ScrollAreaOnScroll() {
 | `testID` | `string` | — | 测试用的标识 |
 | `onLayout` | `ScrollProps['onLayout']` | — | 滚动视口完成布局时报告其位置与尺寸。 |
 | `onScroll` | `(e: ScrollEvent) => void` | — | 滚动时回调，带当前偏移、内容和视口的尺寸 |
+| `scrollValue` | `ScrollProps['scrollValue']` | — | 跟着滚动位置走的动画值，原生同一帧更新：排序列表接 `createRowReorder` 的 `scrollValue` |
 | `children` | `JSX.Element` | — | 要滚动的内容 |
 
 \* 必填

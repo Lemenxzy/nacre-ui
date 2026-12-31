@@ -231,7 +231,7 @@ export function GrowMenuCollapsed() {
 | `right` | `number` | — | Distance of the panel’s right edge from the right of the window. |
 | `width` * | `number` | — | Width of the panel. |
 | `testID` | `string` | — | testID of the panel. The content area is `${testID}-content`, the scroll area is `${testID}-scroll` and the side submenu is `${testID}-submenu`. |
-| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus back after closing, usually the trigger row (WCAG 2.4.3). |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who gets keyboard focus back after closing, usually the trigger row (WCAG 2.4.3). After a press outside, focus goes to the field that was pressed; only a press on an empty spot returns it (the window root needs an `OverlayScope` to tell them apart), and not when that row has been scrolled out of sight, so the page stays where it is. Focus that has already gone elsewhere by then stays there. |
 | `focusFirst` | `boolean` | `false` | Focus the first selectable row after opening. Pass true when opened by keyboard (`PressEvent.clickCount === 0`). Omit it when opened by pointer, so no row is highlighted at first. |
 
 \* required

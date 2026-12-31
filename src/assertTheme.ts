@@ -1,6 +1,7 @@
 import { colorScheme, token } from 'nsh'
 import type { Tokens } from 'nsh'
 import contract from '../theme.json'
+import { dangerKeys } from './dangerAction'
 
 // NSH 用 undefined 表示系统字体。显式的 font-sans 声明由文件检查验证。
 const structure = Object.keys(contract.cssVars.theme).filter((key) => key !== 'font-sans')
@@ -10,8 +11,10 @@ const colors = Object.keys(contract.cssVars.light)
 export function assertTheme(): void {
   const mode = colorScheme()
   const missing: string[] = []
+  const legacy = dangerKeys.every((key) => token(key) === undefined)
   for (const [group, keys] of [['theme', structure], [mode, colors]] as const) {
     for (const key of keys) {
+      if (legacy && dangerKeys.some((optional) => key === optional)) continue
       if (token(key as keyof Tokens) === undefined) missing.push('cssVars.' + group + '.' + key)
     }
   }

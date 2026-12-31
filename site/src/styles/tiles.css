@@ -34,3 +34,18 @@
   /* 没在播放时，转圈这类一直在走的动画也停住。录下来的类名优先级更高，要写 !important */
   &:not(.on) * { animation-play-state: paused !important; }
 }
+
+/* 一张卡：画面、名字、一句说明 */
+.nacre-hub .tile-link { display: block; border-radius: 1rem; }
+.nacre-hub .tile-link:is(:hover, :focus-visible) .tile-stage::after { border-color: color-mix(in srgb, var(--n-brand) 50%, var(--line)); }
+.tile-caption { display: grid; gap: .2rem; padding: .75rem 2.25rem 0 .25rem; }
+.tile-caption strong {
+  font: 600 var(--type-label)/1.36 var(--sl-font);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tile-caption strong span { display: inline-block; max-width: 100%; font-size: var(--type-control); font-weight: 500; color: var(--n-text-secondary); }
+.tile-caption small { text-wrap: pretty; font: 400 var(--type-control)/1.45 var(--sl-font); color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .tile-stage::after { transition: border-color .15s ease; }
+}

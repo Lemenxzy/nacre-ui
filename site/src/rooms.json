@@ -1,0 +1,1825 @@
+{
+ "call-panel-header": {
+  "desktop": {
+   "CallPanelHeaderText": {
+    "hug": true
+   }
+  }
+ },
+ "sidebar-status-entry": {
+  "desktop": {
+   "SidebarStatusEntryUsage": {
+    "room": 246
+   },
+   "SidebarStatusEntryCollapsed": {
+    "room": 164
+   }
+  }
+ },
+ "inline-action": {
+  "touch": {
+   "InlineActionUsage": {
+    "hug": true
+   },
+   "InlineLinkUsage": {
+    "hug": true
+   },
+   "InlineLinkTones": {
+    "hug": true
+   }
+  }
+ },
+ "button": {
+  "touch": {
+   "ButtonUsage": {
+    "hug": true
+   },
+   "ButtonVariants": {
+    "hug": true
+   },
+   "ButtonTones": {
+    "hug": true
+   },
+   "ButtonSizes": {
+    "hug": true
+   },
+   "ButtonWithIcon": {
+    "hug": true
+   },
+   "ButtonCustomIcon": {
+    "hug": true
+   },
+   "ButtonLoading": {
+    "hug": true
+   },
+   "ButtonDone": {
+    "hug": true
+   },
+   "ButtonDisabled": {
+    "hug": true
+   }
+  }
+ },
+ "checkbox": {
+  "desktop": {
+   "CheckboxUsage": {
+    "hug": true
+   },
+   "CheckboxIndeterminate": {
+    "hug": true
+   },
+   "CheckboxRows": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "CheckboxUsage": {
+    "hug": true
+   },
+   "CheckboxIndeterminate": {
+    "hug": true
+   },
+   "CheckboxRows": {
+    "hug": true
+   },
+   "CheckMarkUsage": {
+    "hug": true
+   }
+  }
+ },
+ "choice-chip": {
+  "touch": {
+   "ChoiceChipUsage": {
+    "hug": true
+   },
+   "ChoiceChipStates": {
+    "hug": true
+   }
+  }
+ },
+ "select": {
+  "desktop": {
+   "SelectUsage": {
+    "room": 218,
+    "reach": 170
+   },
+   "SelectOptions": {
+    "room": 208,
+    "reach": 160
+   },
+   "SelectTones": {
+    "room": 186,
+    "reach": 138
+   },
+   "SelectPrefix": {
+    "room": 218,
+    "reach": 170
+   },
+   "SelectSizes": {
+    "room": 406,
+    "reach": 358
+   },
+   "SelectPanel": {
+    "room": 358,
+    "reach": 310
+   },
+   "InviteCard": {
+    "room": 499,
+    "reach": 451
+   }
+  },
+  "touch": {
+   "SelectUsage": {
+    "room": 560,
+    "hug": true
+   },
+   "SelectOptions": {
+    "room": 560
+   },
+   "SelectTones": {
+    "room": 560,
+    "hug": true
+   },
+   "SelectPrefix": {
+    "room": 560,
+    "hug": true
+   },
+   "SelectSizes": {
+    "room": 560,
+    "hug": true
+   },
+   "InviteCard": {
+    "room": 560
+   }
+  }
+ },
+ "icon": {
+  "touch": {
+   "IconUsage": {
+    "hug": true
+   },
+   "IconBadges": {
+    "hug": true
+   },
+   "IconSizes": {
+    "hug": true
+   },
+   "IconColors": {
+    "hug": true
+   },
+   "IconStatus": {
+    "hug": true
+   },
+   "IconStatusText": {
+    "hug": true
+   },
+   "IconCatalog": {
+    "hug": true
+   }
+  },
+  "desktop": {
+   "IconStatusText": {
+    "hug": true
+   },
+   "IconCatalog": {
+    "hug": true
+   }
+  }
+ },
+ "ai-mark": {
+  "touch": {
+   "AiMarkUsage": {
+    "hug": true
+   },
+   "AiMarkSequence": {
+    "hug": true
+   },
+   "AiMarkChat": {
+    "hug": true
+   }
+  }
+ },
+ "motion": {
+  "desktop": {
+   "MotionPopLayer": {
+    "hug": true
+   },
+   "MotionShimmer": {
+    "hug": true
+   },
+   "MotionShimmerEdge": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "MotionEnter": {
+    "hug": true
+   },
+   "MotionPresence": {
+    "hug": true
+   },
+   "MotionPopLayer": {
+    "hug": true
+   },
+   "MotionContentSwapBlur": {
+    "hug": true
+   },
+   "MotionContentSwapGlass": {
+    "hug": true
+   },
+   "MotionSwap": {
+    "hug": true
+   },
+   "MotionShimmer": {
+    "hug": true
+   },
+   "MotionShimmerEdge": {
+    "hug": true
+   },
+   "MotionShimmerText": {
+    "hug": true
+   },
+   "MotionIconSwap": {
+    "hug": true
+   },
+   "MotionCollapse": {
+    "hug": true
+   },
+   "MotionDigits": {
+    "hug": true
+   },
+   "MotionChevron": {
+    "hug": true
+   }
+  }
+ },
+ "icon-button": {
+  "touch": {
+   "IconButtonUsage": {
+    "hug": true
+   },
+   "IconButtonVariants": {
+    "hug": true
+   },
+   "IconButtonStates": {
+    "hug": true
+   },
+   "IconButtonSizes": {
+    "hug": true
+   },
+   "IconButtonSurfaces": {
+    "hug": true
+   },
+   "IconButtonCustomIcon": {
+    "hug": true
+   },
+   "IconButtonShortcut": {
+    "hug": true
+   }
+  }
+ },
+ "toolbar-button": {
+  "touch": {
+   "ToolbarButtonUsage": {
+    "hug": true
+   },
+   "ToolbarButtonCompact": {
+    "hug": true
+   },
+   "ToolbarButtonStates": {
+    "hug": true
+   },
+   "ToolbarButtonEmoji": {
+    "hug": true
+   },
+   "ToolbarButtonInverse": {
+    "hug": true
+   },
+   "ToolbarButtonControl": {
+    "hug": true
+   },
+   "ToolbarButtonKeypad": {
+    "hug": true
+   }
+  }
+ },
+ "command-palette": {
+  "desktop": {
+   "CommandPaletteUsage": {
+    "room": 450,
+    "whole": true
+   },
+   "CommandPaletteLong": {
+    "room": 552,
+    "whole": true
+   },
+   "CommandPaletteQuery": {
+    "room": 450,
+    "whole": true
+   },
+   "CommandPaletteLoading": {
+    "room": 440,
+    "whole": true
+   }
+  }
+ },
+ "text-field": {
+  "desktop": {
+   "TextFieldStates": {
+    "hug": true
+   },
+   "TextFieldFilled": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "TextFieldDial": {
+    "hug": true
+   },
+   "TextFieldFilled": {
+    "hug": true
+   },
+   "TextFieldMultiline": {
+    "hug": true
+   },
+   "TextFieldSizes": {
+    "hug": true
+   },
+   "TextFieldSelection": {
+    "hug": true
+   }
+  }
+ },
+ "search-field": {
+  "desktop": {
+   "SearchFieldKeyword": {
+    "room": 154,
+    "reach": 106
+   }
+  },
+  "touch": {
+   "SearchFieldKeyword": {
+    "room": 560,
+    "hug": true
+   }
+  }
+ },
+ "field": {
+  "touch": {
+   "FieldUsage": {
+    "hug": true
+   },
+   "FieldVertical": {
+    "hug": true
+   },
+   "FieldAction": {
+    "hug": true
+   },
+   "FormActionsExample": {
+    "hug": true
+   },
+   "FormActionsPlain": {
+    "hug": true
+   },
+   "FieldNarrow": {
+    "hug": true
+   }
+  }
+ },
+ "segmented": {
+  "desktop": {
+   "SegmentedCrowded": {
+    "room": 186,
+    "reach": 138
+   },
+   "SegmentedDropCounts": {
+    "hug": true
+   },
+   "TrafficReport": {
+    "room": 208,
+    "reach": 160
+   }
+  },
+  "touch": {
+   "SegmentedFill": {
+    "hug": true
+   },
+   "SegmentedCrowded": {
+    "room": 560,
+    "hug": true
+   },
+   "SegmentedDropCounts": {
+    "hug": true
+   },
+   "SegmentedErrors": {
+    "hug": true
+   },
+   "TrafficReport": {
+    "room": 560
+   }
+  }
+ },
+ "tabs": {
+  "desktop": {
+   "TabsOverflow": {
+    "room": 229,
+    "reach": 181,
+    "hug": true
+   },
+   "TabsPill": {
+    "room": 227,
+    "reach": 179
+   },
+   "TabsRailLayouts": {
+    "hug": true
+   }
+  }
+ },
+ "media-button": {
+  "touch": {
+   "MediaButtonUsage": {
+    "hug": true
+   },
+   "MediaButtonRetry": {
+    "hug": true
+   },
+   "MediaButtonStrip": {
+    "hug": true
+   },
+   "MediaButtonStates": {
+    "hug": true
+   }
+  }
+ },
+ "media-viewer": {
+  "desktop": {
+   "MediaViewerUsage": {
+    "room": 440
+   },
+   "MediaViewerVideo": {
+    "room": 440
+   },
+   "MediaViewerLoading": {
+    "room": 440
+   },
+   "MediaViewerFailed": {
+    "room": 440
+   }
+  },
+  "touch": {
+   "MediaViewerUsage": {
+    "hug": true
+   },
+   "MediaViewerVideo": {
+    "hug": true
+   },
+   "MediaViewerLoading": {
+    "hug": true
+   },
+   "MediaViewerFailed": {
+    "hug": true
+   }
+  }
+ },
+ "combobox": {
+  "desktop": {
+   "ComboboxUsage": {
+    "room": 384,
+    "reach": 336
+   },
+   "ComboboxTouchTrigger": {
+    "room": 400,
+    "reach": 352
+   },
+   "ComboboxKeywords": {
+    "room": 400,
+    "reach": 352
+   },
+   "ComboboxNoSearch": {
+    "room": 358,
+    "reach": 310
+   },
+   "ComboboxLoading": {
+    "room": 250,
+    "reach": 202,
+    "hug": true
+   },
+   "ComboboxAsync": {
+    "room": 188,
+    "reach": 140
+   }
+  },
+  "touch": {
+   "ComboboxUsage": {
+    "room": 560,
+    "hug": true
+   },
+   "ComboboxTouchLabels": {
+    "room": 560
+   },
+   "ComboboxTouchForm": {
+    "room": 560
+   },
+   "ComboboxTouchLoading": {
+    "room": 560
+   },
+   "ComboboxTouchTrigger": {
+    "room": 560,
+    "hug": true
+   },
+   "ComboboxKeywords": {
+    "room": 560,
+    "hug": true
+   },
+   "ComboboxNoSearch": {
+    "room": 560,
+    "hug": true
+   },
+   "ComboboxLoading": {
+    "room": 560,
+    "hug": true
+   },
+   "ComboboxAsync": {
+    "room": 208,
+    "reach": 160,
+    "hug": true
+   }
+  }
+ },
+ "cascader": {
+  "desktop": {
+   "CascaderUsage": {
+    "room": 190,
+    "reach": 142
+   },
+   "CascaderStates": {
+    "room": 212,
+    "reach": 164
+   },
+   "CascaderVariants": {
+    "room": 219,
+    "reach": 171,
+    "hug": true
+   },
+   "CascaderDeep": {
+    "room": 219,
+    "reach": 171
+   },
+   "CascaderSearchText": {
+    "room": 158,
+    "reach": 110
+   }
+  },
+  "touch": {
+   "CascaderUsage": {
+    "room": 560,
+    "hug": true
+   },
+   "CascaderTouchPicker": {
+    "room": 560
+   },
+   "CascaderTouchStates": {
+    "room": 560
+   },
+   "CascaderTouchSheet": {
+    "room": 560
+   },
+   "CascaderStates": {
+    "room": 560
+   },
+   "CascaderVariants": {
+    "room": 560,
+    "hug": true
+   },
+   "CascaderDeep": {
+    "room": 560,
+    "hug": true
+   },
+   "CascaderSearchText": {
+    "room": 560,
+    "hug": true
+   }
+  }
+ },
+ "radio": {
+  "touch": {
+   "RadioUsage": {
+    "hug": true
+   },
+   "RadioMarkOnly": {
+    "hug": true
+   },
+   "SwatchPickerExample": {
+    "hug": true
+   }
+  }
+ },
+ "switch": {
+  "desktop": {
+   "SwitchUsage": {
+    "hug": true
+   },
+   "SwitchSettings": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "SwitchUsage": {
+    "hug": true
+   },
+   "SwitchInverse": {
+    "hug": true
+   }
+  }
+ },
+ "slider": {
+  "touch": {
+   "SliderUsage": {
+    "hug": true
+   },
+   "SliderSeek": {
+    "hug": true
+   },
+   "SliderMarks": {
+    "hug": true
+   },
+   "SliderStep": {
+    "hug": true
+   },
+   "SliderDisabled": {
+    "hug": true
+   }
+  }
+ },
+ "time-field": {
+  "desktop": {
+   "TimeFieldUsage": {
+    "hug": true
+   },
+   "TimeFieldStates": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "TimeFieldUsage": {
+    "hug": true
+   },
+   "TimeFieldStates": {
+    "hug": true
+   }
+  }
+ },
+ "tag": {
+  "touch": {
+   "TagUsage": {
+    "hug": true
+   },
+   "TagVariants": {
+    "hug": true
+   },
+   "TagTones": {
+    "hug": true
+   },
+   "TagPressable": {
+    "hug": true
+   },
+   "TagSelectable": {
+    "hug": true
+   },
+   "TagToneDots": {
+    "hug": true
+   }
+  }
+ },
+ "badge": {
+  "touch": {
+   "BadgeUsage": {
+    "hug": true
+   },
+   "BadgeCounts": {
+    "hug": true
+   },
+   "BadgeTones": {
+    "hug": true
+   },
+   "BadgeRing": {
+    "hug": true
+   },
+   "BadgeLabel": {
+    "hug": true
+   },
+   "BadgeDot": {
+    "hug": true
+   }
+  }
+ },
+ "presence": {
+  "touch": {
+   "PresenceUsage": {
+    "hug": true
+   },
+   "PresenceDots": {
+    "hug": true
+   },
+   "PresencePills": {
+    "hug": true
+   },
+   "PresenceInverse": {
+    "hug": true
+   },
+   "PresenceOnAvatar": {
+    "hug": true
+   }
+  }
+ },
+ "avatar": {
+  "touch": {
+   "AvatarUsage": {
+    "hug": true
+   },
+   "AvatarSizes": {
+    "hug": true
+   },
+   "AvatarFallback": {
+    "hug": true
+   },
+   "AvatarShapes": {
+    "hug": true
+   },
+   "AvatarColors": {
+    "hug": true
+   },
+   "AvatarSelf": {
+    "hug": true
+   },
+   "AvatarWithPresence": {
+    "hug": true
+   },
+   "AvatarCropperExample": {
+    "room": 664,
+    "whole": true,
+    "hug": true
+   },
+   "AvatarCropperStates": {
+    "room": 664,
+    "whole": true,
+    "hug": true
+   },
+   "AvatarPressable": {
+    "hug": true
+   },
+   "AvatarSharedHover": {
+    "hug": true
+   }
+  },
+  "desktop": {
+   "AvatarCropperExample": {
+    "room": 554,
+    "whole": true
+   },
+   "AvatarCropperStates": {
+    "room": 530,
+    "whole": true
+   }
+  }
+ },
+ "stat-card": {
+  "desktop": {
+   "StatStripUsage": {
+    "hug": true
+   },
+   "StatStripInline": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "StatCardDetail": {
+    "room": 157
+   },
+   "StatStripInline": {
+    "hug": true
+   }
+  }
+ },
+ "charts": {
+  "desktop": {
+   "ChartsPalette": {
+    "hug": true
+   },
+   "ChartClassUsage": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "ChartsPalette": {
+    "hug": true
+   }
+  }
+ },
+ "column-chart": {
+  "desktop": {
+   "ColumnChartUsage": {
+    "hug": true
+   },
+   "ColumnChartEmphasis": {
+    "hug": true
+   },
+   "ColumnChartDaily": {
+    "hug": true
+   }
+  }
+ },
+ "line-chart": {
+  "desktop": {
+   "LineChartUsage": {
+    "hug": true
+   },
+   "LineChartCompare": {
+    "hug": true
+   }
+  }
+ },
+ "combo-chart": {
+  "desktop": {
+   "ComboDualUsage": {
+    "hug": true
+   },
+   "ComboStackedUsage": {
+    "hug": true
+   },
+   "ComboReferenceUsage": {
+    "hug": true
+   },
+   "ComboCurrentUsage": {
+    "hug": true
+   }
+  }
+ },
+ "donut-chart": {
+  "desktop": {
+   "DonutPickUsage": {
+    "hug": true
+   }
+  }
+ },
+ "bar-list": {
+  "desktop": {
+   "BarListUsage": {
+    "hug": true
+   },
+   "BarTargetUsage": {
+    "hug": true
+   },
+   "BarTargetValueUsage": {
+    "hug": true
+   }
+  }
+ },
+ "sparkline": {
+  "touch": {
+   "SparklineUsage": {
+    "hug": true
+   },
+   "SparklineSeries": {
+    "hug": true
+   }
+  }
+ },
+ "progress-ring": {
+  "desktop": {
+   "ProgressRingTones": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "ProgressRingUsage": {
+    "hug": true
+   },
+   "ProgressRingTones": {
+    "hug": true
+   }
+  }
+ },
+ "chart-frame": {
+  "desktop": {
+   "ChartFrameUsage": {
+    "hug": true
+   }
+  }
+ },
+ "description-list": {
+  "desktop": {
+   "DescriptionListUsage": {
+    "hug": true
+   },
+   "DescriptionListRich": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "DescriptionListUsage": {
+    "room": 350,
+    "hug": true
+   },
+   "RevealableContact": {
+    "room": 232,
+    "hug": true
+   },
+   "DescriptionListRich": {
+    "hug": true
+   },
+   "DescriptionListDensity": {
+    "room": 386,
+    "hug": true
+   },
+   "DescriptionListTiles": {
+    "room": 402,
+    "hug": true
+   },
+   "DescriptionListSpread": {
+    "room": 296,
+    "hug": true
+   },
+   "CopyTextUsage": {
+    "room": 236,
+    "hug": true
+   },
+   "CopyButtonUsage": {
+    "room": 280,
+    "hug": true
+   }
+  }
+ },
+ "timeline": {
+  "desktop": {
+   "TimelineUsage": {
+    "hug": true
+   },
+   "TimelineCurrent": {
+    "hug": true
+   },
+   "TimelineTimeStart": {
+    "hug": true
+   },
+   "TimelineCollapse": {
+    "hug": true
+   },
+   "TimelineContinues": {
+    "hug": true
+   },
+   "TimelineSteps": {
+    "hug": true
+   },
+   "TimelineFewItems": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "TimelineUsage": {
+    "hug": true
+   },
+   "TimelineCurrent": {
+    "hug": true
+   },
+   "TimelineTimeStart": {
+    "hug": true
+   },
+   "TimelineCollapse": {
+    "hug": true
+   },
+   "TimelineContinues": {
+    "hug": true
+   },
+   "TimelineSteps": {
+    "hug": true
+   },
+   "TimelineRich": {
+    "hug": true
+   },
+   "TimelineFewItems": {
+    "hug": true
+   }
+  }
+ },
+ "highlight": {
+  "desktop": {
+   "HighlightUsage": {
+    "hug": true
+   },
+   "HighlightSearch": {
+    "hug": true
+   },
+   "HighlightMatches": {
+    "hug": true
+   },
+   "HighlightTitle": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "HighlightUsage": {
+    "hug": true
+   },
+   "HighlightSearch": {
+    "hug": true
+   },
+   "HighlightMatches": {
+    "hug": true
+   },
+   "HighlightTruncate": {
+    "hug": true
+   },
+   "HighlightLines": {
+    "hug": true
+   },
+   "HighlightTitle": {
+    "hug": true
+   }
+  }
+ },
+ "card": {
+  "touch": {
+   "CardSurfaces": {
+    "hug": true
+   },
+   "CardPressable": {
+    "room": 197,
+    "reach": 149
+   },
+   "CardPressStates": {
+    "room": 360,
+    "reach": 312
+   }
+  },
+  "desktop": {
+   "CardPressable": {
+    "room": 188,
+    "reach": 140
+   },
+   "CardPressStates": {
+    "room": 197,
+    "reach": 149
+   }
+  }
+ },
+ "form-group": {
+  "desktop": {
+   "FormGroupUsage": {
+    "room": 379,
+    "reach": 331
+   }
+  },
+  "touch": {
+   "FormGroupUsage": {
+    "room": 560
+   },
+   "FormGroupNarrow": {
+    "hug": true
+   }
+  }
+ },
+ "form-pane": {
+  "desktop": {
+   "FormPaneNarrow": {
+    "hug": true
+   }
+  }
+ },
+ "divider": {
+  "touch": {
+   "DividerUsage": {
+    "hug": true
+   },
+   "DividerVertical": {
+    "hug": true
+   },
+   "DividerFixed": {
+    "hug": true
+   },
+   "DividerMeta": {
+    "hug": true
+   }
+  }
+ },
+ "dock": {
+  "desktop": {
+   "DockUsage": {
+    "room": 428,
+    "reach": 380
+   },
+   "DockSingle": {
+    "hug": true
+   },
+   "DockTabsMoreDemo": {
+    "room": 277,
+    "reach": 229,
+    "hug": true
+   }
+  }
+ },
+ "separator-dot": {
+  "touch": {
+   "SeparatedTextUsage": {
+    "hug": true
+   },
+   "SeparatedTextSizes": {
+    "hug": true
+   },
+   "SeparatedTextTruncate": {
+    "hug": true
+   },
+   "SeparatedTextLeading": {
+    "hug": true
+   },
+   "SeparatedTextParts": {
+    "hug": true
+   }
+  }
+ },
+ "scroll-area": {
+  "touch": {
+   "ScrollAreaOnScroll": {
+    "hug": true
+   }
+  }
+ },
+ "disclosure": {
+  "desktop": {
+   "DisclosureUsage": {
+    "hug": true
+   },
+   "DisclosureGroups": {
+    "hug": true
+   },
+   "DisclosureLongTitle": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "DisclosureUsage": {
+    "hug": true
+   },
+   "DisclosureGroups": {
+    "hug": true
+   },
+   "DisclosureSubtle": {
+    "hug": true
+   },
+   "DisclosureSection": {
+    "hug": true
+   },
+   "DisclosureActions": {
+    "hug": true
+   },
+   "DisclosureSizes": {
+    "hug": true
+   },
+   "DisclosureRows": {
+    "hug": true
+   },
+   "DisclosureLongTitle": {
+    "hug": true
+   }
+  }
+ },
+ "record-disclosure": {
+  "touch": {
+   "RecordDisclosureUsage": {
+    "hug": true
+   },
+   "RecordDisclosurePending": {
+    "hug": true
+   }
+  }
+ },
+ "pane-header": {
+  "touch": {
+   "PaneHeaderTitleSelect": {
+    "room": 317,
+    "reach": 269
+   },
+   "PaneHeaderPanel": {
+    "hug": true
+   },
+   "PaneHeaderCustom": {
+    "hug": true
+   }
+  },
+  "desktop": {
+   "PaneHeaderTitleSelect": {
+    "room": 283,
+    "reach": 235
+   }
+  }
+ },
+ "list": {
+  "touch": {
+   "ListTouchActions": {
+    "room": 560
+   },
+   "InlineChoices": {
+    "hug": true
+   },
+   "ListSelectable": {
+    "hug": true
+   },
+   "ListActionRows": {
+    "hug": true
+   },
+   "ListCompound": {
+    "hug": true
+   },
+   "ListPreviewInbox": {
+    "hug": true
+   },
+   "ListSelectedCurrent": {
+    "hug": true
+   },
+   "ListDisabledCompound": {
+    "hug": true
+   }
+  },
+  "desktop": {
+   "ListPreviewInbox": {
+    "hug": true
+   },
+   "ListSections": {
+    "hug": true
+   }
+  }
+ },
+ "filter": {
+  "desktop": {
+   "FilterBarCollapsed": {
+    "room": 308,
+    "reach": 260
+   },
+   "FilterBarUsage": {
+    "room": 502,
+    "reach": 454
+   },
+   "FilterChipEditors": {
+    "room": 282,
+    "reach": 234,
+    "hug": true
+   },
+   "FilterChipStates": {
+    "room": 491,
+    "reach": 443
+   },
+   "FilterChipCompact": {
+    "room": 146,
+    "reach": 98
+   },
+   "FilterEditors": {
+    "room": 240,
+    "hug": true
+   },
+   "KeywordSearchUsage": {
+    "room": 154,
+    "reach": 106
+   },
+   "FilterBarOverflow": {
+    "room": 197,
+    "reach": 149
+   },
+   "FilterBarStates": {
+    "room": 436,
+    "reach": 388
+   }
+  },
+  "touch": {
+   "FilterBarCollapsed": {
+    "room": 560,
+    "reach": 359
+   },
+   "FilterBarUsage": {
+    "room": 560,
+    "reach": 512
+   },
+   "FilterChipEditors": {
+    "room": 146,
+    "reach": 98
+   },
+   "FilterChipStates": {
+    "room": 560,
+    "reach": 512,
+    "hug": true
+   },
+   "FilterChipCompact": {
+    "room": 178,
+    "reach": 130,
+    "hug": true
+   },
+   "FilterEditors": {
+    "room": 560,
+    "reach": 512,
+    "hug": true
+   },
+   "SkinnedCalendarUsage": {
+    "hug": true
+   },
+   "KeywordSearchUsage": {
+    "room": 560,
+    "hug": true
+   },
+   "FilterBarOverflow": {
+    "room": 328,
+    "reach": 280
+   },
+   "FilterBarStates": {
+    "room": 560,
+    "reach": 512
+   }
+  }
+ },
+ "table": {
+  "desktop": {
+   "TableComplete": {
+    "room": 334,
+    "reach": 250
+   },
+   "TablePaged": {
+    "room": 254,
+    "reach": 206
+   },
+   "TableColumnSettings": {
+    "room": 341,
+    "reach": 293
+   },
+   "PagerVariants": {
+    "room": 329
+   },
+   "SortMenuVariants": {
+    "room": 218,
+    "reach": 170,
+    "hug": true
+   }
+  }
+ },
+ "sidebar": {
+  "desktop": {
+   "SidebarAccountMenu": {
+    "room": 224
+   }
+  }
+ },
+ "dropdown-menu": {
+  "desktop": {
+   "DropdownMenuUsage": {
+    "room": 218,
+    "reach": 170
+   },
+   "DropdownMenuEntries": {
+    "room": 287,
+    "reach": 239
+   },
+   "DropdownMenuReason": {
+    "room": 227,
+    "reach": 179
+   },
+   "DropdownMenuSubmenu": {
+    "room": 186,
+    "reach": 138
+   },
+   "DropdownMenuConditional": {
+    "room": 163,
+    "reach": 115
+   },
+   "ContextMenuHostUsage": {
+    "hug": true
+   },
+   "DropdownMenuValue": {
+    "room": 214,
+    "reach": 166
+   },
+   "DropdownMenuLong": {
+    "room": 560,
+    "reach": 512
+   },
+   "DropdownMenuHover": {
+    "room": 186,
+    "reach": 138
+   },
+   "MenuContentUsage": {
+    "room": 255,
+    "reach": 207
+   },
+   "MenuContentCheckable": {
+    "room": 287,
+    "reach": 239
+   },
+   "MenuContentValue": {
+    "room": 186,
+    "reach": 138
+   }
+  },
+  "touch": {
+   "DropdownMenuUsage": {
+    "room": 280,
+    "reach": 232,
+    "hug": true
+   },
+   "DropdownMenuEntries": {
+    "room": 365,
+    "reach": 317,
+    "hug": true
+   },
+   "DropdownMenuReason": {
+    "room": 277,
+    "reach": 229,
+    "hug": true
+   },
+   "DropdownMenuSubmenu": {
+    "room": 236,
+    "reach": 188,
+    "hug": true
+   },
+   "DropdownMenuConditional": {
+    "room": 207,
+    "reach": 159,
+    "hug": true
+   },
+   "DropdownMenuLongPress": {
+    "hug": true
+   },
+   "ContextMenuUsage": {
+    "hug": true
+   },
+   "DropdownMenuValue": {
+    "room": 268,
+    "reach": 220
+   },
+   "DropdownMenuLong": {
+    "room": 560,
+    "reach": 512,
+    "hug": true
+   },
+   "DropdownMenuHover": {
+    "room": 236,
+    "reach": 188,
+    "hug": true
+   },
+   "MenuContentUsage": {
+    "room": 311,
+    "reach": 263,
+    "hug": true
+   },
+   "MenuContentCheckable": {
+    "room": 355,
+    "reach": 307,
+    "hug": true
+   },
+   "MenuContentValue": {
+    "room": 230,
+    "reach": 182,
+    "hug": true
+   }
+  }
+ },
+ "grow-menu": {
+  "desktop": {
+   "GrowMenuUsage": {
+    "room": 368
+   },
+   "GrowMenuTriggerUsage": {
+    "room": 160
+   },
+   "GrowMenuCollapsed": {
+    "room": 212
+   }
+  }
+ },
+ "popover": {
+  "desktop": {
+   "PopoverUsage": {
+    "room": 146,
+    "reach": 98
+   },
+   "FloatingAnchor": {
+    "room": 176
+   },
+   "FloatingPanel": {
+    "room": 206,
+    "reach": 158
+   },
+   "FloatingCompact": {
+    "hug": true
+   },
+   "FloatingDocked": {
+    "room": 194
+   },
+   "HoverPreviewUsage": {
+    "room": 130,
+    "reach": 82
+   },
+   "ConfirmPopoverDelete": {
+    "room": 166,
+    "reach": 118
+   },
+   "ConfirmPopoverRequest": {
+    "room": 166,
+    "reach": 118
+   },
+   "PopoverObscured": {
+    "room": 134,
+    "reach": 86
+   },
+   "PopoverMenu": {
+    "room": 186,
+    "reach": 138
+   },
+   "PopoverCard": {
+    "room": 194,
+    "reach": 146
+   },
+   "PopoverScroll": {
+    "room": 242,
+    "reach": 194
+   },
+   "PopoverControlled": {
+    "room": 174,
+    "reach": 126
+   },
+   "PopoverFocusInside": {
+    "room": 134,
+    "reach": 86
+   }
+  },
+  "touch": {
+   "PopoverUsage": {
+    "room": 182,
+    "reach": 134,
+    "hug": true
+   },
+   "FloatingAnchor": {
+    "room": 192,
+    "hug": true
+   },
+   "FloatingPanel": {
+    "room": 250,
+    "reach": 202,
+    "hug": true
+   },
+   "FloatingCompact": {
+    "hug": true
+   },
+   "FloatingDocked": {
+    "room": 210,
+    "hug": true
+   },
+   "HoverPreviewUsage": {
+    "room": 142,
+    "reach": 94
+   },
+   "ConfirmPopoverDelete": {
+    "room": 186,
+    "reach": 138,
+    "hug": true
+   },
+   "ConfirmPopoverRequest": {
+    "room": 186,
+    "reach": 138,
+    "hug": true
+   },
+   "PopoverObscured": {
+    "room": 150,
+    "reach": 102,
+    "hug": true
+   },
+   "PopoverMenu": {
+    "room": 230,
+    "reach": 182
+   },
+   "PopoverCard": {
+    "room": 210,
+    "reach": 162,
+    "hug": true
+   },
+   "PopoverScroll": {
+    "room": 250,
+    "reach": 202
+   },
+   "PopoverControlled": {
+    "room": 198,
+    "reach": 150,
+    "hug": true
+   },
+   "PopoverFocusInside": {
+    "room": 150,
+    "reach": 102,
+    "hug": true
+   }
+  }
+ },
+ "dialog": {
+  "desktop": {
+   "DialogConfirm": {
+    "room": 218
+   },
+   "DialogForm": {
+    "room": 440
+   },
+   "DialogLong": {
+    "room": 560
+   },
+   "DialogWithPresence": {
+    "room": 218
+   },
+   "ConfirmDialogRequest": {
+    "room": 254,
+    "hug": true
+   },
+   "ConfirmDialogAlternative": {
+    "room": 218,
+    "hug": true
+   }
+  },
+  "touch": {
+   "DialogConfirm": {
+    "room": 266
+   },
+   "DialogForm": {
+    "room": 560
+   },
+   "DialogLong": {
+    "room": 560
+   },
+   "DialogWithPresence": {
+    "room": 266
+   },
+   "ConfirmDialogRequest": {
+    "room": 199,
+    "hug": true
+   },
+   "ConfirmDialogAlternative": {
+    "room": 285,
+    "hug": true
+   }
+  }
+ },
+ "touch-sheet": {
+  "touch": {
+   "TouchSheetSearch": {
+    "room": 560,
+    "hug": true
+   },
+   "TouchSheetConfirm": {
+    "room": 560,
+    "hug": true
+   },
+   "TouchSheetDetents": {
+    "room": 560,
+    "hug": true
+   },
+   "TouchPageSheetForm": {
+    "room": 560,
+    "hug": true
+   },
+   "TouchPageSheetPages": {
+    "room": 560,
+    "hug": true
+   }
+  }
+ },
+ "toast": {
+  "desktop": {
+   "ToastUsage": {
+    "room": 266
+   },
+   "ToastTones": {
+    "above": 259
+   },
+   "ToastRetry": {
+    "room": 266
+   },
+   "ToastKeyed": {
+    "room": 334
+   },
+   "ToastStacked": {
+    "above": 329
+   },
+   "ToastHostUsage": {
+    "room": 292
+   }
+  },
+  "touch": {
+   "ToastUsage": {
+    "room": 248
+   },
+   "ToastTones": {
+    "above": 350,
+    "hug": true
+   },
+   "ToastRetry": {
+    "room": 364,
+    "hug": true
+   },
+   "ToastKeyed": {
+    "room": 248
+   },
+   "ToastStacked": {
+    "above": 516
+   }
+  }
+ },
+ "chat-message": {
+  "desktop": {
+   "ChatMessageBubbles": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "ChatMessageBubbles": {
+    "hug": true
+   }
+  }
+ },
+ "chat-timeline": {
+  "touch": {
+   "ChatTimelineNotice": {
+    "hug": true
+   }
+  }
+ },
+ "chat-system-line": {
+  "touch": {
+   "ChatSystemLineUsage": {
+    "hug": true
+   }
+  }
+ },
+ "skeleton": {
+  "desktop": {
+   "SkeletonRowsMedia": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "SkeletonUsage": {
+    "hug": true
+   },
+   "SkeletonRowsBlock": {
+    "hug": true
+   },
+   "SkeletonRowsMedia": {
+    "hug": true
+   },
+   "SkeletonRowsLines": {
+    "hug": true
+   },
+   "SkeletonLoading": {
+    "hug": true
+   }
+  }
+ },
+ "progress": {
+  "touch": {
+   "ProgressUsage": {
+    "hug": true
+   },
+   "RatioReading": {
+    "hug": true
+   },
+   "SegmentComposition": {
+    "hug": true
+   },
+   "SegmentStates": {
+    "hug": true
+   },
+   "ProgressSizes": {
+    "hug": true
+   },
+   "ProgressIndeterminate": {
+    "hug": true
+   }
+  }
+ },
+ "empty-state": {
+  "desktop": {
+   "PanelLoadingShapes": {
+    "hug": true
+   },
+   "LoadMoreExample": {
+    "hug": true
+   },
+   "EmptyStateArt": {
+    "hug": true
+   }
+  },
+  "touch": {
+   "PanelLoadingExample": {
+    "hug": true
+   },
+   "PanelLoadingShapes": {
+    "hug": true
+   },
+   "RetryRowExample": {
+    "hug": true
+   },
+   "LoadMoreExample": {
+    "hug": true
+   }
+  }
+ }
+}

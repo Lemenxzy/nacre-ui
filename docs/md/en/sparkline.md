@@ -46,7 +46,7 @@ export function SparklineUsage() {
 
 ### Series colors
 
-For several categories side by side use series (1 to 5), so each one matches the same category in a donut or line chart on the page. Lines, donut segments, bars, legends and read-only ratios all take series; it wins over tone.
+For several categories side by side use series (1 to 5), so each one matches the same category in a donut or line chart on the page. Lines, donut segments, bars, legends and read-only ratios all take series; it wins over tone. To match a custom dashboard color, pass color as in BarList. It overrides both series and tone.
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -113,14 +113,15 @@ export function SparklineSeries() {
 | `values` * | `readonly (number \| null)[]` | — | A series of values in time order. null means no data, and the line breaks there. |
 | `tone` | `ChartTone` | `'brand'` | Semantic color: `warning` or `destructive` to flag a drop, `neutral` when it is only supporting. |
 | `series` | `ChartSeries` | — | Which series color to use when several metrics sit side by side. When given, tone is ignored. |
+| `color` | `string` | — | Custom color for the line and dots. Takes precedence over tone and series. |
 | `area` | `boolean` | `true` | Faint fill under the line. |
 | `min` | `number` | — | Lower limit of the vertical range. Defaults to the smallest data value (a sparkline shows the trend and does not start at 0). |
 | `max` | `number` | — | Upper limit of the vertical range. Defaults to the largest data value. |
-| `labels` | `readonly string[]` | — | When each point is (“10:00”), one per value. With them screen readers get the time and value of every point; on desktop you can also point at the line or step through it with the arrow keys, and the readout floats beside the line without taking space. |
+| `labels` | `readonly string[]` | — | A time for each point, such as “10:00”. Screen readers can read all times and values. On desktop, hover or use the arrow keys. On touch screens, tap or drag horizontally to read a point below the line. |
 | `formatValue` | `(value: number) => string` | — | How a value is written in the readout, unit included. Defaults to the local number format. |
-| `readout` | `'above' \| 'below'` | `'above'` | Which side of the line the readout floats on. Use `below` when the line sits at the top edge of a card, so the readout stays inside. |
+| `readout` | `'above' \| 'below'` | `'above'` | On desktop, choose which side of the line shows the floating readout. Use `below` near the top edge of a card. |
 | `accessibilityLabel` * | `string` | — | Accessible name: describe the trend itself (“Conversations over the last 7 days, up from 12 to 30”). Without labels the chart has no other screen reader content. |
-| `class` | `string` | — | Size classes. Defaults to 80 wide and 32 tall, with the height adjusting to density. |
+| `class` | `string` | — | Size classes. The default width is 80 and the height is 32, adjusted for density. With labels on touch screens the height is at least 44. |
 | `testID` | `string` | — | Test identifier for the root. |
 
 \* required

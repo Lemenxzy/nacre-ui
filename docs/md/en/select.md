@@ -51,7 +51,7 @@ Placeholder, invalid and disabled. Pair invalid with a Field that says what is w
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectTrigger } from 'nacre-ui'
+import { Field, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectStates() {
   const choose = 'Choose…'
@@ -60,13 +60,13 @@ export function SelectStates() {
   const result = 'Result'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={category}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={category}>
         <SelectTrigger class="w-full" placeholder={choose} accessibilityLabel={category} />
       </Field>
-      <Field size="sm" class="w-44" required label={status} error="Choose a status to save">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} required label={status} error="Choose a status to save">
         <SelectTrigger class="w-full" placeholder={choose} invalid accessibilityLabel={status} />
       </Field>
-      <Field size="sm" class="w-44" label={result} description="This chat is archived and can’t be changed">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={result} description="This chat is archived and can’t be changed">
         <SelectTrigger class="w-full" value="Resolved" disabled accessibilityLabel={result} />
       </Field>
     </View>
@@ -80,7 +80,7 @@ A disabled option stays visible but cannot be picked, and the arrow keys skip it
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectMenu, SelectTrigger } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectOptions() {
   const agent = signal('chen')
@@ -93,11 +93,11 @@ export function SelectOptions() {
   ]
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={assignee}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={assignee}>
         <SelectMenu block testID="demo-select-agent" accessibilityLabel={assignee} options={agents} value={agent()} onChange={(value) => agent.set(value)}
           trigger={<SelectTrigger block accessibilityLabel={assignee} value={agents.find((o) => o.value === agent())?.label} />} />
       </Field>
-      <Field size="sm" class="w-44" label={group} description="No skill groups yet">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={group} description="No skill groups yet">
         <SelectMenu block testID="demo-select-empty" accessibilityLabel={group} options={[]} value="" onChange={() => {}}
           trigger={<SelectTrigger block accessibilityLabel={group} placeholder="Choose…" />} />
       </Field>

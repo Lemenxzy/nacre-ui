@@ -4,14 +4,13 @@ import { join } from 'node:path'
 import { parse } from 'parse5'
 import { pages, pagePath } from '../src/catalog.mjs'
 import { render as renderTokens } from '../scripts/site-tokens.mjs'
-import { settled } from './settled.mjs'
 
 test('all canonical pages ship in all four languages with all component API tables', async () => {
   for (const language of ['', 'en/', 'zh-cn/', 'zh-hk/', 'ja/']) for (const page of pages) {
     const html = readFileSync(join('dist', language, pagePath(page), 'index.html'), 'utf8')
     expect(html).toContain('data-pagefind-body')
     for (const component of page.components) expect(html).toContain('>' + component + '</h3>')
-    if (page.kind === 'component') expect(html).toContain('/playground/?component=' + page.key)
+    if (page.kind === 'component') expect(html).toContain('/playground/' + page.key + '/')
   }
 })
 
@@ -27,14 +26,29 @@ test('unprefixed pages use English without relying on JavaScript or the browser 
   await context.close()
 })
 
+test('首页只换示例不固定设备，切回默认设备也不带 mode', async ({ page }) => {
+  await page.goto('/en/#workbench')
+  const lab = page.locator('.home-lab')
+  await lab.getByRole('radio', { name: 'Button', exact: true }).check()
+  expect(new URL(page.url()).searchParams.get('mode')).toBeNull()
+  await expect(page).toHaveURL('/en/?sample=button#workbench')
+  await lab.locator('[data-mode=touch]').click()
+  expect(new URL(page.url()).searchParams.get('mode')).toBe('touch')
+  await lab.locator('[data-mode=desktop]').click()
+  await expect(page).toHaveURL('/en/?sample=button#workbench')
+  await page.goto('/en/?mode=desktop#workbench')
+  await expect(page).toHaveURL('/en/#workbench')
+})
+
 test('unprefixed playground passes English to desktop and touch, preserving the page on language change', async ({ page }) => {
   for (const mode of ['desktop', 'touch']) {
-    await page.goto('/playground/?component=button&mode=' + mode)
-    const save = page.frameLocator('iframe').getByTestId('example-ButtonUsage')
+    await page.goto('/playground/button/?example=ButtonUsage&mode=' + mode)
+    const save = page.frameLocator('iframe').getByTestId('site-button-bench-ButtonUsage')
     await expect(save.getByText('Save', { exact: true })).toBeVisible()
     await page.locator('.nacre-language').click()
     await page.locator('.nav-languages a[hreflang="zh-CN"]').click()
-    await expect(page).toHaveURL(new RegExp('/zh-cn/playground/\\?component=button&mode=' + mode))
+    await expect(page).toHaveURL('/zh-cn/playground/button/?example=ButtonUsage' + (mode === 'touch' ? '&mode=touch' : ''))
+    await expect(page.locator('[data-mode=' + mode + ']')).toHaveAttribute('aria-pressed', 'true')
     await expect(save.getByText('保存', { exact: true })).toBeVisible()
   }
 })
@@ -134,7 +148,7 @@ test('keyboard search finds SelectMenu, the clipboard contains the actual runnab
   expect(await page.locator('nacre-preview iframe').getAttribute('src')).toContain('scene=doc')
   expect(runtime.length).toBeGreaterThan(0)
   await page.locator('a.try-component').click()
-  await expect(page.frameLocator('iframe').getByTestId('example-SelectUsage')).toBeVisible()
+  await expect(page.frameLocator('iframe').getByTestId('site-select-bench-SelectUsage')).toBeVisible()
 })
 
 test('a component page runs only its own examples, wide components stretch, and the gallery is not loaded', async ({ page }) => {
@@ -283,14 +297,14 @@ test('one real InviteCard opens a desktop listbox and a touch sheet on demand', 
 })
 
 test('on a desktop browser the touch preview is an iPhone 17 Pro: 402×874 screen and its safe area; a real phone gets no frame', async ({ page, browser, baseURL }) => {
-  await page.goto('/playground/?component=catalog&mode=touch')
+  await page.goto('/playground/list/?mode=touch')
   const iframe = page.locator('.frame-slot .iphone iframe')
   await expect(iframe).toHaveAttribute('width', '402')
   await expect(iframe).toHaveAttribute('height', '874')
   expect(await iframe.getAttribute('src')).toContain('device=iphone')
   const frame = page.frameLocator('.frame-slot .iphone iframe')
-  // 运行时拿到状态栏 62 的安全区：目录的大标题排在状态栏下面，不顶到屏幕最上缘
-  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  // 运行时拿到状态栏 62 的安全区：示例排在状态栏下面，不顶到屏幕最上缘
+  await expect(frame.getByTestId('site-list-bench')).toBeVisible()
   const top = await frame.locator('body').evaluate(() => {
     const probe = document.querySelector('.nsh-probe')
     return probe ? parseFloat(getComputedStyle(probe).paddingTop) : -1
@@ -298,74 +312,13 @@ test('on a desktop browser the touch preview is an iPhone 17 Pro: 402×874 scree
   expect(top).toBe(62)
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   const phone = await ctx.newPage()
-  await phone.goto('/playground/?component=catalog&mode=touch')
-  await expect(phone.frameLocator('iframe').getByTestId('touch-gallery')).toBeVisible()
+  await phone.goto('/playground/list/')
+  await expect(phone.frameLocator('iframe').getByTestId('site-list-bench')).toBeVisible()
   await expect(phone.locator('.iphone')).toHaveCount(0)
   await ctx.close()
 })
 
-test('the embedded gallery keeps only examples on a component page and links to the component docs for the rest', async ({ page }) => {
-  await page.goto('/zh-cn/playground/?component=icon-button&mode=desktop')
-  const frame = page.frameLocator('iframe')
-  await expect(frame.getByTestId('example-IconButtonUsage')).toBeVisible()
-  // 引入、键盘与无障碍、该用 / 不该用、API 只在组件文档页
-  await expect(frame.getByTestId('doc-import')).toHaveCount(0)
-  await expect(frame.getByTestId('doc-keyboard')).toHaveCount(0)
-  await expect(frame.getByTestId('doc-copy-ai')).toHaveCount(0)
-  await frame.getByTestId('doc-open-docs').click()
-  await expect(page).toHaveURL(/\/components\/icon-button\/$/)
-  await page.goto('/en/playground/?component=icon-button&mode=desktop')
-  await page.frameLocator('iframe').getByTestId('doc-open-docs').click()
-  await expect(page).toHaveURL(/\/en\/components\/icon-button\/$/)
-})
-
-test('the full gallery restores component, device and language through history and refresh', async ({ page }) => {
-  await page.goto('/zh-cn/playground/?component=select&mode=desktop')
-  const frame = page.frameLocator('iframe')
-  await expect(frame.getByTestId('example-SelectUsage')).toBeVisible()
-  const preset = frame.getByTestId('gallery-preset')
-  await preset.getByRole('radio', { name: '琥珀' }).click()
-  await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
-  await frame.getByTestId('gallery-go-button').click()
-  await expect(page).toHaveURL(/component=button/)
-  await page.goBack()
-  await expect(frame.getByTestId('example-SelectUsage')).toBeVisible()
-  await page.goForward()
-  await expect(frame.getByTestId('example-ButtonUsage')).toBeVisible()
-  await page.reload()
-  await expect(frame.getByTestId('example-ButtonUsage')).toBeVisible()
-  await page.getByRole('button', { name: '触控', exact: true }).click()
-  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
-  await page.locator('.nacre-language').click()
-  await page.locator('.nav-languages a[hreflang="en"]').click()
-  await expect(page).toHaveURL(/\/en\/playground\/\?component=button&mode=touch/)
-  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
-  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
-})
-
-test('the touch player keeps old picker links and exposes the new home, catalog and guides', async ({ page }) => {
-  await page.goto('/zh-cn/playground/?component=touch-picker&mode=touch')
-  const frame = page.frameLocator('.frame-slot iframe')
-  await expect(frame.getByTestId('demo-touch-tags')).toBeVisible()
-  await expect(page.locator('.preview-status')).not.toContainText('此设备没有该页面')
-  await frame.getByTestId('touch-catalog-back').click()
-  await expect(frame.getByTestId('touch-catalog-search')).toBeVisible()
-  // 返回的转场播放期间点按不生效（同 iOS）；CI 的无头 Chromium 帧慢，转场没完就点到底栏，所以点到切过去为止
-  const tapTab = (tab, shown) => expect(async () => {
-    await frame.getByTestId(tab).click()
-    await expect(frame.getByTestId(shown)).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  await tapTab('touch-tab-home', 'touch-home')
-  await frame.getByTestId('touch-lab').click()
-  await expect(frame.getByTestId('lab-sample')).toBeVisible()
-  await settled(frame)
-  await frame.getByTestId('touch-catalog-back').click()
-  await tapTab('touch-tab-docs', 'touch-guide-quick-start')
-  await frame.getByTestId('touch-guide-quick-start').click()
-  await expect(frame.getByTestId('touch-guide-body')).toBeVisible()
-})
-
-test('a phone can enter the gallery, use the touch catalog and recover a desktop-only link', async ({ browser, baseURL }) => {
+test('a phone goes from the home page to the wall and into a component; a desktop-only component says so by leaving touch off', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' })
   const page = await ctx.newPage()
   await page.goto('/en/')
@@ -375,21 +328,16 @@ test('a phone can enter the gallery, use the touch catalog and recover a desktop
   await expect(catalog).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(0)
   await catalog.getByRole('searchbox').fill('SelectMenu')
-  await catalog.locator('a[href="/en/playground/?component=select"]').tap()
+  await catalog.locator('a[href="/en/playground/select/"]').tap()
   const frame = page.frameLocator('iframe')
-  await expect(frame.getByTestId('touch-gallery')).toBeVisible()
+  await expect(frame.getByTestId('site-select-bench')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await page.goto('/en/playground/?component=select&mode=touch')
-  await expect(frame.getByRole('heading', { name: 'Select', exact: true })).toBeVisible()
-  await frame.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(page).toHaveURL(/component=catalog/)
-  await page.goBack()
-  await expect(frame.getByRole('heading', { name: 'Select', exact: true })).toBeVisible()
-  await page.goto('/en/playground/?component=table&mode=touch')
-  await expect(page.locator('.preview-status')).toContainText('unavailable')
-  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
-  await expect(frame.getByTestId('ui-gallery')).toBeVisible()
-  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
+  await page.locator('.bench-back').tap()
+  await expect(catalog.locator('a[href="/en/playground/select/"]')).toBeFocused()
+  await page.goto('/en/playground/table/?mode=touch')
+  await expect(page.locator('[data-mode=touch]')).toBeDisabled()
+  await expect(page.locator('[data-mode=desktop]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(frame.getByTestId('site-table-bench')).toBeVisible()
   await ctx.close()
 })
 
@@ -560,22 +508,49 @@ test('site colors come only from the component library tokens', () => {
   }
 })
 
-test('the header palette recolors the shell, persists, and stays in sync with the gallery both ways', async ({ page }) => {
-  await page.goto('/zh-cn/playground/?component=button&mode=desktop')
-  const frame = page.frameLocator('iframe')
-  const preset = frame.getByTestId('gallery-preset')
-  await expect(preset.getByRole('radio', { name: '紫' })).toHaveAttribute('aria-checked', 'true')
+test('页头配色用方向键连续切换，回车收起，再按下键从选中项继续', async ({ page }) => {
+  await page.goto('/zh-cn/playground/button/')
+  await expect(page.locator('h1')).toBeFocused()
+  const menu = page.locator('.nav-colors')
+  const trigger = menu.locator('summary')
+  const color = (name) => menu.getByRole('radio', { name, exact: true })
+  await trigger.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(color('紫')).toBeFocused()
+  for (const [key, name] of [['ArrowDown', '中性'], ['ArrowRight', '青'], ['ArrowUp', '中性'], ['ArrowLeft', '紫'], ['ArrowDown', '中性']]) {
+    await page.keyboard.press(key)
+    await expect(menu).toHaveAttribute('open', '')
+    await expect(color(name)).toBeFocused()
+    await expect(color(name)).toBeChecked()
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'neutral')
+  await page.keyboard.press('Enter')
+  await expect(menu).not.toHaveAttribute('open')
+  await expect(trigger).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(color('中性')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).not.toHaveAttribute('open')
+  await expect(trigger).toBeFocused()
+})
+
+test('the header palette recolors the shell and the running example, and persists', async ({ page }) => {
+  await page.goto('/zh-cn/playground/button/?example=ButtonUsage&mode=desktop')
+  const save = page.frameLocator('iframe').getByRole('button', { name: '保存', exact: true }).first()
+  const fill = () => save.evaluate((node) => [node, ...node.querySelectorAll('*')].map((item) => getComputedStyle(item).backgroundColor).find((color) => color !== 'rgba(0, 0, 0, 0)'))
   const brand = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--n-brand').trim())
+  await expect(save).toBeVisible()
   expect(await brand()).toBe('#7245f2')
+  const before = await fill()
   await page.locator('.nav-colors summary').click()
   await page.locator('.nacre-palette label', { hasText: '青' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'olo')
-  await expect(preset.getByRole('radio', { name: '青' })).toHaveAttribute('aria-checked', 'true')
-  await preset.getByRole('radio', { name: '琥珀' }).click()
+  await expect.poll(fill).not.toBe(before)
+  // 选完菜单就收起，再选要重新打开
+  await expect(page.locator('.nav-colors')).not.toHaveAttribute('open')
+  await page.locator('.nav-colors summary').click()
+  await page.locator('.nacre-palette label', { hasText: '琥珀' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
-  await expect(page.locator('.nacre-palette input[value=amber]')).toBeChecked()
-  await page.waitForTimeout(1500)
-  await expect(preset.getByRole('radio', { name: '琥珀' })).toHaveAttribute('aria-checked', 'true')
   await page.goto('/zh-cn/components/')
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber')
   await page.locator('.nav-colors summary').click()
@@ -617,18 +592,6 @@ test('a component page runs its usage example when the preview scrolls into view
   await preview.scrollIntoViewIfNeeded()
   await preview.getByRole('button', { name: '运行示例' }).click()
   await expect(page.frameLocator('.doc-preview iframe').getByTestId('site-button-doc-sample')).toBeVisible()
-})
-
-test('after a fresh load the full gallery takes keyboard input without a click', async ({ page }) => {
-  await page.goto('/playground/?component=button&mode=desktop')
-  await expect(page.frameLocator('iframe').getByTestId('example-ButtonUsage')).toBeVisible()
-  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
-  await page.keyboard.press('ArrowDown')
-  await expect(page).toHaveURL(/component=icon-button/)
-  await page.reload()
-  await expect(page.locator('.preview-status')).toHaveText('Gallery ready')
-  await page.keyboard.press('ArrowUp')
-  await expect(page).toHaveURL(/component=button/)
 })
 
 test('lazy loading a menu preview does not move the View code target under the pointer', async ({ page }) => {

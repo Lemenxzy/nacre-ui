@@ -8,16 +8,23 @@ Write `TEXT_SIZE.<step>` in code; it picks the desktop or phone class. Mobile da
 
 | `TEXT_SIZE` | Desktop size / line height | Phone | Used for |
 |---|---|---|---|
-| `heading` | 21 / 28 | 20 / 26 | Page titles, the page-header greeting |
+| `heading` | 20 / 28 | 20 / 26 | Page titles, the page-header greeting |
 | `title` | 16 / 24 | 17 / 24 | Section and dialog titles, Markdown headings |
-| `body` | 13 / 20 | 16 / 24 | Body text, list rows, inputs |
+| `bodyLg` | 14 / 20 | 16 / 24 | Text in md and lg inputs, card and empty-state titles |
+| `body` | 13 / 20 | 16 / 24 | Body text, list rows, controls |
 | `small` | 12 / 16 | 14 / 20 | Secondary notes, supporting table columns |
 | `smallLoose` | 12 / 18 | 14 / 22 | Small text over two lines or more: summaries, notes, descriptions, tooltips |
-| `caption` | 11 / 14 | 12 / 16 | Timestamps, counts, index dots |
+| `caption` | 12 / 16 | 12 / 16 | Timestamps, counts, index dots |
 
-Two steps appear on one platform only and have no `TEXT_SIZE` entry; write their classes directly: the dashboard metric `text-metric` (34 / 40) on desktop and the phone page title `text-m-large` (28 / 34).
+Two steps appear on one platform only and have no `TEXT_SIZE` entry; write their classes directly: the dashboard metric `text-metric` (30 / 36) on desktop and the phone page title `text-m-large` (28 / 34).
 
 The scale comes from `fontSize` in `packages/ui/tailwind.json`. The theme generator copies it into `tailwind.fontSize` in the workbench and gallery configurations. Don’t write raw sizes such as `text-[15px]`: between two steps, pick one and use weight and color for hierarchy. When a character is used as a graphic (★, ●), use an `Icon` sized as an icon instead of a font size.
+
+## Weight and numerals
+
+- Three weights only: 400 for body text, 500 for buttons, table headers and tags, 600 for titles. No 700.
+- Hover and selection never change the weight: bolder text is wider, so whatever sits next to it moves. Show selection with a check, a border, a fill or the accent color.
+- Counts, times, page numbers and figures in tables take `tabular-nums`, so every digit is equally wide and rows line up. Align number columns to the right.
 
 ## Markdown bodies: proseClasses
 

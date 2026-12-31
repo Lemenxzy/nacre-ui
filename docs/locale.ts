@@ -84,7 +84,6 @@ export const DOC_CHROME = {
     copyForAiTip: '复制本页的 Markdown（用法、示例代码、API、键盘与无障碍），粘贴给 AI 编程助手', copiedForAi: '已复制本页 Markdown，可以直接粘贴给 AI',
     status: '状态', components: '组件', key: '键', action: '行为', prop: '属性', type: '类型', default: '默认', description: '说明', required: '必填',
     noProps: '没有属性。', seeSource: '（见源码）', untranslated: '',
-    readDocs: '查看文档', readDocsTip: '引入方式、API、键盘与无障碍、该用 / 不该用都在组件文档页',
   },
   en: {
     import: 'Import', examples: 'Examples', extras: 'More', a11y: 'Keyboard and accessibility', keyboard: 'Keyboard', accessibility: 'Accessibility',
@@ -93,7 +92,6 @@ export const DOC_CHROME = {
     copyForAiTip: 'Copy this page as Markdown (usage, example code, API, keyboard and accessibility) for an AI coding assistant', copiedForAi: 'Copied this page as Markdown, ready to paste into an AI assistant',
     status: 'Status', components: 'Components', key: 'Key', action: 'Action', prop: 'Prop', type: 'Type', default: 'Default', description: 'Description', required: 'required',
     noProps: 'No props.', seeSource: '(see the source)', untranslated: 'This page has no English text yet; it is shown in Chinese.',
-    readDocs: 'Read the docs', readDocsTip: 'Import, API, keyboard and accessibility, and do / don’t are on the component page',
   },
 } as const
 export type DocChrome = (typeof DOC_CHROME)['zh-CN']

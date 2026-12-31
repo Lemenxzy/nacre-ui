@@ -1,5 +1,5 @@
 import { View } from 'nsh'
-import type { AccessibilityRole, JSX } from 'nsh'
+import type { AccessibilityRole, AccessibilityState, JSX } from 'nsh'
 import { FLOAT_CLASS, FLOAT_CONTROL_CLASS, floatShadow, floatStyle } from './surface'
 import { SurfaceToneContext } from './cardSurface'
 
@@ -23,6 +23,8 @@ export type FloatSurfaceProps = {
   mark?: boolean
   role?: AccessibilityRole
   accessibilityLabel?: string
+  /** `disabled` 让整块面不接键盘：里面的 Tab 走不到，正拿着的焦点放出来 */
+  accessibilityState?: AccessibilityState
   class?: string
   /** 叠在面的样式之后：动效、指针命中、`boxShadow: 'none'` 临时收起投影 */
   style?: Record<string, unknown>
@@ -49,6 +51,7 @@ export function FloatSurface(props: FloatSurfaceProps) {
       testID={props.testID}
       role={props.role}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={props.accessibilityState}
       onMouseEnter={props.onMouseEnter ? () => props.onMouseEnter?.() : undefined}
       onMouseLeave={props.onMouseLeave ? () => props.onMouseLeave?.() : undefined}
       onFocusIn={props.onFocusIn ? () => props.onFocusIn?.() : undefined}

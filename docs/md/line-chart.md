@@ -12,10 +12,10 @@ import { LineChart } from 'nacre-ui'
 
 ## 折线 / 面积图
 
-看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格，后面还没到的给 null，线停在这里。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
+看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格，后面还没到的给 null，线停在这里。桌面上在图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -38,8 +38,8 @@ export function LineChartUsage() {
     return i === null ? [`今日 ${today.reduce<number>((a, b) => a + (b ?? 0), 0)}${unit()}`] : read(i)
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"
@@ -63,7 +63,7 @@ export function LineChartUsage() {
 和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。中间缺一格时线断开，断口两端各画一个小点，不画成 0。读数行和读屏的 describe 从画图的同一份数据取：没有数就说没有数据。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -87,8 +87,8 @@ export function LineChartCompare() {
   // 读数行和读屏说同一份数据，和画出来的一致
   const read = (i: number) => [say(today, i), say(lastWeek, i)]
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-compare-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-compare-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
       <LineChart
         testID="line-compare"
         class="h-48"
@@ -117,7 +117,7 @@ export function LineChartCompare() {
 
 **该用**
 
-- 图上方放一行固定高度的读数，说出最值得看的一格
+- 读数行保持固定高度，桌面放在图上方，手机放在图下方
 - 一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图
 - 比例和数值由调用方算好、格式化好
 - describe 和读数行从画图的同一份数据取，没有数的格说「还没有数据」
@@ -143,7 +143,7 @@ export function LineChartCompare() {
 | `legend` | `boolean` | — | 图例（色点 + 名称），默认多于一条线时显示 |
 | `describe` * | `(index: number) => string` | — | 读屏里每一格的说法；整张图读成「名称：第一格；第二格…」。从画图的同一份数据取，空的说「还没有数据」 |
 | `accessibilityLabel` * | `string` | — | 图的名称，只给读屏 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳） |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe |
 | `class` | `string` | — | 布局类（高度、flex）；默认 flex-1 |
 | `testID` | `string` | — | 根节点的测试标识；绘图区是 `${testID}-plot`，横轴标签是 `${testID}-label-0` |
 

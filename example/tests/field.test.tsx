@@ -32,6 +32,18 @@ test('FormActions：没给 loading 的提交按钮不为转圈留位，与同文
   expect(app.accessibility('id:plain-save')?.busy).toBe(false)
 })
 
+test('FormActions：submitTooltip 悬停在提交按钮上出现，按钮的宽度和读屏名不变；没给就没有提示', async () => {
+  const app = await open('./fixtures/form-actions-width.tsx', { platform: 'macos', width: 400, height: 200 })
+  await app.waitFor('id:keyed-save')
+  expect(app.layout('id:keyed-save')!.width).toBe(app.layout('id:plain-save')!.width)
+  expect(app.accessibility('id:keyed-save')?.label).toBe(app.accessibility('id:plain-save')?.label)
+  await app.hover('id:plain-save')
+  await app.wait(700)
+  expect(app.shows('text:⌘↵')).toBe(false)
+  await app.hover('id:keyed-save')
+  await app.waitFor('text:⌘↵')
+})
+
 test('Field：横排窄到标签旁边放不下 160 宽的控件时，标签改到控件上面；够宽时标签在左边', async () => {
   const app = await openPage('field')
   await app.waitFor('id:example-narrow-fields')

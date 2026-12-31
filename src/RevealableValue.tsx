@@ -2,10 +2,9 @@ import { Text, View } from 'nsh'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { CopyButton } from './CopyButton'
 import { CopyText } from './CopyText'
-import { Icon } from './Icon'
 import { textTooltip } from './HelpTip'
 import { IconButton } from './IconButton'
-import { ContentSwap } from './motion'
+import { ContentSwap, IconSwap } from './motion'
 import type { TextSizeName } from './SeparatorDot'
 import { uiText } from '../text'
 import { EMPTY_VALUE } from './format'
@@ -113,7 +112,7 @@ export function RevealableValue(props: RevealableValueProps) {
           label={props.toggleLabel ?? uiText(props.masked ? 'ui.common.expand' : 'ui.common.collapse')} testID={props.testID ? `${props.testID}-reveal` : undefined} onPress={toggle} />
       </If>
       <If when={eye() === 'indicator'}>
-        <Icon name={props.loading ? 'loader' : props.masked ? 'eye-off' : 'eye'} size={12} color="text-tertiary" />
+        <IconSwap name={props.loading ? 'loader' : props.masked ? 'eye-off' : 'eye'} size={12} color="text-tertiary" />
       </If>
       <If when={!copyOnText && props.copyable && !props.masked && !!props.value}>
         <CopyButton value={props.value} reveal={props.reveal ?? props.hoverCopy} copiedLabel={props.copiedLabel} testID={props.copyTestID} class={eye() === 'button' ? AFTER_EYE : undefined} />

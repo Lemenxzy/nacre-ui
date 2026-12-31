@@ -15,7 +15,7 @@ export type TriggerAnchor = {
   tone?: () => TagTone | undefined
   /** 选项里有状态色：菜单每行文字前留一列点位，触发器显示值时也留同一列，两边文字仍左对齐（下拉对齐铁规） */
   toned?: () => boolean
-  /** 触发器是字段式（凸起、撑满所在行）：浮层与它同宽，行尾勾对着箭头；有选项读不全时才比它宽 */
+  /** 触发器是字段式（凸起、撑满所在行）：浮层与它同宽；有选项读不全时才比它宽 */
   onField?: (field: boolean, textInset: () => number) => void
   /** 触发器自己写了 `block`：外层没写也按整行排，不然内外两层都按内容收，触发器只剩内边距那么宽 */
   onBlock?: () => void

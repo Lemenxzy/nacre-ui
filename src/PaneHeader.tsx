@@ -1,14 +1,15 @@
-import { View, cleanup } from 'nsh'
+import { Text, View, cleanup, effect, signal, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { OnBaseline } from './baseline'
 import { Button } from './Button'
 import { IconButton } from './IconButton'
 import { CopyText } from './CopyText'
+import { controlIcon } from './controlMetrics'
 import { PaneTitleContext } from './PaneStack'
 import { TEXT_SIZE } from './textSize'
 import { present, slot } from './slot'
 import { SeparatedText, isTextParts } from './SeparatorDot'
-import { joinText } from '../text'
+import { joinText, uiText } from '../text'
 import type { PartedText } from '../text'
 import { TitleSelect } from './TitleSelect'
 import type { TitleSelectProps } from './TitleSelect'
@@ -21,7 +22,7 @@ import type { TitleSelectProps } from './TitleSelect'
 export type PaneHeaderSize = 'pane' | 'panel'
 
 export type PaneHeaderBack = {
-  /** 读屏名；`variant: 'icon'` 时只显示箭头、悬停显示它，否则显示「‹ 标签」（多级抽屉的「返回 上一层」），放不下时截断、悬停看全文 */
+  /** 上一层的名字，也是读屏名。放得下时写在箭头后面；放不下写「返回」，再放不下只留箭头，这两种和 `variant: 'icon'` 都是悬停看它 */
   label: string
   /** 按下返回时调用 */
   onPress: () => void
@@ -32,7 +33,7 @@ export type PaneHeaderBack = {
   /** 按完返回钮就收走了：那一刻键盘焦点还在上面，交给它（通常是当初按进来的那颗）。放在 PaneStack 里的不用给，它自己接 */
   returnFocus?: () => { focus(): void } | undefined
   /**
-   * labeled「‹ 标签」的文字返回钮（多级抽屉写明回到哪一层）；icon 只有箭头的图标钮（同一面板里的二级页）
+   * labeled 是「‹ 标签」的文字返回钮（多级抽屉写明回到哪一层）；icon 只有箭头的图标钮（同一面板里的二级页）
    * @default 'labeled'
    */
   variant?: 'labeled' | 'icon'
@@ -93,36 +94,90 @@ export type PaneHeaderProps = {
   testID?: string
 }
 
-function BackButton(props: { back: PaneHeaderBack; testID?: string }) {
+const labeled = (back: PaneHeaderBack | undefined) => back !== undefined && (back.variant ?? (back.compact ? 'icon' : 'labeled')) === 'labeled'
+
+type BackButtonProps = {
+  back: PaneHeaderBack
+  testID?: string
+  /** 栏头多宽；标题区是自定义的不给 */
+  bar: () => number | undefined
+  /** 标题后面空着多宽；标题区是自定义的，就是它自己多宽 */
+  spare: () => number
+}
+
+function BackButton(props: BackButtonProps) {
   return (
     <If
       // variant 优先，没给时兼容已弃用的 compact
-      when={(props.back.variant ?? (props.back.compact ? 'icon' : 'labeled')) === 'labeled'}
+      when={labeled(props.back)}
       else={<IconButton icon="chevron-left" label={props.back.label} testID={props.testID} class="-ml-2 shrink-0" viewRef={(node) => props.back.viewRef?.(node)} returnFocus={() => props.back.returnFocus?.()} disabled={props.back.disabled} onPress={() => props.back.onPress()} />}
     >
-      {/* 上一层标题可能很长（通话详情），返回先收缩截断（收缩权重远大于标题），标题和右侧按钮不被挤出；截断后悬停看全文。
-          返回标签用次级色：它是去处，不和当前标题抢层级。最窄收到只剩箭头（左 4、图标 14、间隔 4、右 8），箭头不往外滑 */}
+      <NamedBack back={props.back} testID={props.testID} bar={props.bar} spare={props.spare} />
+    </If>
+  )
+}
+
+/** 除了图标和字还要多宽：箭头左边 4、和字隔 4、字右边 8；只剩箭头时右边 6，箭头不挪，也够 24 宽 */
+const BACK_CHROME = { text: 16, bare: 10 }
+/** 最多占这么多，再长就算放不下。按整条栏头算；标题区是自定义的，按它和返回钮合起来的宽算 */
+const BACK_SHARE = 0.45
+
+/**
+ * 带字的返回钮，照 iOS（组件标准 6.13）：放得下写上一层的名字，放不下写「返回」，再放不下只留箭头，不出省略号；读屏名一直是全的。
+ * 能占多宽 = 自己排出来的宽 + 标题后面空着的宽。它先收缩（权重远大于标题），收到头标题才截断，所以换哪种写法这个数都不变，不会来回跳
+ */
+function NamedBack(props: BackButtonProps) {
+  const form = signal<'name' | 'back' | 'arrow'>('name')
+  const own = signal(0)
+  /** 名字和「返回」各多宽，藏着各排一行量出来 */
+  const name = signal(0)
+  const word = signal(0)
+  effect(() => {
+    // 还没量到，先写全
+    if (own() <= 0 || name() <= 0 || word() <= 0 || props.bar() === 0) return
+    const both = own() + props.spare()
+    const room = Math.min(both, (props.bar() ?? both) * BACK_SHARE)
+    const now = untracked(form)
+    // 报上来的宽是对齐到像素的，可能比真正能画的多出不到 1：正写着的只剩不到 1 就换，不等它带出省略号；要换成宽的再多宽出 1，不在门槛上来回跳
+    const fits = (text: number, as: typeof now) => BACK_CHROME.text + controlIcon('sm') + text + (now === as ? 1 : 2) <= room
+    form.set(fits(name(), 'name') ? 'name' : fits(word(), 'back') ? 'back' : 'arrow')
+  })
+  const text = () => (form() === 'name' ? props.back.label : form() === 'back' ? uiText('ui.common.back') : undefined)
+  const size = (words: () => string, to: typeof name) => (
+    <Text class={`shrink-0 font-medium tabular-nums ${TEXT_SIZE.small}`} style={{ numberOfLines: 1 }} onLayout={(e) => to.set(e.bounds.size.width)}>{words()}</Text>
+  )
+  return (
+    <View class="shrink-[1000] -ml-2 flex-row" style={{ minWidth: BACK_CHROME.bare + controlIcon('sm') }} onLayout={(e) => own.set(e.bounds.size.width)}>
+      {/* 返回标签用次级色：它是去处，不和当前标题抢层级 */}
       <Button
         testID={props.testID}
         variant="ghost"
         size="sm"
+        align="start"
         icon="chevron-left"
         accessibilityLabel={props.back.label}
+        tooltip={form() === 'name' ? undefined : props.back.label}
         labelClass={`${TEXT_SIZE.small} text-muted-foreground`}
-        class="shrink-[1000] min-w-7.5 max-w-[45%] gap-1 pl-1 pr-2 -ml-2"
+        class={`shrink min-w-0 gap-1 pl-1 ${text() === undefined ? 'pr-1.5' : 'pr-2'}`}
         viewRef={(node) => props.back.viewRef?.(node)}
         returnFocus={() => props.back.returnFocus?.()}
         disabled={props.back.disabled}
         onPress={() => props.back.onPress()}
       >
-        {props.back.label}
+        {text()}
       </Button>
-    </If>
+      <View class="absolute left-0 top-0 w-0 h-0 overflow-hidden" style={{ visibility: 'hidden' }} accessibilityElementsHidden>
+        <View class="items-start" style={{ width: 4000 }}>
+          {size(() => props.back.label, name)}
+          {size(() => uiText('ui.common.back'), word)}
+        </View>
+      </View>
+    </View>
   )
 }
 
 /** 标题区：title + detail。detail 只在这里建，children 替换掉标题区时它不存在，不会在看不见的地方订阅数据 */
-function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string>; size?: PaneHeaderSize; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined }) {
+function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string>; size?: PaneHeaderSize; detail?: PaneHeaderProps['detail']; copy?: PaneHeaderCopy; titleClass: string; level: number; id: (part: string) => string | undefined; onSpare?: (width: number) => void }) {
   const detail = slot(() => props.detail)
   const detailText = (): PartedText | undefined => {
     const v = detail()
@@ -145,7 +200,8 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
   return (
     // 按内容宽起算（不是 flex-1 的 0 基准）：和返回钮抢宽时返回钮先收缩，标题后截断；有余宽时照样撑满
     // 纯文字标题和次要信息按基线对齐；标题切换是按钮，整行按中线对齐。按钮到次要信息隔 6：焦点环画在按钮外 2.5，环和字之间还留得出缝
-    <View class="grow shrink basis-auto min-w-0 flex-row" classList={{ 'items-baseline gap-2': !props.select, 'items-center gap-1.5': !!props.select }}>
+    <>
+    <View class="shrink basis-auto min-w-0 flex-row" classList={{ grow: !props.onSpare, 'items-baseline gap-2': !props.select, 'items-center gap-1.5': !!props.select }}>
       <If
         when={props.select}
         else={
@@ -178,6 +234,9 @@ function TitleArea(props: { title?: PartedText; select?: TitleSelectProps<string
         </If>
       </If>
     </View>
+    {/* 标题后面空着的宽，返回钮要用。抵掉栏头的 gap，自己不占 */}
+    <If when={props.onSpare}>{(report) => <View class="flex-1 -ml-2" onLayout={(e) => report()(e.bounds.size.width)} />}</If>
+    </>
   )
 }
 
@@ -188,19 +247,24 @@ export function PaneHeader(props: PaneHeaderProps) {
   const titleClass = () => (props.size === 'panel' ? TEXT_SIZE.title : TEXT_SIZE.body)
   const children = slot(() => props.children)
   const actions = slot(() => props.actions)
+  /** 带字的返回钮按能占多宽换写法：栏头多宽，标题后面空着多宽（自定义的标题区就是它自己多宽） */
+  const width = signal(0)
+  const spare = signal(0)
+  const sized = () => labeled(props.back)
   return (
     <View
       testID={id('bar')}
       class="flex-row items-center h-12 shrink-0 pl-(--space-panel) gap-2"
       classList={{ 'pr-2': !!props.close, 'pr-(--space-panel)': !props.close, 'border-b border-border': props.divider !== false }}
+      onLayout={sized() ? (e) => width.set(e.bounds.size.width) : undefined}
     >
-      <If when={props.back}>{(back) => <BackButton back={back()} testID={id('return')} />}</If>
+      <If when={props.back}>{(back) => <BackButton back={back()} testID={id('return')} bar={() => (present(children()) ? undefined : width())} spare={spare} />}</If>
       {props.leading}
       <If
         when={!present(children())}
-        else={<View class="flex-1 min-w-0 flex-row items-center gap-2">{children() as JSX.Element}</View>}
+        else={<View class="flex-1 min-w-0 flex-row items-center gap-2" onLayout={sized() ? (e) => spare.set(e.bounds.size.width) : undefined}>{children() as JSX.Element}</View>}
       >
-        <TitleArea title={props.title} select={props.titleSelect} size={props.size} detail={props.detail} copy={props.copy} titleClass={titleClass()} level={props.level ?? 2} id={id} />
+        <TitleArea title={props.title} select={props.titleSelect} size={props.size} detail={props.detail} copy={props.copy} titleClass={titleClass()} level={props.level ?? 2} id={id} onSpare={sized() ? spare.set : undefined} />
       </If>
       {/* 条件动作都没渲染、又没有关闭钮时不留空的动作区，免得多出一个 gap 让标题提前截断 */}
       <If when={present(actions()) || props.close}>

@@ -22,8 +22,8 @@ export function DescriptionListRich() {
     <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label={tx('状态', 'Status', 'ステータス', '狀態')} testID="desc-rich-status">
-          <Tag variant="dot" label={tx('处理中', 'In progress', '対応中', '處理中')} tone="info" />
-          <Tag label={tx('重大', 'Major', '重大', '重大')} tone="destructive" />
+          <Tag variant="status" label={tx('处理中', 'In progress', '対応中', '處理中')} tone="info" />
+          <Tag variant="level" label={tx('重大', 'Major', '重大', '重大')} tone="destructive" />
         </DescriptionItem>
         <DescriptionItem label={tx('合并的工单', 'Merged tickets', '統合済みチケット', '合併的工單')}>
           <Button variant="link" size="inline" onPress={() => {}}>
@@ -73,7 +73,7 @@ export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
   return (
     <View class="gap-3 items-start">
-      <View class="flex-row items-center gap-2">
+      <View class="max-w-full flex-row flex-wrap items-center gap-2">
         <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>{chatId()}</Text>
         <CopyButton size="sm" value={chatId()} label={tx('复制会话编号', 'Copy chat ID', 'チャット ID をコピー', '複製會話編號')} testID="copy-button-usage" />
         <Button size="sm" variant="secondary" testID="copy-next-chat" onPress={() => chatId.set(chatId().endsWith('1') ? 'C202611050002' : 'C202611050001')}>

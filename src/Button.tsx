@@ -1,8 +1,11 @@
-import { Text, View, signal, untracked } from 'nsh'
+import { Text, View, announce, cleanup, colorScheme, computed, effect, signal, untracked } from 'nsh'
 import type { JSX, PressEvent, ViewRef } from 'nsh'
 import { Icon } from './Icon'
+import { hasDangerAction } from './dangerAction'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_OUTLINE, LINK_POINTER, PRESS, POINTER } from './motion'
+import { Chevron, FOCUS_OUTLINE, IconSwap, LINK_POINTER, PRESS, POINTER } from './motion'
+import { RenderedIcon } from './RenderedIcon'
+import { useActive } from './Activity'
 import { RaisedEdge } from './RaisedEdge'
 import { FLOAT_CONTROL_CLASS, RAISED_CLASS, RAISED_HOVER_CLASS, floatShadow, pressedShadow, primaryShadow, raisedShadow } from './surface'
 import { textTooltip } from './HelpTip'
@@ -20,6 +23,7 @@ import { reportTriggerBusy } from './triggerBusy'
 import { SafeButton } from './firstField'
 import { usePressBlock } from './pressArea'
 import { buttonFocus } from './focusMemory'
+import { uiText } from '../text'
 
 /**
  * subtle：次要文字操作（查看、收起、编辑），muted 字，悬停加深并加下划线，不画底；float：浮在内容上（回到底部、告警「更多」），不透明底 + 浮层投影。
@@ -30,7 +34,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'pla
 export type ButtonSize = 'inline' | 'xs' | 'sm' | 'md' | 'lg'
 /**
  * 语义色调：warning 浅黄底深黄字（话后小记、要尽快处理的提醒动作）；destructive 配 primary 是红色实底（挂断），配其它变体是浅红底红字（删除）。
- * 行尾和批量操作的删除用 ghost：停上去、按下时底不加深，换成加一圈红边，行变深了字也看得清
+ * 行尾和批量操作的删除用 ghost：平常只有红字、不铺底，成排出现时不抢眼；停上去出 10% 的浅红底和一圈红边，按下红边加深，底不再加深，行变深了字也看得清
  * `'danger'` 是 destructive 的旧名（已弃用，改用 destructive），仍可用、效果相同
  */
 export type ButtonTone = 'warning' | 'destructive' | 'danger'
@@ -42,10 +46,20 @@ export type ButtonProps = {
   size?: ButtonSize
   /** 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 */
   tone?: ButtonTone
+  /**
+   * 主色字，只配 ghost：表格、列表行尾的文字操作（查看、编辑）。平常只有字，停上去出一层淡底和一圈主色边，按下边再深一档，和危险色的 ghost 同一套。和 `tone` 一起给时按 `tone`
+   */
+  ink?: 'brand'
   /** 禁用后停止响应按压，并向读屏报告禁用状态。 */
   disabled?: boolean
   /** 提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变 */
   loading?: boolean
+  /**
+   * 操作后留在原处、没有别的成功提示时用。每次开始前设回 false，这次成功才设为 true，失败照常显示错误。
+   * 按一下当场就做完、中间没有 loading 的，给成功了几次：每加一次打一回勾（同一下里先设 false 再设 true，等于没变）。
+   * 等 loading 结束才打勾、读出「完成」，1.5 秒后恢复。按钮文字和读屏名不变
+   */
+  done?: boolean | number
   /** loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 */
   loadingIcon?: IconRender
   /** 带按下事件（读修饰键：⌥ 点击） */
@@ -187,18 +201,54 @@ const TONES: Record<Exclude<ButtonTone, 'danger'>, { solid: Look; soft: Look }> 
   destructive: { solid: SOLID_DESTRUCTIVE, soft: { rest: `${VARIANTS.destructive} ${ACTIVE.destructive}`, open: OPEN.destructive, fg: 'destructive-text' } },
 }
 /**
- * ghost 的危险色给行尾和批量操作用（component-standard.md 3.28）：底一直是 10%，停上去、按下和打开靠 1pt 的边。
+ * ghost 的危险色给行尾和批量操作用（component-standard.md 3.28）：平常没有底，停上去以后底保持 10%，按下和打开靠 1pt 的边。
  * 行自己会变深，底再叠到 20%、27%，红字就不到 4.5:1。
  */
-const EDGED_DESTRUCTIVE: Look = { rest: 'bg-destructive/10 text-destructive-text', open: 'bg-destructive/10 text-destructive-text', fg: 'destructive-text' }
+const EDGED_DESTRUCTIVE: Look = { rest: `text-destructive-text ${TOUCH ? '' : 'hover:bg-destructive/10'}`, open: 'bg-destructive/10 text-destructive-text', fg: 'destructive-text' }
 /** 边的颜色，和能点的有色标签同两档（Tag.tsx SOFT_EDGE）；手机没有悬停，只有按下那一档 */
 const EDGE_REACT = `${TOUCH ? '' : 'group-hover/edge:border-destructive/25 '}group-active/edge:border-destructive/45`
+/** 行尾的普通操作：和 EDGED_DESTRUCTIVE 同一套，换成主色。字用 brand-text-selected，压在打开着的行上也够 4.5∶1 */
+const EDGED_BRAND: Look = { rest: `text-brand-text-selected ${TOUCH ? '' : 'hover:bg-brand/10'}`, open: 'bg-brand/10 text-brand-text-selected', fg: 'brand-text-selected' }
+const BRAND_REACT = `${TOUCH ? '' : 'group-hover/edge:border-brand/25 '}group-active/edge:border-brand/45`
 /** 旧名 danger 归到 destructive */
 const toneOf = (props: ButtonProps) => (props.tone === 'danger' ? 'destructive' : props.tone)
 /** 色调实底只有 destructive 有（warning 没有实底前景 token，退回浅底） */
 const solidTone = (props: ButtonProps) => toneOf(props) === 'destructive' && (props.variant ?? 'secondary') === 'primary'
-const edged = (props: ButtonProps) => toneOf(props) === 'destructive' && props.variant === 'ghost'
-const toneLook = (props: ButtonProps): Look | undefined => { const tone = toneOf(props); return edged(props) ? EDGED_DESTRUCTIVE : tone && TONES[tone][solidTone(props) ? 'solid' : 'soft'] }
+const inked = (props: ButtonProps) => props.ink === 'brand' && props.variant === 'ghost' && !props.tone
+const edged = (props: ButtonProps) => inked(props) || (toneOf(props) === 'destructive' && props.variant === 'ghost')
+// 操作色和错误、涨跌分开。旧主题沿用上面的配方。手机 ghost 不增加按下底色。
+const ACTION_SOLID: Look = {
+  rest: `bg-danger-action text-danger-action-foreground ${TOUCH ? '' : 'hover:bg-danger-action-hover'} active:bg-danger-action-pressed`,
+  open: `${TOUCH ? 'bg-danger-action' : 'bg-danger-action-pressed'} text-danger-action-foreground`,
+  fg: 'danger-action-foreground',
+}
+const ACTION_SOFT: Look = {
+  rest: `bg-danger-action/10 text-danger-action-text ${TOUCH ? '' : 'hover:bg-danger-action/15 hover:text-danger-action-deep'} active:bg-danger-action/20 active:text-danger-action-deep`,
+  open: 'bg-danger-action/20 text-danger-action-deep',
+  fg: 'danger-action-text',
+}
+// 深色的 10% → 15% 在卡片和确认气泡上都不到 0.025。只换桌面深色的次按钮。
+const ACTION_SOFT_DARK: Look = {
+  rest: 'bg-danger-action/10 text-danger-action-text hover:bg-danger-action/18 hover:text-danger-action-deep active:bg-danger-action/23 active:text-danger-action-deep',
+  open: 'bg-danger-action/28 text-danger-action-deep',
+  fg: 'danger-action-text',
+}
+const ACTION_GHOST: Look = {
+  rest: `text-danger-action-text dark:text-danger-action-deep ${TOUCH ? '' : 'hover:bg-danger-action/10 hover:text-danger-action-deep'}`,
+  open: 'bg-danger-action/10 text-danger-action-deep',
+  fg: 'danger-action-text',
+}
+const ACTION_EDGE = `${TOUCH ? '' : 'group-hover/edge:border-danger-action/25 '}group-active/edge:border-danger-action/45`
+const toneLook = (props: ButtonProps): Look | undefined => {
+  const tone = toneOf(props)
+  if (inked(props)) return EDGED_BRAND
+  if ((tone === 'destructive' || (!tone && props.variant === 'destructive')) && hasDangerAction()) {
+    if (edged(props)) return ACTION_GHOST
+    if (solidTone(props)) return ACTION_SOLID
+    return !TOUCH && colorScheme() === 'dark' ? ACTION_SOFT_DARK : ACTION_SOFT
+  }
+  return edged(props) ? EDGED_DESTRUCTIVE : tone && TONES[tone][solidTone(props) ? 'solid' : 'soft']
+}
 
 /**
  * 图标与 loader 的颜色（图片跟不了文字色，按变体取 token）：实底变体跟前景；outline / ghost / secondary 的图标退一档用 muted-foreground，
@@ -241,9 +291,10 @@ const iconToken = (size: ButtonSize): number => (size === 'inline' ? 12 : contro
 const textual = (props: ButtonProps) => props.variant === 'link' || props.variant === 'subtle' || props.variant === 'accent' || props.size === 'inline'
 /** accent 去掉水平内边距、图文间距收到 2：尺寸档只留高度与字号 */
 const sizeClass = (props: ButtonProps) => (props.variant === 'accent' && props.size !== 'inline' && !TOUCH ? `${SIZES[props.size ?? 'sm'].replace(/\bpx-\S+|\bgap-\S+/g, '')} gap-0.5` : SIZES[props.size ?? 'sm'])
+const isVerticalChevron = (name?: IconName) => name === 'chevron-down' || name === 'chevron-up'
 /** 文字后的图标：下拉箭头全库 12，展开时翻过来的朝上箭头一样大（component-standard.md §2）；accent 的行尾箭头小一档，跟着文字走 */
 const trailingSize = (props: ButtonProps, size: number) =>
-  props.trailingIcon === 'chevron-down' || props.trailingIcon === 'chevron-up' ? Math.min(12, size) : props.variant === 'accent' ? Math.max(10, size - 2) : size
+  isVerticalChevron(props.trailingIcon) ? Math.min(12, size) : props.variant === 'accent' ? Math.max(10, size - 2) : size
 /** 手机 inline 的可见高：caption 一行（12 / 16） */
 const INLINE_TOUCH_LINE = 16
 /** 静止没有底色的变体：放在内容边缘的槽位里时把贴边一侧的内边距挂出去（edgeSlot.ts） */
@@ -263,11 +314,34 @@ const linkRoom = (props: ButtonProps) => (props.size === 'inline' && props.varia
 /** 桌面行内尺寸只有 16 高，上下各补 4 到 24（component-standard.md §2 点得到的最小范围） */
 const INLINE_SLOP = { top: 4, bottom: 4, left: 0, right: 0 }
 
+/** 做完了的勾亮多久 */
+const DONE_MS = 1500
+
 /** 加载中、禁用时不响应悬停和按下（atRest.ts） */
 const idle = (props: ButtonProps) => props.loading === true || props.disabled === true
 const settled = (props: ButtonProps, own: string) => (idle(props) ? atRest(own) : own)
-/** EDGED_DESTRUCTIVE 的边：平常透明，叠在按钮里面，不占内边距，几种状态一样大 */
-const edgeColor = (props: ButtonProps) => (props.pressed ? 'border-destructive/45' : `border-transparent ${idle(props) ? '' : EDGE_REACT}`)
+/** 靠边反应的 ghost（EDGED_DESTRUCTIVE、EDGED_BRAND）的边：平常透明，叠在按钮里面，不占内边距，几种状态一样大 */
+const edgeColor = (props: ButtonProps) => inked(props)
+  ? (props.pressed === true ? 'border-brand/45' : `border-transparent ${idle(props) ? '' : BRAND_REACT}`)
+  : !hasDangerAction()
+    ? (props.pressed ? 'border-destructive/45' : `border-transparent ${idle(props) ? '' : EDGE_REACT}`)
+    : (props.pressed ? 'border-danger-action/45' : `border-transparent ${idle(props) ? '' : ACTION_EDGE}`)
+
+// 只朝下的按钮不用建动画。朝上一律把同一枚下箭头转半圈，避免 1 倍屏上两张图的边缘不同。
+function TrailingChevron(props: { name: IconName; size: number; color: ColorToken }) {
+  const first = untracked(() => props.name)
+  const turned = computed((was: boolean | undefined) => was || props.name === 'chevron-up')
+  return (
+    <If when={turned()} else={<Icon name="chevron-down" size={props.size} color={props.color} />}>
+      {() => {
+        const up = signal(first === 'chevron-up')
+        const arrow = <Chevron rest="down" expanded={up()} size={props.size} color={props.color} />
+        effect(() => up.set(props.name === 'chevron-up'))
+        return arrow
+      }}
+    </If>
+  )
+}
 
 export function Button(props: ButtonProps) {
   // 在 DropdownMenu selectLike 的触发器里：把自己与宽报给菜单，浮层左沿贴着按钮（下拉对齐铁规）。
@@ -297,16 +371,17 @@ export function Button(props: ButtonProps) {
   // 字段式（行尾上下箭头）：值撑满、箭头贴到行尾，按钮至少是菜单要的宽，菜单行尾的勾对着箭头
   const fieldLike = () => valueAnchor !== undefined && props.trailingIcon === 'chevrons-up-down'
   const iconSize = () => iconToken(props.size ?? 'sm')
-  const iconColor = () => (props.loading ? undefined : props.iconColor) ?? toneLook(props)?.fg ?? SPINNER[props.variant ?? 'secondary']
+  const spinnerColor = () => toneLook(props)?.fg ?? SPINNER[props.variant ?? 'secondary']
+  const iconColor = () => (props.loading ? undefined : props.iconColor) ?? spinnerColor()
   // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着尺寸与色调变
-  const iconState = {
+  const iconState = (loading: boolean) => ({
     get size() {
       return iconSize()
     },
     get color() {
-      return iconColor()
+      return loading ? spinnerColor() : props.iconColor ?? spinnerColor()
     },
-  }
+  })
   // warning 浅底没有立体：primary + warning 不带主按钮的高光投影
   /**
    * 静止投影；持续按下（pressed，打开浮层、切换钮开着）时换成「按下内凹」的投影——macOS 凸起按钮被按住的样子，
@@ -341,37 +416,77 @@ export function Button(props: ButtonProps) {
   /** 值留宽：按最长的选项占位，换值时箭头不动。占位垫在字的上面、自己没有高度；地方不够时和字一起让，字出省略号，不压到箭头和后面的计数 */
   const holdsValue = () => valueAnchor !== undefined && !fieldLike()
   const room = () => <If when={holdsValue()}><View style={{ width: valueAnchor!.valueMinWidth(), height: 0 }} /></If>
-  /** 加载时的图标：没给 loadingIcon 就是转圈 */
-  const busyIcon = () => (
+  const ticked = signal(false)
+  if ('done' in props) {
+    const active = useActive()
+    // 从一整行数据里取值的，别的字段刷新也会重算：值真的变了才算数，不然亮着的勾会提前收走
+    const done = computed(() => Number(props.done ?? 0))
+    const busy = computed(() => props.loading === true)
+    // 已经打过勾的是哪一次。忙完再记下这一次，免得重试失败又亮上次的勾
+    let seen = untracked(done)
+    effect(() => {
+      const now = done()
+      if (!now) seen = 0
+      if (!now || busy() || now === seen) {
+        ticked.set(false)
+        return
+      }
+      seen = now
+      // 页面切走以后才做完的，不念、回来也不补
+      if (!untracked(active)) return
+      ticked.set(true)
+      // 只在亮勾时读一次，切换语言不打断计时
+      untracked(() => announce(uiText('ui.common.done')))
+      const timer = setTimeout(() => ticked.set(false), DONE_MS)
+      cleanup(() => clearTimeout(timer))
+    })
+  }
+  /** 盖在字上、或换掉图标的那一枚：转圈，做完了是勾 */
+  const busyName = (): IconName | undefined => (props.loading ? (props.loadingIcon ? undefined : 'loader') : ticked() ? 'check' : undefined)
+  const leadName = (): IconName | undefined => busyName() ?? (!props.loading && typeof props.icon === 'string' ? props.icon : undefined)
+  /** 按钮上有应用自己画的图标：三样叠在同一格里交接 */
+  const drawnIcons = (cover: boolean, appear = false) => (
+    <View class="shrink-0" accessible={false} style={{ pointerEvents: 'none' }}>
+      <IconSwap testID={props.testID && `${props.testID}-icon`} name={cover ? busyName() : leadName()} appear={appear} size={iconSize()} color={iconColor()} />
+      {!cover && <RenderedIcon draw={!covered() && typeof props.icon === 'function' ? props.icon : undefined} state={iconState(false)} appear={appear} />}
+      <RenderedIcon draw={props.loading ? props.loadingIcon : undefined} state={iconState(true)} appear={appear} silent />
+    </View>
+  )
+  const drawn = ('loading' in props || 'done' in props) && ('loadingIcon' in props || untracked(() => typeof props.icon === 'function'))
+  const leadIcon = () => drawn ? drawnIcons(false) : (
     <>
-      <If when={props.loading && !props.loadingIcon}><Icon name="loader" size={iconSize()} color={iconColor()} /></If>
-      <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
+      <If when={leadName()}>{(name) => <IconSwap testID={props.testID && `${props.testID}-icon`} name={name()} size={iconSize()} color={iconColor()} />}</If>
+      <If when={!props.loading && !ticked() && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState(false))}</If>
     </>
   )
-  const leadIcon = () => (
-    <>
-      <If when={!props.loading && typeof props.icon === 'string' ? props.icon : undefined}>
-        {(name) => <Icon name={name()} size={iconSize()} color={iconColor()} />}
-      </If>
-      <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
-      {busyIcon()}
-    </>
+  const trailing = (name: () => IconName) => (
+    <If when={isVerticalChevron(name())} else={<Icon name={name()} size={trailingSize(props, iconSize())} color={iconColor()} />}>
+      <TrailingChevron name={name()} size={trailingSize(props, iconSize())} color={iconColor()} />
+    </If>
   )
   const off = () => props.disabled === true && props.loading !== true
   const block = usePressBlock(off)
   const focus = buttonFocus(off, () => props.returnFocus)
   /**
    * 没有图标的按钮：转圈盖在字上，字和行尾的箭头留着占宽、只是看不见。平时不给转圈留空位，「保存」和旁边的「取消」一样紧凑，
-   * 加载前后宽度不变、字也不挪（component-standard 3.8）
+   * 加载前后宽度不变、字也不挪（component-standard 3.8）。字淡出、转圈长出来，做完转圈换成勾、再换回字；请求很快回来时从眼下的样子接着走，不闪
    */
+  const covered = () => props.loading === true || ticked()
+  const coverFade = () => (covered() ? `opacity-0 ${TRANSITION.cover}` : `opacity-100 ${TRANSITION.uncover}`)
+  // 盖着的那一格第一次转圈时才挂，之后留着：转圈、勾、空着来回换都由 IconSwap 接
+  const early = untracked(covered)
+  const lid = signal(early)
+  effect(() => { if (covered()) lid.set(true) })
   const coveredContents = () => (
     <>
-      <View class="shrink min-w-0" classList={{ 'opacity-0': props.loading === true }}>{room()}{label(true)}</View>
+      <View class={`shrink min-w-0 ${coverFade()}`}>{room()}{label(true)}</View>
       <If when={props.trailingIcon}>
-        {(name) => <View class="shrink-0" classList={{ 'opacity-0': props.loading === true }}><Icon name={name()} size={trailingSize(props, iconSize())} color={iconColor()} /></View>}
+        {(name) => <View class={`shrink-0 ${coverFade()}`}>{trailing(name)}</View>}
       </If>
-      <If when={props.loading}>
-        <View accessible={false} class="absolute inset-0 items-center justify-center" style={{ pointerEvents: 'none' }}>{busyIcon()}</View>
+      <If when={lid()}>
+        <View accessible={false} class="absolute inset-0 items-center justify-center" style={{ pointerEvents: 'none' }}>
+          {drawn ? drawnIcons(true, !early) : <IconSwap testID={props.testID && `${props.testID}-icon`} name={busyName()} appear={!early} size={iconSize()} color={iconColor()} />}
+        </View>
       </If>
     </>
   )
@@ -415,12 +530,12 @@ export function Button(props: ButtonProps) {
       class={`${settled(props, `flex-row items-center disabled:opacity-40 ${props.align === 'start' ? 'justify-start' : 'justify-center'} ${radius()} ${TRANSITION.press} ${scales(props) ? PRESS : ''} ${FOCUS_OUTLINE} ${surface(props)} ${sizeClass(props)} ${linkRoom(props)}`)} ${edged(props) ? 'group/edge' : ''} ${props.class ?? ''} ${props.variant === 'link' ? LINK_POINTER : POINTER}`}
       classList={{ 'opacity-40': focus.held() }}
     >
-      <If when={'loading' in props && !props.icon && hasLabel()} else={<>
+      <If when={('loading' in props || 'done' in props) && !props.icon && hasLabel()} else={<>
         {leadIcon()}
         <If when={hasLabel()}>{holdsValue() ? <View class="shrink min-w-0">{room()}{label()}</View> : label()}</If>
         <If when={props.trailingIcon}>
           {(name) => (
-            <If when={fieldLike()} else={<Icon name={name()} size={trailingSize(props, iconSize())} color={iconColor()} />}>
+            <If when={fieldLike()} else={trailing(name)}>
               <View testID={props.testID ? `${props.testID}-trailing` : undefined} class="shrink-0" onLayout={(e) => valueAnchor!.onTrail(e.bounds.origin.x, e.bounds.size.width)}>
                 <Icon name={name()} size={trailingSize(props, iconSize())} color={iconColor()} />
               </View>
@@ -432,6 +547,9 @@ export function Button(props: ButtonProps) {
       </If>
       <If when={raisedEdge()}>
         <RaisedEdge radius={radius()} />
+      </If>
+      <If when={props.pressed && toneLook(props) === ACTION_SOFT_DARK}>
+        <View style={{ pointerEvents: 'none' }} class={`absolute inset-0 border ${radius()} border-danger-action/45`} />
       </If>
       <If when={edged(props)}>
         <View

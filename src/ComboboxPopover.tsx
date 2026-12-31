@@ -13,7 +13,7 @@ import { PopoverOpen } from './Popover'
 import { uiText } from '../text'
 import { popupMotion } from './motion'
 import { floatStyle } from './surface'
-import { slot } from './slot'
+import { isView, slot } from './slot'
 import { TOUCH } from './textSize'
 import { TouchComboboxSheet } from './touch/Combobox'
 import { TouchTrigger } from './touch/Sheet'
@@ -101,7 +101,7 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
     )
   }
   // 下拉对齐铁规：浮层左沿贴触发器左沿，选项文字离浮层左沿 13（边 1 + 行区内缩 4 + 行内边距 8）= SelectTrigger 里值的左缘（field-px 13），
-  // 行尾勾中线离浮层右沿 21 = SelectTrigger 上下箭头的中线。
+  // 行尾勾中线离浮层右沿 21。
   // 选项一律从菜单左边排（2026-12-09 定）：触发器带前缀（「排序：」）或行首图标时，浮层里也不为对齐值加缩进。
   // 浮层外宽 = 组合框宽 + 左右各 1 描边：触发器外宽与内容要的宽取大，最宽到窗口两边各留 8；触发器更宽（整行的字段）时与它同宽、两条竖边都对齐。
   // 右边放不下先收窄，收到选项要截断还放不下改成右沿对齐（dropdownFit.ts），不停在两边都不齐的位置
@@ -276,8 +276,4 @@ export function ComboboxPopover(props: ComboboxPopoverProps) {
 
 function renderTrigger(trigger: ComboboxPopoverProps['trigger'], open: () => boolean): JSX.Element {
   return typeof trigger === 'function' ? trigger(open) : trigger
-}
-
-function isView(element: unknown): element is ViewRef {
-  return typeof element === 'object' && element !== null && !Array.isArray(element) && 'measure' in element
 }

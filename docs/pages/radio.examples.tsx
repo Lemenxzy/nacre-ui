@@ -1,6 +1,7 @@
-import { Text, View, signal } from 'nsh'
-import { LanguagePicker, RadioGroup, RadioMark, RadioRow, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { Text, View, colorScheme, signal } from 'nsh'
+import { LanguagePicker, RadioGroup, RadioMark, RadioRow, SkinPicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
 import type { ThemeChoice } from 'nacre-ui'
+import { amber, neutral, ocean, olo, rose, whale } from '../skins'
 import { tx } from '../i18n'
 import { StateGrid } from '../StateGrid'
 
@@ -90,6 +91,29 @@ export function ThemePickerExample() {
   )
 }
 
+export function SkinPickerExample() {
+  const value = signal<'whale' | 'ocean' | 'olo' | 'amber' | 'rose' | 'neutral'>('whale')
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
+  return (
+    <View class="w-140 max-w-full">
+      <SkinPicker
+        testID="demo-skin"
+        accessibilityLabel={tx('主题色', 'Accent color', 'アクセントカラー', '主題色')}
+        options={[
+          { value: 'whale', label: tx('鲸紫', 'Violet', 'バイオレット', '鯨紫'), swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'ocean', label: tx('海蓝', 'Ocean', 'オーシャン', '海藍'), swatch: ocean.cssVars[mode()].brand, colors: ocean.cssVars },
+          { value: 'olo', label: tx('长青', 'Teal', 'ティール', '長青'), swatch: olo.cssVars[mode()].brand, colors: olo.cssVars },
+          { value: 'amber', label: tx('琥珀', 'Amber', 'アンバー', '琥珀'), swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: tx('玫瑰', 'Rose', 'ローズ', '玫瑰'), swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+          { value: 'neutral', label: tx('石墨', 'Graphite', 'グラファイト', '石墨'), swatch: neutral.cssVars[mode()].primary, colors: neutral.cssVars },
+        ]}
+        value={value()}
+        onChange={(next) => value.set(next)}
+      />
+    </View>
+  )
+}
+
 export function LanguagePickerExample() {
   const value = signal<'zh-CN' | 'zh-HK' | 'en' | 'ja-JP'>('zh-CN')
   return (
@@ -127,6 +151,7 @@ export function SwatchPickerExample() {
 }
 
 export function PickersDisabled() {
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
   return (
     <View class="w-140 max-w-full gap-4">
       <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>{tx('外观由管理员统一设置，这里不能改', 'Appearance is set by your administrator and can’t be changed here', '外観は管理者が設定しています。ここでは変更できません', '外觀由管理員統一設定，這裡不能改')}</Text>
@@ -135,6 +160,17 @@ export function PickersDisabled() {
         accessibilityLabel={tx('外观，已锁定', 'Appearance, locked', '外観、ロック中', '外觀，已鎖定')}
         labels={{ light: tx('浅色', 'Light', 'ライト', '淺色'), dark: tx('深色', 'Dark', 'ダーク', '深色'), system: tx('跟随系统', 'System', 'システム', '跟隨系統') }}
         value="dark"
+        onChange={() => {}}
+      />
+      <SkinPicker
+        disabled
+        accessibilityLabel={tx('主题色，已锁定', 'Accent color, locked', 'アクセントカラー、ロック中', '主題色，已鎖定')}
+        options={[
+          { value: 'whale', label: tx('鲸紫', 'Violet', 'バイオレット', '鯨紫'), swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'amber', label: tx('琥珀', 'Amber', 'アンバー', '琥珀'), swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: tx('玫瑰', 'Rose', 'ローズ', '玫瑰'), swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+        ]}
+        value="amber"
         onChange={() => {}}
       />
       <LanguagePicker
@@ -149,7 +185,7 @@ export function PickersDisabled() {
       />
       <SwatchPicker
         disabled
-        accessibilityLabel={tx('主题色，已锁定', 'Accent color, locked', 'アクセントカラー、ロック中', '主題色，已鎖定')}
+        accessibilityLabel={tx('标签颜色，已锁定', 'Tag color, locked', 'タグの色、ロック中', '標籤顏色，已鎖定')}
         options={[
           { value: 'teal', label: tx('青', 'Teal', 'ティール', '青'), color: '#00a3a3' },
           { value: 'violet', label: tx('紫', 'Violet', 'バイオレット', '紫'), color: '#6e56cf' },

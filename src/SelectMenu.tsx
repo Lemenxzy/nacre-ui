@@ -150,13 +150,13 @@ export function SelectMenu(props: SelectMenuProps) {
   // 比触发器宽、右边又放不下时先收窄；收不动改成右沿对齐（dropdownFit.ts），不让浮层停在两边都不齐的位置
   const placed = computed(() => {
     const anchor = triggerWidth() || anchorWidth()
-    // 整行的字段：只为选项加宽，不为搜索提示加宽，多数时候和字段同宽，勾对着上下箭头
+    // 整行的字段：只为选项加宽，不为搜索提示加宽，多数时候和字段同宽，勾列位置固定
     const desired = Math.max(anchor, field() && whole() && anchor > 0 ? readable() : contentWidth())
     // 右边放不下时最多收到选项读得全，只收掉搜索提示多要的那段；再窄改右沿对齐
     return edge.fit(desired, anchor, readable)
   })
   const width = () => placed().width
-  // 行内容外面隔着一层按内容定宽的容器，行宽要写死，勾才落在行尾。勾的中线始终离右沿 21，对着上下箭头：
+  // 行内容外面隔着一层按内容定宽的容器，行宽要写死，勾才落在行尾。勾的中线始终离浮层右沿 21：
   // 滚动条画在离右沿 2 到 8 的地方，勾从 13 起，能滚的列表也不用再让
   const rowWidth = () => width() - 26 - menu.extra()
   // 搜索词由这里管：行是按它先筛好的，和搜索框里的字要一直对得上。列表收完才清，提前清，正在淡出的列表会一下子长回全部选项

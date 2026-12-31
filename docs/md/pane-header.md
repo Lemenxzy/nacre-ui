@@ -22,7 +22,7 @@ import { Badge, Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -65,7 +65,7 @@ import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -76,7 +76,7 @@ export function PaneHeaderTitleSelect() {
   const source = signal('online')
   const hotline = signal('hk')
   return (
-    <View class="w-full gap-4 items-center">
+    <View class="max-w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -129,7 +129,7 @@ import { Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -176,7 +176,7 @@ export function PaneHeaderPanel() {
 
 ### 返回上一层
 
-多级面板的「返回 上一层」显示上一层标题，太长时先截断返回、再截断 detail，标题与右侧按钮不被挤出；截断后悬停看全文。DrawerHeader 就是这样搭在 PaneHeader 上的。
+多级面板的「返回 上一层」显示上一层标题，最多占整条的 45%（自定义标题区的，占返回和标题区合起来的 45%）：放得下写全，放不下写「返回」，再放不下只留箭头，不出省略号。没写全时悬停看全名，读屏一直念全名。标题与右侧按钮不被挤出，再放不下才截断 detail。DrawerHeader 就是这样搭在 PaneHeader 上的。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -195,7 +195,7 @@ export function PaneHeaderBack() {
   let open: ViewRef | undefined
   let back: ViewRef | undefined
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 420 }}>
       <Swap value={level()} motion={() => direction}>
         <PaneHeader
           size="panel"
@@ -232,7 +232,7 @@ export function PaneStackUsage() {
   const items = ['系统维护通知', '节假日排班']
   const open = signal<string | null>(null)
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 380, height: 220 }}>
       <PaneStack
         testID="demo-stack"
         class="flex-1"
@@ -312,7 +312,7 @@ import { PaneHeader, SearchField } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>

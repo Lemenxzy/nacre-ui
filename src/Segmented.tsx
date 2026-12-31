@@ -14,7 +14,7 @@ import { ACTION_RADIUS, choiceHeight, controlGap, controlPadding } from './contr
 import { touchSlopForHeight } from './style'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
 
-import { FOCUS_OUTLINE_INSET, POINTER } from './motion'
+import { FOCUS_OUTLINE_INSET, MOTION, POINTER } from './motion'
 import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { usePressBlock } from './pressArea'
 
@@ -27,6 +27,10 @@ export type SegmentedOption<T extends string> = {
   icon?: IconName
   /** 这一段里有没填对的内容（分语言、分层级填的表单）：名称后出一枚出错的图标，切走也还在，读屏念「有错误」。改好了就去掉 */
   error?: boolean
+  /** 这一段里来了没看过的内容：右上角一个 6 的主色圆点，读屏跟在名称后面念「有新内容」。看过了由调用方去掉 */
+  dot?: boolean
+  /** 有东西刚归到这一段：这个数一变就亮一下主色淡底（900ms），第一次给的数不亮。读屏不念，数不显示 */
+  flash?: number
   /** 只有这一段不能选：降到 40%，按不动，方向键跳过它。整组禁用时只看整组，这一段的原因不显示也不念 */
   disabled?: boolean
   /** 这一段为什么不能选：悬停时看到，读屏跟在名称后面念。只在 disabled 时有用；手机没有悬停，要让人看到就写在旁边 */
@@ -95,6 +99,32 @@ const SLACK = 0.05
 
 /** 读屏名、换成下拉后的选项文字：名称带上计数 */
 const named = (option: SegmentedOption<string>) => (option.count === undefined ? option.label : `${option.label} ${option.count}`)
+
+/** 亮一下的那层淡底，垫在文字下面 */
+function SegmentFlash(props: { value: number; radius: string; testID?: string }) {
+  const motion = createMotion({ initial: { opacity: 0 } })
+  const playing = signal(false)
+  let last = untracked(() => props.value)
+  effect(() => {
+    const value = props.value
+    if (value === last) return
+    last = value
+    untracked(() => {
+      playing.set(true)
+      motion.play(MOTION.segmentFlash).then(({ finished }) => finished && playing.set(false), () => {})
+    })
+  })
+  return (
+    <If when={playing()}>
+      <View testID={props.testID} class={`absolute inset-0 bg-row-selected ${props.radius}`} style={{ pointerEvents: 'none', ...motion.style }} />
+    </If>
+  )
+}
+
+function SegmentDot(props: { testID?: string }) {
+  const motion = createMotion({ enter: MOTION.segmentDot })
+  return <View testID={props.testID} class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-primary" style={{ pointerEvents: 'none', ...motion.style }} />
+}
 
 export function Segmented<T extends string>(props: SegmentedProps<T>) {
   const block = usePressBlock(() => props.disabled === true)
@@ -284,12 +314,15 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
           const off = () => option().disabled === true
           const itemBlock = usePressBlock(() => off() && props.disabled !== true)
           const reason = () => (off() && props.disabled !== true ? option().disabledReason : undefined)
-          const spoken = () => joinText([named(option()), option().error ? uiText('ui.segmented.error') : undefined, reason()])
+          const spoken = () => joinText([named(option()), option().error ? uiText('ui.segmented.error') : undefined, option().dot ? uiText('ui.segmented.dot') : undefined, reason()])
             // 项的内容：两种语义（单选 / 页签）共用。
             // 文字颜色不过渡、直接换（同 NSSegmentedControl）：Text 的颜色过渡开头那一帧原生侧要 5–36ms，每次切换都掉帧（FINDINGS 142）；
             // 项底色的悬停过渡不受影响，照旧
             const content = () => (
               <>
+                <If when={option().flash !== undefined}>
+                  <SegmentFlash value={option().flash ?? 0} radius={innerRadius()} testID={props.testID ? `${props.testID}-${option().value}-flash` : undefined} />
+                </If>
                 <If when={option().icon}>
                   {(icon) => <Icon name={icon()} size={ITEM_ICON} color={selected() ? 'selection-foreground' : 'muted-foreground'} />}
                 </If>
@@ -309,6 +342,7 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
                   )}
                 </If>
                 <If when={option().error}><OptionError /></If>
+                <If when={option().dot}><SegmentDot testID={props.testID ? `${props.testID}-${option().value}-dot` : undefined} /></If>
               </>
             )
             return tabs ? (

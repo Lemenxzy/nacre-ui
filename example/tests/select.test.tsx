@@ -1,4 +1,5 @@
 // covers: SelectTrigger, SelectMenu, Combobox
+import type { LayoutTreeNode } from 'nsh/test'
 import { expect, open, test } from './app'
 import { openPage } from './gallery'
 
@@ -90,10 +91,14 @@ test('SelectMenu 宽度：内容放得下时与触发器同宽；弹在触发器
   const row = app.layout('id:demo-select-lang-list-option-zh')!
   // 行宽 = 浮层宽 − 边 2 − 行左右 mx-1 + px-2（共 26）
   expect(row.width).toBe(box.width - 26)
-  // 对齐：选项文字与触发器里的值同一条左缘；行尾勾的中线对着触发器箭头的中线（离右沿 21）
+  // 对齐：选项文字与触发器里的值同一条左缘；行尾勾的中线离浮层右沿 21（浮层与触发器同宽），触发器箭头的中线离触发器右沿 16
   expect(app.layout('id:demo-select-lang-list-option-zh >> text:简体中文')?.x).toBe(app.layout(`${trigger} >> text:简体中文`)?.x)
   const mark = app.layout('id:demo-select-lang-list-check-zh')!
   expect(mark.x + mark.width / 2).toBe(box.x + box.width - 21)
+  const all = (nodes: LayoutTreeNode[]): LayoutTreeNode[] => nodes.flatMap((node) => [node, ...all(node.children)])
+  const node = all(app.layoutTree()).find((node) => node.testID === 'demo-select-lang-list')!
+  const arrow = all(node.children).filter((child) => child.type === 'image').at(-1)!
+  expect(node.frame.x + node.frame.width - (arrow.frame.x + arrow.frame.width / 2)).toBe(16)
   // cover={false}：第一行在触发器下沿之下（ADR 0026、FINDINGS 35）
   expect(row.y).toBeGreaterThanOrEqual(box.y + box.height + 4)
   const label = app.layout('id:demo-select-lang-list-option-zh >> text:简体中文')!

@@ -135,6 +135,7 @@ export function DrawerDismiss() {
   const reason = signal('')
   const confirming = signal(false)
   let trigger: ViewRef | undefined
+  let endButton: ViewRef | undefined
   return (
     <Frame>
       {(room) => (
@@ -162,13 +163,14 @@ export function DrawerDismiss() {
                 <DrawerHeader testID="demo-dismiss" title="Chat details" closeLabel={close()} onClose={() => open.set(false)} />
                 <View class="px-(--space-panel) py-3 gap-3 items-start">
                   <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>Press Escape or click outside to dismiss</Text>
-                  <Button testID="demo-dismiss-confirm" onPress={() => confirming.set(true)}>
+                  <Button testID="demo-dismiss-confirm" viewRef={(node) => (endButton = node)} onPress={() => confirming.set(true)}>
                     End chat
                   </Button>
                 </View>
                 <Dialog
                   testID="demo-dismiss-dialog"
                   open={confirming()}
+                  returnFocus={() => endButton}
                   onClose={() => confirming.set(false)}
                   width="sm"
                   title="End this chat?"
@@ -541,7 +543,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | `'调整宽度'` | Accessible name of the resize handle. |
 | `accessibilityLabel` | `string` | — | Accessible name of this surface. Without it, the title of the DrawerHeader inside is used. |
 | `autoFocus` | `boolean` | `true` | Move keyboard focus into the drawer on open: to the first text input if there is one, otherwise to the drawer surface. Pass false for a drawer that is already open when the page appears. |
-| `returnFocus` | `() => ViewRef \| undefined` | — | If focus is still in the drawer when it closes, who receives it: the button or row that opened it. NSH cannot tell where focus was before opening, so without this it stays on the window. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Who receives focus when the drawer closes with focus still inside, or after a press on an empty spot that left nobody holding it (the window root needs an `OverlayScope` to tell): the button or row that opened it. After a press on an empty spot, one that has been scrolled out of sight gets nothing, so the page stays where it is. NSH cannot tell where focus was before opening, so without this it stays on the window. When a button inside moves focus elsewhere (into a field, say) and then closes the drawer, return that control here; a `focus()` call in the button alone is overridden. |
 | `level` | `number` | — | Current level, counted from 1. Going into the next level or back to the previous one gives focus to the drawer again, and the screen reader reads the new level’s title. Not needed with a single level. |
 | `leave` | `Leave` | — | Exit handle from an outer `Presence`: when given, closing slides the drawer out before unmounting it. |
 | `surfaceRef` | `(node: ViewRef) => void` | — | Node of the drawer panel, for measuring it or scrolling within it. |

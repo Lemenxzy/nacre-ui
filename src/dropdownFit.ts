@@ -1,4 +1,4 @@
-import { OffscreenCanvas, signal, untracked, windowSize } from 'nsh'
+import { OffscreenCanvas, platform, signal, untracked, windowSize } from 'nsh'
 import type { CanvasRenderingContext2D, ViewRef } from 'nsh'
 import { ERROR_SPACE } from './optionError'
 
@@ -77,34 +77,59 @@ export function createDropdownFit() {
 let readableScans = 0
 
 const WIDE = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/g
-let ruler: CanvasRenderingContext2D | null | undefined
-/** 两头各垫一根竖线再量：直接量会丢掉头尾的空格（「10 条」去掉「条」剩「10 」） */
-let bars = 0
+// macOS 的系统字体给汉字、假名与西文、数字之间留 1/8 em（13 号字为 1.625）。
+// 只看相邻的字，不跨空格。用前瞻，同一个字两边的空隙都算，如「第1组」。
+// 计数分隔符「｜」、区间符「～」也留空，中文逗号、括号不留。
+const CJK = String.raw`[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}｜～]`
+const WESTERN = String.raw`[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}0-9@%+/|~¥€£±×÷]`
+const MIXED_GAP = new RegExp(`${CJK}(?=${WESTERN})|${WESTERN}(?=${CJK})`, 'gu')
+const mixedGaps = (text: string) => text.match(MIXED_GAP)?.length ?? 0
 
-/** 量字用的画布。无头运行的排版引擎每个字都给 0.55em，量出来不是真宽，这时返回 null，退回估宽 */
-function textRuler(): CanvasRenderingContext2D | null {
-  if (ruler === undefined) {
+/** 量字用的画布，一种字体一张。量的时候两头各垫一根竖线：直接量会丢掉头尾的空格（「10 条」去掉「条」剩「10 」），`bars` 是竖线自己的宽 */
+const rulers = new Map<string, { context: CanvasRenderingContext2D; bars: number }>()
+function rulerOf(font: string, tabular: boolean) {
+  const key = `${font}${tabular ? ' tabular' : ''}`
+  let ruler = rulers.get(key)
+  if (!ruler) {
     const context = new OffscreenCanvas(1, 1).getContext('2d')
-    context.font = '100px system-ui'
-    context.fontVariantNumeric = 'tabular-nums'
-    ruler = context.measureText('国').width > 80 ? context : null
-    if (ruler) {
-      ruler.font = '13px system-ui'
-      bars = ruler.measureText('||').width
-    }
+    context.font = font
+    context.fontVariantNumeric = tabular ? 'tabular-nums' : 'normal'
+    ruler = { context, bars: context.measureText('||').width }
+    rulers.set(key, ruler)
   }
   return ruler
 }
 
+let real: boolean | undefined
+/** 量出来是不是真宽。无头运行的排版引擎每个字都给 0.55em */
+export const realGlyphs = () => (real ??= rulerOf('100px system-ui', true).context.measureText('国').width > 80)
+
 /**
- * 一段菜单文字（13pt，数字等宽）排出来多宽，宁宽勿窄。中日文一个字算 13：画布会收窄全角标点，和 Text 排的对不上；
- * 其余的字问排版引擎，和 Text 差不到 1。只按字数估的话，60 个字母的选项会多估 120，浮层右边空出一大截
+ * 按字号、字重和数字宽度量字。中日文一个字算一个字号，画布会收窄全角标点，和 Text 排的对不上。
+ * 画出来会进位，要知道有没有截断看 `onTextLayout`。
+ * 无头运行时照它自己的排法给（每个字 0.55em），拿来判断那里放不放得下，不是真宽
+ */
+export function drawnWidth(text: string, font: { size: number; strong?: boolean; tabular?: boolean }): number {
+  const { context, bars } = rulerOf(`${font.strong ? '500 ' : ''}${font.size}px system-ui`, font.tabular === true)
+  const measure = (run: string) => run ? context.measureText(`|${run}|`).width - bars : 0
+  if (!realGlyphs()) return measure(text)
+  const gaps = mixedGaps(text)
+  if (gaps) {
+    // 西文分段量。「A类V组」删掉汉字后再量 AV，会把本来不相邻的字母挤紧。
+    const runs = text.split(WIDE)
+    const spacing = platform.os === 'macos' ? gaps * font.size / 8 : 0
+    return (runs.length - 1) * font.size + spacing + runs.reduce((sum, run) => sum + measure(run), 0)
+  }
+  const narrow = text.replace(WIDE, '')
+  return (text.length - narrow.length) * font.size + measure(narrow)
+}
+
+/**
+ * 一段菜单文字（13pt，数字等宽）排出来多宽，宁宽勿窄。无头运行量不出真宽，退回估宽。
+ * 只按字数估的话，60 个字母的选项会多估 120，浮层右边空出一大截
  */
 export function labelWidth(text: string): number {
-  const context = textRuler()
-  if (!context) return conservativeTextWidth(text, 13)
-  const narrow = text.replace(WIDE, '')
-  return (text.length - narrow.length) * 13 + (narrow ? context.measureText(`|${narrow}|`).width - bars : 0) + 1
+  return realGlyphs() ? drawnWidth(text, { size: 13, tabular: true }) + 1 : conservativeTextWidth(text, 13)
 }
 
 /**
@@ -141,8 +166,8 @@ export function readableWidth(options: readonly { value?: string; label: string;
     if (o.error) wrong = true
     // 行首附加（按层级缩进的分类）各行不同：文字加这一行行首的宽一起比
     const lead = leading && o.value !== undefined ? leading(o.value) : 0
-    // 估宽只多不少：估出来都不比眼下最长的长，就不用真去量（量一次约 0.02ms，几百项的列表省下大半）
-    if (conservativeTextWidth(o.label, 13) + lead < longest) continue
+    // 按字数估宽没算中西文之间的空隙，不能提前跳过这种候选。其余项照样先估，记得算上 labelWidth 的 1pt 余量。
+    if (conservativeTextWidth(o.label, 13) + lead + 1 < longest && !mixedGaps(o.label)) continue
     longest = Math.max(longest, labelWidth(o.label) + lead)
   }
   return Math.ceil(longest) + 24 + 24 + (toned ? 14 : 0) + (wrong ? ERROR_SPACE : 0)

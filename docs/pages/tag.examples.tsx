@@ -9,9 +9,9 @@ import { tx } from '../i18n'
 export function TagUsage() {
   return (
     <View class="flex-row items-center gap-2">
-      <Tag variant="dot" tone="success" label={tx('已解决', 'Resolved', '解決済み', '已解決')} />
-      <Tag tone="warning" label={tx('重大', 'Major', '重大', '重大')} />
-      <Tag variant="soft" tone="info" label={tx('系统通知', 'System notice', 'システム通知', '系統通知')} />
+      <Tag variant="status" tone="success" label={tx('已解决', 'Resolved', '解決済み', '已解決')} />
+      <Tag variant="level" tone="warning" label={tx('重大', 'Major', '重大', '重大')} />
+      <Tag variant="category" label={tx('入金', 'Deposits', '入金', '入金')} />
     </View>
   )
 }
@@ -20,22 +20,22 @@ export function TagVariants() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" label={tx('处理中', 'In progress', '対応中', '處理中')} />
-        <Tag variant="text" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} />
-        <Tag variant="soft" tone="neutral" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
+        <Tag variant="status" tone="warning" label={tx('处理中', 'In progress', '対応中', '處理中')} />
+        <Tag variant="level" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} />
+        <Tag variant="category" label={tx('入金', 'Deposits', '入金', '入金')} />
         <Tag variant="soft" tone="destructive" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label={tx('添加标签', 'Add tag', 'タグを追加', '添加標籤')} />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" size="md" label={tx('处理中', 'In progress', '対応中', '處理中')} />
-        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label={tx('未设置', 'Unspecified', '未設定', '未設定')} />
-        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label={tx('待授权', 'Awaiting authorization', '承認待ち', '待授權')} />
-        <Tag variant="text" tone="destructive" size="md" label={tx('重大', 'Major', '重大', '重大')} />
-        <Tag variant="soft" tone="neutral" size="md" label={tx('未登录', 'Not logged in', '未ログイン', '未登錄')} />
+        <Tag variant="status" tone="warning" size="md" label={tx('处理中', 'In progress', '対応中', '處理中')} />
+        <Tag testID="demo-status-neutral" variant="status" size="md" label={tx('未设置', 'Unspecified', '未設定', '未設定')} />
+        <Tag testID="demo-status" variant="status" tone="warning" size="md" label={tx('待授权', 'Awaiting authorization', '承認待ち', '待授權')} />
+        <Tag testID="demo-level" variant="level" tone="destructive" size="md" label={tx('重大', 'Major', '重大', '重大')} />
+        <Tag testID="demo-category" variant="category" size="md" label={tx('入金', 'Deposits', '入金', '入金')} />
         <Tag variant="soft" tone="destructive" size="md" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
       </View>
-      <View class="flex-row items-start gap-3">
+      <View class="flex-row flex-wrap items-start gap-3">
         <ChatBubble side="incoming" first last variant="attachment" time="10:42">
           <View class="w-50 gap-2">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('服务很及时', 'Quick service', '対応が早かった', '服務很及時')}</Text>
@@ -62,18 +62,18 @@ export function TagTones() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="neutral" label={tx('未分配', 'Unassigned', '未割り当て', '未分配')} />
-        <Tag variant="dot" tone="success" label={tx('已完成', 'Completed', '完了', '已完成')} />
-        <Tag variant="dot" tone="warning" label={tx('处理中', 'In progress', '対応中', '處理中')} />
-        <Tag variant="dot" tone="destructive" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
-        <Tag variant="dot" tone="info" label={tx('已转接', 'Transferred', '転送済み', '已轉接')} />
-        <Tag variant="dot" tone="brand" label="AI" />
+        <Tag variant="status" tone="neutral" label={tx('未分配', 'Unassigned', '未割り当て', '未分配')} />
+        <Tag variant="status" tone="success" label={tx('已完成', 'Completed', '完了', '已完成')} />
+        <Tag variant="status" tone="warning" label={tx('处理中', 'In progress', '対応中', '處理中')} />
+        <Tag variant="status" tone="destructive" label={tx('已超时', 'Timed out', 'タイムアウト', '已超時')} />
+        <Tag variant="status" tone="info" label={tx('已转接', 'Transferred', '転送済み', '已轉接')} />
+        <Tag variant="status" tone="brand" label="AI" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag tone="quiet" label={tx('常规', 'Regular', '通常', '常規')} />
-        <Tag tone="warning" label={tx('重大', 'Major', '重大', '重大')} />
-        <Tag tone="destructive" label={tx('严重', 'Severe', '深刻', '嚴重')} />
-        <Tag tone="info" label={tx('咨询', 'Inquiry', '問い合わせ', '諮詢')} />
+        <Tag variant="level" tone="quiet" label={tx('常规', 'Regular', '通常', '常規')} />
+        <Tag variant="level" tone="warning" label={tx('重大', 'Major', '重大', '重大')} />
+        <Tag variant="level" tone="destructive" label={tx('严重', 'Severe', '深刻', '嚴重')} />
+        <Tag variant="level" tone="info" label={tx('咨询', 'Inquiry', '問い合わせ', '諮詢')} />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label={tx('配置正常', 'Configured', '設定正常', '配置正常')} />
@@ -90,7 +90,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label={tx('AI 差错，未致歉', 'AI error, No apology', 'AI のミス、謝罪なし', 'AI 差錯，未致歉')} onPress={() => located.update((n) => n + 1)} />
+      <Tag variant="level" testID="tag-press" tone="destructive" label={tx('AI 差错，未致歉', 'AI error, No apology', 'AI のミス、謝罪なし', 'AI 差錯，未致歉')} onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label={tx('实时命中 2', 'Live hits 2', 'リアルタイム検出 2', '實時命中 2')} onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? tx('收起', 'Show less', '折りたたむ', '收起') : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`${tx('已定位 ', 'Located ', '位置特定 ', '已定位 ')}${located()}${tx(' 次', ' times', ' 回', ' 次')}`}</Text>
@@ -165,7 +165,9 @@ export function TagToneDots() {
 
 export function TagTable() {
   const looks: { name: string; props: Partial<TagProps> }[] = [
-    { name: 'dot', props: { variant: 'dot', tone: 'warning' } },
+    { name: 'status', props: { variant: 'status', tone: 'warning' } },
+    { name: 'level', props: { variant: 'level', tone: 'destructive' } },
+    { name: 'category', props: { variant: 'category' } },
     { name: 'text', props: { variant: 'text', tone: 'destructive' } },
     { name: 'soft neutral', props: { variant: 'soft' } },
     { name: 'soft warning', props: { variant: 'soft', tone: 'warning' } },

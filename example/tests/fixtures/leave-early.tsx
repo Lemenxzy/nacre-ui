@@ -1,7 +1,7 @@
 import { Storage, Text, View, host, mount, signal } from 'nsh'
 import { Button, CommandPalette, Dialog, MediaViewer, PopLayer, Presence, Switch, ToastHost, toast } from 'nacre-ui'
 
-/** 进场还没播完就关：一种浮层一屏。底是纯黑、浮层是白的（看图是黑的，底换成白），看一个点的明暗就知道它有多实 */
+/** 进场还没播完就关：一种浮层一屏。底是纯黑、浮层是白的（查看器也用浅色背景），看一个点的明暗就知道它有多实 */
 const kind = signal('')
 void Storage.getItem('case').then((value) => kind.set(value ?? ''))
 const open = signal(false)
@@ -20,7 +20,7 @@ host.on('flip', go)
 const is = (name: string) => kind() === name && open()
 
 mount(() => (
-  <View class="flex-1 p-4 items-start gap-4" style={{ backgroundColor: kind() === 'viewer' || kind() === 'switch' ? '#ffffff' : '#000000' }}>
+  <View class="flex-1 p-4 items-start gap-4" style={{ backgroundColor: kind() === 'switch' ? '#ffffff' : '#000000' }}>
     <Button testID="go" onPress={go}>开关</Button>
     <Text testID="state">{open() ? '开' : '关'}</Text>
     <If when={kind() === 'switch'}><Switch testID="switch" accessibilityLabel="上线" checked={on()} onChange={on.set} /></If>

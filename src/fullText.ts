@@ -5,6 +5,8 @@ import { TOUCH } from './textSize'
 
 /** 空白、行内元素的占位符和断行控制符不算文字：折行会吃掉行尾空格，分隔圆点在排版结果里是占位符 */
 const bare = (text: string) => text.replace(/[\s\u200b-\u200d\u2060\ufeff\ufffc]/g, '')
+/** 排版结果里的几行字，是不是把整句都画出来了 */
+export const drawnWhole = (lines: readonly { text: string }[], text: string) => bare(lines.map((line) => line.text).join('')) === bare(text)
 
 /**
  * 放不下、出了省略号的文字，悬停能看全文（组件标准 6.6）。`onTextLayout` 给那段 `Text`，`tip()` 给它或整颗控件的 `tooltip`。
@@ -18,7 +20,7 @@ export function fullText(text: () => string | undefined) {
   const judge = (e: { lines: { text: string }[] }) => {
     // 内容不是纯文字时没有全文可说
     const whole = untracked(text)
-    truncated.set(!!whole && bare(e.lines.map((line) => line.text).join('')) !== bare(whole))
+    truncated.set(!!whole && !drawnWhole(e.lines, whole))
   }
   return {
     onTextLayout: TOUCH ? undefined : judge,

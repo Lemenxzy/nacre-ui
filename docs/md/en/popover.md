@@ -14,7 +14,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 
 ## Usage
 
-Controlled: open + onOpenChange(open, reason). Write the trigger as a function: pass open() to expanded / pressed and ref to viewRef so focus can return to the trigger on close. When the trigger is a pressable Card, also pass press to its onPress (see the Card page). The default card surface floats in from the trigger’s side with a 12pt inset; focus goes to its first text field, or to the popover itself when it has none.
+Controlled: open + onOpenChange(open, reason). Write the trigger as a function and pass open() to expanded / pressed, so screen readers say “expanded”; a plain element works too. Either way focus returns to the trigger on close, with nothing to wire up. When the trigger is a pressable Card, pass ref to its viewRef and press to its onPress (see the Card page). The default card surface floats in from the trigger’s side with a 12pt inset; focus goes to its first text field, or to the popover itself when it has none.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -238,7 +238,7 @@ export function ConfirmPopoverDelete() {
   const deleted = signal(0)
   return (
     <View class="flex-row items-center gap-3">
-      <Text class={`${TEXT_SIZE.body} text-foreground`}>Account review usually takes one business day.</Text>
+      <Text class={`shrink min-w-0 ${TEXT_SIZE.body} text-foreground`}>Account review usually takes one business day.</Text>
       <ConfirmPopover
         testID="demo-confirm-delete"
         title="Delete this quick reply?"
@@ -544,7 +544,8 @@ export function PopoverFocusInside() {
 
 - The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.
 - A card reads as a dialog named by accessibilityLabel, or by the trigger’s name when it is omitted; write one when the trigger’s name does not say what is inside (“More”).
-- Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.
+- Focus returns to the trigger on close (returnFocus, on by default). After a press outside it goes to the field that was pressed, or back to the trigger when the press landed on an empty spot. A trigger that has been scrolled out of sight does not get it back, so the page stays where it is. Telling the two apart needs <OverlayScope main> around the window root; without it, focus does not always get back to the trigger after a press on an empty spot.
+- On macOS, a page that uses the nsh Input directly needs a second click on it before it takes typing, if the first click closed a popover. This ends with a later NSH release. TextField and SearchField do not have this problem.
 - FloatingLayer leaves the focus alone when it opens. If Tab has moved into it by the time it closes, focus goes back to the anchor view; for a selection or a docked position, say where with returnFocus.
 
 ## Do / Don’t
@@ -554,7 +555,7 @@ export function PopoverFocusInside() {
 - Use surface="menu" for a list of choosable rows, card for forms, calendars and panels
 - Add flush when the content has a header or its own inset
 - On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)
-- Write the trigger as a function and pass ref to viewRef
+- Write the trigger as a function and pass open() to expanded
 - Put a fixed-height ScrollArea inside when the content can be taller than the popover
 
 **Don’t**
@@ -574,7 +575,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | Whether it is open (controlled): change it in `onOpenChange`. |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | Wants to open or close, with a reason (`OpenChangeReason` from nsh/base): `triggerPress` pressed the trigger, `pressOutside` pressed outside, `cancel` Esc or Tabbed out of the popover. When the content closes itself (after a selection, or Cancel is pressed), set `open` to false directly; it does not go through here. |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref, press }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; pass `ref` to the trigger’s `viewRef` (Button / IconButton / SelectTrigger / Tag / Card all have it) so focus can return after closing; `press` is only for the `onPress` of a pressable `Card`. Called only once. |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | Trigger; pressing it opens and closes. As a function it receives `{ open, ref, press }`: pass `open()` to `expanded` (announced as “expanded”) and `pressed`; `press` is only for the `onPress` of a pressable `Card`. Called only once. Focus returns to the trigger itself after closing, in either form. To return it to a part of the trigger (a pressable `Card`, one button in a row), or when the outermost thing is conditional, pass `ref` to that part’s `viewRef` (Button / IconButton / SelectTrigger / Tag / Card all have it). |
 | `placement` | `PopoverPlacement` | `'bottom'` | Which side of the trigger it appears on. Defaults to bottom, and flips to the opposite side when it does not fit. |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | How it aligns along that side. Defaults to start. |
 | `offset` | `number` | `4` | Gap from the trigger. Defaults to 4. |
@@ -584,13 +585,13 @@ export function PopoverFocusInside() {
 | `solid` | `boolean` | — | Phones only: popovers on phones are glass. When a large block of content (a calendar) floats over dense text, pass true for an opaque surface so the text underneath does not ghost through. Desktop popovers are already opaque. |
 | `obscured` | `boolean` | — | Temporarily hide the whole surface while a submenu takes over, keeping it mounted and positioned (to avoid overlapping translucent surfaces). |
 | `width` | `number` | — | Width of the surface (pt). Without it, it follows the content. |
-| `returnFocus` | `boolean` | `true` | Return focus to the trigger after closing. Defaults to true. Closing by pressing outside does not return it (focus followed the pointer elsewhere). Requires a function trigger that passes `ref` to `viewRef`. |
+| `returnFocus` | `boolean` | `true` | Return focus to the trigger after closing. Defaults to true. After a press outside, focus goes to the field that was pressed; a press on an empty spot still returns it (the window root needs an `OverlayScope` to tell them apart), unless the trigger has been scrolled out of sight, so the page stays where it is. Focus that has already gone elsewhere by then stays there. So does focus you move elsewhere as it closes; with `ref` wired up this last case cannot be told apart and focus still goes to the trigger, so pass false when moving it elsewhere. |
 | `dismissible` | `boolean` | — | Defaults to true. Set to false while a request is pending: Escape, outside presses and the trigger no longer close it, and onOpenChange is not called. |
 | `onPosition` | `(position: PopoverPosition) => void` | — | Called after each positioning (open, window resize): use it when the content limits its height to `available.height` and scrolls inside beyond that. |
-| `onOpen` | `() => void` | — | Called once the popover is open and its content rendered: to give focus to an item, `focus()` it here (take its `viewRef` in the content). Without it, focus goes to the first text input, or stays on the popover when there is none, and the next Tab reaches the first item. |
+| `onOpen` | `() => void` | — | Called once the popover is open and its content rendered: to give focus to an item, `focus()` it here (take its `viewRef` in the content). Without it, a menu, a date range or a tree of options picks its own starting point. For other content on a `card`, focus goes to the first text input (not on phones, where that would raise the keyboard), or stays on the popover when there is none, and the next Tab reaches the first item. |
 | `testID` | `string` | — | testID of the surface. |
 | `accessibilityLabel` | `string` | — | Accessible name of the popover (“Transfer to…”, “Custom time”). Without it, the trigger’s name is used. |
-| `children` | `JSX.Element` | — | Content, created each time it opens. |
+| `children` | `JSX.Element` | — | Content, created each time it opens, also when it is reopened before it has finished closing. |
 
 \* required
 
@@ -640,7 +641,7 @@ export function PopoverFocusInside() {
 | `leave` * | `Leave` | — | Exit handle from the outer `Presence`: unmounts only after the exit has played. |
 | `onCancel` | `() => void` | — | Esc was pressed. Listened for only when passed. An incoming call card does not take over Esc or outside presses. |
 | `onPressOutside` | `(event: { pagePosition: Point }) => void` | — | Pressed outside the popover. Listened for only when passed. |
-| `returnFocus` | `() => ViewRef \| undefined` | — | If keyboard focus is still inside when the popover closes, it goes to the view returned here. Defaults to the anchor. A selection, a point or a docked position has nothing to return to, so pass one yourself. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | If keyboard focus is still inside when the layer closes, it goes to the view returned here. Defaults to the anchor. A selection, a point or a docked position has nothing to return to, so pass one yourself. After a press outside, focus goes to the field that was pressed; only a press on an empty spot hands it back (the window root needs an `OverlayScope` to tell them apart), and not when that view has been scrolled out of sight, so the page stays where it is. When a button inside moves focus elsewhere and then closes the layer, return that control here too, instead of only calling `focus()` in the button. |
 | `accessibilityLabel` | `string` | — | What the screen reader calls the popover. |
 | `class` | `string` | — | Layout classes (padding, width). |
 | `testID` | `string` | — | Test identifier. |

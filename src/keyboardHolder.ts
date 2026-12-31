@@ -9,7 +9,8 @@ import type { OverlayWindow } from './overlayWindow'
  *
  * 只靠它自己的面报焦点进出，不靠别处的控件来登记，所以直接用的 nsh/base 输入框、代码里的 `ref.focus()` 都认得出。
  * 焦点离开了面，可能是别处拿走了，也可能是没人拿着（按钮变成不可点、点了空白处）：由窗口的根（`OverlayScope`）分辨。
- * 没有 `OverlayScope` 的窗口分不出：等的时候把焦点停在一个地方（气泡是占位，对话框是卡片），离开它就当别处拿走了，宁可不还焦点，也不抢
+ * 没有 `OverlayScope` 的窗口分不出：等的时候把焦点停在一个地方（气泡是占位，对话框是卡片），离开它就当别处拿走了，宁可不还焦点，也不抢。
+ * 气泡不管有没有 `OverlayScope` 都停到占位上，原因见 Popover 里的占位
  */
 type Keyboard = {
   holder: KeyboardSurface | 'elsewhere' | null
@@ -86,6 +87,8 @@ export type ConfirmSurface = {
   holds: () => boolean
   /** 点了确认，开始等接口：从这时起键盘归它，直到别处拿走 */
   claim: () => void
+  /** 收起的动画还没放完 */
+  closing: () => boolean
 }
 /** 等接口的确认提供，里面的 Popover、Dialog 填上自己；后填的算数 */
 export const ConfirmSurfaceSlot = context<Signal<ConfirmSurface | undefined> | undefined>(undefined)
@@ -93,16 +96,20 @@ export const ConfirmSurfaceSlot = context<Signal<ConfirmSurface | undefined> | u
 /**
  * Popover、Dialog 组件体里调用：承载等接口的确认时填上自己，返回的 `entered`、`left` 接在面的焦点进出上。
  * 不承载的返回 undefined，不登记：焦点进到里面的气泡，外层也会收到进入，登记了就把键盘从气泡那里认走了。
- * `park` 是窗口没有 `OverlayScope` 时，等接口期间把焦点停在哪
+ * `park` 是点了确认、开始等接口时把焦点停到哪；`scoped` 为 true 时分得出焦点去了哪，可以不停
  */
-export function useConfirmSurface(window: OverlayWindow, onTop: () => boolean, park: () => void): KeyboardSurface | undefined {
+export function useConfirmSurface(window: OverlayWindow, onTop: () => boolean, park: (scoped: boolean) => void, closing: () => boolean = () => false): KeyboardSurface | undefined {
   const slot = ConfirmSurfaceSlot()
   if (!slot) return undefined
   const keyboard = keyboardSurface(window)
   slot.set({
     onTop,
     holds: () => onTop() && keyboard.holds(),
-    claim: () => (keyboard.scoped ? keyboard.claim() : park()),
+    claim: () => {
+      keyboard.claim()
+      park(keyboard.scoped)
+    },
+    closing,
   })
   return keyboard
 }

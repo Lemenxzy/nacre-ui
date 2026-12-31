@@ -1,6 +1,7 @@
 // covers: ContextMenuHost
 // 右键菜单换成库菜单（ADR 0033）：锚在指针处、项与 DropdownMenu 同一套；右键里的删除在原处弹气泡确认
 import { expect, open, test } from './app'
+import { shotOf } from './shotOf'
 import { chooseContextMenuItem, closeContextMenu, contextMenuEntries, rightClickMenu } from 'nacre-ui/testing'
 
 const fixture = () => open('./fixtures/context-menu.tsx', { platform: 'macos', width: 600, height: 400 })
@@ -19,7 +20,7 @@ test('右键弹库菜单：假值跳过、禁用读得到、读屏名不带快�
   expect(first.x).toBeGreaterThanOrEqual(target.x + target.width / 2)
   expect(first.y).toBeGreaterThanOrEqual(target.y + target.height / 2)
   await app.wait(250)
-  await app.screenshot('.nsh/shots/context-menu.png').catch(() => new Uint8Array())
+  await shotOf(app, '.nsh/shots/context-menu.png')
   await closeContextMenu(app)
   expect(contextMenuEntries(app)).toBeNull()
   await rightClickMenu(app, 'id:target')
@@ -35,7 +36,7 @@ test('右键里的删除：在右键位置弹气泡确认，取消不删、确�
   await app.waitFor('id:confirm')
   expect(app.shows('text:确认删除吗？')).toBe(true)
   await app.wait(250)
-  await app.screenshot('.nsh/shots/context-confirm.png').catch(() => new Uint8Array())
+  await shotOf(app, '.nsh/shots/context-confirm.png')
   expect(app.dialogs().length).toBe(0)
   await app.press('id:confirm-cancel')
   await app.waitUntil(() => app.texts().includes('kept'))

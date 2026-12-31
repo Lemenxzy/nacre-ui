@@ -16,7 +16,7 @@ The media (Image / Video) fills the surface as children; the layout gives the si
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre-ui'
+import { MediaButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -26,8 +26,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-image"
           accessibilityLabel="product-shot.png"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('Image')}
         >
           <View class="w-full h-full bg-chart-1" />
@@ -35,8 +35,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-video"
           accessibilityLabel="walkthrough.mp4"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('Video')}
           play
         >

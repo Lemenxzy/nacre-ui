@@ -17,10 +17,10 @@ Show a title and hotline for incoming calls, or a caller ID and close action on 
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { Button, IconButton, TEXT_SIZE, TextField } from 'nacre-ui'
+import { Button, IconButton, TEXT_SIZE, TOUCH, TextField } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 
-const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+const Panel = (props: { children: JSX.Element }) => <View class={`${TOUCH ? 'w-full' : 'w-64'} rounded-xl border border-border bg-popover overflow-hidden`}>{props.children}</View>
 
 const Caller = () => (
   <View class="px-4 py-3 gap-0.5">
@@ -72,10 +72,10 @@ The header is 40 high without actions and 48 with them. Long hotline names and n
 ```tsx
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 
-const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+const Panel = (props: { children: JSX.Element }) => <View class={`${TOUCH ? 'w-full' : 'w-64'} rounded-xl border border-border bg-popover overflow-hidden`}>{props.children}</View>
 
 const Caller = () => (
   <View class="px-4 py-3 gap-0.5">

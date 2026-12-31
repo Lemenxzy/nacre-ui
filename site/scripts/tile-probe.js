@@ -1,6 +1,44 @@
 // 在播放器的 iframe 里先于应用运行：把每一帧的元素、样式规则、动画调用和画布指令记下来。由 scripts/tiles.mjs 注入。
 (() => {
-  if (window === parent || !location.search.includes('scene=tile')) return
+  // 应用的代码跑在播放器自己另开的一个空窗口里，那边的钟也要换
+  const player = [window, parent].find((one) => one !== one.parent && one.location.search.includes('scene=tile'))
+  if (!player) return
+  /**
+   * 录制用的钟：一帧最多算过了三十分之一秒，机器卡住的那段不算。按真的时间走，机器忙时一帧要上百毫秒，表格几帧就换完的行
+   * 也会超过 300 毫秒，亮出「更新中」的进度线，片段里就多出一条平时没有的东西。组件的计时、动画和片段里的时刻都看这个钟。
+   */
+  const BEAT = 1000 / 30
+  if (player === window) {
+    const real = performance.now.bind(performance)
+    const wait = requestAnimationFrame.bind(window)
+    let seen = real()
+    let told = seen
+    window.__clock = () => told + Math.min(real() - seen, BEAT)
+    window.requestAnimationFrame = (run) => wait(() => run(window.__clock()))
+    wait(function beat() { told = window.__clock(); seen = real(); wait(beat) })
+  }
+  const clock = player.__clock
+  const { setTimeout: later, clearTimeout: drop } = window
+  const from = player.performance.timeOrigin
+  const ahead = from - performance.timeOrigin
+  performance.now = () => clock() + ahead
+  Date.now = () => Math.round(from + clock())
+  const timers = new Map()
+  window.setTimeout = (run, ms, ...args) => {
+    const due = clock() + (Number(ms) || 0)
+    const fire = () => {
+      const left = due - clock()
+      if (left > 1) { timers.set(id, later(fire, left)); return }
+      timers.delete(id)
+      run(...args)
+    }
+    const id = later(fire, ms)
+    timers.set(id, id)
+    return id
+  }
+  window.clearTimeout = (id) => { drop(timers.get(id) ?? id); timers.delete(id) }
+  if (player !== window) return
+
   let ids = new WeakMap()
   let next = 1
   const idOf = (node) => ids.get(node) ?? (ids.set(node, next), next++)
@@ -59,7 +97,8 @@
   }
   /**
    * 停下来的画面里放不下的内容：一段字、一张图或一块有底色有边的东西，伸出了它底下那一块，或者宽到会被格子裁掉。
-   * 只看单边：四周都多出一圈的是选中框这类套在外面的东西。底下那块自己会裁的不算伸出去。
+   * 四周都多出一圈、自己又没有字的是选中框，不算；底下那块自己会裁的也不算。
+   * 正常但会报的画法（气泡的小三角、角标、写在按钮里往下展开的弹层）在 tiles.mjs 的 ALLOWED 里按格子放行。
    */
   function stray() {
     const top = root()
@@ -68,6 +107,10 @@
     const out = []
     // 有底色的那一块自己常常没有字，字在它外面那一层
     const called = (node) => { while (node !== top && !node.textContent.trim()) node = node.parentElement; return node === top ? '' : node.textContent.trim().slice(0, 20) }
+    const label = (node, name) => name || called(node) || node.tagName.toLowerCase()
+    // 放行时靠它指认是哪一处；没有自己的 testID 就是整格
+    const place = (node) => { const id = node.closest('[data-testid]')?.dataset.testid; return !id || /^tile-\d+$/.test(id) ? 'tile' : id }
+    const report = (node, name, side, by, text) => out.push({ at: place(node), side, by: Math.round(by), text: `「${label(node, name)}」${text}` })
     const check = (node, rect, name) => {
       const box = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }
       if (rect.width < 1 || rect.height < 1 || rect.width >= whole.width) return
@@ -77,28 +120,31 @@
         if (style.visibility === 'hidden' || style.opacity === '0') return
         const own = up.getBoundingClientRect()
         if (up !== node || name) {
-          if (style.overflowX !== 'visible') { box.left = Math.max(box.left, own.left); box.right = Math.min(box.right, own.right) }
-          if (style.overflowY !== 'visible') { box.top = Math.max(box.top, own.top); box.bottom = Math.min(box.bottom, own.bottom) }
+          const clipped = style.clipPath !== 'none'
+          if (clipped || style.overflowX !== 'visible') { box.left = Math.max(box.left, own.left); box.right = Math.min(box.right, own.right) }
+          if (clipped || style.overflowY !== 'visible') { box.top = Math.max(box.top, own.top); box.bottom = Math.min(box.bottom, own.bottom) }
           if (box.left >= box.right || box.top >= box.bottom) return
           if (!under && painted(up)) {
             under = up
             const past = { 左: own.left - box.left, 右: box.right - own.right, 上: own.top - box.top, 下: box.bottom - own.bottom }
-            for (const [side, other] of ['左右', '右左', '上下', '下上']) if (past[side] > 1 && past[other] <= 1) out.push(`「${name || called(node) || node.tagName}」伸出它底下那一块，${side}边多出 ${Math.round(past[side])} 像素`)
+            for (const [side, other] of ['左右', '右左', '上下', '下上']) if (past[side] > 1 && past[other] <= 1) report(node, name, side, past[side], `伸出它底下那一块，${side}边多出 ${Math.round(past[side])} 像素`)
+            const ring = past.上 > 1 && past.下 > 1 && !name && !node.textContent.trim()
+            if (past.左 > 1 && past.右 > 1 && !ring) report(node, name, '两边', Math.max(past.左, past.右), `比它底下那一块宽，左边多出 ${Math.round(past.左)}、右边多出 ${Math.round(past.右)} 像素`)
           }
         }
       }
       const cut = Math.max(whole.left + edge - box.left, box.right - (whole.right - edge))
-      if (cut > 1) out.push(`「${name || called(node) || node.tagName}」太宽，格子最窄时两侧会裁掉 ${Math.round(cut)} 像素`)
+      if (cut > 1) report(node, name, '裁掉', cut, `太宽，格子最窄时两侧会裁掉 ${Math.round(cut)} 像素`)
     }
     const walk = document.createTreeWalker(top, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => node.classList?.contains('nsh-live') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
-      if (node.nodeType === 1) { if (node.matches('img, canvas') || painted(node)) check(node, node.getBoundingClientRect()); continue }
+      if (node.nodeType === 1) { if (node.matches('img, canvas, svg') || painted(node)) check(node, node.getBoundingClientRect()); continue }
       if (!node.data.trim()) continue
       const range = document.createRange()
       range.selectNodeContents(node)
       for (const rect of range.getClientRects()) check(node.parentElement, rect, node.data.slice(0, 20))
     }
-    return [...new Set(out)]
+    return [...new Map(out.map((one) => [one.text, one])).values()]
   }
   function snapshot() { collect(); const t = tree(root()); return { ...t, draws: canvases() } }
   const drawn = new Map()

@@ -69,6 +69,9 @@
   "volume-off",
   "thumbs-down",
   "thumbs-up",
+  "smile",
+  "meh",
+  "frown",
   "wrench",
   "history",
   "phone",
@@ -121,5 +124,6 @@
   "shield",
   "book",
   "book-filled",
-  "grip"
+  "grip",
+  "megaphone"
 ]

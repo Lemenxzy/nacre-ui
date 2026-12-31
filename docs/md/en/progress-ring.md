@@ -24,7 +24,7 @@ export function ProgressRingUsage() {
   const resolved = 'Resolved'
   const goal = 'Goal'
   return (
-    <View class="flex-row items-center gap-8">
+    <View class="flex-row flex-wrap items-center gap-x-8 gap-y-4">
       <View class="flex-row items-center gap-3">
         <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={`${resolved} ${percent()}`}>
           <Text class={`${TEXT_SIZE.small} font-semibold text-foreground tabular-nums`}>{percent()}</Text>

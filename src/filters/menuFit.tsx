@@ -1,4 +1,4 @@
-import { View, computed, effect, token, untracked, windowSize } from 'nsh'
+import { View, computed, context, effect, token, untracked, windowSize } from 'nsh'
 import type { Tokens } from 'nsh'
 import { controlPadding } from '../controlMetrics'
 import { conservativeTextWidth, createDropdownFit, labelWidth, readableWidth } from '../dropdownFit'
@@ -10,6 +10,9 @@ import { defaultFieldMenu } from '../fieldMenu'
 import { TOUCH } from '../textSize'
 import { splitValues } from './options'
 import type { FilterField } from './types'
+
+// 只有平铺的触屏筛选栏限制第一枚芯片的可用宽度。单独用的芯片和桌面保留原来的写法。
+export const InlineChipFit = context<{ room: () => number; minimum: (width: number) => void } | undefined>(undefined)
 
 /** 树形编辑器定宽 */
 export const TREE_WIDTH = 280

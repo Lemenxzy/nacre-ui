@@ -1,5 +1,6 @@
 import { Image, Text, View, signal } from 'nsh'
 import { Button, MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { ViewRef } from 'nsh'
 import type { MediaViewerItem } from 'nacre-ui'
 import clip from '../../example/assets/demo-clip.mp4'
 import { tx } from '../i18n'
@@ -11,20 +12,25 @@ function photo(width: number, height: number, from: string, to: string): string 
 }
 
 const ITEMS: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
-  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
+  { key: 'a', kind: 'image', size: { width: 1200, height: 800 }, src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
+  { key: 'b', kind: 'image', size: { width: 800, height: 1200 }, src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
+  { key: 'c', kind: 'image', size: { width: 1600, height: 900 }, src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
 ]
 
 export function MediaViewerUsage() {
   const index = signal<number | null>(null)
   const action = signal('')
+  const thumbs = new Map<string, ViewRef>()
+  const originOf = async (item: MediaViewerItem) => {
+    const box = await thumbs.get(item.key)?.measure()
+    return box ? { ...box.pagePosition, ...box.bounds.size } : null
+  }
   return (
     <View class="gap-3">
       <View class="flex-row items-center gap-2">
         <Each of={ITEMS} key={(item) => item.key}>
           {(item, i) => (
-            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" onPress={() => index.set(i())}>
+            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" viewRef={(node) => { thumbs.set(item().key, node) }} onPress={() => index.set(i())}>
               <Image src={item().src} class="w-full h-full" style={{ objectFit: 'cover' }} />
             </MediaButton>
           )}
@@ -38,6 +44,7 @@ export function MediaViewerUsage() {
         index={index()}
         onIndexChange={(i) => index.set(i)}
         onClose={() => index.set(null)}
+        originOf={originOf}
         actions={[{ key: 'save', label: tx('保存', 'Save', '保存', '儲存'), icon: 'download', onSelect: (item) => action.set(`${tx('保存：', 'Save: ', '保存：', '儲存：')}${item.title}`) }]}
       />
     </View>

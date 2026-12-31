@@ -1,6 +1,6 @@
 # Tag
 
-> A small square-cornered label for status and markers. Each tag uses one channel only (fill, text color, dot or icon): dot for status, text for levels and warnings, soft for a fully tinted tag (neutral is a gray fill for categories), and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.
+> A small label for status and markers, chosen by meaning: status for states (tinted pill, dot and matching text), level for levels and warnings (tinted, radius 6, no dot), category for categories (gray, radius 6). outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.
 
 Status: stable, Components: Tag, ToneDot
 
@@ -19,9 +19,9 @@ import { Tag } from 'nacre-ui'
 export function TagUsage() {
   return (
     <View class="flex-row items-center gap-2">
-      <Tag variant="dot" tone="success" label="Resolved" />
-      <Tag tone="warning" label="Major" />
-      <Tag variant="soft" tone="info" label="System notice" />
+      <Tag variant="status" tone="success" label="Resolved" />
+      <Tag variant="level" tone="warning" label="Major" />
+      <Tag variant="category" label="Deposits" />
     </View>
   )
 }
@@ -31,9 +31,9 @@ export function TagUsage() {
 
 ### Variants
 
-dot is a colored dot with body-color text and no fill, so a status looks the same in lists and details. text is status-colored text with no fill; soft is a faint status-colored fill with text of the same hue, and neutral is a gray fill with body-color text. A read-only gray tag has a translucent fill, so it shows on hovered rows, open rows and cards; a pressable one has a solid fill, so hover and press can each go a step darker. Don’t stack channels (a gray fill plus a dot, or a gray fill plus colored text, says the same thing twice); outline is “+N / Show less”, and also a static marker that needs a visible outline on a gray or selected fill; dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill is only slightly darker than the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
+status combines a faint fill, a dot and text of the same hue, so a status looks the same in lists and details. level has the fill and the text but no dot; category is a gray fill with body-color text and no tone; soft looks like level, for tinted tags that are not levels; text is status-colored text with no fill, for a warning inside a sentence. A read-only gray tag has a translucent fill, so it shows on hovered rows, open rows and cards; a pressable one has a solid fill, so hover and press can each go a step darker. outline is “+N / Show less”, and also a static marker that needs a visible outline on a gray or selected fill; dashed is “+ Add tag”, or marks something missing (a language a knowledge-base article lacks); surface sits on a colored surface such as a chat bubble (soft’s gray fill is only slightly darker than the bubble and outline’s border is too faint): a page-background block with body-color text, no tone. sm is 20 high (default) and goes inline, md is 22 high for tables and details.
 
-Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. dot, text, soft, outline, dashed and surface are used as on desktop.
+Phone: On phones read-only tags are 20 (sm) / 24 (md) with radius 5. Interactive tags use the theme radius and default to 32 high with a 44 tap target. Variants are used as on desktop.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -44,22 +44,22 @@ export function TagVariants() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" label="In progress" />
-        <Tag variant="text" tone="destructive" label="Major" />
-        <Tag variant="soft" tone="neutral" label="Not logged in" />
+        <Tag variant="status" tone="warning" label="In progress" />
+        <Tag variant="level" tone="destructive" label="Major" />
+        <Tag variant="category" label="Deposits" />
         <Tag variant="soft" tone="destructive" label="Timed out" />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label="Add tag" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" size="md" label="In progress" />
-        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label="Unspecified" />
-        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label="Awaiting authorization" />
-        <Tag variant="text" tone="destructive" size="md" label="Major" />
-        <Tag variant="soft" tone="neutral" size="md" label="Not logged in" />
+        <Tag variant="status" tone="warning" size="md" label="In progress" />
+        <Tag testID="demo-status-neutral" variant="status" size="md" label="Unspecified" />
+        <Tag testID="demo-status" variant="status" tone="warning" size="md" label="Awaiting authorization" />
+        <Tag testID="demo-level" variant="level" tone="destructive" size="md" label="Major" />
+        <Tag testID="demo-category" variant="category" size="md" label="Deposits" />
         <Tag variant="soft" tone="destructive" size="md" label="Timed out" />
       </View>
-      <View class="flex-row items-start gap-3">
+      <View class="flex-row flex-wrap items-start gap-3">
         <ChatBubble side="incoming" first last variant="attachment" time="10:42">
           <View class="w-50 gap-2">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>Quick service</Text>
@@ -85,7 +85,7 @@ export function TagVariants() {
 
 ### Tones
 
-Six tones: neutral / success / warning / destructive / info / brand. quiet is for “default values” (like a regular case) and takes no fill. icon goes before the text.
+Six tones: neutral / success / warning / destructive / info / brand. quiet is for “default values” (like a regular case) and is gray. icon goes before the text.
 
 ```tsx
 import { View } from 'nsh'
@@ -95,18 +95,18 @@ export function TagTones() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="neutral" label="Unassigned" />
-        <Tag variant="dot" tone="success" label="Completed" />
-        <Tag variant="dot" tone="warning" label="In progress" />
-        <Tag variant="dot" tone="destructive" label="Timed out" />
-        <Tag variant="dot" tone="info" label="Transferred" />
-        <Tag variant="dot" tone="brand" label="AI" />
+        <Tag variant="status" tone="neutral" label="Unassigned" />
+        <Tag variant="status" tone="success" label="Completed" />
+        <Tag variant="status" tone="warning" label="In progress" />
+        <Tag variant="status" tone="destructive" label="Timed out" />
+        <Tag variant="status" tone="info" label="Transferred" />
+        <Tag variant="status" tone="brand" label="AI" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag tone="quiet" label="Regular" />
-        <Tag tone="warning" label="Major" />
-        <Tag tone="destructive" label="Severe" />
-        <Tag tone="info" label="Inquiry" />
+        <Tag variant="level" tone="quiet" label="Regular" />
+        <Tag variant="level" tone="warning" label="Major" />
+        <Tag variant="level" tone="destructive" label="Severe" />
+        <Tag variant="level" tone="info" label="Inquiry" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label="Configured" />
@@ -134,7 +134,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI error, No apology" onPress={() => located.update((n) => n + 1)} />
+      <Tag variant="level" testID="tag-press" tone="destructive" label="AI error, No apology" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="Live hits 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? 'Show less' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`Located ${located()} times`}</Text>
@@ -198,7 +198,7 @@ export function TagSelectable() {
 
 ### Just the dot
 
-ToneDot is the 6 pt dot of a dot tag for rows you lay out yourself. Always put text next to it. Select options with a tone draw it on their own.
+ToneDot is a 6 pt dot on its own for rows you lay out yourself. Always put text next to it. Select options with a tone draw it on their own.
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -235,7 +235,7 @@ export function TagToneDots() {
 
 ## Accessibility
 
-- Without a tone, dot renders text alone. Agent presence is a different status.
+- Without a tone, status is neutral gray. Agent presence is a different status.
 - Only pressable tags are buttons, with label as the accessible name; static tags are just text.
 - A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Remove” plus the tag’s text by default (change it with removeLabel).
 - selected announces the selected state and expanded the expanded state; selection adds a checkmark instead of relying on color alone.
@@ -244,8 +244,7 @@ export function TagToneDots() {
 
 **Do**
 
-- Use dot for status, text for levels and warnings, soft to tell blocks apart, soft + neutral for categories
-- Use one channel per tag
+- Use status for states, level for levels and warnings, category for categories
 - Show a checkmark on selected tags
 - Give statuses in one column the same look and size
 

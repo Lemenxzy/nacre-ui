@@ -1,9 +1,9 @@
-import { Text, View, cleanup, inputModality, untracked, windowSize } from 'nsh'
+import { Text, View, cleanup, inputModality, signal, untracked, windowSize } from 'nsh'
 import type { ViewRef } from 'nsh'
 import type { GrowMenuMark } from './GrowMenu'
 import { menuItemLabel } from './menu'
 import type { MenuEntryType } from './menu'
-import { MENU_HEADING, MENU_ROW, MenuRowBody, hasMenuMark } from './menuRow'
+import { MENU_HEADING, MENU_ROW, MenuRowBody, hasMenuMark, menuActionRow } from './menuRow'
 import { PopoverClose, PopoverInitialFocus, PopoverRoom } from './Popover'
 import { ScrollArea } from './ScrollArea'
 import { bindMenuKeys, createMenuStops, focusOnPointer, markMenuStop } from './menuKeys'
@@ -80,28 +80,34 @@ export function MenuContent(props: MenuContentProps) {
   const markSlot = () => entries().some(hasMenuMark)
   const checkSlot = () => entries().some((item) => item.type !== 'heading' && item.type !== 'separator' && checkedOf(item) !== undefined)
   const stops = createMenuStops()
-  const order = new Map<MenuStop, number>()
+  /** 每一行在 entries 里的位置，和它打没打勾 */
+  const places = new Map<MenuStop, { index: number; checked: () => boolean }>()
   // 没给 onClose 时用所在 Popover 的关闭（标题栏外观弹层）：菜单开着按 Tab 也能收起，焦点回到触发器
   const popoverClose = PopoverClose()
   const close = () => (props.onClose ?? popoverClose)?.()
   bindMenuKeys(stops, props.onClose || popoverClose ? close : undefined)
   /**
    * 放在 Popover 里时登记初始焦点，不然 Popover 会把焦点给整个面板、画一整圈环。
-   * 键盘打开的给已勾选的那一行，没有就第一个可用行；指针点开的给菜单本身，打开时没有当前行，↓ 从第一行起
+   * 键盘打开的给已勾选的那一行，没有就第一个可用行；指针点开的、一行都不能选的给菜单本身，打开时没有当前行，↓ 从第一行起
    */
   const registerInitialFocus = PopoverInitialFocus()
-  const byKeyboard = untracked(inputModality) === 'keyboard'
-  let initial: 'none' | 'first' | 'checked' = 'none'
-  const offerInitialFocus = (ref: ViewRef, checked: boolean, disabled: boolean) => {
-    if (!registerInitialFocus || !byKeyboard || disabled) return
-    if (checked && initial !== 'checked') {
-      initial = 'checked'
-      registerInitialFocus(ref)
-    } else if (initial === 'none') {
-      initial = 'first'
-      registerInitialFocus(ref)
-    }
+  let menu: ViewRef | undefined
+  /** 焦点停在菜单本身上。平时 Tab 停不到它 */
+  const bare = signal(untracked(inputModality) !== 'keyboard')
+  const byKeyboard = () => untracked(inputModality) === 'keyboard'
+  const pick = () => {
+    const rows = stops.list.filter((stop) => untracked(stop.reachable))
+    return rows.find((stop) => places.get(stop)?.checked()) ?? rows[0]
   }
+  registerInitialFocus?.({
+    last: () => !pick(),
+    focus: () => {
+      const row = byKeyboard() ? pick() : undefined
+      stops.current = undefined
+      bare.set(!row)
+      ;(row?.ref() ?? menu)?.focus()
+    },
+  })
   // 不知道浮层放得下多高时（不在 Popover 里）按窗口高；先撑到 MIN_HEIGHT，浮层才会换到空位大的那一侧
   const room = PopoverRoom()
   const maxHeight = () => Math.max(MIN_HEIGHT, (room?.() ?? windowSize().height - 16) - 2)
@@ -124,14 +130,14 @@ export function MenuContent(props: MenuContentProps) {
     const disabled = () => p.item.disabled === true
     const stop: MenuStop = { ref: () => ref, reachable: () => !disabled(), label: () => p.item.label ?? '' }
     // 按在 entries 里的位置插进方向键序列（entries 变了、中间新长出一行时顺序也对）；卸载时拿掉
-    order.set(stop, p.index)
-    const at = stops.list.findIndex((other) => (order.get(other) ?? 0) > p.index)
+    const checked = () => checkedOf(p.item)
+    places.set(stop, { index: p.index, checked: () => untracked(checked) === true })
+    const at = stops.list.findIndex((other) => (places.get(other)?.index ?? 0) > p.index)
     stops.list.splice(at < 0 ? stops.list.length : at, 0, stop)
     cleanup(() => {
       stops.list.splice(stops.list.indexOf(stop), 1)
-      order.delete(stop)
+      places.delete(stop)
     })
-    const checked = () => checkedOf(p.item)
     return (
       <View
         role={checked() === undefined ? 'menuitem' : 'menuitemcheckbox'}
@@ -139,7 +145,6 @@ export function MenuContent(props: MenuContentProps) {
         ref={(view: ViewRef) => {
           ref = view
           if (untracked(checked) === true) checkedRow ??= view
-          offerInitialFocus(view, untracked(checked) === true, untracked(disabled))
         }}
         onFocus={() => markMenuStop(stops, stop)}
         onMouseMove={() => focusOnPointer(stops, stop)}
@@ -148,7 +153,7 @@ export function MenuContent(props: MenuContentProps) {
         accessibilityState={{ ...(checked() !== undefined ? { checked: checked() } : {}), disabled: disabled() }}
         disabled={disabled()}
         onPress={() => select(p.item)}
-        class={`${MENU_ROW} mx-1`}
+        class={`${menuActionRow(MENU_ROW, p.item.destructive)} mx-1`}
       >
         <MenuRowBody item={{ ...p.item, checked: checked() }} markSlot={markSlot()} checkSlot={checkSlot()} />
       </View>
@@ -160,10 +165,8 @@ export function MenuContent(props: MenuContentProps) {
       testID={props.testID}
       role="menu"
       accessibilityLabel={props.accessibilityLabel}
-      focusable={registerInitialFocus && !byKeyboard ? true : undefined}
-      ref={(view: ViewRef) => {
-        if (!byKeyboard) registerInitialFocus?.(view)
-      }}
+      focusable={registerInitialFocus && bare() ? true : undefined}
+      ref={(view: ViewRef) => { menu = view }}
       style={props.width !== undefined ? { width: props.width } : undefined}
     >
       <ScrollArea fade testID={props.testID ? `${props.testID}-scroll` : undefined} style={{ maxHeight: maxHeight() }} contentClass="py-1" onLayout={(e) => reveal(e.bounds.size.height)}>

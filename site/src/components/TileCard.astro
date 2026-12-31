@@ -1,0 +1,17 @@
+---
+import { language } from '../language'
+import { componentLabel, titleOf } from '../catalog.mjs'
+import { NOTES } from '../../../example/gallery/tiles/notes'
+import TileArt from './TileArt.astro'
+interface Props { page: { key: string; title: string; en: string }; href: string }
+const { page, href } = Astro.props
+const { t } = language(Astro.locals.starlightRoute.lang)
+const display = componentLabel(titleOf(page, t))
+---
+<a class="tile-link" href={href}>
+  <TileArt name={page.key} />
+  <span class="tile-caption">
+    <strong>{display.label} {display.identifier && <span lang="en">{display.identifier}</span>}</strong>
+    <small>{t(...NOTES[page.key]!)}</small>
+  </span>
+</a>

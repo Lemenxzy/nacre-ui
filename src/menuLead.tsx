@@ -24,7 +24,7 @@ export function createMenuLead(entries: () => readonly MenuEntry[]): MenuLead {
 }
 
 /** 一行的行首：图标，或项自己给的内容；都没有时留空位。只是装饰（读屏读行名就够），对读屏隐藏，免得状态点和项名重复读两遍 */
-export function MenuLeadSlot(props: { lead: MenuLead; item: MenuEntry; color: 'destructive-text' | 'muted-foreground' | 'foreground' | 'background' }) {
+export function MenuLeadSlot(props: { lead: MenuLead; item: MenuEntry; color: 'destructive-text' | 'danger-action-text' | 'muted-foreground' | 'foreground' | 'background' }) {
   return (
     <If when={props.lead.slot()}>
       <View

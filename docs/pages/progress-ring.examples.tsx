@@ -8,7 +8,7 @@ export function ProgressRingUsage() {
   const resolved = tx('解决率', 'Resolved', '解決率', '解決率')
   const goal = tx('目标完成', 'Goal', '目標達成', '目標完成')
   return (
-    <View class="flex-row items-center gap-8">
+    <View class="flex-row flex-wrap items-center gap-x-8 gap-y-4">
       <View class="flex-row items-center gap-3">
         <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={`${resolved} ${percent()}`}>
           <Text class={`${TEXT_SIZE.small} font-semibold text-foreground tabular-nums`}>{percent()}</Text>

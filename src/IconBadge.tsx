@@ -3,12 +3,12 @@ import { controlHeight, controlIcon, themedRadius } from './controlMetrics'
 import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
 
-export type IconBadgeTone = 'neutral' | 'success' | 'warning' | 'destructive'
+export type IconBadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'destructive'
 export type IconBadgeProps = {
   /** 图标名；库里没有的图标给一个函数，它拿到该用的尺寸和颜色 */
   icon: IconName | IconRender
   /**
-   * 颜色只表达状态：中性灰底，或成功、警告、危险的淡底
+   * 颜色只表达状态：中性灰底，或成功、警告、危险的淡底。`brand` 是主色淡底，给系统自己发的消息
    * @default 'neutral'
    */
   tone?: IconBadgeTone
@@ -37,6 +37,7 @@ export type IconBadgeProps = {
 const COLORS: Record<IconBadgeTone, { fill: string; icon: ColorToken }> = {
   // 灰底和选中行的底几乎一个颜色，多一圈 1pt 的边才认得出这块（component-standard 3.16）
   neutral: { fill: 'bg-muted border border-border', icon: 'muted-foreground' },
+  brand: { fill: 'bg-brand-subtle', icon: 'brand-text' },
   success: { fill: 'bg-success/10', icon: 'success-strong' },
   warning: { fill: 'bg-warning/10', icon: 'warning' },
   destructive: { fill: 'bg-destructive/10', icon: 'destructive' },

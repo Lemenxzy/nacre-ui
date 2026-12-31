@@ -10,7 +10,7 @@ export const doc: ComponentDoc = {
   usage: { fn: 'CheckboxUsage', title: '用法' },
   examples: [
     { fn: 'CheckboxStates', states: true, wide: true, title: '全部状态', description: 'CheckBox 和 CheckRow × 没勾、勾上、半选，各有平常和禁用。悬停、按下框的边深两档，整行再铺一层浅底；焦点按 Tab 看。' },
-    { fn: 'CheckboxIndeterminate', title: '全选与半选', description: '父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。' },
+    { fn: 'CheckboxIndeterminate', title: '全选与半选', description: '父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。勾从左往右画出来，取消时淡出。半选时横杠从中间伸开。' },
     { fn: 'CheckboxRows', title: '整行', description: 'CheckRow 整行可点，文字就是读屏名；适合设置项与筛选列表。悬停的浅底左右各伸出 6，框仍和上面的标签左对齐。' },
     { fn: 'CheckMarkUsage', title: '只画框', description: '整行由自己排、整行可点时，用 CheckMark 画框，和 CheckBox 一个样。它不能单独点，也没有读屏名：点击、角色和名字由外面那一行给，外层挂 group，框会跟着整行的悬停、按下变深。' },
   ],
@@ -29,7 +29,7 @@ export const doc: ComponentDoc = {
       CheckMarkUsage: { title: 'The mark alone', description: 'When you lay out the whole clickable row yourself, draw the box with CheckMark; it looks the same as CheckBox. It can’t be pressed on its own and has no screen reader name: the row around it handles presses and provides the role and name. Put group on that row and the box darkens as the row is hovered or pressed.' },
       CheckboxUsage: { title: 'Usage' },
       CheckboxStates: { title: 'All states', description: 'CheckBox and CheckRow, each unchecked, checked and mixed, enabled and disabled. Hovering and pressing darken the box’s edge in two steps, and a full row also gets a light fill; press Tab to see focus.' },
-      CheckboxIndeterminate: { title: 'Select all and mixed', description: 'The parent follows its children: all checked, none checked, or some checked (mixed); clicking the parent checks or clears them all.' },
+      CheckboxIndeterminate: { title: 'Select all and mixed', description: 'The parent follows its children: all checked, none checked, or some checked (mixed); clicking the parent checks or clears them all. The check draws from left to right and fades out when cleared. The mixed bar grows from the center.' },
       CheckboxRows: { title: 'Full rows', description: 'The whole CheckRow is clickable, and its text is the screen reader name; good for settings and filter lists. The hover fill reaches 6 past each side while the box stays aligned with the label above.' },
     },
     keyboard: ['Focus', 'Toggle the check'],

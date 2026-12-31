@@ -1,7 +1,31 @@
 // covers: GrowMenu, GrowMenuFooter, MenuMark
 import { expect, open, test } from './app'
 import { openPage } from './gallery'
+import { headlessTest } from './window'
 import { separatedTextContent, shot } from 'nacre-ui/testing'
+
+for (const platform of ['ios', 'android'] as const) {
+  headlessTest(`GrowMenu ${platform}：子菜单留在父行下方，反向收起再展开只选一次`, async () => {
+    const app = await open('./fixtures/grow-menu-keys.tsx', { platform, colorScheme: 'light', width: 390, height: 760, clock: {}, reducedMotion: false })
+    await app.press('id:account')
+    const parent = 'id:menu >> label:展开'
+    const child = 'id:menu >> label:子项'
+    await app.waitFor(parent)
+    app.clock!.pause()
+    for (const open of [true, false, true]) {
+      await app.press(parent)
+      expect(app.accessibility(parent)?.expanded).toBe(open)
+      await app.clock!.runFor(50)
+    }
+    await app.clock!.runFor(400)
+    expect(app.count('id:menu-submenu')).toBe(0)
+    expect(app.count(child)).toBe(1)
+    expect(app.layout(child)!.y).toBeGreaterThan(app.layout(parent)!.y)
+    expect(app.layout(child)!.y).toBeLessThan(app.layout('id:menu >> label:最后一项')!.y)
+    await app.press(child)
+    expect(app.texts()).toContain('选择子项')
+  })
+}
 
 test('账号与通话的菜单末项和收起行，Tab 和方向键都能到达并执行', async () => {
   const app = await open('./fixtures/grow-menu-keys.tsx', { platform: 'macos', colorScheme: 'light', width: 440, height: 340 })

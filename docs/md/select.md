@@ -51,7 +51,7 @@ export function SelectUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectTrigger } from 'nacre-ui'
+import { Field, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectStates() {
   const choose = '请选择'
@@ -60,13 +60,13 @@ export function SelectStates() {
   const result = '结果'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={category}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={category}>
         <SelectTrigger class="w-full" placeholder={choose} accessibilityLabel={category} />
       </Field>
-      <Field size="sm" class="w-44" required label={status} error="选好状态才能保存">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} required label={status} error="选好状态才能保存">
         <SelectTrigger class="w-full" placeholder={choose} invalid accessibilityLabel={status} />
       </Field>
-      <Field size="sm" class="w-44" label={result} description="会话已归档，不能再改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={result} description="会话已归档，不能再改">
         <SelectTrigger class="w-full" value="已解决" disabled accessibilityLabel={result} />
       </Field>
     </View>
@@ -80,7 +80,7 @@ export function SelectStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectMenu, SelectTrigger } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectOptions() {
   const agent = signal('chen')
@@ -93,11 +93,11 @@ export function SelectOptions() {
   ]
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={assignee}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={assignee}>
         <SelectMenu block testID="demo-select-agent" accessibilityLabel={assignee} options={agents} value={agent()} onChange={(value) => agent.set(value)}
           trigger={<SelectTrigger block accessibilityLabel={assignee} value={agents.find((o) => o.value === agent())?.label} />} />
       </Field>
-      <Field size="sm" class="w-44" label={group} description="还没有建技能组">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={group} description="还没有建技能组">
         <SelectMenu block testID="demo-select-empty" accessibilityLabel={group} options={[]} value="" onChange={() => {}}
           trigger={<SelectTrigger block accessibilityLabel={group} placeholder="请选择" />} />
       </Field>

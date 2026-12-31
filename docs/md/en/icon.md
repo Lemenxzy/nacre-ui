@@ -159,7 +159,7 @@ Every name available in ICONS, written under its icon. Use shield for sensitive 
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, TEXT_SIZE } from 'nacre-ui'
+import { ICONS, Icon, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
@@ -170,7 +170,7 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-40 h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle">
+            <View class={`${TOUCH ? 'w-36' : 'w-40'} h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle`}>
               <Icon name={name()} size={18} color="foreground" />
               <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>

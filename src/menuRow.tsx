@@ -1,11 +1,12 @@
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
 import { Icon } from './Icon'
+import { dangerIcon, hasDangerAction } from './dangerAction'
 import { PresenceDot } from './Pill'
 import type { GrowMenuMark } from './GrowMenu'
 import { menuItemReason } from './menu'
 import { TEXT_SIZE, TOUCH } from './textSize'
-import { POINTER } from './motion'
+import { Chevron, POINTER } from './motion'
 import { fullText } from './fullText'
 
 /** 行首标识与勾选、危险态：GrowMenu 与 MenuContent 的项都满足 */
@@ -37,6 +38,17 @@ export const MENU_CURRENT_ROW = `group focus:bg-menu-current active:bg-menu-curr
 
 /** 在自定义菜单行中使用当前行的正文色。 */
 export const MENU_CURRENT_TEXT = 'group-focus:text-menu-current-foreground group-active:text-menu-current-foreground'
+
+/** 只替换已存在的当前行底，不给普通行或触屏另加交互。 */
+export function menuActionRow(row: string, destructive?: boolean) {
+  return destructive && hasDangerAction() ? row.replaceAll('bg-menu-current', 'bg-danger-action-current') : row
+}
+
+// 跟行底使用同一个当前态。方向键移走后，停在旧行上的指针不再把字点亮。
+const ACTION_TEXT = 'text-danger-action-text group-hover:text-danger-action-deep group-focus:text-danger-action-deep group-active:text-danger-action-deep'
+const POINTER_TEXT = ACTION_TEXT.replace(' group-focus:text-danger-action-deep', '')
+const FOCUSED_TEXT = ACTION_TEXT.replace(' group-hover:text-danger-action-deep', '')
+export const menuActionText = (row = MENU_CURRENT_ROW) => !hasDangerAction() ? 'text-destructive-text' : row === MENU_PLAIN_ROW ? POINTER_TEXT : FOCUSED_TEXT
 
 /** 把一行的样式换成「写了原因」的：高度随内容，整行不变淡 */
 export const withReasonRow = (row: string): string => row.replace('h-(--menu-item-h)', 'min-h-(--menu-item-h) py-1.5').replace('min-h-11', 'min-h-11 py-2').replace(FADED_ROW, '')
@@ -88,7 +100,7 @@ export function MenuMark(props: {
     <View class="w-4 h-4 items-center justify-center">
       <If when={props.item.presence}>{(kind) => <PresenceDot kind={kind()} />}</If>
       <If when={props.item.icon}>
-        {(name) => <Icon name={name()} size={14} color={props.item.destructive ? 'destructive-text' : props.item.checked ? 'selection-indicator' : 'muted-foreground'} />}
+        {(name) => <Icon name={name()} size={14} color={props.item.destructive ? dangerIcon() : props.item.checked ? 'selection-indicator' : 'muted-foreground'} />}
       </If>
       <If when={props.item.swatch}>{(color) => <View class="w-3 h-3 rounded-full border border-foreground/10" style={{ backgroundColor: color() }} />}</If>
       <If when={props.item.mark}>
@@ -128,7 +140,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
   const line = () => (
     <>
       <If when={props.markSlot}><MenuMark item={props.item} /></If>
-      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body}`} tooltip={full.tip()} onTextLayout={full.onTextLayout} classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
+      <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} ${destructive() ? menuActionText() : 'text-popover-foreground'}`} tooltip={full.tip()} onTextLayout={full.onTextLayout}>
         {props.item.label}
       </Text>
       <If when={props.item.detail}>{(text) => <Text class={`shrink-0 pl-4 ${TEXT_SIZE.small} text-muted-foreground`}>{text()}</Text>}</If>
@@ -139,7 +151,7 @@ export function MenuRowBody(props: { item: MarkedItem; markSlot: boolean; checkS
           <View class="flex-row items-center gap-2">
             {/* 子菜单里有当前值时父行也打勾 */}
             <If when={props.item.checked}><View testID="menu-check"><Icon name="check" size={14} color="selection-indicator" /></View></If>
-            <Icon name={expanded()() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
+            <Chevron expanded={expanded()()} />
           </View>
         )}
       </If>

@@ -1,6 +1,6 @@
 # 标签 Tag
 
-> 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
+> 状态与标记的小标签，按说的是什么选：status 是状态（浅底、圆点、同色字，整圆），level 是等级与警示（浅底、同色字，圆角 6），category 是分类（灰底，圆角 6）。outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 
 状态：stable，组件：Tag、ToneDot
 
@@ -19,9 +19,9 @@ import { Tag } from 'nacre-ui'
 export function TagUsage() {
   return (
     <View class="flex-row items-center gap-2">
-      <Tag variant="dot" tone="success" label="已解决" />
-      <Tag tone="warning" label="重大" />
-      <Tag variant="soft" tone="info" label="系统通知" />
+      <Tag variant="status" tone="success" label="已解决" />
+      <Tag variant="level" tone="warning" label="重大" />
+      <Tag variant="category" label="入金" />
     </View>
   )
 }
@@ -31,9 +31,9 @@ export function TagUsage() {
 
 ### 外观
 
-dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出；能点的是实色，悬停、按下才能一档比一档深。不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上要一圈框的静态标记；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底只比气泡深一点，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
+status 浅底、圆点和同色字一起用，列表与详情里同一个状态长得一样；level 状态色浅底 + 同色字，不带点；category 灰底正文色字，不分色调；soft 和 level 一个样子，给不是等级、又要整块着色的；text 只有状态色字、无底，写在一句话里的警示。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出；能点的是实色，悬停、按下才能一档比一档深；outline 是「+N / 收起」，也用在灰底、选中底上要一圈框的静态标记；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底只比气泡深一点，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
 
-手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed、surface 的用法同桌面。
+手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。各种外观的用法同桌面。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -44,22 +44,22 @@ export function TagVariants() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" label="处理中" />
-        <Tag variant="text" tone="destructive" label="重大" />
-        <Tag variant="soft" tone="neutral" label="未登录" />
+        <Tag variant="status" tone="warning" label="处理中" />
+        <Tag variant="level" tone="destructive" label="重大" />
+        <Tag variant="category" label="入金" />
         <Tag variant="soft" tone="destructive" label="已超时" />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label="添加标签" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" size="md" label="处理中" />
-        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label="未设置" />
-        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label="待授权" />
-        <Tag variant="text" tone="destructive" size="md" label="重大" />
-        <Tag variant="soft" tone="neutral" size="md" label="未登录" />
+        <Tag variant="status" tone="warning" size="md" label="处理中" />
+        <Tag testID="demo-status-neutral" variant="status" size="md" label="未设置" />
+        <Tag testID="demo-status" variant="status" tone="warning" size="md" label="待授权" />
+        <Tag testID="demo-level" variant="level" tone="destructive" size="md" label="重大" />
+        <Tag testID="demo-category" variant="category" size="md" label="入金" />
         <Tag variant="soft" tone="destructive" size="md" label="已超时" />
       </View>
-      <View class="flex-row items-start gap-3">
+      <View class="flex-row flex-wrap items-start gap-3">
         <ChatBubble side="incoming" first last variant="attachment" time="10:42">
           <View class="w-50 gap-2">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>服务很及时</Text>
@@ -85,7 +85,7 @@ export function TagVariants() {
 
 ### 色调
 
-neutral / success / warning / destructive / info / brand 六种色调，quiet 是「默认值」（常规客诉这类），不占底色。icon 放在文字前。
+neutral / success / warning / destructive / info / brand 六种色调，quiet 是「默认值」（常规客诉这类），灰底。icon 放在文字前。
 
 ```tsx
 import { View } from 'nsh'
@@ -95,18 +95,18 @@ export function TagTones() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="neutral" label="未分配" />
-        <Tag variant="dot" tone="success" label="已完成" />
-        <Tag variant="dot" tone="warning" label="处理中" />
-        <Tag variant="dot" tone="destructive" label="已超时" />
-        <Tag variant="dot" tone="info" label="已转接" />
-        <Tag variant="dot" tone="brand" label="AI" />
+        <Tag variant="status" tone="neutral" label="未分配" />
+        <Tag variant="status" tone="success" label="已完成" />
+        <Tag variant="status" tone="warning" label="处理中" />
+        <Tag variant="status" tone="destructive" label="已超时" />
+        <Tag variant="status" tone="info" label="已转接" />
+        <Tag variant="status" tone="brand" label="AI" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag tone="quiet" label="常规" />
-        <Tag tone="warning" label="重大" />
-        <Tag tone="destructive" label="严重" />
-        <Tag tone="info" label="咨询" />
+        <Tag variant="level" tone="quiet" label="常规" />
+        <Tag variant="level" tone="warning" label="重大" />
+        <Tag variant="level" tone="destructive" label="严重" />
+        <Tag variant="level" tone="info" label="咨询" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label="配置正常" />
@@ -134,7 +134,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
+      <Tag variant="level" testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`已定位 ${located()} 次`}</Text>
@@ -198,7 +198,7 @@ export function TagSelectable() {
 
 ### 只要圆点
 
-ToneDot 是 dot 标签里那个 6 的圆点，用在自己排的行里，旁边一定要有文字。选择框的选项带 tone 时会自己画，不用再放。
+ToneDot 是单独一个 6 的圆点，用在自己排的行里，旁边一定要有文字。选择框的选项带 tone 时会自己画，不用再放。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -235,7 +235,7 @@ export function TagToneDots() {
 
 ## 无障碍
 
-- dot 不传 tone 则只显示文字。不是坐席在线标识。
+- status 不传 tone 是中性灰。不是坐席在线标识。
 - 只有可点的标签是 button，读屏名是 label；静态标签只是文字。
 - 可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认是「移除」加标签上的字（removeLabel 可改）。
 - selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。
@@ -244,8 +244,7 @@ export function TagToneDots() {
 
 **该用**
 
-- 状态用 dot，等级与警示用 text，整块区分用 soft，分类用 soft + neutral
-- 一个标签只用一个通道
+- 状态用 status，等级与警示用 level，分类用 category
 - 可选标签选中时打勾
 - 同一列的状态用同一种长相和尺寸
 
@@ -286,7 +285,7 @@ export function TagToneDots() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `tone` * | `TagTone` | — | 状态色，颜色同 `Tag` 的 dot |
+| `tone` * | `TagTone` | — | 状态色 |
 | `testID` | `string` | — | 圆点的标识 |
 | `class` | `string` | — | 只放布局：外边距 |
 

@@ -4,7 +4,7 @@ import { Badge, Button, Card, Disclosure, DisclosureContent, Divider, Dock, Dock
 import type { IconName } from 'nacre-ui'
 import { tx } from '../../../docs/i18n'
 import { agent, customers } from './cast'
-import { beats, typed } from './scene'
+import { beats, TILE_CONTENT, typed } from './scene'
 import type { TileScene } from './scene'
 
 const none = () => {}
@@ -16,7 +16,7 @@ export const formGroup: TileScene = {
   render: (step) => {
     const label = tx('离线自动回复', 'Reply when offline', 'オフライン時の自動返信', '離線自動回覆')
     return (
-      <View class="w-76">
+      <View class={TILE_CONTENT}>
         <FormGroup title={tx('自动回复', 'Auto reply', '自動返信', '自動回覆')} hint={tx('改了马上生效。', 'Changes apply right away.', '変更はすぐに反映されます。', '改了馬上生效。')}>
           <FormRow label={label} trailing={<Switch checked={step() === 1} onChange={none} accessibilityLabel={label} />} />
           <If when={step() === 1}><FormRow label={tx('回复语', 'Message', 'メッセージ', '回覆語')} detail={tx('稍后联系您', 'Back soon', '後ほど連絡します', '稍後聯絡您')} /></If>
@@ -154,8 +154,8 @@ export const disclosure: TileScene = {
 export const recordDisclosure: TileScene = {
   steps: [1600, 2500], poster: 1, align: 'top',
   render: (step) => {
-    const answered = <Tag variant="dot" tone="success" label={tx('已接通', 'Answered', '応答', '已接通')} />
-    const missed = <Tag variant="dot" tone="destructive" label={tx('未接通', 'Missed', '不在', '未接通')} />
+    const answered = <Tag variant="status" tone="success" label={tx('已接通', 'Answered', '応答', '已接通')} />
+    const missed = <Tag variant="status" tone="destructive" label={tx('未接通', 'Missed', '不在', '未接通')} />
     return (
       <Card variant="tile" size="sm" class="w-78">
         <RecordDisclosure expanded={step() === 1} onPress={none} title={['12-28 14:05', tx('呼入', 'Inbound', '着信', '呼入')]} status={answered}

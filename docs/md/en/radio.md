@@ -2,12 +2,12 @@
 
 > Picks one of a few mutually exclusive options, all visible at a glance. RadioRow goes in the library’s RadioGroup; use variant="inline" for “Yes / No”, and full rows when options need a description.
 
-Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker
+Status: stable, Components: RadioGroup, RadioRow, RadioMark, ThemePicker, SkinPicker, LanguagePicker, SwatchPicker
 
 ## Import
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, SkinPicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## Usage
@@ -82,7 +82,7 @@ export function RadioWithDescription() {
 
 ### Mark only
 
-RadioMark draws only the dot, for custom selection cards and table rows; the outer element handles interaction and screen readers.
+The dot grows from the center when selected and shrinks away when selection moves. Use RadioMark in custom cards and table rows. The outer element handles interaction and accessibility.
 
 ```tsx
 import { View } from 'nsh'
@@ -115,6 +115,39 @@ export function ThemePickerExample() {
         testID="demo-theme"
         accessibilityLabel="Appearance"
         labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
+        value={value()}
+        onChange={(next) => value.set(next)}
+      />
+    </View>
+  )
+}
+```
+
+### Skin cards (SkinPicker)
+
+Radio cards for the skin, three to a row, with the same width and columns as ThemePicker: a small chat page on top drawn in that skin’s colors for the current light or dark mode, with a color dot and the name below; the selected one gets a check in the preview’s top-right corner. Pass each skin’s colors through colors, straight from the theme JSON’s cssVars (skins in the example holds each theme’s JSON); when ground-solid and ground-wash are there, they draw the window ground and the light gradient at its top. Arrow keys move through the cards in order, across rows. When there are only a few colors and no need to see a whole page, use SwatchPicker.
+
+```tsx
+import { View, colorScheme, signal } from 'nsh'
+import { SkinPicker } from 'nacre-ui'
+import { amber, neutral, ocean, olo, rose, whale } from '../skins'
+
+export function SkinPickerExample() {
+  const value = signal<'whale' | 'ocean' | 'olo' | 'amber' | 'rose' | 'neutral'>('whale')
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
+  return (
+    <View class="w-140 max-w-full">
+      <SkinPicker
+        testID="demo-skin"
+        accessibilityLabel="Accent color"
+        options={[
+          { value: 'whale', label: 'Violet', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'ocean', label: 'Ocean', swatch: ocean.cssVars[mode()].brand, colors: ocean.cssVars },
+          { value: 'olo', label: 'Teal', swatch: olo.cssVars[mode()].brand, colors: olo.cssVars },
+          { value: 'amber', label: 'Amber', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: 'Rose', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+          { value: 'neutral', label: 'Graphite', swatch: neutral.cssVars[mode()].primary, colors: neutral.cssVars },
+        ]}
         value={value()}
         onChange={(next) => value.set(next)}
       />
@@ -182,10 +215,12 @@ export function SwatchPickerExample() {
 The whole group drops to 40%, leaves the Tab order and stops reacting to hover and press; say why next to it.
 
 ```tsx
-import { Text, View } from 'nsh'
-import { LanguagePicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { Text, View, colorScheme } from 'nsh'
+import { LanguagePicker, SkinPicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { amber, rose, whale } from '../skins'
 
 export function PickersDisabled() {
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
   return (
     <View class="w-140 max-w-full gap-4">
       <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>Appearance is set by your administrator and can’t be changed here</Text>
@@ -194,6 +229,17 @@ export function PickersDisabled() {
         accessibilityLabel="Appearance, locked"
         labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
         value="dark"
+        onChange={() => {}}
+      />
+      <SkinPicker
+        disabled
+        accessibilityLabel="Accent color, locked"
+        options={[
+          { value: 'whale', label: 'Violet', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'amber', label: 'Amber', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: 'Rose', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+        ]}
+        value="amber"
         onChange={() => {}}
       />
       <LanguagePicker
@@ -208,7 +254,7 @@ export function PickersDisabled() {
       />
       <SwatchPicker
         disabled
-        accessibilityLabel="Accent color, locked"
+        accessibilityLabel="Tag color, locked"
         options={[
           { value: 'teal', label: 'Teal', color: '#00a3a3' },
           { value: 'violet', label: 'Violet', color: '#6e56cf' },
@@ -246,7 +292,7 @@ export function PickersDisabled() {
 
 - Offer a single option (use a checkbox)
 - Import RadioGroup from nsh/base directly
-- Use more than 5 options (use a select)
+- Use more than 5 options (use a select), except for cards and swatches picked by color
 
 ## API
 
@@ -304,6 +350,20 @@ export function PickersDisabled() {
 
 \* required
 
+### SkinPicker
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `options` * | `readonly SkinOption<T>[]` | — | Available skins, in display order, three to a row. |
+| `value` * | `T` | — | Selected skin, kept by the caller. |
+| `onChange` * | `(value: T) => void` | — | Called when another card is selected. Changing and saving the skin are up to the caller. |
+| `accessibilityLabel` * | `string` | — | Accessible name of the whole group (“Accent color”). |
+| `disabled` | `boolean` | — | The whole group cannot be selected: it fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
+| `class` | `string` | — | Layout classes (width, margin). |
+| `testID` | `string` | — | Test identifier, placed on the group. Each card is `${testID}-${value}`, and the dot inside it adds `-swatch`. |
+
+\* required
+
 ### LanguagePicker
 
 | Prop | Type | Default | Description |
@@ -314,7 +374,7 @@ export function PickersDisabled() {
 | `accessibilityLabel` * | `string` | — | Accessible name of the whole group (“Interface language”). |
 | `disabled` | `boolean` | — | The whole group cannot be selected: it fades to 40%, leaves the Tab order and does not respond to hover or press. Write the reason beside it. |
 | `class` | `string` | — | Layout classes (width, margin). Fills the width by default. |
-| `testID` | `string` | — | Test identifier, placed on the group. Each card is `${testID}-${value}`. |
+| `testID` | `string` | — | Test identifier, placed on the group. Each card is `${testID}-${value}`, and the dot inside it adds `-swatch`. |
 
 \* required
 

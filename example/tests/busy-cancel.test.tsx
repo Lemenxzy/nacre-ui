@@ -1,5 +1,6 @@
 // covers: ConfirmPopover, TouchComposer, MediaButton, Popover
 import { expect, open, test } from './app'
+import { windowTest } from './window'
 
 const fixture = (platform: 'macos' | 'ios' = 'macos') => open('./fixtures/busy-cancel.tsx', { platform, colorScheme: 'light', width: 420, height: 700 })
 
@@ -40,11 +41,9 @@ test('TouchComposer：保存中再按不重复提交，取消照常能用', asyn
   await app.waitFor('text:发送 1 次，取消 1 次')
 })
 
-test('Popover：从里面最后一个控件按 Tab 出去就收起，焦点回到触发按钮', async () => {
+// 无头测试不把 Tab 送给浮层（nsh 0.11.0）
+windowTest('Popover：从里面最后一个控件按 Tab 出去就收起，焦点回到触发按钮', async () => {
   const app = await fixture()
-  // 无头测试不把 Tab 送给浮层（nsh 0.11.0），只在真窗口里查：nsh test --target macos --headless
-  const headless = await app.window('main').screenshot('.nsh/shots/popover-tab-out.png').then(() => false, () => true)
-  if (headless) return
   const press = async (key: string) => { await app.keyboard.press(key); await app.wait(200) }
   await app.press('id:small-trigger')
   await app.waitFor('id:small')

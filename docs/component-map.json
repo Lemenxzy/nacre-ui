@@ -97,6 +97,7 @@
    "tests": [
     "example/tests/badge.test.tsx",
     "example/tests/notice-dot.test.tsx",
+    "example/tests/number-roll.test.tsx",
     "example/tests/prop-aliases.test.tsx",
     "example/tests/surface-dots.test.tsx",
     "example/ui.test.tsx"
@@ -132,6 +133,7 @@
    "examples": [
     "button/ButtonCustomIcon",
     "button/ButtonDisabled",
+    "button/ButtonDone",
     "button/ButtonLoading",
     "button/ButtonSizes",
     "button/ButtonStates",
@@ -140,13 +142,17 @@
     "button/ButtonVariants",
     "button/ButtonWithIcon",
     "button/ReplyEditor",
-    "ai-mark/AiMarkInButtons",
-    "ai-mark/AiMarkSequence"
+    "ai-mark/AiMarkInButtons"
    ],
    "tests": [
     "example/tests/ai-mark.test.tsx",
+    "example/tests/brand-marks.test.tsx",
+    "example/tests/button-done.test.tsx",
+    "example/tests/button-loading-chevron.test.tsx",
     "example/tests/button-loading.test.tsx",
     "example/tests/button-primary.test.tsx",
+    "example/tests/danger-action.test.tsx",
+    "example/tests/drawn-icons.test.tsx",
     "example/tests/prop-aliases.test.tsx",
     "example/tests/row-delete-edge.test.tsx",
     "example/ui.test.tsx"
@@ -222,7 +228,8 @@
    ],
    "tests": [
     "example/tests/chart-overlay.test.tsx",
-    "example/tests/combo-chart.test.tsx"
+    "example/tests/combo-chart.test.tsx",
+    "example/tests/loaded-fade.test.tsx"
    ]
   },
   "ChartLegend": {
@@ -435,6 +442,7 @@
    ],
    "tests": [
     "example/tests/checkbox.test.tsx",
+    "example/tests/choice-marks.test.tsx",
     "example/tests/choice-on-tint.test.tsx"
    ],
    "with": "CheckBox"
@@ -449,6 +457,7 @@
     "checkbox/CheckboxRows",
     "checkbox/CheckboxStates",
     "checkbox/CheckboxUsage",
+    "button/ButtonDone",
     "scroll-area/ScrollAreaUsage"
    ],
    "tests": [
@@ -467,6 +476,7 @@
     "disclosure/DisclosureRows"
    ],
    "tests": [
+    "example/tests/chevron-places.test.tsx",
     "example/tests/motion.test.tsx"
    ]
   },
@@ -480,7 +490,8 @@
     "choice-chip/ChoiceChipUsage"
    ],
    "tests": [
-    "example/tests/choice-chip.test.tsx"
+    "example/tests/choice-chip.test.tsx",
+    "example/tests/icon-places.test.tsx"
    ]
   },
   "ChoiceList": {
@@ -493,7 +504,22 @@
     "list/InlineChoices"
    ],
    "tests": [
-    "example/tests/list.test.tsx"
+    "example/tests/list.test.tsx",
+    "example/tests/loaded-fade.test.tsx"
+   ]
+  },
+  "Collapse": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionCollapse",
+    "disclosure/DisclosureRows"
+   ],
+   "tests": [
+    "example/tests/collapse-focus-web.test.tsx",
+    "example/tests/collapse.test.tsx"
    ]
   },
   "ColumnChart": {
@@ -512,6 +538,7 @@
    "tests": [
     "example/tests/chart-bar-tip.test.ts",
     "example/tests/chart-changes.test.tsx",
+    "example/tests/chart-inspect.test.tsx",
     "example/tests/charts.test.tsx"
    ]
   },
@@ -544,6 +571,7 @@
     "example/tests/async-search.test.tsx",
     "example/tests/chosen-in-view.test.tsx",
     "example/tests/first-key.test.tsx",
+    "example/tests/loaded-fade.test.tsx",
     "example/tests/menu-current.test.tsx",
     "example/tests/select.test.tsx",
     "example/tests/table-row-swap.test.tsx"
@@ -585,6 +613,7 @@
    "tests": [
     "example/tests/chart-escape.test.tsx",
     "example/tests/chart-hit.test.tsx",
+    "example/tests/chart-inspect.test.tsx",
     "example/tests/chart-layers.test.tsx",
     "example/tests/chart-overlay.test.tsx",
     "example/tests/chart-swap.test.tsx",
@@ -714,7 +743,8 @@
     "description-list/CopyTextUsage"
    ],
    "tests": [
-    "example/tests/description-list.test.tsx"
+    "example/tests/description-list.test.tsx",
+    "example/tests/icon-places.test.tsx"
    ]
   },
   "DateRangeEditor": {
@@ -800,6 +830,18 @@
    ],
    "with": "Dialog"
   },
+  "Digits": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionDigits"
+   ],
+   "tests": [
+    "example/tests/digits.test.tsx"
+   ]
+  },
   "Disclosure": {
    "category": "行",
    "pages": [
@@ -817,7 +859,9 @@
     "disclosure/DisclosureUsage"
    ],
    "tests": [
-    "example/tests/disclosure.test.tsx"
+    "example/tests/collapse.test.tsx",
+    "example/tests/disclosure.test.tsx",
+    "example/tests/segmented-signal.test.tsx"
    ]
   },
   "DisclosureContent": {
@@ -826,13 +870,10 @@
     "disclosure"
    ],
    "examples": [
-    "disclosure/DisclosureContents",
-    "disclosure/DisclosureGroups",
-    "disclosure/DisclosureLongTitle",
-    "disclosure/DisclosureSection",
-    "disclosure/DisclosureUsage"
+    "disclosure/DisclosureSection"
    ],
    "tests": [
+    "example/tests/collapse.test.tsx",
     "example/tests/touch-alignment.test.tsx"
    ],
    "with": "DisclosureRow"
@@ -986,7 +1027,8 @@
    "tests": [
     "example/tests/chart-layers.test.tsx",
     "example/tests/drawer.test.tsx",
-    "example/tests/fixed-text-escape.test.tsx"
+    "example/tests/fixed-text-escape.test.tsx",
+    "example/tests/leave-scrolled.test.tsx"
    ]
   },
   "DrawerHeader": {
@@ -1108,9 +1150,11 @@
     "table/TablePaged"
    ],
    "tests": [
+    "example/tests/chevron-places.test.tsx",
     "example/tests/chosen-in-view.test.tsx",
     "example/tests/filter-bar.test.tsx",
     "example/tests/filter-editors-direct.test.tsx",
+    "example/tests/filter-inline-touch.test.tsx",
     "example/ui.test.tsx"
    ]
   },
@@ -1123,7 +1167,9 @@
     "filter/FilterChipCompact"
    ],
    "tests": [
+    "example/tests/brand-marks.test.tsx",
     "example/tests/filter-chip.test.tsx",
+    "example/tests/filter-inline-touch.test.tsx",
     "example/ui.test.tsx"
    ]
   },
@@ -1159,6 +1205,7 @@
    ],
    "tests": [
     "example/tests/drawer.test.tsx",
+    "example/tests/leave-scrolled.test.tsx",
     "example/tests/popover.test.tsx"
    ],
    "with": "Popover"
@@ -1251,10 +1298,13 @@
     "grow-menu/GrowMenuUsage"
    ],
    "tests": [
+    "example/tests/chevron-places.test.tsx",
     "example/tests/grow-menu.test.tsx",
+    "example/tests/leave-scrolled.test.tsx",
     "example/tests/menu-detail.test.tsx",
     "example/tests/menu-leaf.test.tsx",
-    "example/tests/menu-reason.test.tsx"
+    "example/tests/menu-reason.test.tsx",
+    "example/tests/surface-refocus.test.tsx"
    ]
   },
   "GrowMenuFooter": {
@@ -1388,8 +1438,22 @@
    "tests": [
     "example/tests/ai-mark.test.tsx",
     "example/tests/button-primary.test.tsx",
+    "example/tests/drawn-icons.test.tsx",
     "example/tests/icon-button.test.tsx",
+    "example/tests/icon-places.test.tsx",
     "example/tests/notice-dot.test.tsx"
+   ]
+  },
+  "IconSwap": {
+   "category": "动效",
+   "pages": [
+    "motion"
+   ],
+   "examples": [
+    "motion/MotionIconSwap"
+   ],
+   "tests": [
+    "example/tests/icon-swap.test.tsx"
    ]
   },
   "InlineAction": {
@@ -1479,6 +1543,7 @@
    ],
    "tests": [
     "example/tests/chart-changes.test.tsx",
+    "example/tests/chart-inspect.test.tsx",
     "example/tests/line-charts.test.tsx"
    ]
   },
@@ -1589,6 +1654,18 @@
     "example/tests/row-reorder.test.tsx"
    ]
   },
+  "ReorderRow": {
+   "category": "容器",
+   "pages": [
+    "list"
+   ],
+   "examples": [
+    "list/ListReorder"
+   ],
+   "tests": [
+    "example/tests/row-reorder.test.tsx"
+   ]
+  },
   "ReorderHandle": {
    "category": "拖动",
    "pages": [
@@ -1682,8 +1759,10 @@
     "dropdown-menu/MenuContentValue"
    ],
    "tests": [
+    "example/tests/danger-action.test.tsx",
     "example/tests/menu-content.test.tsx",
-    "example/tests/menu-rows.test.tsx"
+    "example/tests/menu-rows.test.tsx",
+    "example/tests/surface-refocus.test.tsx"
    ]
   },
   "MenuMark": {
@@ -1746,6 +1825,7 @@
     "table/PagerVariants"
    ],
    "tests": [
+    "example/tests/number-roll.test.tsx",
     "example/tests/prop-aliases-data.test.tsx",
     "example/ui.test.tsx"
    ]
@@ -1768,6 +1848,7 @@
    ],
    "tests": [
     "example/tests/narrow-yield.test.tsx",
+    "example/tests/pane-header-back.test.tsx",
     "example/tests/pane-header.test.tsx"
    ]
   },
@@ -1850,8 +1931,11 @@
     "example/tests/cell-popups.test.tsx",
     "example/tests/chart-layers.test.tsx",
     "example/tests/fixed-text-escape.test.tsx",
+    "example/tests/leave-scrolled.test.tsx",
+    "example/tests/popover-return.test.tsx",
     "example/tests/popover.test.tsx",
-    "example/tests/pressable-card.test.tsx"
+    "example/tests/pressable-card.test.tsx",
+    "example/tests/surface-refocus.test.tsx"
    ]
   },
   "Presence": {
@@ -1955,14 +2039,20 @@
    "tests": [
     "example/tests/b10-regression.test.tsx",
     "example/tests/cell-popups.test.tsx",
+    "example/tests/column-resize.test.ts",
+    "example/tests/danger-action.test.tsx",
+    "example/tests/icon-places.test.tsx",
     "example/tests/keys-while-swapping.test.tsx",
     "example/tests/moving-rows.test.tsx",
     "example/tests/press-block.test.tsx",
     "example/tests/prop-aliases.test.tsx",
     "example/tests/row-actions-lane.test.tsx",
     "example/tests/row-more-menu.test.tsx",
+    "example/tests/table-action-space.test.tsx",
+    "example/tests/table-cell-tip.test.tsx",
     "example/tests/table-edge.test.tsx",
     "example/tests/table-header-size.test.tsx",
+    "example/tests/table-resize.test.tsx",
     "example/tests/table-row-swap.test.tsx",
     "example/tests/table-skeleton.test.tsx",
     "example/tests/table-tab.test.tsx",
@@ -1994,6 +2084,7 @@
     "radio/RadioMarkOnly"
    ],
    "tests": [
+    "example/tests/choice-marks.test.tsx",
     "example/tests/radio.test.tsx"
    ],
    "with": "RadioRow"
@@ -2091,7 +2182,8 @@
     "description-list/RevealableStates"
    ],
    "tests": [
-    "example/tests/description-list.test.tsx"
+    "example/tests/description-list.test.tsx",
+    "example/tests/icon-places.test.tsx"
    ]
   },
   "RowActionsCell": {
@@ -2108,6 +2200,7 @@
     "example/tests/row-confirm.test.tsx",
     "example/tests/row-delete-edge.test.tsx",
     "example/tests/row-more-menu.test.tsx",
+    "example/tests/table-action-space.test.tsx",
     "example/tests/table.test.tsx",
     "example/ui.test.tsx"
    ],
@@ -2129,6 +2222,7 @@
    ],
    "tests": [
     "example/tests/cell-popups.test.tsx",
+    "example/tests/leave-scrolled.test.tsx",
     "example/tests/scroll-area.test.tsx"
    ]
   },
@@ -2221,6 +2315,7 @@
     "segmented/SegmentedFill",
     "segmented/SegmentedIcons",
     "segmented/SegmentedOptionDisabled",
+    "segmented/SegmentedSignals",
     "segmented/SegmentedSizes",
     "segmented/SegmentedTable",
     "segmented/SegmentedUsage",
@@ -2228,6 +2323,7 @@
    ],
    "tests": [
     "example/tests/segmented-options.test.tsx",
+    "example/tests/segmented-signal.test.tsx",
     "example/tests/segmented.test.tsx",
     "example/tests/tab-focus.test.tsx",
     "example/ui.test.tsx"
@@ -2295,6 +2391,7 @@
     "combobox/ComboboxKeywords"
    ],
    "tests": [
+    "example/tests/icon-places.test.tsx",
     "example/tests/select.test.tsx",
     "example/tests/touch-states.test.tsx"
    ]
@@ -2417,6 +2514,7 @@
     "sidebar-status-entry/SidebarStatusEntryTable"
    ],
    "tests": [
+    "example/tests/chevron-places.test.tsx",
     "example/tests/prop-aliases-nav.test.tsx",
     "example/ui.test.tsx"
    ]
@@ -2500,6 +2598,8 @@
     "select/SelectPanel"
    ],
    "tests": [
+    "example/tests/calendar-turn.test.tsx",
+    "example/tests/calendar-web-turn.test.tsx",
     "example/tests/calendar.test.tsx",
     "example/tests/filter-editors-direct.test.tsx",
     "example/tests/filter-editors.test.tsx"
@@ -2532,6 +2632,7 @@
    ],
    "tests": [
     "example/tests/dropdown-alignment.test.tsx",
+    "example/tests/icon-places.test.tsx",
     "example/tests/prop-aliases-data.test.tsx"
    ]
   },
@@ -2550,9 +2651,12 @@
    "tests": [
     "example/tests/chart-changes.test.tsx",
     "example/tests/chart-escape.test.tsx",
+    "example/tests/chart-inspect.test.tsx",
     "example/tests/chart-layers.test.tsx",
     "example/tests/chart-switch.test.tsx",
     "example/tests/line-charts.test.tsx",
+    "example/tests/png-color.test.ts",
+    "example/tests/sparkline-color.test.tsx",
     "example/tests/sparkline.test.tsx"
    ]
   },
@@ -2566,6 +2670,7 @@
     "stat-card/StatCardDetail",
     "stat-card/StatCardGroupStates",
     "stat-card/StatCardJoinedGroup",
+    "stat-card/StatCardLongValue",
     "stat-card/StatCardSelectable",
     "stat-card/StatCardStates",
     "stat-card/StatCardTable",
@@ -2575,6 +2680,9 @@
    "tests": [
     "example/tests/pressable-card.test.tsx",
     "example/tests/prop-aliases-data.test.tsx",
+    "example/tests/stat-card-fit.test.tsx",
+    "example/tests/stat-card-touch-group.test.tsx",
+    "example/tests/stat-card-trend.test.tsx",
     "example/tests/stat-card.test.tsx",
     "example/ui.test.tsx"
    ]
@@ -2587,11 +2695,14 @@
    "examples": [
     "stat-card/StatCardGroupStates",
     "stat-card/StatCardJoinedGroup",
+    "stat-card/StatCardLongValue",
     "stat-card/StatCardTrayGroup"
    ],
    "tests": [
     "example/tests/prop-aliases-data.test.tsx",
-    "example/tests/stat-card-group.test.tsx"
+    "example/tests/stat-card-fit.test.tsx",
+    "example/tests/stat-card-group.test.tsx",
+    "example/tests/stat-card-touch-group.test.tsx"
    ]
   },
   "StatStrip": {
@@ -2608,6 +2719,7 @@
    ],
    "tests": [
     "example/tests/charts.test.tsx",
+    "example/tests/loaded-fade.test.tsx",
     "example/tests/prop-aliases-data.test.tsx",
     "example/tests/stat-card.test.tsx"
    ]
@@ -2626,6 +2738,19 @@
    ],
    "tests": [
     "example/tests/motion.test.tsx"
+   ]
+  },
+  "SkinPicker": {
+   "category": "勾选开关",
+   "pages": [
+    "radio"
+   ],
+   "examples": [
+    "radio/PickersDisabled",
+    "radio/SkinPickerExample"
+   ],
+   "tests": [
+    "example/tests/skin-picker.test.tsx"
    ]
   },
   "SwatchPicker": {
@@ -2740,6 +2865,7 @@
     "disclosure/DisclosureRows"
    ],
    "tests": [
+    "example/tests/brand-marks.test.tsx",
     "example/tests/table-row-swap.test.tsx",
     "example/tests/tag.test.tsx"
    ]
@@ -2904,6 +3030,7 @@
     "tooltip/TooltipShortcuts"
    ],
    "tests": [
+    "example/tests/icon-places.test.tsx",
     "example/tests/toolbar-button.test.tsx"
    ]
   },
@@ -3168,6 +3295,7 @@
     "filter/FilterEditors"
    ],
    "tests": [
+    "example/tests/chevron-places.test.tsx",
     "example/tests/choice-on-tint.test.tsx",
     "example/tests/filter-editors-direct.test.tsx",
     "example/tests/filter-editors.test.tsx",
@@ -3183,6 +3311,7 @@
     "icon/IconStatus"
    ],
    "tests": [
+    "example/tests/icon-places.test.tsx",
     "example/tests/status-icon.test.tsx"
    ]
   },

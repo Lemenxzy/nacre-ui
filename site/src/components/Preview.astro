@@ -1,19 +1,18 @@
 ---
 import { language } from '../language'
 import type { PreviewDevice } from '../../../docs/types'
-interface Props { scene: 'sample' | 'gallery' | 'doc'; component?: string; title?: string; device?: PreviewDevice }
+interface Props { scene: 'sample' | 'doc'; component?: string; title?: string; device?: PreviewDevice }
 const { lang, specimen, t } = language(Astro.locals.starlightRoute.lang)
 const { scene, component, title, device } = Astro.props
 const sample = scene === 'sample'
-const doc = scene === 'doc'
 ---
-<nacre-preview class:list={['preview', sample ? 'specimen' : doc ? 'doc-preview' : 'full-gallery']} data-scene={scene} data-lang={lang} data-component={component} data-only-device={device}>
+<nacre-preview class:list={['preview', sample ? 'specimen' : 'doc-preview']} data-scene={scene} data-lang={lang} data-component={component} data-only-device={device}>
   <div class="preview-bar">
     {sample && <div class="sample-state">
       <button class="run" type="button" disabled>{t('运行示例', 'Run example', '実行', '執行範例')}</button>
       <span class="preview-status" role="status"></span>
     </div>}
-    <strong data-preview-name class:list={[sample && 'sr-only']}>{sample ? 'SelectMenu' : doc ? title : t('交互画廊', 'Playground', 'ギャラリー', '互動畫廊')}</strong>
+    <strong data-preview-name class:list={[sample && 'sr-only']}>{sample ? 'SelectMenu' : title}</strong>
     <div class="mode-switch nacre-segments" role="group" aria-label={t('预览设备', 'Preview device', 'プレビュー端末', '預覽裝置')}>
       <button type="button" disabled data-mode="desktop" aria-pressed={device !== 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.5"/><path d="M10 14v2.5m-4 0h8"/></svg>{t('桌面', 'Desktop', 'デスクトップ', '桌面')}</button>
       <button type="button" disabled data-mode="touch" aria-pressed={device === 'touch'}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>{t('触控', 'Touch', 'タッチ', '觸控')}</button>
@@ -21,13 +20,13 @@ const doc = scene === 'doc'
   </div>
   <div class="preview-stage">
     {sample && <div class="poster" aria-hidden="true"><div class="poster-device"><img class="poster-img" alt="" width="416" height="386" src={'/specimens/' + specimen + '-desktop-light.webp'} /></div></div>}
-    {doc && <div class="doc-poster" aria-hidden="true"><div class="pearl-lines"></div></div>}
+    {!sample && <div class="doc-poster" aria-hidden="true"><div class="pearl-lines"></div></div>}
     <div class="frame-slot"></div>
     <noscript>{t('启用 JavaScript 后即可运行交互示例。', 'Enable JavaScript to run this interactive example.', '使用例の実行には JavaScript が必要です。', '啟用 JavaScript 後即可執行互動範例。')}</noscript>
   </div>
   {!sample && <div class="preview-foot">
-    <div><i aria-hidden="true"></i><span class="preview-status" role="status">{doc ? t('在浏览器里运行真实组件。', 'Runs the real component in your browser.', 'ブラウザーで実際に操作できます。', '在瀏覽器中執行真實元件。') : t('正在加载画廊…', 'Loading gallery…', '読み込み中…', '正在載入畫廊…')}</span></div>
-    <div><button class="run" type="button" disabled hidden={!doc}>{doc ? t('运行示例', 'Run example', '実行', '執行範例') : t('重试', 'Retry', '再試行', '重試')}</button></div>
+    <div><i aria-hidden="true"></i><span class="preview-status" role="status">{t('在浏览器里运行真实组件。', 'Runs the real component in your browser.', 'ブラウザーで実際に操作できます。', '在瀏覽器中執行真實元件。')}</span></div>
+    <div><button class="run" type="button" disabled>{t('运行示例', 'Run example', '実行', '執行範例')}</button></div>
   </div>}
 </nacre-preview>
 <script src="../preview.ts"></script>

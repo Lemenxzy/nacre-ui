@@ -1,7 +1,7 @@
 // covers: Dialog, Timeline, TextField
 // 另有 chartClass（函数，不是组件）
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 type Params = { show: 'dialog' | 'timeline' | 'selection' | 'tones'; [key: string]: unknown }
 const page = (params: Params, platform: 'macos' | 'ios' = 'macos', colorScheme: 'light' | 'dark' = 'light') =>
@@ -81,7 +81,7 @@ test('输入框没有焦点时外面改值、挪光标都不报，回到输入�
 })
 
 for (const closed of [false, true]) {
-  test(`第二个窗口里的输入框拿过焦点，${closed ? '关掉它' : '切回来'}以后：光标照样报，变量插在光标处`, async () => {
+  windowTest(`第二个窗口里的输入框拿过焦点，${closed ? '关掉它' : '切回来'}以后：光标照样报，变量插在光标处`, async () => {
     const app = await open('./fixtures/text-field-windows.tsx', { platform: 'macos', width: 560, height: 320 })
     const at = () => app.texts('id:log')[0]
     await app.press('id:start')
@@ -92,7 +92,6 @@ for (const closed of [false, true]) {
     await app.host.send('back', {})
     await app.waitUntil(() => app.window('main').state()?.focused === true)
     // 普通无头里几个窗口共用一个焦点，主窗口的输入框已经失焦（FINDINGS 339）；要用 --target macos --headless 跑
-    if (!(await realPlatform(app))) return
     for (const left of ['2-2', '1-1', '0-0']) {
       await app.keyboard.press('left')
       await app.waitUntil(() => at() === left)

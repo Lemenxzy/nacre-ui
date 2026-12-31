@@ -7,7 +7,7 @@ const custom = signal(false)
 mount(() => (
   <View class="flex-1 p-4 gap-10 items-start bg-background">
     <View testID="box" style={{ width: 80 }}>
-      <Tag testID="tag" variant="dot" size="md" tone="warning" truncate label={`话后处理剩余 ${seconds()} 秒`} tooltip={custom() ? '写完小记再点完成' : undefined} />
+      <Tag testID="tag" variant="status" size="md" tone="warning" truncate label={`话后处理剩余 ${seconds()} 秒`} tooltip={custom() ? '写完小记再点完成' : undefined} />
     </View>
     <View style={{ width: 80 }}>
       <Tag testID="small" truncate label="默认尺寸的长标签文字" />

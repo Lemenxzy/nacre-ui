@@ -22,7 +22,7 @@ import { Badge, Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -65,7 +65,7 @@ import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -76,7 +76,7 @@ export function PaneHeaderTitleSelect() {
   const source = signal('online')
   const hotline = signal('hk')
   return (
-    <View class="w-full gap-4 items-center">
+    <View class="max-w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -129,7 +129,7 @@ import { Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>
@@ -176,7 +176,7 @@ export function PaneHeaderPanel() {
 
 ### Back to the previous level
 
-In a stacked panel, Back shows the previous level’s title. When space runs out the back label truncates first, then detail, so the title and right-hand buttons stay visible; hover a truncated label for the full text. DrawerHeader is built on PaneHeader this way.
+In a stacked panel, Back shows the previous level’s title in at most 45% of the header (with a custom title area, 45% of Back and that area together): in full when it fits, “Back” when it does not, and only the arrow when there is no room for that either. It is never cut with an ellipsis. Hover a shortened label for the full title; screen readers always get the full title. The title and right-hand buttons stay visible, and detail truncates only after that. DrawerHeader is built on PaneHeader this way.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -195,7 +195,7 @@ export function PaneHeaderBack() {
   let open: ViewRef | undefined
   let back: ViewRef | undefined
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 420 }}>
       <Swap value={level()} motion={() => direction}>
         <PaneHeader
           size="panel"
@@ -232,7 +232,7 @@ export function PaneStackUsage() {
   const items = ['Maintenance notice', 'Holiday rota']
   const open = signal<string | null>(null)
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 380, height: 220 }}>
       <PaneStack
         testID="demo-stack"
         class="flex-1"
@@ -312,7 +312,7 @@ import { PaneHeader, SearchField } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">Panel content</Text>
     </View>

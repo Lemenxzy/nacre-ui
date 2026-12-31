@@ -97,6 +97,56 @@ test('常驻数值不压柱、不互相叠；key 最多 4 个，相同的值只�
   expect(planValueLabels({ ...data, valueLabels: 'none' }, planCombo(data))).toEqual([])
 })
 
+test('双轴窄图里断口的说明避开 160 的网格线，和 85% 的参考线至少隔 8', () => {
+  const data = input({
+    count: 12, left: { ...plain, max: 160 }, right: percent, tickCount: 5, box: { w: 342, h: 142 },
+    series: [
+      series('answered', 'bar', [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]),
+      series('score', 'line', [82, 88, 91, 86, 79, null, 84, 93, 95, 90, 87, 81], 'right'),
+    ],
+    references: [reference('目标', 85, 'above', { axis: 'right', tag: '85%' })],
+  })
+  const p = planCombo(data)
+  const gap = planValueLabels(data, p).find((l) => l.muted)!
+  expect(gap.text).toBe('无数据')
+  expect(gap.y + gap.h <= p.y('left')(160) - 2).toBe(true)
+  expect(p.y('right')(85) - gap.y - gap.h >= 8).toBe(true)
+  expect(!!gap.backdrop).toBe(false)
+})
+
+test('常驻数值和当前格先挪开网格，网格密得放不下时才垫底；有参考线的地方不能压上去', () => {
+  for (const tickCount of [5, 11]) {
+    const data = input({ count: 1, left: percent, tickCount, box: { w: 300, h: 206 }, series: [series('bar', 'bar', [71])] })
+    const p = planCombo(data)
+    for (const labels of [planValueLabels(data, p), planSlotLabels(data, p, 0)]) {
+      expect(labels.length).toBe(1)
+      const [l] = labels
+      const overlaps = p.left.ticks.some((t) => hit(l, { x: 0, y: Math.round(p.y('left')(t)), w: p.w, h: 1 }))
+      expect([overlaps, !!l.backdrop]).toEqual([tickCount === 11, tickCount === 11])
+    }
+  }
+  const target = input({ count: 1, left: percent, box: { w: 300, h: 206 }, series: [series('bar', 'bar', [66])], references: [reference('目标', 69, 'above')] })
+  const p = planCombo(target)
+  const [label] = planValueLabels(target, p)
+  expect(label.y - p.y('left')(69) >= 8 || p.y('left')(69) - label.y - label.h >= 8).toBe(true)
+})
+
+test('没达标的点，数值不挪到参考线的另一边；常驻的、当前格的都一样', () => {
+  for (const w of [260, 342, 480, 700]) for (const h of [110, 142, 206, 280]) for (const max of [160, 200]) {
+    const values = [82, 88, 91, 86, 79, null, 84, 93, 95, 90, 87, 81]
+    const data = input({
+      count: 12, left: { ...plain, max }, right: percent, box: { w, h },
+      series: [series('answered', 'bar', [32, 48, 66, 81, 74, 58, 63, 88, 96, 79, 54, 37]), series('score', 'line', values, 'right')],
+      references: [reference('目标', 85, 'above', { axis: 'right', tag: '85%' })],
+    })
+    const p = planCombo(data)
+    const line = p.y('right')(85)
+    const all = [...planValueLabels(data, p), ...values.flatMap((v, i) => (v === null ? [] : planSlotLabels(data, p, i)))]
+    const wrong = all.filter((l) => l.text.endsWith('%') && (l.y + l.h / 2 < line) !== (Number.parseInt(l.text) > 85)).map((l) => `${w}x${h} ${l.text}`)
+    expect(wrong).toEqual([])
+  }
+})
+
 test('缺值点的坐标落在两侧的连线上，不按 0 放；实测的 0 照旧', () => {
   expect(bridge([100, null, null, 40, null])).toEqual([100, 80, 60, 40, 40])
   expect(bridge([null, 5, 0])).toEqual([5, 5, 0])

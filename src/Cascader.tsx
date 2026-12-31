@@ -401,9 +401,8 @@ export function Cascader(props: CascaderProps) {
         </View>
       </Popover>
       <If when={clearable()}>
-        {/* 清除钮在 Popover 外：按它不开浮层。16 见方的钮压在箭头位上，圆心离右缘 21，与其他选择框的上下箭头同一条竖线（SelectTrigger 的右内边距 15 + 半个箭头 6）；竖直居中跟随触发器高度 */}
-        {/* scale-allow: 清除钮圆心与上下箭头中线对齐（21 − 半个钮 8） */}
-        <View class="absolute top-0 bottom-0 justify-center" style={{ right: 13 }}>
+        {/* 清除钮在 Popover 外：按它不开浮层。16 见方的钮压在箭头位上，圆心离右缘 16，与其他选择框的上下箭头同一条竖线（SelectTrigger 的右内边距 10 + 半个箭头 6）；竖直居中跟随触发器高度 */}
+        <View class="absolute top-0 bottom-0 justify-center" style={{ right: 8 }}>
           <IconButton
             testID={`${props.testID}-clear`}
             icon="circle-x"

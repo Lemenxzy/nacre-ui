@@ -59,7 +59,7 @@ export function ButtonVariants() {
 
 ### Tones
 
-tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). In table rows and batch actions use variant="ghost": it rests on the same light red fill, but hover and press add a red border instead of a darker fill, so the red text stays readable when the row itself darkens. Only these two; arbitrary color classes are not open.
+tone changes only the color meaning, not the shape: warning is dark yellow text on a light yellow fill (actions to handle soon, like the after-call note); destructive is red text on a light red fill by default (delete in a form), and a solid red fill with variant="primary" (hang up, delete in a confirm dialog). In table rows and batch actions use variant="ghost": at rest it is only red text. On desktop, hover adds a 10% red fill and a 25% red border, and the border deepens to 45% while pressed or open; on phones, pressing shows only the red border. Ordinary actions beside it (view, edit) use variant="ghost" with ink="brand": brand-colored text with the same reactions. Only these; arbitrary color classes are not open.
 
 ```tsx
 import { View } from 'nsh'
@@ -71,6 +71,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">Write note 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">Hang up</Button>
       <Button tone="destructive" icon="trash">Delete</Button>
+      <Button ink="brand" variant="ghost">Edit</Button>
       <Button tone="destructive" variant="ghost">Remove</Button>
     </View>
   )
@@ -160,26 +161,73 @@ export function ButtonCustomIcon() {
 While loading, a spinner covers the label, or replaces the leading icon if there is one. Further presses do nothing and focus stays on the button. Its width does not change, and no room is reserved for the spinner beforehand. A Cancel next to it still works. loadingIcon puts your own icon in place of the loader (it receives size and color like an icon render function); everything else stays the same.
 
 ```tsx
-import { View, signal } from 'nsh'
+import { View, cleanup, signal } from 'nsh'
 import { AiMark, Button } from 'nacre-ui'
 
-export function ButtonLoading() {
-  const busy = signal(false)
-  const save = () => {
-    busy.set(true)
-    setTimeout(() => busy.set(false), 1500)
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
   }
+  return { state, save }
+}
+
+export function ButtonLoading() {
+  const { state, save } = mockSave()
   return (
     <View class="flex-row items-center gap-2">
-      <Button variant="primary" loading={busy()} onPress={save}>
+      <Button variant="primary" loading={state() === 'saving'} onPress={() => save()}>
         Save
       </Button>
-      <Button variant="outline" loading>
-        Syncing
+      <Button testID="demo-button-sync" variant="outline" loading>
+        Sync
       </Button>
-      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
-        Generating
+      <Button testID="demo-button-generate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        Generate
       </Button>
+    </View>
+  )
+}
+```
+
+### Show a check only on success
+
+Use done only when the user stays on the same screen and there is no other success message. Reset done to false before each attempt. Set it to true only if that attempt succeeds. While loading is true, the spinner stays visible. Once loading ends, if done is still true, a check appears for 1.5 seconds and screen readers announce “Done”. If one press finishes at once and there is no loading, pass done the number of successes so far: each increase shows the check once. Select “Simulate a failed save” and try again. On failure, keep done false and show the error beside the button.
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, CheckRow, TEXT_SIZE } from 'nacre-ui'
+
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
+  }
+  return { state, save }
+}
+
+export function ButtonDone() {
+  const { state, save } = mockSave()
+  const fail = signal(false)
+  return (
+    <View class="gap-2 items-start">
+      <CheckRow testID="demo-button-fail" label="Simulate a failed save" checked={fail()} disabled={state() === 'saving'} onChange={(v) => fail.set(v)} />
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button testID="demo-button-done" variant="primary" loading={state() === 'saving'} done={state() === 'saved'} onPress={() => save(fail())}>
+          Save
+        </Button>
+        <If when={state() === 'failed'}>
+          <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-destructive-text`}>Couldn’t save. Try again.</Text>
+        </If>
+      </View>
     </View>
   )
 }
@@ -247,7 +295,7 @@ export function ReplyEditor() {
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title="Welcome message"
-        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+        action={<Tag variant="status" tone={changed() ? 'warning' : 'success'}
           label={changed() ? 'Draft' : 'Saved'} />} />
       <Field size="sm" label="Agent name">
         <TextField value={name()} maxLength={20} onChange={name.set} />
@@ -289,6 +337,7 @@ export function ReplyEditor() {
 
 - Screen readers read the button text; an icon-only button is an IconButton (label required).
 - loading reads as busy, not disabled, and keyboard focus stays on the button; a disclosure button passes expanded, read as expanded / collapsed.
+- The label and accessible name stay “Save” throughout. The button can be pressed again while the check is visible.
 - A disabled button is not in the Tab order.
 - When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus.
 
@@ -299,12 +348,14 @@ export function ReplyEditor() {
 - One or two primary buttons per view
 - Write tone="destructive" for dangerous actions, and confirm them
 - Name the action on the button (“Save”, “Reassign”)
+- Clear the old error and reset done on retry
 
 **Don’t**
 
 - Use primary for ordinary actions
 - Use link for in-page actions
 - Mix size steps in one row
+- Use done when a toast already reports success for the same action
 
 ## API
 
@@ -315,8 +366,10 @@ export function ReplyEditor() {
 | `variant` | `ButtonVariant` | `'secondary'` | Visual treatment. Use primary for the main action. The default is secondary. |
 | `size` | `ButtonSize` | `'sm'` | Control size. The default is sm. Use inline to place an action in a line of text. |
 | `tone` | `ButtonTone` | — | Semantic color treatment for the action. |
+| `ink` | `'brand'` | — | Brand-colored text, for ghost only: text actions at the end of a table or list row (view, edit). Only the text at rest; hover adds a faint fill and a brand border, press strengthens the border, like the destructive ghost. `tone` wins when both are given. |
 | `disabled` | `boolean` | — | Prevents activation and exposes the disabled state to assistive technology. |
 | `loading` | `boolean` | — | Covers the label with a spinner (or swaps the leading icon for it) and prevents another activation during submission. The width does not change. |
+| `done` | `boolean \| number` | `0` | When this turns true, the spinner becomes a check for 1.5 seconds and screen readers announce “Done”. The width stays fixed. Use for in-place success without a toast. On failure, leave it false and show the error nearby. For actions that finish at once without loading, pass how many times they succeeded: each increase shows the check again. |
 | `loadingIcon` | `IconRender` | — | Replaces the spinner while loading. Receives the icon size and color. Without it the spinner is shown. |
 | `onPress` | `(event: PressEvent) => void` | — | Receives the press event, including modifier keys. |
 | `round` | `boolean` | — | Uses a pill shape. |

@@ -1,7 +1,7 @@
 // covers: DropdownMenu, MenuContent, LongPressMenu
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { headlessTest } from './window'
 
 const fixture = (platform: 'macos' | 'ios', height = 600) => open('./fixtures/menu-rows.tsx', { platform, colorScheme: 'light', width: platform === 'ios' ? 402 : 640, height })
 const right = (box: { x: number; width: number }) => box.x + box.width
@@ -39,10 +39,9 @@ test('只有状态点的菜单：没有点的行也留这一列，文字对齐',
   await app.waitUntil(() => app.layout('id:dots-item-1 >> text:其他')!.x === app.layout('id:dots-item-0 >> text:在线')!.x)
 })
 
-test('MenuContent 放不下全部的行：在里面滚动、不出窗口，打开时已选的一项就在眼前，方向键走到的行滚进来', async () => {
+headlessTest('MenuContent 放不下全部的行：在里面滚动、不出窗口，打开时已选的一项就在眼前，方向键走到的行滚进来', async () => {
   const app = await fixture('macos', 360)
   // 真窗里菜单是系统的独立小窗，能伸到应用窗口外面，全放得下就不滚
-  if (await realPlatform(app)) return
   await app.press('id:long-trigger')
   await app.waitFor('id:long-item-16')
   await app.waitUntil(() => inView(app, 'id:long-item-16', 'id:long-scroll'))
@@ -57,10 +56,9 @@ test('MenuContent 放不下全部的行：在里面滚动、不出窗口，打�
   expect(app.texts()).toContain('队列 20')
 })
 
-test('DropdownMenu 放不下全部的行：菜单不出窗口，打开时已选的一项就在眼前，End 滚到最后一项', async () => {
+headlessTest('DropdownMenu 放不下全部的行：菜单不出窗口，打开时已选的一项就在眼前，End 滚到最后一项', async () => {
   const app = await fixture('macos', 360)
   // 真窗里菜单是系统的独立小窗，能伸到应用窗口外面，全放得下就不滚
-  if (await realPlatform(app)) return
   await app.press('id:many-trigger')
   await app.waitFor('id:many-item-16')
   const inWindow = (row: string) => { const box = app.layout(row)!; return box.y >= 0 && bottom(box) <= 360 }

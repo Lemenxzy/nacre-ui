@@ -20,6 +20,24 @@ export const themes = palettes.flatMap((palette) => ['light', 'dark'].map((schem
   return { palette, scheme, selector: own + side + (palette === 'whale' ? scheme === 'light' ? `,:root:not([data-palette])[data-theme='light']` : `,:root:not([data-palette])` + side : '') }
 }))
 
+/**
+ * 有意伸出底下那一块的画法，如气泡的小三角、头像的角标、写在按钮里往下展开的弹层。按格子一处一处列：
+ * at 是最近的 testID，side 是 左 / 右 / 上 / 下 / 两边 / 裁掉，都照报错里写的抄；max 是最多多出几个像素；why 写为什么这样是对的。
+ * @type {Record<string, { at: string, side: string, max: number, why: string }[]>}
+ */
+export const ALLOWED = {}
+
+/** 放行的每一处都要写全。返回写得不对的 */
+export function badAllowances(allowed, keys) {
+  return Object.entries(allowed).flatMap(([key, list]) => [
+    ...keys.includes(key) ? [] : [`${key}：没有这一格`],
+    ...list.flatMap((rule, i) => {
+      const lacks = [!rule.at && 'at', !['左', '右', '上', '下', '两边', '裁掉'].includes(rule.side) && 'side', !(rule.max > 0) && 'max', !rule.why?.trim() && '原因 why'].filter(Boolean)
+      return lacks.length ? [`${key} 第 ${i + 1} 处：没有写 ${lacks.join('、')}`] : []
+    }),
+  ])
+}
+
 function stampOf(langs) {
   const hash = createHash('sha256').update(langs.join())
   const add = (dir) => { for (const entry of readdirSync(dir, { withFileTypes: true })) { const path = join(dir, entry.name); if (entry.isDirectory()) add(path); else hash.update(entry.name).update(readFileSync(path)) } }
@@ -74,6 +92,8 @@ export async function recordTiles({ langs, out = join(site, 'src/tiles'), only, 
         await page.mouse.up()
       }
       scenes ??= await frame.evaluate(() => window.__tiles)
+      const bad = badAllowances(ALLOWED, Object.keys(scenes))
+      if (bad.length) throw new Error('tiles.mjs 的 ALLOWED 写得不对：\n' + bad.join('\n'))
       const queue = queues[mode] ??= Object.keys(scenes).filter((key) => (!only || only.includes(key)) && scenes[key].touch === (mode === 'touch'))
       const colors = async () => {
         const list = []
@@ -94,6 +114,14 @@ export async function recordTiles({ langs, out = join(site, 'src/tiles'), only, 
         const record = async (lang) => {
           let poster = await frame.evaluate((args) => window.__tile.open(...args), [key, lang, from, ++turn])
           if (drags[from]) { await drag(drags[from]); poster = await frame.evaluate(() => window.__tile.rest()) }
+          // 这些场景的图标首次切换后才挂载动效容器。先演完一圈，再从同一实例录制完整循环。
+          if (['choice-chip', 'description-list', 'icon-button', 'table'].includes(key)) {
+            for (let i = 1; i <= count; i++) {
+              const step = (from + i) % count
+              const take = await frame.evaluate(([step, ms]) => window.__tile.step(step, ms, false), [step, steps[step]])
+              if (step === from) poster = take.settled
+            }
+          }
           const posterThemes = await themesOf(poster)
           const takes = []
           for (let i = 1; i <= count && count > 1; i++) {
@@ -106,7 +134,7 @@ export async function recordTiles({ langs, out = join(site, 'src/tiles'), only, 
           }
           return { poster, posterThemes, steps: takes, css: await frame.evaluate(() => window.__tile.css()) }
         }
-        let trial = new Films(themes)
+        let trial = new Films(themes, ALLOWED)
         for (const lang of langs) for (let tries = 1; tries <= 3; tries++) {
           const film = await record(lang)
           raw.set(lang + '/' + key, film)
@@ -116,12 +144,12 @@ export async function recordTiles({ langs, out = join(site, 'src/tiles'), only, 
           if (trial.problems.length === known) break
           // 全部录完才报错要等好几分钟，先说一声
           if (tries === 3) console.error('录不对：' + trial.problems.at(-1))
-          if (lang === langs[0]) { trial = new Films(themes); seen.clear() }
+          if (lang === langs[0]) { trial = new Films(themes, ALLOWED); seen.clear() }
         }
       }
     }))
     const keys = Object.keys(scenes).filter((key) => !only || only.includes(key))
-    const films = new Films(themes)
+    const films = new Films(themes, ALLOWED)
     for (const lang of langs) for (const key of keys) films.add(lang, key, raw.get(lang + '/' + key), scenes[key])
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })

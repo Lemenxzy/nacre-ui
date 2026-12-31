@@ -250,6 +250,7 @@ export function ScrollAreaOnScroll() {
 | `testID` | `string` | — | Test identifier. |
 | `onLayout` | `ScrollProps['onLayout']` | — | Receives the position and size of the scroll viewport after layout. |
 | `onScroll` | `(e: ScrollEvent) => void` | — | Receives the viewport size, content size and scroll offset. |
+| `scrollValue` | `ScrollProps['scrollValue']` | — | An animated value that follows the scroll offset natively, in the same frame. For a reorderable list, connect scrollValue from createRowReorder. |
 | `children` | `JSX.Element` | — | Content to scroll. |
 
 \* required

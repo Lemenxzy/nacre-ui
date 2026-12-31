@@ -137,7 +137,7 @@ import { Button, OverlayScope, ToastHost, toast, TEXT_SIZE, useOverlayWindow } f
 
 export function ToastHostUsage() {
   return (
-    <OverlayScope class="self-stretch">
+    <OverlayScope class="w-90 max-w-full">
       <TicketWindow />
       <ToastHost />
     </OverlayScope>
@@ -147,7 +147,7 @@ export function ToastHostUsage() {
 function TicketWindow() {
   const window = useOverlayWindow()
   return (
-    <View class="self-start px-4 py-3 flex-row items-center gap-3 rounded-xl bg-card border border-border">
+    <View class="px-4 py-3 flex-row items-center justify-between gap-3 rounded-xl bg-card border border-border">
       <Text class={`${TEXT_SIZE.body} text-foreground tabular-nums`}>工单 C20261125</Text>
       <Button testID="demo-toast-host" onPress={() => toast.show({ message: '已复制工单号', window })}>
         复制工单号

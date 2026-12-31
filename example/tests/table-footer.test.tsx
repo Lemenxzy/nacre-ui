@@ -19,6 +19,21 @@ test('计数：没加载完写「已加载 / 总数」，加载完写「共 N �
   expect(app.layout('id:more-load-more')?.height).toBe(28)
 })
 
+test('count={false}：不写条数，平时整条不出；追加失败、更新失败、勾选时照常出来', async () => {
+  const app = await openFooter()
+  await app.waitFor('id:more-loaded')
+  await app.press('id:set-finish')
+  await app.press('id:set-uncounted')
+  await app.waitFor('id:more-load-more', { state: 'gone' })
+  for (const state of ['failed', 'update-failed']) {
+    await app.press(`id:set-${state}`)
+    await app.waitFor('id:more-load-more')
+    expect(app.shows('id:more-loaded')).toBe(false)
+    await app.press(`id:set-${state}`)
+    await app.waitFor('id:more-load-more', { state: 'gone' })
+  }
+})
+
 test('更新时间：刚更新过不写；正在更新、更新失败、超过 5 分钟才写，更新后收起', async () => {
   const app = await openFooter()
   await app.waitFor('id:more-loaded')

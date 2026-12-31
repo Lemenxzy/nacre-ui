@@ -70,11 +70,17 @@ export function SwitchInverse() {
   const hk = signal(true)
   const sg = signal(false)
   return (
-    <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>HK hotline</Text>
-      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="HK hotline online" />
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>SG hotline</Text>
-      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="SG hotline online" />
+    <View class="items-start">
+      <View class={`${TOUCH ? 'min-h-12' : 'min-h-9'} max-w-full px-3 py-1 rounded-lg bg-primary flex-row flex-wrap items-center gap-x-4 gap-y-1`}>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>HK hotline</Text>
+          <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="HK hotline online" />
+        </View>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>SG hotline</Text>
+          <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="SG hotline online" />
+        </View>
+      </View>
     </View>
   )
 }

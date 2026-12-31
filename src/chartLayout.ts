@@ -207,7 +207,7 @@ export type LabelWant = {
   /** 只试 prefer 里的位置（柱的数值只能在柱顶外） */
   strict?: boolean
 }
-export type PlacedLabel = LabelWant & Rect
+export type PlacedLabel = LabelWant & Rect & { backdrop?: boolean }
 
 const SIDES: LabelSide[] = ['top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'left', 'right']
 
@@ -215,8 +215,11 @@ const SIDES: LabelSide[] = ['top', 'bottom', 'top-left', 'top-right', 'bottom-le
  * 按优先级逐个放标签：不出绘图区、不压任何图形和已放的标签，几个位置都不行就不放。返回放下的
  * （做法同 ECharts labelLayout、Swift Charts overflowResolution）
  */
-export function placeLabels(wants: LabelWant[], obstacles: { rects: Rect[]; segments: Segment[] }, bounds: Rect): PlacedLabel[] {
+export function placeLabels(wants: LabelWant[], obstacles: { rects: Rect[]; segments: Segment[]; grid: number[]; references: number[] }, bounds: Rect): PlacedLabel[] {
   const placed: PlacedLabel[] = []
+  // 参考线两侧留 8，网格是一条高 1 的实线，上下各让 2。只有网格能用底色遮。
+  const refs = obstacles.references.map((y) => ({ top: Math.floor(y - 8), bottom: Math.ceil(y + 8) }))
+  const bands = [...refs, ...obstacles.grid.map((y) => ({ top: y - 2, bottom: y + 3 }))]
   for (const want of wants) {
     const w = chartTextWidth(want.text, want.muted ? 400 : 500)
     const h = CHART_LINE
@@ -234,13 +237,41 @@ export function placeLabels(wants: LabelWant[], obstacles: { rects: Rect[]; segm
       'bottom-left': { x: want.x - g / 2 - w, y: below },
     }
     const order = want.strict ? (want.prefer ?? ['top']) : [...(want.prefer ?? []), ...SIDES.filter((s) => !want.prefer?.includes(s))]
-    const fits = order.map((side) => ({ ...at[side], w, h })).find((r) => {
+    // 线上点的数值不挪到参考线的另一边：没达标的写到线上面，看着像达标了。柱的数值只写在柱外端，断口的说明没有数，不管这一条
+    const across = (r: Rect) => !want.strict && !want.muted && obstacles.references.some((y) => (want.y - y) * (r.y + r.h / 2 - y) < 0)
+    const fits = (r: Rect) => {
+      if (across(r)) return false
       if (r.x < bounds.x + GAP.edge || r.y < bounds.y || r.x + r.w > bounds.x + bounds.w - GAP.edge || r.y + r.h > bounds.y + bounds.h) return false
       if (obstacles.rects.some((o) => o !== want.own && overlap(r, o, 1))) return false
       if (obstacles.segments.some((s) => crosses(s, r, 2))) return false
       return !placed.some((p) => overlap(r, p, GAP.between))
-    })
-    if (fits) placed.push({ ...want, ...fits })
+    }
+    // 按原来的方向向外挪，最多再挪一行，以免把数值看成别的点的。垫底的位置留到所有方向都试过以后再用。
+    let best: PlacedLabel | undefined
+    for (const side of order) {
+      const { x, y } = at[side]
+      const dir = side.startsWith('top') ? -1 : side.startsWith('bottom') ? 1 : 0
+      const clear = (lines: typeof bands) => {
+        let next = y
+        for (;;) {
+          const line = lines.find((l) => next < l.bottom && next + h > l.top)
+          if (!line) return { x, y: next, w, h }
+          if (!dir) return
+          next = dir < 0 ? line.top - h : line.bottom
+          if (Math.abs(next - y) > h) return
+        }
+      }
+      const free = clear(bands)
+      if (free && fits(free)) {
+        best = { ...want, ...free }
+        break
+      }
+      if (!best) {
+        const backed = clear(refs)
+        if (backed && fits(backed)) best = { ...want, ...backed, backdrop: true }
+      }
+    }
+    if (best) placed.push(best)
   }
   return placed
 }

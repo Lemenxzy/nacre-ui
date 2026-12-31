@@ -1,8 +1,9 @@
 import { View } from 'nsh'
 import type { JSX } from 'nsh'
 import { uiText } from '../text'
-import { ChartNote, FadeIn } from './chartParts'
+import { ChartNote } from './chartParts'
 import { EmptyState } from './EmptyState'
+import { useLoadedFade } from './loadedFade'
 import { RetryRow } from './RetryRow'
 import { Skeleton } from './Skeleton'
 
@@ -33,9 +34,10 @@ const BARS = [38, 52, 46, 64, 58, 72, 66, 80, 70, 62, 74, 56]
 /** 图表的外框：加载、空、出错、未生成与图本身占同一块地方。包住任何一种图表都行 */
 export function ChartFrame(props: ChartFrameProps) {
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
+  const fade = useLoadedFade(() => props.state === 'loading', () => props.state === 'ready')
   return (
     <View testID={props.testID} class={props.class ?? 'flex-1'}>
-      <If when={props.state === 'ready'}>{() => <FadeIn class="flex-1">{props.children}</FadeIn>}</If>
+      <If when={props.state === 'ready'}>{() => <View class="flex-1" style={fade}>{props.children}</View>}</If>
       <If when={props.state === 'loading'}>
         {/* 按图的形状画淡柱，不是一块灰板 */}
         <View testID={id('loading')} class="flex-1 flex-row items-end gap-2 px-6 pb-5">

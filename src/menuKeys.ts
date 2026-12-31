@@ -1,5 +1,7 @@
 import { cleanup, keymap, untracked } from 'nsh'
 import type { ViewRef } from 'nsh'
+import { useSurfaceBind } from './Activity'
+import type { SurfaceScope } from './Activity'
 
 /**
  * 自绘菜单（GrowMenu、MenuContent）里方向键走的一行：按从上到下的顺序登记；`reachable` 为假的跳过（禁用、收起的子菜单里的行）。
@@ -41,9 +43,10 @@ const TYPEAHEAD_RESET = 500
  * Tab / Shift+Tab 收起菜单（WAI-ARIA 菜单：Tab 不在行间走，离开菜单；有收起行时先停在收起行），焦点由调用方交还触发器；
  * 不给 `onDismiss` 时 Tab 照常走（菜单嵌在别的面板里、由外层管关闭）。
  * `source` 可以是取值函数：同一套绑定随时改走另一组行（不另绑一套，免得两套同键的绑定比先后）。
- * 在组件渲染时调用：绑定随组件卸载移除。这里的绑定比页面上表格的 ↑↓ 新，菜单开着时这些键归菜单
+ * 在组件渲染时调用：绑定随组件卸载移除，所在的面一开始收起也解除。面自己绑的把 `surface` 传进来。
+ * 这里的绑定比页面上表格的 ↑↓ 新，菜单开着时这些键归菜单
  */
-export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: () => void): void {
+export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: () => void, surface?: SurfaceScope): void {
   // 传取值函数时，同一套按键随时改走另一组行（GrowMenu 侧边子菜单开着时，↑↓ 走子菜单的行）
   const current = () => (typeof source === 'function' ? source() : source)
   const reachable = () => {
@@ -91,7 +94,7 @@ export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: 
       if (untracked(stop.label).toLocaleLowerCase().startsWith(typed)) return focusAt(stop)
     }
   }
-  keymap.bind({
+  useSurfaceBind(surface)(() => keymap.bind({
     down: () => step((count, at) => (at + 1) % count),
     up: () => step((count, at) => (at <= 0 ? count - 1 : at - 1)),
     home: () => step(() => 0),
@@ -112,5 +115,5 @@ export function bindMenuKeys(source: MenuStops | (() => MenuStops), onDismiss?: 
         }
       : {}),
     ...Object.fromEntries(TYPEAHEAD_KEYS.map((key) => [key, () => typeahead(key)])),
-  })
+  }))
 }

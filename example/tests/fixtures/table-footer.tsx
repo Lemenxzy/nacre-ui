@@ -14,6 +14,7 @@ function Footer() {
   const updateFailed = signal(false)
   const updatedAt = signal(Date.now())
   const ran = signal('')
+  const count = signal(true)
   const english = signal(false)
   setUiLocale(() => (english() ? 'en' : 'zh-CN'))
   const states: Record<string, () => void> = {
@@ -25,6 +26,7 @@ function Footer() {
     'update-failed': () => updateFailed.update((on) => !on),
     fresh: () => updatedAt.set(Date.now()),
     english: () => english.set(true),
+    uncounted: () => count.set(false),
     empty: () => { rows.set([]); total.set(0); hasMore.set(false) },
   }
   const action = (key: string, label: string) => ({ key, label, run: () => ran.set(key) })
@@ -47,7 +49,7 @@ function Footer() {
               return key === 'disable' ? { ...action(key, label), confirm: { title: `禁用选中的 ${selected.length} 条？`, description: '禁用后不再展示，可以重新启用。' } } : action(key, label)
             }),
           }}
-          loadMore={{ hasMore: hasMore(), loading: loading(), failed: failed(), onLoadMore: () => {}, total: total(), updatedAt: updatedAt(), updating: updating(), updateFailed: updateFailed() }}
+          loadMore={{ count: count(), hasMore: hasMore(), loading: loading(), failed: failed(), onLoadMore: () => {}, total: total(), updatedAt: updatedAt(), updating: updating(), updateFailed: updateFailed() }}
         />
       </View>
       <View class="flex-1 min-h-0">

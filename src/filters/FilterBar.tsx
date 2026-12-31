@@ -3,14 +3,15 @@ import type { Accessor, InputRef, JSX, ViewRef } from 'nsh'
 import { PopupFocus, passFocusOut } from '../focusMemory'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
-import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import { uiText } from '../../text'
 import { FilterChip } from './FilterChip'
+import { InlineChipFit } from './menuFit'
 import { FilterCapsule, FilterPicker } from './FilterPicker'
 import { KeywordSearch } from './KeywordSearch'
 import type { FilterField, FilterValues } from './types'
-import { FOCUS_OUTLINE, POINTER } from '../motion'
+import { choiceHeight, controlHeight, controlHitSlop } from '../controlMetrics'
+import { Chevron, FOCUS_OUTLINE, POINTER } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { present, slot } from '../slot'
 import { TEXT_SIZE, TOUCH } from '../textSize'
@@ -61,11 +62,10 @@ export type FilterBarProps = {
 
 const isText = (f: FilterField) => (f.type === 'text' || f.type === 'int') && !f.render && !f.chip
 const expandedMemory = new Map<string, boolean>()
-const CHIP_GAP = 8
+const CHIP_GAP = TOUCH ? 12 : 8
 /** 折行的那一层四周给焦点环留的地方（p-1），外面用 -m-1 抵消、不占版面 */
 const RING_ROOM = 4
 const MIN_CHIP_ROOM = 176
-
 /**
  * 收起时可见的芯片：rank -1（有值）一定可见、放不下就换行，其余按 rank 从小到大占一行剩下的位置（同档按原顺序）；
  * 显示仍按原顺序。宽度没量全时先全放，量完再收
@@ -98,10 +98,12 @@ export function FilterBar(props: FilterBarProps) {
 function actions(props: FilterBarProps, eraser = true) {
   const tools = slot(() => props.tools)
   const trailing = slot(() => props.trailing)
+  // 平铺时图标钮的点击区四面都补到 44。紧凑档按钮宽 32，相邻两颗之间至少要留 12。
+  const together = TOUCH && eraser
   return (
     <>
-      <If when={!!props.onRefresh || present(tools()) || (eraser && !!props.onClear)}>
-        <View class="shrink-0 flex-row items-center">
+      <If when={!!props.onRefresh || present(tools()) || (eraser && !!props.onClear) || (together && present(trailing()))}>
+        <View class="shrink-0 flex-row items-center" style={together ? { columnGap: Math.max(8, 44 - controlHeight('sm')) } : undefined}>
           <If when={props.onRefresh}>
             <IconButton icon="refresh" testID="filter-refresh" label={uiText('ui.filter.refresh')} loading={(props.loading ?? props.refreshing) === true} onPress={() => props.onRefresh?.()} />
           </If>
@@ -109,9 +111,10 @@ function actions(props: FilterBarProps, eraser = true) {
           <If when={eraser && props.onClear}>
             <IconButton icon="eraser" testID="filter-clear-all" label={uiText('ui.common.reset')} onPress={() => props.onClear?.()} />
           </If>
+          {together && trailing() as JSX.Element}
         </View>
       </If>
-      <If when={present(trailing())}>
+      <If when={!together && present(trailing())}>
         <View class="shrink-0 flex-row items-center gap-1">{trailing() as JSX.Element}</View>
       </If>
     </>
@@ -260,7 +263,7 @@ function collapsedBar(props: FilterBarProps) {
                   <View class="shrink-0 max-w-full flex-row items-center gap-1.5" {...pass.own}>
                     {/* 条件之间读成「且」：同时满足（接口只有「且」） */}
                     <If when={index() > 0}>
-                      <Text class={`${TEXT_SIZE.small} text-text-tertiary`}>{uiText('ui.filter.and')}</Text>
+                      <Text class={`shrink-0 ${TEXT_SIZE.small} text-text-tertiary`}>{uiText('ui.filter.and')}</Text>
                     </If>
                     <FilterCapsule
                       field={field()}
@@ -301,7 +304,10 @@ function inlineBar(props: FilterBarProps) {
   const widths = signal<Record<string, number>>({})
   const flowWidth = signal(0)
   const headWidth = signal(0)
+  // 折叠成员只给「更多 N」留位。展开时量到的是「收起」，它只参与当前这一行的布局。
   const moreWidth = signal(72)
+  const collapseWidth = signal(0)
+  const toggleWidth = () => expanded() && collapseWidth() ? collapseWidth() : moreWidth()
   const textFields = computed(() => props.fields.filter(isText))
   const chipFields = computed(() => props.fields.filter((f) => !isText(f)))
   /** 有值的芯片一定可见：它们并排要的宽（不含「更多」）；宽度没量到时按 0 */
@@ -374,6 +380,38 @@ function inlineBar(props: FilterBarProps) {
   const shown = () => chipFields().filter((f) => firstRow().has(f.key))
   const hidden = () => chipFields().filter((f) => !firstRow().has(f.key))
   const canFold = () => hidden().length > 0
+  // 触屏工具固定在第一行右沿。只让第一行的末项留出工具宽，折行后日期等条件可以用整行。
+  const toolsWidth = signal(0)
+  const toolsHeight = signal(0)
+  // 每行至少留出一次完整的 44 点击区。默认芯片高 32、紧凑档 28，行距分别是 12、16。
+  const rowGap = () => Math.max(CHIP_GAP, 44 - choiceHeight('sm'))
+  // 同一行最靠近工具的可能是清除钮，它和工具的点击区也不能碰到一起。
+  const reserved = () => toolsWidth() ? toolsWidth() + rowGap() : 0
+  const side = () => Math.max(0, flowWidth() - reserved())
+  const visible = computed(() => expanded() ? [...shown(), ...hidden()] : shown())
+  const minimum = signal<Record<string, number>>({})
+  // 多个工具挤到连第一枚的短写也放不下，或只剩「更多」也放不下，条件从第二行起排。
+  const separate = () => {
+    if (!TOUCH || !toolsWidth() || !flowWidth()) return false
+    const first = visible()[0]
+    return side() < (first ? minimum()[first.key] ?? 0 : canFold() ? toggleWidth() : 0)
+  }
+  const available = (key: string) => !separate() && visible()[0]?.key === key ? side() : flowWidth()
+  // null 表示「更多」或「收起」。它和展开后出现的条件也占位置，漏算会让最后一项落在工具下面。
+  const lastBeside = computed(() => {
+    if (!TOUCH || !toolsWidth() || separate()) return undefined
+    const list = visible()
+    let left = side()
+    let last: string | null | undefined
+    for (const field of list) {
+      const width = widths()[field.key] ?? Infinity
+      if (width > left) return last ?? field.key
+      left -= width + CHIP_GAP
+      last = field.key
+    }
+    return canFold() && toggleWidth() <= left ? null : last
+  })
+  const offset = () => (choiceHeight('sm') - controlHeight('sm')) / 2
   const measure = (key: string, width: number) => {
     if (untracked(widths)[key] !== width) widths.update((map) => ({ ...map, [key]: width }))
   }
@@ -403,16 +441,24 @@ function inlineBar(props: FilterBarProps) {
     cleanup(() => faces.delete(key))
     return (
       <PopupFocus.Provider value={pass.popup}>
-        <View class="shrink-0" {...pass.own} onLayout={(e) => measure(field().key, e.bounds.size.width)}>
-          <FilterChip
-            field={field()}
-            value={props.values[field().key] ?? ''}
-            open={openKey() === field().key}
-            viewRef={(node) => faces.set(key, node)}
-            onOpenChange={(open) => openKey.set(open ? field().key : null)}
-            onChange={(value) => setValue(field().key, value)}
-            onRemove={() => setValue(field().key, undefined)}
-          />
+        <View class="shrink min-w-0" {...pass.own} onLayout={(e) => measure(field().key, e.bounds.size.width)}
+          style={{ maxWidth: TOUCH && available(key) ? available(key) : '100%', marginRight: lastBeside() === key ? reserved() : 0 }}>
+          <InlineChipFit.Provider value={{
+            room: () => available(key),
+            minimum: (width) => {
+              if (untracked(minimum)[key] !== width) minimum.update((map) => ({ ...map, [key]: width }))
+            },
+          }}>
+            <FilterChip
+              field={field()}
+              value={props.values[field().key] ?? ''}
+              open={openKey() === field().key}
+              viewRef={(node) => faces.set(key, node)}
+              onOpenChange={(open) => openKey.set(open ? field().key : null)}
+              onChange={(value) => setValue(field().key, value)}
+              onRemove={() => setValue(field().key, undefined)}
+            />
+          </InlineChipFit.Provider>
         </View>
       </PopupFocus.Provider>
     )
@@ -426,20 +472,22 @@ function inlineBar(props: FilterBarProps) {
       accessibilityLabel={moreA11y()}
       accessibilityState={{ expanded: expanded() }}
       onPress={toggleExpanded}
-      onLayout={(e) => moreWidth.set(e.bounds.size.width)}
+      onLayout={(e) => (expanded() ? collapseWidth : moreWidth).set(e.bounds.size.width)}
+      hitSlop={TOUCH ? controlHitSlop('sm') : undefined}
+      style={TOUCH ? { marginVertical: offset(), marginRight: lastBeside() === null ? reserved() : 0 } : undefined}
       class={`shrink-0 flex-row items-center gap-1 h-(--control-h-sm) px-(--field-px-sm) rounded-(--r-control-sm) ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${FOCUS_OUTLINE} ${POINTER}`}
     >
       <Text class={`${TEXT_SIZE.small} text-text-secondary tabular-nums`}>{moreLabel()}</Text>
       <Badge testID="filter-more-active" count={hiddenActive()} accessibilityLabel={uiText('ui.filter.more_active', [hiddenActive()])} />
       {/* 与芯片同一行、同一种箭头：芯片箭头 10（component-standard.md §2），可交互不用 text-tertiary */}
-      <Icon name={expanded() ? 'chevron-up' : 'chevron-down'} size={10} color="muted-foreground" />
+      <Chevron expanded={expanded()} rest="down" size={10} />
     </View>
   )
 
-  // 手机：第一行只放撑满的关键字框（字段切换 + 输入），芯片从第二行起折行，刷新 / 重置排在芯片行尾
+  // 手机：最上面一行只放撑满的关键字框（字段切换 + 输入），芯片从下一行起折行，刷新 / 重置在芯片第一行的右边
   // （320 宽英文里字段名 + 两个按钮会把输入挤到 0 宽，2026-11-27 手机评审）
   if (TOUCH) return (
-    <View testID="record-filter-bar" class="gap-2 px-3 py-2.5">
+    <View testID="record-filter-bar" class="px-3 py-2.5" style={{ rowGap: rowGap() }}>
       <View class="flex-row items-center">
         <View class="flex-1 min-w-0 flex-row items-center gap-2" onLayout={() => headWidth.set(0)}>
           {props.leading}
@@ -455,9 +503,9 @@ function inlineBar(props: FilterBarProps) {
           </If>
         </View>
       </View>
-      <View class="flex-row items-start gap-1">
+      <View class="flex-row items-start" style={{ paddingTop: separate() ? toolsHeight() + rowGap() : 0, minHeight: toolsHeight() }}>
         <View testID="filter-chips" onLayout={(e) => flowWidth.set(e.bounds.size.width - 2 * RING_ROOM)}
-          class="flex-1 min-w-0 flex-row flex-wrap items-center gap-2 p-1 -m-1">
+          class="flex-1 min-w-0 flex-row flex-wrap items-center p-1 -m-1" style={{ columnGap: CHIP_GAP, rowGap: rowGap() }}>
           <Each of={shown()} key={(field) => field.key}>
             {chip}
           </Each>
@@ -468,7 +516,11 @@ function inlineBar(props: FilterBarProps) {
           </If>
           <If when={canFold()}>{more()}</If>
         </View>
-        {actions(props)}
+        {/* 图标钮比芯片高，往上让一半，和第一行芯片同一条中线 */}
+        <View class="absolute top-0 right-0" style={{ marginTop: chipFields().length && !separate() ? offset() : 0 }}
+          onLayout={(e) => { toolsWidth.set(e.bounds.size.width); toolsHeight.set(e.bounds.size.height) }}>
+          {actions(props)}
+        </View>
       </View>
     </View>
   )

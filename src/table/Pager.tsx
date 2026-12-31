@@ -2,6 +2,7 @@ import { Text, View, effect, signal, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { formatCount } from '../format'
 import { textTooltip } from '../HelpTip'
+import { Digits } from '../Digits'
 import { IconButton } from '../IconButton'
 import { joinText, uiText } from '../../text'
 import { SelectMenu } from '../SelectMenu'
@@ -140,10 +141,18 @@ export function Pager(props: PagerProps) {
               class="flex-row items-center gap-0.5"
             >
               <IconButton testID={`${id()}-prev`} size={FOOTER_CONTROL} viewRef={(node) => { previous = node }} icon="chevron-left" label={uiText('ui.table.previous_page')} disabled={props.page <= 1} onPress={() => step(props.page - 1)} />
-              <Text testID={`${id()}-page`} accessibilityLabel={uiText('ui.table.page_index', [props.page])} accessibilityHint={minimal() ? updated() : undefined} tooltip={minimal() ? textTooltip(updated(), 'top') : undefined} accessibilityLiveRegion="polite" class={`min-w-10 px-1 text-center ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>
-                {/* 不知道总数（只有「还有下一页」）时没有分母，写「第 N 页」 */}
-                {pageText()}
-              </Text>
+              {/* 不知道总数（只有「还有下一页」）时没有分母，写「第 N 页」。翻页时只滚页码变了的那几位 */}
+              <View class="min-w-10 px-1 items-center">
+                <Digits
+                  testID={`${id()}-page`}
+                  value={pageText()}
+                  accessibilityLabel={uiText('ui.table.page_index', [props.page])}
+                  accessibilityHint={minimal() ? updated() : undefined}
+                  tooltip={minimal() ? textTooltip(updated(), 'top') : undefined}
+                  accessibilityLiveRegion="polite"
+                  textClass={`${TEXT_SIZE.small} text-muted-foreground`}
+                />
+              </View>
               <IconButton testID={`${id()}-next`} size={FOOTER_CONTROL} viewRef={(node) => { next = node }} icon="chevron-right" label={uiText('ui.table.next_page')} disabled={props.page >= totalPages()} onPress={() => step(props.page + 1)} />
             </View>
           </If>

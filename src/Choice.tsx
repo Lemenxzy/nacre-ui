@@ -4,7 +4,7 @@ import { Checkbox, Radio, RadioGroup as BaseRadioGroup, Slider as BaseSlider, Sw
 import { CheckMark } from './Checkbox'
 import { CHOICE_DOT, CHOICE_EDGE, CHOICE_RING_ON, CHOICE_ROW } from './choiceStates'
 import { FOCUS_HOST, FOCUS_OUTLINE, FOCUS_OUTLINE_INSET, FOCUS_OUTLINE_PART, FOCUS_OUTLINE_PART_INVERSE, POINTER, springEase } from './motion'
-import { TRANSITION } from './motionTokens'
+import { SCALE_FROM, TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { controlHeight, controlRadius, densityStep, themedGap, themedRadius } from './controlMetrics'
 import { usePressBlock } from './pressArea'
@@ -66,6 +66,9 @@ export function CheckRow(props: CheckRowProps) {
   )
 }
 
+/** 单选点从一半大小长出来；减少动态效果时直接换 */
+const DOT_FROM = `motion-safe:scale-[${SCALE_FROM.toggle}]`
+
 export type RadioMarkProps = {
   /** 选中：圈和中间的点换成主色 */
   checked: boolean
@@ -78,9 +81,8 @@ export function RadioMark(props: RadioMarkProps) {
       class={`${TOUCH ? 'w-5.5 h-5.5 border-[1.5px]' : 'w-4 h-4 border'} shrink-0 rounded-full items-center justify-center bg-background ${TRANSITION.color}`}
       classList={{ [CHOICE_RING_ON]: props.checked, [CHOICE_EDGE]: !props.checked }}
     >
-      <If when={props.checked}>
-        <View class={`${TOUCH ? 'w-2.5 h-2.5' : 'w-2 h-2'} rounded-full ${TRANSITION.color} ${CHOICE_DOT}`} />
-      </If>
+      {/* 点一直在，没选时缩到一半、透明：选中从中间长出来 180，换走时缩回去 100。首次挂载就选中的不播 */}
+      <View class={`${TOUCH ? 'w-2.5 h-2.5' : 'w-2 h-2'} rounded-full ${CHOICE_DOT} ${props.checked ? `opacity-100 scale-100 ${TRANSITION.mark}` : `opacity-0 ${DOT_FROM} ${TRANSITION.unmark}`}`} />
     </View>
   )
 }

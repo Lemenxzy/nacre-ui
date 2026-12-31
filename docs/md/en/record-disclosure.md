@@ -49,7 +49,7 @@ export function RecordDisclosureUsage() {
           title={call.title}
           meta={call.meta}
           summary={call.summary}
-          status={<Tag variant="dot" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
+          status={<Tag variant="status" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
           expanded={open() === call.id}
           onPress={() => open.set(open() === call.id ? null : call.id)}
         >
@@ -82,7 +82,7 @@ export function RecordDisclosurePending() {
         toggleTestID="record-pending-toggle"
         pendingTestID="record-pending-loader"
         title={['12-07 11:20', 'Inbound']}
-        status={<Tag variant="dot" tone="success" label="Connected" />}
+        status={<Tag variant="status" tone="success" label="Connected" />}
         loading={!ready()}
         expanded={expanded()}
         onPress={() => {

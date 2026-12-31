@@ -168,12 +168,14 @@
       "dos": [
         "每个视图 1–2 个主按钮",
         "危险操作写 tone=\"destructive\"，并二次确认",
-        "按钮文字写动作（「保存」「转派」）"
+        "按钮文字写动作（「保存」「转派」）",
+        "重试时清掉旧错误，重置 done"
       ],
       "donts": [
         "用 primary 做普通操作",
         "用 link 做页面内动作",
-        "同一行混用不同尺寸档"
+        "同一行混用不同尺寸档",
+        "同一件事已经弹了成功提示条，又用 done 打勾"
       ],
       "keyboard": [
         {
@@ -188,6 +190,7 @@
       "a11y": [
         "读屏名是按钮文字；只有图标时用 IconButton（label 必填）。",
         "loading 读作 busy，不读作禁用，键盘焦点留在按钮上；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。",
+        "转圈、打勾时，按钮文字和读屏名始终是「保存」。勾亮着时还能再按。",
         "禁用的按钮不进 Tab 序列。",
         "用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。"
       ]
@@ -196,12 +199,14 @@
       "dos": [
         "One or two primary buttons per view",
         "Write tone=\"destructive\" for dangerous actions, and confirm them",
-        "Name the action on the button (“Save”, “Reassign”)"
+        "Name the action on the button (“Save”, “Reassign”)",
+        "Clear the old error and reset done on retry"
       ],
       "donts": [
         "Use primary for ordinary actions",
         "Use link for in-page actions",
-        "Mix size steps in one row"
+        "Mix size steps in one row",
+        "Use done when a toast already reports success for the same action"
       ],
       "keyboard": [
         {
@@ -216,6 +221,7 @@
       "a11y": [
         "Screen readers read the button text; an icon-only button is an IconButton (label required).",
         "loading reads as busy, not disabled, and keyboard focus stays on the button; a disclosure button passes expanded, read as expanded / collapsed.",
+        "The label and accessible name stay “Save” throughout. The button can be pressed again while the check is visible.",
         "A disabled button is not in the Tab order.",
         "When a keyboard press turns the button itself off (Move up at the top, Save once saved), it keeps focus: it looks disabled, ignores presses and reads “Unavailable”. Tab goes on from it, and after that it is out of the Tab order. If the press removes the button, name in returnFocus what takes the focus."
       ]
@@ -298,7 +304,7 @@
       ],
       "a11y": [
         "读作 checkbox，读屏名是 label，勾选态读 checked / not checked；禁用读 disabled。",
-        "未选显示加号，选中显示勾。标记等宽，切换时相邻选项保持原位。"
+        "选中时加号缩小淡出，勾在原位放大淡入。取消时换回加号，相邻选项不动。"
       ]
     },
     "en": {
@@ -325,7 +331,7 @@
       ],
       "a11y": [
         "Reads as a checkbox named by label, reporting checked / not checked, and disabled when disabled.",
-        "A plus marks an available option and a checkmark marks a selection. Both icons have the same width so neighboring options stay in place."
+        "On selection the plus shrinks and fades as a check grows into place. Clearing the chip brings the plus back. Neighboring options stay put."
       ]
     }
   },
@@ -486,40 +492,54 @@
       "dos": [
         "先选语法（出现、变形、换内容、移动、反馈），再取配方",
         "颜色过渡用 TRANSITION.color；按下缩放（TRANSITION.press + PRESS）只给独立的命令按钮",
+        "分组标题和内容一起用 Disclosure，自排标题用 Collapse",
+        "换图标用 IconSwap，换计数用 Digits",
         "离场比进场快",
         "键盘高亮、焦点瞬时，不加过渡"
       ],
       "donts": [
         "在组件里写 duration-* / transitionDuration / 新弹簧（CI 的 ui-motion 拦）",
         "玻璃浮层上做内容模糊或逐项错峰",
-        "位置不变的换内容加位移或缩放",
-        "高频操作（打开下拉）用弹簧拖长时间",
+        "给原位换页签的内容加位移或缩放",
+        "用两个图标替换开合箭头",
+        "给整段数字重新播进场",
+        "用 If 提前卸掉正在合上的内容",
+        "高频操作（打开下拉、按住方向键连着走）用弹簧拖长时间",
         "字段、行、卡片、标签、弹浮层的触发器按下缩放（只变底色）"
       ],
       "a11y": [
-        "系统「减少动态效果」打开时：MOTION、popupMotion、presenceMotion 换成只淡 80ms 的一份，ContentSwap 直接撤掉旧的、淡入新的，animateLayout 不做，弹簧直接落位。",
+        "打开「减少动态效果」后，ContentSwap 直接换。animateLayout 不做过渡，弹簧直接落位。",
         "ContentSwap 离场期间旧内容不接指针，读屏上报 busy。",
-        "动效不改变读屏树：Chevron 所在的触发器自己写 accessibilityState.expanded。"
+        "减少动态效果时 IconSwap 只淡，Digits 直接换字，Collapse 的高度和 Chevron 的方向直接到位。",
+        "Collapse 收起后，里面的内容读不到、Tab 停不到，快捷键也不响应。",
+        "Digits 读整段新值。换图标的按钮用 pressed 表示开关，控制 Collapse 或 Chevron 的按钮用 expanded 表示开合。"
       ]
     },
     "en": {
       "dos": [
         "Pick the kind first (presence, morph, swap, move, feedback), then the recipe",
         "Color transitions use TRANSITION.color; press scaling (TRANSITION.press with PRESS) is only for standalone command buttons",
+        "Use Disclosure for a standard heading and body, Collapse for a custom heading",
+        "Use IconSwap for icons and Digits for counts",
         "Exits are faster than entrances",
         "Keyboard highlight and focus are instant"
       ],
       "donts": [
         "Write duration-* / transitionDuration / new springs in a component (CI’s ui-motion check stops it)",
         "Blur content or stagger items on glass popups",
-        "Move or scale content whose place does not change",
-        "Stretch high-frequency actions (opening a dropdown) with springs",
+        "Move or scale a panel when switching tabs",
+        "Swap two icons for a disclosure arrow",
+        "Replay the entrance for an entire number",
+        "Unmount content with If while Collapse is closing",
+        "Stretch high-frequency actions (opening a dropdown, holding an arrow key) with springs",
         "Scale fields, rows, cards, tags or popup triggers on press (change their fill only)"
       ],
       "a11y": [
-        "With Reduce Motion: MOTION, popupMotion and presenceMotion switch to an 80ms fade, ContentSwap drops the old content at once and fades the new in, animateLayout does nothing and springs land directly.",
+        "With Reduce Motion, ContentSwap removes the old content immediately and fades the new content in over 80ms. Layout changes and springs take effect immediately.",
         "While ContentSwap’s old content leaves it takes no pointer, and reads as busy.",
-        "Motion does not change the accessibility tree: the trigger around a Chevron sets accessibilityState.expanded itself."
+        "With Reduce Motion, IconSwap only fades. Digits updates immediately, as do the height of Collapse and the direction of Chevron.",
+        "Once Collapse closes, its content is out of the Tab order and hidden from screen readers, and its shortcuts stop responding.",
+        "Screen readers read the full new value of Digits. Use pressed on an icon toggle and expanded on the button controlling Collapse or Chevron."
       ]
     }
   },
@@ -1263,7 +1283,8 @@
       "donts": [
         "只看一张图也自己拼 Overlay（同样用它，items 给一项）",
         "在 actions 里放删除这类破坏性操作（查看器不做二次确认）",
-        "桌面在顶栏外再叠自己的关闭钮"
+        "桌面在顶栏外再叠自己的关闭钮",
+        "翻页时跟着图改窗口大小（按钮会从指针下面跑开）"
       ],
       "keyboard": [
         {
@@ -1280,7 +1301,11 @@
         },
         {
           "keys": "⌘= / ⌘- / ⌘0",
-          "action": "放大 / 缩小 / 适合窗口（图片）"
+          "action": "放大一档 / 缩小一档 / 实际大小（图片）。100% 是一个图片像素占一个点"
+        },
+        {
+          "keys": "⌘9",
+          "action": "适合窗口（图片）"
         },
         {
           "keys": "Tab",
@@ -1291,16 +1316,24 @@
           "action": "关闭，焦点回到触发它的图；焦点在某个按钮上时，空格按的是那个按钮"
         },
         {
-          "keys": "鼠标拖动",
-          "action": "放大后平移图片（桌面）；点图片以外的空白关闭"
+          "keys": "双击",
+          "action": "在适合窗口和实际大小之间换（图片），以指针为中心"
+        },
+        {
+          "keys": "捏合 / ⌘ 加滚动",
+          "action": "以指针为中心缩放（图片）；鼠标滚轮不用按 ⌘"
+        },
+        {
+          "keys": "拖动 / 双指滑动",
+          "action": "放大后平移图片（桌面）；点面板以外的遮罩关闭"
         }
       ],
       "a11y": [
         "查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。",
-        "打开时键盘焦点落在关闭钮上；翻到头、重试成功这类按钮消失的时候，焦点交给旁边还在的按钮。",
-        "中间的百分比按钮读作「100%，适合窗口」；加载失败的原因和「重试」都能读到。",
+        "打开时键盘焦点落在关闭钮上；翻到头时那一侧的切换钮变灰、不消失；重试成功这类按钮消失的时候，焦点交给旁边还在的按钮。",
+        "中间的百分比按钮读出倍数和按下去的结果，如「100%，适合窗口」；加载失败的原因和「重试」都能读到。",
         "桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。",
-        "底色固定，不透出后面的页面：桌面整块是跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
+        "底色固定，不透出后面的页面：桌面面板跟随浅深色，后面是遮罩；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。"
       ]
     },
     "en": {
@@ -1312,7 +1345,8 @@
       "donts": [
         "Build your own Overlay for a single image (use it with one item)",
         "Put destructive actions such as delete in actions (the viewer does not confirm)",
-        "Add another close button beside the top bar on desktop"
+        "Add another close button beside the top bar on desktop",
+        "Resize the window to each image while paging (the buttons move away from the pointer)"
       ],
       "keyboard": [
         {
@@ -1329,7 +1363,11 @@
         },
         {
           "keys": "⌘= / ⌘- / ⌘0",
-          "action": "Zoom in / out / fit to window (images)"
+          "action": "Zoom in one step / out one step / actual size (images). 100% is one image pixel per point"
+        },
+        {
+          "keys": "⌘9",
+          "action": "Fit to window (images)"
         },
         {
           "keys": "Tab",
@@ -1340,16 +1378,24 @@
           "action": "Close and return focus to the image that opened it; when a button has focus, Space presses that button"
         },
         {
-          "keys": "鼠标拖动",
-          "action": "Pan a zoomed image (desktop); click the empty area around the image to close"
+          "keys": "双击",
+          "action": "Switch between fit to window and actual size (images), around the pointer"
+        },
+        {
+          "keys": "捏合 / ⌘ 加滚动",
+          "action": "Zoom around the pointer (images); a mouse wheel needs no ⌘"
+        },
+        {
+          "keys": "拖动 / 双指滑动",
+          "action": "Pan a zoomed image (desktop); click the overlay outside the panel to close"
         }
       ],
       "a11y": [
         "The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.",
-        "Focus starts on the close button; when a focused button goes away (the last item, a retry that worked), focus moves to one that is still there.",
-        "The percentage button reads “100%, Fit to window”; the reason an item can’t be opened and its Retry button are both readable.",
+        "Focus starts on the close button; at either end the side button is disabled and stays in place; when a focused button goes away (a retry that worked), focus moves to one that is still there.",
+        "The percentage button reads the zoom and what pressing it does, such as “100%, Fit to window”; the reason an item can’t be opened and its Retry button are both readable.",
         "On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.",
-        "The backdrop is fixed and never shows the page behind it: on desktop it is all background, following light and dark; phones use media-backdrop (black in both) with media-foreground text on it."
+        "The backdrop is fixed and never shows the page behind it: on desktop the panel follows light and dark with an overlay behind it; phones use media-backdrop (black in both) with media-foreground text on it."
       ]
     }
   },
@@ -1545,7 +1591,7 @@
       "donts": [
         "只有一个选项（用勾选）",
         "直接引 nsh/base 的 RadioGroup",
-        "超过 5 项（用选择框）"
+        "超过 5 项（用选择框；看颜色选的卡和色点除外）"
       ],
       "keyboard": [
         {
@@ -1575,7 +1621,7 @@
       "donts": [
         "Offer a single option (use a checkbox)",
         "Import RadioGroup from nsh/base directly",
-        "Use more than 5 options (use a select)"
+        "Use more than 5 options (use a select), except for cards and swatches picked by color"
       ],
       "keyboard": [
         {
@@ -1768,8 +1814,7 @@
   "tag": {
     "zh-CN": {
       "dos": [
-        "状态用 dot，等级与警示用 text，整块区分用 soft，分类用 soft + neutral",
-        "一个标签只用一个通道",
+        "状态用 status，等级与警示用 level，分类用 category",
         "可选标签选中时打勾",
         "同一列的状态用同一种长相和尺寸"
       ],
@@ -1789,7 +1834,7 @@
         }
       ],
       "a11y": [
-        "dot 不传 tone 则只显示文字。不是坐席在线标识。",
+        "status 不传 tone 是中性灰。不是坐席在线标识。",
         "只有可点的标签是 button，读屏名是 label；静态标签只是文字。",
         "可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认是「移除」加标签上的字（removeLabel 可改）。",
         "selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。"
@@ -1797,8 +1842,7 @@
     },
     "en": {
       "dos": [
-        "Use dot for status, text for levels and warnings, soft to tell blocks apart, soft + neutral for categories",
-        "Use one channel per tag",
+        "Use status for states, level for levels and warnings, category for categories",
         "Show a checkmark on selected tags",
         "Give statuses in one column the same look and size"
       ],
@@ -1818,7 +1862,7 @@
         }
       ],
       "a11y": [
-        "Without a tone, dot renders text alone. Agent presence is a different status.",
+        "Without a tone, status is neutral gray. Agent presence is a different status.",
         "Only pressable tags are buttons, with label as the accessible name; static tags are just text.",
         "A selectable / removable tag is not a single button: the text part is a button, and the remove button is a separate button beside it, named “Remove” plus the tag’s text by default (change it with removeLabel).",
         "selected announces the selected state and expanded the expanded state; selection adds a checkmark instead of relying on color alone."
@@ -1975,7 +2019,8 @@
         "放在 plane 上",
         "环比的好坏由指标方向决定（tone），行情类的涨跌用 market",
         "一行的卡用同样的结构（都有或都没有副指标）",
-        "空值写 EMPTY_VALUE 并给 muted，0 照常写"
+        "空值写 EMPTY_VALUE 并给 muted，0 照常写",
+        "常常放不下的数写成缩写，全数给 fullValue"
       ],
       "donts": [
         "在白底上直接放",
@@ -1992,7 +2037,7 @@
         }
       ],
       "a11y": [
-        "读屏名是「标题 数值」，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。",
+        "读屏名是「标题 数值」，值写成缩写时念 fullValue 的全数，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。",
         "环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。"
       ]
     },
@@ -2001,7 +2046,8 @@
         "Place it on plane",
         "Let the metric’s direction decide whether a change is good (tone); use market for price moves",
         "Give cards in a row the same structure (all with or all without secondary metrics)",
-        "Write empty values as EMPTY_VALUE with muted; write zero as usual"
+        "Write empty values as EMPTY_VALUE with muted; write zero as usual",
+        "Abbreviate numbers that often do not fit, and pass the full number as fullValue"
       ],
       "donts": [
         "Place it directly on a white background",
@@ -2018,7 +2064,7 @@
         }
       ],
       "a11y": [
-        "The accessible name is “title value”, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.",
+        "The accessible name is “title value”, with the full number from fullValue when the value is abbreviated, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.",
         "Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”)."
       ]
     }
@@ -2058,7 +2104,7 @@
   "column-chart": {
     "zh-CN": {
       "dos": [
-        "图上方放一行固定高度的读数，说出最值得看的一格",
+        "读数行保持固定高度，桌面放在图上方，手机放在图下方",
         "只有一格要强调时用 current（这个小时、今天）",
         "一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图",
         "比例和数值由调用方算好、格式化好",
@@ -2076,7 +2122,7 @@
     },
     "en": {
       "dos": [
-        "Put a fixed-height readout above the chart naming the slot worth reading",
+        "Keep a fixed-height readout above the chart on desktop and below it on touch screens",
         "Use current for the one column to emphasize (this hour, today)",
         "One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot",
         "Compute and format ratios and values in the caller",
@@ -2096,7 +2142,7 @@
   "line-chart": {
     "zh-CN": {
       "dos": [
-        "图上方放一行固定高度的读数，说出最值得看的一格",
+        "读数行保持固定高度，桌面放在图上方，手机放在图下方",
         "一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图",
         "比例和数值由调用方算好、格式化好",
         "describe 和读数行从画图的同一份数据取，没有数的格说「还没有数据」"
@@ -2113,7 +2159,7 @@
     },
     "en": {
       "dos": [
-        "Put a fixed-height readout above the chart naming the slot worth reading",
+        "Keep a fixed-height readout above the chart on desktop and below it on touch screens",
         "One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot",
         "Compute and format ratios and values in the caller",
         "Take describe and the readout from the same data that is drawn, and say “no data yet” for an empty slot"
@@ -2983,13 +3029,14 @@
     "zh-CN": {
       "dos": [
         "默认展开最常用的一组",
-        "展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐",
+        "优先把内容写进 Disclosure，分开写时把 expanded 同时传给 DisclosureContent 的 open",
         "记录行一次只展开一条",
         "同一处的几块折叠标题用同一个 variant、size 和箭头位置",
         "分组标题上的操作（清空、新建）放 actions"
       ],
       "donts": [
         "把唯一的内容收起来",
+        "用外层 gap-* 隔开标题和 DisclosureContent，或用 If 提前卸掉正在合上的内容",
         "用 Disclosure 做导航（用侧栏或 Tab）",
         "在 DisclosureRow 里放按钮（展开后的详情里放）",
         "把按钮、分段控件塞进 suffix / trailing（会嵌在展开按钮里）"
@@ -3005,7 +3052,7 @@
         }
       ],
       "a11y": [
-        "role 是 button，展开态读作 expanded / collapsed。",
+        "role 是 button，展开态读作 expanded / collapsed。收起后读屏和 Tab 都跳过里面的控件。",
         "Disclosure 的读屏名默认是标题；DisclosureRow 不给 accessibilityLabel 时读行内文字，行里内容多时给一个简短的读屏名。",
         "禁用项不进 Tab 序列，40% 透明。",
         "leading、suffix、trailing 在展开按钮里，读屏只念读屏名（count 会自动带进读屏名，自己写在 suffix / trailing 的条数不会）；里面有要单独读的状态（工具失败），把它写进 accessibilityLabel。",
@@ -3016,13 +3063,14 @@
     "en": {
       "dos": [
         "Expand the most-used group by default",
-        "Put expanded content in DisclosureContent with the heading's variant / chevron / leading width so it aligns with the heading text",
+        "Put the content inside Disclosure whenever possible. For a separate body, pass expanded to DisclosureContent.open",
         "Expand only one record row at a time",
         "Give the collapsible headings in one place the same variant, size and chevron position",
         "Put actions on a group heading (Clear, New) in actions"
       ],
       "donts": [
         "Collapse the only content there is",
+        "Space DisclosureContent with a parent gap-* or remove it with If before it finishes closing",
         "Use Disclosure for navigation (use the sidebar or tabs)",
         "Put buttons in a DisclosureRow (put them in the expanded details)",
         "Put buttons or segmented controls in suffix / trailing (they end up inside the toggle button)"
@@ -3038,7 +3086,7 @@
         }
       ],
       "a11y": [
-        "The role is button, and the state reads as expanded / collapsed.",
+        "The role is button, and the state reads as expanded / collapsed. Screen readers and Tab skip controls inside a closed section.",
         "Disclosure’s screen reader name defaults to its heading; without accessibilityLabel, DisclosureRow reads the text in the row, so give a short screen reader name when the row holds a lot.",
         "Disabled items are not in the Tab order, and are 40% transparent.",
         "leading, suffix and trailing sit inside the toggle button, and screen readers read only its name (count is added to the name automatically; a count written in suffix or trailing is not); put a state that must be read (a failed tool) into accessibilityLabel.",
@@ -3791,7 +3839,7 @@
         "一列可选的行用 surface=\"menu\"，表单、日历、面板用 card",
         "带标题栏或自带内缩的内容加 flush",
         "手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）",
-        "触发器写成函数，把 ref 交给 viewRef",
+        "触发器写成函数，把 open() 交给 expanded",
         "内容比浮层高时放定高的 ScrollArea"
       ],
       "donts": [
@@ -3819,7 +3867,8 @@
       "a11y": [
         "触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。",
         "card 面读作对话框，名字取 accessibilityLabel，不给时用触发器的名字；触发器的名字说不清里面是什么时（「更多」）自己写一句。",
-        "关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。",
+        "关闭后焦点回到触发器（returnFocus，默认开）。点外面关闭的，点的是输入框就归它，点的是空白处照样回触发器；触发器已经滚出画面就不回，页面停在原处。分得出这两种，窗口的根要包一层 <OverlayScope main>；没包的，点空白处关闭以后焦点不一定回得去。",
+        "macOS 上点页面里直接用的 nsh Input 来关闭浮层，要再点它一下才打得进字，等 NSH 升级后就好。页面上的输入框用 TextField、SearchField 没有这个问题。",
         "FloatingLayer 打开时不动焦点。按 Tab 走进去以后收起，焦点回到锚点的那个视图；锚点是选区、或者停靠在窗口边缘时，用 returnFocus 说回到哪里。"
       ]
     },
@@ -3828,7 +3877,7 @@
         "Use surface=\"menu\" for a list of choosable rows, card for forms, calendars and panels",
         "Add flush when the content has a header or its own inset",
         "On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)",
-        "Write the trigger as a function and pass ref to viewRef",
+        "Write the trigger as a function and pass open() to expanded",
         "Put a fixed-height ScrollArea inside when the content can be taller than the popover"
       ],
       "donts": [
@@ -3856,7 +3905,8 @@
       "a11y": [
         "The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.",
         "A card reads as a dialog named by accessibilityLabel, or by the trigger’s name when it is omitted; write one when the trigger’s name does not say what is inside (“More”).",
-        "Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.",
+        "Focus returns to the trigger on close (returnFocus, on by default). After a press outside it goes to the field that was pressed, or back to the trigger when the press landed on an empty spot. A trigger that has been scrolled out of sight does not get it back, so the page stays where it is. Telling the two apart needs <OverlayScope main> around the window root; without it, focus does not always get back to the trigger after a press on an empty spot.",
+        "On macOS, a page that uses the nsh Input directly needs a second click on it before it takes typing, if the first click closed a popover. This ends with a later NSH release. TextField and SearchField do not have this problem.",
         "FloatingLayer leaves the focus alone when it opens. If Tab has moved into it by the time it closes, focus goes back to the anchor view; for a selection or a docked position, say where with returnFocus."
       ]
     }

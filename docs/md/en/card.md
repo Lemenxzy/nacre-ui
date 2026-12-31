@@ -419,7 +419,7 @@ export function CardPressStates() {
 
 ## Related
 
-- 表面与层级 (surface)
+- Surfaces and elevation (surface)
 - StatCard (stat-card)
 - List (list)
 - Popover (popover)

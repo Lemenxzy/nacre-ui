@@ -5,7 +5,7 @@ import { FieldDetails, fieldInvalid } from './Field'
 import { fullText } from './fullText'
 import { Icon } from './Icon'
 import { ToneDot } from './Tag'
-import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVALID, POINTER } from './motion'
+import { Chevron, FOCUS_OUTLINE, FOCUS_OUTLINE_INVALID, POINTER } from './motion'
 import { RaisedEdge } from './RaisedEdge'
 import { pressedShadow, RAISED_CLASS, RAISED_HOVER_CLASS, raisedShadow, SELECT_PLACEHOLDER } from './surface'
 import { TRANSITION } from './motionTokens'
@@ -73,7 +73,7 @@ export type SelectTriggerProps = {
   viewRef?: (node: ViewRef) => void
 }
 
-// 右侧比左侧少 2：箭头图标的 12 框里自带约 2 的空白，这样文字到左缘 = 箭头笔画到右缘（rubric 测量方法 14）
+// 右侧比左侧少 3：箭头图标的 12 框里自带约 3 的空白，这样文字到左缘 = 箭头笔画到右缘（rubric 测量方法 14）
 /** 高、左侧内边距、圆角由结构 token 决定（ADR 0015）；右侧给 chevron 的内边距是固定档 */
 /** 凸起触发器的 1pt 边跟各档圆角（同 SIZE / TOUCH_SIZE 里的 rounded） */
 const EDGE_RADIUS = {
@@ -90,17 +90,13 @@ const TOUCH_SIZE = {
   lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-3 rounded-(--r-control-lg)',
 }
 
-// 右内边距 15：12 的箭头中线离右沿 21，正对展开后选项行尾勾的中线（浮层边 1 + 行区内缩 4 + 行内边距 8 + 半个勾位 8）。
+// 右内边距 10：箭头看得见的边离右沿约 13，和左边的留白一样；12 的箭头中线离右沿 16，不和选项行尾勾的中线（离浮层右沿 21）对齐。
 // 左内边距 field-px（四档都是 13，不随密度变，style.ts）= 菜单文字离浮层左沿（边 1 + 行区内缩 4 + 行内边距 8）
 const SIZE = {
-  // scale-allow: 箭头与行尾勾对齐的右内边距
-  xs: 'h-(--control-h-xs) pl-(--field-px-xs) pr-[15px] rounded-(--r-control-xs)',
-  // scale-allow: 箭头与行尾勾对齐的右内边距
-  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-[15px] rounded-(--r-control-sm)',
-  // scale-allow: 箭头与行尾勾对齐的右内边距
-  md: 'h-(--control-h-md) pl-(--field-px-md) pr-[15px] rounded-(--r-control-md)',
-  // scale-allow: 箭头与行尾勾对齐的右内边距
-  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-[15px] rounded-(--r-control-lg)',
+  xs: 'h-(--control-h-xs) pl-(--field-px-xs) pr-2.5 rounded-(--r-control-xs)',
+  sm: 'h-(--control-h-sm) pl-(--field-px-sm) pr-2.5 rounded-(--r-control-sm)',
+  md: 'h-(--control-h-md) pl-(--field-px-md) pr-2.5 rounded-(--r-control-md)',
+  lg: 'h-(--control-h-lg) pl-(--field-px-lg) pr-2.5 rounded-(--r-control-lg)',
 }
 
 /** 下拉选择的触发器：放进 `SelectMenu` / `Popover` 的 `trigger`，全应用的选择框只有这三种长相 */
@@ -142,7 +138,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
   const shown = () => props.value || props.placeholder || ''
   const full = fullText(shown)
   // 从几项里挑一个的画上下双箭头，和「导出 ▾」这类命令下拉分得开；点开是面板的画单箭头（组件标准 9.6）
-  const arrow = () => (!TOUCH && props.opens !== 'panel' ? 'chevrons-up-down' : open() ? 'chevron-up' : 'chevron-down')
+  const arrowColor = () => open() ? 'foreground' : 'muted-foreground'
   // filled 的灰底、ghost 悬停和按下的底上，最淡一档不到 4.5:1，占位直接用深一档
   const placeholderColor = () => (look() === 'field' ? SELECT_PLACEHOLDER : 'text-muted-foreground')
   const tone = () => (props.value ? anchor?.tone?.() : undefined)
@@ -223,7 +219,9 @@ export function SelectTrigger(props: SelectTriggerProps) {
         </Text>
       </View>
       <If when={trailing() === undefined}>
-        <Icon name={arrow()} size={TOUCH ? 16 : 12} color={open() ? 'foreground' : 'muted-foreground'} />
+        <If when={TOUCH || props.opens === 'panel'} else={<Icon name="chevrons-up-down" size={12} color={arrowColor()} />}>
+          <Chevron rest="down" expanded={open()} size={TOUCH ? 16 : 12} color={arrowColor()} />
+        </If>
       </If>
       {trailing() as JSX.Element}
       {/* 凸起的 1pt 边和出错的红边都叠在里面画（不撑大控件）；不用 box-shadow 的环（组件标准第 1 条） */}

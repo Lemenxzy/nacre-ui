@@ -1,6 +1,6 @@
 import { Text, View, signal, untracked } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { Avatar, Button, CheckMark, ChoiceList, createRowReorder, Field, Icon, IconBadge, IconButton, joinText, ListActionRow, ListBox, ListPreview, ListRow, LoadMore, openContextMenu, ReorderArea, ReorderHandle, SectionList, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, TouchSheet } from 'nacre-ui'
+import { Avatar, Button, CheckMark, ChoiceList, createRowReorder, Field, Icon, IconBadge, IconButton, joinText, ListActionRow, ListBox, ListPreview, ListRow, LoadMore, openContextMenu, ReorderArea, ReorderHandle, ReorderRow, SectionList, Swap, Tag, TEXT_SIZE, TOUCH, TouchAction, TouchGroup, TouchRow, TouchSheet } from 'nacre-ui'
 import type { ListRowProps, SectionListHandle } from 'nacre-ui'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
@@ -205,11 +205,11 @@ export function ListPreviewInbox() {
             <ListPreview
               testID={`preview-body-${ticket.id}`}
               title={ticket.customer}
-              marks={ticket.major ? <Tag size="md" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} /> : undefined}
+              marks={ticket.major ? <Tag variant="level" size="md" tone="destructive" label={tx('重大', 'Major', '重大', '重大')} /> : undefined}
               time={ticket.time}
               timeTooltip={ticket.full}
               subject={ticket.subject}
-              status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+              status={<Tag variant="status" tone={ticket.status.tone} label={ticket.status.label} />}
               excerpt={ticket.excerpt}
               details={[ticket.details]}
               keyword={keyword}
@@ -699,19 +699,21 @@ export function ListReorder() {
         <ListBox>
           <Each of={queues()} key={(queue) => queue.id}>
             {(queue, index) => (
-              <ListRow
-                title={queue().name}
-                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
-                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
-                revealActions="always"
-                actions={
-                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
-                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
-                    <IconButton icon="chevron-up" size="xs" label={`${tx('上移', 'Move up', '上へ移動', '上移')} ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
-                    <IconButton icon="chevron-down" size="xs" label={`${tx('下移', 'Move down', '下へ移動', '下移')} ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
-                  </View>
-                }
-              />
+              <ReorderRow reorder={reorder} index={index()}>
+                <ListRow
+                  title={queue().name}
+                  handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                  // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                  revealActions="always"
+                  actions={
+                    // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                    <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                      <IconButton icon="chevron-up" size="xs" label={`${tx('上移', 'Move up', '上へ移動', '上移')} ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                      <IconButton icon="chevron-down" size="xs" label={`${tx('下移', 'Move down', '下へ移動', '下移')} ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                    </View>
+                  }
+                />
+              </ReorderRow>
             )}
           </Each>
         </ListBox>

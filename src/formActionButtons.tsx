@@ -2,6 +2,7 @@ import type { JSX } from 'nsh'
 import { Button } from './Button'
 import type { ButtonProps } from './Button'
 import type { FormActionsProps } from './FormActions'
+import { TOUCH } from './textSize'
 import { uiText } from '../text'
 
 // FormActions 桌面与手机共用的两颗按钮（库内部用，不对外导出）
@@ -9,13 +10,13 @@ import { uiText } from '../text'
 /** 进行中：busy 是 loading 的旧名 */
 const working = (props: FormActionsProps) => (props.loading ?? props.busy) === true
 
-/** 取消：一律 secondary。提交中照常能点，等不到结果时退得出来；只看调用方说不说不可点 */
+/** 取消：桌面是白底描边（outline），手机是灰底（secondary）。提交中照常能点，等不到结果时退得出来；只看调用方说不说不可点 */
 export function cancelButton(props: FormActionsProps, size: () => 'sm' | 'md'): JSX.Element {
   return (
     <Button
       testID={props.cancelTestID}
       size={size()}
-      variant="secondary"
+      variant={TOUCH ? 'secondary' : 'outline'}
       disabled={props.cancelDisabled === true}
       onPress={() => props.onCancel?.()}
     >
@@ -34,6 +35,7 @@ export function submitButton(props: FormActionsProps, size: () => 'sm' | 'md'): 
   const button = {
     get testID() { return props.submitTestID },
     get size() { return size() },
+    get tooltip() { return props.submitTooltip },
     get variant() { return danger() || quiet() ? 'secondary' : 'primary' },
     get tone() { return danger() ? 'destructive' : undefined },
     get disabled() { return props.submitDisabled === true },

@@ -17,10 +17,10 @@ import { CallPanelHeader } from 'nacre-ui/call'
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
-import { Button, IconButton, TEXT_SIZE, TextField } from 'nacre-ui'
+import { Button, IconButton, TEXT_SIZE, TOUCH, TextField } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 
-const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+const Panel = (props: { children: JSX.Element }) => <View class={`${TOUCH ? 'w-full' : 'w-64'} rounded-xl border border-border bg-popover overflow-hidden`}>{props.children}</View>
 
 const Caller = () => (
   <View class="px-4 py-3 gap-0.5">
@@ -72,10 +72,10 @@ export function CallPanelHeaderExample() {
 ```tsx
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
-import { IconButton, TEXT_SIZE } from 'nacre-ui'
+import { IconButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { CallPanelHeader } from 'nacre-ui/call'
 
-const Panel = (props: { children: JSX.Element }) => <View class="w-64 rounded-xl border border-border bg-popover overflow-hidden">{props.children}</View>
+const Panel = (props: { children: JSX.Element }) => <View class={`${TOUCH ? 'w-full' : 'w-64'} rounded-xl border border-border bg-popover overflow-hidden`}>{props.children}</View>
 
 const Caller = () => (
   <View class="px-4 py-3 gap-0.5">
@@ -624,6 +624,138 @@ nsh test packages/ui/example/tests/<key>.test.tsx
 > 每个版本改了什么，升级时要改哪里。
 
 版本号写在 `nsh.json`，每个版本在仓库里有同名 tag（如 `v0.3.0`）。NSH 按版本号缓存模块，升级组件库时以 tag 为准。0.x 期间，stable API 的破坏性变更进入次版本；experimental 与 internal 的导出随时可能变，见导出清单 `exports.json`。
+
+## 0.5.33（2026-12-31）
+
+拖动表头调整列宽时，应用可以逐步收到新宽度。按钮、数字和折叠面板会随状态变化显示过渡。危险操作改用独立配色。
+
+从 0.5.27 升级时，也请核对 0.5.28 中的排序把手、桌面看图、状态标签宽度和 `ConfirmPopover` 的触发器布局。表格调宽回调和操作列的留位方式以本版为准。1 倍屏没核。
+
+### 新增
+
+- 新增三个实验性导出。`Collapse` 按 `open` 展开或收起内容。`Digits` 接收排好格式的字符串，只滚动变化的数字。`IconSwap` 在同一位置交替显示图标。
+- `Button.done` 可以传成功状态或成功次数。每次开始前设为 `false`，成功后设为 `true`，或在每次成功时把次数加一。`loading` 结束后显示对勾并播报「完成」，1.5 秒后恢复，按钮的读屏名不变。
+- `StatCard` 新增 `fullValue`：值写成缩写（「1.23 亿」「12.3M」）时的全数。悬停看它，读屏念它。
+- `Sparkline` 新增 `color`：折线、填色和圆点都用它，优先于 `series` 和 `tone`。这条线代表的渠道在同一页别的图里有自己的颜色时用。
+- 手机上 `ColumnChart`、`LineChart`、`ComboChart`、`Sparkline` 能逐格读数：点一下停在那一格，横拖跟着手指走，松手停在最后一格；再点同一格或图外收起。竖着滑照常滚动页面。`ColumnChart` 和 `LineChart` 给了 `onActiveChange` 的，和桌面指着时一样报是哪一格，读数由页面写，放在图下方；没给的，在横轴的位置写 `describe`。以前手机上只看得到 `ComboChart` 默认的那一格。
+
+### 调整
+
+- `EmptyState` 的插画现在也会在触屏设备上显示。整页空态使用随主题色变化的 192 × 112 插画，表格等小区域使用 128 × 75 灰色插画。自绘插画可传 `illustrationAsArt` 沿用整页布局。
+- `Avatar.placeholder` 可指定默认头像。未提供头像地址或图片加载失败时，显示这张图。
+- 按钮在原图标、加载和完成状态之间过渡。徽标和分页数字按位变化，指标卡涨跌箭头在原位切换。折叠内容和箭头一起开合，日历翻月时日期行滑入。开启「减少动态效果」时，数字、折叠高度和月份直接到位，图标只短暂淡入淡出。
+- `QueryTable` 的 `onColumnResize` 在拖动中逐步通知。应用每步传回新列宽时，在 NSH 0.11 上也能连续拖动，松手时不会重复通知。
+- `RowActionsCell` 的 `moreSlot`：这一行没有「…」时留出它的位置。`QueryTable` 在宽度足够时自动留位。窄表优先显示正文，带菜单的行保留所有操作。
+- 删除等危险操作使用独立的 `danger-action` 配色，报错和行情颜色保持原样。旧主题可整组省略这七个颜色变量，继续沿用 `destructive` 配色。只提供一部分时，`assertTheme` 会报出缺少的变量。
+- 内置桌面深色下，危险次按钮和确认气泡中的同款按钮，默认、悬停和按住时分别使用 10%、18%、23% 的红底。持续选中或打开时用 28% 红底和 1pt 的 45% 红色内边。
+- 鲸紫深色下，危险菜单项成为当前项时使用专用高亮底。`QueryTable` 的键盘当前行仅在行尾有可见、可用的危险操作时使用这一底色。已打开行的选中底优先。
+- `RowActions` 行尾的普通操作使用主色字。删除等危险操作使用新的操作红，菜单和批量栏也采用这组颜色。
+- `Tag` 的状态标签增加浅底，左右各增加 8 的内边距。沿用 `variant="dot"` 且省略 `tone` 的调用原来只有文字，现在会显示中性圆点和浅底。省略 `variant` 时默认值仍是 `text`。
+- `StatCard` 的大数字放不下时，从 30 号（手机 28）降到 20 号，还放不下才出省略号，悬停看全数。同一个 `StatCardGroup` 里有一张要降，整排一起降，卡不变高。手机横排时两张卡等宽，长数字示例在标题或小号数字仍放不下时分行。原来直接截断，`12,345,6…` 看不出是几位数。
+- `PaneHeader` 和 `DrawerHeader` 里带名字的返回不再出省略号：放得下写全名，放不下写「返回」，再放不下只留箭头。没写全时悬停看全名，读屏一直念全名。测试里按屏幕上的字找返回钮的，改成按读屏名找。
+
+### 修复
+
+- `QueryTable` 里放得下的字，悬停不再弹一条一样的提示。原来没写 `width` 的列每一格都弹，写了的按字数粗估，窄字母多的编号也会多弹。放不下的照常看全文，按内容定宽的列也是。拿不准的仍会弹：Windows 上按字数估不准的，网页上只松不到一两个点的、两行三行估不准的，字里有制表符的。
+- 网页上只给 `defaultValue` 的 `TextField` 显示得出默认值，以前是空的。
+- 网页上手机样式的 `Tabs`，页签撑满 44 的栏高，选中的线贴着底线；以前只有字那么高。
+- 收起式的 `FilterBar` 放在窄的地方，长的条件用省略号收尾，不再伸到容器外面。
+- `SeparatedText` 折行时，行末放得下字、放不下圆点的，那一处不再画圆点；按内容宽排的，最宽那一行后面不画。以前 macOS 把圆点单独放到下一行开头；网页把这一段从中间断开（金额、号码、时间、英文词都可能被拆成两行），或者把圆点顶出框外。按内容宽排时，超长的一段也会在容器内换行。
+- `DragHandle` 按得到的范围从 20 见方补到 24，样子不变。
+- `FloatingLayer`、`Popover`、`GrowMenu` 点空白处收起，焦点回到打开它的控件，和 `Drawer` 一样。以前焦点没了着落，按回车没有反应，下一次 Tab 从窗口开头走起。没给 `returnFocus`、打开以后也没进去过的 `FloatingLayer` 不动焦点。打开它的控件已经滚出画面的也不回，页面停在原处；按 Esc 收起照旧回去。
+- macOS 上点外面的 `TextField`、`SearchField` 把浮层收起，接着打的字都进这个输入框。以前浮层一收完光标就没了，字打不进去。应用等一会儿才收的（先量完位置再改 `open`）也一样。页面直接用 nsh `Input` 的还会这样，要等 NSH 升级。
+- 左键点外面收起 `FloatingLayer`、`Popover`，没收完就按回车、空格，不再按到里面的按钮；`Drawer` 里绑在窗口上的回车、空格也不再响。
+- `Drawer`、`FloatingLayer`、`Popover`、`GrowMenu` 收起的途中，按 Tab 不再走回正在收起的面里。
+- `GrowMenu` 和 `MenuContent` 一开始收起，Tab、方向键和首字母就归页面。以前要等动画放完，这中间按 Tab 没有反应。
+- `Popover` 收起到一半又打开，和收完再打开一样：内容重新创建，焦点照样进到里面。以前焦点停在触发器上，打字没有反应。
+- 页面自己收起 `Popover`、`GrowMenu` 时，焦点已经在外面的输入框、按钮、行上，就留在那里。以前会被拉回触发器，接着打的字就丢了。
+- 浮层里还开着一个 `Popover`、两层一起收的，焦点回到打开外面那层的控件。
+- 从没打开过的 `Popover` 随页面卸掉时，不再把焦点放到它的触发器上。
+- 浮层里用 `useWindowKeymap` 绑的快捷键，一开始收起就解除。以前要等动画放完，这中间按 ⌘⏎ 还会提交。
+- `ComboChart` 的「无数据」和数值不再压在网格线、参考线上。
+- 手机上平铺的 `FilterBar` 把刷新、清空和导出留在首行右侧。「更多」与同排的芯片对齐，和工具各有独立的点击区。选项放不下时改写成「问题类型 2」，点开可查看全部选项。放大字体时，长名称会换行，数量仍然可见。日期区间保留头尾两天，同一年只写一次年份，读屏仍念完整日期。宽度和选项不变时，展开再收起会恢复原来的条件和「更多」计数。
+- 菜单和选择框给中文和字母、数字混排的选项留足宽度，macOS 上最长的一项读得全。以前「余额USD」这类会少留一点，末尾可能变成省略号。
+- `ChatReplyReference` 先截断摘要，作者名写得全；桌面上旁边有摘要时，名字最宽仍是 160。以前长摘要会把三个字的名字挤出省略号。
+
+## 0.5.32（2026-12-30）
+
+换皮肤多了一种选法：六张主题卡。琥珀的主色和警告色调开，用琥珀的升级后主按钮、链接和警告标签会换颜色，别的皮肤不变。
+
+### 新增
+
+- `SkinPicker`：皮肤单选，一行三张卡，每张用那套皮肤的颜色画一个缩小的会话页，下面是色点和名字。和 `ThemePicker` 同宽同列。
+
+### 调整
+
+- 琥珀的主色改深一档（浅色 `#9b4805`，深色 `#db940e`），警告色在这一套里偏黄（浅色 `#95800f`，深色 `#f2e252`），主按钮挨着警告标签时认得出是两种颜色。悬停、按下、链接字、图表主色跟着换。深色的点缀色 `brand` 改成 `#f59e0b`，和浅色一样。
+
+## 0.5.31（2026-12-30）
+
+分段控件能提示「别的分段里有新内容」，分组标题的条数变了会翻一位。升级不用改代码。
+
+### 新增
+
+- `Segmented` 的选项新增 `dot`：右上角一个主色圆点，说明那一段里来了新内容。新增 `flash`：数字每变一次，那一段亮一下主色淡底，说明东西刚归到那里。
+- `ContentSwap` 新增 `instant`（换的是另一个对象时直接换，不播）和 `onSwap`（换上新内容的那一刻）。
+- 列表行进出、挪动，以及内容自己打开时用的一组动效配方，见动效清单。`createRowShift` 让一行从旧位置走到新位置，`playEnter` 用来给已经挂着的东西补播进场。
+
+### 调整
+
+- 桌面的 `Disclosure`：`count` 变了，新数字从变化的方向滑入，和 `Badge` 一样。手机不变。
+
+## 0.5.30（2026-12-30）
+
+提交按钮的悬停提示能带上快捷键。升级不用改代码。
+
+### 新增
+
+- `FormActions` 新增 `submitTooltip`：提交按钮的悬停提示，写按键（「⌘↵」），或禁用的原因。手机没有悬停，不显示。
+
+## 0.5.29（2026-12-30）
+
+选择框的箭头和清除钮靠近右边框，和左边留白一致。
+
+### 调整
+
+- 桌面的 `SelectTrigger`（也就是 `SelectMenu`、`Cascader`、组合框用的选择框）右内边距从 15 改成 10，可清除的 `Cascader` 清除钮跟着右移。按内容定宽的触发器窄 5。菜单行尾的勾不动，不再和箭头同一条竖线。手机不变。
+
+## 0.5.28（2026-12-30）
+
+看大图改成贴着图片大小的面板，从缩略图展开，缩放跟着指针。拖动排序改成整行跟手，状态标签和行尾操作换了样子。升级要看下面「调整」里拖动排序、`onColumnResize` 和 `ConfirmPopover` 三条。
+
+### 新增
+
+- `MediaViewer` 新增 `originOf`：给出缩略图的位置，桌面就从那里展开、收回那里。`presentation="window"` 铺满专门开来看图的窗口，配 `onEntered`、`onExited`；`MediaViewerItem` 新增 `size`（原图像素），知道就给，不用等图加载完就能定大小。
+- 图标 `smile`、`meh`、`frown`：三分制满意度的三档。
+- 图标 `megaphone`：系统发的消息、公告。
+- `Tag` 的 `variant` 新增 `status`、`level`、`category`：状态带圆点，等级和分类不带；分类不分色调，固定灰底。`dot` 是 `status` 的旧名，照常能用。
+- `Button` 新增 `ink="brand"`：主色字，只配 `ghost`，给表格、列表行尾的文字操作。
+- `IconBadge` 的 `tone` 新增 `brand`：主色淡底配主色图标。
+- `LoadMoreBar` 和 `QueryTable` 的 `more` 新增 `count`：给 `false` 不写条数，按先后匹配的规则列表用。
+- `ReorderRow`：拖动排序时一行的外层，管整行跟手和让位。`ScrollArea` 新增 `scrollValue`，接 `createRowReorder` 返回的同名值，自动滚动时拖着的行不抖。
+- `RowActionsCell` 新增 `moreSlot`：这一行没有「…」时留出它的位置。`QueryTable` 自己会传，不用改。
+
+### 调整
+
+- `MediaViewer` 桌面不再盖住整个窗口：居中的面板按图定大小，后面是遮罩，点遮罩关闭。100% 是一个图片像素占一个点，`⌘0` 从适合窗口改成实际大小，适合窗口是 `⌘9`；滚轮、捏合、⌘ 加滚动以指针为中心缩放。翻到头时那一侧的按钮变灰，不再消失。只有一张时没有切换钮和缩略图条。手机不变。
+- 拖动排序改成整行浮起来跟着指针，别的行实时让出落点（浮起行的前沿越过一行的中线，它就让开），松手滑到位以后才调用 `onMove`；不再画落点线和跟手小卡。抓手固定在行的最左边，内容排在它右边。自己拼列表的，每行外面包 `ReorderRow`，滚动容器接上 `scrollValue`；`SectionList` 不用改。`createRowReorder` 的 `handle` 只剩 `left`，指能按住的范围离行左缘多远，默认 8；`right` 去掉了。
+- `QueryTable` 的 `onColumnResize` 改成松手时回调一次，拖动中不再每步回调（NSH 0.11 收到新的列定义会中止拖动）。在回调里做拖动中实时联动的，改成读松手后的宽度。
+- 表格行尾的操作靠右排，「…」和表头右端的列设置钮同一条右缘。
+- ghost 配 `tone="destructive"` 的按钮平常不铺底，只有红字；悬停才出浅红底和红边。
+- `SectionList` 的组头高从 40 改成 34，组尾从 12 改成 4：上一组末行到组头文字 16，组头文字到首行 8。
+- 五套皮肤和琥珀的浅色，`background`、`card`、`chat-surface` 换成纯白 `#ffffff`；深色不变。
+- `RowActions` 行尾的操作用主色字，删除这类仍是红字；「…」菜单和批量栏不变。
+- 生效的筛选条件（`FilterChip`、`FilterPicker`）用主色淡底、主色字和淡边，值加粗。
+- 状态标签由没有底的圆点加字，换成浅底、圆点、同色字。左右各多出 8 的内边距，窄的地方放不下时用 `variant="text"`。
+- `ConfirmPopover` 的触发器外面多了一层 `View`。触发器写成函数、自己带着的 `flex-1`、`w-full`、`ml-auto`，和横排里的 `self-end`，不再起作用：在 `ConfirmPopover` 外面包一层 `View`，写到那一层上。
+
+### 修复
+
+- `Popover` 的触发器直接写成元素时，用鼠标打开、按 Esc 或按里面的按钮收起，焦点也回到触发器；按 Tab 走出浮层也一样。以前只有写成函数、把 `ref` 交给 `viewRef` 的才回得去，不接的话焦点没了着落，或者停在后面的控件上。收起的同时把焦点送去了别处的，仍以那边为准。
+- `ConfirmPopover`、`confirmNear`、`confirmAt` 等接口时，焦点停到页面上，不再留在气泡里的「取消」上。以前用鼠标点了确认（macOS 和网页）：等的时候切走页面，失败后按回车会把气泡收掉，看不到失败的原因；macOS 上按 Tab 走不到页面，点输入框也打不进字；用键盘确认的，这时在输入框里按回车还会再提交一次。写在页面里的 `ConfirmPopover`，等接口时按 Tab 走到触发钮的下一个控件，原来从窗口最前面重新走。
+- `Popover` 里的 `ConfirmPopover` 在等接口、`FormPane` 在保存时，点外面、再点触发器都收不掉这个 `Popover`，和 `Dialog`、`Drawer` 一样；有了结果照常能收。以前收得掉，再打开就能对同一条再确认一次，请求发两遍。
+- `confirmNear`、`confirmAt` 刚成功、气泡正在收起时又按一下回车或空格，不再重新弹出来，和 `ConfirmPopover` 一样。它们收起时也有了淡出，以前是直接消失。
+- `Popover` 里按过 Tab、焦点还在里面时，代码把焦点挪走不再把它收起。以前会当成按 Tab 走了出去。
 
 ## 0.5.27（2026-12-29）
 
@@ -1466,6 +1598,33 @@ setUiText((key) => (key === 'ui.table.empty_filtered' ? t('records_filter_empty'
 
 ---
 
+# Token 与主题
+
+> 颜色、尺寸、圆角、字阶和动效分三层：品牌层可以换，语义层可以覆盖，结构层锁定。换了品牌色，组件的长相仍是同一套。
+
+## 三层
+
+| 层 | 有什么 | 接入方 |
+|---|---|---|
+| 品牌层 | 主色、点缀色、品牌文字、焦点环：`primary*`、`brand*`、`chart-brand`、`ring` | 可以改，换主题从这里开始 |
+| 语义层 | 底、文字、表面、操作和状态的颜色 | 可以覆盖，浅色和深色两套一起给，并过对比度 |
+| 结构层 | 尺寸档、圆角、字阶、动效、层级 | 不能改，随组件库的版本走 |
+
+## 覆盖颜色时的对比度
+
+- 文字对它压着的底不低于 4.5∶1：`*-foreground` 对同名的底，`*-text` 对页面的底。
+- 焦点环 `ring` 对页面的底不低于 3∶1。
+
+## 怎么用
+
+- 颜色只写语义名，如 `bg-background`、`text-muted-foreground`。不写 `#1a1a1a` 这样的色值，也不用 `bg-zinc-100` 这样的调色板类。
+- 不在组件里写 `dark:`。每个颜色都有浅深两个值，换外观时自己跟着换。
+- 不为某一页单独改圆角、字号或控件高。要更紧或更松，整个应用一起换密度。
+
+全部变量和用在哪里见 `docs/tokens.md`。
+
+---
+
 # 字阶与正文排版
 
 > 字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。
@@ -1476,16 +1635,23 @@ setUiText((key) => (key === 'ui.table.empty_filtered' ? t('records_filter_empty'
 
 | `TEXT_SIZE` | 桌面 字号 / 行高 | 手机 | 用在 |
 |---|---|---|---|
-| `heading` | 21 / 28 | 20 / 26 | 页面标题、页头问候 |
+| `heading` | 20 / 28 | 20 / 26 | 页面标题、页头问候 |
 | `title` | 16 / 24 | 17 / 24 | 区块、弹窗标题，Markdown 小标题 |
-| `body` | 13 / 20 | 16 / 24 | 正文、列表行、输入框 |
+| `bodyLg` | 14 / 20 | 16 / 24 | md、lg 输入框里的字，卡片和空状态的标题 |
+| `body` | 13 / 20 | 16 / 24 | 正文、列表行、控件 |
 | `small` | 12 / 16 | 14 / 20 | 次要说明、表格辅助列 |
 | `smallLoose` | 12 / 18 | 14 / 22 | 两行以上的小号正文：摘要、小记、说明、提示气泡 |
-| `caption` | 11 / 14 | 12 / 16 | 时间戳、计数、序号圆点 |
+| `caption` | 12 / 16 | 12 / 16 | 时间戳、计数、序号圆点 |
 
-没有 `TEXT_SIZE` 档的两个只在一端出现，直接写类名：桌面看板指标 `text-metric`（34 / 40）、手机页面大标题 `text-m-large`（28 / 34）。
+没有 `TEXT_SIZE` 档的两个只在一端出现，直接写类名：桌面看板指标 `text-metric`（30 / 36）、手机页面大标题 `text-m-large`（28 / 34）。
 
 字号来自 `packages/ui/tailwind.json` 的 `fontSize`。主题生成器将它同步到应用和画廊配置的 `tailwind.fontSize`。不写 `text-[15px]` 这类裸字号：介于两档之间时选一档，层级靠字重和颜色补。字符当图形用（★、●）时换成 `Icon`，尺寸按图标给，不靠字号。
+
+## 字重和数字
+
+- 字重只有三档：正文 400，按钮、表头、标签 500，标题 600。不用 700。
+- 悬停和选中不改字重：字一变粗就变宽，旁边的内容会跟着挪。选中用勾、描边、底色或强调色表示。
+- 计数、时间、页码和表格里的数字加 `tabular-nums`，每个数字一样宽，上下行才对得齐。数字列靠右排。
 
 ## Markdown 正文：proseClasses
 
@@ -1519,6 +1685,74 @@ import { proseClasses } from 'nacre-ui'
   }}
 />
 ```
+
+---
+
+# 表面与层级
+
+> 一块东西离底有多远，靠底色、描边和投影看出来，从低到高是 plane、tile、float、overlay。每一层的圆角、描边和投影都写在组件库里，直接取用。
+
+## 四层
+
+| 层 | 用在 | 怎么写 | 圆角 桌面 / 手机 |
+|---|---|---|---|
+| plane | 窗口的底 | `bg-plane` | 无 |
+| tile | 看板小卡、分组框 | `TILE_CLASS` 加 `tileStyle()` | 14 / 18 |
+| float | 菜单、下拉、气泡 | `FLOAT_CLASS` 加 `floatStyle()` | 10 / 14，手机的菜单 24 |
+| overlay | 对话框、抽屉 | `OVERLAY_CLASS` 加 `overlayStyle()` | 14 / 32 |
+
+桌面的浮层是实底。手机的浮层是玻璃，底部弹层是实底。提示条不用纯黑，圆角 8。
+
+## 规则
+
+- 一层只用一种深度手段。在卡片上再分块，底色、描边、投影选一样，不再叠第二层卡。
+- 浮层里不再开浮层。
+- 内外圆角同心：里面的圆角等于外面的圆角减去内缩。外 14、内缩 6，里面就是 8。
+- 描边用真边框，不用模糊为 0 的阴影画线，那种线在 macOS 上会化开。
+- 状态换颜色，不加粗描边。
+- 状态点外圈的颜色，等于它压着的那块底。
+
+## 分隔线
+
+线是 1pt，颜色用 `border`。两侧的底本来就看得出差别时，不用再画线。
+
+---
+
+# 尺寸与对齐
+
+> 同一行里的按钮、图标钮、输入框、下拉、搜索框和分段用同一档尺寸，高度和圆角就都一样。默认是 sm。
+
+## 桌面
+
+| size | 高 | 圆角 | 用在 |
+|---|---|---|---|
+| `2xs` | 16 | 6 | 只有图标钮，嵌在一行小字里 |
+| `xs` | 24 | 8 | 表格底栏、紧凑的工具条 |
+| `sm`（默认） | 28 | 10 | 工具栏、筛选条、页面上的操作 |
+| `md` | 32 | 10 | 对话框和表单 |
+| `lg` | 36 | 10 | 单独一个的主要操作 |
+
+分段没有 `lg`。
+
+## 手机
+
+| size | 高 | 圆角 |
+|---|---|---|
+| `xs` | 28 | 10 |
+| `sm`（默认） | 36 | 12 |
+| `md`（主要操作） | 44 | 14 |
+| `lg` | 50 | 16 |
+
+看得见的高不到 44 的，能点的范围也补到 44。手机上按钮和分段是整圆。
+
+## 对齐
+
+- 一行里只用一档，不混用两档。
+- 同一列里同级的左缘对齐；铺满整列的，右缘也对齐。
+- 只有子级、图标位和表单的标签列可以缩进，缩进至少 4。
+- 间距按 4 的倍数取，可以到 2。面板内边距 16，区块之间 21。
+- 一行里不同字号的字按基线对齐，图标和字按中线对齐，数字靠右。
+- 换密度时整个应用一起换，不单独改一个控件的高。
 
 ---
 
@@ -1634,7 +1868,7 @@ export function ButtonVariants() {
 
 ### 色调
 
-tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。行尾和批量操作用 variant="ghost"：平常一样是浅红底，停上去、按下时底不加深，加一圈红边，行变深了红字也看得清。只有这两种，不开放任意颜色类。
+tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。行尾和批量操作用 variant="ghost"：平常只有红字。桌面悬停时铺 10% 红底、加一圈 25% 的红边，按下和展开时红边加深到 45%；手机上按下只出红边。旁边的普通操作（查看、编辑）写 variant="ghost" 和 ink="brand"：主色字，反应同一套。只有这几种，不开放任意颜色类。
 
 ```tsx
 import { View } from 'nsh'
@@ -1646,6 +1880,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">写小记 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">挂断</Button>
       <Button tone="destructive" icon="trash">删除</Button>
+      <Button ink="brand" variant="ghost">编辑</Button>
       <Button tone="destructive" variant="ghost">移除</Button>
     </View>
   )
@@ -1735,26 +1970,73 @@ export function ButtonCustomIcon() {
 loading 时转圈盖在字上，有图标的换掉图标；期间再按没有反应、焦点留在按钮上，按钮宽度不变，平时也不给圈留空位。旁边的取消照常能按。loadingIcon 用自己的图标替换 loader（和 icon 的渲染函数一样拿到 size 与 color），其余行为相同。
 
 ```tsx
-import { View, signal } from 'nsh'
+import { View, cleanup, signal } from 'nsh'
 import { AiMark, Button } from 'nacre-ui'
 
-export function ButtonLoading() {
-  const busy = signal(false)
-  const save = () => {
-    busy.set(true)
-    setTimeout(() => busy.set(false), 1500)
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
   }
+  return { state, save }
+}
+
+export function ButtonLoading() {
+  const { state, save } = mockSave()
   return (
     <View class="flex-row items-center gap-2">
-      <Button variant="primary" loading={busy()} onPress={save}>
+      <Button variant="primary" loading={state() === 'saving'} onPress={() => save()}>
         保存
       </Button>
-      <Button variant="outline" loading>
-        同步中
+      <Button testID="demo-button-sync" variant="outline" loading>
+        同步
       </Button>
-      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
-        生成中
+      <Button testID="demo-button-generate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        生成
       </Button>
+    </View>
+  )
+}
+```
+
+### 保存成功打勾，没做成不打勾
+
+保存后还留在原处、也没有别的成功提示时才用 done。每次开始前先把 done 设回 false，这次确实成功了才设为 true。只要 loading 还开着就继续转圈。停转时 done 仍为 true，才打勾、读出「完成」，1.5 秒后换回字。按一下当场就做完、没有 loading 的，done 给成功了几次，每加一次打一回勾。勾选「模拟保存失败」再试，done 保持 false，不打勾，错误照常写在旁边。
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, CheckRow, TEXT_SIZE } from 'nacre-ui'
+
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
+  }
+  return { state, save }
+}
+
+export function ButtonDone() {
+  const { state, save } = mockSave()
+  const fail = signal(false)
+  return (
+    <View class="gap-2 items-start">
+      <CheckRow testID="demo-button-fail" label="模拟保存失败" checked={fail()} disabled={state() === 'saving'} onChange={(v) => fail.set(v)} />
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button testID="demo-button-done" variant="primary" loading={state() === 'saving'} done={state() === 'saved'} onPress={() => save(fail())}>
+          保存
+        </Button>
+        <If when={state() === 'failed'}>
+          <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-destructive-text`}>保存失败，请重试</Text>
+        </If>
+      </View>
     </View>
   )
 }
@@ -1822,7 +2104,7 @@ export function ReplyEditor() {
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title="自动欢迎语"
-        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+        action={<Tag variant="status" tone={changed() ? 'warning' : 'success'}
           label={changed() ? '草稿' : '已保存'} />} />
       <Field size="sm" label="客服昵称">
         <TextField value={name()} maxLength={20} onChange={name.set} />
@@ -1864,6 +2146,7 @@ export function ReplyEditor() {
 
 - 读屏名是按钮文字；只有图标时用 IconButton（label 必填）。
 - loading 读作 busy，不读作禁用，键盘焦点留在按钮上；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。
+- 转圈、打勾时，按钮文字和读屏名始终是「保存」。勾亮着时还能再按。
 - 禁用的按钮不进 Tab 序列。
 - 用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。
 
@@ -1874,12 +2157,14 @@ export function ReplyEditor() {
 - 每个视图 1–2 个主按钮
 - 危险操作写 tone="destructive"，并二次确认
 - 按钮文字写动作（「保存」「转派」）
+- 重试时清掉旧错误，重置 done
 
 **不该用**
 
 - 用 primary 做普通操作
 - 用 link 做页面内动作
 - 同一行混用不同尺寸档
+- 同一件事已经弹了成功提示条，又用 done 打勾
 
 ## API
 
@@ -1890,8 +2175,10 @@ export function ReplyEditor() {
 | `variant` | `ButtonVariant` | `'secondary'` | 按钮外观，默认 secondary，主要操作用 primary。 |
 | `size` | `ButtonSize` | `'sm'` | 尺寸档，默认 sm；inline 用来嵌在一行文字内。 |
 | `tone` | `ButtonTone` | — | 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 |
+| `ink` | `'brand'` | — | 主色字，只配 ghost：表格、列表行尾的文字操作（查看、编辑）。平常只有字，停上去出一层淡底和一圈主色边，按下边再深一档，和危险色的 ghost 同一套。和 `tone` 一起给时按 `tone` |
 | `disabled` | `boolean` | — | 禁用后停止响应按压，并向读屏报告禁用状态。 |
 | `loading` | `boolean` | — | 提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变 |
+| `done` | `boolean \| number` | `0` | 操作后留在原处、没有别的成功提示时用。每次开始前设回 false，这次成功才设为 true，失败照常显示错误。 按一下当场就做完、中间没有 loading 的，给成功了几次：每加一次打一回勾（同一下里先设 false 再设 true，等于没变）。 等 loading 结束才打勾、读出「完成」，1.5 秒后恢复。按钮文字和读屏名不变 |
 | `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `round` | `boolean` | — | 胶囊（全圆角） |
@@ -1951,7 +2238,7 @@ export function CheckboxUsage() {
 
 ### 全选与半选
 
-父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。
+父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。勾从左往右画出来，取消时淡出。半选时横杠从中间伸开。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -2197,7 +2484,7 @@ export function ChoiceChipStates() {
 ## 无障碍
 
 - 读作 checkbox，读屏名是 label，勾选态读 checked / not checked；禁用读 disabled。
-- 未选显示加号，选中显示勾。标记等宽，切换时相邻选项保持原位。
+- 选中时加号缩小淡出，勾在原位放大淡入。取消时换回加号，相邻选项不动。
 
 ## 该用 / 不该用
 
@@ -2291,7 +2578,7 @@ export function SelectUsage() {
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectTrigger } from 'nacre-ui'
+import { Field, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectStates() {
   const choose = '请选择'
@@ -2300,13 +2587,13 @@ export function SelectStates() {
   const result = '结果'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={category}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={category}>
         <SelectTrigger class="w-full" placeholder={choose} accessibilityLabel={category} />
       </Field>
-      <Field size="sm" class="w-44" required label={status} error="选好状态才能保存">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} required label={status} error="选好状态才能保存">
         <SelectTrigger class="w-full" placeholder={choose} invalid accessibilityLabel={status} />
       </Field>
-      <Field size="sm" class="w-44" label={result} description="会话已归档，不能再改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={result} description="会话已归档，不能再改">
         <SelectTrigger class="w-full" value="已解决" disabled accessibilityLabel={result} />
       </Field>
     </View>
@@ -2320,7 +2607,7 @@ export function SelectStates() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, SelectMenu, SelectTrigger } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, TOUCH } from 'nacre-ui'
 
 export function SelectOptions() {
   const agent = signal('chen')
@@ -2333,11 +2620,11 @@ export function SelectOptions() {
   ]
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={assignee}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={assignee}>
         <SelectMenu block testID="demo-select-agent" accessibilityLabel={assignee} options={agents} value={agent()} onChange={(value) => agent.set(value)}
           trigger={<SelectTrigger block accessibilityLabel={assignee} value={agents.find((o) => o.value === agent())?.label} />} />
       </Field>
-      <Field size="sm" class="w-44" label={group} description="还没有建技能组">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={group} description="还没有建技能组">
         <SelectMenu block testID="demo-select-empty" accessibilityLabel={group} options={[]} value="" onChange={() => {}}
           trigger={<SelectTrigger block accessibilityLabel={group} placeholder="请选择" />} />
       </Field>
@@ -2869,7 +3156,7 @@ ICONS 里所有可用的名字，写在图标下面。敏感、受保护的内�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, TEXT_SIZE } from 'nacre-ui'
+import { ICONS, Icon, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
@@ -2880,7 +3167,7 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-40 h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle">
+            <View class={`${TOUCH ? 'w-36' : 'w-40'} h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle`}>
               <Icon name={name()} size={18} color="foreground" />
               <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>
@@ -2958,7 +3245,7 @@ export function IconCatalog() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `icon` * | `IconName \| IconRender` | — | 图标名；库里没有的图标给一个函数，它拿到该用的尺寸和颜色 |
-| `tone` | `IconBadgeTone` | `'neutral'` | 颜色只表达状态：中性灰底，或成功、警告、危险的淡底 |
+| `tone` | `IconBadgeTone` | `'neutral'` | 颜色只表达状态：中性灰底，或成功、警告、危险的淡底。`brand` 是主色淡底，给系统自己发的消息 |
 | `size` | `'xs' \| 'md' \| 'lg' \| 'sm'` | `'md'` | 按控件档位命名（component-standard §2）：xs 是 24pt 底座和 14pt 图标，md（默认）/ lg 分别是 32 / 36pt 底座与 16pt 图标。 `'sm'` 是 xs 的旧名（已弃用，改用 xs），仍可用、效果相同 |
 | `round` | `boolean` | — | 圆形底座（来电、系统消息的头像位）；不给是圆角方块 |
 | `accessibilityLabel` | `string` | — | 读屏名。和文字并排时是装饰，不用给；图标单独表达意思时才给 |
@@ -3177,14 +3464,14 @@ export function AiMarkChat() {
 
 # 动效
 
-> 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时去掉位移和缩放，只留 80ms 的淡入淡出。
+> 动效分五类（ADR 0019）。出现和消失用 Enter、Presence，变形用 Collapse 撑开和合上，换内容按对象选 ContentSwap、IconSwap 或 Digits，移动用 springTo，按下反馈用 PRESS。时长、曲线和弹簧都从库里取。
 
-状态：experimental，组件：ContentSwap、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer、ShimmerText
+状态：experimental，组件：ContentSwap、IconSwap、Collapse、Digits、Enter、Presence、PopLayer、Swap、Reveal、Chevron、Shimmer、ShimmerText
 
 ## 引入
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
+import { ContentSwap, IconSwap, Collapse, Digits, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
 ```
 
 ## 进场 Enter
@@ -3313,7 +3600,7 @@ export function MotionContentSwap() {
 
 ### 换内容 + 模糊
 
-effect="blur" 申请 4pt 内容模糊（实底上的小内容层才给；平台不支持、玻璃面上、减少动态效果时自动退成纯淡化。macOS 的 NSH 目前不画内容模糊，FINDINGS 74，这里实际是淡化）。快速连点只演到最新一页，不排队。
+effect="blur" 只给实底上的小块内容加 4pt 模糊。NSH 0.11.0 在 macOS 上能画静态 filter: blur()，样式过渡却一步跳到终点，所以 CONTENT_BLUR.macos 仍是 false（FINDINGS 74）。这里、玻璃面上和减少动态效果时都只淡入淡出。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -3374,7 +3661,7 @@ export function MotionContentSwapGlass() {
 
 ### 层级导航 Swap
 
-同一面板里进下一级、返回上一级：motion="forward" 从右滑 16 加淡入，"back" 从左；浮层里的分步用 next / prev（滑 8），开关图标用 toggle。不冻结旧内容。默认的 up（从下 4 淡入）只为兼容留着，换页签、换内容用 ContentSwap。
+同一面板里进下一级、返回上一级：motion="forward" 从右滑 16 加淡入，"back" 从左；浮层里的分步用 next / prev（滑 8），同一位置换图标用 IconSwap。不冻结旧内容。默认的 up（从下 4 淡入）只为兼容留着，换页签、换内容用 ContentSwap。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -3443,10 +3730,10 @@ export function MotionReveal() {
       {/* 换 key 重新挂载才重播：Reveal 只在挂载时播一次 */}
       <Each of={[round()]} key={(r) => String(r)}>
         {() => (
-          <View class="flex-row gap-3">
+          <View class="w-114 max-w-full flex-row flex-wrap gap-3">
             <Each of={cards()} key={(c) => c}>
               {(title, index) => (
-                <Reveal testID={`reveal-card-${index()}`} index={index()} class="w-36">
+                <Reveal testID={`reveal-card-${index()}`} index={index()} class="grow basis-32">
                   <View class="h-20 p-3 rounded-xl border border-border bg-card">
                     <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{title()}</Text>
                   </View>
@@ -3554,9 +3841,77 @@ export function MotionShimmerText() {
 }
 ```
 
+### 换图标 IconSwap
+
+换 name，旧图标先缩小淡出，新图标随后放大淡入。点「收藏」看空心和实心互换，轮廓留在原位。不给 name 仍占位。首次挂载默认不播，刚按出来的图标可给 appear。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, IconSwap } from 'nacre-ui'
+
+export function MotionIconSwap() {
+  const saved = signal(false)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-icon-swap-toggle" pressed={saved()} onPress={() => saved.update((v) => !v)}>
+        收藏
+      </Button>
+      <IconSwap testID="demo-icon-swap" name={saved() ? 'star-filled' : 'star'} size={16} color="foreground" />
+    </View>
+  )
+}
+```
+
+### 撑开、合上 Collapse
+
+open 控制开合。要收起的内容写在标签之间，一直显示的那一行给 header。第一次展开才挂载，收起后留着，里面的快捷键和计时停下。连按两次，下面的字从当前高度往回走。键盘焦点可能还在内容里时给 returnFocus，收起后焦点交给它。
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Collapse, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionCollapse() {
+  const open = signal(false)
+  return (
+    <View class="gap-2">
+      <Collapse open={open()} header={
+        <Button testID="demo-collapse-toggle" class="self-start" expanded={open()} onPress={() => open.update((v) => !v)}>
+          发送规则
+        </Button>
+      }>
+        <Text class={`pt-2 ${TEXT_SIZE.small} text-muted-foreground`}>仅在工作日发送，每天一封。</Text>
+      </Collapse>
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>发送时间 09:00</Text>
+    </View>
+  )
+}
+```
+
+### 会变的数字 Digits
+
+value 传排好格式的整段字，字号和颜色写 textClass。翻过第 9 页看进位：每段数字从右往左对齐，只滚变了的位，数字以外的字不动。变大往上滚，变小往下滚，要反过来时给 up。字或符号变了（99 变 99+）直接换。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Digits, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionDigits() {
+  const page = signal(9)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-digits-prev" disabled={page() === 1} onPress={() => page.update((n) => n - 1)}>上一页</Button>
+      <View class="min-w-12 items-center">
+        <Digits testID="demo-digits" value={`${page()} / 12`} textClass={`${TEXT_SIZE.body} text-foreground`} accessibilityLiveRegion="polite" />
+      </View>
+      <Button testID="demo-digits-next" disabled={page() === 12} onPress={() => page.update((n) => n + 1)}>下一页</Button>
+    </View>
+  )
+}
+```
+
 ### 箭头 Chevron
 
-折叠区的箭头：收起朝右，展开用弹簧顺时针转 90° 朝下。
+点分组标题，箭头从朝右转 90° 朝下。点「更多」，rest="down" 让箭头从朝下转 180° 朝上。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -3564,6 +3919,8 @@ import { Chevron, FOCUS_OUTLINE, TEXT_SIZE, TOUCH, TRANSITION } from 'nacre-ui'
 
 export function MotionChevron() {
   const expanded = signal(false)
+  const more = signal(false)
+  const row = `${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`
   return (
     <View class="w-65 max-w-full">
       {/* 只要一行标题加内容时直接用 Disclosure；这里是自己拼的行 */}
@@ -3573,13 +3930,20 @@ export function MotionChevron() {
         focusable
         accessibilityState={{ expanded: expanded() }}
         onPress={() => expanded.update((v) => !v)}
-        class={`${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`}
+        class={row}
       >
         <Chevron expanded={expanded()} />
         <Text class={`${TEXT_SIZE.body} text-foreground`}>质检结果</Text>
       </View>
       <If when={expanded()}>
         <Text testID="demo-chevron-content" class={`pl-6.5 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>没有发现问题</Text>
+      </If>
+      <View testID="demo-chevron-more" role="button" focusable accessibilityState={{ expanded: more() }} onPress={() => more.update((v) => !v)} class={row}>
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{more() ? '收起' : '更多'}</Text>
+        <Chevron rest="down" expanded={more()} />
+      </View>
+      <If when={more()}>
+        <Text class={`px-2 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>已检查全部 12 条消息</Text>
       </If>
     </View>
   )
@@ -3588,9 +3952,11 @@ export function MotionChevron() {
 
 ## 无障碍
 
-- 系统「减少动态效果」打开时：MOTION、popupMotion、presenceMotion 换成只淡 80ms 的一份，ContentSwap 直接撤掉旧的、淡入新的，animateLayout 不做，弹簧直接落位。
+- 打开「减少动态效果」后，ContentSwap 直接换。animateLayout 不做过渡，弹簧直接落位。
 - ContentSwap 离场期间旧内容不接指针，读屏上报 busy。
-- 动效不改变读屏树：Chevron 所在的触发器自己写 accessibilityState.expanded。
+- 减少动态效果时 IconSwap 只淡，Digits 直接换字，Collapse 的高度和 Chevron 的方向直接到位。
+- Collapse 收起后，里面的内容读不到、Tab 停不到，快捷键也不响应。
+- Digits 读整段新值。换图标的按钮用 pressed 表示开关，控制 Collapse 或 Chevron 的按钮用 expanded 表示开合。
 
 ## 该用 / 不该用
 
@@ -3598,6 +3964,8 @@ export function MotionChevron() {
 
 - 先选语法（出现、变形、换内容、移动、反馈），再取配方
 - 颜色过渡用 TRANSITION.color；按下缩放（TRANSITION.press + PRESS）只给独立的命令按钮
+- 分组标题和内容一起用 Disclosure，自排标题用 Collapse
+- 换图标用 IconSwap，换计数用 Digits
 - 离场比进场快
 - 键盘高亮、焦点瞬时，不加过渡
 
@@ -3605,8 +3973,11 @@ export function MotionChevron() {
 
 - 在组件里写 duration-* / transitionDuration / 新弹簧（CI 的 ui-motion 拦）
 - 玻璃浮层上做内容模糊或逐项错峰
-- 位置不变的换内容加位移或缩放
-- 高频操作（打开下拉）用弹簧拖长时间
+- 给原位换页签的内容加位移或缩放
+- 用两个图标替换开合箭头
+- 给整段数字重新播进场
+- 用 If 提前卸掉正在合上的内容
+- 高频操作（打开下拉、按住方向键连着走）用弹簧拖长时间
 - 字段、行、卡片、标签、弹浮层的触发器按下缩放（只变底色）
 
 ## API
@@ -3619,9 +3990,55 @@ export function MotionChevron() {
 | `keyOf` | `(value: T) => unknown` | — | 内容身份；不给时用 value 本身 |
 | `effect` | `'fade' \| 'blur'` | `'fade'` | 换的时候加不加 4pt 模糊；平台不支持时自动只淡 |
 | `surface` | `MotionSurface` | — | 放在玻璃面上时给 `glass`：不做模糊 |
+| `instant` | `(from: T, to: T) => boolean` | — | 这一次要不要直接换、不播：换的是另一个对象（切到别的会话）时返回 true |
+| `onSwap` | `(value: T) => void` | — | 换上新内容的那一刻调用；直接换的也调 |
 | `class` | `string` | — | 布局类 |
 | `testID` | `string` | — | 测试用的标识 |
 | `children` * | `(shown: Accessor<T>) => JSX.Element` | — | 画内容：收到正在显示的那一份（离场期间还是旧的） |
+
+\* 必填
+
+### IconSwap
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `size` | `number` | `16` | 边长。手机上小图标画大一档：10 画成 12，12 画成 14，13 到 16 画成 16，更大的不变 |
+| `color` | `ColorToken` | — | SVG 用 tintColor 着色，`text-*` 类管不到图片，所以颜色走 token 名 |
+| `class` | `string` | — | 布局类（外边距）；颜色用 `color` |
+| `accessibilityLabel` | `string` | — | 读屏名。图标旁边已经有同样意思的字就不给，读屏会跳过它 |
+| `name` | `IconName` | — | 图标名；不给就空着，旧的照样退场，位置留着 |
+| `appear` | `boolean` | `false` | 挂上来的第一枚也播进场：这一枚是用户刚按出来的（按钮上的转圈） |
+| `testID` | `string` | — | 测试用的标识：换过以后挂在外面这一层，里面每一枚是 `${testID}-${图标名}`。没换过时只有一个图标，没有这一层 |
+
+\* 必填
+
+### Collapse
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `open` * | `boolean` | — | 开着没有，由调用方存 |
+| `header` | `JSX.Element` | — | 一直显示的那一行（标题、记录行），排在内容上面；不给就只有内容 |
+| `children` | `JSX.Element` | — | 开合的内容：第一次展开才挂载，收起后留着，再展开时是最新的。收起后里面的快捷键、计时跟着停，和切走的页面一样 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时焦点还在内容里，就交给它：通常是标题那颗按钮。不给，下一次 Tab 从窗口开头走起 |
+| `class` | `string` | — | 最外层的布局类 |
+| `testID` | `string` | — | 测试用的标识，挂在最外层 |
+
+\* 必填
+
+### Digits
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `value` * | `string` | — | 显示的字，已经排好格式（「1,286」「3 / 12」「第 9 页」「99+」） |
+| `up` | `boolean` | — | 朝哪边滚：增加从下往上，减少从上往下。不给时按那一段数字自己变大还是变小；倒计时这类看着变大、其实在减的才要给 |
+| `textClass` | `string` | — | 文字的类：字号、字重、颜色。数字要等宽，组件自己加 `tabular-nums` |
+| `textClassList` | `Record<string, boolean \| undefined>` | — | 按条件加的文字类 |
+| `class` | `string` | — | 最外层的布局类 |
+| `accessibilityLabel` | `string` | — | 读屏名；不给时读显示的字 |
+| `accessibilityHint` | `string` | — | 读屏名后面的补充 |
+| `accessibilityLiveRegion` | `'none' \| 'polite' \| 'assertive'` | — | 换了以后读屏要不要念 |
+| `tooltip` | `JSX.Element` | — | 悬停提示 |
+| `testID` | `string` | — | 测试用的标识，挂在文字上，读到的始终是整段；正在滚的每一位是 `${testID}-roll`。滚的那三百毫秒里，按字找会多找到叠着的那几层 |
 
 \* 必填
 
@@ -3685,10 +4102,11 @@ export function MotionChevron() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `expanded` | `boolean` | — | 展开着：箭头朝下；收起时朝右 |
+| `expanded` | `boolean` | — | 展开着。收起、展开各朝哪边由 `rest` 定 |
 | `open` | `boolean` | `false` | 已弃用，用 `expanded` |
 | `size` | `number` | `12` | 图标尺寸，按图标的档位取 |
 | `color` | `ColorToken` | `'muted-foreground'` | 颜色 token 名 |
+| `rest` | `'right' \| 'down'` | `'right'` | 收起时朝哪边：`right` 朝右，展开转 90° 朝下（内容接在这一行下面）；`down` 朝下，展开转 180° 朝上（按钮上的「更多」「收起」） |
 
 \* 必填
 
@@ -3722,6 +4140,8 @@ export function MotionChevron() {
 ## 相关
 
 - 展开收起 Disclosure（disclosure）
+- 按钮 Button（button）
+- 徽标 Badge（badge）
 - 对话框 Dialog（dialog）
 - 通知 Toast（toast）
 
@@ -3938,7 +4358,7 @@ export function IconButtonShortcut() {
 | `label` * | `string` | — | 读屏名称，也是桌面端默认的悬停提示。 |
 | `tooltip` | `TooltipContent \| null` | — | 自定义悬停提示（禁用原因、补充说明）。传 null 关闭提示，例如按钮打开的菜单正在显示时。 |
 | `shortcut` | `string \| null` | — | 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip |
-| `pressed` | `boolean` | — | 按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效） |
+| `pressed` | `boolean` | — | 开着时底色常亮。图标换了由 IconSwap 交接，没换才播 MOTION.toggle，控制面板开合时不弹 |
 | `pressedIcon` | `IconName` | — | 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） |
 | `expanded` | `boolean` | — | 控制展开的按钮（侧栏开合、右栏开合）报给读屏的展开态 |
 | `disabled` | `boolean` | — | 不能按：淡到 40%，按下没有反应，不进 Tab 顺序；原因写进 `tooltip` |
@@ -4700,22 +5120,22 @@ export function TextFieldDial() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, TextField } from 'nacre-ui'
+import { Field, TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field class="w-50 max-w-full" label="客户姓名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="客户姓名">
         <TextField size="md" value={name()} onChange={(value) => name.set(value)} placeholder="点进来看聚焦" />
       </Field>
-      <Field class="w-50 max-w-full" label="联系电话" error="少了 1 位，请填满 8 位">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="联系电话" error="少了 1 位，请填满 8 位">
         <TextField size="md" defaultValue="138 0000" invalid />
       </Field>
-      <Field class="w-50 max-w-full" label="客户编号" description="系统生成，不能改">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="客户编号" description="系统生成，不能改">
         <TextField size="md" value="H20481024" readOnly />
       </Field>
-      <Field class="w-50 max-w-full" label="推荐人" description="先填客户姓名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="推荐人" description="先填客户姓名">
         <TextField size="md" placeholder="输入推荐人姓名" disabled />
       </Field>
     </View>
@@ -4811,20 +5231,20 @@ leading / trailing 放图标、单位或小按钮，焦点环包住整个框。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, Icon, TextField, TEXT_SIZE } from 'nacre-ui'
+import { Field, Icon, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field class="w-50 max-w-full" label="显示名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="显示名">
         <TextField testID="example-counted-name" defaultValue="Sam" maxLength={12} counter />
       </Field>
-      <Field class="w-50 max-w-full" label="入金金额">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="入金金额">
         <TextField value={amount()} onChange={(value) => amount.set(value)} trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>} />
       </Field>
-      <Field class="w-55 max-w-full" label="客户邮箱">
+      <Field class={TOUCH ? 'w-full' : 'w-55'} label="客户邮箱">
         <TextField value={email()} onChange={(value) => email.set(value)} placeholder="name@example.com" leading={<Icon name="mail" size={14} color="muted-foreground" />} />
       </Field>
     </View>
@@ -5716,6 +6136,7 @@ export function FieldNarrow() {
 | `onSubmit` * | `() => void` | — | 提交：保存、创建、转接、应用……写在这里，按钮文案用 submitLabel |
 | `submitLabel` | `string` | — | 提交按钮文案，默认「保存」 |
 | `submitTestID` | `string` | — | 提交按钮的测试标识 |
+| `submitTooltip` | `string` | — | 提交按钮的悬停提示：按键（「⌘↵」），或禁用的原因。按钮上的字不用再写。手机没有悬停，不显示 |
 | `loading` | `boolean` | — | 提交中：提交按钮转圈、忽略按下，焦点留在原处。取消照常能点，按下走 onCancel，由调用方停下这次提交；停不下来的给 cancelDisabled |
 | `submitDisabled` | `boolean` | — | 只禁提交（必填没填、没有改动）；取消仍可点 |
 | `busy` | `boolean` | — | 已弃用，用 loading |
@@ -6017,6 +6438,45 @@ export function SegmentedErrors() {
       <Field label="标题" error={missing(lang()) ? '请填写标题' : undefined}>
         <TextField testID="seg-errors-title" value={titles[lang()]()} invalid={missing(lang())} onChange={(value) => titles[lang()].set(value)} />
       </Field>
+    </View>
+  )
+}
+```
+
+### 别的段有动静
+
+dot：那一段来了没看过的内容，右上角亮一个主色圆点，切过去看到后由调用方去掉，读屏念「有新内容」。flash：东西刚归到那一段，把这个数加一，那一段亮一下主色淡底，900ms 后自己退掉。都不改分段的宽。
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Segmented } from 'nacre-ui'
+
+export function SegmentedSignals() {
+  const tab = signal<'open' | 'waiting' | 'closed'>('waiting')
+  const unseen = signal(false)
+  const closed = signal(0)
+  const pick = (value: 'open' | 'waiting' | 'closed') => {
+    tab.set(value)
+    if (value === 'open') unseen.set(false)
+  }
+  return (
+    <View class="w-72 max-w-full gap-3">
+      <Segmented
+        fill
+        testID="seg-signals"
+        accessibilityLabel="会话筛选"
+        value={tab()}
+        onChange={pick}
+        options={[
+          { value: 'open', label: '处理中', dot: unseen() },
+          { value: 'waiting', label: '待办' },
+          { value: 'closed', label: '已关闭', flash: closed() },
+        ]}
+      />
+      <View class="flex-row gap-2">
+        <Button size="sm" variant="outline" testID="seg-signals-arrive" onPress={() => unseen.set(tab() !== 'open')}>来一条</Button>
+        <Button size="sm" variant="outline" testID="seg-signals-close" onPress={() => closed.update((n) => n + 1)}>关一条</Button>
+      </View>
     </View>
   )
 }
@@ -7027,7 +7487,7 @@ import { MediaButton } from 'nacre-ui'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre-ui'
+import { MediaButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -7037,8 +7497,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-image"
           accessibilityLabel="产品截图.png"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('图片')}
         >
           <View class="w-full h-full bg-chart-1" />
@@ -7046,8 +7506,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-video"
           accessibilityLabel="操作录屏.mp4"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('视频')}
           play
         >
@@ -7237,7 +7697,7 @@ export function MediaButtonStates() {
 
 # 媒体查看器 MediaViewer
 
-> 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
+> 一组图片与视频的查看器：左右切换、缩放、对当前项执行操作。桌面是贴着图片大小的面板，从缩略图展开；也能铺满一个专门开来看图的窗口。手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
 
 状态：experimental，组件：MediaViewer
 
@@ -7249,11 +7709,12 @@ import { MediaViewer } from 'nacre-ui'
 
 ## 用法
 
-items 给整组媒体，index 为 null 时关着；点缩略图把 index 设成那一项打开，onIndexChange / onClose 回写。actions 是对当前项的操作：桌面排在顶栏关闭钮前，手机长按图片从底部操作表选。
+items 给整组媒体，index 为 null 时关着；点缩略图把 index 设成那一项打开，onIndexChange / onClose 回写。actions 是对当前项的操作：桌面排在顶栏关闭钮前，手机长按图片从底部操作表选。给了 originOf，桌面就从缩略图展开、收回缩略图；拿不到位置时原地淡入。知道原图像素就在 size 里给，面板不用等图加载完就能定大小。单独开窗口看图时给 presentation="window"，在 onExited 里关窗。
 
 ```tsx
 import { Image, Text, View, signal } from 'nsh'
 import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { ViewRef } from 'nsh'
 import type { MediaViewerItem } from 'nacre-ui'
 
 function photo(width: number, height: number, from: string, to: string): string {
@@ -7262,20 +7723,25 @@ function photo(width: number, height: number, from: string, to: string): string 
 }
 
 const ITEMS: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
-  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
+  { key: 'a', kind: 'image', size: { width: 1200, height: 800 }, src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
+  { key: 'b', kind: 'image', size: { width: 800, height: 1200 }, src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
+  { key: 'c', kind: 'image', size: { width: 1600, height: 900 }, src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
 ]
 
 export function MediaViewerUsage() {
   const index = signal<number | null>(null)
   const action = signal('')
+  const thumbs = new Map<string, ViewRef>()
+  const originOf = async (item: MediaViewerItem) => {
+    const box = await thumbs.get(item.key)?.measure()
+    return box ? { ...box.pagePosition, ...box.bounds.size } : null
+  }
   return (
     <View class="gap-3">
       <View class="flex-row items-center gap-2">
         <Each of={ITEMS} key={(item) => item.key}>
           {(item, i) => (
-            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" onPress={() => index.set(i())}>
+            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" viewRef={(node) => { thumbs.set(item().key, node) }} onPress={() => index.set(i())}>
               <Image src={item().src} class="w-full h-full" style={{ objectFit: 'cover' }} />
             </MediaButton>
           )}
@@ -7289,6 +7755,7 @@ export function MediaViewerUsage() {
         index={index()}
         onIndexChange={(i) => index.set(i)}
         onClose={() => index.set(null)}
+        originOf={originOf}
         actions={[{ key: 'save', label: '保存', icon: 'download', onSelect: (item) => action.set(`保存：${item.title}`) }]}
       />
     </View>
@@ -7405,18 +7872,21 @@ export function MediaViewerFailed() {
 | ← / → | 上一项 / 下一项；图片放大后先移动画面，到边了再切 |
 | Home / End | 第一项 / 最后一项 |
 | ↑ / ↓ | 图片放大后上下移动画面 |
-| ⌘= / ⌘- / ⌘0 | 放大 / 缩小 / 适合窗口（图片） |
+| ⌘= / ⌘- / ⌘0 | 放大一档 / 缩小一档 / 实际大小（图片）。100% 是一个图片像素占一个点 |
+| ⌘9 | 适合窗口（图片） |
 | Tab | 只在查看器里转：顶栏、两侧切换钮、缩略图条。整条缩略图只占一站，停在当前项；换了一项，焦点跟过去 |
 | Esc / Space | 关闭，焦点回到触发它的图；焦点在某个按钮上时，空格按的是那个按钮 |
-| 鼠标拖动 | 放大后平移图片（桌面）；点图片以外的空白关闭 |
+| 双击 | 在适合窗口和实际大小之间换（图片），以指针为中心 |
+| 捏合 / ⌘ 加滚动 | 以指针为中心缩放（图片）；鼠标滚轮不用按 ⌘ |
+| 拖动 / 双指滑动 | 放大后平移图片（桌面）；点面板以外的遮罩关闭 |
 
 ## 无障碍
 
 - 查看器整体读作「图片与视频」；顶栏标题读当前项的 title，缩略图条每项读作按钮、当前项读 selected。
-- 打开时键盘焦点落在关闭钮上；翻到头、重试成功这类按钮消失的时候，焦点交给旁边还在的按钮。
-- 中间的百分比按钮读作「100%，适合窗口」；加载失败的原因和「重试」都能读到。
+- 打开时键盘焦点落在关闭钮上；翻到头时那一侧的切换钮变灰、不消失；重试成功这类按钮消失的时候，焦点交给旁边还在的按钮。
+- 中间的百分比按钮读出倍数和按下去的结果，如「100%，适合窗口」；加载失败的原因和「重试」都能读到。
 - 桌面缩放、切换、关闭都是带读屏名和快捷键提示的图标钮；手机的图片页不是按钮，读屏用 escape 动作关闭，视频页另有关闭钮。
-- 底色固定，不透出后面的页面：桌面整块是跟随浅深色的 background；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
+- 底色固定，不透出后面的页面：桌面面板跟随浅深色，后面是遮罩；手机浅深色都是 media-backdrop 纯黑，上面的文字用 media-foreground。
 
 ## 该用 / 不该用
 
@@ -7431,6 +7901,7 @@ export function MediaViewerFailed() {
 - 只看一张图也自己拼 Overlay（同样用它，items 给一项）
 - 在 actions 里放删除这类破坏性操作（查看器不做二次确认）
 - 桌面在顶栏外再叠自己的关闭钮
+- 翻页时跟着图改窗口大小（按钮会从指针下面跑开）
 
 ## API
 
@@ -7441,10 +7912,14 @@ export function MediaViewerFailed() {
 | `items` * | `readonly MediaViewerItem[]` | — | 浏览的全部图片与视频，按顺序左右切换 |
 | `index` * | `number \| null` | — | 当前项下标；null 关着 |
 | `onIndexChange` * | `(index: number) => void` | — | 切到另一项（按钮、方向键、缩略图条、手机滑动） |
-| `onClose` * | `() => void` | — | 用户想关（关闭钮、Esc、空格、点空白；手机单击、下拉），把 index 改成 null |
+| `onClose` * | `() => void` | — | 用户想关（关闭钮、Esc、空格、点遮罩；手机单击、下拉），把 index 改成 null |
 | `actions` | `readonly MediaViewerAction[]` | — | 针对当前项的操作（在浏览器中打开、保存）：桌面排在顶栏关闭钮前，手机长按图片从底部操作表选 |
 | `onRetry` | `(item: MediaViewerItem) => void` | — | 按下「重试」时调用，用来重新换地址；不给也会按原地址再加载一次 |
-| `chromeInset` | `{ height: number; left: number }` | — | 桌面：顶栏让出窗口的系统标题栏（macOS 红绿灯在左），height 是顶栏高、left 是左侧留白。默认 44 / 0 |
+| `presentation` | `'panel' \| 'window'` | `'panel'` | 桌面的两种形态。`panel` 盖在页面上：居中的面板按图定大小，后面是遮罩。`window` 铺满所在的窗口，用在专门开来看图的窗口里： 没有遮罩和关闭钮，顶栏能拖动窗口；窗口多大由调用方定 |
+| `originOf` | `(item: MediaViewerItem) => MediaArea \| null \| Promise<MediaArea \| null>` | — | 桌面：这一项的缩略图现在在哪（查看器所在窗口的坐标）。给了就从缩略图展开、收回到缩略图；返回 null（滚出去了、还没加载）时原地淡入淡出 |
+| `onEntered` | `() => void` | — | 桌面：展开完了，能操作了 |
+| `onExited` | `() => void` | — | 桌面：收起的动画放完了。`window` 形态在这时关窗 |
+| `chromeInset` | `{ height: number; left: number; right?: number }` | — | 桌面：顶栏让出窗口的系统标题栏，height 是顶栏高，left、right 是两侧留白（macOS 红绿灯在左，Windows 的按钮在右）。默认 44 / 0 / 0 |
 
 \* 必填
 
@@ -7744,7 +8219,7 @@ SelectMenu、ComboboxPopover 传 disabled 不再弹出，触发器自己也传 d
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, ComboboxPopover, TOUCH } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -7784,7 +8259,7 @@ export function ComboboxDisabled() {
   const channel = '渠道'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" label={agent} description="会话已结束，不能改坐席">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={agent} description="会话已结束，不能改坐席">
         <SelectMenu
           block
           testID="example-combobox-disabled"
@@ -7796,7 +8271,7 @@ export function ComboboxDisabled() {
           trigger={<SelectTrigger block value="陈智源" disabled accessibilityLabel={agent} />}
         />
       </Field>
-      <Field size="sm" class="w-48" label={channel} description="进线时已经确定，不能改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={channel} description="进线时已经确定，不能改">
         <ComboboxPopover
           block
           testID="example-combobox-popover-disabled"
@@ -8277,7 +8752,7 @@ export function CascaderTouchSheet() {
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader, Field } from 'nacre-ui'
+import { Cascader, Field, TOUCH } from 'nacre-ui'
 import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
@@ -8290,13 +8765,13 @@ export function CascaderStates() {
   const choose = '请选择分类'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" required label={category} error="选好分类才能保存">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} required label={category} error="选好分类才能保存">
         <Cascader testID="demo-cascader-invalid" label={category} tree={categories()} value={[]} onChange={() => {}} placeholder={choose} invalid />
       </Field>
-      <Field size="sm" class="w-48" label={category} description="会话已归档，不能再改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description="会话已归档，不能再改">
         <Cascader testID="demo-cascader-disabled" label={category} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
       </Field>
-      <Field size="sm" class="w-48" label={category} description="还没有分类，先到设置里添加">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description="还没有分类，先到设置里添加">
         <Cascader testID="demo-cascader-empty" label={category} tree={[]} value={[]} onChange={() => {}} placeholder={choose} emptyText="还没有分类" />
       </Field>
     </View>
@@ -8509,12 +8984,12 @@ export function CascaderSearchText() {
 
 > 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 
-状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、LanguagePicker、SwatchPicker
+状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SkinPicker、LanguagePicker、SwatchPicker
 
 ## 引入
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, SkinPicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## 用法
@@ -8589,7 +9064,7 @@ export function RadioWithDescription() {
 
 ### 只要圆点
 
-RadioMark 只画圆点，给自绘的选择卡片、表格行里用；交互和读屏由外层负责。
+选中时圆点从中间长出来，换走时缩回去。自排选择卡片、表格行时用 RadioMark 画圆点，交互和读屏由外层负责。
 
 ```tsx
 import { View } from 'nsh'
@@ -8622,6 +9097,39 @@ export function ThemePickerExample() {
         testID="demo-theme"
         accessibilityLabel="外观"
         labels={{ light: '浅色', dark: '深色', system: '跟随系统' }}
+        value={value()}
+        onChange={(next) => value.set(next)}
+      />
+    </View>
+  )
+}
+```
+
+### 主题卡 SkinPicker
+
+一行三张的皮肤单选卡，和 ThemePicker 同宽同列：上半是用那套皮肤的颜色画的缩小会话页，跟着当前的深浅走，下面一个色点加名字，选中的在预览右上角打勾。每套的颜色由 colors 传进来，直接给主题 JSON 的 cssVars（示例里的 skins 就是各套主题的 JSON）；有 ground-solid、ground-wash 时按它们画窗口底和顶上的淡渐变。方向键按顺序在卡间走，跨行也接着走。只有几个颜色、不需要看整页效果时用 SwatchPicker。
+
+```tsx
+import { View, colorScheme, signal } from 'nsh'
+import { SkinPicker } from 'nacre-ui'
+import { amber, neutral, ocean, olo, rose, whale } from '../skins'
+
+export function SkinPickerExample() {
+  const value = signal<'whale' | 'ocean' | 'olo' | 'amber' | 'rose' | 'neutral'>('whale')
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
+  return (
+    <View class="w-140 max-w-full">
+      <SkinPicker
+        testID="demo-skin"
+        accessibilityLabel="主题色"
+        options={[
+          { value: 'whale', label: '鲸紫', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'ocean', label: '海蓝', swatch: ocean.cssVars[mode()].brand, colors: ocean.cssVars },
+          { value: 'olo', label: '长青', swatch: olo.cssVars[mode()].brand, colors: olo.cssVars },
+          { value: 'amber', label: '琥珀', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: '玫瑰', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+          { value: 'neutral', label: '石墨', swatch: neutral.cssVars[mode()].primary, colors: neutral.cssVars },
+        ]}
         value={value()}
         onChange={(next) => value.set(next)}
       />
@@ -8684,15 +9192,17 @@ export function SwatchPickerExample() {
 }
 ```
 
-### 三种选择卡的禁用
+### 四种选择卡的禁用
 
 整组降到 40%，不进 Tab 顺序，悬停、按下没有反应；为什么不能改写在旁边。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { LanguagePicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { Text, View, colorScheme } from 'nsh'
+import { LanguagePicker, SkinPicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { amber, rose, whale } from '../skins'
 
 export function PickersDisabled() {
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
   return (
     <View class="w-140 max-w-full gap-4">
       <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>外观由管理员统一设置，这里不能改</Text>
@@ -8701,6 +9211,17 @@ export function PickersDisabled() {
         accessibilityLabel="外观，已锁定"
         labels={{ light: '浅色', dark: '深色', system: '跟随系统' }}
         value="dark"
+        onChange={() => {}}
+      />
+      <SkinPicker
+        disabled
+        accessibilityLabel="主题色，已锁定"
+        options={[
+          { value: 'whale', label: '鲸紫', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'amber', label: '琥珀', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: '玫瑰', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+        ]}
+        value="amber"
         onChange={() => {}}
       />
       <LanguagePicker
@@ -8715,7 +9236,7 @@ export function PickersDisabled() {
       />
       <SwatchPicker
         disabled
-        accessibilityLabel="主题色，已锁定"
+        accessibilityLabel="标签颜色，已锁定"
         options={[
           { value: 'teal', label: '青', color: '#00a3a3' },
           { value: 'violet', label: '紫', color: '#6e56cf' },
@@ -8753,7 +9274,7 @@ export function PickersDisabled() {
 
 - 只有一个选项（用勾选）
 - 直接引 nsh/base 的 RadioGroup
-- 超过 5 项（用选择框）
+- 超过 5 项（用选择框；看颜色选的卡和色点除外）
 
 ## API
 
@@ -8808,6 +9329,20 @@ export function PickersDisabled() {
 | `accent` | `{ light: string; dark: string }` | — | 旧写法，只能换预览里主色的那两块；改用 `colors`，自带的皮肤直接不传。 |
 | `class` | `string` | — | 布局类（宽、外边距） |
 | `testID` | `string` | — | 测试用的标识，挂在组上；三张卡依次是 `${testID}-light`、`-dark`、`-system` |
+
+\* 必填
+
+### SkinPicker
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `options` * | `readonly SkinOption<T>[]` | — | 可选的皮肤，按显示顺序，一行三张 |
+| `value` * | `T` | — | 选中的皮肤，由调用方保管 |
+| `onChange` * | `(value: T) => void` | — | 选中另一张卡时调用；换皮肤、存下来都由调用方做 |
+| `accessibilityLabel` * | `string` | — | 整组的读屏名（「主题色」） |
+| `disabled` | `boolean` | — | 整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边 |
+| `class` | `string` | — | 布局类（宽、外边距） |
+| `testID` | `string` | — | 测试用的标识，挂在组上；每张卡是 `${testID}-${value}`，卡里的色点再加 `-swatch` |
 
 \* 必填
 
@@ -8919,11 +9454,17 @@ export function SwitchInverse() {
   const hk = signal(true)
   const sg = signal(false)
   return (
-    <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>香港热线</Text>
-      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="香港热线上线" />
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>新加坡热线</Text>
-      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="新加坡热线上线" />
+    <View class="items-start">
+      <View class={`${TOUCH ? 'min-h-12' : 'min-h-9'} max-w-full px-3 py-1 rounded-lg bg-primary flex-row flex-wrap items-center gap-x-4 gap-y-1`}>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>香港热线</Text>
+          <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="香港热线上线" />
+        </View>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>新加坡热线</Text>
+          <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="新加坡热线上线" />
+        </View>
+      </View>
     </View>
   )
 }
@@ -9318,7 +9859,7 @@ export function TimeFieldStates() {
 
 # 标签 Tag
 
-> 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
+> 状态与标记的小标签，按说的是什么选：status 是状态（浅底、圆点、同色字，整圆），level 是等级与警示（浅底、同色字，圆角 6），category 是分类（灰底，圆角 6）。outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 
 状态：stable，组件：Tag、ToneDot
 
@@ -9337,9 +9878,9 @@ import { Tag } from 'nacre-ui'
 export function TagUsage() {
   return (
     <View class="flex-row items-center gap-2">
-      <Tag variant="dot" tone="success" label="已解决" />
-      <Tag tone="warning" label="重大" />
-      <Tag variant="soft" tone="info" label="系统通知" />
+      <Tag variant="status" tone="success" label="已解决" />
+      <Tag variant="level" tone="warning" label="重大" />
+      <Tag variant="category" label="入金" />
     </View>
   )
 }
@@ -9349,9 +9890,9 @@ export function TagUsage() {
 
 ### 外观
 
-dot 色点 + 正文色字，无底，列表与详情里同一个状态长得一样；text 只有状态色字，无底；soft 状态色淡底 + 同色字，neutral 是灰底正文色字。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出；能点的是实色，悬停、按下才能一档比一档深。不叠加（灰底再配色点、灰底再配色字都是重复强调）；outline 是「+N / 收起」，也用在灰底、选中底上要一圈框的静态标记；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底只比气泡深一点，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
+status 浅底、圆点和同色字一起用，列表与详情里同一个状态长得一样；level 状态色浅底 + 同色字，不带点；category 灰底正文色字，不分色调；soft 和 level 一个样子，给不是等级、又要整块着色的；text 只有状态色字、无底，写在一句话里的警示。只读的灰底是半透明的，压在悬停、打开着的行和卡片上都看得出；能点的是实色，悬停、按下才能一档比一档深；outline 是「+N / 收起」，也用在灰底、选中底上要一圈框的静态标记；dashed 是「+ 添加标签」，或表示「没有」（知识库文章缺的语种）；surface 放在聊天气泡这类有色面上（soft 的灰底只比气泡深一点，outline 描边太淡），页面底色块 + 正文色字，不分色调。sm 高 20（默认）用在行内，md 高 22 用在表格与详情。
 
-手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。dot、text、soft、outline、dashed、surface 的用法同桌面。
+手机：手机上只读标签 sm 20 / md 24、圆角 5；可点、可删的标签默认高 32，跟随控件圆角，点击区补到 44。各种外观的用法同桌面。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -9362,22 +9903,22 @@ export function TagVariants() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" label="处理中" />
-        <Tag variant="text" tone="destructive" label="重大" />
-        <Tag variant="soft" tone="neutral" label="未登录" />
+        <Tag variant="status" tone="warning" label="处理中" />
+        <Tag variant="level" tone="destructive" label="重大" />
+        <Tag variant="category" label="入金" />
         <Tag variant="soft" tone="destructive" label="已超时" />
         <Tag variant="outline" label="+3" />
         <Tag variant="dashed" icon="plus" label="添加标签" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="warning" size="md" label="处理中" />
-        <Tag testID="demo-dot-uncolored" variant="dot" size="md" label="未设置" />
-        <Tag testID="demo-dot-plain" variant="dot" tone="warning" size="md" label="待授权" />
-        <Tag variant="text" tone="destructive" size="md" label="重大" />
-        <Tag variant="soft" tone="neutral" size="md" label="未登录" />
+        <Tag variant="status" tone="warning" size="md" label="处理中" />
+        <Tag testID="demo-status-neutral" variant="status" size="md" label="未设置" />
+        <Tag testID="demo-status" variant="status" tone="warning" size="md" label="待授权" />
+        <Tag testID="demo-level" variant="level" tone="destructive" size="md" label="重大" />
+        <Tag testID="demo-category" variant="category" size="md" label="入金" />
         <Tag variant="soft" tone="destructive" size="md" label="已超时" />
       </View>
-      <View class="flex-row items-start gap-3">
+      <View class="flex-row flex-wrap items-start gap-3">
         <ChatBubble side="incoming" first last variant="attachment" time="10:42">
           <View class="w-50 gap-2">
             <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>服务很及时</Text>
@@ -9403,7 +9944,7 @@ export function TagVariants() {
 
 ### 色调
 
-neutral / success / warning / destructive / info / brand 六种色调，quiet 是「默认值」（常规客诉这类），不占底色。icon 放在文字前。
+neutral / success / warning / destructive / info / brand 六种色调，quiet 是「默认值」（常规客诉这类），灰底。icon 放在文字前。
 
 ```tsx
 import { View } from 'nsh'
@@ -9413,18 +9954,18 @@ export function TagTones() {
   return (
     <View class="gap-3">
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag variant="dot" tone="neutral" label="未分配" />
-        <Tag variant="dot" tone="success" label="已完成" />
-        <Tag variant="dot" tone="warning" label="处理中" />
-        <Tag variant="dot" tone="destructive" label="已超时" />
-        <Tag variant="dot" tone="info" label="已转接" />
-        <Tag variant="dot" tone="brand" label="AI" />
+        <Tag variant="status" tone="neutral" label="未分配" />
+        <Tag variant="status" tone="success" label="已完成" />
+        <Tag variant="status" tone="warning" label="处理中" />
+        <Tag variant="status" tone="destructive" label="已超时" />
+        <Tag variant="status" tone="info" label="已转接" />
+        <Tag variant="status" tone="brand" label="AI" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
-        <Tag tone="quiet" label="常规" />
-        <Tag tone="warning" label="重大" />
-        <Tag tone="destructive" label="严重" />
-        <Tag tone="info" label="咨询" />
+        <Tag variant="level" tone="quiet" label="常规" />
+        <Tag variant="level" tone="warning" label="重大" />
+        <Tag variant="level" tone="destructive" label="严重" />
+        <Tag variant="level" tone="info" label="咨询" />
       </View>
       <View class="flex-row flex-wrap items-center gap-2">
         <Tag variant="soft" tone="success" label="配置正常" />
@@ -9452,7 +9993,7 @@ export function TagPressable() {
   const more = signal(false)
   return (
     <View class="flex-row flex-wrap items-center gap-2">
-      <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
+      <Tag variant="level" testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => located.update((n) => n + 1)} />
       <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => located.update((n) => n + 1)} />
       <Tag testID="tag-more" variant="outline" label={more() ? '收起' : '+3'} expanded={more()} onPress={() => more.update((v) => !v)} />
       <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums`}>{`已定位 ${located()} 次`}</Text>
@@ -9516,7 +10057,7 @@ export function TagSelectable() {
 
 ### 只要圆点
 
-ToneDot 是 dot 标签里那个 6 的圆点，用在自己排的行里，旁边一定要有文字。选择框的选项带 tone 时会自己画，不用再放。
+ToneDot 是单独一个 6 的圆点，用在自己排的行里，旁边一定要有文字。选择框的选项带 tone 时会自己画，不用再放。
 
 ```tsx
 import { Text, View } from 'nsh'
@@ -9553,7 +10094,7 @@ export function TagToneDots() {
 
 ## 无障碍
 
-- dot 不传 tone 则只显示文字。不是坐席在线标识。
+- status 不传 tone 是中性灰。不是坐席在线标识。
 - 只有可点的标签是 button，读屏名是 label；静态标签只是文字。
 - 可选 / 可删的标签整枚不是按钮：文字那段是按钮，删除钮是旁边并排的另一个按钮，读屏名默认是「移除」加标签上的字（removeLabel 可改）。
 - selected 报选中态，expanded 报展开态；选中时打勾，不只靠颜色区分。
@@ -9562,8 +10103,7 @@ export function TagToneDots() {
 
 **该用**
 
-- 状态用 dot，等级与警示用 text，整块区分用 soft，分类用 soft + neutral
-- 一个标签只用一个通道
+- 状态用 status，等级与警示用 level，分类用 category
 - 可选标签选中时打勾
 - 同一列的状态用同一种长相和尺寸
 
@@ -9604,7 +10144,7 @@ export function TagToneDots() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `tone` * | `TagTone` | — | 状态色，颜色同 `Tag` 的 dot |
+| `tone` * | `TagTone` | — | 状态色 |
 | `testID` | `string` | — | 圆点的标识 |
 | `class` | `string` | — | 只放布局：外边距 |
 
@@ -9657,7 +10197,7 @@ export function BadgeUsage() {
 
 ### 计数
 
-18 高的淡底胶囊；0 整个不渲染，超过 99 显示 99+。挂载时已有数不播入场，之后从 0 变成有数才淡入，归零时缩小淡出。
+18 高的淡底胶囊；0 整个不渲染，超过 99 显示 99+。挂载时已有数不播入场，从 0 变成有数才淡入，计数变化时只滚变了的位，归零时缩小淡出。
 
 ```tsx
 import { View } from 'nsh'
@@ -10101,7 +10641,7 @@ import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
-    <View class="flex-row items-center gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <Avatar name="林嘉怡" size={36} />
       <Avatar name="Tencent" size={36} fallbackTestID="avatar-latin" />
       <Avatar name="Berkshire Hathaway" size={28} fallbackTestID="avatar-latin-words" />
@@ -10255,7 +10795,7 @@ export function AvatarCropperExample() {
       <Button size="md" testID="avatar-crop-open" onPress={() => src.set(PHOTO)}>
         更换头像
       </Button>
-      <Text testID="avatar-crop-state" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+      <Text testID="avatar-crop-state" class={`shrink min-w-0 ${TEXT_SIZE.small} text-muted-foreground`}>
         {fellBack() ? '画不了离屏画布，用原图' : result() ? '已出图 600×600 PNG' : '选好图先裁再上传'}
       </Text>
       <AvatarCropper
@@ -10414,6 +10954,7 @@ export function AvatarSharedHover() {
 |---|---|---|---|
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — | 图片地址。不给、没加载出来时露首字或人像剪影 |
+| `placeholder` | `ImageAsset` | — | 默认头像图：没给 `src`、没加载出来时露它，代替首字和人形。图自己带底色，按头像形状裁，不描边 |
 | `size` | `number` | — | 边长；桌面默认 28，手机 40 |
 | `shape` | `'circle' \| 'rounded'` | — | 默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |
@@ -10486,7 +11027,7 @@ import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+    <View testID="stat-card-usage" class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard title="接待量" value="1,284" delta={{ label: '较昨日 +5.0%', trend: 'up', tone: 'success' }} />
       <StatCard title="平均响应时长" value="38s" delta={{ label: '较昨日 +12.0%', trend: 'up', tone: 'destructive' }} />
     </View>
@@ -10639,6 +11180,35 @@ export function StatCardStates() {
       <StatCard title="一次解决率" value={EMPTY_VALUE} muted note="当前条件下不可用" />
       <StatCard title="满意度" />
       <StatCard icon="headset" title="在线坐席" value="42" delta={{ label: '较昨日 +3', trend: 'up' }} />
+    </View>
+  )
+}
+```
+
+### 放不下的数
+
+数字放不下时从 30 号降到 20 号，卡不变高；一个 StatCardGroup 里有一张要降，整排一起降。还放不下才出省略号，悬停看全数。上面一排是这样。常常这么长的，值写成缩写，全数交给 fullValue：悬停看它，读屏念它。下面一排是这样。
+
+手机：数字放不下时从 28 号降到 20 号，卡不变高。同组有一张要降，整排一起降。这里给组加了 flex-wrap。标题或小号数字仍放不下时，卡片分行显示。常常这么长的，值写成缩写，全数交给 fullValue，读屏念它。
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, StatCardGroup, TOUCH } from 'nacre-ui'
+
+export function StatCardLongValue() {
+  const messages = '累计消息数'
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <View class="gap-3" classList={{ 'w-96': !TOUCH }}>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-total" title={messages} value="123,456,789" />
+          <StatCard testID="stat-long-chats" title="接待量" value="1,284" />
+        </StatCardGroup>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-abbreviated" title={messages} value="1.23 亿" fullValue="123,456,789" />
+          <StatCard testID="stat-long-count" title="接待量" value="1,284" />
+        </StatCardGroup>
+      </View>
     </View>
   )
 }
@@ -10808,7 +11378,7 @@ export function StatCardAttention() {
 
 ## 无障碍
 
-- 读屏名是「标题 数值」，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。
+- 读屏名是「标题 数值」，值写成缩写时念 fullValue 的全数，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。
 - 环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。
 
 ## 该用 / 不该用
@@ -10819,6 +11389,7 @@ export function StatCardAttention() {
 - 环比的好坏由指标方向决定（tone），行情类的涨跌用 market
 - 一行的卡用同样的结构（都有或都没有副指标）
 - 空值写 EMPTY_VALUE 并给 muted，0 照常写
+- 常常放不下的数写成缩写，全数给 fullValue
 
 **不该用**
 
@@ -10833,7 +11404,8 @@ export function StatCardAttention() {
 |---|---|---|---|
 | `variant` | `'tile' \| 'tray'` | `'tile'` | `tile`：标题、大数和环比，副指标在分隔线下竖排。 `tray`：上下两截，中间一条通栏分隔线。上面是标题、大数、环比胶囊和迷你图，下面是副指标；一排放进 StatCardGroup，横线和副指标各在一条线上。只在桌面，手机按 `tile` |
 | `title` * | `string` | — | 指标名，单行，放不下截断，悬停看全文 |
-| `value` | `string` | — | 已格式化的值；加载中不给，画同样高的骨架 |
+| `value` | `string` | — | 已格式化的值；加载中不给，画同样高的骨架。放不下时从 30 号（手机 28）降到 20 号，还放不下才出省略号、悬停看全数，卡不变高。 常常这么长的给缩写（「1,234.6 万」「12.3M」），全数交给 `fullValue` |
+| `fullValue` | `string` | — | `value` 写成缩写时的全数（「12,345,678」）：悬停看它，读屏念它 |
 | `help` | `string` | — | 口径说明，标题后面放问号 |
 | `delta` | `StatDelta` | — | 和上一段时间比的变化 |
 | `extra` | `StatExtra[]` | — | 副指标，在分隔线下 |
@@ -10902,7 +11474,7 @@ import { createSeriesColors, chartPalette } from 'nacre-ui'
 先想清楚要回答什么问题，再选图。每一格是真的组件，名字下面写着什么时候用它。
 
 ```tsx
-import { BarList, ColumnChart, ComboChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE } from 'nacre-ui'
+import { BarList, ColumnChart, ComboChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { JSX } from 'nsh'
 import { Text, View } from 'nsh'
 
@@ -10912,6 +11484,8 @@ const CHATS = [32, 48, 66, 81, 74, 58, 63, 88, 96]
 
 const SCORE = [88, 91, 90, 86, 79, 84, 88, 93, 91]
 
+const WIDE_HEIGHT = TOUCH ? 'h-80' : 'h-60'
+
 function Kind(props: { name: string; use: string; wide?: boolean; children: JSX.Element }) {
   return (
     <View class={`${props.wide ? 'w-full' : 'flex-1 min-w-66'} gap-3 p-4 rounded-xl border border-border`}>
@@ -10919,7 +11493,7 @@ function Kind(props: { name: string; use: string; wide?: boolean; children: JSX.
         <Text class={`${TEXT_SIZE.body} font-semibold text-foreground`}>{props.name}</Text>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.use}</Text>
       </View>
-      <View class={`${props.wide ? 'h-60' : 'h-32'} justify-center`}>{props.children}</View>
+      <View class={`${props.wide ? WIDE_HEIGHT : 'h-32'} justify-center`}>{props.children}</View>
     </View>
   )
 }
@@ -10937,7 +11511,7 @@ export function ChartsKinds() {
       </Kind>
       <Kind wide name="ComboChart" use="两种单位，逐格对照">
         <ComboChart
-          class="h-60"
+          class={WIDE_HEIGHT}
           labels={HOURS}
           series={[
             { key: 'chats', label: chats, mark: 'bar', values: CHATS },
@@ -11085,8 +11659,8 @@ export function ChartClassUsage() {
     { source: 2, target: 5, value: 50 },
   ]
   return (
-    // 首列、末列的标签画在图外两侧，两边留出位置
-    <View class="w-110 max-w-full pl-24 pr-20">
+    // 首列、末列的标签画在图外两侧，中间一列的画在节点上面，都留出位置
+    <View class="w-110 max-w-full pl-24 pr-20 pt-5">
       <Plot testID="chart-class" data={nodes} class="w-full" style={{ height: 200 }} accessibilityLabel="会话去向">
         <Sankey<(typeof nodes)[number]>
           links={links}
@@ -11160,10 +11734,10 @@ import { ColumnChart } from 'nacre-ui'
 
 ## 柱图
 
-调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
+调 r-control-sm 改变柱子和底轨的圆角，调 control-gap-sm 改变柱间距。每格一条淡色底轨表示「满格」，柱子按量升起；整张图只用品牌色的深浅：到 current 那一格为止是实色，之后还没到的淡一档；current 那一格外加一圈环、标签加粗。桌面上在图上方放一行读数（固定高度）：不指向时说最值得看的那一格（最忙的时段），onActiveChange 告诉你指向了哪一格，读数换成那一格。换数据时柱子从原高度过渡（原生变换，不触发布局）。
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Button, ColumnChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
@@ -11185,15 +11759,17 @@ export function ColumnChartUsage() {
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
-      <ColumnChart
-        testID="column-usage"
-        class="h-40"
-        data={data()}
-        accessibilityLabel="会话趋势"
-        describe={(d) => `${d.label} ${d.value}${unit()}`}
-        onActiveChange={(i) => active.set(i)}
-      />
+      <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+        <SeparatedText testID="column-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+        <ColumnChart
+          testID="column-usage"
+          class="h-40"
+          data={data()}
+          accessibilityLabel="会话趋势"
+          describe={(d) => `${d.label} ${d.value}${unit()}`}
+          onActiveChange={(i) => active.set(i)}
+        />
+      </View>
       <View class="flex-row gap-2">
         <Button testID="column-shuffle" size="xs" onPress={() => data.set(hourly(HOURS.map((v) => (v === 0 ? 0 : Math.round(v * (0.4 + Math.random() * 1.2)))), 7))}>
           换一组数据
@@ -11211,7 +11787,7 @@ export function ColumnChartUsage() {
 emphasis 定哪些柱子是实色。elapsed（默认）：到 current 为止是实色，后面约好、还没到的淡一档；current：只有现在这一格是实色。淡的柱子有一圈同色细边，矮柱也认得出多高。
 
 ```tsx
-import { ColumnChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { ColumnChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import type { ColumnDatum } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
@@ -11233,8 +11809,8 @@ export function ColumnChartEmphasis() {
         {(emphasis) => {
           const active = signal<number | null>(null)
           return (
-            <View class="gap-3">
-              <View class="h-4 flex-row items-center justify-between gap-4">
+            <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+              <View class="shrink-0 flex-row items-center justify-between gap-4">
                 <Text class={`${TEXT_SIZE.small} font-semibold text-foreground`}>{emphasis()}</Text>
                 <SeparatedText testID={`column-${emphasis()}-readout`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={read(active() ?? 5)} />
               </View>
@@ -11261,7 +11837,7 @@ export function ColumnChartEmphasis() {
 格多了间距收窄、标签按 1 / 2 / 3 / 4 / 6 / 8 / 12 隔格标，首尾两个也不挤；emphasis="all" 时全部用品牌色（一个序列、没有「当前」时）。
 
 ```tsx
-import { ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { ColumnChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -11278,8 +11854,8 @@ export function ColumnChartDaily() {
     return i === null ? ['近 30 天', `${total}${unit()}`] : [days[i].label, `${days[i].value}${unit()}`]
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-daily-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="column-daily-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-daily"
         class="h-32"
@@ -11305,7 +11881,7 @@ export function ColumnChartDaily() {
 
 **该用**
 
-- 图上方放一行固定高度的读数，说出最值得看的一格
+- 读数行保持固定高度，桌面放在图上方，手机放在图下方
 - 只有一格要强调时用 current（这个小时、今天）
 - 一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图
 - 比例和数值由调用方算好、格式化好
@@ -11325,7 +11901,7 @@ export function ColumnChartDaily() {
 | `max` | `number` | — | 满格的值；默认取数据里的最大值 |
 | `describe` * | `(datum: ColumnDatum) => string` | — | 读屏里每一格的说法（「14:00，27 个会话」）；整张图读成「名称：第一格；第二格…」 |
 | `accessibilityLabel` * | `string` | — | 图的名称，只给读屏 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe |
 | `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档加同色细边，没有当前格时全部实色 （已发生的实、未到的淡）；current 只有当前格实色、其余淡；all 全部实色 |
 | `class` | `string` | `'flex-1'` | 布局类（高度、flex），默认撑满父容器 |
 | `testID` | `string` | — | 根节点的测试标识；第几格是 `${testID}-column-0`（柱子再加 `-bar`），横轴标签是 `${testID}-label-0` |
@@ -11355,10 +11931,10 @@ import { LineChart } from 'nacre-ui'
 
 ## 折线 / 面积图
 
-看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格，后面还没到的给 null，线停在这里。图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
+看连续的走势（一天里每小时、一个月里每天）。纵轴从 0 起，网格只有三条发丝线；current 标出当前这一格，后面还没到的给 null，线停在这里。桌面上在图上方放一行固定高度的读数，onActiveChange 告诉你指向了哪一格。第一次出现时线从左往右描出（600ms）；之后换数据，线从此刻的形状变到新形状（300ms），格数不同也接得上。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -11381,8 +11957,8 @@ export function LineChartUsage() {
     return i === null ? [`今日 ${today.reduce<number>((a, b) => a + (b ?? 0), 0)}${unit()}`] : read(i)
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"
@@ -11406,7 +11982,7 @@ export function LineChartUsage() {
 和上一期比：要看的那条用品牌色，参照的那条 tone="neutral"；多于一条线时图例自动出在上方。中间缺一格时线断开，断口两端各画一个小点，不画成 0。读数行和读屏的 describe 从画图的同一份数据取：没有数就说没有数据。
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -11430,8 +12006,8 @@ export function LineChartCompare() {
   // 读数行和读屏说同一份数据，和画出来的一致
   const read = (i: number) => [say(today, i), say(lastWeek, i)]
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-compare-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-compare-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
       <LineChart
         testID="line-compare"
         class="h-48"
@@ -11460,7 +12036,7 @@ export function LineChartCompare() {
 
 **该用**
 
-- 图上方放一行固定高度的读数，说出最值得看的一格
+- 读数行保持固定高度，桌面放在图上方，手机放在图下方
 - 一张图只有一根纵轴，只放一个指标或同单位的几个指标。两种单位要逐格对照时用组合图
 - 比例和数值由调用方算好、格式化好
 - describe 和读数行从画图的同一份数据取，没有数的格说「还没有数据」
@@ -11486,7 +12062,7 @@ export function LineChartCompare() {
 | `legend` | `boolean` | — | 图例（色点 + 名称），默认多于一条线时显示 |
 | `describe` * | `(index: number) => string` | — | 读屏里每一格的说法；整张图读成「名称：第一格；第二格…」。从画图的同一份数据取，空的说「还没有数据」 |
 | `accessibilityLabel` * | `string` | — | 图的名称，只给读屏 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳） |
+| `onActiveChange` | `(index: number \| null) => void` | — | 指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe |
 | `class` | `string` | — | 布局类（高度、flex）；默认 flex-1 |
 | `testID` | `string` | — | 根节点的测试标识；绘图区是 `${testID}-plot`，横轴标签是 `${testID}-label-0` |
 
@@ -11732,13 +12308,13 @@ export function ComboCurrentUsage() {
 | `stacked` | `boolean` | — | 柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数 |
 | `valueLabels` | `'key' \| 'all' \| 'none'` | `'key'` | 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标 |
 | `current` | `number` | — | 没指着图时看的是哪一格（「现在」、播放到的那一格）：底色停在这里，横轴上的字加粗，key 只写这一格的数值，挤不下的不写，图下方的读数也写它。 指着别的格时先看那一格，移开后回来。越界就当没给 |
-| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | 读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到 |
+| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | 读数放哪：auto 放得下就跟着指针，手机或放不下时固定在图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到 |
 | `tickCount` | `number` | — | 纵轴写几个刻度，0 也算（5 就是 0、50、100、150、200），两根轴一样多；有负数时是大约，图矮得放不下时少写几个。不给就按高度取 3–6 个 |
 | `slotLabel` | `(index: number) => string` | — | 读数的标题，例如「12:00–13:00」；默认同横轴标签 |
 | `compareLabel` | `string` | — | compare 是哪一期：「上周同期」 |
 | `legend` | `boolean` | — | 图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算 |
 | `accessibilityLabel` * | `string` | — | 图的名称，只给读屏 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null |
+| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。指针移出后回到方向键选的那一格，没有就是 null。手机点同一格或图外收起时回传 null |
 | `class` | `string` | — | 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 |
 | `testID` | `string` | — | 根节点的测试标识 |
 
@@ -11786,7 +12362,7 @@ export function DonutUsage() {
   // 不指着时圆心是总数，指着一段时换成那一段
   const shown = () => channels.find((c) => c.key === active()) ?? { value: total, label: '会话' }
   return (
-    <View class="flex-row items-center gap-8">
+    <View class="flex-row flex-wrap items-center justify-center gap-x-8 gap-y-4">
       <DonutChart testID="donut-usage" segments={channels} accessibilityLabel="渠道分布" active={active()} onActiveChange={(key) => active.set(key)}>
         {/* 大数字的行高收到贴近字高，两行字才在圆心正中 */}
         <Text testID="donut-value" class="text-metric leading-6 font-semibold text-foreground tabular-nums">{shown().value}</Text>
@@ -12109,7 +12685,7 @@ export function SparklineUsage() {
 
 ### 系列色
 
-几类并排时用 series（1 到 5），和同一页环形图、折线图里的同一类对得上。折线、环形图的段、横条、图例、只读占比都收 series；给了它就不看 tone。
+几类并排时用 series（1 到 5），和同一页环形图、折线图里的同一类对得上。折线、环形图的段、横条、图例、只读占比都收 series；给了它就不看 tone。要和看板使用同一种自定义颜色，给 color，写法同 BarList，优先于 series 和 tone。
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -12176,14 +12752,15 @@ export function SparklineSeries() {
 | `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
 | `tone` | `ChartTone` | `'brand'` | 语义色：跌了要提醒时给 `warning`、`destructive`，只是陪衬时给 `neutral` |
 | `series` | `ChartSeries` | — | 几个指标并排时用第几个系列色；给了就不看 tone |
+| `color` | `string` | — | 线和圆点的任意颜色，优先于 tone、series |
 | `area` | `boolean` | `true` | 线下的淡底 |
 | `min` | `number` | — | 纵向范围的下限，默认取数据的最小值（迷你线看走势，不从 0 起） |
 | `max` | `number` | — | 纵向范围的上限，默认取数据的最大值 |
-| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局 |
+| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面支持指向和方向键，手机支持点按和横拖，读数固定在线下方 |
 | `formatValue` | `(value: number) => string` | — | 读数里的数值写法，带上单位；默认按本地数字格式 |
-| `readout` | `'above' \| 'below'` | `'above'` | 读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
+| `readout` | `'above' \| 'below'` | `'above'` | 桌面读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
 | `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 |
-| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
+| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度。手机设置 labels 后至少高 44 |
 | `testID` | `string` | — | 根节点的测试标识 |
 
 \* 必填
@@ -12222,7 +12799,7 @@ export function ProgressRingUsage() {
   const resolved = '解决率'
   const goal = '目标完成'
   return (
-    <View class="flex-row items-center gap-8">
+    <View class="flex-row flex-wrap items-center gap-x-8 gap-y-4">
       <View class="flex-row items-center gap-3">
         <ProgressRing testID="ring-usage" value={value()} size={64} thickness={6} accessibilityLabel={`${resolved} ${percent()}`}>
           <Text class={`${TEXT_SIZE.small} font-semibold text-foreground tabular-nums`}>{percent()}</Text>
@@ -12476,8 +13053,8 @@ export function DescriptionListRich() {
     <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label="状态" testID="desc-rich-status">
-          <Tag variant="dot" label="处理中" tone="info" />
-          <Tag label="重大" tone="destructive" />
+          <Tag variant="status" label="处理中" tone="info" />
+          <Tag variant="level" label="重大" tone="destructive" />
         </DescriptionItem>
         <DescriptionItem label="合并的工单">
           <Button variant="link" size="inline" onPress={() => {}}>
@@ -12608,7 +13185,7 @@ export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
   return (
     <View class="gap-3 items-start">
-      <View class="flex-row items-center gap-2">
+      <View class="max-w-full flex-row flex-wrap items-center gap-2">
         <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>{chatId()}</Text>
         <CopyButton size="sm" value={chatId()} label="复制会话编号" testID="copy-button-usage" />
         <Button size="sm" variant="secondary" testID="copy-next-chat" onPress={() => chatId.set(chatId().endsWith('1') ? 'C202611050002' : 'C202611050001')}>
@@ -15520,6 +16097,7 @@ export function ScrollAreaOnScroll() {
 | `testID` | `string` | — | 测试用的标识 |
 | `onLayout` | `ScrollProps['onLayout']` | — | 滚动视口完成布局时报告其位置与尺寸。 |
 | `onScroll` | `(e: ScrollEvent) => void` | — | 滚动时回调，带当前偏移、内容和视口的尺寸 |
+| `scrollValue` | `ScrollProps['scrollValue']` | — | 跟着滚动位置走的动画值，原生同一帧更新：排序列表接 `createRowReorder` 的 `scrollValue` |
 | `children` | `JSX.Element` | — | 要滚动的内容 |
 
 \* 必填
@@ -15533,7 +16111,7 @@ export function ScrollAreaOnScroll() {
 
 # 展开收起 Disclosure
 
-> 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
+> 分组标题用 Disclosure，内容直接写在里面（children）。组件管开合、缩进和标题下的间距。内容要另接在下面时用 DisclosureContent。整行可点的记录用 DisclosureRow。
 
 状态：stable，组件：Disclosure、DisclosureContent、DisclosureRow
 
@@ -15545,21 +16123,18 @@ import { Disclosure, DisclosureContent, DisclosureRow } from 'nacre-ui'
 
 ## 用法
 
-受控 expanded + onPress；展开的内容放进 DisclosureContent，与标题文字对齐：默认变体箭头在行首时桌面缩进 18、手机 20；换了 variant、箭头放行尾或有 leading 时，把同样的 variant / chevron 和 leading 宽传给它。
+用 expanded 记住开合状态，按标题时在 onPress 里切换。内容第一次展开才挂载，收起后留着。下面的行跟着让位，中途再按就从当前高度往回走。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { signal } from 'nsh'
+import { Disclosure, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-1">
-      <Disclosure title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)} />
-      <If when={open()}>
-        <DisclosureContent><SeparatedText parts={['服务态度 5 分', '问题已解决', '无违规用语']} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
-      </If>
-    </View>
+    <Disclosure class="w-80 max-w-full" title="质检结果" expanded={open()} onPress={() => open.update((v) => !v)}>
+      <SeparatedText parts={['服务态度 5 分', '问题已解决', '无违规用语']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
+    </Disclosure>
   )
 }
 ```
@@ -15572,23 +16147,21 @@ export function DisclosureUsage() {
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE } from 'nacre-ui'
+import { Disclosure, TEXT_SIZE } from 'nacre-ui'
 
 export function DisclosureGroups() {
   const result = signal(true)
   const hits = signal(false)
   return (
     <View class="w-80 max-w-full gap-1">
-      <Disclosure title="整体结果" expanded={result()} onPress={() => result.update((v) => !v)} />
-      <If when={result()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text></DisclosureContent>
-      </If>
-      <Disclosure title="实时命中" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
-      <If when={hits()}>
-        <DisclosureContent class="gap-1">
+      <Disclosure title="整体结果" expanded={result()} onPress={() => result.update((v) => !v)}>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>本次会话满意度 4.8，首次响应 12 秒</Text>
+      </Disclosure>
+      <Disclosure title="实时命中" count={3} expanded={hits()} onPress={() => hits.update((v) => !v)}>
+        <View class="gap-1">
           {['开户', '出金', '投诉'].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`命中关键词：${word}`}</Text>)}
-        </DisclosureContent>
-      </If>
+        </View>
+      </Disclosure>
       <Disclosure title="禁用的分组" expanded={false} disabled onPress={() => {}} />
     </View>
   )
@@ -15601,7 +16174,7 @@ variant="subtle" + chevron="end"：前置图标、常规字重的次要色标题
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, Icon, TEXT_SIZE } from 'nacre-ui'
+import { Disclosure, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSubtle() {
   const reasoning = signal(false)
@@ -15617,10 +16190,9 @@ export function DisclosureSubtle() {
         title="思考 4 秒"
         expanded={reasoning()}
         onPress={() => reasoning.update((v) => !v)}
-      />
-      <If when={reasoning()}>
-        <Text class={`pl-3 ml-1.5 border-l border-border ${TEXT_SIZE.small} text-muted-foreground`}>先查客户的开户进度，再看资料是否齐全。</Text>
-      </If>
+      >
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>先查客户的开户进度，再看资料是否齐全。</Text>
+      </Disclosure>
       <Disclosure
         testID="subtle-tool"
         variant="subtle"
@@ -15630,7 +16202,9 @@ export function DisclosureSubtle() {
         trailing={<Icon name="check" size={14} color="muted-foreground" />}
         expanded={tool()}
         onPress={() => tool.update((v) => !v)}
-      />
+      >
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>开户申请已通过</Text>
+      </Disclosure>
       <Disclosure
         testID="subtle-sources"
         variant="subtle"
@@ -15639,26 +16213,26 @@ export function DisclosureSubtle() {
         title="引用 3 条资料"
         expanded={sources()}
         onPress={() => sources.update((v) => !v)}
-      />
+      >
+        <SeparatedText parts={['开户申请', '审核记录', '客户资料']} class={`${TEXT_SIZE.small} text-muted-foreground`} />
+      </Disclosure>
     </View>
   )
 }
 ```
 
-### 面板分区头
+### 内容接在标题下面
 
-variant="section" + chevron="end"：图标、标题、紧跟标题的条数（count）、行尾的元信息（trailing，窄时先截断）；整个标题悬停、按下都有底。
-
-手机：variant="section" + chevron="end"：图标、标题、条数（count）、行尾元信息（trailing，窄时先截断），整行点按展开。
+分区标题用 variant="section"，chevron="end" 把箭头放行尾。条数用 count，行尾说明放 trailing。DisclosureContent 的 open 和标题的 expanded 用同一个值。variant、chevron 跟标题一致，leading 传图标宽度 iconSize(14)。收起时这块高是 0，仍在布局里。间距写在它的 pt-* 上，外层用 gap-* 会多留一份空白。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, Icon, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Disclosure, DisclosureContent, Icon, TEXT_SIZE, iconSize, SeparatedText } from 'nacre-ui'
 
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-1">
+    <View class="w-80 max-w-full">
       <Disclosure
         testID="section-remark"
         variant="section"
@@ -15670,11 +16244,9 @@ export function DisclosureSection() {
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
-      <If when={open()}>
-        <DisclosureContent variant="section" chevron="end" leading={14}>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>客户已补交地址证明，待审核后回电。</Text>
-        </DisclosureContent>
-      </If>
+      <DisclosureContent open={open()} variant="section" chevron="end" leading={iconSize(14)} class="pt-1">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>客户已补交地址证明，待审核后回电。</Text>
+      </DisclosureContent>
     </View>
   )
 }
@@ -15760,11 +16332,11 @@ export function DisclosureSizes() {
 
 ### 记录行
 
-DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、摘要由调用方排，行尾自己放 Chevron；一次只展开一条。行贴着卡片边时圆角写卡片圆角减去边宽（14 的卡写 rounded-[13px]），角上才同心。展开的内容还在取时给 loading。
+DisclosureRow 放在卡片里当通话记录的头：时间、标签、状态、摘要由调用方排，行尾放 Chevron，详情用 Collapse 开合，一次只展开一条。行贴着卡片边时圆角写卡片圆角减去边宽（14 的卡写 rounded-[13px]），角上才同心。展开的内容还在取时给 loading。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Chevron, DisclosureRow, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { Chevron, Collapse, DisclosureRow, Tag, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
 
 const calls = () => [
   { id: 'c1', time: '今天 14:05', direction: '呼入', status: '已接通', summary: ['3 分 12 秒', '林嘉怡', '开户 / 资料补充'] },
@@ -15793,11 +16365,11 @@ export function DisclosureRows() {
             </View>
             <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
-          <If when={open() === call.id}>
+          <Collapse open={open() === call.id}>
             <View class="px-2.5 pt-1 pb-2">
               <Text class={`${TEXT_SIZE.small} text-text-secondary`}>小记：客户已补交地址证明，待审核后回电。</Text>
             </View>
-          </If>
+          </Collapse>
         </View>
       ))}
     </View>
@@ -15812,18 +16384,15 @@ export function DisclosureRows() {
 手机：标题单行截断，展开后看全文；窄屏也不折行、不撑高。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { Disclosure, DisclosureContent, TEXT_SIZE, joinText } from 'nacre-ui'
+import { Text, signal } from 'nsh'
+import { Disclosure, TEXT_SIZE, joinText } from 'nacre-ui'
 
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-50 max-w-full gap-1">
-      <Disclosure title={joinText(['港股开户', '未解决', '近 30 天', '二线支持'])} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text></DisclosureContent>
-      </If>
-    </View>
+    <Disclosure class="w-50 max-w-full" title={joinText(['港股开户', '未解决', '近 30 天', '二线支持'])} expanded={open()} onPress={() => open.update((v) => !v)}>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>共 12 条会话</Text>
+    </Disclosure>
   )
 }
 ```
@@ -15837,7 +16406,7 @@ export function DisclosureLongTitle() {
 
 ## 无障碍
 
-- role 是 button，展开态读作 expanded / collapsed。
+- role 是 button，展开态读作 expanded / collapsed。收起后读屏和 Tab 都跳过里面的控件。
 - Disclosure 的读屏名默认是标题；DisclosureRow 不给 accessibilityLabel 时读行内文字，行里内容多时给一个简短的读屏名。
 - 禁用项不进 Tab 序列，40% 透明。
 - leading、suffix、trailing 在展开按钮里，读屏只念读屏名（count 会自动带进读屏名，自己写在 suffix / trailing 的条数不会）；里面有要单独读的状态（工具失败），把它写进 accessibilityLabel。
@@ -15849,7 +16418,7 @@ export function DisclosureLongTitle() {
 **该用**
 
 - 默认展开最常用的一组
-- 展开内容放进 DisclosureContent，传和标题行一样的 variant / chevron / leading 宽，与标题文字对齐
+- 优先把内容写进 Disclosure，分开写时把 expanded 同时传给 DisclosureContent 的 open
 - 记录行一次只展开一条
 - 同一处的几块折叠标题用同一个 variant、size 和箭头位置
 - 分组标题上的操作（清空、新建）放 actions
@@ -15857,6 +16426,7 @@ export function DisclosureLongTitle() {
 **不该用**
 
 - 把唯一的内容收起来
+- 用外层 gap-* 隔开标题和 DisclosureContent，或用 If 提前卸掉正在合上的内容
 - 用 Disclosure 做导航（用侧栏或 Tab）
 - 在 DisclosureRow 里放按钮（展开后的详情里放）
 - 把按钮、分段控件塞进 suffix / trailing（会嵌在展开按钮里）
@@ -15868,14 +16438,15 @@ export function DisclosureLongTitle() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `title` * | `string` | — | 分组标题，单行截断；截断了才悬停看全文 |
-| `expanded` * | `boolean` | — | 现在是不是展开着；由调用方存，内容也由调用方按它显示 |
+| `expanded` * | `boolean` | — | 现在是不是展开着；由调用方存 |
+| `children` | `JSX.Element` | — | 展开后的内容。给了它，开合、缩进和标题下的间距都由组件管：从标题下面撑开，下面的内容跟着让位，收起时原路合上；第一次展开才挂载，收起后留着。 不给时组件只画标题这一行，内容由调用方接在下面，用 `DisclosureContent` 的 `open` 开合、对齐 |
 | `onPress` * | `() => void` | — | 按下标题时调用，在这里切换 `expanded` |
 | `disabled` | `boolean` | — | 不能展开：淡到 40%，按下没有反应，不进 Tab 顺序；原因写在旁边 |
 | `variant` | `DisclosureVariant` | `'default'` | 外观，默认 `default` |
 | `size` | `DisclosureSize` | — | 桌面标题行的定高与左右内边距，高度取同名控件高度 token（默认 xs 24 / sm 28 / md 32 / lg 36），lg 内边距 12，其余 8。 不给时行高随内容、内边距由 `class` 定；手机不受影响（点击区另按 hitSlop 补足） |
 | `chevron` | `'start' \| 'end'` | — | 箭头在行首（访达的展开三角，默认）还是行尾（附加说明行、面板分区头） |
 | `leading` | `JSX.Element` | — | 标题前的图标或任意节点（图标 14，`muted-foreground`） |
-| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
+| `count` | `number` | — | 标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。数变了，新数字从变化的方向滑入，和 Badge 一样，手机上直接换。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count` |
 | `suffix` | `JSX.Element` | — | 紧跟标题的其他小字（徽标、状态）；条数用 `count` |
 | `trailing` | `JSX.Element` | — | 行尾右对齐的附加：状态图标、元信息文字；窄时先收缩它，在行尾箭头左边 |
 | `actions` | `JSX.Element` | — | 与标题同一行、在展开按钮之外的独立操作（清空、新建）：点它不切换展开 |
@@ -15891,9 +16462,12 @@ export function DisclosureLongTitle() {
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `open` | `boolean` | — | 开着没有，和标题的 `expanded` 写同一个值：撑开、合上都有动画，收起后内容留着。不给就一直显示，挂不挂由外面定。 收起时这一块高是 0、仍在布局里：和标题的间距写成这里的 `pt-*`，不要靠外层的 `gap-*`，不然收起后会多出一份 |
 | `variant` | `DisclosureVariant` | `'default'` | 和上面 Disclosure 的 variant 一致，默认 `default` |
+| `size` | `DisclosureSize` | — | 上面 Disclosure 给了 size 时传同一个：定高的行自己有左右内边距，内容要跟着缩 |
 | `chevron` | `'start' \| 'end'` | `'start'` | 和上面 Disclosure 的 chevron 一致，默认 `start` |
 | `leading` | `number` | — | 上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 给了 `open` 时用：收起那一刻焦点还在内容里，就交给它，通常是标题那颗按钮（`viewRef` 拿到的）。不给，下一次 Tab 从窗口开头走起 |
 | `class` | `string` | — | 布局类（间距、宽度）；左缩进由组件算，不要再写 |
 | `testID` | `string` | — | 测试用的标识 |
 | `children` | `JSX.Element` | — | 展开后的内容 |
@@ -15910,6 +16484,7 @@ export function DisclosureLongTitle() {
 | `loading` | `boolean` | — | 展开的内容还在取：向读屏报忙，仍然可以按（再按一下收起） |
 | `accessibilityLabel` | `string` | — | 读屏名；不给时读屏念行内文字 |
 | `testID` | `string` | — | 测试用的标识 |
+| `viewRef` | `(node: ViewRef) => void` | — | 拿到这一行的节点：展开内容收起时，焦点从里面交回给它（`Collapse` 的 `returnFocus`） |
 | `class` | `string` | — | 根节点的布局类 |
 | `children` | `JSX.Element` | — | 行的内容（时间、标签、状态、摘要），由调用方排；展开后的详情放在行外 |
 
@@ -15919,6 +16494,7 @@ export function DisclosureLongTitle() {
 
 - 列表 List（list）
 - 卡片 Card（card）
+- 动效（motion）
 
 ---
 
@@ -15973,7 +16549,7 @@ export function RecordDisclosureUsage() {
           title={call.title}
           meta={call.meta}
           summary={call.summary}
-          status={<Tag variant="dot" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
+          status={<Tag variant="status" tone={call.talked ? 'success' : 'destructive'} label={call.status} />}
           expanded={open() === call.id}
           onPress={() => open.set(open() === call.id ? null : call.id)}
         >
@@ -16006,7 +16582,7 @@ export function RecordDisclosurePending() {
         toggleTestID="record-pending-toggle"
         pendingTestID="record-pending-loader"
         title={['12-07 11:20', '呼入']}
-        status={<Tag variant="dot" tone="success" label="已接通" />}
+        status={<Tag variant="status" tone="success" label="已接通" />}
         loading={!ready()}
         expanded={expanded()}
         onPress={() => {
@@ -16109,7 +16685,7 @@ import { Badge, Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -16152,7 +16728,7 @@ import { IconButton, PaneHeader, formatCount } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -16163,7 +16739,7 @@ export function PaneHeaderTitleSelect() {
   const source = signal('online')
   const hotline = signal('hk')
   return (
-    <View class="w-full gap-4 items-center">
+    <View class="max-w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"
@@ -16216,7 +16792,7 @@ import { Button, PaneHeader } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -16263,7 +16839,7 @@ export function PaneHeaderPanel() {
 
 ### 返回上一层
 
-多级面板的「返回 上一层」显示上一层标题，太长时先截断返回、再截断 detail，标题与右侧按钮不被挤出；截断后悬停看全文。DrawerHeader 就是这样搭在 PaneHeader 上的。
+多级面板的「返回 上一层」显示上一层标题，最多占整条的 45%（自定义标题区的，占返回和标题区合起来的 45%）：放得下写全，放不下写「返回」，再放不下只留箭头，不出省略号。没写全时悬停看全名，读屏一直念全名。标题与右侧按钮不被挤出，再放不下才截断 detail。DrawerHeader 就是这样搭在 PaneHeader 上的。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -16282,7 +16858,7 @@ export function PaneHeaderBack() {
   let open: ViewRef | undefined
   let back: ViewRef | undefined
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 420 }}>
       <Swap value={level()} motion={() => direction}>
         <PaneHeader
           size="panel"
@@ -16319,7 +16895,7 @@ export function PaneStackUsage() {
   const items = ['系统维护通知', '节假日排班']
   const open = signal<string | null>(null)
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 380, height: 220 }}>
       <PaneStack
         testID="demo-stack"
         class="flex-1"
@@ -16399,7 +16975,7 @@ import { PaneHeader, SearchField } from 'nacre-ui'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">面板内容</Text>
     </View>
@@ -16528,12 +17104,12 @@ export function PaneHeaderCustom() {
 
 > 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 
-状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow、ReorderArea、ReorderHandle
+状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow、ReorderArea、ReorderRow、ReorderHandle
 
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderRow, ReorderHandle } from 'nacre-ui'
 ```
 
 ## 用法
@@ -16901,11 +17477,11 @@ export function ListPreviewInbox() {
             <ListPreview
               testID={`preview-body-${ticket.id}`}
               title={ticket.customer}
-              marks={ticket.major ? <Tag size="md" tone="destructive" label="重大" /> : undefined}
+              marks={ticket.major ? <Tag variant="level" size="md" tone="destructive" label="重大" /> : undefined}
               time={ticket.time}
               timeTooltip={ticket.full}
               subject={ticket.subject}
-              status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+              status={<Tag variant="status" tone={ticket.status.tone} label={ticket.status.label} />}
               excerpt={ticket.excerpt}
               details={[ticket.details]}
               keyword={keyword}
@@ -16920,7 +17496,7 @@ export function ListPreviewInbox() {
 
 ### 分组长列表
 
-SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位画分隔线，两者交叉淡化。layout="preview" 时行按内容撑高，行与行、组头与首行之间画分隔线，上下任一行悬停、选中或是键盘当前行时隐去（等高行用 dividers 打开），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。行里给 footer 时，行尾操作排在最后一行右侧，不盖时间和正文。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。后台刷新以后，光标和焦点还在原来那条；记录没有 id 字段的给 rowKey，否则认不出。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条；上面有搜索框的，用 onMovePastStart 接 ↑ 走过第一条，把焦点还给它。行的 testID、tooltip 由 renderRow 给。
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 34 高的组头，滚过时吸在顶上、下沿投浅影，停在原位画分隔线，两者交叉淡化。layout="preview" 时行按内容撑高，行与行、组头与首行之间画分隔线，上下任一行悬停、选中或是键盘当前行时隐去（等高行用 dividers 打开），上一组末行到下一个组头文字 16、组头文字到本组首行 8；行首的头像（leading）左缘与组头文字对齐。行里给 footer 时，行尾操作排在最后一行右侧，不盖时间和正文。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。后台刷新以后，光标和焦点还在原来那条；记录没有 id 字段的给 rowKey，否则认不出。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条；上面有搜索框的，用 onMovePastStart 接 ↑ 走过第一条，把焦点还给它。行的 testID、tooltip 由 renderRow 给。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -17129,13 +17705,13 @@ export function ListManage() {
 
 ### 拖动排序
 
-createRowReorder 给 ids、label、onMove，松手报 from 和 to，换位和保存由调用方做；从按下到松手，行有增减、换了顺序、换成另一条、不能排了、窗口失焦或按 Esc 都取消，只改行里的字不算；在列表外松手也不换位，按松手时列表的位置判，只差一点也算在外面。ReorderHandle 放 ListRow 的 handle，浮在行上，内容不挪位，一直显示；图标默认占行的左内缩，用 createRowReorder 的 handle 能挪到别的空当。能按住的范围是 24 × 24，盖在行上，和旁边的按钮留开。enabled 为假时抓手整体变淡、拖不动、鼠标是箭头，提示写 reason。SectionList 直接给 reorder，换位时行不重建，序号这类随位置变的内容要按项查当前位置，不能用 renderRow 的 index；其他列表用 ReorderArea 包住滚动容器，把 scrollRef、onScroll 接上才会在边缘自动滚动。抓手只有鼠标能用，一定要另给键盘和读屏能用的「上移」「下移」，和拖动落到同一个 onMove，如本例行尾的两个按钮。
+createRowReorder 给 ids、label、onMove，松手后行滑到位再报 from 和 to，换位和保存由调用方做，换位要在 onMove 里当场生效。拖动时整行浮起来跟着指针，别的行实时让出落点：往下拖，浮起行的底边越过一行的中线它就让开，往上拖看顶边，松手落在同一处；从按下到松手，行有增减、换了顺序、换成另一条、不能排了、窗口失焦或按 Esc 都取消，只改行里的字不算；在列表外松手也不换位，按松手时列表的位置判，只差一点也算在外面。ReorderHandle 放 ListRow 的 handle，在行的最左边，一直显示，内容排在它右边；行的左边有别的抓取区时，用 createRowReorder 的 handle 往右让。能按住的范围是 24 × 24。enabled 为假时抓手整体变淡、拖不动、鼠标是箭头，提示写 reason。SectionList 直接给 reorder，换位时行不重建，序号这类随位置变的内容要按项查当前位置，不能用 renderRow 的 index；其他列表用 ReorderArea 包住滚动容器，每行包一个 ReorderRow；把 scrollRef、onScroll、scrollValue 接上才会在边缘自动滚动。抓手只有鼠标能用，一定要另给键盘和读屏能用的「上移」「下移」，和拖动落到同一个 onMove，如本例行尾的两个按钮。
 
 手机：手机上不出抓手，用「上移」「下移」这类命令排序。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, TOUCH } from 'nacre-ui'
+import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, ReorderRow, TOUCH } from 'nacre-ui'
 
 export function ListReorder() {
   const queues = signal([
@@ -17163,19 +17739,21 @@ export function ListReorder() {
         <ListBox>
           <Each of={queues()} key={(queue) => queue.id}>
             {(queue, index) => (
-              <ListRow
-                title={queue().name}
-                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
-                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
-                revealActions="always"
-                actions={
-                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
-                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
-                    <IconButton icon="chevron-up" size="xs" label={`上移 ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
-                    <IconButton icon="chevron-down" size="xs" label={`下移 ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
-                  </View>
-                }
-              />
+              <ReorderRow reorder={reorder} index={index()}>
+                <ListRow
+                  title={queue().name}
+                  handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                  // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                  revealActions="always"
+                  actions={
+                    // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                    <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                      <IconButton icon="chevron-up" size="xs" label={`上移 ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                      <IconButton icon="chevron-down" size="xs" label={`下移 ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                    </View>
+                  }
+                />
+              </ReorderRow>
             )}
           </Each>
         </ListBox>
@@ -17359,7 +17937,7 @@ export function ListFixedHeight() {
 | `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
 | `checked` | `boolean` | — | 只能选一个的列表：选中的那行给 true，行尾打勾（14，占 16 宽的一列，在 trailing 右边）；其余行给 false，这一列照样留着，换选时文字不挪。 要铺底再给 `selected`。能选几个的不用它，把 `CheckMark` 放进 leading |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`，读屏名带上是哪一行（「删除 有效会话」）。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled` |
-| `handle` | `JSX.Element` | — | 行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位 |
+| `handle` | `JSX.Element` | — | 行首的排序抓手，放 `ReorderHandle`，外面包 `ReorderRow`：和 actions 一样在主点击区之外，按它不触发行；内容排在它右边 |
 | `revealActions` | `'hover' \| 'always'` | `'hover'` | 桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -17443,7 +18021,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | `'focus'` | ↑↓ ⏎ Home End 在哪儿生效。`focus`：焦点在列表的行上才接，同页放几个列表互不抢键； `page`：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 已弃用，传不传都一样：按下底和选中底是同一个颜色，换行时不会闪（同 `ListRow`） 已弃用，不用传 |
 | `handle` | `(handle: SectionListHandle) => void` | — | 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 |
-| `reorder` | `RowReorder` | — | 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line` |
+| `reorder` | `RowReorder` | — | 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}` |
 | `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — | 滚动区的布局类 |
 
@@ -17551,9 +18129,20 @@ export function ListFixedHeight() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和里面的抓手用同一个 |
-| `testID` | `string` | `'reorder'` | 跟手小卡是 `${testID}-card`，落点线是 `${testID}-line` |
+| `testID` | `string` | — | 测试用的标识，挂在外层 |
 | `class` | `string` | — | 外层的布局类，如 `flex-1 min-h-0` |
 | `children` | `JSX.Element` | — | 滚动容器，里面是能拖的行 |
+
+\* 必填
+
+### ReorderRow
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个 |
+| `index` * | `number` | — | 这一行现在排第几，从 0 起；换位以后要跟着变 |
+| `class` | `string` | — | 外层的布局类 |
+| `children` | `JSX.Element` | — | 一行：ListRow，和画在行间的分隔线 |
 
 \* 必填
 
@@ -17594,8 +18183,8 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 用 variant="collapsed" 和 inset 放在结果上方。工具行放关键词框、「筛选」和视图控件（controls：排序等）；生效的条件在第二行成胶囊，以「且」相连，点胶囊就地改值，点 × 移除。「筛选」和「+ 添加」打开同一个选择器，可以查看当前条件、选择字段并编辑值（ADR 0036）。传入 onClear 时，「清空筛选」紧跟「+ 添加」，空间不足时两者一起换行。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
@@ -17606,28 +18195,74 @@ const issueTypes = () => [
   { value: 'security', label: '账户安全' },
 ]
 
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
+  return (
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
+
+const ticketFields = (): FilterField[] => [
+  { key: 'ticket', label: '工单号', type: 'text' },
+  { key: 'account', label: '账户号', type: 'int' },
+  {
+    key: 'status',
+    label: '状态',
+    type: 'select',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+    ],
+  },
+  { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+  { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+]
+
+const TICKETS = [
+  { ticket: 'T1042', account: '80012231', status: 'open', issue: 'deposit', createdOn: '2026-12-28' },
+  { ticket: 'T1041', account: '80010457', status: 'open', issue: 'withdraw', createdOn: '2026-12-27' },
+  { ticket: 'T1039', account: '80012231', status: 'closed', issue: 'open', createdOn: '2026-12-24' },
+  { ticket: 'T1036', account: '80023908', status: 'open', issue: 'trade', createdOn: '2026-12-22' },
+  { ticket: 'T1035', account: '80010457', status: 'closed', issue: 'deposit', createdOn: '2026-12-19' },
+  { ticket: 'T1031', account: '80031176', status: 'closed', issue: 'security', createdOn: '2026-12-15' },
+]
+
+const TICKET_WIDTHS = { ticket: 88, account: 104, status: 96, issue: 120, createdOn: 112 }
+
 export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    { key: 'ticket', label: '工单号', type: 'text' },
-    { key: 'account', label: '账户号', type: 'int' },
-    {
-      key: 'status',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
+  const fields = ticketFields()
   const values = signal<FilterValues>({ status: 'open' })
   const keyword = signal('ticket')
   return (
-    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
       <FilterBar variant="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+      <FilteredRows testID="filter-collapsed-rows" fields={fields} values={values()} rows={TICKETS} widths={TICKET_WIDTHS} onClear={() => values.set({})} />
     </View>
   )
 }
@@ -17637,11 +18272,11 @@ export function FilterBarCollapsed() {
 
 ### 平铺字段
 
-默认的 inline 外观把文本和整数字段并入关键词框，其他字段各显示一枚芯片。fields 定义字段，values 保存字段 key 到字符串的映射。
+默认的 inline 外观把文本和整数字段并入关键词框，其他字段各显示一枚芯片。手机上刷新、清空和导出留在首行右侧。选项芯片放不下时显示名称和选中数，例如「问题类型 2」，点开能看全部选项。日期保留起止两天。「更多」旁边也会给工具留出点按空间。fields 定义字段，values 保存字段 key 到字符串的映射。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
@@ -17652,37 +18287,74 @@ const issueTypes = () => [
   { value: 'security', label: '账户安全' },
 ]
 
-export function FilterBarUsage() {
-  const fields: FilterField[] = [
-    { key: 'customer', label: '客户', type: 'text' },
-    { key: 'ticketNo', label: '工单号', type: 'text' },
-    {
-      key: 'state',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('customer')
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
   return (
-    <View class="gap-2">
-      <View class="rounded-xl border border-border">
-        <FilterBar
-          fields={fields}
-          values={values()}
-          onChange={(next) => values.set(next)}
-          keywordField={keywordField()}
-          onKeywordField={(key) => keywordField.set(key)}
-          onClear={() => values.set({})}
-        />
-      </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`已生效 ${Object.keys(values()).length} 个条件`}</Text>
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
+
+const ticketFields = (): FilterField[] => [
+  { key: 'ticket', label: '工单号', type: 'text' },
+  { key: 'account', label: '账户号', type: 'int' },
+  {
+    key: 'status',
+    label: '状态',
+    type: 'select',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+    ],
+  },
+  { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+  { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+]
+
+const TICKETS = [
+  { ticket: 'T1042', account: '80012231', status: 'open', issue: 'deposit', createdOn: '2026-12-28' },
+  { ticket: 'T1041', account: '80010457', status: 'open', issue: 'withdraw', createdOn: '2026-12-27' },
+  { ticket: 'T1039', account: '80012231', status: 'closed', issue: 'open', createdOn: '2026-12-24' },
+  { ticket: 'T1036', account: '80023908', status: 'open', issue: 'trade', createdOn: '2026-12-22' },
+  { ticket: 'T1035', account: '80010457', status: 'closed', issue: 'deposit', createdOn: '2026-12-19' },
+  { ticket: 'T1031', account: '80031176', status: 'closed', issue: 'security', createdOn: '2026-12-15' },
+]
+
+const TICKET_WIDTHS = { ticket: 88, account: 104, status: 96, issue: 120, createdOn: 112 }
+
+export function FilterBarUsage() {
+  const fields = ticketFields()
+  const values = signal<FilterValues>({})
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-inline" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
+      <FilterBar inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+      <FilteredRows testID="filter-inline-rows" fields={fields} values={values()} rows={TICKETS} widths={TICKET_WIDTHS} onClear={() => values.set({})} />
     </View>
   )
 }
@@ -17876,9 +18548,9 @@ const teams = () => [
 
 function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
   return (
-    <View class="gap-2">
+    <View class="max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
-      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+      <View class="self-start max-w-full rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
     </View>
   )
 }
@@ -17958,7 +18630,7 @@ export function FilterEditors() {
 
 ### 日历
 
-只要日历、不要快捷区间和「应用」时用 SkinnedCalendar：选一天，或给 range 选一段。今天描边，选中的是实色，中间的日子铺淡底，邻月的字浅一档；maxDate 之后的不能选。点标题里的月份、年份，换成一张月份表、年份表，整块大小不变。
+只要日历、不要快捷区间和「应用」时用 SkinnedCalendar：选一天，或给 range 选一段。今天描边，选中的是实色，中间的日子铺淡底，邻月的字浅一档；maxDate 之后的不能选。点标题里的月份、年份，换成一张月份表、年份表，整块大小不变。翻到下月，日期行从右边滑入，上月从左边滑入。标题、箭头和星期行不动。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -17967,9 +18639,9 @@ import { SkinnedCalendar, TEXT_SIZE } from 'nacre-ui'
 
 function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
   return (
-    <View class="gap-2">
+    <View class="max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
-      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+      <View class="self-start max-w-full rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
     </View>
   )
 }
@@ -18022,9 +18694,41 @@ export function KeywordSearchUsage() {
 芯片默认一行，放不下的收进「更多 N」，点开展开、再点收起；有值的芯片一定留在可见行，pinned 的优先留下。memoryKey 让展开态在本次运行内按页记住。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
+
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
+  return (
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })
@@ -18068,9 +18772,16 @@ export function FilterBarOverflow() {
   ]
   const values = signal<FilterValues>({})
   const keywordField = signal('sessionId')
+  const chats = [
+    { sessionId: 'C2042', agentName: '林嘉怡', source: 'App', priority: '高', region: '香港', language: '中文', satisfaction: '满意', tagName: '入金', duration: '12', closedAt: '2026-12-28 10:32' },
+    { sessionId: 'C2040', agentName: '陈智源', source: '网页', priority: '中', region: '新加坡', language: 'English', satisfaction: '一般', tagName: '开户', duration: '8', closedAt: '2026-12-28 09:15' },
+    { sessionId: 'C2037', agentName: '林嘉怡', source: 'WhatsApp', priority: '低', region: '香港', language: '中文', satisfaction: '满意', tagName: '开户', duration: '21', closedAt: '2026-12-27 18:04' },
+    { sessionId: 'C2035', agentName: '陈智源', source: 'App', priority: '高', region: '美国', language: 'English', satisfaction: '不满意', tagName: '投诉', duration: '34', closedAt: '2026-12-27 14:50' },
+  ]
   return (
-    <View class="rounded-xl border border-border">
+    <View testID="filter-overflow" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
       <FilterBar
+        inset
         fields={fields}
         values={values()}
         onChange={(next) => values.set(next)}
@@ -18079,6 +18790,8 @@ export function FilterBarOverflow() {
         memoryKey="docs-filter-overflow"
         onClear={() => values.set({})}
       />
+      <FilteredRows testID="filter-overflow-rows" fields={fields} values={values()} rows={chats} onClear={() => values.set({})}
+        widths={{ sessionId: 100, agentName: 116, source: 96, priority: 88, satisfaction: 108, closedAt: 140 }} />
     </View>
   )
 }
@@ -18116,7 +18829,7 @@ export function FilterBarStates() {
     const keyword = signal('ticket')
     const loading = signal(false)
     return (
-      <View testID={`filter-states-${variant}${full ? '' : '-narrow'}`} class="rounded-xl border border-border" style={full ? undefined : { width: 360 }}>
+      <View testID={`filter-states-${variant}${full ? '' : '-narrow'}`} class={full ? 'rounded-xl border border-border' : 'w-90 max-w-full rounded-xl border border-border'}>
         <FilterBar variant={variant} inset fields={fields()} values={values()} onChange={values.set} keywordField={keyword()} onKeywordField={keyword.set}
           loading={loading()} onRefresh={() => { loading.set(true); setTimeout(() => loading.set(false), 1500) }} onClear={() => values.set({ createdOn: initial.createdOn, market: initial.market })}
           trailing={full ? <IconButton icon="download" label="导出" /> : undefined} />
@@ -18539,7 +19252,7 @@ export function TableRowActions() {
 disabled 的操作给 disabledReason：直接显示的按钮和批量栏按钮悬停看到，收进「更多」的写在名称下面，右键菜单用 actionMenu 时也一样，读屏都读得到。能点的时候不显示。Tab 停不到禁用的按钮上，键盘用户要看原因时把这个操作收进「更多」。
 
 ```tsx
-import { View, token } from 'nsh'
+import { View } from 'nsh'
 import { QueryTable } from 'nacre-ui'
 import type { QueryColumn, RowAction } from 'nacre-ui'
 
@@ -18575,8 +19288,8 @@ export function TableRowReason() {
     ]
   }
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable sizing="content" columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -18927,7 +19640,7 @@ export function TableExpanded() {
 
 ### 分页条
 
-单独用 Pager：完整的一条有每页条数、范围、总数和翻页；不知道总数时只写第几页，有没有下一页看 hasNext；窄处用 variant="minimal"，比 600 窄时完整的也会自动折成这样。左侧平时空着，三条各放一种要写字的情况：数据超过 5 分钟没更新、正在更新、更新失败。
+完整的 Pager 有每页条数、范围、总数和翻页。翻页时只滚页码里变了的位。不知道总数时只写第几页，有没有下一页看 hasNext；窄处用 variant="minimal"，比 600 窄时完整的也会自动折成这样。左侧平时空着，三条各放一种要写字的情况：数据超过 5 分钟没更新、正在更新、更新失败。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -18954,7 +19667,7 @@ export function PagerVariants() {
 
 ### 排序菜单
 
-工具行里用默认的「排序：字段」，侧栏这类窄处用 variant="icon"。选了字段后右边出方向钮，按一下翻转；图标和表头的一样，没排是上下双箭头，排了是当前方向的单箭头。
+工具行里用默认的「排序：字段」，侧栏这类窄处用 variant="icon"。选了字段后右边出方向钮，按一下翻转；排序图标和表头一样，上下双箭头在原位换成当前方向的单箭头。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -19109,7 +19822,7 @@ export function TableAutoFit() {
 | `sort` | `QuerySort \| null` | — | 现在按哪一列排；null 是没排序 |
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — | 按下可排序的表头时调：没排 → 升序 → 降序 → 没排（null）。取数和换 sort 由调用方做 |
 | `onColumnMove` | `(order: string[]) => void` | — | 拖动表头换了列的顺序，给出全部列键的新顺序；不给时顺序不保存 |
-| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
+| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调，松手不重复，双击适应内容也回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
 | `onOpen` | `(row: Row, index: number) => void` | — | 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情 |
 | `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，双击或回车才打开；默认 true |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行淡底常亮，和键盘当前行、勾选分开；非空时 ↑↓ 换行也换详情 |
@@ -19190,6 +19903,7 @@ export function TableAutoFit() {
 | `owner` | `object` | — | 同一张表的格子传同一个对象：格子重建后，开着的确认接到新按钮上。不给时确认只认这一个格子，格子没了就收起 |
 | `paused` | `() => boolean` | — | 返回 true 时点了不执行、也不弹确认（列表正在加载，行马上要换）；已经弹出的确认不受影响 |
 | `onAsk` | `() => void` | — | 要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行 |
+| `moreSlot` | `boolean` | — | 这一行没有「…」时也留出它的位置：同一列里别的行有「…」时给 true，各行按钮的左缘才对得齐 |
 | `rowLabel` | `string` | — | 这一行的名字（「T001」）：每个操作的读屏名前面带上它，听得出是哪一行的「详情」 |
 | `onFocusChange` | `(focused: boolean) => void` | — | 键盘焦点进到这一格（true）或离开（false）时调；QueryTable 用它让当前行跟着走 |
 | `onFocusIn` | `() => void` | — | 已弃用，用 `onFocusChange` |
@@ -20687,7 +21401,7 @@ export function GrowMenuCollapsed() {
 | `right` | `number` | — | 面板右缘离窗口右边的距离 |
 | `width` * | `number` | — | 面板的宽 |
 | `testID` | `string` | — | 面板的 testID；内容区是 `${testID}-content`，滚动区是 `${testID}-scroll`，侧边子菜单是 `${testID}-submenu` |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3） |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3）。点外面收起的，点的是输入框就归它，点的是空白处才还（窗口的根要有 `OverlayScope` 才分得出）；它已经滚出画面就不还，免得页面跟着滚回去。 收起时焦点早就在外面别处的，留在那里 |
 | `focusFirst` | `boolean` | `false` | 打开后把焦点放到第一个能选的行上。键盘打开时（`PressEvent.clickCount === 0`）给 true；指针打开时不给，菜单先不亮哪一行 |
 
 \* 必填
@@ -20759,7 +21473,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 
 ## 用法
 
-受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。触发器是可按的 Card 时，还要把 press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。
+受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，读屏才念得出「已展开」；也可以直接写成元素。两种写法关闭后焦点都回到触发器，不用另外接。触发器是可按的 Card 时，把 ref 交给它的 viewRef、press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -20983,7 +21697,7 @@ export function ConfirmPopoverDelete() {
   const deleted = signal(0)
   return (
     <View class="flex-row items-center gap-3">
-      <Text class={`${TEXT_SIZE.body} text-foreground`}>您好，开户审核一般 1 个工作日内完成。</Text>
+      <Text class={`shrink min-w-0 ${TEXT_SIZE.body} text-foreground`}>您好，开户审核一般 1 个工作日内完成。</Text>
       <ConfirmPopover
         testID="demo-confirm-delete"
         title="确定要删除这条快捷语吗？"
@@ -21289,7 +22003,8 @@ export function PopoverFocusInside() {
 
 - 触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。
 - card 面读作对话框，名字取 accessibilityLabel，不给时用触发器的名字；触发器的名字说不清里面是什么时（「更多」）自己写一句。
-- 关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。
+- 关闭后焦点回到触发器（returnFocus，默认开）。点外面关闭的，点的是输入框就归它，点的是空白处照样回触发器；触发器已经滚出画面就不回，页面停在原处。分得出这两种，窗口的根要包一层 <OverlayScope main>；没包的，点空白处关闭以后焦点不一定回得去。
+- macOS 上点页面里直接用的 nsh Input 来关闭浮层，要再点它一下才打得进字，等 NSH 升级后就好。页面上的输入框用 TextField、SearchField 没有这个问题。
 - FloatingLayer 打开时不动焦点。按 Tab 走进去以后收起，焦点回到锚点的那个视图；锚点是选区、或者停靠在窗口边缘时，用 returnFocus 说回到哪里。
 
 ## 该用 / 不该用
@@ -21299,7 +22014,7 @@ export function PopoverFocusInside() {
 - 一列可选的行用 surface="menu"，表单、日历、面板用 card
 - 带标题栏或自带内缩的内容加 flush
 - 手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）
-- 触发器写成函数，把 ref 交给 viewRef
+- 触发器写成函数，把 open() 交给 expanded
 - 内容比浮层高时放定高的 ScrollArea
 
 **不该用**
@@ -21319,7 +22034,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | 开着吗（受控）：在 `onOpenChange` 里改它 |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | 要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc 或用 Tab 走出浮层。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里 |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `press` 只给可按的 `Card` 的 `onPress`。只调用一次。关闭后焦点回到触发器自己，两种写法都一样；要回到它里面的某一块（可按的 `Card`、一行里的某颗按钮），或者最外层是条件渲染时， 把 `ref` 交给那一块的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有） |
 | `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下时换到对面 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 沿那一侧怎么对齐，默认 start |
 | `offset` | `number` | `4` | 与触发器的间距，默认 4 |
@@ -21329,13 +22044,13 @@ export function PopoverFocusInside() {
 | `solid` | `boolean` | — | 只管手机：手机上的浮层是玻璃，大块内容（日历）浮在密集文字上时给 true 换成不透明面，免得底下的字透成重影。桌面的浮层本来就不透明 |
 | `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
 | `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
-| `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
-| `dismissible` | `boolean` | — | 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange |
+| `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true。点外面关的，点的是输入框就归它，点的是空白处照样回（窗口的根要有 `OverlayScope` 才分得出）；触发器已经滚出画面就不回，免得页面跟着滚回去。 关闭时焦点早就在外面别处的，留在那里。关闭的同时把焦点送去了别处的，不会抢回来； 接了 `ref` 的分不出这一种，照样回到触发器，要送去别处时给 false |
+| `dismissible` | `boolean` | — | 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange。里面的 `ConfirmPopover` 在等接口、`FormPane` 在保存时不用给，自动这样 |
 | `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
-| `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时焦点进第一个输入框，没有输入框就停在浮层上，下一次 Tab 到第一项 |
+| `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时，菜单、日期范围、树形选项由它们自己挑；`card` 面里别的内容进第一个输入框（手机上不进，免得顶起键盘），没有输入框就停在浮层上，下一次 Tab 到第一项 |
 | `testID` | `string` | — | 面的 testID |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」）；不给时用触发器的名字 |
-| `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+| `children` | `JSX.Element` | — | 内容，每次打开时创建，收起到一半又打开的也重新创建 |
 
 \* 必填
 
@@ -21385,7 +22100,7 @@ export function PopoverFocusInside() {
 | `leave` * | `Leave` | — | 外层 `Presence` 给的退场句柄：播完退场才卸载 |
 | `onCancel` | `() => void` | — | 按了 Esc。只在传入时监听；来电卡不接管 Esc 或点外事件 |
 | `onPressOutside` | `(event: { pagePosition: Point }) => void` | — | 点了浮层外面。只在传入时监听 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()` |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的，点的是输入框，焦点归它；点的是空白处才交还（窗口的根要有 `OverlayScope` 才分得出）；要交还的视图已经滚出画面就不还，免得页面跟着滚回去。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()` |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼 |
 | `class` | `string` | — | 布局类（内边距、宽度） |
 | `testID` | `string` | — | 测试用的标识 |
@@ -21627,10 +22342,12 @@ confirmDialog 给 onConfirm：点确认后转圈，这期间取消、Esc、点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogRequest() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   let attempts = 0
   // 演示用的接口：第一次失败，重试成功
   const remove = () => new Promise<void>((resolve, reject) => {
@@ -21641,6 +22358,7 @@ export function ConfirmDialogRequest() {
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-request',
+      returnFocus: () => trigger,
       title: '删除「售后」标签？',
       description: '用过这个标签的会话会去掉它。',
       confirmLabel: '删除',
@@ -21654,7 +22372,7 @@ export function ConfirmDialogRequest() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>删除标签</Button>
+      <Button testID="demo-confirm-request-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>删除标签</Button>
       <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )
@@ -21669,13 +22387,16 @@ alternative 是第三个按钮，放在最左，和取消、确认隔开，点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogAlternative() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-save',
+      returnFocus: () => trigger,
       title: '保存对「售后」的修改吗？',
       description: '不保存的话，刚才的修改会丢失。',
       confirmLabel: '保存',
@@ -21687,7 +22408,7 @@ export function ConfirmDialogAlternative() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>离开这一页</Button>
+      <Button testID="demo-confirm-save-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>离开这一页</Button>
       <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )
@@ -21935,6 +22656,7 @@ export function DrawerDismiss() {
   const reason = signal('')
   const confirming = signal(false)
   let trigger: ViewRef | undefined
+  let endButton: ViewRef | undefined
   return (
     <Frame>
       {(room) => (
@@ -21962,13 +22684,14 @@ export function DrawerDismiss() {
                 <DrawerHeader testID="demo-dismiss" title="会话详情" closeLabel={close()} onClose={() => open.set(false)} />
                 <View class="px-(--space-panel) py-3 gap-3 items-start">
                   <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>按 Esc 或点抽屉外面收起</Text>
-                  <Button testID="demo-dismiss-confirm" onPress={() => confirming.set(true)}>
+                  <Button testID="demo-dismiss-confirm" viewRef={(node) => (endButton = node)} onPress={() => confirming.set(true)}>
                     结束会话
                   </Button>
                 </View>
                 <Dialog
                   testID="demo-dismiss-dialog"
                   open={confirming()}
+                  returnFocus={() => endButton}
                   onClose={() => confirming.set(false)}
                   width="sm"
                   title="结束会话？"
@@ -22341,7 +23064,7 @@ export function DrawerWidth() {
 | `handleAccessibilityLabel` | `string` | `'调整宽度'` | 拖宽把手的读屏名 |
 | `accessibilityLabel` | `string` | — | 读屏对这块面的称呼。不给时用里面 DrawerHeader 的标题 |
 | `autoFocus` | `boolean` | `true` | 打开时把键盘焦点移进抽屉：里面有输入框进第一个输入框，没有就落在抽屉这块面上。页面一进来就开着的抽屉给 false |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉 |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着（窗口的根要有 `OverlayScope` 才分得出），就交给谁：打开它的那个按钮或那一行。 点空白处收起时，它已经滚出画面就不还，免得页面跟着滚回去。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉 |
 | `level` | `number` | — | 现在是第几层，从 1 数。进下一层、返回上一层时焦点重新交给抽屉，读屏读新一层的标题；只有一层时不用给 |
 | `leave` | `Leave` | — | 外面 `Presence` 给的退场句柄：给了，收起时先滑出再卸载 |
 | `surfaceRef` | `(node: ViewRef) => void` | — | 抽屉面板的节点，要量它、往里滚动时用 |
@@ -22955,7 +23678,7 @@ import { Button, OverlayScope, ToastHost, toast, TEXT_SIZE, useOverlayWindow } f
 
 export function ToastHostUsage() {
   return (
-    <OverlayScope class="self-stretch">
+    <OverlayScope class="w-90 max-w-full">
       <TicketWindow />
       <ToastHost />
     </OverlayScope>
@@ -22965,7 +23688,7 @@ export function ToastHostUsage() {
 function TicketWindow() {
   const window = useOverlayWindow()
   return (
-    <View class="self-start px-4 py-3 flex-row items-center gap-3 rounded-xl bg-card border border-border">
+    <View class="px-4 py-3 flex-row items-center justify-between gap-3 rounded-xl bg-card border border-border">
       <Text class={`${TEXT_SIZE.body} text-foreground tabular-nums`}>工单 C20261125</Text>
       <Button testID="demo-toast-host" onPress={() => toast.show({ message: '已复制工单号', window })}>
         复制工单号
@@ -23633,7 +24356,7 @@ export function ChatMessageArrival() {
   const sent = signal(false)
   const me = () => '我'
   return (
-    <View class="w-full">
+    <View class="w-120 max-w-full">
       <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name="林嘉怡" />}>
         <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
@@ -23718,7 +24441,7 @@ export function ChatCurrentBubble() {
     { side: 'incoming', text: '好的，麻烦了' },
   ]
   return (
-    <View class="w-full max-w-105 gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Each of={lines()} key={(_, index) => index}>
         {(line, index) => (
           <ChatBubble testID={`demo-current-bubble-${index()}`} class={line().side === 'outgoing' ? 'self-end' : 'self-start'} side={line().side} variant="compact" selected={playing() === index()}
@@ -23759,7 +24482,7 @@ export function ChatMessageBubbles() {
         <ChatBubble testID="demo-bubble-border" side="outgoing" tone="warning" author={me()} time="10:44">
           {text('outgoing', '这只基金保本')}
         </ChatBubble>
-        <Tag label="承诺收益" tone="warning" size="sm" />
+        <Tag variant="level" label="承诺收益" tone="warning" size="sm" />
       </View>
       <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" author={customer()} time="10:45">
         <View class="flex-row items-center gap-2">
@@ -23810,7 +24533,7 @@ export function ChatMessageParts() {
   return (
     <View testID="demo-parts" class="w-full pb-4">
       <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={assistant()} />}
-        footer={<View class="mt-1"><Tag testID="demo-parts-tag" label="待复核" tone="warning" size="sm" /></View>}>
+        footer={<View class="mt-1"><Tag variant="level" testID="demo-parts-tag" label="待复核" tone="warning" size="sm" /></View>}>
         <ChatBubble testID="demo-parts-ai" side="outgoing" first last tone="warning" author={assistant()} authorTag="AI" time="10:40">
           {body('outgoing', '入金一般当天到账')}
         </ChatBubble>
@@ -23855,7 +24578,7 @@ import { ChatBubble, ChatCollapsibleMessage, chatTextClass } from 'nacre-ui/chat
 export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
-    <View class="w-full max-w-105">
+    <View class="w-105 max-w-full">
       <ChatBubble side="incoming" first last>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
@@ -24100,7 +24823,7 @@ export function ChatReplyKinds() {
   const recalled = () => '原消息已撤回'
   // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
+    <View class="w-full flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
         quote={<ChatReplyReference side="incoming" author={customer()} preview="图片"
           leading={<View class="w-10 h-10 rounded border border-border bg-muted items-center justify-center"><Icon name="image" size={16} color="muted-foreground" /></View>} />}>
@@ -24120,12 +24843,14 @@ export function ChatReplyKinds() {
           disabledHint="撤回的消息不能再查看" onPress={() => {}} />}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>方便再发一次吗？</Text>
       </ChatBubble>
-      <ChatBubble side="incoming"
-        quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="香港二线支持组的林嘉怡（今晚值班）"
-          preview="出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。"
-          openHint="跳转到原消息" onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>好的，那我明天再看</Text>
-      </ChatBubble>
+      <View class="max-w-full">
+        <ChatBubble side="incoming"
+          quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="香港二线支持组的林嘉怡（今晚值班）"
+            preview="出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。"
+            openHint="跳转到原消息" onPress={() => {}} />}>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>好的，那我明天再看</Text>
+        </ChatBubble>
+      </View>
     </View>
   )
 }
@@ -24303,14 +25028,14 @@ export function ChatTimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre-ui'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
-    <View class="w-full max-w-120 gap-3">
+    <View class="w-120 max-w-full gap-3">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>初次加载</Text>
-      <View class="h-64 rounded-xl border border-border">
+      <View class={`${TOUCH ? 'h-80' : 'h-64'} rounded-xl border border-border`}>
         <ChatTimelineSkeleton testID="demo-timeline-loading" />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>加载更早消息</Text>
@@ -24345,7 +25070,7 @@ export function ChatTimelineNotice() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre-ui'
+import { Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
@@ -24354,7 +25079,7 @@ export function ChatTimelineJump() {
   let scrollUp: ViewRef | undefined
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-120 h-30 rounded-xl border border-border bg-background items-center justify-center">
+      <View class={`relative w-120 max-w-full ${TOUCH ? 'h-40' : 'h-30'} rounded-xl border border-border bg-background items-center justify-center`}>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
           ? '正在看历史消息'
           : '已到最新消息'}</Text>
@@ -24380,7 +25105,7 @@ export function ChatTimelineJump() {
         </Button>
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground mt-2`}>没有新消息时只有箭头</Text>
-      <View class="relative w-full max-w-120 h-14 rounded-xl border border-border bg-background">
+      <View class="relative w-120 max-w-full h-14 rounded-xl border border-border bg-background">
         <ChatJumpToLatestButton testID="demo-jump-arrow" visible accessibilityLabel="回到底部" onPress={() => {}} />
       </View>
     </View>
@@ -24524,7 +25249,7 @@ export function ChatSystemLineUsage() {
     </ChatSystemLine>
   )
   return (
-    <View class="w-full gap-3">
+    <View class="w-full gap-3 pb-(--space-section)">
       <View testID="demo-system-thread" class="w-full pb-4">
         <ChatDatePill label="今天" />
         {TOUCH ? <LongPressMenu variant="inverse" items={() => [{ label: copyLabel(), icon: 'copy', onSelect: () => copied.set(true) }]}>{line}</LongPressMenu> : line()}
@@ -24540,12 +25265,12 @@ export function ChatSystemLineUsage() {
           </View>
         </ChatSystemLine>
       </View>
-      <View class="flex-row items-center gap-3">
+      <View class="px-(--space-section) flex-row flex-wrap items-center gap-3">
         <Button testID="demo-system-locate" variant="outline" size="sm" onPress={() => located.set(!located())}>定位系统消息</Button>
         <Text testID="demo-system-copied" class={`${TEXT_SIZE.small} text-muted-foreground`}>{copied() ? '已复制' : ''}</Text>
       </View>
       <If when={draft()}>
-        {(text) => <TextField testID="demo-system-draft" accessibilityLabel="输入消息" value={text()} onChange={(next) => draft.set(next)} />}
+        {(text) => <View class="px-(--space-section)"><TextField testID="demo-system-draft" accessibilityLabel="输入消息" value={text()} onChange={(next) => draft.set(next)} /></View>}
       </If>
     </View>
   )
@@ -25472,7 +26197,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 
 ## 用法
 
-整页空态（md，默认）：撑满父容器，父容器要有高度。整页和主内容区都给 art，桌面在标题上方画灰阶插画，标题 16 半粗；动作放 action。
+整页空态（md，默认）：撑满父容器，父容器要有高度。整页和主内容区都给 art，在标题上方画彩色插画，桌面标题 16 半粗；动作放 action。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -25498,7 +26223,7 @@ export function EmptyStateUsage() {
 
 ### 小号
 
-size="sm"：右栏分区、浮层里，不撑满，上下边距小一档，只画图标、不给 art；一般不放动作。旁边还有别的内容、只要说一句「没有」时用 variant="inline"，一行小字（旧写法 size="inline" 仍可用）。
+size="sm"：右栏分区、浮层里，不撑满，上下边距小一档，给 art 时画灰色小图；一般不放动作。旁边还有别的内容、只要说一句「没有」时用 variant="inline"，一行小字（旧写法 size="inline" 仍可用）。
 
 手机：size="sm"：放在分区、面板、列表里，不撑满，图标 28；一般不放动作。旁边还有别的内容时用 variant="inline"，一行小字。
 
@@ -25757,11 +26482,9 @@ export function LoadMoreExample() {
 }
 ```
 
-### 灰阶插画
+### 插画种类
 
-art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限。整页和主内容区的空态都给，md 画 192 宽；右栏分区、浮层、窄面板用 sm、不给 art，仍是图标（最后一个）。铺满一张表的空态也用 sm，这时给 art 画 128 宽的小号。插画用 text-tertiary 着色，浅深两套都成立。
-
-手机：触控端不画插画，art 不起作用，仍是一个次要色图标。
+art 选库内插画：pick-chat 没选会话、no-chats 没有会话、no-data 没有内容、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限、not-found 链接打不开。几种同时碰上按这个顺序选：无权限、打不开、加载失败、无结果、没内容。整块只有它时用默认的 md，画 192 宽、跟主题色的彩色图；旁边还有别的内容时用 size="sm"，画 128 宽的灰色图；只有一行的地方不放图。
 
 ```tsx
 import { View } from 'nsh'
@@ -25776,10 +26499,13 @@ export function EmptyStateArt() {
   )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
+      {page('pick-chat', '选一个会话开始')}
+      {page('no-chats', '暂无会话')}
       {page('no-data', '暂无记录')}
       {page('no-results', '找不到匹配的客户')}
       {page('error', '加载失败')}
       {page('no-access', '没有查看权限')}
+      {page('not-found', '页面不存在')}
       <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
         <EmptyState testID="demo-art-off" size="sm" icon="chat" title="暂无会话" />
       </View>
@@ -25860,7 +26586,8 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
 | `iconSize` | `number` | — | 图标边长，缺省 20；触屏随 size，sm 28、md 40 |
 | `illustration` | `JSX.Element` | — | 插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
-| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
+| `illustrationAsArt` | `boolean` | `false` | `illustration` 是和库内 md 插画一样大（192 × 112）的整页大图时打开：标题字号和间距跟传 `art` 时一样 |
+| `art` | `EmptyArt` | — | 库内插画，代替图标放在标题上方；不传或 false 不画。md 画 192 × 112、跟主题色的彩色图，给整块只有它的地方； sm 画 128 × 75 的灰色图，给旁边还有别的内容的地方（表格、右栏、浮层、列表）。给了 illustration 时不画 |
 | `title` * | `string` | — | 什么空了（「暂无会话」）；`inline` 只显示它 |
 | `description` | `string` | — | 标题下面一句：下一步做什么，或什么时候会有内容 |
 | `action` | `JSX.Element` | — | 说明下面的动作，一颗按钮（「清空筛选」「重试」） |

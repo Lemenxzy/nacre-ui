@@ -8,7 +8,8 @@ import { EXAMPLE_CODE_I18N } from '../../docs/generated/examples-i18n.ts'
 import { DEFAULT_GALLERY_LOCALE, DOC_LOCALES, LOCALE_LABELS, proseIsEnglish } from '../../docs/locale.ts'
 import { structureTokens, touchStructureTokens } from '../../src/style.ts'
 import { groupLabels } from '../../docs/groups.ts'
-import { pages, pagePath } from '../src/catalog.mjs'
+import { liveGuides, pages, pagePath, titleOf } from '../src/catalog.mjs'
+import { TRIES } from '../src/tries.ts'
 
 const site = fileURLToPath(new URL('..', import.meta.url))
 const ui = dirname(site)
@@ -26,7 +27,7 @@ if (mode !== '--docs-only') {
     const manifest = JSON.parse(readFileSync(join(example, 'nsh.json'), 'utf8'))
     manifest.id = 'dev.nacre.playground'
     manifest.web = { host: 'host.js', history: false }
-    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.page', 'nacre.ready', 'nacre.palette', 'nacre.doc', 'nacre.size', 'nacre.tiles'] }
+    manifest.capabilities = { application: true, clipboard: true, host: ['nacre.ready', 'nacre.size', 'nacre.tiles'] }
     manifest.theme = relative(app, join(ui, 'theme.json'))
     manifest.dependencies['nacre-ui'].path = relative(app, ui)
     const lock = JSON.parse(readFileSync(join(example, 'nsh.lock'), 'utf8'))
@@ -38,8 +39,9 @@ if (mode !== '--docs-only') {
     for (const name of ['gallery', 'assets', 'Gallery.tsx']) cpSync(join(example, name), join(app, name), { recursive: true })
     // docs 也要复制：示例会引 example/assets 里的视频，经符号链接进来的文件按真实路径找素材，会落到应用目录外面
     cpSync(join(ui, 'docs'), join(stage, 'docs'), { recursive: true })
-    for (const name of ['theme', 'src', 'text.ts', 'exports.json']) symlinkSync(join(ui, name), join(stage, name))
+    for (const name of ['theme', 'theme.json', 'src', 'text.ts', 'exports.json']) symlinkSync(join(ui, name), join(stage, name))
     cpSync(join(site, 'player'), join(stage, 'site/player'), { recursive: true })
+    cpSync(join(site, 'src/tries.ts'), join(stage, 'site/src/tries.ts'))
     writeFileSync(join(app, 'App.tsx'), "import '../site/player/App'\n")
     cpSync(join(site, 'player/host.js'), join(app, 'host.js'))
     writeFileSync(join(app, 'tsconfig.json'), JSON.stringify({ extends: './.nsh/tsconfig.json' }))
@@ -70,11 +72,17 @@ function liveExamples(body, page, { lang, en, t }) {
   for (const line of body.split('\n')) {
     if (source && line !== '```') continue
     const heading = /^#{2,3} (.+)$/.exec(line)
-    if (heading && !fence) pending = byTitle.get(heading[1].trim())
+    if (heading && !fence) {
+      pending = byTitle.get(heading[1].trim())
+      if (pending && lang === 'zh-HK') {
+        out.push(line.replace(heading[1], () => titleOf(pending, t)))
+        continue
+      }
+    }
     if (!fence && pending && line.startsWith('```tsx')) {
       const device = pending.device ?? page.device
       const floor = device === 'touch' ? 640 : OVERLAY_GROUPS.has(page.group) || OVERLAY_PAGES.has(page.key) ? 320 : 0
-      out.push('<nacre-example data-component="' + attr(page.key) + '" data-example="' + attr(pending.fn) + '" data-title="' + attr(en ? pending.en : pending.title) + '" data-lang="' + lang + '"' + (device === 'touch' ? ' data-device="touch"' : '') + (floor ? ' data-min-height="' + floor + '"' : '') + '></nacre-example>', '')
+      out.push('<nacre-example data-component="' + attr(page.key) + '" data-example="' + attr(pending.fn) + '" data-title="' + attr(titleOf(pending, t)) + '" data-lang="' + lang + '"' + (device === 'touch' ? ' data-device="touch"' : '') + (floor ? ' data-min-height="' + floor + '"' : '') + '></nacre-example>', '')
       out.push('<details class="code-fold"><summary>' + t('查看代码', 'View code', 'コードを表示', '查看程式碼') + '</summary>', '')
       const id = page.key + '/' + pending.fn
       source = lang === 'zh-HK' || lang === 'ja-JP' ? EXAMPLE_CODE_I18N[lang][id] ?? EXAMPLE_CODE[id] : undefined
@@ -145,7 +153,8 @@ if (mode !== '--runtime-only') {
       if (!title || !description || !body) throw new Error('Missing document header: ' + page.key)
       const related = body.replace(/^(?:- )(.+?)[（(]([\w-]+)[）)]$/gm, (line, label, key) => {
         const target = pages.find((item) => item.key === key)
-        return target ? '- [' + label.trim() + '](' + url(pagePath(target)) + ')' : line
+        const name = lang === 'zh-HK' && target?.kind === 'component' ? titleOf(target, t) : label.trim()
+        return target ? '- [' + name + '](' + url(pagePath(target)) + ')' : line
       })
       const reference = en && /[\u3400-\u9fff]/.test(related.split('## API\n')[1]?.split('\n## ')[0] ?? '')
         ? related.replace('## API\n', '## API\n\nProperty descriptions follow the Chinese source comments.\n')
@@ -157,7 +166,11 @@ if (mode !== '--runtime-only') {
         promoEmbed(PROMO_VIDEOS.film, t('Nacre UI 宣传片', 'Nacre UI film', 'Nacre UI 紹介映像', 'Nacre UI 宣傳片'),
           t('宣传片：片中的 HUD 界面由 Nacre UI 组件实时录制。', 'The film: its HUD panels were recorded from live Nacre UI components.', '紹介映像：劇中の HUD は Nacre UI コンポーネントをそのまま録画したものです。', '宣傳片：片中的 HUD 介面由 Nacre UI 元件即時錄製。')),
       ].join('\n\n') + '\n\n' : ''
-      write(prefix + pagePath(page) + '.md', title, description, description + '\n\n' + promo + liveExamples(reference, page, locale))
+      const prose = liveGuides.has(page.key)
+        // 网站根上就放着这份清单，应用和 llms.txt 里读的是仓库里的路径
+        ? reference.replace('`docs/tokens.md`', '[docs/tokens.md](/tokens.md)').trimEnd() + '\n\n## ' + t('现场对照', 'Live samples', '実際の表示', '現場對照') + '\n\n<nacre-example data-component="' + page.key + '" data-example="" data-title="' + attr(title) + '" data-lang="' + lang + '"></nacre-example>\n'
+        : liveExamples(reference, page, locale)
+      write(prefix + pagePath(page) + '.md', page.kind === 'component' ? titleOf(page, t) : title, description, description + '\n\n' + promo + prose)
     }
     const hubs = [
       ['index', 'Home', t('Nacre UI 组件库', 'Nacre UI components', 'Nacre UI コンポーネント', 'Nacre UI 元件庫'),
@@ -174,6 +187,11 @@ if (mode !== '--runtime-only') {
       write(prefix + route + '.mdx', title, summary,
         'import Hub from "@site/' + component + '.astro"\n\n<Hub />\n', true)
     }
+    for (const page of pages) {
+      if (page.kind !== 'component') continue
+      write(prefix + 'playground/' + page.key + '.mdx', titleOf(page, t), t(...TRIES[page.key]),
+        'import Bench from "@site/Bench.astro"\n\n<Bench component="' + page.key + '" />\n', true)
+    }
   }
   execFileSync(process.execPath, [join(site, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: site, stdio: 'inherit' })
   const dist = join(site, 'dist')
@@ -182,8 +200,6 @@ if (mode !== '--runtime-only') {
   const primary = join(dist, language(DEFAULT_GALLERY_LOCALE).prefix)
   for (const entry of readdirSync(primary)) cpSync(join(primary, entry), join(dist, entry), { recursive: true })
   // 首页的 AI 入口和「复制给 AI」读取同一套生成物，保留 llms.txt 中的相对路径。
-  for (const file of ['llms.txt', 'llms.en.txt', 'llms-full.txt', 'llms-full.en.txt', 'md', 'generated/catalog.json', 'tokens.md']) {
-    cpSync(join(docs, file), join(dist, file), { recursive: true })
-  }
-  cpSync(join(ui, 'skills/csp-ui/SKILL.md'), join(dist, 'skills/csp-ui/SKILL.md'))
+  const { copyPublicDocs } = await import('./public-docs.mjs')
+  copyPublicDocs(ui, dist)
 }

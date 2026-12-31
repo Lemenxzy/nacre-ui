@@ -26,7 +26,7 @@ export function CheckboxUsage() {
 
 ### Select all and mixed
 
-The parent follows its children: all checked, none checked, or some checked (mixed); clicking the parent checks or clears them all.
+The parent follows its children: all checked, none checked, or some checked (mixed); clicking the parent checks or clears them all. The check draws from left to right and fades out when cleared. The mixed bar grows from the center.
 
 ```tsx
 import { View, signal } from 'nsh'

@@ -69,8 +69,8 @@ export function DescriptionListRich() {
     <View class="w-80 max-w-full">
       <DescriptionList testID="desc-rich">
         <DescriptionItem label="状态" testID="desc-rich-status">
-          <Tag variant="dot" label="处理中" tone="info" />
-          <Tag label="重大" tone="destructive" />
+          <Tag variant="status" label="处理中" tone="info" />
+          <Tag variant="level" label="重大" tone="destructive" />
         </DescriptionItem>
         <DescriptionItem label="合并的工单">
           <Button variant="link" size="inline" onPress={() => {}}>
@@ -201,7 +201,7 @@ export function CopyButtonUsage() {
   const chatId = signal('C202611050001')
   return (
     <View class="gap-3 items-start">
-      <View class="flex-row items-center gap-2">
+      <View class="max-w-full flex-row flex-wrap items-center gap-2">
         <Text class={`${TEXT_SIZE.body} tabular-nums text-foreground`}>{chatId()}</Text>
         <CopyButton size="sm" value={chatId()} label="复制会话编号" testID="copy-button-usage" />
         <Button size="sm" variant="secondary" testID="copy-next-chat" onPress={() => chatId.set(chatId().endsWith('1') ? 'C202611050002' : 'C202611050001')}>

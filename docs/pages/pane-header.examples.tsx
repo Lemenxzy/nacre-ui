@@ -7,7 +7,7 @@ import { tx } from '../i18n'
 function Frame(props: { width?: number; children?: JSX.Element }) {
   return (
     // 宽度是上限：手机画廊只有 320 宽，按钮不能被挤出屏幕
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: props.width ?? 380 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: props.width ?? 380 }}>
       {props.children}
       <Text class="p-(--space-panel) text-body text-muted-foreground">{tx('面板内容', 'Panel content', 'パネルの内容', '面板內容')}</Text>
     </View>
@@ -84,7 +84,7 @@ export function PaneHeaderBack() {
   let open: ViewRef | undefined
   let back: ViewRef | undefined
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 420 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 420 }}>
       <Swap value={level()} motion={() => direction}>
         <PaneHeader
           size="panel"
@@ -152,7 +152,7 @@ export function PaneStackUsage() {
   const items = [tx('系统维护通知', 'Maintenance notice', 'メンテナンスのお知らせ', '系統維護通知'), tx('节假日排班', 'Holiday rota', '祝日のシフト', '節假日排班')]
   const open = signal<string | null>(null)
   return (
-    <View class="w-full rounded-xl border border-border bg-background overflow-hidden" style={{ maxWidth: 380, height: 220 }}>
+    <View class="max-w-full rounded-xl border border-border bg-background overflow-hidden" style={{ width: 380, height: 220 }}>
       <PaneStack
         testID="demo-stack"
         class="flex-1"
@@ -185,7 +185,7 @@ export function PaneHeaderTitleSelect() {
   const source = signal('online')
   const hotline = signal('hk')
   return (
-    <View class="w-full gap-4 items-center">
+    <View class="max-w-full gap-4 items-center">
     <Frame>
       <PaneHeader
         testID="demo-source"

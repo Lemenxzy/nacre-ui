@@ -62,7 +62,6 @@ test('行内展开：内容在该行正下方、铺满表格宽，后面的行�
 const CELL_PADDING = 12
 // 操作列：左内边距 8，只有一个文字按钮时取最小宽 72
 const ACTION_PADDING = 8
-const ACTION_COLUMN = 72
 
 test('按内容定宽：最长的名称没有被省略，文字右缘不出列的内边距', async () => {
   const app = await openPage('table')
@@ -89,7 +88,7 @@ test('按内容定宽：最后一个滚动列按内容定宽时仍补满剩余�
   const quantity = within(app, table, '1,200')
   const exchange = within(app, table, 'HKEX')
   expect(Math.round(exchange.x)).toBe(Math.round(quantity.x + quantity.width + CELL_PADDING * 2))
-  expect(Math.round(action.x - ACTION_PADDING + ACTION_COLUMN)).toBe(Math.round(box.x + box.width))
+  expect(Math.round(action.x + action.width + ACTION_PADDING)).toBe(Math.round(box.x + box.width))
 })
 
 test('splitActions：只多出 1 个操作时全部内联，不出只有一项的「…」；多出 2 个以上才收起', () => {

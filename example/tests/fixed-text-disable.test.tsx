@@ -1,5 +1,6 @@
 // covers: FixedTextField
 import { expect, open, test } from './app'
+import { composeTest } from './window'
 
 const openField = (params: Record<string, string | boolean> = {}) =>
   open('./fixtures/fixed-text-disable.tsx', { platform: 'macos', width: 420, height: 320, colorScheme: 'light', clipboard: '', host: { params } })
@@ -7,18 +8,13 @@ type App = Awaited<ReturnType<typeof openField>>
 const read = (app: App) => app.accessibility('id:value')?.name
 const node = (app: App) => app.accessibility('id:field-box')?.children?.[0]
 
-/** 组字还没上屏。测试在 web 上还不能模拟组字，返回 false；别的错误照样报 */
-const composing = (app: App) => app.compose('id:field', 'ni').then(() => true, (error: Error) => {
-  if (error.message.startsWith('`compose` runs headless')) return false
-  throw error
-})
-
 for (const order of [['set', 'toggle'], ['toggle', 'set']]) {
-  test(`组字打到一半被禁用：外部的新值照常显示，接着打字不会用旧内容盖掉（${order.join('、')}）`, async () => {
+  composeTest(`组字打到一半被禁用：外部的新值照常显示，接着打字不会用旧内容盖掉（${order.join('、')}）`, async () => {
     const app = await openField()
     await app.type('id:field', 'a')
     await app.waitFor('text:A|Ba')
-    if (!(await composing(app))) return
+    // 组字还没上屏
+    await app.compose('id:field', 'ni')
     await app.press('id:toggle')
     for (const step of order) await app.press(`id:${step}`)
     await app.waitFor('text:外|部')

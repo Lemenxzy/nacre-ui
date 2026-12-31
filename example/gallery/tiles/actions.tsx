@@ -91,7 +91,7 @@ export const dialog: TileScene = {
         <Card variant="tile" flush class="w-76">
           <ListRow title={customers.jason()} subtitle={tx('保证金比例怎么算？', 'How is margin worked out?', '証拠金率の計算方法は？', '保證金比例怎麼算？')}
             leading={<Avatar name={customers.jason()} colorSeed={seed.jason} size={32} />}
-            trailingWidth={72} trailing={<Tag variant="dot" tone={open() ? 'success' : 'neutral'} label={open() ? tx('进行中', 'Active', '対応中', '進行中') : tx('已结束', 'Ended', '終了', '已結束')} />} />
+            trailingWidth={72} trailing={<Tag variant="status" tone={open() ? 'success' : 'neutral'} label={open() ? tx('进行中', 'Active', '対応中', '進行中') : tx('已结束', 'Ended', '終了', '已結束')} />} />
         </Card>
         <TileDialog open={open()}
           title={tx('还没写小记，要结束吗？', 'End without a summary?', 'メモなしで終了しますか？', '還沒寫小記，要結束嗎？')}

@@ -12,12 +12,13 @@ import { CheckMark } from '../Checkbox'
 import { ChoiceOnTint } from '../choiceStates'
 import { Icon } from '../Icon'
 import { useOverlayWindow } from '../overlayWindow'
-import { POINTER } from '../motion'
+import { Chevron, POINTER } from '../motion'
 import { useScrollbar } from '../scrollbar'
 import { toast } from '../toastStore'
 import { uiText } from '../../text'
 import { controlMemory, fieldMemory, handFocus } from '../focusMemory'
 import { fullText } from '../fullText'
+import { present, slot } from '../slot'
 import { reversedNotice } from './reversed'
 import { checkStates, splitValues, toggleNode, treeIndex } from './options'
 import type { CheckState, TreeOption } from './options'
@@ -111,6 +112,7 @@ type TreeRowProps = {
  */
 function TreeRow(props: TreeRowProps) {
   const full = fullText(() => props.label)
+  const fold = slot(() => props.fold)
   /** 指针在这一行上 */
   const over = signal(false)
   /** 行现在铺着当前行的底：没勾的框要换深一点的边才认得出（组件标准 4.2） */
@@ -152,8 +154,8 @@ function TreeRow(props: TreeRowProps) {
           {props.label}
         </Text>
       </View>
-      <If when={props.fold}>
-        <View class="absolute w-4 h-4" style={{ left: defaultFieldMenu.row() + indent(), top: (menuItemHeight() - 16) / 2 }}>{props.fold}</View>
+      <If when={present(fold())}>
+        <View class="absolute w-4 h-4" style={{ left: defaultFieldMenu.row() + indent(), top: (menuItemHeight() - 16) / 2 }}>{fold() as JSX.Element}</View>
       </If>
     </View>
   )
@@ -412,7 +414,7 @@ export function TreeEditor(props: EditorProps) {
                         onPress={() => flip(o().value)}
                         class={`w-4 h-4 items-center justify-center rounded-sm ${TRANSITION.color} hover:bg-hover-tint active:bg-selected-tint ${POINTER}`}
                       >
-                        <Icon name={folded(o().value) ? 'chevron-right' : 'chevron-down'} size={12} color="muted-foreground" />
+                        <Chevron expanded={!folded(o().value)} />
                       </View>
                     ) : undefined
                   }

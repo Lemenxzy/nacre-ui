@@ -15,6 +15,7 @@ import type { ComponentDoc, DocExample, GuideDoc } from '../../docs/types'
 import { ApiSection } from './ApiSection'
 import { ReadingPane, readingScroll } from './ReadingPane'
 import type { ReadingNav } from './ReadingPane'
+import type { PhoneLayout } from './phoneLayout'
 
 /**
  * 文档页（docs/pages 的源 → 画廊）：照 shadcn / coss / reui 的组件页——标题区、主示例、引入、示例（预览 / 代码）、
@@ -130,11 +131,6 @@ export function phoneText(text: string | undefined): string | undefined {
   const en = clean.match(/^[\s\S]*?[.!?](?=\s|$)/)
   return en ? en[0] : clean
 }
-
-/** 手机示例的版式：padded 白卡留 16 内边距（默认）；flush 白卡不留内边距（示例本身是整行）；
- * framed 不包白卡、只留两侧 16（示例自带描边框或手机屏幕框）；bare 什么都不包（示例自带分组卡 TouchGroup，或自己留了边距）
- */
-export type PhoneLayout = 'padded' | 'flush' | 'framed' | 'bare'
 
 export function exampleSource(key: string) {
   return EXAMPLE_CODE_I18N[galleryLocale()]?.[key] ?? EXAMPLE_CODE[key] ?? ''
@@ -398,10 +394,7 @@ export function ComponentDocPage(props: {
   navigation: ReadingNav
   /** 页 key → 页名（「相关」显示页名，不显示 key） */
   labelOf?: (key: string) => string
-  /** 嵌在文档站里：只留示例与画廊专有的节，引入、键盘与无障碍、该用 / 不该用、API 在站点的组件文档页，这里给「查看文档」 */
-  onOpenDoc?: (key: string) => void
 }) {
-  const slim = () => !!props.onOpenDoc
   let scroll: ScrollRef | undefined
   const reading = readingScroll()
   /** 区域④的入口：「用法」示例的预览 / 代码页签 */
@@ -416,13 +409,14 @@ export function ComponentDocPage(props: {
   const examples = doc.examples.filter((example) => example.device !== 'touch')
   const anchors: Anchor[] = [
     { id: 'usage', title: doc.usage.title },
-    ...(slim() ? [] : [{ id: 'import', title: c().import }]),
+    { id: 'import', title: c().import },
     ...(examples.length ? [{ id: 'examples', title: c().examples }] : []),
     ...examples.map((ex) => ({ id: ex.fn, title: ex.title, nested: true })),
     ...(props.extras?.length ? [{ id: 'extras', title: c().extras }] : []),
-    ...(!slim() && (doc.keyboard?.length || doc.a11y?.length) ? [{ id: 'a11y', title: c().a11y }] : []),
-    ...(slim() ? [] : [{ id: 'guidelines', title: c().guidelines }, { id: 'api', title: 'API' }]),
-    ...(!slim() && doc.related?.length ? [{ id: 'related', title: c().related }] : []),
+    ...(doc.keyboard?.length || doc.a11y?.length ? [{ id: 'a11y', title: c().a11y }] : []),
+    { id: 'guidelines', title: c().guidelines },
+    { id: 'api', title: 'API' },
+    ...(doc.related?.length ? [{ id: 'related', title: c().related }] : []),
   ]
   let target = props.initialAnchor
   const mark = (id: string, y: number) => {
@@ -466,26 +460,14 @@ export function ComponentDocPage(props: {
         onScroll={(e) => { reading.onScroll(e); follow(e.offset.y, e.offset.y + e.size.height >= e.contentSize.height - 4) }}
       >
         <View testID={`gallery-page-${doc.key}`} class="pt-6 pb-10 gap-4 max-w-[960px]" classList={{ 'px-7': windowSize().width >= 720, 'px-10': windowSize().width < 720 }}>
-          <If
-            when={slim()}
-            else={<Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} showApi={(name) => {
-              apiFilter.set(name)
-              jump('api')
-            }} untranslated={!translated} />}
-          >
-            <View class="flex-row items-center gap-3">
-              <Text class="flex-1 min-w-0 text-heading font-semibold text-foreground">{doc.title}</Text>
-              <Button testID="doc-open-docs" variant="outline" size="sm" icon="external-link" tooltip={c().readDocsTip} onPress={() => props.onOpenDoc?.(doc.key)}>
-                {c().readDocs}
-              </Button>
-            </View>
-          </If>
+          <Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} components={doc.components} showApi={(name) => {
+            apiFilter.set(name)
+            jump('api')
+          }} untranslated={!translated} />
           <SectionTitle id="usage" title={doc.usage.title} onLayout={mark} />
           <ExampleBlock pageKey={doc.key} example={doc.usage} render={props.examples[doc.usage.fn]} showTitle={false} focusRef={(focus) => (bodyFocus = focus)} />
-          <If when={!slim()}>
-            <SectionTitle id="import" title={c().import} onLayout={mark} />
-            <CodeBlock testID="doc-import" code={PAGE_IMPORTS[doc.key]!} />
-          </If>
+          <SectionTitle id="import" title={c().import} onLayout={mark} />
+          <CodeBlock testID="doc-import" code={PAGE_IMPORTS[doc.key]!} />
           <If when={examples.length > 0}>
             <SectionTitle id="examples" title={c().examples} onLayout={mark} />
             <Each of={examples} key={(ex) => ex.fn}>
@@ -501,7 +483,7 @@ export function ComponentDocPage(props: {
               }}
             </Each>
           </If>
-          <If when={!slim() && (doc.keyboard?.length || doc.a11y?.length)}>
+          <If when={doc.keyboard?.length || doc.a11y?.length}>
             <SectionTitle id="a11y" title={c().a11y} onLayout={mark} />
             <If when={doc.keyboard?.length}>
               <Card variant="outline" size="sm" testID="doc-keyboard">
@@ -523,17 +505,16 @@ export function ComponentDocPage(props: {
               {(line) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{line()}</Text></View>}
             </Each>
           </If>
-          <If when={!slim()}>
           <SectionTitle id="guidelines" title={c().guidelines} onLayout={mark} />
           <View class="gap-4" classList={{ 'flex-row': !compactToc() }}>
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
-              <Tag tone="success" label={c().dos} />
+              <Tag variant="level" tone="success" label={c().dos} />
               <Each of={doc.dos} key={(d) => d}>
                 {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
             </View>
             <View class="gap-2 items-start" classList={{ 'flex-1': !compactToc() }}>
-              <Tag tone="destructive" label={c().donts} />
+              <Tag variant="level" tone="destructive" label={c().donts} />
               <Each of={doc.donts} key={(d) => d}>
                 {(d) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{d()}</Text></View>}
               </Each>
@@ -541,8 +522,7 @@ export function ComponentDocPage(props: {
           </View>
           <SectionTitle id="api" title="API" onLayout={mark} />
           <ApiSection components={doc.components} bare filter={apiFilter()} onFilter={(value) => apiFilter.set(value)} />
-          </If>
-          <If when={!slim() && doc.related?.length}>
+          <If when={doc.related?.length}>
             <SectionTitle id="related" title={c().related} onLayout={mark} />
             <View class="flex-row flex-wrap items-center gap-2">
               <Each of={doc.related ?? []} key={(k) => k}>
@@ -560,19 +540,31 @@ export function ComponentDocPage(props: {
   )
 }
 
-/** 指南页（介绍、快速开始） */
-export function GuideDocPage(props: { doc: GuideDoc; prev: DocNav; next: DocNav; onNavigate: (key: string) => void; navigation: ReadingNav }) {
+/** 指南页（介绍、快速开始）。`extras` 是跟着这篇的现场示例，放在正文后面，不受正文那一栏的宽限制 */
+export function GuideDocPage(props: { doc: GuideDoc; group: string; extras: readonly (() => JSX.Element)[]; prev: DocNav; next: DocNav; onNavigate: (key: string) => void; navigation: ReadingNav }) {
   const { doc, translated } = localizeDoc(props.doc, galleryLocale())
   let copyFocus: (() => void) | undefined
   const reading = readingScroll()
   return (
     <ReadingPane nav={props.navigation} label={doc.title} firstControl={() => copyFocus} scroll={reading}>
     <Scroll testID="gallery-scroll" class="flex-1" scrollbar={scrollbarTheme()} ref={reading.ref} onLayout={reading.onLayout} onScroll={reading.onScroll} scrollEventThrottle={50}>
-      <View testID={`gallery-page-${doc.key}`} class="px-8 pt-6 pb-10 gap-4 max-w-[760px]">
-        <Header group="开始" title={doc.title} summary={doc.summary} pageKey={doc.key} untranslated={!translated} entryRef={(focus) => (copyFocus = focus)} />
-        <Prose testID="doc-guide" markdown={doc.markdown} />
-        <Divider />
-        <PrevNext prev={props.prev} next={props.next} onNavigate={props.onNavigate} />
+      <View testID={`gallery-page-${doc.key}`} class="px-8 pt-6 pb-10 gap-4">
+        <View class="max-w-[696px]">
+          <Header group={props.group} title={doc.title} summary={doc.summary} pageKey={doc.key} untranslated={!translated} entryRef={(focus) => (copyFocus = focus)} />
+        </View>
+        <View class="max-w-[696px]">
+          <Prose testID="doc-guide" markdown={doc.markdown} />
+        </View>
+        <Each of={props.extras} key={(_, index) => index}>
+          {(Section) => {
+            const Render = Section()
+            return <Render />
+          }}
+        </Each>
+        <View class="max-w-[696px] gap-4">
+          <Divider />
+          <PrevNext prev={props.prev} next={props.next} onNavigate={props.onNavigate} />
+        </View>
       </View>
     </Scroll>
     </ReadingPane>

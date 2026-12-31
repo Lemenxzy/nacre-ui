@@ -44,6 +44,45 @@
     "space-section": "21px"
   },
   "tokens": {
+    "danger-action": {
+      "note": "危险操作的实底、浅底与描边。报错和数据颜色仍用原语义色。",
+      "light": "#dc2426",
+      "dark": "#c93434"
+    },
+    "danger-action-foreground": {
+      "note": "危险实底上的字和图标。",
+      "light": "#ffffff",
+      "dark": "#ffffff"
+    },
+    "danger-action-hover": {
+      "note": "危险实底按钮悬停。",
+      "light": "#cf1019",
+      "dark": "#ba2729"
+    },
+    "danger-action-pressed": {
+      "note": "危险实底按钮按下和展开。",
+      "light": "#bf0212",
+      "dark": "#ab191f"
+    },
+    "danger-action-text": {
+      "note": "危险操作的文字和图标。",
+      "light": "#c62d2a",
+      "dark": "#ed7473"
+    },
+    "danger-action-deep": {
+      "note": "危险操作交互中的强调字和深色行尾字。",
+      "light": "#b6171b",
+      "dark": "#ff8684"
+    },
+    "danger-action-current": {
+      "note": "危险菜单项和有可见危险按钮的键盘当前行。鲸紫深色用 selection，其他跟随 menu-current。",
+      "light": {
+        "from": "menu-current"
+      },
+      "dark": {
+        "from": "menu-current"
+      }
+    },
     "destructive-text": {
       "note": "错误和超时的文字与线性图标。各皮肤共用，当前菜单项和选中行浅底标签也要达到 4.5:1。",
       "light": "#a52b3a",
@@ -348,7 +387,7 @@
       "dark": "#767c90"
     },
     "filter-chip-active-border": {
-      "note": "生效筛选条件的描边：配 muted 底，比 border 深一档，和未生效的芯片分得开，又不用品牌色（品牌色只留给主操作与选中控件）。深色由 border 往前景色提亮一档（derived）",
+      "note": "比 border 深一档的中性描边，知识库编辑器的引用线、按钮悬停在用。生效的筛选条件改用 brand-subtle 一组（2026-12-29），名字留着不改。深色由 border 往前景色提亮一档（derived）",
       "light": "#d1d5db",
       "dark": "#3b404d"
     },
@@ -658,15 +697,9 @@
     }
   },
   "paper": {
-    "note": "纸面：页面与卡片底往品牌色偏 1.5%，不再是纯白；容器与分隔线淡一档（浅色按 70% 合成在卡片上，深色 8%），卡和线的反差小、整页一个色调。浮层（popover）不偏，浮起来的东西保持最亮。皮肤换品牌色纸面跟着换（2026-12-02 用户定：卡片不用纯白，和边框的反差才小）",
+    "note": "纸面：深色的页面与卡片底往品牌色偏 1.5%；浅色是纯白，不偏（2026-12-29 定）。容器与分隔线淡一档（浅色按 70% 合成在卡片上，深色 80%），卡和线的反差小。浮层（popover）不偏，浮起来的东西保持最亮",
     "toward": "brand",
     "light": {
-      "background": {
-        "mix": 0.015
-      },
-      "card": {
-        "mix": 0.015
-      },
       "border": {
         "fade": 0.7,
         "over": "card"

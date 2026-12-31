@@ -3,9 +3,9 @@ import { Checkbox } from 'nsh/base'
 import { CHOICE_BOX_ON, CHOICE_EDGE, CHOICE_EDGE_ON_TINT, ChoiceOnTint } from './choiceStates'
 import { controlRadius } from './controlMetrics'
 import { Icon } from './Icon'
-import { FOCUS_HOST, FOCUS_OUTLINE_PART, POINTER } from './motion'
+import { FOCUS_HOST, FOCUS_OUTLINE_PART, POINTER, drawFade, drawStyle } from './motion'
 import { TOUCH } from './textSize'
-import { TRANSITION } from './motionTokens'
+import { SCALE_FROM, TRANSITION } from './motionTokens'
 import { usePressBlock } from './pressArea'
 
 export type CheckMarkProps = {
@@ -17,12 +17,16 @@ export type CheckMarkProps = {
   testID?: string
 }
 
+/** 半选那一横从一半宽伸开；减少动态效果时直接换 */
+const BAR_FROM = `motion-safe:scale-x-[${SCALE_FROM.toggle}]`
+
 /**
  * 勾选标记：桌面 16 的方框，手机 22 的圆（iOS、antd-mobile、Ionic 的触控勾选都是圆）。没勾时 1pt `control-border` 边，勾上、半选填主色。
  * 只画框，点击区和读屏由外层负责；外层挂 `group`，框跟着悬停、按下变深。外层只有点击区、没有自己的样子时（CheckBox）再挂 `FOCUS_HOST`，焦点环画在框上
  */
 export function CheckMark(props: CheckMarkProps) {
   const on = () => props.checked || props.mixed === true
+  const ticked = () => props.checked && props.mixed !== true
   const rowTinted = ChoiceOnTint()
   const tinted = () => rowTinted?.() === true
   return (
@@ -32,11 +36,17 @@ export function CheckMark(props: CheckMarkProps) {
       class={`${TOUCH ? 'w-5.5 h-5.5 rounded-full border-[1.5px]' : 'w-4 h-4 border'} shrink-0 items-center justify-center ${TRANSITION.state} ${FOCUS_OUTLINE_PART}`}
       classList={{ [CHOICE_BOX_ON]: on(), [`bg-field ${CHOICE_EDGE}`]: !on() && !tinted(), [`bg-field ${CHOICE_EDGE_ON_TINT}`]: !on() && tinted() }}
     >
-      <If when={on()}>
-        {/* 半选画实心条，不用减号图标：图标那一横只有 1 粗，1 倍屏上落在两行像素中间，摊开以后淡到看不清 */}
-        <If when={props.mixed} else={<Icon name="check" size={12} color={TOUCH ? 'primary-solid-foreground' : 'primary-foreground'} />}>
-          <View testID={props.testID ? `${props.testID}-mixed` : undefined} class={`w-2 h-0.5 ${TOUCH ? 'bg-primary-solid-foreground' : 'bg-primary-foreground'}`} />
-        </If>
+      {/* 勾一直在，只是没勾时裁掉、透明：勾上时从左往右画出来，取消时淡出（motion.tsx drawStyle）。首次挂载就勾着的不播 */}
+      <View class="absolute inset-0 items-center justify-center" style={{ ...drawStyle(ticked()), pointerEvents: 'none' }}>
+        <Icon name="check" size={12} color={TOUCH ? 'primary-solid-foreground' : 'primary-foreground'} class={drawFade(ticked())} />
+      </View>
+      {/* 半选画实心条，不用减号图标：图标那一横只有 1 粗，1 倍屏上落在两行像素中间，摊开以后淡到看不清 */}
+      <If when={props.mixed !== undefined}>
+        <View
+          testID={props.testID && props.mixed ? `${props.testID}-mixed` : undefined}
+          class={`absolute w-2 h-0.5 ${TOUCH ? 'bg-primary-solid-foreground' : 'bg-primary-foreground'} ${props.mixed ? `opacity-100 scale-x-100 ${TRANSITION.mark}` : `opacity-0 ${BAR_FROM} ${TRANSITION.unmark}`}`}
+          style={{ pointerEvents: 'none' }}
+        />
       </If>
     </View>
   )

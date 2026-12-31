@@ -20,6 +20,24 @@ mount(() => {
     setTheme({ cssVars: { ...theme.cssVars, light, dark } })
     check()
   }
+  function customize(legacy: boolean) {
+    const strip = (colors: typeof theme.cssVars.light) => {
+      const next = { ...colors, 'destructive-text': '#991234' }
+      for (const name of Object.keys(next)) {
+        if (legacy ? name.startsWith('danger-action') : name === 'danger-action-deep') Reflect.deleteProperty(next, name)
+      }
+      return next
+    }
+    setTheme({ cssVars: { ...theme.cssVars, light: strip(theme.cssVars.light), dark: strip(theme.cssVars.dark) } })
+    check()
+  }
   check()
-  return <View><Button testID="remove" onPress={removeTile}>Remove tile</Button><Button testID="check" onPress={check}>Check</Button><Text>{result()}</Text></View>
+  return <View>
+    <Button testID="legacy" onPress={() => customize(true)}>Legacy</Button>
+    <Button testID="partial" onPress={() => customize(false)}>Partial</Button>
+    <Button testID="danger" tone="destructive" onPress={() => {}}>Delete</Button>
+    <Button testID="remove" onPress={removeTile}>Remove tile</Button>
+    <Button testID="check" onPress={check}>Check</Button>
+    <Text>{result()}</Text>
+  </View>
 })

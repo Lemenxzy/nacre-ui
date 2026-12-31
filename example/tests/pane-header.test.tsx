@@ -247,10 +247,10 @@ test('栏头很窄：带字的返回收到只剩箭头，箭头还在原来的�
   const app = await openPage('pane-header', { width: 1100, height: 900 })
   await app.waitFor('id:pane-header-table')
   const box = (id: string) => app.layout(`id:${id}`)!
-  // 栏头左边 16，返回钮往左让 8：不管多窄，按钮左缘都离栏边 8，宽不小于一颗箭头
+  // 栏头左边 16，返回钮往左让 8：不管多窄，按钮左缘都离栏边 8，宽正好放下一颗箭头
   for (const id of ['narrow-pane', 'narrow-panel']) {
     expect([id, box(`${id}-return`).x - box(`${id}-bar`).x]).toEqual([id, 8])
-    expect(box(`${id}-return`).width).toBeGreaterThanOrEqual(28)
+    expect([id, box(`${id}-return`).width]).toEqual([id, 24])
   }
 })
 

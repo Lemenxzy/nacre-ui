@@ -2,12 +2,12 @@
 
 > 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 
-状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow、ReorderArea、ReorderHandle
+状态：stable，组件：ListRow、ListBox、ListPreview、SectionList、ListActionRow、ChoiceList、TouchAction、TouchGroup、TouchRow、ReorderArea、ReorderRow、ReorderHandle
 
 ## 引入
 
 ```tsx
-import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle } from 'nacre-ui'
+import { ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderRow, ReorderHandle } from 'nacre-ui'
 ```
 
 ## 用法
@@ -375,11 +375,11 @@ export function ListPreviewInbox() {
             <ListPreview
               testID={`preview-body-${ticket.id}`}
               title={ticket.customer}
-              marks={ticket.major ? <Tag size="md" tone="destructive" label="重大" /> : undefined}
+              marks={ticket.major ? <Tag variant="level" size="md" tone="destructive" label="重大" /> : undefined}
               time={ticket.time}
               timeTooltip={ticket.full}
               subject={ticket.subject}
-              status={<Tag variant="dot" tone={ticket.status.tone} label={ticket.status.label} />}
+              status={<Tag variant="status" tone={ticket.status.tone} label={ticket.status.label} />}
               excerpt={ticket.excerpt}
               details={[ticket.details]}
               keyword={keyword}
@@ -394,7 +394,7 @@ export function ListPreviewInbox() {
 
 ### 分组长列表
 
-SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 40 高的组头，滚过时吸在顶上、下沿投浅影，停在原位画分隔线，两者交叉淡化。layout="preview" 时行按内容撑高，行与行、组头与首行之间画分隔线，上下任一行悬停、选中或是键盘当前行时隐去（等高行用 dividers 打开），组尾多留 12，组头离自己这组近；行首的头像（leading）左缘与组头文字对齐。行里给 footer 时，行尾操作排在最后一行右侧，不盖时间和正文。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。后台刷新以后，光标和焦点还在原来那条；记录没有 id 字段的给 rowKey，否则认不出。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条；上面有搜索框的，用 onMovePastStart 接 ↑ 走过第一条，把焦点还给它。行的 testID、tooltip 由 renderRow 给。
+SectionList 给 items、renderRow 和 section：相邻两项的 section 不同就插一个 34 高的组头，滚过时吸在顶上、下沿投浅影，停在原位画分隔线，两者交叉淡化。layout="preview" 时行按内容撑高，行与行、组头与首行之间画分隔线，上下任一行悬停、选中或是键盘当前行时隐去（等高行用 dividers 打开），上一组末行到下一个组头文字 16、组头文字到本组首行 8；行首的头像（leading）左缘与组头文字对齐。行里给 footer 时，行尾操作排在最后一行右侧，不盖时间和正文。↑↓ 移动光标，⏎ 打开；opened 非空时 ↑↓ 直接换打开的那条，外面换了 opened 光标也跟过去。后台刷新以后，光标和焦点还在原来那条；记录没有 id 字段的给 rowKey，否则认不出。默认焦点在行上才接键（同页几个列表互不抢）；一页只有这一个主列表、右栏是它的详情时给 keyScope="page"。onLoadMore 与 hasMore 接滚到底自动追加；靠按钮翻页的列表把「加载更多」放进 footer，onMovePastEnd 接 ↓ 走过最后一条；上面有搜索框的，用 onMovePastStart 接 ↑ 走过第一条，把焦点还给它。行的 testID、tooltip 由 renderRow 给。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -603,13 +603,13 @@ export function ListManage() {
 
 ### 拖动排序
 
-createRowReorder 给 ids、label、onMove，松手报 from 和 to，换位和保存由调用方做；从按下到松手，行有增减、换了顺序、换成另一条、不能排了、窗口失焦或按 Esc 都取消，只改行里的字不算；在列表外松手也不换位，按松手时列表的位置判，只差一点也算在外面。ReorderHandle 放 ListRow 的 handle，浮在行上，内容不挪位，一直显示；图标默认占行的左内缩，用 createRowReorder 的 handle 能挪到别的空当。能按住的范围是 24 × 24，盖在行上，和旁边的按钮留开。enabled 为假时抓手整体变淡、拖不动、鼠标是箭头，提示写 reason。SectionList 直接给 reorder，换位时行不重建，序号这类随位置变的内容要按项查当前位置，不能用 renderRow 的 index；其他列表用 ReorderArea 包住滚动容器，把 scrollRef、onScroll 接上才会在边缘自动滚动。抓手只有鼠标能用，一定要另给键盘和读屏能用的「上移」「下移」，和拖动落到同一个 onMove，如本例行尾的两个按钮。
+createRowReorder 给 ids、label、onMove，松手后行滑到位再报 from 和 to，换位和保存由调用方做，换位要在 onMove 里当场生效。拖动时整行浮起来跟着指针，别的行实时让出落点：往下拖，浮起行的底边越过一行的中线它就让开，往上拖看顶边，松手落在同一处；从按下到松手，行有增减、换了顺序、换成另一条、不能排了、窗口失焦或按 Esc 都取消，只改行里的字不算；在列表外松手也不换位，按松手时列表的位置判，只差一点也算在外面。ReorderHandle 放 ListRow 的 handle，在行的最左边，一直显示，内容排在它右边；行的左边有别的抓取区时，用 createRowReorder 的 handle 往右让。能按住的范围是 24 × 24。enabled 为假时抓手整体变淡、拖不动、鼠标是箭头，提示写 reason。SectionList 直接给 reorder，换位时行不重建，序号这类随位置变的内容要按项查当前位置，不能用 renderRow 的 index；其他列表用 ReorderArea 包住滚动容器，每行包一个 ReorderRow；把 scrollRef、onScroll、scrollValue 接上才会在边缘自动滚动。抓手只有鼠标能用，一定要另给键盘和读屏能用的「上移」「下移」，和拖动落到同一个 onMove，如本例行尾的两个按钮。
 
 手机：手机上不出抓手，用「上移」「下移」这类命令排序。
 
 ```tsx
 import { View, signal } from 'nsh'
-import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, TOUCH } from 'nacre-ui'
+import { createRowReorder, IconButton, ListBox, ListRow, ReorderArea, ReorderHandle, ReorderRow, TOUCH } from 'nacre-ui'
 
 export function ListReorder() {
   const queues = signal([
@@ -637,19 +637,21 @@ export function ListReorder() {
         <ListBox>
           <Each of={queues()} key={(queue) => queue.id}>
             {(queue, index) => (
-              <ListRow
-                title={queue().name}
-                handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
-                // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
-                revealActions="always"
-                actions={
-                  // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
-                  <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
-                    <IconButton icon="chevron-up" size="xs" label={`上移 ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
-                    <IconButton icon="chevron-down" size="xs" label={`下移 ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
-                  </View>
-                }
-              />
+              <ReorderRow reorder={reorder} index={index()}>
+                <ListRow
+                  title={queue().name}
+                  handle={<ReorderHandle reorder={reorder} index={index()} testID={`list-reorder-handle-${index()}`} class="top-1.5" />}
+                  // 抓手只有鼠标能用；键盘、读屏和手机用这两个按钮，落到同一个 move
+                  revealActions="always"
+                  actions={
+                    // 手机上两个按钮各往外扩到 44，隔 20 才不叠（紧凑密度的按钮 24，各扩 10）
+                    <View class={`flex-row items-center ${TOUCH ? 'gap-5' : 'gap-1'}`}>
+                      <IconButton icon="chevron-up" size="xs" label={`上移 ${queue().name}`} testID={`list-reorder-up-${queue().id}`} disabled={index() === 0} onPress={() => move(index(), index() - 1)} />
+                      <IconButton icon="chevron-down" size="xs" label={`下移 ${queue().name}`} testID={`list-reorder-down-${queue().id}`} disabled={index() === queues().length - 1} onPress={() => move(index(), index() + 1)} />
+                    </View>
+                  }
+                />
+              </ReorderRow>
             )}
           </Each>
         </ListBox>
@@ -833,7 +835,7 @@ export function ListFixedHeight() {
 | `trailingWidth` | `number` | `16` | trailing 那条 lane 的宽 |
 | `checked` | `boolean` | — | 只能选一个的列表：选中的那行给 true，行尾打勾（14，占 16 宽的一列，在 trailing 右边）；其余行给 false，这一列照样留着，换选时文字不挪。 要铺底再给 `selected`。能选几个的不用它，把 `CheckMark` 放进 leading |
 | `actions` | `JSX.Element` | — | 独立操作（编辑、删除、排序）：一般是 `IconButton`，读屏名带上是哪一行（「删除 有效会话」）。渲染在主点击区之外、同一行的右端，按下不触发行的 onPress， 各自是 Tab 停靠点；默认悬停或行内有焦点时才显现（revealActions）。悬停才显现时浮在内容上、垫与行同色的底（底色取容器的 SurfaceToneContext），内容不让位、不重排； 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled` |
-| `handle` | `JSX.Element` | — | 行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位 |
+| `handle` | `JSX.Element` | — | 行首的排序抓手，放 `ReorderHandle`，外面包 `ReorderRow`：和 actions 一样在主点击区之外，按它不触发行；内容排在它右边 |
 | `revealActions` | `'hover' \| 'always'` | `'hover'` | 桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在 |
 | `size` | `'lg' \| 'md' \| 'sm'` | `'lg'` | 按控件档位命名（component-standard §2）：lg 默认，标题模式桌面单行 36（随内容撑高，双行 52），手机至少 48 / 64； md 紧凑行定高，桌面 32、手机 44。 `'sm'` 是 md 的旧名（已弃用，改用 md），仍可用、效果相同；旧的 `'md'`（36）已改名 lg |
 | `height` | `number` | — | 固定行高（用于虚拟列表的等高行）：不再按内容撑高、不加上下内边距，内容与 leading 垂直居中；显式给了就以它为准，任何 size 都一样 |
@@ -917,7 +919,7 @@ export function ListFixedHeight() {
 | `keyScope` | `'focus' \| 'page'` | `'focus'` | ↑↓ ⏎ Home End 在哪儿生效。`focus`：焦点在列表的行上才接，同页放几个列表互不抢键； `page`：整页只要不在编辑文字就接，给一页只有这一个主列表、右栏是它的详情的场景（记录页、邮件） |
 | `selectOnPress` | `boolean` | — | 已弃用，传不传都一样：按下底和选中底是同一个颜色，换行时不会闪（同 `ListRow`） 已弃用，不用传 |
 | `handle` | `(handle: SectionListHandle) => void` | — | 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 |
-| `reorder` | `RowReorder` | — | 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line` |
+| `reorder` | `RowReorder` | — | 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}` |
 | `testID` | `string` | — | 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` |
 | `class` | `string` | — | 滚动区的布局类 |
 
@@ -1025,9 +1027,20 @@ export function ListFixedHeight() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和里面的抓手用同一个 |
-| `testID` | `string` | `'reorder'` | 跟手小卡是 `${testID}-card`，落点线是 `${testID}-line` |
+| `testID` | `string` | — | 测试用的标识，挂在外层 |
 | `class` | `string` | — | 外层的布局类，如 `flex-1 min-h-0` |
 | `children` | `JSX.Element` | — | 滚动容器，里面是能拖的行 |
+
+\* 必填
+
+### ReorderRow
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `reorder` * | `RowReorder` | — | createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个 |
+| `index` * | `number` | — | 这一行现在排第几，从 0 起；换位以后要跟着变 |
+| `class` | `string` | — | 外层的布局类 |
+| `children` | `JSX.Element` | — | 一行：ListRow，和画在行间的分隔线 |
 
 \* 必填
 

@@ -1,12 +1,12 @@
-import { Overlay, cleanup, effect, untracked } from 'nsh'
+import { Overlay, effect } from 'nsh'
 import type { Align, Bounds, JSX, Point, ViewRef } from 'nsh'
 import { MOTION, cardMotion, presenceMotion } from './motion'
 import type { Leave } from './motion'
 import type { PopoverPlacement } from './Popover'
+import { SurfaceScopeContext } from './Activity'
 import { FloatSurface } from './FloatSurface'
-import { focusLoose } from './focusMemory'
-import { closeOnce, createPressHold, leavingPointer } from './leaveGuard'
-import { useOverlayWindow } from './overlayWindow'
+import { createLeaveFocus } from './leaveFocus'
+import { closeOnce, leavingPointer } from './leaveGuard'
 import { OVERLAY_CLASS, overlayStyle } from './surface'
 import { SurfaceToneContext } from './cardSurface'
 import { FieldDetails } from './Field'
@@ -39,7 +39,7 @@ export type FloatingLayerProps = {
   onPressOutside?: (event: { pagePosition: Point }) => void
   /**
    * 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。
-   * 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()`
+   * 点外面收起的，点的是输入框，焦点归它；点的是空白处才交还（窗口的根要有 `OverlayScope` 才分得出）；要交还的视图已经滚出画面就不还，免得页面跟着滚回去。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()`
    */
   returnFocus?: () => ViewRef | undefined
   /** 读屏对浮层的称呼 */
@@ -68,41 +68,29 @@ export function FloatingLayer(props: FloatingLayerProps) {
   // 停靠在窗口左边的从左边出来，跟着锚点的从锚点那一侧出来；数值都是 popup.card
   const card = cardMotion(dock() ? 'right' : anchored()?.placement)
   const motion = presenceMotion(props.leave, { enter: compact() ? MOTION.fadeIn : card.enter, exit: () => (compact() ? MOTION.fadeOut : card.exit) })
-  // 带着焦点的视图跟着浮层卸掉，焦点就没了，下一下 Tab 从窗口开头走（组件标准 3.21）。已经移到外面的不拉回来
+  // 带着焦点的视图跟着浮层卸掉，焦点就没了，下一下 Tab 从窗口开头走（组件标准 3.21）
   let inside = false
-  /** 同上，只听焦点的：`inside` 在点到外面时先清掉，右键点外面却不挪焦点，人还在里面 */
-  let focused = false
-  /** 最近一次按下在里面。真窗里用鼠标按里面的按钮，焦点会离开又不落到别处，只看 inside 会当成已经移走（同 Drawer） */
-  let pressedInside = false
-  /** 还过了。焦点又走回里面的，卸下时再还一次 */
-  let returned = false
-  const window = useOverlayWindow()
-  const presses = createPressHold(() => focused)
-  const giveBack = () => {
-    const engaged = !returned && (inside || (pressedInside && focusLoose(window)))
-    pressedInside = false
-    if (!engaged) return false
-    returned = true
-    const anchor = anchored()?.anchor
-    const home = props.returnFocus ? props.returnFocus() : anchor !== undefined && 'focus' in anchor ? anchor : undefined
-    home?.focus()
-    return true
-  }
-  /** 点到外面：平台先报这一下、后报焦点离开。焦点已随指针去了别处，跟着收起时不抢回来（同 Popover） */
+  const focus = createLeaveFocus({
+    overlay: true,
+    inside: () => inside,
+    hears: () => props.onPressOutside !== undefined,
+    home: () => {
+      if (props.returnFocus) return props.returnFocus()
+      const anchor = anchored()?.anchor
+      return anchor !== undefined && 'focus' in anchor ? anchor : undefined
+    },
+  })
+  effect(() => {
+    if (props.leave.leaving()) focus.leave()
+  })
   const pressOutside: FloatingLayerProps['onPressOutside'] = closeOnce(props.leave, (event) => {
-    inside = pressedInside = false
+    focus.pressedOutside()
     props.onPressOutside?.(event)
   })
   const cancel = () => {
-    presses.single()
+    focus.escaped()
     props.onCancel?.()
   }
-  cleanup(() => { giveBack() })
-  effect(() => {
-    if (!props.leave.leaving()) return
-    presses.hold(untracked(giveBack))
-    return presses.release
-  })
   return (
     <Overlay
       anchor={anchored()?.anchor}
@@ -121,16 +109,16 @@ export function FloatingLayer(props: FloatingLayerProps) {
       <FloatSurface
         testID={props.testID}
         accessibilityLabel={props.accessibilityLabel}
+        accessibilityState={focus.sealed()}
         onFocusIn={() => {
-          inside = focused = true
-          returned = false
-          presses.check()
+          inside = true
+          focus.changed()
         }}
         onFocusOut={() => {
-          inside = focused = false
-          presses.check()
+          inside = false
+          focus.changed()
         }}
-        onTouchStartCapture={() => { pressedInside = props.onPressOutside !== undefined }}
+        onTouchStartCapture={focus.pressedInside}
         variant={compact() || panel() ? 'shadow' : 'default'}
         class={`${compact() ? 'rounded-md bg-popover' : panel() ? OVERLAY_CLASS : ''} ${props.class ?? ''}`}
         style={{
@@ -139,7 +127,7 @@ export function FloatingLayer(props: FloatingLayerProps) {
           transformOrigin: dock() ? 'left bottom' : card.origin,
         }}
       >
-        <FieldDetails.Provider value={undefined}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></FieldDetails.Provider>
+        <FieldDetails.Provider value={undefined}><SurfaceToneContext.Provider value="popover"><SurfaceScopeContext.Provider value={focus.scope}>{props.children}</SurfaceScopeContext.Provider></SurfaceToneContext.Provider></FieldDetails.Provider>
       </FloatSurface>
     </Overlay>
   )

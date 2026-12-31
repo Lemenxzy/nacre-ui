@@ -1,5 +1,5 @@
 import { Plot, Sankey } from 'nsh/base/plot'
-import { Button, BarList, ChartLegend, ColumnChart, ComboChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, chartClass, chartPalette, createSeriesColors } from 'nacre-ui'
+import { Button, BarList, ChartLegend, ColumnChart, ComboChart, DonutChart, LineChart, ProgressRing, Sparkline, TEXT_SIZE, TOUCH, chartClass, chartPalette, createSeriesColors } from 'nacre-ui'
 import type { ChartSeries, ChartTone, ColumnDatum } from 'nacre-ui'
 import type { JSX } from 'nsh'
 import { Text, View, signal } from 'nsh'
@@ -10,6 +10,9 @@ const HOURS = Array.from({ length: 9 }, (_, i) => `${String(9 + i).padStart(2, '
 const CHATS = [32, 48, 66, 81, 74, 58, 63, 88, 96]
 const SCORE = [88, 91, 90, 86, 79, 84, 88, 93, 91]
 
+/** 手机上读数排在图下面，两行读数要多留一截 */
+const WIDE_HEIGHT = TOUCH ? 'h-80' : 'h-60'
+
 function Kind(props: { name: string; use: string; wide?: boolean; children: JSX.Element }) {
   return (
     <View class={`${props.wide ? 'w-full' : 'flex-1 min-w-66'} gap-3 p-4 rounded-xl border border-border`}>
@@ -17,7 +20,7 @@ function Kind(props: { name: string; use: string; wide?: boolean; children: JSX.
         <Text class={`${TEXT_SIZE.body} font-semibold text-foreground`}>{props.name}</Text>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.use}</Text>
       </View>
-      <View class={`${props.wide ? 'h-60' : 'h-32'} justify-center`}>{props.children}</View>
+      <View class={`${props.wide ? WIDE_HEIGHT : 'h-32'} justify-center`}>{props.children}</View>
     </View>
   )
 }
@@ -35,7 +38,7 @@ export function ChartsKinds() {
       </Kind>
       <Kind wide name="ComboChart" use={tx('两种单位，逐格对照', 'Two units, compared slot by slot', '2つの単位を並べて比べる', '兩種單位，逐格對照')}>
         <ComboChart
-          class="h-60"
+          class={WIDE_HEIGHT}
           labels={HOURS}
           series={[
             { key: 'chats', label: chats, mark: 'bar', values: CHATS },
@@ -149,8 +152,8 @@ export function ChartClassUsage() {
     { source: 2, target: 5, value: 50 },
   ]
   return (
-    // 首列、末列的标签画在图外两侧，两边留出位置
-    <View class="w-110 max-w-full pl-24 pr-20">
+    // 首列、末列的标签画在图外两侧，中间一列的画在节点上面，都留出位置
+    <View class="w-110 max-w-full pl-24 pr-20 pt-5">
       <Plot testID="chart-class" data={nodes} class="w-full" style={{ height: 200 }} accessibilityLabel={tx('会话去向', 'Where chats go', '会話の行き先', '會話去向')}>
         <Sankey<(typeof nodes)[number]>
           links={links}

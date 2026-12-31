@@ -5,8 +5,8 @@ import { expect, open, test } from './app'
 const CONTROLS = ['button', 'icon', 'switch', 'check', 'checkrow', 'radio', 'chip', 'tool', 'inline', 'segment', 'select', 'field', 'time', 'slider', 'media', 'tab', 'filter', 'fold']
 /** 第二页：自己也能按的行、卡片、触控行，和触发器由调用方写的下拉 */
 const MORE = ['listrow', 'actionrow', 'card', 'fixed', 'menu', 'touchrow', 'touchvalue', 'touchaction', 'back', 'reply', 'delivery']
-/** 没有 id、按文字找的两个 */
-const TEXT_TARGET: Record<string, string> = { tab: 'text:停用的页签', back: 'text:返回列表' }
+/** 不按格子的 id 找的两个：页签没有 id，按文字找；返回钮放不下名字会换成「返回」或只留箭头，按它自己的 id 找 */
+const TARGET: Record<string, string> = { tab: 'text:停用的页签', back: 'id:pane-return' }
 const GROUPS = [{ more: false, all: CONTROLS }, { more: true, all: MORE }].flatMap(({ more, all }) =>
   Array.from({ length: Math.ceil(all.length / 6) }, (_, i) => ({ more, ids: all.slice(i * 6, i * 6 + 6) })))
 type App = Awaited<ReturnType<typeof page>>
@@ -41,7 +41,7 @@ for (const platform of ['macos', 'ios'] as const) {
         const opened: string[] = []
         for (const id of ids) {
           const before = log(app)
-          await click(app, TEXT_TARGET[id] ?? `id:c-${id}`, platform === 'ios')
+          await click(app, TARGET[id] ?? `id:c-${id}`, platform === 'ios')
           if (log(app) !== before) opened.push(id)
         }
         expect(opened).toEqual([])

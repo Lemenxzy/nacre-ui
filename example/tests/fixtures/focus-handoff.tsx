@@ -1,4 +1,4 @@
-import { Storage, Text, View, mount, signal, untracked } from 'nsh'
+import { Storage, Text, View, cleanup, host, mount, signal, untracked } from 'nsh'
 import type { InputRef, JSX, ViewRef } from 'nsh'
 import { DocumentTabs } from '../../../src/DocumentTabs'
 import { Alert, Button, Cascader, EmptyState, FilterBar, FocusRegion, QueryTable, SearchField, Tag, ToastHost, toast } from 'nacre-ui'
@@ -44,6 +44,19 @@ const shown = signal(true)
 const words = signal(['甲', '乙'])
 const crosses = new Map<string, ViewRef>()
 const heir = (at: number) => crosses.get(untracked(words)[at] ?? untracked(words)[at - 1] ?? '')
+// 等移除结果时只卸掉 ×。请求失败后同一个标签会交出新的节点。
+const pending = signal(false)
+host.on('reject', () => pending.set(false))
+const buttons = new Map<ViewRef, string>()
+const register = (word: string) => (node: ViewRef) => {
+  buttons.set(node, word)
+  cleanup(() => buttons.delete(node))
+}
+const remove = (word: string) => {
+  say(word)
+  if (did().length === 1) pending.set(true)
+  else words.update((all) => all.filter((item) => item !== word))
+}
 const send = () => {
   say('发送')
   text.set('')
@@ -95,6 +108,17 @@ mount(() => {
             )}
           </Each>
           <Tag testID="word-add" variant="dashed" icon="plus" label="添加" viewRef={(node) => { add = node }} onPress={() => say('添加')} />
+        </View>
+      </Case>
+      <Case name="retry-tags">
+        <View class="flex-row gap-2">
+          <Each of={words()} key={(word) => word}>
+            {(word) => (
+              <Tag testID={`retry-${word()}`} label={word()} removeRef={register(word())}
+                returnFocus={() => [...buttons].find(([, name]) => name !== word())?.[0]}
+                onRemove={pending() && word() === '乙' ? undefined : () => remove(word())} />
+            )}
+          </Each>
         </View>
       </Case>
       <Case name="search"><View class="w-60"><SearchField testID="s" value={query()} onChange={query.set} /></View></Case>

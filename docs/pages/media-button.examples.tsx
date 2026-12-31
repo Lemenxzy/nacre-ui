@@ -1,5 +1,5 @@
 import { Text, View, cleanup, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre-ui'
+import { MediaButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
@@ -14,8 +14,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-image"
           accessibilityLabel={tx('产品截图.png', 'product-shot.png', '製品画像.png', '產品截圖.png')}
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set(tx('图片', 'Image', '画像', '圖片'))}
         >
           <View class="w-full h-full bg-chart-1" />
@@ -23,8 +23,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-video"
           accessibilityLabel={tx('操作录屏.mp4', 'walkthrough.mp4', '操作録画.mp4', '操作錄屏.mp4')}
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set(tx('视频', 'Video', '動画', '影片'))}
           play
         >

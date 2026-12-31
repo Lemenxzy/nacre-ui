@@ -72,6 +72,8 @@ export function ThemePicker(props: ThemePickerProps) {
     <BaseRadioGroup testID={props.testID} accessibilityLabel={props.accessibilityLabel} class={`flex-row gap-3 ${props.class ?? ''}`}>
       <Each of={[...ORDER]} key={(choice) => choice}>
         {(choice) => {
+          // 每张卡的键固定，选中只换颜色
+          const icon = ICONS[choice()]
           const checked = () => props.value === choice()
           const name = fullText(() => props.labels[choice()])
           const mini = (scheme: SkinScheme) => <Mini scheme={scheme} colors={props.colors} accent={props.colors ? undefined : props.accent?.[scheme]} />
@@ -98,7 +100,7 @@ export function ThemePicker(props: ThemePickerProps) {
               }
             >
               <View class="flex-row items-center gap-1.5 px-1 pb-0.5">
-                <Icon name={ICONS[choice()]} size={14} color={checked() ? 'foreground' : 'muted-foreground'} />
+                <Icon name={icon} size={14} color={checked() ? 'foreground' : 'muted-foreground'} />
                 <Text class={`flex-1 min-w-0 truncate ${TEXT_SIZE.small} text-foreground`} onTextLayout={name.onTextLayout}>{props.labels[choice()]}</Text>
               </View>
             </PreviewCard>

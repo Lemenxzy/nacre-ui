@@ -136,7 +136,7 @@ export const tag: TileScene = {
     <Card variant="tile" size="sm" class="w-76">
       <View class="flex-row items-center gap-2">
         <Text class={`flex-1 truncate ${TEXT_SIZE.title} font-semibold text-foreground`}>{tx('出金三天未到账', 'Payout missing for 3 days', '出金が 3 日間未着', '出金三天未到賬')}</Text>
-        <Tag variant="dot" tone={step() === 2 ? 'success' : 'warning'} label={step() === 2 ? tx('已解决', 'Solved', '解決済み', '已解決') : tx('处理中', 'Open', '対応中', '處理中')} />
+        <Tag variant="status" tone={step() === 2 ? 'success' : 'warning'} label={step() === 2 ? tx('已解决', 'Solved', '解決済み', '已解決') : tx('处理中', 'Open', '対応中', '處理中')} />
       </View>
       <SeparatedText class={`${TEXT_SIZE.small} text-muted-foreground`} parts={[customers.jason(), tx('今天 10:42', 'Today 10:42', '本日 10:42', '今天 10:42')]} />
       <View class="flex-row flex-wrap gap-1.5 pt-1">

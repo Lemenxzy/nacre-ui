@@ -201,7 +201,7 @@ export function TableRowActions() {
 Give a disabled action a disabledReason. Inline buttons and selection bar buttons show it on hover; actions under More show it under their name, and so does a context menu built with actionMenu. Screen readers hear it everywhere, and it is hidden while the action is available. Tab skips disabled buttons, so keep an action under More when keyboard users need its reason.
 
 ```tsx
-import { View, token } from 'nsh'
+import { View } from 'nsh'
 import { QueryTable } from 'nacre-ui'
 import type { QueryColumn, RowAction } from 'nacre-ui'
 
@@ -237,8 +237,8 @@ export function TableRowReason() {
     ]
   }
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable sizing="content" columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -589,7 +589,7 @@ export function TableExpanded() {
 
 ### Pager
 
-Pager on its own: the full bar has page size, range, total and paging. Without a total it only says which page this is and hasNext tells whether there is another. Use variant="minimal" in narrow places; the full bar folds into it below 600. The left side is normally empty; the three bars each show a case where it is not: data more than 5 minutes old, updating, and a failed update.
+The full Pager has page size, range, total and paging. Only changed digits roll when you turn the page. Without a total it only says which page this is and hasNext tells whether there is another. Use variant="minimal" in narrow places; the full bar folds into it below 600. The left side is normally empty; the three bars each show a case where it is not: data more than 5 minutes old, updating, and a failed update.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -616,7 +616,7 @@ export function PagerVariants() {
 
 ### Sort menu
 
-Use the default “Sort: field” in toolbars and variant="icon" in narrow places such as sidebars. Once a field is chosen, a direction button appears on the right and flips on press. The icon matches the table header: a double chevron when unsorted, a single chevron for the current direction.
+Use the default “Sort: field” in toolbars and variant="icon" in narrow places such as sidebars. Once a field is chosen, a direction button appears on the right and flips on press. As in the table header, the double chevron swaps in place for a single chevron showing the current direction.
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -771,7 +771,7 @@ export function TableAutoFit() {
 | `sort` | `QuerySort \| null` | — | The column the table is sorted by now. null means unsorted. |
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — | Called when a sortable header is pressed: unsorted → ascending → descending → unsorted (null). The caller fetches the data and updates sort. |
 | `onColumnMove` | `(order: string[]) => void` | — | Called when dragging a header changes the column order, with the new order of all column keys. Without it the order is not saved. |
-| `onColumnResize` | `(key: string, width: number) => void` | — | When given, the right edge of a column can be dragged to resize it (called on each step of the drag). The caller keeps the width and passes it back through columns[].width (controlled). |
+| `onColumnResize` | `(key: string, width: number) => void` | — | Enables resizing by dragging the right edge of a column. Called at each step of the drag and when a double-click fits the content. Releasing the pointer adds no extra call. The caller stores the width and passes it back through columns[].width (controlled). |
 | `onOpen` | `(row: Row, index: number) => void` | — | Click or Enter opens a row (⌘ / ⇧ click for multiselect only changes the selection; with openOnPress=false a click only selects, and double-click or Enter opens). While the detail is open side by side, changing rows changes the detail. |
 | `openOnPress` | `boolean` | — | When false, a click only selects without opening; double-click or Enter opens. Defaults to true. |
 | `opened` | `number \| null` | — | The row whose detail is open: it keeps a light fill, separate from the keyboard’s current row and from checked rows. While it is not null, moving with ↑↓ also changes the detail. |
@@ -852,6 +852,7 @@ export function TableAutoFit() {
 | `owner` | `object` | — | Give every cell of a table the same object, so an open confirmation moves to the new button when its cell is rebuilt. Without it a confirmation belongs to one cell and closes when that cell goes away. |
 | `paused` | `() => boolean` | — | Return true to ignore presses, for example while the list is loading and its rows are about to change. A confirmation already open is not affected. |
 | `onAsk` | `() => void` | — | Called just before a confirmation opens. A table makes this row the current one, so it is clear which row is being asked about. |
+| `moreSlot` | `boolean` | — | Keeps the place of the "more" button when this row has none. Pass true when other rows in the same column have one, so the left edges of the buttons still line up. |
 | `rowLabel` | `string` | — | Name of this row (“T001”): it is put before each action’s accessible name, so it is clear which row’s “Details” it is. |
 | `onFocusChange` | `(focused: boolean) => void` | — | Called when keyboard focus enters (true) or leaves (false) this cell. QueryTable uses it to move the current row along. |
 | `onFocusIn` | `() => void` | — | Deprecated. Use `onFocusChange`. |

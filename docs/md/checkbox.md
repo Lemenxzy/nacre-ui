@@ -26,7 +26,7 @@ export function CheckboxUsage() {
 
 ### 全选与半选
 
-父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。
+父项按子项算：全选、全不选、部分选（mixed）；点父项全选或全清。勾从左往右画出来，取消时淡出。半选时横杠从中间伸开。
 
 ```tsx
 import { View, signal } from 'nsh'

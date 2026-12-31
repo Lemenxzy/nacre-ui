@@ -14,7 +14,7 @@ import { EmptyState, PanelLoading, RetryRow, LoadMore } from 'nacre-ui'
 
 ## 用法
 
-整页空态（md，默认）：撑满父容器，父容器要有高度。整页和主内容区都给 art，桌面在标题上方画灰阶插画，标题 16 半粗；动作放 action。
+整页空态（md，默认）：撑满父容器，父容器要有高度。整页和主内容区都给 art，在标题上方画彩色插画，桌面标题 16 半粗；动作放 action。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -40,7 +40,7 @@ export function EmptyStateUsage() {
 
 ### 小号
 
-size="sm"：右栏分区、浮层里，不撑满，上下边距小一档，只画图标、不给 art；一般不放动作。旁边还有别的内容、只要说一句「没有」时用 variant="inline"，一行小字（旧写法 size="inline" 仍可用）。
+size="sm"：右栏分区、浮层里，不撑满，上下边距小一档，给 art 时画灰色小图；一般不放动作。旁边还有别的内容、只要说一句「没有」时用 variant="inline"，一行小字（旧写法 size="inline" 仍可用）。
 
 手机：size="sm"：放在分区、面板、列表里，不撑满，图标 28；一般不放动作。旁边还有别的内容时用 variant="inline"，一行小字。
 
@@ -299,11 +299,9 @@ export function LoadMoreExample() {
 }
 ```
 
-### 灰阶插画
+### 插画种类
 
-art 选库内插画：no-data 无数据、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限。整页和主内容区的空态都给，md 画 192 宽；右栏分区、浮层、窄面板用 sm、不给 art，仍是图标（最后一个）。铺满一张表的空态也用 sm，这时给 art 画 128 宽的小号。插画用 text-tertiary 着色，浅深两套都成立。
-
-手机：触控端不画插画，art 不起作用，仍是一个次要色图标。
+art 选库内插画：pick-chat 没选会话、no-chats 没有会话、no-data 没有内容、no-results 搜索或筛选无结果、error 加载失败、no-access 无权限、not-found 链接打不开。几种同时碰上按这个顺序选：无权限、打不开、加载失败、无结果、没内容。整块只有它时用默认的 md，画 192 宽、跟主题色的彩色图；旁边还有别的内容时用 size="sm"，画 128 宽的灰色图；只有一行的地方不放图。
 
 ```tsx
 import { View } from 'nsh'
@@ -318,10 +316,13 @@ export function EmptyStateArt() {
   )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
+      {page('pick-chat', '选一个会话开始')}
+      {page('no-chats', '暂无会话')}
       {page('no-data', '暂无记录')}
       {page('no-results', '找不到匹配的客户')}
       {page('error', '加载失败')}
       {page('no-access', '没有查看权限')}
+      {page('not-found', '页面不存在')}
       <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
         <EmptyState testID="demo-art-off" size="sm" icon="chat" title="暂无会话" />
       </View>
@@ -402,7 +403,8 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | 库图标名，或应用自己的图标资源（单色 SVG，按次要色着色） |
 | `iconSize` | `number` | — | 图标边长，缺省 20；触屏随 size，sm 28、md 40 |
 | `illustration` | `JSX.Element` | — | 插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon |
-| `art` | `EmptyArt` | — | 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画 |
+| `illustrationAsArt` | `boolean` | `false` | `illustration` 是和库内 md 插画一样大（192 × 112）的整页大图时打开：标题字号和间距跟传 `art` 时一样 |
+| `art` | `EmptyArt` | — | 库内插画，代替图标放在标题上方；不传或 false 不画。md 画 192 × 112、跟主题色的彩色图，给整块只有它的地方； sm 画 128 × 75 的灰色图，给旁边还有别的内容的地方（表格、右栏、浮层、列表）。给了 illustration 时不画 |
 | `title` * | `string` | — | 什么空了（「暂无会话」）；`inline` 只显示它 |
 | `description` | `string` | — | 标题下面一句：下一步做什么，或什么时候会有内容 |
 | `action` | `JSX.Element` | — | 说明下面的动作，一颗按钮（「清空筛选」「重试」） |

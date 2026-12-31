@@ -1,13 +1,13 @@
 # Motion
 
-> Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they drop movement and scaling and keep an 80ms fade.
+> Motion has five kinds (ADR 0019). Use Enter and Presence for entrances and exits, Collapse for changes in height, ContentSwap, IconSwap or Digits for replacements, springTo for movement and PRESS for feedback. Take durations, curves and springs from the library.
 
-Status: experimental, Components: ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText
+Status: experimental, Components: ContentSwap, IconSwap, Collapse, Digits, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText
 
 ## Import
 
 ```tsx
-import { ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
+import { ContentSwap, IconSwap, Collapse, Digits, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText } from 'nacre-ui'
 ```
 
 ## Enter
@@ -136,7 +136,7 @@ export function MotionContentSwap() {
 
 ### Swap with blur
 
-effect="blur" asks for a 4pt content blur (only for small content on solid surfaces; where the platform cannot draw it, on glass and with Reduce Motion it falls back to a plain fade — NSH on macOS does not draw content blur yet, FINDINGS 74, so this is a fade here). Rapid presses play only to the latest page, without queuing.
+Use effect="blur" for a 4pt blur on small areas over solid backgrounds. On macOS, NSH 0.11.0 renders a static filter: blur() but jumps to the final value during style transitions. CONTENT_BLUR.macos stays false (FINDINGS 74). This example only fades, as it does on glass or with Reduce Motion.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -197,7 +197,7 @@ export function MotionContentSwapGlass() {
 
 ### Swap between levels
 
-Going into the next level of a panel or back: motion="forward" slides in 16pt from the right with a fade, "back" from the left; steps inside a popup use next / prev (8pt) and toggle icons use toggle. The old content is not kept. The default, up (rises 4pt with a fade), stays only for compatibility; tabs and other content use ContentSwap.
+Going into the next level of a panel or back: motion="forward" slides in 16pt from the right with a fade, "back" from the left; steps inside a popup use next / prev (8pt). Use IconSwap to replace an icon in place. The old content is not kept. The default, up (rises 4pt with a fade), stays only for compatibility; tabs and other content use ContentSwap.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -266,10 +266,10 @@ export function MotionReveal() {
       {/* 换 key 重新挂载才重播：Reveal 只在挂载时播一次 */}
       <Each of={[round()]} key={(r) => String(r)}>
         {() => (
-          <View class="flex-row gap-3">
+          <View class="w-114 max-w-full flex-row flex-wrap gap-3">
             <Each of={cards()} key={(c) => c}>
               {(title, index) => (
-                <Reveal testID={`reveal-card-${index()}`} index={index()} class="w-36">
+                <Reveal testID={`reveal-card-${index()}`} index={index()} class="grow basis-32">
                   <View class="h-20 p-3 rounded-xl border border-border bg-card">
                     <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{title()}</Text>
                   </View>
@@ -377,9 +377,77 @@ export function MotionShimmerText() {
 }
 ```
 
+### Swap icons with IconSwap
+
+Change name to shrink and fade out the old icon as the new one grows and fades in. Press Favorite to see the outline stay in place as the fill changes. Omitting name keeps the space. Pass appear to animate the first icon when a press adds it.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, IconSwap } from 'nacre-ui'
+
+export function MotionIconSwap() {
+  const saved = signal(false)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-icon-swap-toggle" pressed={saved()} onPress={() => saved.update((v) => !v)}>
+        Favorite
+      </Button>
+      <IconSwap testID="demo-icon-swap" name={saved() ? 'star-filled' : 'star'} size={16} color="foreground" />
+    </View>
+  )
+}
+```
+
+### Expand and collapse with Collapse
+
+Set open to show or hide what sits between the tags. header is the row that stays visible. The body mounts on first expansion and stays mounted, with its shortcuts and timers paused while closed. Press twice quickly to reverse from the current height. If keyboard focus may still be inside, returnFocus names what takes it on closing.
+
+```tsx
+import { Text, View, signal } from 'nsh'
+import { Button, Collapse, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionCollapse() {
+  const open = signal(false)
+  return (
+    <View class="gap-2">
+      <Collapse open={open()} header={
+        <Button testID="demo-collapse-toggle" class="self-start" expanded={open()} onPress={() => open.update((v) => !v)}>
+          Delivery rules
+        </Button>
+      }>
+        <Text class={`pt-2 ${TEXT_SIZE.small} text-muted-foreground`}>One email per weekday.</Text>
+      </Collapse>
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>Send at 09:00</Text>
+    </View>
+  )
+}
+```
+
+### Changing numbers with Digits
+
+Pass the full formatted string as value, and its size and color as textClass. Step past page 9 to see each number line up from the right. Only changed digits roll, up for increases and down for decreases, and the words around them stay still. Pass up to override the direction. When the words or symbols change (99 to 99+), the text is replaced at once.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Digits, TEXT_SIZE } from 'nacre-ui'
+
+export function MotionDigits() {
+  const page = signal(9)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-digits-prev" disabled={page() === 1} onPress={() => page.update((n) => n - 1)}>Previous</Button>
+      <View class="min-w-12 items-center">
+        <Digits testID="demo-digits" value={`${page()} / 12`} textClass={`${TEXT_SIZE.body} text-foreground`} accessibilityLiveRegion="polite" />
+      </View>
+      <Button testID="demo-digits-next" disabled={page() === 12} onPress={() => page.update((n) => n + 1)}>Next</Button>
+    </View>
+  )
+}
+```
+
 ### Chevron
 
-A disclosure’s arrow: right when collapsed, springing 90° clockwise to point down when expanded.
+Press the heading to rotate the arrow 90° from right to down. Press Show more to see rest="down" rotate it 180° from down to up.
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -387,6 +455,8 @@ import { Chevron, FOCUS_OUTLINE, TEXT_SIZE, TOUCH, TRANSITION } from 'nacre-ui'
 
 export function MotionChevron() {
   const expanded = signal(false)
+  const more = signal(false)
+  const row = `${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`
   return (
     <View class="w-65 max-w-full">
       {/* 只要一行标题加内容时直接用 Disclosure；这里是自己拼的行 */}
@@ -396,13 +466,20 @@ export function MotionChevron() {
         focusable
         accessibilityState={{ expanded: expanded() }}
         onPress={() => expanded.update((v) => !v)}
-        class={`${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`}
+        class={row}
       >
         <Chevron expanded={expanded()} />
         <Text class={`${TEXT_SIZE.body} text-foreground`}>Quality check</Text>
       </View>
       <If when={expanded()}>
         <Text testID="demo-chevron-content" class={`pl-6.5 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>No issues found</Text>
+      </If>
+      <View testID="demo-chevron-more" role="button" focusable accessibilityState={{ expanded: more() }} onPress={() => more.update((v) => !v)} class={row}>
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{more() ? 'Show less' : 'Show more'}</Text>
+        <Chevron rest="down" expanded={more()} />
+      </View>
+      <If when={more()}>
+        <Text class={`px-2 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>All 12 messages checked</Text>
       </If>
     </View>
   )
@@ -411,9 +488,11 @@ export function MotionChevron() {
 
 ## Accessibility
 
-- With Reduce Motion: MOTION, popupMotion and presenceMotion switch to an 80ms fade, ContentSwap drops the old content at once and fades the new in, animateLayout does nothing and springs land directly.
+- With Reduce Motion, ContentSwap removes the old content immediately and fades the new content in over 80ms. Layout changes and springs take effect immediately.
 - While ContentSwap’s old content leaves it takes no pointer, and reads as busy.
-- Motion does not change the accessibility tree: the trigger around a Chevron sets accessibilityState.expanded itself.
+- With Reduce Motion, IconSwap only fades. Digits updates immediately, as do the height of Collapse and the direction of Chevron.
+- Once Collapse closes, its content is out of the Tab order and hidden from screen readers, and its shortcuts stop responding.
+- Screen readers read the full new value of Digits. Use pressed on an icon toggle and expanded on the button controlling Collapse or Chevron.
 
 ## Do / Don’t
 
@@ -421,6 +500,8 @@ export function MotionChevron() {
 
 - Pick the kind first (presence, morph, swap, move, feedback), then the recipe
 - Color transitions use TRANSITION.color; press scaling (TRANSITION.press with PRESS) is only for standalone command buttons
+- Use Disclosure for a standard heading and body, Collapse for a custom heading
+- Use IconSwap for icons and Digits for counts
 - Exits are faster than entrances
 - Keyboard highlight and focus are instant
 
@@ -428,8 +509,11 @@ export function MotionChevron() {
 
 - Write duration-* / transitionDuration / new springs in a component (CI’s ui-motion check stops it)
 - Blur content or stagger items on glass popups
-- Move or scale content whose place does not change
-- Stretch high-frequency actions (opening a dropdown) with springs
+- Move or scale a panel when switching tabs
+- Swap two icons for a disclosure arrow
+- Replay the entrance for an entire number
+- Unmount content with If while Collapse is closing
+- Stretch high-frequency actions (opening a dropdown, holding an arrow key) with springs
 - Scale fields, rows, cards, tags or popup triggers on press (change their fill only)
 
 ## API
@@ -442,9 +526,55 @@ export function MotionChevron() {
 | `keyOf` | `(value: T) => unknown` | — | Identity of the content. When omitted, value itself is used. |
 | `effect` | `'fade' \| 'blur'` | `'fade'` | Whether to add a 4 pt blur during the swap. Where the platform does not support it, the content only fades. |
 | `surface` | `MotionSurface` | — | Pass `glass` when placed on a glass surface: no blur is applied. |
+| `instant` | `(from: T, to: T) => boolean` | — | Whether this change switches at once, without the animation. Return true when the content now belongs to another object, such as another conversation. |
+| `onSwap` | `(value: T) => void` | — | Called the moment the new content is in place, also when it switches at once. |
 | `class` | `string` | — | Layout classes. |
 | `testID` | `string` | — | Test identifier. |
 | `children` * | `(shown: Accessor<T>) => JSX.Element` | — | Draws the content. Receives the one being shown (still the old one while it leaves). |
+
+\* required
+
+### IconSwap
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `size` | `number` | `16` | Icon size in points. |
+| `color` | `ColorToken` | — | Icon color token. |
+| `class` | `string` | — | Layout classes for the icon slot. |
+| `accessibilityLabel` | `string` | — | Accessible name for the icon. |
+| `name` | `IconName` | — | Icon name. Omit it to let the old icon leave while keeping its space. |
+| `appear` | `boolean` | `false` | Animate the first icon on mount, for example when a press adds a spinner. |
+| `testID` | `string` | — | After a swap, identifies the wrapper. Each layer uses `${testID}-${name}`. The initial static icon has no wrapper. |
+
+\* required
+
+### Collapse
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `open` * | `boolean` | — | Whether the body is expanded. The caller controls this value. |
+| `header` | `JSX.Element` | — | Row that always stays visible above the body, such as a heading or a record row. Omit it when there is only a body. |
+| `children` | `JSX.Element` | — | Body that mounts on first expansion and stays mounted when closed. While it is closed, its shortcuts and timers pause, as on a page that is switched away. |
+| `returnFocus` | `() => ViewRef \| undefined` | — | Receives focus when the body closes while focus is inside it, usually the heading button. Without it, the next Tab starts from the top of the window. |
+| `class` | `string` | — | Layout classes for the outer container. |
+| `testID` | `string` | — | Test identifier for the outer container. |
+
+\* required
+
+### Digits
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` * | `string` | — | Full formatted text, such as “1,286”, “3 / 12” or “99+”. |
+| `up` | `boolean` | — | Rolling direction: up when true, down when false. By default each group of digits picks its own, up when it grew and down when it shrank. Set it only for values such as countdowns. |
+| `textClass` | `string` | — | Text classes: size, weight and color. `tabular-nums` is added for you. |
+| `textClassList` | `Record<string, boolean \| undefined>` | — | Conditional text classes. |
+| `class` | `string` | — | Layout classes for the root. |
+| `accessibilityLabel` | `string` | — | Accessible name. Defaults to the full text. |
+| `accessibilityHint` | `string` | — | Extra information read after the name. |
+| `accessibilityLiveRegion` | `'none' \| 'polite' \| 'assertive'` | — | Whether and when to announce changes. |
+| `tooltip` | `JSX.Element` | — | Content shown on hover. |
+| `testID` | `string` | — | Test identifier on the text. Each rolling digit uses `${testID}-roll`. |
 
 \* required
 
@@ -508,10 +638,11 @@ export function MotionChevron() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `expanded` | `boolean` | — | Expanded: the arrow points down. Collapsed: it points right. |
+| `expanded` | `boolean` | — | Rotates the arrow to its expanded position. |
 | `open` | `boolean` | `false` | Deprecated. Use `expanded`. |
 | `size` | `number` | `12` | Icon size. Pick it from the icon sizes. |
 | `color` | `ColorToken` | `'muted-foreground'` | Name of the color token. |
+| `rest` | `'right' \| 'down'` | `'right'` | Collapsed direction. With right, the arrow turns 90° to point down. With down, it turns 180° to point up. |
 
 \* required
 
@@ -545,5 +676,7 @@ export function MotionChevron() {
 ## Related
 
 - Disclosure (disclosure)
+- Button (button)
+- Badge (badge)
 - Dialog (dialog)
 - Toast (toast)

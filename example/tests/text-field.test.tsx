@@ -36,15 +36,31 @@ test('字数达到阈值时警示，清空后恢复普通颜色', async () => {
   expect(app.spanStyle('id:example-notes-field-box >> text:0/200').color).toBe(neutral)
 })
 
-test('单行输入从默认值开始计数，编辑、清空后同步更新', async () => {
+test('单行输入显示默认值，从它开始计数，编辑、清空后同步更新', async () => {
   const app = await openPage('text-field')
   const field = 'id:example-counted-name'
   await app.waitFor('text:3/12')
+  expect(app.value(field)).toBe('Sam')
   await app.clear(field)
   await app.waitFor('text:0/12')
   await app.type(field, '😀'.repeat(12))
   await app.waitFor('text:12/12')
   expect(app.value(field)).toBe('😀'.repeat(12))
+})
+
+test('value 一开始没有：打字再重置，框里是空的，接着打不带上以前的字；从不给 value 的照样留着', async () => {
+  const app = await open('./fixtures/text-field-reset.tsx', { width: 400, height: 480 })
+  await app.type('id:own', '自己的字')
+  for (const field of ['name', 'notes']) for (const typed of ['zhao', 'qian']) {
+    for (const letter of typed) await app.type(`id:${field}`, letter)
+    expect(app.value(`id:${field}`)).toBe(typed)
+    expect(app.accessibility(`id:${field}-value`)?.name).toBe(typed)
+    await app.press('id:reset')
+    expect(app.accessibility(`id:${field}-value`)?.name).toBe('没有')
+    expect(app.value(`id:${field}`)).toBe('')
+  }
+  await app.waitFor('text:0/12')
+  expect(app.value('id:own')).toBe('自己的字')
 })
 
 test('组件基线输入的读屏名称在输入和清空后保持稳定', async () => {

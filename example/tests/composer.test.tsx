@@ -1,7 +1,7 @@
 // covers: ComposerFrame
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
 import { openPage } from './gallery'
+import { windowTest } from './window'
 
 test('ComposerFrame：chip 可删；有内容才可发，Return 与发送钮都提交并清空', async () => {
   const app = await openPage('composer')
@@ -113,11 +113,9 @@ test('ComposerFrame：占位字放不下时出省略号，悬停看全文；外�
   expect(await tipped(160)).toEqual([true, height])
 })
 
-/** 一句占位在几个宽度下：写出来的那段连省略号放得下，再多一个字就放不下。`letters` 一项是看着的一个字；不给宽度就每一种截法都在刚好放得下的宽度上试一遍，拆在一个字中间的截法也试：放得下它的地方，仍要停在前一个字。`written` 是写进去的原文，里面有换行时和拼起来的不一样 */
+/** 一句占位在几个宽度下：写出来的那段连省略号放得下，再多一个字就放不下。`letters` 一项是看着的一个字；不给宽度就每一种截法都在刚好放得下的宽度上试一遍，拆在一个字中间的截法也试：放得下它的地方，仍要停在前一个字。`written` 是写进去的原文，里面有换行时和拼起来的不一样。无头的排版不分行，看不到省略号，只给 windowTest 用 */
 async function checkCut(letters: string[], widths?: number[], written = letters.join('')) {
   const app = await open('./fixtures/composer-fit.tsx', { platform: 'macos', width: 640, height: 220, host: {} })
-  // 无头的排版不分行，看不到省略号
-  if (!(await realPlatform(app))) return
   await app.waitFor('id:fit-input')
   /** 外框比输入框宽多少 */
   const chrome = app.layout('id:fit')!.width - app.layout('id:fit-input')!.width
@@ -158,12 +156,12 @@ test('ComposerFrame：占位字放不下时，外面的滚动区不会多出能�
 })
 
 // 多行输入框把装不下的折到看不见的第二行。截出来的字宽出一两点，最后一个字就带着省略号一起不见，看着像硬切断的
-test('ComposerFrame：截断的占位字连省略号都放得下，也没有多截（真窗口）', () => checkCut([...'输入回复，按回车发送，按住 Shift 再按回车换行'], [330, 240, 200, 180, 160]))
+windowTest('ComposerFrame：截断的占位字连省略号都放得下，也没有多截（真窗口）', () => checkCut([...'输入回复，按回车发送，按住 Shift 再按回车换行'], [330, 240, 200, 180, 160]))
 
 // 原来按平均字宽换算：数字、半角假名、韩文集中在一头时差出好几点，有的把省略号挤到第二行，有的多截几个字。
 // 英文大写后面、标点后面接省略号，和省略号接在别处不一样宽，差一点整个末词就折下去
 for (const text of ['请输入客户姓名或电话11111111111', '11111111111 或输入客户姓名', 'お客様の氏名をｶﾀｶﾅで入力', '搜索（选填）姓名，电话', 'Your name or account number', 'ToToToToToToTo'])
-  test(`ComposerFrame：「${text}」在每个临界宽度上都截得正好（真窗口）`, () => checkCut([...text]))
+  windowTest(`ComposerFrame：「${text}」在每个临界宽度上都截得正好（真窗口）`, () => checkCut([...text]))
 
 // 「が」截成「か」、韩文截成另一个音节、键帽截成数字、一家人截成一个人，都成了另一个字
 for (const [what, letters] of [
@@ -175,12 +173,11 @@ for (const [what, letters] of [
   // 梵文词尾的记号后面接汉字，是两个字
   ['基拉特文拆开写的元音、梵文后面接汉字', ['请', '输', '入', '\u{16d43}', '\u{16d63}\u{16d67}\u{16d67}', '名', 'त', 'म्', '称']],
 ] as const)
-  test(`ComposerFrame：截断时不拆开组合字：${what}（真窗口）`, () => checkCut([...letters]))
+  windowTest(`ComposerFrame：截断时不拆开组合字：${what}（真窗口）`, () => checkCut([...letters]))
 
 // 两句的每一种截法都一样，不会重新排一遍：量好的宽认不出还能用的话，省略号从此不出来
-test('ComposerFrame：占位字只换了最后一个字，省略号照样在（真窗口）', async () => {
+windowTest('ComposerFrame：占位字只换了最后一个字，省略号照样在（真窗口）', async () => {
   const app = await open('./fixtures/composer-fit.tsx', { platform: 'macos', width: 640, height: 220, host: {} })
-  if (!(await realPlatform(app))) return
   await app.waitFor('id:fit-input')
   await app.host.send('width', 160)
   const seen: (string | undefined)[] = []
@@ -208,4 +205,4 @@ test('ComposerFrame：占位字写了换行也只占一行，连着的空格照�
   expect(missed).toEqual([])
 })
 
-test('ComposerFrame：占位字里有少见的换行符，放不下时省略号照样出来（真窗口）', () => checkCut([...'请输入客户姓名 或电话号码'], [200, 160], '请输入客户姓名\x85或电话号码'))
+windowTest('ComposerFrame：占位字里有少见的换行符，放不下时省略号照样出来（真窗口）', () => checkCut([...'请输入客户姓名 或电话号码'], [200, 160], '请输入客户姓名\x85或电话号码'))

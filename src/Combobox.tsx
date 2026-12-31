@@ -12,6 +12,7 @@ import { textTooltip } from './HelpTip'
 import { batchedRows } from './batchMount'
 import { controlMemory, handFocus } from './focusMemory'
 import { Icon } from './Icon'
+import { useLoadedFade } from './loadedFade'
 import { useOverlayWindow } from './overlayWindow'
 import { PopoverTabWalks } from './Popover'
 import { whenActive } from './Activity'
@@ -171,8 +172,8 @@ export function Combobox(props: ComboboxProps) {
   })
   // 选多个的勾选框也是 16 加间距 8，宽度和行尾带勾的一样算。
   // 行内容外面还隔着一层按内容定宽的容器，宽度要写死：组合框的宽在浮层 1pt 描边里面（浮层外宽 = 宽 + 2），这里只扣行左右 mx-1 + px-2 = 24；
-  // 行尾勾的中线落在离浮层右沿 21 处（边 1 + 4 + 8 + 半个勾位 8），对齐 SelectTrigger 的箭头。描边不能再扣一次，否则勾偏左 2。
-  // 能滚的列表也不另外让宽：滚动条画在离右沿 2 到 8 的地方，勾从 13 起，压不到，勾那一列仍对着箭头
+  // 行尾勾的中线落在离浮层右沿 21 处（边 1 + 4 + 8 + 半个勾位 8）。描边不能再扣一次，否则勾偏左 2。
+  // 能滚的列表也不另外让宽：滚动条画在离右沿 2 到 8 的地方，勾从 13 起，压不到
   const rowWidth = () => width() - 24 - menu.extra()
   let command: CommandRef | undefined
   props.focusRef?.(() => command?.focus())
@@ -275,6 +276,7 @@ export function Combobox(props: ComboboxProps) {
   const statusLine = () => !!props.status && !statusRow()
   /** 选项还没回来，调用方也没给提示：原先浮层里什么都没有，只剩 10 高的一条 */
   const waiting = () => props.loading === true && props.options.length === 0 && !props.status
+  const fade = useLoadedFade(waiting, () => props.options.length > 0)
   return (
     // 占位那一帧不挂 testID：测试（与读屏）找到它时搜索框和选项已经在了
     <View testID={ready() ? props.testID : undefined} style={{ width: width() }} onFocusIn={memory.onFocus} onFocusOut={memory.onBlur}>
@@ -321,7 +323,7 @@ export function Combobox(props: ComboboxProps) {
         searchBarClass={SEARCH_BAR_CLASS}
         searchBarStyle={{ paddingLeft: menu.search() }}
         searchClass={`flex-1 ${TEXT_SIZE.body} text-foreground placeholder:text-text-tertiary`}
-        listStyle={{ maxHeight: list().scrolls ? list().height : LIST_MAX_H }}
+        listStyle={{ ...fade, maxHeight: list().scrolls ? list().height : LIST_MAX_H }}
         itemClass={`${ITEM_CLASS} ${menuRowClass()} ${props.renderOption ? 'min-h-(--menu-item-h)' : 'h-(--menu-item-h)'}`}
         itemStyle={{ paddingLeft: menu.row() }}
         groupClass="h-7 mx-1 pr-2 justify-center"

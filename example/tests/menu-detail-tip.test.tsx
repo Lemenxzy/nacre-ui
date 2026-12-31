@@ -1,6 +1,6 @@
 // covers: DropdownMenu
-import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { expect, open } from './app'
+import { windowTest } from './window'
 
 const TEXT = {
   英文: 'Waiting for your confirmation before it is sent out to the customer by email',
@@ -20,7 +20,7 @@ const CASES = [
   ...Object.entries(PUNCTUATED).flatMap((text) => (['只有说明', '有子菜单'] as const).map((name) => [...text, name, EXTRAS[name]] as const)),
 ]
 for (const [language, text, name, extra] of CASES) {
-  test(`${language}长说明，${name}：截掉一点就有提示，刚好放得下就没有`, async () => {
+  windowTest(`${language}长说明，${name}：截掉一点就有提示，刚好放得下就没有`, async () => {
     // 末尾是空格的跳过：画出来的宽不含它
     const details = Array.from(text, (_, i) => text.slice(0, i + 1)).filter((detail) => !detail.endsWith(' '))
     const app = await open('./fixtures/menu-detail-tip.tsx', { platform: 'macos', colorScheme: 'light', width: 700, height: 1000, host: { params: { label: '导出', details, extra } } })
@@ -32,7 +32,6 @@ for (const [language, text, name, extra] of CASES) {
     await app.waitUntil(() => cutAt() > 0 && app.shows(`id:row-${cutAt() - 1}`))
     const cut = cutAt()
     // 截没截断看排出来的字，无头排版不截断（FINDINGS 153），悬停的全文在真窗口里验
-    if (!(await realPlatform(app))) return
     // 提示里长的一段会折行，比的时候不看空白
     const plain = (text: string) => text.replace(/\s/g, '')
     const copies = (i: number) => app.texts().filter((shown) => plain(shown) === plain(details[i]!)).length

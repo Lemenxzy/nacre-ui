@@ -229,13 +229,13 @@ export function ComboCurrentUsage() {
 | `stacked` | `boolean` | — | Stacks the bars. Only for series that share a unit and can be added. Positive values pile up from 0 and negative ones pile down from it; the total is the net amount. |
 | `valueLabels` | `'key' \| 'all' \| 'none'` | `'key'` | Values written on the chart: `key` marks only the highest, lowest and latest (bars mark the lowest only when there are negative values), `all` marks every one that fits, `none` marks none. |
 | `current` | `number` | — | The slot shown while nobody points at the chart (“now”, or the slot a playback has reached). The tint rests here and its x label turns bold. With `key`, only its values are written, leaving out any that do not fit, and a readout under the chart shows it too. Pointing at another slot shows that one first; it returns when the pointer leaves. An index out of range is ignored. |
-| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | Where the readout goes: `auto` follows the pointer where it fits and moves under the chart where it does not, `dock` always stays under the chart, `none` leaves it out so the page can write its own from onActiveChange. Screen readers read it in every case. |
+| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | On touch screens the readout stays below the plot. On desktop, `auto` follows the pointer when space allows and `dock` stays below. Use `none` on either platform for a custom readout with onActiveChange. Screen readers always have access to the values. |
 | `tickCount` | `number` | — | Number of ticks on the y axes, counting 0 (5 gives 0, 50, 100, 150 and 200); both axes get the same number. With negative values it is approximate, and a chart too short for them gets fewer. Without it, 3 to 6 are chosen by height. |
 | `slotLabel` | `(index: number) => string` | — | Heading of the readout, such as “12:00–13:00”. Defaults to the x-axis label. |
 | `compareLabel` | `string` | — | Which period compare refers to, such as “Same day last week”. |
 | `legend` | `boolean` | — | Shows the legend. By default it appears with several series, two axes or reference lines. Press an item to show or hide its series; the ticks fit what is left. |
 | `accessibilityLabel` * | `string` | — | Name of the chart, for screen readers only. |
-| `onActiveChange` | `(index: number \| null) => void` | — | The slot being read changed. After the pointer leaves, it returns to the slot chosen with the arrow keys, or null. It is also null on losing focus and when there is no data. |
+| `onActiveChange` | `(index: number \| null) => void` | — | The slot being read changed. When the pointer leaves, this returns the keyboard selection or null. On touch screens tapping the same slot or outside clears the selection and reports null. |
 | `class` | `string` | — | Layout classes (height, flex). Defaults to flex-1. The legend, the chart and the readout of a narrow chart all fit in this height; at least 220 is recommended. |
 | `testID` | `string` | — | Test identifier for the root. |
 

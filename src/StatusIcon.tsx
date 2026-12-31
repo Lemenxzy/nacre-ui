@@ -1,6 +1,6 @@
 import { View } from 'nsh'
-import { Icon } from './Icon'
 import type { ColorToken, IconName } from './Icon'
+import { IconSwap } from './motion'
 
 /** 状态的语气：neutral 一般说明，info 提醒，success 已完成，warning 要留意，destructive 出错 */
 export type StatusTone = 'neutral' | 'info' | 'success' | 'warning' | 'destructive'
@@ -50,7 +50,7 @@ export function StatusIcon(props: StatusIconProps) {
   return (
     <View testID={props.testID} class={`shrink-0 ${props.class ?? ''}`} role={props.label === undefined ? undefined : 'image'}
       accessible={props.label !== undefined} accessibilityLabel={props.label}>
-      <Icon name={STATUS_ICONS[props.tone]} size={props.size ?? 14} color={statusIconColor(props.tone, props.beside)} />
+      <IconSwap name={STATUS_ICONS[props.tone]} size={props.size ?? 14} color={statusIconColor(props.tone, props.beside)} />
     </View>
   )
 }

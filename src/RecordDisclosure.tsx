@@ -1,10 +1,9 @@
-import { Text, View, effect, signal } from 'nsh'
+import { Text, View } from 'nsh'
 import type { JSX, ViewRef } from 'nsh'
 import { fullText } from './fullText'
-import { Collapsible } from 'nsh/base'
 import { DisclosureRow } from './Disclosure'
 import { Icon } from './Icon'
-import { Chevron, SPRING } from './motion'
+import { Chevron, Collapse } from './motion'
 import { TEXT_SIZE } from './textSize'
 import { present, slot } from './slot'
 import { SeparatedText, SeparatorDot, isTextParts } from './SeparatorDot'
@@ -66,7 +65,7 @@ export type RecordDisclosureProps = {
 
 /**
  * 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线。
- * 头部整行一个展开按钮：主行 + 行尾状态 lane + 箭头，下面可选元信息行与摘要行；内容按 `SPRING.glide` 裁切展开。
+ * 头部整行一个展开按钮：主行 + 行尾状态 lane + 箭头，下面可选元信息行与摘要行；内容用 `Collapse` 撑开、合上。
  */
 export function RecordDisclosure(props: RecordDisclosureProps) {
   const title = slot(() => props.title)
@@ -78,10 +77,7 @@ export function RecordDisclosure(props: RecordDisclosureProps) {
   const waiting = () => (props.loading ?? props.pending) === true
   const open = () => props.expanded && !waiting()
   const loading = () => props.expanded && waiting()
-  const mounted = signal(false)
-  effect(() => {
-    if (open()) mounted.set(true)
-  })
+  let row: ViewRef | undefined
   return (
     <View
       ref={(node) => props.viewRef?.(node)}
@@ -89,61 +85,58 @@ export function RecordDisclosure(props: RecordDisclosureProps) {
       class={`py-1 border-b border-border last:border-b-0 ${props.class ?? ''}`}
       classList={props.classList}
     >
-      <Collapsible
+      <Collapse
         open={open()}
-        reveal
-        revealSpring={SPRING.glide}
-        content={
-          <If when={mounted()}>
-            <View class="pt-1 pb-1.5">{props.children}</View>
-          </If>
+        returnFocus={() => row}
+        header={
+          <DisclosureRow testID={props.toggleTestID} viewRef={(node) => { row = node }} accessibilityLabel={props.accessibilityLabel} class="-mx-2 px-2 py-1.5" expanded={open()} loading={loading()} onPress={() => (props.onPress ?? props.onToggle)?.()}>
+            <View class="flex-row items-center gap-2">
+              <View class="flex-1 min-w-0 flex-row items-center overflow-hidden">
+                <If when={isParts(title())} else={title() as JSX.Element}>
+                  <Each of={titleParts()} key={(part, i) => `${i}-${partText(part)}`}>
+                    {(part, i) => {
+                      const full = fullText(() => partText(part()))
+                      return <>
+                        {/* 各段是独立的 Text（各自截断、可带 testID），圆点用 rowGap 形态：自带同字号的 Text，行盒同高、位置与行内一致 */}
+                        <If when={i() > 0}>
+                          <SeparatorDot textSize="small" rowGap={0} />
+                        </If>
+                        {/* 放不下时只截最后一段（渠道、标题这类长文字），前面的时间、类型保持完整：各段一起等比收，手机上就成了「12-09…」「Inbo…」（2026-12-16 用户）。
+                            前面几段不收缩（哪怕收 1pt 也会出省略号）；前几段本身就超宽的极端情况由外层裁掉 */}
+                        <View testID={typeof part() === 'object' ? (part() as { testID?: string }).testID : undefined} class="min-w-0" style={{ flexShrink: i() === titleParts().length - 1 ? 1 : 0 }}>
+                          <Text class={`truncate ${TEXT_SIZE.small} text-foreground tabular-nums`} tooltip={full.tip()} onTextLayout={full.onTextLayout}>{partText(part())}</Text>
+                        </View>
+                      </>
+                    }}
+                  </Each>
+                </If>
+              </View>
+              <If when={present(status())}>
+                <View class="shrink-0 flex-row items-center gap-1.5">{status() as JSX.Element}</View>
+              </If>
+              <View class="shrink-0 w-3 items-center">
+                <If when={loading()} else={<Chevron expanded={props.expanded} />}>
+                  <View testID={props.pendingTestID}>
+                    <Icon name="loader" size={12} color="muted-foreground" />
+                  </View>
+                </If>
+              </View>
+            </View>
+            <If when={present(meta())}>
+              <If when={typeof meta() === 'string' || isTextParts(meta())} else={<View class="flex-row items-center gap-1.5 min-w-0">{meta() as JSX.Element}</View>}>
+                <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} parts={meta() as PartedText} />
+              </If>
+            </If>
+            <If when={present(summary())}>
+              <If when={typeof summary() === 'string'} else={summary() as JSX.Element}>
+                <Text class={`${TEXT_SIZE.small} text-text-secondary line-clamp-1`} tooltip={fullSummary.tip()} onTextLayout={fullSummary.onTextLayout}>{summary() as string}</Text>
+              </If>
+            </If>
+          </DisclosureRow>
         }
       >
-        <DisclosureRow testID={props.toggleTestID} accessibilityLabel={props.accessibilityLabel} class="-mx-2 px-2 py-1.5" expanded={open()} loading={loading()} onPress={() => (props.onPress ?? props.onToggle)?.()}>
-          <View class="flex-row items-center gap-2">
-            <View class="flex-1 min-w-0 flex-row items-center overflow-hidden">
-              <If when={isParts(title())} else={title() as JSX.Element}>
-                <Each of={titleParts()} key={(part, i) => `${i}-${partText(part)}`}>
-                  {(part, i) => {
-                    const full = fullText(() => partText(part()))
-                    return <>
-                      {/* 各段是独立的 Text（各自截断、可带 testID），圆点用 rowGap 形态：自带同字号的 Text，行盒同高、位置与行内一致 */}
-                      <If when={i() > 0}>
-                        <SeparatorDot textSize="small" rowGap={0} />
-                      </If>
-                      {/* 放不下时只截最后一段（渠道、标题这类长文字），前面的时间、类型保持完整：各段一起等比收，手机上就成了「12-09…」「Inbo…」（2026-12-16 用户）。
-                          前面几段不收缩（哪怕收 1pt 也会出省略号）；前几段本身就超宽的极端情况由外层裁掉 */}
-                      <View testID={typeof part() === 'object' ? (part() as { testID?: string }).testID : undefined} class="min-w-0" style={{ flexShrink: i() === titleParts().length - 1 ? 1 : 0 }}>
-                        <Text class={`truncate ${TEXT_SIZE.small} text-foreground tabular-nums`} tooltip={full.tip()} onTextLayout={full.onTextLayout}>{partText(part())}</Text>
-                      </View>
-                    </>
-                  }}
-                </Each>
-              </If>
-            </View>
-            <If when={present(status())}>
-              <View class="shrink-0 flex-row items-center gap-1.5">{status() as JSX.Element}</View>
-            </If>
-            <View class="shrink-0 w-3 items-center">
-              <If when={loading()} else={<Chevron expanded={props.expanded} />}>
-                <View testID={props.pendingTestID}>
-                  <Icon name="loader" size={12} color="muted-foreground" />
-                </View>
-              </If>
-            </View>
-          </View>
-          <If when={present(meta())}>
-            <If when={typeof meta() === 'string' || isTextParts(meta())} else={<View class="flex-row items-center gap-1.5 min-w-0">{meta() as JSX.Element}</View>}>
-              <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground tabular-nums`} parts={meta() as PartedText} />
-            </If>
-          </If>
-          <If when={present(summary())}>
-            <If when={typeof summary() === 'string'} else={summary() as JSX.Element}>
-              <Text class={`${TEXT_SIZE.small} text-text-secondary line-clamp-1`} tooltip={fullSummary.tip()} onTextLayout={fullSummary.onTextLayout}>{summary() as string}</Text>
-            </If>
-          </If>
-        </DisclosureRow>
-      </Collapsible>
+        <View class="pt-1 pb-1.5">{props.children}</View>
+      </Collapse>
     </View>
   )
 }

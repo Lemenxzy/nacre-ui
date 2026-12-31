@@ -88,13 +88,15 @@ function confirmBubble(props: ConfirmPopoverProps, flow: ConfirmFlow, inFront: A
   let cancel: ViewRef | undefined
   let confirmButton: ViewRef | undefined
   let alternativeButton: ViewRef | undefined
-  // 切走时焦点可能就在这两个钮上（失败后停在确认钮上等重试）：气泡还在，不放开的话，在新页面按回车会再提交一次
+  // 切走时焦点可能还在气泡的钮上（失败后停在确认钮上等重试）：气泡还在，不放开的话，在新页面按回车会再提交一次，
+  // 停在取消上的会把气泡收掉，失败的原因就看不到了
   effect(() => {
     if (inFront() || !openState()) return
     untracked(() => {
       if (flow.surface()?.holds() === false) return
       confirmButton?.blur()
       alternativeButton?.blur()
+      cancel?.blur()
     })
   })
   // 在对话框里时，外层也绑着 Esc，后绑的先收到：开着时这一下只收气泡（等接口时由 Popover 吞掉）。
@@ -234,8 +236,8 @@ type AnyOptions = ConfirmAtOptions & ConfirmHooks & { alternative?: ConfirmAlter
 type Box = { x: number; y: number; width: number; height: number }
 /** 贴着一个按钮弹时有 anchor：气泡跟着它走，收起后焦点还给它 */
 type Anchored = { view: () => ViewRef | undefined; align: 'start' | 'end' }
-/** `inFront`：问的时候那个位置所在的页面，还在不在前台 */
-type PendingConfirm = { id: number; box: Box; anchor?: Anchored; shown: () => boolean; inFront: Accessor<boolean>; options: AnyOptions; operation: Operation; flow: ConfirmFlow; request: ConfirmRequest }
+/** `inFront`：问的时候那个位置所在的页面，还在不在前台。`answered`：有了回答，可以卸了 */
+type PendingConfirm = { id: number; box: Box; anchor?: Anchored; shown: () => boolean; inFront: Accessor<boolean>; options: AnyOptions; operation: Operation; flow: ConfirmFlow; request: ConfirmRequest; answered: Accessor<boolean> }
 const confirms = perOverlayWindow(
   () => signal<PendingConfirm | null>(null),
   (pending) => untracked(pending)?.request.abandon(),
@@ -255,16 +257,14 @@ async function ask(box: Box, options: AnyOptions, asking: Signal<boolean>, shown
   current?.request.abandon()
   const inFront = pageAt(layer, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
   const answer = await new Promise<ConfirmAnswer | null>((resolve) => {
-    const id = ++confirmSeq
+    const answered = signal(false)
     const flow = createConfirmFlow(() => options.checkbox?.defaultChecked === true)
     const request = createConfirmRequest(options, operation, window, flow, asking, (result) => {
-      // 晚一拍再卸：气泡收起时要先把焦点还回去
-      setTimeout(() => {
-        if (untracked(pendingConfirm)?.id === id) pendingConfirm.set(null)
-      }, 0)
+      // 晚一拍：气泡收起时要先把焦点还回去
+      setTimeout(() => answered.set(true), 0)
       resolve(result)
     })
-    pendingConfirm.set({ id, box, anchor, shown, inFront, options, operation, flow, request })
+    pendingConfirm.set({ id: ++confirmSeq, box, anchor, shown, inFront, options, operation, flow, request, answered })
   })
   return options.alternative || options.checkbox ? answer : answer !== null
 }
@@ -319,8 +319,8 @@ const TOGGLE_WINDOW = 1000
 const GONE = 50
 
 /** 一次 confirmAt / confirmNear */
-function PendingBubble(props: { pending: PendingConfirm; spot: Accessor<ViewRef | undefined> }) {
-  const { options, anchor, shown, inFront, flow, request } = props.pending
+function PendingBubble(props: { pending: PendingConfirm; spot: Accessor<ViewRef | undefined>; onGone: () => void }) {
+  const { options, anchor, shown, inFront, flow, request, answered } = props.pending
   /** 宿主自己也可能在保活的页面里（对话框里的那一份） */
   const active = useActive()
   // 贴着的按钮、右键的那一行没了（表格卸载、这一行被删、滚出去、页面切走）：还没确认的跟着收起；在等接口、失败了的留着，结果要看得到
@@ -328,6 +328,10 @@ function PendingBubble(props: { pending: PendingConfirm; spot: Accessor<ViewRef 
     if (shown() || flow.busy() || flow.error() !== null) return
     const timer = setTimeout(() => request.settle(null), GONE)
     return () => clearTimeout(timer)
+  })
+  // 收完再卸：连按的第二下回车靠正在收的气泡拦着，先卸掉，它就落到刚拿回焦点的按钮上，又打开一个（组件标准 3.18）
+  effect(() => {
+    if (answered() && !flow.surface()?.closing()) untracked(props.onGone)
   })
   const bubble: ConfirmPopoverProps = {
     ...options,
@@ -358,6 +362,8 @@ function PendingBubble(props: { pending: PendingConfirm; spot: Accessor<ViewRef 
 /** confirmAt、confirmNear 的宿主，每个窗口一份（由 ContextMenuHost 带上） */
 export function ConfirmAtHost() {
   const pendingConfirm = confirms(useOverlayWindow())
+  // 没有宿主的时候有了回答的，不再弹出来
+  if (untracked(() => pendingConfirm()?.answered())) pendingConfirm.set(null)
   /** 问的时候量到的位置：右键的那一点，或按钮没了之后气泡留在原处 */
   const spot = signal<ViewRef | undefined>(undefined)
   return (
@@ -365,12 +371,12 @@ export function ConfirmAtHost() {
       {(p) => (
         <Overlay style={{ left: p().box.x, top: p().box.y, width: p().box.width, height: p().box.height, pointerEvents: 'box-none' }}>
           <View ref={(node) => spot.set(node)} class="absolute inset-0" style={{ pointerEvents: 'none' }} focusable={false} />
-          {/* 等接口时点外面不收起，那一下不算「想收起它」 */}
-          <If when={p().anchor}>
+          {/* 等接口时点外面不收起，那一下不算「想收起它」；已经在收的也不算 */}
+          <If when={p().answered() ? undefined : p().anchor}>
             {(anchored) => <Overlay class="w-0 h-0" onPressOutside={(e) => { lastOutside = untracked(p().flow.busy) ? undefined : { view: untracked(anchored().view), at: e.pagePosition, time: Date.now(), opened: popupsOpened() } }} />}
           </If>
-          {/* 挪开 2：等接口时 Popover 可能放一个停焦点的占位（没有 OverlayScope 的窗口），不能盖住右键的那一点 */}
-          <View class="absolute" style={{ left: -2, top: -2, pointerEvents: 'box-none' }}><PendingBubble pending={untracked(p)} spot={spot} /></View>
+          {/* 挪开 2：等接口时 Popover 会放一个停焦点的占位，不能盖住右键的那一点 */}
+          <View class="absolute" style={{ left: -2, top: -2, pointerEvents: 'box-none' }}><PendingBubble pending={untracked(p)} spot={spot} onGone={() => { if (pendingConfirm()?.id === p().id) pendingConfirm.set(null) }} /></View>
         </Overlay>
       )}
     </Each>

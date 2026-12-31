@@ -1,18 +1,15 @@
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, Chevron, Disclosure, DisclosureContent, DisclosureRow, Icon, Skeleton, Tag, TEXT_SIZE, iconSize, SeparatedText, joinText } from 'nacre-ui'
+import { Button, Chevron, Collapse, Disclosure, DisclosureContent, DisclosureRow, Icon, Skeleton, Tag, TEXT_SIZE, iconSize, SeparatedText, joinText } from 'nacre-ui'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
 export function DisclosureUsage() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-1">
-      <Disclosure title={tx('质检结果', 'QA results', '品質チェック結果', '質檢結果')} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <If when={open()}>
-        <DisclosureContent><SeparatedText parts={[tx('服务态度 5 分', 'Service attitude 5', '対応態度 5 点', '服務態度 5 分'), tx('问题已解决', 'Issue resolved', '問題解決済み', '問題已解決'), tx('无违规用语', 'No prohibited language', '不適切な表現なし', '無違規用語')]} class={`${TEXT_SIZE.small} text-muted-foreground`} /></DisclosureContent>
-      </If>
-    </View>
+    <Disclosure class="w-80 max-w-full" title={tx('质检结果', 'QA results', '品質チェック結果', '質檢結果')} expanded={open()} onPress={() => open.update((v) => !v)}>
+      <SeparatedText parts={[tx('服务态度 5 分', 'Service attitude 5', '対応態度 5 点', '服務態度 5 分'), tx('问题已解决', 'Issue resolved', '問題解決済み', '問題已解決'), tx('无违规用语', 'No prohibited language', '不適切な表現なし', '無違規用語')]} class={`${TEXT_SIZE.small} text-muted-foreground`} />
+    </Disclosure>
   )
 }
 
@@ -21,16 +18,14 @@ export function DisclosureGroups() {
   const hits = signal(false)
   return (
     <View class="w-80 max-w-full gap-1">
-      <Disclosure title={tx('整体结果', 'Overall result', '総合結果', '整體結果')} expanded={result()} onPress={() => result.update((v) => !v)} />
-      <If when={result()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('本次会话满意度 4.8，首次响应 12 秒', 'Chat satisfaction 4.8, first response in 12 s', 'このチャットの満足度 4.8、初回応答 12 秒', '本次會話滿意度 4.8，首次回應 12 秒')}</Text></DisclosureContent>
-      </If>
-      <Disclosure title={tx('实时命中', 'Live matches', 'リアルタイム検出', '即時命中')} count={3} expanded={hits()} onPress={() => hits.update((v) => !v)} />
-      <If when={hits()}>
-        <DisclosureContent class="gap-1">
+      <Disclosure title={tx('整体结果', 'Overall result', '総合結果', '整體結果')} expanded={result()} onPress={() => result.update((v) => !v)}>
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('本次会话满意度 4.8，首次响应 12 秒', 'Chat satisfaction 4.8, first response in 12 s', 'このチャットの満足度 4.8、初回応答 12 秒', '本次會話滿意度 4.8，首次回應 12 秒')}</Text>
+      </Disclosure>
+      <Disclosure title={tx('实时命中', 'Live matches', 'リアルタイム検出', '即時命中')} count={3} expanded={hits()} onPress={() => hits.update((v) => !v)}>
+        <View class="gap-1">
           {[tx('开户', 'Account opening', '口座開設', '開戶'), tx('出金', 'Withdrawal', '出金', '出金'), tx('投诉', 'Complaint', '苦情', '投訴')].map((word) => <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{`${tx('命中关键词：', 'Matched keyword: ', '検出キーワード：', '命中關鍵詞：')}${word}`}</Text>)}
-        </DisclosureContent>
-      </If>
+        </View>
+      </Disclosure>
       <Disclosure title={tx('禁用的分组', 'Disabled group', '無効なグループ', '停用的分組')} expanded={false} disabled onPress={() => {}} />
     </View>
   )
@@ -63,11 +58,11 @@ export function DisclosureRows() {
             </View>
             <SeparatedText class={`truncate ${TEXT_SIZE.caption} text-muted-foreground`} parts={call.summary} />
           </DisclosureRow>
-          <If when={open() === call.id}>
+          <Collapse open={open() === call.id}>
             <View class="px-2.5 pt-1 pb-2">
               <Text class={`${TEXT_SIZE.small} text-text-secondary`}>{tx('小记：客户已补交地址证明，待审核后回电。', 'Notes: The customer has submitted proof of address; call back after review.', 'メモ：顧客は住所証明を追加提出済み。審査後に折り返し連絡。', '小記：客戶已補交地址證明，待審核後回電。')}</Text>
             </View>
-          </If>
+          </Collapse>
         </View>
       ))}
     </View>
@@ -77,12 +72,9 @@ export function DisclosureRows() {
 export function DisclosureLongTitle() {
   const open = signal(false)
   return (
-    <View class="w-50 max-w-full gap-1">
-      <Disclosure title={joinText([tx('港股开户', 'HK stock account opening', '香港株口座開設', '港股開戶'), tx('未解决', 'Unresolved', '未解決', '未解決'), tx('近 30 天', 'Last 30 days', '過去 30 日', '近 30 天'), tx('二线支持', 'Tier 2 support', '二次サポート', '二線支援')])} expanded={open()} onPress={() => open.update((v) => !v)} />
-      <If when={open()}>
-        <DisclosureContent><Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text></DisclosureContent>
-      </If>
-    </View>
+    <Disclosure class="w-50 max-w-full" title={joinText([tx('港股开户', 'HK stock account opening', '香港株口座開設', '港股開戶'), tx('未解决', 'Unresolved', '未解決', '未解決'), tx('近 30 天', 'Last 30 days', '過去 30 日', '近 30 天'), tx('二线支持', 'Tier 2 support', '二次サポート', '二線支援')])} expanded={open()} onPress={() => open.update((v) => !v)}>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('共 12 条会话', '12 chats', '全 12 件のチャット', '共 12 條會話')}</Text>
+    </Disclosure>
   )
 }
 
@@ -100,10 +92,9 @@ export function DisclosureSubtle() {
         title={tx('思考 4 秒', 'Thought for 4 s', '4 秒間思考', '思考 4 秒')}
         expanded={reasoning()}
         onPress={() => reasoning.update((v) => !v)}
-      />
-      <If when={reasoning()}>
-        <Text class={`pl-3 ml-1.5 border-l border-border ${TEXT_SIZE.small} text-muted-foreground`}>{tx('先查客户的开户进度，再看资料是否齐全。', 'Check the account opening progress first, then whether the documents are complete.', 'まず口座開設の進捗を確認し、次に書類が揃っているかを見る。', '先查客戶的開戶進度，再看資料是否齊全。')}</Text>
-      </If>
+      >
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('先查客户的开户进度，再看资料是否齐全。', 'Check the account opening progress first, then whether the documents are complete.', 'まず口座開設の進捗を確認し、次に書類が揃っているかを見る。', '先查客戶的開戶進度，再看資料是否齊全。')}</Text>
+      </Disclosure>
       <Disclosure
         testID="subtle-tool"
         variant="subtle"
@@ -113,7 +104,9 @@ export function DisclosureSubtle() {
         trailing={<Icon name="check" size={14} color="muted-foreground" />}
         expanded={tool()}
         onPress={() => tool.update((v) => !v)}
-      />
+      >
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('开户申请已通过', 'Account approved')}</Text>
+      </Disclosure>
       <Disclosure
         testID="subtle-sources"
         variant="subtle"
@@ -122,7 +115,9 @@ export function DisclosureSubtle() {
         title={tx('引用 3 条资料', 'Used 3 sources', '3 件の資料を参照', '引用 3 條資料')}
         expanded={sources()}
         onPress={() => sources.update((v) => !v)}
-      />
+      >
+        <SeparatedText parts={[tx('开户申请', 'Application'), tx('审核记录', 'Review history'), tx('客户资料', 'Customer profile')]} class={`${TEXT_SIZE.small} text-muted-foreground`} />
+      </Disclosure>
     </View>
   )
 }
@@ -130,7 +125,7 @@ export function DisclosureSubtle() {
 export function DisclosureSection() {
   const open = signal(true)
   return (
-    <View class="w-80 max-w-full gap-1">
+    <View class="w-80 max-w-full">
       <Disclosure
         testID="section-remark"
         variant="section"
@@ -142,11 +137,9 @@ export function DisclosureSection() {
         expanded={open()}
         onPress={() => open.update((v) => !v)}
       />
-      <If when={open()}>
-        <DisclosureContent variant="section" chevron="end" leading={14}>
-          <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('客户已补交地址证明，待审核后回电。', 'The customer has submitted proof of address; call back after review.', '顧客は住所証明を追加提出済み。審査後に折り返し連絡。', '客戶已補交地址證明，待審核後回電。')}</Text>
-        </DisclosureContent>
-      </If>
+      <DisclosureContent open={open()} variant="section" chevron="end" leading={iconSize(14)} class="pt-1">
+        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{tx('客户已补交地址证明，待审核后回电。', 'The customer has submitted proof of address; call back after review.', '顧客は住所証明を追加提出済み。審査後に折り返し連絡。', '客戶已補交地址證明，待審核後回電。')}</Text>
+      </DisclosureContent>
     </View>
   )
 }
@@ -231,12 +224,9 @@ export function DisclosureContents() {
   const text = tx('客户已补交地址证明', 'Proof of address received', '住所証明を受領済み', '客戶已補交地址證明')
   const looks = ['default', 'subtle', 'group', 'section'] as const
   const cell = (variant: (typeof looks)[number], chevron: 'start' | 'end', icon: boolean) => (
-    <View class="w-full gap-1">
-      <Disclosure variant={variant} chevron={chevron} leading={icon ? <Icon name="pencil" size={14} color="muted-foreground" /> : undefined} title={name} expanded onPress={() => {}} />
-      <DisclosureContent variant={variant} chevron={chevron} leading={icon ? iconSize(14) : undefined}>
-        <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{text}</Text>
-      </DisclosureContent>
-    </View>
+    <Disclosure class="w-full" variant={variant} chevron={chevron} leading={icon ? <Icon name="pencil" size={14} color="muted-foreground" /> : undefined} title={name} expanded onPress={() => {}}>
+      <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{text}</Text>
+    </Disclosure>
   )
   return (
     <StateGrid

@@ -14,9 +14,12 @@
 
 ## 基础
 
+- [Token 与主题](md/tokens.md): 颜色、尺寸、圆角、字阶和动效分三层：品牌层可以换，语义层可以覆盖，结构层锁定。换了品牌色，组件的长相仍是同一套。
+- [表面与层级](md/surface.md): 一块东西离底有多远，靠底色、描边和投影看出来，从低到高是 plane、tile、float、overlay。每一层的圆角、描边和投影都写在组件库里，直接取用。
+- [尺寸与对齐](md/sizes.md): 同一行里的按钮、图标钮、输入框、下拉、搜索框和分段用同一档尺寸，高度和圆角就都一样。默认是 sm。
 - [图标 Icon (StatusIcon, StatusText, IconBadge)](md/icon.md): 线性图标，五档尺寸（12 / 14 / 16 / 18 / 20，默认 16）；颜色传 token 名。可用的名字是 ICONS 的键（IconName）。出错、警告、成功、说明这类状态用 StatusIcon，图标加一句话用 StatusText，不自己挑图标。行首的类型徽记用 IconBadge；图标钮用 IconButton，它要求写名字。
 - [AI 图标 AiMark](md/ai-mark.md): 七个点组成的图标，专门表示 AI。静止时是中性色的六角；思考、查资料、输出时变换队形并带颜色；完成拼成对勾，失败拼成叉。
-- [动效 (ContentSwap, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText)](md/motion.md): 动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时去掉位移和缩放，只留 80ms 的淡入淡出。
+- [动效 (ContentSwap, IconSwap, Collapse, Digits, Enter, Presence, PopLayer, Swap, Reveal, Chevron, Shimmer, ShimmerText)](md/motion.md): 动效分五类（ADR 0019）。出现和消失用 Enter、Presence，变形用 Collapse 撑开和合上，换内容按对象选 ContentSwap、IconSwap 或 Digits，移动用 springTo，按下反馈用 PRESS。时长、曲线和弹簧都从库里取。
 
 ## 操作
 
@@ -37,7 +40,7 @@
 - [分段 Segmented](md/segmented.md): 在 2–5 个互斥值里选一个，全部选项一眼可见；受控 value + onChange，选中块滑到选中项（240ms ease-in-out）。所在的宽放不下全部选项时，整条换成同一档的下拉。
 - [组合框 Combobox (SelectMenu, ComboboxPopover, TouchComboboxSheet, TouchValueRow)](md/combobox.md): 可搜索的选择：选项多于 10 个出搜索行，可分组、可禁用单项。表单里的单选用 SelectMenu（nsh/base 的 Select，只按标题搜索；要按别名搜用 ComboboxPopover）；Combobox 的 multiple 多选（点「应用」才交出）由筛选芯片的多选编辑器使用，见筛选栏页。
 - [级联 Cascader (TouchCascader, TouchCascaderSheet)](md/cascader.md): 树形分类逐级下钻，只能选到叶子；浮层顶部可搜索，结果是整条路径。用在客诉分类、小记分类这类固定层级的数据上。
-- [单选 Radio (RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
+- [单选 Radio (RadioGroup, RadioRow, RadioMark, ThemePicker, SkinPicker, LanguagePicker, SwatchPicker)](md/radio.md): 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 - [开关 Switch](md/switch.md): 立即生效的二选一设置；要点保存才生效的用勾选。默认轨道在桌面为 32 × 18，手机为 64 × 28。轨道与滑块跟随 sm 档的高度和圆角，手机按住时滑块放大。开态使用品牌色，滑块用弹簧连续平移。
 - [滑条 Slider](md/slider.md): 在一段范围里拖出一个连续数值：音量、录音播放进度。拖动中走 onChange，seek 这类只在松手时做的走 onChangeEnd。
 - [时间输入 TimeField](md/time-field.md): 以 24 小时制分段编辑小时和分钟，可以先空着。用于免打扰时段、上下班时间和日期筛选。
@@ -47,8 +50,8 @@
 - [通话表头 CallPanelHeader](md/call-panel-header.md): 来电、拨号浮层的表头：标题、热线或外显号码、可选的关闭等操作，沿用浮层表面，用分隔线和内容分开。
 - [行内动作 InlineAction (InlineLink, LinkedText)](md/inline-action.md): 行内操作用 InlineAction；指向地址的文字用 InlineLink。两种都没有底，悬停和按下只变字。
 - [媒体按钮 MediaButton](md/media-button.md): 图片与视频的可点表面：消息里的图片、相册缩略图、视频封面、查看器缩略图条。悬停盖一层中间灰、里侧描一道细边，按下再深一档（手机只有按下），都不缩放；焦点环画在图片里面（双色，任何图上都看得见），选中有描边并读 selected。选中和焦点只裁掉画面的边，画面不缩放。
-- [媒体查看器 MediaViewer](md/media-viewer.md): 一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
-- [标签 Tag (ToneDot)](md/tag.md): 状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
+- [媒体查看器 MediaViewer](md/media-viewer.md): 一组图片与视频的查看器：左右切换、缩放、对当前项执行操作。桌面是贴着图片大小的面板，从缩略图展开；也能铺满一个专门开来看图的窗口。手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。
+- [标签 Tag (ToneDot)](md/tag.md): 状态与标记的小标签，按说的是什么选：status 是状态（浅底、圆点、同色字，整圆），level 是等级与警示（浅底、同色字，圆角 6），category 是分类（灰底，圆角 6）。outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。
 - [徽标 Badge](md/badge.md): 未读与待处理的计数：0 不显示，超过 99 显示 99+；也能换成一个圆点，只说有没有，不说几件。只要格式化后的文字（窗口标题、Dock 角标）用 formatBadge(count)。
 - [在线状态 (PresenceDot, Pill)](md/presence.md): 坐席的在线 / 小休 / 离线：PresenceDot 是 8pt 圆点（可叠在头像上），Pill 是圆点 + 文字的胶囊；不带状态的 Pill 是纯文字的分组、技能标签。
 - [头像 Avatar (AvatarCropper)](md/avatar.md): 代表一个人：默认正圆（可选圆角方形），有图显示图，没图显示名字首字（拉丁字母名两个字母），名字里没有字母数字时露人形；右上、右下角可叠状态与角标（圆头像上中心落在圆周 45° 处）。
@@ -79,14 +82,14 @@
 - [分隔线 Divider](md/divider.md): 1pt border 色的细线，给同一块内容里的分组；默认横向撑满宽，vertical 竖向撑满高。块与块之间用留白，不用线。
 - [面板组 Dock (DockTabs, DockIconTab, DockDragPreview, DockDropIndicator)](md/dock.md): 可拖动组合的面板区：左右、上下分栏里嵌套页签组，拖页签可以拆组、并组、调顺序，分隔条可拖。是 NSH DockArea 套上工作台皮肤：页签栏 48 高、底部 1pt 线，组之间只有分隔条的发丝线。参照 GPUI 的 dock 与 VS Code 的编辑器组；面板不关闭、不缩放时给 panels 写 closable: false、zoomable: false。
 - [滚动区 ScrollArea](md/scroll-area.md): 内容溢出时可滚动。原生桌面的鼠标滚轮每一格用 100–200ms 平滑推进，触控板跟随手势。网页画廊使用浏览器的滚动行为，手机使用系统滚动。
-- [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。
+- [展开收起 Disclosure (DisclosureContent, DisclosureRow)](md/disclosure.md): 分组标题用 Disclosure，内容直接写在里面（children）。组件管开合、缩进和标题下的间距。内容要另接在下面时用 DisclosureContent。整行可点的记录用 DisclosureRow。
 - [记录条 RecordDisclosure (joinRecordParts)](md/record-disclosure.md): 记录列表里可展开的一条（通话、留言、会话、工单）：不套卡，条与条之间一条发丝线；头部是主行 + 行尾状态 + 箭头，可选元信息行与摘要行，内容第一次展开才挂载。
 - [栏头 PaneHeader (TitleSelect, PageIntro, PaneStack)](md/pane-header.md): 一栏或一块面板顶上的标题行：高 48，左右 16，底部 1pt 线；左返回、标题与次要信息、右侧动作与关闭。布局里的栏用 pane（13 号），浮层与抽屉用 panel（16 号）。
 
 ## 列表与查询
 
 - [左滑行 SwipeRow (closeSwipeRows)](md/touch-swipe-row.md): 手机列表里左滑露出尾部动作的行：动作按钮从右缘盖上来，行身只让出头像那一截。只绑水平拖动，竖向手势照常交给列表滚动；同一时刻只开一行。
-- [列表 List (ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderHandle)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
+- [列表 List (ListRow, ListBox, ListPreview, SectionList, ListActionRow, ChoiceList, TouchAction, TouchGroup, TouchRow, ReorderArea, ReorderRow, ReorderHandle)](md/list.md): 选人、弹层列表、通知、搜索结果、管理列表这类竖排列表：ListRow 是列表行（默认桌面单行 36、双行 52，手机分别至少 48、64，或 content 放任意内容的复合行，可带行尾独立操作 actions），ListPreview 是记录列表复合行的标准内容（标题与时间、主题与状态、摘要、信息行），ListActionRow 是带行尾删除的紧凑行，都放在内缩容器 ListBox 里；SectionList 是带吸顶组头、可键盘浏览、滚到底追加的长列表（虚拟滚动）。
 - [筛选栏与条件 FilterBar / FilterChip (KeywordSearch, MultiEditor, TreeEditor, RangeEditor, DateRangeEditor, TextEditor, SkinnedCalendar)](md/filter.md): 记录页用 FilterBar 的 collapsed 外观按需添加条件，列表、卡片也可只用一枚 FilterChip。多字段关键词由 KeywordSearch 提交；单选、多选和树形点一下就生效，数值区间点「应用」后生效。
 - [查询表格 QueryTable (Pager, ColumnSettingsButton, RowActionsCell, SelectionBar, SortMenu)](md/table.md): 桌面记录页用 QueryTable 展示筛选结果。FilterBar 负责条件，调用方更新行、总数与页码；QueryTable 负责渲染结果、行操作与分页。客户资料卡内的表格可按内容定高。
 

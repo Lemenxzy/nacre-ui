@@ -1,6 +1,7 @@
 import { Canvas, Text, View, computed, effect, signal, untracked } from 'nsh'
 import type { Accessor, AnimatedNode } from 'nsh'
-import { TEXT_SIZE } from './textSize'
+import { TEXT_SIZE, TOUCH } from './textSize'
+import { createChartSelection } from './touch/chartTouch'
 import { AxisLabels } from './ChartAxis'
 import { axisTop, chartGap, chartGrid, chartLine, chartLineClass, chartStroke, chartSummary, chartTextWidth, createDrawIn, fillSurface, legendSpacing } from './chartKit'
 import type { ChartPaint, ChartSeries, ChartTone } from './chartKit'
@@ -43,7 +44,7 @@ export type LineChartProps = {
   describe: (index: number) => string
   /** 图的名称，只给读屏 */
   accessibilityLabel: string
-  /** 指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳） */
+  /** 指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe */
   onActiveChange?: (index: number | null) => void
   /** 布局类（高度、flex）；默认 flex-1 */
   class?: string
@@ -66,9 +67,6 @@ const paintOf = (series: readonly LineSeries[], i: number): ChartPaint =>
 export function LineChart(props: LineChartProps) {
   const surface = SurfaceToneContext()
   const size = signal({ width: 0, height: 0 })
-  /** 指针在图区里的横坐标，移出为 null */
-  const pointer = signal<number | null>(null)
-  const active = signal<number | null>(null)
   const drawIn = createDrawIn()
   const count = () => props.labels.length
   const format = (value: number) => props.formatValue?.(value) ?? String(Math.round(value * 100) / 100)
@@ -110,24 +108,22 @@ export function LineChart(props: LineChartProps) {
     () => lineShape(props.series.map((s) => ({ key: s.key, heights: heights(s) })), props.labels, props.smooth !== false),
     refitLines,
   )
+  const near = (at: number) => {
+    const width = size().width
+    const last = count() - 1
+    if (width <= 0 || last < 0) return null
+    const i = last === 0 || width <= 2 * padX() ? 0 : Math.round(((at - padX()) / (width - padX() * 2)) * last)
+    return Math.max(0, Math.min(last, i))
+  }
+  const { active, pointer, touch } = createChartSelection(near, count, (i) => props.onActiveChange?.(i))
+  const reading = () => {
+    const i = active()
+    return TOUCH && !props.onActiveChange && i !== null && i < count() ? props.describe(i) : undefined
+  }
   const cursor = createCursor(active)
   // 光标在图上走到哪（0–1000）。竖线和圆点都从它和这一帧的线算出来：滑动时圆点贴着曲线走，换数据时跟着线变
   const spot = cursor.track((i) => (count() <= 1 ? TRACK / 2 : (TRACK * Math.min(i, count() - 1)) / (count() - 1)))
   const cursorX = () => along(spot, props.labels.map((_, i) => (TRACK * i) / (count() - 1)), props.labels.map((_, i) => Math.round(xOf(i, size().width) - 0.5)))
-  const setActive = (index: number | null) => {
-    if (untracked(active) === index) return
-    active.set(index)
-    untracked(() => props.onActiveChange?.(index))
-  }
-  // 指针在哪一格由位置现算：换数据后格数变了，读数跟着换到指针下面的那一格
-  effect(() => {
-    const at = pointer()
-    const width = size().width
-    const last = count() - 1
-    if (at === null || width <= 0 || last < 0) return setActive(null)
-    const i = last === 0 || width <= 2 * padX() ? 0 : Math.round(((at - padX()) / (width - padX() * 2)) * last)
-    setActive(Math.max(0, Math.min(last, i)))
-  })
   effect(() => {
     if (size().width > 0 && count() > 0) untracked(drawIn.start)
   })
@@ -168,9 +164,13 @@ export function LineChart(props: LineChartProps) {
           testID={props.testID ? `${props.testID}-plot` : undefined}
           class="flex-1 min-w-0 relative"
           onLayout={(e) => size.set({ width: e.bounds.size.width, height: e.bounds.size.height })}
-          onMouseMove={(e) => pointer.set(e.position.x)}
-          onMouseLeave={() => pointer.set(null)}
+          {...touch.handlers}
+          focusable={false}
+          style={{ pointerEvents: TOUCH ? 'box-only' : undefined }}
+          onMouseMove={TOUCH ? undefined : (e) => pointer.set(e.position.x)}
+          onMouseLeave={TOUCH ? undefined : () => pointer.set(null)}
         >
+          <touch.Outside />
           {/* 指向的格：竖线垫在画布下面，不从线和当前格的空心点上穿过去。它是单独的层，移动时只动位移，画布不重画 */}
           <View
             class="absolute left-0 w-px bg-muted-foreground/40"
@@ -243,7 +243,7 @@ export function LineChart(props: LineChartProps) {
         </View>
       </View>
       <View style={{ marginLeft: gutter(), marginTop: -4 }}>
-        <AxisLabels testID={props.testID} labels={props.labels} width={size().width} center={(i) => xOf(i, size().width)} current={props.current} />
+        <AxisLabels testID={props.testID} labels={props.labels} width={size().width} center={(i) => xOf(i, size().width)} current={props.current} reading={reading()} />
       </View>
     </View>
   )

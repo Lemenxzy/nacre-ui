@@ -27,7 +27,7 @@ function PageHeader(props: { page: GalleryPage }) {
       <If when={props.page.components.length > 0}>
         <View class="flex-row flex-wrap gap-1.5">
           <Each of={props.page.components} key={(name) => name}>
-            {(name) => <Tag tone="neutral" label={name()} />}
+            {(name) => <Tag variant="level" tone="neutral" label={name()} />}
           </Each>
         </View>
       </If>
@@ -45,7 +45,7 @@ function Rules(props: { title: string; tone: 'success' | 'destructive'; items: s
   return (
     <Card variant="muted" size="sm" class="flex-1">
       <View class="flex-row">
-        <Tag tone={props.tone} label={props.title} />
+        <Tag variant="level" tone={props.tone} label={props.title} />
       </View>
       <Each of={props.items} key={(item) => item}>
         {(item) => <View class="flex-row gap-2"><Text class="text-small text-foreground"><SeparatorDot textSize="small" color="inherit" /></Text><Text class="flex-1 text-small text-foreground">{item()}</Text></View>}
@@ -61,8 +61,7 @@ function pageNav(PAGES: readonly GalleryPage[], key: string): { prev: DocNav; ne
   return { prev: at(i - 1), next: at(i + 1) }
 }
 
-/** embedded：嵌在文档站里，站点顶栏已有品牌，侧栏不再重复。onOpenDoc：给了就是站点里的精简组件页（只留示例，文字在站点组件文档页，见 ComponentDocPage）。autoFocus：首帧把焦点放到侧栏当前项（原生画廊总是这样；嵌入时只有整页画廊要，刷新后直接按键就能用） */
-export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; scheme?: Scheme; onNavigate?: (key: string) => void; embedded?: boolean; autoFocus?: boolean; onOpenDoc?: (key: string) => void } = {}) {
+export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; scheme?: Scheme; onNavigate?: (key: string) => void } = {}) {
   const desktop = props.desktop
   const PAGES = desktop?.pages ?? DESKTOP_PAGES
   const initialPage = canonicalPageKey(props.initialPage ?? 'overview')
@@ -167,7 +166,7 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
       current, onNavigate: focusPage, collapsed: sidebarCollapsed, toggle: toggleSidebar,
     })} /> : null}
     <View class="flex-1 min-h-0" classList={{ 'flex-row': !narrow() }} onLayout={() => {
-      if (firstLayout) { firstLayout = false; if (!props.embedded || props.autoFocus) focusNav() }
+      if (firstLayout) { firstLayout = false; focusNav() }
     }}>
       <If when={narrow()} else={
       <View class={desktop ? 'bg-sidebar border-r border-border' : 'm-2 rounded-xl bg-sidebar border border-border overflow-hidden'}>
@@ -276,10 +275,10 @@ export function Gallery(props: { desktop?: DesktopShell; initialPage?: string; s
                 if (p.doc) {
                   const nav = pageNav(PAGES, p.key)
                   return p.doc.kind === 'guide' ? (
-                    <GuideDocPage doc={p.doc} prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation} />
+                    <GuideDocPage doc={p.doc} group={p.group} extras={p.sections} prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation} />
                   ) : (
                     <ComponentDocPage initialAnchor={anchor} doc={p.doc} group={p.group} examples={p.examples ?? {}} extras={p.sections}
-                      prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation} onOpenDoc={props.onOpenDoc}
+                      prev={nav.prev} next={nav.next} onNavigate={focusPage} navigation={navigation}
                       labelOf={(key) => { const match = PAGES.find((item) => item.key === key); return match ? pageLabel(key, match.label) : key }} />
                   )
                 }

@@ -227,8 +227,8 @@ test('FloatingLayer：焦点已经移到外面的输入框，收起时不把它�
   await app.waitUntil(() => app.value('id:outside') === 'b')
 })
 
-// 点外面时平台先报这一下、后换焦点：这时把焦点放回按钮，会从刚点中的输入框手里抢走。测试点不进输入框，改看按钮有没有拿回焦点
-test('FloatingLayer：焦点在里面时点外面，浮层收起，不把焦点放回打开它的按钮', async () => {
+// 窗口的根没有 `OverlayScope`，查不到直接用的 nsh 输入框：点的可能正是它，这时放回按钮就是抢。有 `OverlayScope` 的在 drawer.test.tsx
+test('FloatingLayer：没有 OverlayScope 的窗口里点外面收起，不把焦点放回打开它的按钮', async () => {
   const app = await floating()
   await app.press('id:light')
   await app.waitFor('id:light-layer')

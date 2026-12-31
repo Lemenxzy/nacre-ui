@@ -229,13 +229,13 @@ export function ComboCurrentUsage() {
 | `stacked` | `boolean` | — | 柱堆成一摞：只用于同单位、可以相加的系列。正数从 0 往上叠，负数从 0 往下叠，合计是相抵后的数 |
 | `valueLabels` | `'key' \| 'all' \| 'none'` | `'key'` | 图上常驻的数值：key 只标最高、最低和最新（柱只在有负数时标最低）；all 每个都标，挤不下的自动不写；none 不标 |
 | `current` | `number` | — | 没指着图时看的是哪一格（「现在」、播放到的那一格）：底色停在这里，横轴上的字加粗，key 只写这一格的数值，挤不下的不写，图下方的读数也写它。 指着别的格时先看那一格，移开后回来。越界就当没给 |
-| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | 读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到 |
+| `readout` | `'auto' \| 'dock' \| 'none'` | `'auto'` | 读数放哪：auto 放得下就跟着指针，手机或放不下时固定在图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到 |
 | `tickCount` | `number` | — | 纵轴写几个刻度，0 也算（5 就是 0、50、100、150、200），两根轴一样多；有负数时是大约，图矮得放不下时少写几个。不给就按高度取 3–6 个 |
 | `slotLabel` | `(index: number) => string` | — | 读数的标题，例如「12:00–13:00」；默认同横轴标签 |
 | `compareLabel` | `string` | — | compare 是哪一期：「上周同期」 |
 | `legend` | `boolean` | — | 图例，默认有多个系列、双轴或参考线时显示。点一下显示或隐藏一个系列，刻度按还在的重算 |
 | `accessibilityLabel` * | `string` | — | 图的名称，只给读屏 |
-| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null |
+| `onActiveChange` | `(index: number \| null) => void` | — | 正在看的格变了。指针移出后回到方向键选的那一格，没有就是 null。手机点同一格或图外收起时回传 null |
 | `class` | `string` | — | 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 |
 | `testID` | `string` | — | 根节点的测试标识 |
 

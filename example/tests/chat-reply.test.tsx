@@ -1,6 +1,8 @@
 // covers: ChatReplyReference
 import { expect, open, test } from './app'
 import { openPage } from './gallery'
+import { windowTest } from './window'
+import { inkOf, readPng } from './png'
 
 test('ChatReplyReference：引用块在正文之上，点了定位原消息；只读内容与已撤回引用均不触发', async () => {
   const app = await openPage('chat-reply', { clock: {} })
@@ -67,4 +69,32 @@ test('ChatReplyReference：输入区上方的「回复某人」，名字很长�
   await app.waitFor('id:reply')
   const who = app.layout('id:reply-open >> text:回复 回复得又快又准确而且很有耐心：')!
   expect(who.x + who.width).toBeLessThanOrEqual(app.layout('id:reply-dismiss')!.x)
+})
+
+const fit = (touch = false) => open(touch ? './fixtures/chat-reply-fit-touch.tsx' : './fixtures/chat-reply-fit.tsx', {
+  width: 340, height: 456, colorScheme: 'light', reducedMotion: true, ...(touch ? {} : { platform: 'macos' as const }),
+})
+
+for (const touch of [false, true]) {
+  test(`${touch ? '手机' : '桌面'}：气泡由引用撑宽时，可点击引用和只读引用能排下同样的文字`, async () => {
+    const app = await fit(touch)
+    const active = app.layout('id:short')!
+    const read = app.layout('id:read')!
+    expect(active.width).toBe(read.width + 8)
+    expect(app.layout('id:short-mark')!.x).toBe(app.layout('id:read-mark')!.x)
+    expect(app.layout('id:short-text')!.width).toBe(app.layout('id:read-text')!.width)
+    const narrow = app.layout('id:narrow')!
+    const name = app.layout('id:narrow-author')!
+    expect(name.x + name.width).toBeLessThanOrEqual(narrow.x + narrow.width)
+  })
+}
+
+// 宽度会进位，名字少分到 0.01 时也报原宽。和没有长摘要的同名引用比画出来的字。
+windowTest('长摘要先截断，三个汉字的作者名完整显示', async () => {
+  const app = await fit()
+  const shot = readPng(await app.screenshot())
+  const ink = (id: string) => inkOf(shot, app.layout(`id:${id}-author`)!, shot.width / 340)
+  const natural = ink('read')
+  expect(natural).toBeGreaterThan(0)
+  expect(ink('long')).toBeGreaterThan(natural * 0.95)
 })

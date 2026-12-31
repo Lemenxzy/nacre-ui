@@ -3,12 +3,13 @@ import { Avatar, Badge, Card, FilterChip, Icon, IconButton, ListBox, ListRow, Pr
 import type { FilterField, IconName } from 'nacre-ui'
 import { tx } from '../../../docs/i18n'
 import { agent, customers, seed } from './cast'
+import { TILE_CONTENT } from './scene'
 import type { TileScene } from './scene'
 
 const none = () => {}
-const chats = () => [
+const chats = (swipe = false) => [
   { id: 'grace', name: customers.grace(), text: tx('出金多久到账？', 'How long do payouts take?', '出金にかかる日数は？', '出金多久到賬？'), time: '10:42', unread: 2 },
-  { id: 'jason', name: customers.jason(), text: tx('保证金比例怎么算？', 'How is margin worked out?', '証拠金率の計算方法は？', '保證金比例怎麼算？'), time: '10:37', unread: 1 },
+  { id: 'jason', name: customers.jason(), text: tx('保证金比例怎么算？', swipe ? 'Margin formula?' : 'How is margin worked out?', swipe ? '証拠金率の式は？' : '証拠金率の計算方法は？', '保證金比例怎麼算？'), time: '10:37', unread: 1 },
   { id: 'suki', name: customers.suki(), text: tx('资料已经补交了', 'I’ve sent the documents', '書類を提出しました', '資料已經補交了'), time: '10:20', unread: 0 },
 ] as const
 
@@ -67,8 +68,8 @@ export const filter: TileScene = {
 export const swipeRow: TileScene = {
   steps: [1500, 2300], poster: 1, touch: true, drags: [[90, 290, 108], [270, 60, 108]],
   render: () => (
-    <View class="w-80 h-56 bg-card overflow-hidden">
-      {chats().map((chat, i) => (
+    <View class={`${TILE_CONTENT} h-56 bg-card overflow-hidden`}>
+      {chats(true).map((chat, i) => (
         <SwipeRow rowKey={chat.id} shift={64} actions={[
           { key: 'flag', label: tx('标记', 'Flag', 'フラグ', '標記'), tone: 'brand', onPress: none },
           { key: 'delete', label: tx('删除', 'Delete', '削除', '刪除'), tone: 'destructive', onPress: none },

@@ -1,6 +1,6 @@
 import { Text, View } from 'nsh'
 import type { JSX } from 'nsh'
-import { Icon } from './Icon'
+import { IconSwap } from './motion'
 import type { IconName } from './Icon'
 import { STATUS_ICONS, statusIconColor } from './StatusIcon'
 import { IconButton } from './IconButton'
@@ -139,7 +139,7 @@ export function Alert(props: AlertProps) {
     >
       <View class="flex-1 min-w-0 flex-row items-start" style={{ gap: gap() }} classList={{ 'py-0.5': (props.size ?? 'md') === 'md' && !titled() }}>
         <View class={`shrink-0 justify-center ${TOUCH ? 'h-6' : 'h-4.5'}`}>
-          <Icon name={props.icon ?? STATUS_ICONS[tone()]} size={TOUCH ? 18 : 14} color={inverse() ? 'primary-foreground' : statusIconColor(tone())} />
+          <IconSwap name={props.icon ?? STATUS_ICONS[tone()]} size={TOUCH ? 18 : 14} color={inverse() ? 'primary-foreground' : statusIconColor(tone())} />
         </View>
         <View class="flex-1 min-w-0 gap-0.5">
           <If when={props.title}>

@@ -165,6 +165,7 @@ export function DialogWithPresence() {
 
 export function ConfirmDialogRequest() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   let attempts = 0
   // 演示用的接口：第一次失败，重试成功
   const remove = () => new Promise<void>((resolve, reject) => {
@@ -175,6 +176,7 @@ export function ConfirmDialogRequest() {
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-request',
+      returnFocus: () => trigger,
       title: tx('删除「售后」标签？', 'Delete the “After-sales” tag?', 'タグ「アフターサービス」を削除しますか？', '刪除「售後」標籤？'),
       description: tx('用过这个标签的会话会去掉它。', 'It is removed from every chat that uses it.', 'このタグが付いたチャットからも外れます。', '用過這個標籤的會話會去掉它。'),
       confirmLabel: tx('删除', 'Delete', '削除', '刪除'),
@@ -188,7 +190,7 @@ export function ConfirmDialogRequest() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>{tx('删除标签', 'Delete tag', 'タグを削除', '刪除標籤')}</Button>
+      <Button testID="demo-confirm-request-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>{tx('删除标签', 'Delete tag', 'タグを削除', '刪除標籤')}</Button>
       <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )
@@ -196,9 +198,11 @@ export function ConfirmDialogRequest() {
 
 export function ConfirmDialogAlternative() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-save',
+      returnFocus: () => trigger,
       title: tx('保存对「售后」的修改吗？', 'Save changes to “After-sales”?', '「アフターサービス」の変更を保存しますか？', '儲存對「售後」的修改嗎？'),
       description: tx('不保存的话，刚才的修改会丢失。', 'Your changes are lost if you don’t save them.', '保存しないと変更内容は失われます。', '不儲存的話，剛才的修改會丟失。'),
       confirmLabel: tx('保存', 'Save', '保存', '儲存'),
@@ -210,7 +214,7 @@ export function ConfirmDialogAlternative() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>{tx('离开这一页', 'Leave this page', 'このページを離れる', '離開這一頁')}</Button>
+      <Button testID="demo-confirm-save-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>{tx('离开这一页', 'Leave this page', 'このページを離れる', '離開這一頁')}</Button>
       <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )

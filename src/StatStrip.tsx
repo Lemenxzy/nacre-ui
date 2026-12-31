@@ -4,6 +4,7 @@ import { fullText } from './fullText'
 import { textTooltip } from './HelpTip'
 import { Icon } from './Icon'
 import { Divider } from './Divider'
+import { useLoadedFade } from './loadedFade'
 import { Skeleton } from './Skeleton'
 import { joinText, uiText } from '../text'
 import { themedGap, tileRadius } from './controlMetrics'
@@ -78,6 +79,7 @@ function spokenFigure(item: StatFigure): string {
  * 按基线对齐会因两种字体的度量差出几像素（繁体下明显，2026-12-03 用户截图）
  */
 function InlineFigure(props: { item: StatFigure; small: boolean }) {
+  const fade = useLoadedFade(() => props.item.value === undefined)
   const text = () => (props.small ? TEXT_SIZE.small : TEXT_SIZE.body)
   const label = fullText(() => props.item.label)
   return (
@@ -86,7 +88,7 @@ function InlineFigure(props: { item: StatFigure; small: boolean }) {
         {props.item.label}
       </Text>
       <If when={props.item.value !== undefined} else={<Skeleton class="shrink-0 h-3 w-10 self-center" />}>
-        <Text class={`shrink-0 ${text()} tabular-nums`} classList={{ 'text-foreground font-medium': props.item.muted !== true, 'text-text-tertiary font-normal': props.item.muted === true }}>
+        <Text style={fade} class={`shrink-0 ${text()} tabular-nums`} classList={{ 'text-foreground font-medium': props.item.muted !== true, 'text-text-tertiary font-normal': props.item.muted === true }}>
           {props.item.value ?? ''}
         </Text>
       </If>
@@ -98,6 +100,7 @@ function InlineFigure(props: { item: StatFigure; small: boolean }) {
 }
 
 function Figure(props: { item: StatFigure; fill?: boolean }) {
+  const fade = useLoadedFade(() => props.item.value === undefined)
   const pressable = () => props.item.onPress !== undefined
   const disabled = () => pressable() && props.item.disabled === true
   const block = usePressBlock(disabled)
@@ -133,6 +136,7 @@ function Figure(props: { item: StatFigure; fill?: boolean }) {
       <View class="flex-row items-baseline gap-(--control-gap-sm) min-w-0">
         <If when={props.item.value !== undefined} else={<Skeleton testID={props.item.testID ? `${props.item.testID}-skeleton` : undefined} class={TOUCH ? 'h-6.5 w-14' : 'h-7 w-14'} />}>
           <Text
+            style={fade}
             class={`shrink min-w-0 truncate ${TEXT_SIZE.heading} tracking-tight tabular-nums`}
             classList={{
               'text-foreground font-semibold': props.item.muted !== true,

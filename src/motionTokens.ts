@@ -34,6 +34,10 @@ export const DURATION = {
   /** 菜单收起：直接出现的菜单只做这一段淡出（ADR 0020 第 4 条）。`popup.menu` 配方（GrowMenu）与 `popupMotion('menu')` 的类名共用这一个值，不各写一份 */
   menuExit: 110,
   layoutBudget: 300,
+  /** 看大图：从缩略图展开。收起用 `card`，底和按钮的淡入淡出用 `quick`（ADR 0146） */
+  viewerEnter: 220,
+  /** 看大图：按钮、快捷键、双击换倍数时滑过去 */
+  viewerGlide: 160,
 } as const
 
 /** 曲线：进入减速、离开加速、颜色 / 状态平滑；按下不过冲（ADR 0020：过冲的按下读成「揉一下」） */
@@ -58,7 +62,7 @@ export const BLUR = { content: 4 } as const
 
 /**
  * 平台能不能画内容视图上的 `filter: blur`（支持 ≠ 允许 ≠ 已验证）。没登记的平台当不支持。
- * macOS：NSH 只实现了 filter 里的投影与颜色矩阵，内容模糊不画（2026-11-24 真窗口 + 系统截图实测，FINDINGS 74）
+ * macOS：静止的模糊能画，但不走样式过渡，半径一步跳到终点（NSH 0.11.0 真窗口实测，FINDINGS 74），换内容时会一下变糊，所以不开
  */
 export const CONTENT_BLUR: Partial<Record<MotionPlatform, boolean>> = { macos: false }
 
@@ -104,6 +108,9 @@ export const MACOS_RECIPES = {
 
 export type MotionRecipeName = keyof typeof MACOS_RECIPES
 
+/** 同一个位置换东西（图标、数字、转圈盖住字）：旧的先走，新的晚这么多起步。再晚中间会空一下，不晚两样叠着糊成一团 */
+export const FOLLOW = 30
+
 /**
  * 反馈语法的过渡类（Tailwind 的 transition 时长与曲线只能写在类名里，统一成这四个，组件不再自己写 duration-*）：
  * - COLOR：底色、边框颜色（120ms ease-out，NSH 的悬停淡入，ADR 0027 第 4 条）。只挂在 View 上：Text 的颜色过渡在 NSH 上变色那一帧要 5–36ms（FINDINGS 142），文字直接换色
@@ -117,6 +124,14 @@ export const TRANSITION = {
   press: `transition duration-[${DURATION.fast}ms] ease-press`,
   fade: `transition-opacity duration-[${DURATION.fast}ms] ease-ui`,
   state: `transition duration-[${DURATION.fast}ms] ease-ui`,
+  /** 标记落下（单选点、半选的横杠）：180 软落定，颜色、透明度、缩放一起 */
+  mark: `transition duration-[${DURATION.card}ms] ease-[cubic-bezier(${EASE.soft.join(',')})]`,
+  /** 标记收回：100 加速，走得比来得快 */
+  unmark: `transition duration-[${DURATION.brief}ms] ease-exit`,
+  /** 被盖住的字让开（按钮转圈）：100 淡下去，转圈晚 FOLLOW 才来 */
+  cover: `transition-opacity duration-[${DURATION.brief}ms] ease-ui`,
+  /** 盖住的东西走了，字回来：晚 FOLLOW 起步，150 减速，一起步就看得见，中间不空 */
+  uncover: `transition-opacity duration-[${DURATION.fast}ms] delay-[${FOLLOW}ms] ease-out`,
 } as const
 
 /**
@@ -132,6 +147,10 @@ export const BUBBLE_JOIN_TRANSITION = {
   transitionDuration: DURATION.base,
   transitionTimingFunction: easeCss('soft') as `cubic-bezier(${string})`,
 } as const
+
+/** 看大图：缩放和裁切滑到位。跟手时给 0，立刻到位 */
+export const viewerTransition = (property: 'transform' | 'clip-path', duration: number) =>
+  ({ transitionProperty: property, transitionDuration: duration, transitionTimingFunction: easeCss('enter') as `cubic-bezier(${string})` }) as const
 
 /** 减少动态效果：换内容最多 80ms 纯淡化，其余直接落位；循环停止 */
 export const REDUCED: Timing = { duration: DURATION.micro, easing: 'state' }

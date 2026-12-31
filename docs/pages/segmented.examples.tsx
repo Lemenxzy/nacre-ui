@@ -1,5 +1,5 @@
 import { Text, View, computed, signal } from 'nsh'
-import { Card, ColumnChart, Field, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, TextField, joinText } from 'nacre-ui'
+import { Button, Card, ColumnChart, Field, SectionHeader, Segmented, SelectMenu, SelectTrigger, TEXT_SIZE, SeparatedText, TextField, joinText } from 'nacre-ui'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
 
@@ -145,6 +145,37 @@ export function SegmentedErrors() {
       <Field label={tx('标题', 'Title', 'タイトル', '標題')} error={missing(lang()) ? tx('请填写标题', 'Enter a title', 'タイトルを入力してください', '請填寫標題') : undefined}>
         <TextField testID="seg-errors-title" value={titles[lang()]()} invalid={missing(lang())} onChange={(value) => titles[lang()].set(value)} />
       </Field>
+    </View>
+  )
+}
+
+/** 别的段里来了新内容：圆点留到切过去看；东西刚归到某一段，那一段亮一下 */
+export function SegmentedSignals() {
+  const tab = signal<'open' | 'waiting' | 'closed'>('waiting')
+  const unseen = signal(false)
+  const closed = signal(0)
+  const pick = (value: 'open' | 'waiting' | 'closed') => {
+    tab.set(value)
+    if (value === 'open') unseen.set(false)
+  }
+  return (
+    <View class="w-72 max-w-full gap-3">
+      <Segmented
+        fill
+        testID="seg-signals"
+        accessibilityLabel={tx('会话筛选', 'Conversation filter', '会話の絞り込み', '會話篩選')}
+        value={tab()}
+        onChange={pick}
+        options={[
+          { value: 'open', label: tx('处理中', 'Open', '対応中', '處理中'), dot: unseen() },
+          { value: 'waiting', label: tx('待办', 'To do', 'ToDo', '待辦') },
+          { value: 'closed', label: tx('已关闭', 'Closed', '終了', '已關閉'), flash: closed() },
+        ]}
+      />
+      <View class="flex-row gap-2">
+        <Button size="sm" variant="outline" testID="seg-signals-arrive" onPress={() => unseen.set(tab() !== 'open')}>{tx('来一条', 'New one', '新着', '來一條')}</Button>
+        <Button size="sm" variant="outline" testID="seg-signals-close" onPress={() => closed.update((n) => n + 1)}>{tx('关一条', 'Close one', '終了する', '關一條')}</Button>
+      </View>
     </View>
   )
 }

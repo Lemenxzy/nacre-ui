@@ -159,7 +159,7 @@ ICONS 里所有可用的名字，写在图标下面。敏感、受保护的内�
 
 ```tsx
 import { Text, View } from 'nsh'
-import { ICONS, Icon, TEXT_SIZE } from 'nacre-ui'
+import { ICONS, Icon, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconName } from 'nacre-ui'
 
 export function IconCatalog() {
@@ -170,7 +170,7 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-40 h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle">
+            <View class={`${TOUCH ? 'w-36' : 'w-40'} h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle`}>
               <Icon name={name()} size={18} color="foreground" />
               <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>
@@ -248,7 +248,7 @@ export function IconCatalog() {
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `icon` * | `IconName \| IconRender` | — | 图标名；库里没有的图标给一个函数，它拿到该用的尺寸和颜色 |
-| `tone` | `IconBadgeTone` | `'neutral'` | 颜色只表达状态：中性灰底，或成功、警告、危险的淡底 |
+| `tone` | `IconBadgeTone` | `'neutral'` | 颜色只表达状态：中性灰底，或成功、警告、危险的淡底。`brand` 是主色淡底，给系统自己发的消息 |
 | `size` | `'xs' \| 'md' \| 'lg' \| 'sm'` | `'md'` | 按控件档位命名（component-standard §2）：xs 是 24pt 底座和 14pt 图标，md（默认）/ lg 分别是 32 / 36pt 底座与 16pt 图标。 `'sm'` 是 xs 的旧名（已弃用，改用 xs），仍可用、效果相同 |
 | `round` | `boolean` | — | 圆形底座（来电、系统消息的头像位）；不给是圆角方块 |
 | `accessibilityLabel` | `string` | — | 读屏名。和文字并排时是装饰，不用给；图标单独表达意思时才给 |

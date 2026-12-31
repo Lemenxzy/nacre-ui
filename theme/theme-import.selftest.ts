@@ -4,13 +4,25 @@
 // 不叫 *.test.ts：那是 nsh test 的入口，会被当成应用测试加载。
 
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { spawn, spawnSync } from 'node:child_process'
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpus, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'theme-import.ts')
+const library = join(dirname(script), '..')
+
+type Mode = 'light' | 'dark'
+type Pair = { fg: string; ground: string; layers: [string, number][]; min?: number; mode?: Mode }
+type Colors = Record<Mode, Record<string, string>>
+/** 登记了的全部配对；组件库现在真正用着的颜色；补小主题用的一套纯灰 */
+const PAIRS = JSON.parse(spawnSync(process.execPath, ['--no-warnings', script, '--pairs'], { encoding: 'utf8' }).stdout) as Pair[]
+const colorsOf = (file: string) => (JSON.parse(readFileSync(join(library, file), 'utf8')) as { cssVars: Colors }).cssVars
+const REAL = colorsOf('theme.json')
+const PLAIN = colorsOf('theme/neutral.json')
+const STANDARD = Object.keys(colorsOf('theme/src/olo.source.json').light)
+const namesOf = (pair: Pair) => [pair.fg, pair.ground, ...pair.layers.map(([name]) => name)]
 
 const pair = (light: Record<string, string>, dark: Record<string, string> = light) => ({ light, dark })
 const baseColors = { background: '#ffffff', foreground: '#111111', primary: '#0b6b61', 'primary-foreground': '#ffffff' }
@@ -32,7 +44,20 @@ const menuExtensions = (fill = '#eeeeee', ink = '#111111', indicator = '#525252'
 } })
 const menuSource = () => source({ light: { ...baseColors, popover: '#ffffff' }, dark: { ...darkColors, popover: '#111111' } })
 
-type Case = { name: string; source: unknown; extensions: unknown; skin?: unknown; doc?: string; ok: boolean; output: string }
+type Case = { name: string; source: unknown; extensions: unknown; skin?: unknown; doc?: string; ok: boolean; output: string; /** 不补颜色，看缺了报不报 */ bare?: true }
+
+/** 用例只写它关心的几个颜色，配对里要用到的其余颜色照中性皮肤补上：少一个就算没过 */
+function filled(from: { source: unknown; extensions: unknown }): { source: unknown; extensions: unknown } {
+  const made = structuredClone(from) as { source: { cssVars: Partial<Colors> }; extensions: { tokens?: Record<string, unknown> } }
+  const { light, dark } = made.source.cssVars
+  const tokens = made.extensions.tokens
+  if (!light || !dark || !tokens) return made
+  for (const name of new Set(PAIRS.flatMap(namesOf))) {
+    if (STANDARD.includes(name)) { light[name] ??= PLAIN.light[name]; dark[name] ??= PLAIN.dark[name] }
+    else tokens[name] ??= { note: '自测补上的', light: PLAIN.light[name], dark: PLAIN.dark[name] }
+  }
+  return made
+}
 
 // tokens.md 的最小样例：§1 一张色表（行写法与正式文档相同），§1.8 退役表不参与比对
 const doc = (rows: string, retired = '') =>
@@ -48,15 +73,24 @@ const skin = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+/** 不透明的两个颜色差几倍，不取整。和 theme-import.ts 各写一份，对得上才说明报出来的是原值 */
+function contrast(a: string, b: string): number {
+  const light = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0)
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
 const cases: Case[] = [
   { name: '菜单当前行浅深色对比度达标', source: menuSource(), extensions: menuExtensions(), ok: true, output: '已生成 theme.json' },
   { name: '菜单当前行前景不足 4.5:1 被拒', source: menuSource(), extensions: menuExtensions('#eeeeee', '#bbbbbb'), ok: false, output: 'menu-current-foreground / menu-current' },
   { name: '菜单内环对当前行不足 3:1 被拒', source: menuSource(), extensions: menuExtensions('#dddddd', '#111111', '#999999'), ok: false, output: 'menu-indicator / menu-current' },
   { name: '菜单当前行不能只测静态玻璃面', source: menuSource(), extensions: menuExtensions('#eeeeee', '#111111', '#525252', '#ffffff80'), ok: false, output: 'menu-indicator / popover-glass（叠在 #000000 上）' },
   { name: '最小合法主题', source: source(), extensions: extensions(), ok: true, output: '已生成 theme.json' },
+  { name: '配对里的颜色缺了要报，不能跳过', source: source(), extensions: extensions(), bare: true, ok: false, output: '对比度 olo light muted-foreground / background：缺颜色 muted-foreground，值是「没有」' },
+  { name: '叠色配对里缺一层也要报', source: source(), extensions: extensions(), bare: true, ok: false, output: '（选中行里的浅底标签）：缺颜色 row-selected，值是「没有」' },
   {
     name: 'oklch / hsl / 带 alpha 都接受',
-    source: { cssVars: { theme: {}, ...pair({ ...baseColors, border: 'oklch(0.922 0 0 / 50%)', ring: 'hsl(262 83% 58%)', input: 'rgba(0,0,0,0.1)' }, { ...darkColors, border: 'oklch(1 0 0 / 10%)', ring: 'hsl(262, 83%, 58%)', input: 'rgb(255 255 255 / 0.1)' }) } },
+    source: { cssVars: { theme: {}, ...pair({ ...baseColors, border: 'oklch(0.922 0 0 / 50%)', ring: 'hsl(262 83% 58%)', input: 'rgba(0,0,0,0.1)' }, { ...darkColors, border: 'oklch(1 0 0 / 10%)', ring: 'hsl(262, 83%, 78%)', input: 'rgb(255 255 255 / 0.1)' }) } },
     extensions: extensions(),
     ok: true,
     output: '已生成',
@@ -78,7 +112,7 @@ const cases: Case[] = [
   // 纸面：页面与卡片底往品牌色混一点、容器线淡一档
   { name: '纸面：底往品牌混、线淡一档', source: source({ light: { ...baseColors, border: '#e5e5e5' }, dark: { ...darkColors, border: 'rgba(255,255,255,0.10)' } }), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.015 }, border: { fade: 0.7, over: 'background' } } as never) } }), ok: true, output: '已生成 theme.json' },
   { name: '纸面：混太多被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.5 } } as never) } }), ok: false, output: 'mix 应在 0–0.2 之间' },
-  { name: '纸面：不存在的 token 被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ card: { mix: 0.015 } } as never) } }), ok: false, output: '主题里没有 card' },
+  { name: '纸面：不存在的 token 被拒', source: source(), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ nope: { mix: 0.015 } } as never) } }), ok: false, output: '主题里没有 nope' },
   { name: '纸面：半透明底不能混', source: source({ light: { ...baseColors, background: 'rgba(255,255,255,0.5)' } }), extensions: extensions({ paper: { note: '纸面', toward: 'brand', ...pair({ background: { mix: 0.015 } } as never) } }), ok: false, output: '是半透明色，不能混' },
   { name: '纸面：缺 note', source: source(), extensions: extensions({ paper: { note: '', toward: 'brand', ...pair({ background: { mix: 0.015 } } as never) } }), ok: false, output: 'paper: 缺少 note' },
   {
@@ -89,7 +123,7 @@ const cases: Case[] = [
     output: '循环引用',
   },
   { name: '扩展引用不存在的 token', source: source(), extensions: extensions({ tokens: { a: { note: 'a', light: { from: 'nope' }, dark: '#000000' } } }), ok: false, output: '引用的 token nope 不存在' },
-  { name: '对比度不足', source: source({ light: { ...baseColors, foreground: '#cccccc' } }), extensions: extensions(), ok: false, output: '对比度 olo light foreground / background' },
+  { name: '对比度不足', source: source({ light: { ...baseColors, foreground: '#cccccc' } }), extensions: extensions(), ok: false, output: `对比度 olo light foreground / background = ${contrast('#cccccc', '#ffffff')}，低于 4.5` },
   {
     name: '危险实心钮白字对比度不足',
     source: source(),
@@ -169,7 +203,7 @@ const cases: Case[] = [
   { name: 'scope full 的皮肤可改灰阶与状态色（ADR 0048）', source: source(), extensions: extensions(), skin: skin({ scope: 'full', cssVars: pair({ brand: '#4b2bb8', foreground: '#111111' }, { brand: '#c9c2ff', foreground: '#f5f5f5' }) }), ok: true, output: 'violet.json' },
   { name: 'scope full 也不能借原型链上的名字混进新 token', source: source(), extensions: extensions(), skin: skin({ scope: 'full', cssVars: pair({ brand: '#4b2bb8', constructor: '#123456' }, { brand: '#c9c2ff', constructor: '#123456' }) }), ok: false, output: '默认主题里没有这个 token' },
   { name: 'scope 只能是 brand 或 full', source: source(), extensions: extensions(), skin: skin({ scope: 'all' }), ok: false, output: 'scope 只能是 brand 或 full' },
-  { name: '皮肤可改主色 primary（品牌层，ADR 0014）', source: source(), extensions: extensions(), skin: skin({ cssVars: pair({ brand: '#4b2bb8', primary: '#0b6b61' }, { brand: '#c9c2ff', primary: '#5ed9cc' }) }), ok: true, output: 'violet.json' },
+  { name: '皮肤可改主色 primary（品牌层，ADR 0014）', source: source(), extensions: extensions(), skin: skin({ cssVars: pair({ brand: '#4b2bb8', primary: '#0b6b61', 'primary-hover': '#095c53', 'primary-pressed': '#084d46' }, { brand: '#c9c2ff', primary: '#5ed9cc', 'primary-hover': '#76e0d5', 'primary-pressed': '#8ee6dd' }) }), ok: true, output: 'violet.json' },
   { name: '皮肤换了本色没给按下那一档被拒', source: source(), extensions: extensions({ tokens: { ...BRAND, 'brand-pressed': { note: '按下', light: '#08544c', dark: '#7fe3d8' } } }), skin: skin(), ok: false, output: 'light 改了 brand，没给 brand-pressed' },
   { name: '按下那一档引用别的 token 时皮肤不用给', source: source(), extensions: extensions({ tokens: { ...BRAND, 'brand-pressed': { note: '按下', light: { from: 'brand-text' }, dark: { from: 'brand-text' } } } }), skin: skin(), ok: true, output: 'violet.json' },
   { name: '皮肤带脚本字段被拒', source: source(), extensions: extensions(), skin: skin({ script: 'alert(1)' }), ok: false, output: '不认识的字段 script' },
@@ -184,19 +218,33 @@ const cases: Case[] = [
   { name: 'tokens.md 退役表不比对', source: source(), extensions: extensions(), doc: doc(DOC_OK, '| `panel` | `#123456` |'), ok: true, output: '2 个 token 一致' },
   { name: 'tokens.md 读不到颜色', source: source(), extensions: extensions(), doc: doc('| `background` | = 白 | = 黑 | x |'), ok: false, output: '没读到任何颜色值' },
   { name: '无彩皮肤的灰色带了颜色', source: source({ light: { ...baseColors, muted: '#f4f4f4' }, dark: { ...darkColors, muted: '#262626' } }), extensions: extensions(), skin: skin({ achromatic: true, scope: 'full', cssVars: pair({ muted: '#eef0f6', 'primary-foreground': '#ffffff' }, { muted: '#262626', 'primary-foreground': '#0a0a0a' }) }), ok: false, output: '彩度 violet light muted' },
-  { name: '无彩皮肤的灰色是纯灰', source: source({ light: { ...baseColors, muted: '#f4f4f4' }, dark: { ...darkColors, muted: '#262626' } }), extensions: extensions(), skin: skin({ achromatic: true, scope: 'full', cssVars: pair({ brand: '#4b2bb8', muted: '#f4f4f4', 'primary-foreground': '#ffffff' }, { brand: '#c9c2ff', muted: '#262626', 'primary-foreground': '#0a0a0a' }) }), ok: true, output: 'violet.json' },
+  { name: '无彩皮肤的灰色是纯灰', source: source({ light: { ...baseColors, muted: '#f4f4f4' }, dark: { ...darkColors, muted: '#262626' } }), extensions: extensions(), skin: skin({ achromatic: true, scope: 'full', cssVars: pair({ brand: '#4b2bb8', 'chart-brand': '#525252', muted: '#f4f4f4', 'primary-foreground': '#ffffff' }, { brand: '#c9c2ff', 'chart-brand': '#a3a3a3', muted: '#262626', 'primary-foreground': '#0a0a0a' }) }), ok: true, output: 'violet.json' },
   { name: '皮肤对比度不足', source: source(), extensions: extensions(), skin: skin({ cssVars: pair({ brand: '#4b2bb8', 'brand-text': '#eeeeee' }, { brand: '#c9c2ff', 'brand-text': '#c9c2ff' }) }), ok: false, output: '对比度 violet light brand-text / background' },
   { name: '皮肤焦点环对比度不足（非文字 3:1）', source: source({ light: { ...baseColors, ring: '#0b6b61' }, dark: { ...darkColors, ring: '#5ed9cc' } }), extensions: extensions(), skin: skin({ cssVars: pair({ ring: '#e6e6e6' }, { ring: '#5ed9cc' }) }), ok: false, output: '对比度 violet light ring / background' },
   { name: '分段键盘内环对选中面要达到 3:1', source: source({ light: { ...baseColors, ring: '#0b6b61' }, dark: { ...darkColors, ring: '#5ed9cc' } }), extensions: extensions({ tokens: { ...BRAND, 'selection-raised': { note: '当前段', light: '#0b6b61', dark: '#333333' } } }), ok: false, output: 'light ring / selection-raised' },
 ]
 
+const run = (args: string[]) => new Promise<{ status: number | null; output: string }>((done) => {
+  const child = spawn(process.execPath, args)
+  let output = ''
+  // 按字收，不按字节：输出长了会分几段来，一个汉字可能正好切在两段中间
+  for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (chunk) => (output += chunk))
+  child.on('close', (status) => done({ status, output }))
+})
+/** 每条用例一个目录，互不相干，几条一起跑 */
+async function each<T>(items: T[], work: (item: T) => Promise<void>): Promise<void> {
+  const queue = [...items]
+  await Promise.all(Array.from({ length: Math.max(2, Math.floor(cpus().length / 2)) }, async () => { for (let item = queue.shift(); item !== undefined; item = queue.shift()) await work(item) }))
+}
+
 let failed = 0
-for (const testCase of cases) {
+async function testCaseOf(testCase: Case): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), 'theme-import-'))
   try {
     mkdirSync(join(dir, 'theme/src'), { recursive: true })
-    writeFileSync(join(dir, 'theme/src/olo.source.json'), JSON.stringify(testCase.source))
-    writeFileSync(join(dir, 'theme/extensions.json'), JSON.stringify(testCase.extensions))
+    const files = testCase.bare ? testCase : filled(testCase)
+    writeFileSync(join(dir, 'theme/src/olo.source.json'), JSON.stringify(files.source))
+    writeFileSync(join(dir, 'theme/extensions.json'), JSON.stringify(files.extensions))
     if (testCase.skin) writeFileSync(join(dir, 'theme/src/violet.skin.json'), JSON.stringify(testCase.skin))
     writeFileSync(join(dir, 'tailwind.json'), '{}')
     mkdirSync(join(dir, 'example'))
@@ -207,23 +255,22 @@ for (const testCase of cases) {
       writeFileSync(doc, testCase.doc)
       args.push('--tokens-doc', doc)
     }
-    const run = spawnSync(process.execPath, args, { encoding: 'utf8' })
-    const output = `${run.stdout}${run.stderr}`
-    const ok = run.status === 0
+    const { status, output } = await run(args)
+    const ok = status === 0
     let pass = ok === testCase.ok && output.includes(testCase.output)
     if (pass && ok) {
       // 成功的用例再跑一次 --check，生成结果必须稳定
-      const check = spawnSync(process.execPath, [...args, '--check'], { encoding: 'utf8' })
+      const check = await run([...args, '--check'])
       const theme = JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8'))
       pass = check.status === 0 && theme.cssVars.theme['font-sans'] === 'system-ui'
       if (pass && testCase.skin) {
         // 预览写进 theme.json 后 --check 必须失败，再跑一次生成又能恢复
         const violet = JSON.parse(readFileSync(join(dir, 'theme/violet.json'), 'utf8'))
-        const previewRun = spawnSync(process.execPath, [...args, '--preview', 'violet'], { encoding: 'utf8' })
+        const previewRun = await run([...args, '--preview', 'violet'])
         const previewed = JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8'))
-        const guarded = spawnSync(process.execPath, [...args, '--check'], { encoding: 'utf8' }).status === 1
-        spawnSync(process.execPath, args, { encoding: 'utf8' })
-        const restored = spawnSync(process.execPath, [...args, '--check'], { encoding: 'utf8' }).status === 0
+        const guarded = (await run([...args, '--check'])).status === 1
+        await run(args)
+        const restored = (await run([...args, '--check'])).status === 0
         pass =
           previewRun.status === 0 &&
           previewed.cssVars.light.brand === '#4b2bb8' &&
@@ -235,11 +282,60 @@ for (const testCase of cases) {
     }
     if (!pass) {
       failed += 1
-      console.error(`✗ ${testCase.name}\n  期望 ${testCase.ok ? '成功' : '失败'}且输出含「${testCase.output}」，实际退出码 ${run.status}：\n${output.replace(/^/gm, '    ')}`)
+      console.error(`✗ ${testCase.name}\n  期望 ${testCase.ok ? '成功' : '失败'}且输出含「${testCase.output}」，实际退出码 ${status}：\n${output.replace(/^/gm, '    ')}`)
     } else console.log(`✓ ${testCase.name}`)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+/**
+ * 登记的每一对都要抓得到（docs/component-standard.md 12.4）：拿组件库现在用着的颜色，只把前景改成它压着的那块底，这一对必须报；不改就全过。
+ * 几个前景放在一次里改，只认底和叠的几层都没动的那些对：对它们来说，仍然只有前景这 1 个值变了
+ */
+async function testEveryPair(): Promise<number> {
+  const attempt = async (mode: Mode, changes: Map<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'theme-pairs-'))
+    try {
+      cpSync(join(library, 'theme'), join(dir, 'theme'), { recursive: true, filter: (path) => !path.endsWith('.skin.json') })
+      cpSync(join(library, 'tailwind.json'), join(dir, 'tailwind.json'))
+      mkdirSync(join(dir, 'example'))
+      writeFileSync(join(dir, 'example/nsh.json'), '{"name":"gallery"}')
+      const [sourceFile, extensionFile] = ['theme/src/olo.source.json', 'theme/extensions.json'].map((file) => join(dir, file))
+      const colors = JSON.parse(readFileSync(sourceFile, 'utf8')) as { cssVars: Colors }
+      const more = JSON.parse(readFileSync(extensionFile, 'utf8')) as { tokens: Record<string, Record<Mode, unknown>> }
+      for (const [name, value] of changes) {
+        if (STANDARD.includes(name)) colors.cssVars[mode][name] = value
+        else more.tokens[name][mode] = value
+      }
+      writeFileSync(sourceFile, JSON.stringify(colors))
+      writeFileSync(extensionFile, JSON.stringify(more))
+      return await run(['--no-warnings', script, '--root', dir])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+  const clean = await attempt('light', new Map())
+  if (clean.status !== 0) { failed += 1; console.error(`✗ 一处没改，现在用着的颜色却没过：\n${clean.output}`) }
+  let proven = 0
+  await Promise.all((['light', 'dark'] as const).map(async (mode) => {
+    const headOf = (pair: Pair) => (pair.layers.length ? `对比度 olo ${mode} ${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（` : `对比度 olo ${mode} ${pair.fg} / ${pair.ground}`)
+    let left = PAIRS.filter((pair) => (pair.mode ?? mode) === mode)
+    while (left.length) {
+      const first: Pair[] = []
+      for (const pair of left) {
+        const [changed, under] = [first.map((other) => other.fg), first.flatMap((other) => namesOf(other).slice(1))]
+        if (!namesOf(pair).some((name) => changed.includes(name)) && !under.includes(pair.fg)) first.push(pair)
+      }
+      const changes = new Map(first.map((pair) => [pair.fg, REAL[mode][pair.ground]]))
+      const lines = (await attempt(mode, changes)).output.split('\n')
+      const caught = left.filter((pair) => changes.has(pair.fg) && !namesOf(pair).slice(1).some((name) => changes.has(name)) && lines.some((line) => line.includes(headOf(pair)) && / = [\d.]+，低于 /.test(line)))
+      for (const pair of first.filter((one) => !caught.includes(one))) { failed += 1; console.error(`✗ 改坏了没报：${headOf(pair)}`) }
+      proven += caught.length
+      left = left.filter((pair) => !caught.includes(pair) && !first.includes(pair))
+    }
+  }))
+  return proven
 }
 function testAppTheme(): void {
   const dir = mkdtempSync(join(tmpdir(), 'theme-consumer-'))
@@ -248,7 +344,7 @@ function testAppTheme(): void {
   const write = (file: string, data: unknown) => writeFileSync(file, JSON.stringify(data))
   const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
   const run = (expected: number, ...args: string[]) => {
-    const result = spawnSync(process.execPath, [script, '--root', pkg, '--app', app, ...args], { encoding: 'utf8' })
+    const result = spawnSync(process.execPath, ['--no-warnings', script, '--root', pkg, '--app', app, ...args], { encoding: 'utf8' })
     assert.equal(result.status, expected, result.stderr)
     return result.stderr
   }
@@ -261,11 +357,12 @@ function testAppTheme(): void {
     write(join(pkg, 'example/nsh.json'), { name: 'gallery' })
     write(join(pkg, 'nsh.json'), { name: 'nacre-ui', version: '0.1.0' })
     write(join(app, 'nsh.json'), { name: 'workbench', build: 7 })
-    write(join(pkg, 'theme/src/olo.source.json'), source())
-    write(join(pkg, 'theme/src/violet.skin.json'), skin())
-    write(join(pkg, 'theme/extensions.json'), extensions({ tokens: {
+    const base = filled({ source: source(), extensions: extensions({ tokens: {
       ...BRAND, badge: { note: '随品牌换色', light: { from: 'brand' }, dark: { from: 'brand' } },
-    } }))
+    } }) })
+    write(join(pkg, 'theme/src/olo.source.json'), base.source)
+    write(join(pkg, 'theme/src/violet.skin.json'), skin())
+    write(join(pkg, 'theme/extensions.json'), base.extensions)
     const palette = {
       tokens: { brand: { light: '#123456', dark: '#abcdef' }, wash: { light: '#eeeeee', dark: '#111111' } },
       skins: { violet: { brand: { light: '#663399', dark: '#ddccff' } } },
@@ -357,6 +454,15 @@ function testAppTheme(): void {
     assert.ok(run(1).includes('引用的 token nope 不存在'))
     write(join(app, 'themes/app.json'), { tokens: { ...palette.tokens, a: { light: { from: 'b' }, dark: '#000000' }, b: { light: { from: 'a' }, dark: '#000000' } } })
     assert.ok(run(1).includes('循环引用'))
+    // 只有应用才有的颜色在应用自己的表里查；表里的颜色缺了要报，不能跳过
+    const rail = { fg: 'foreground', ground: 'rail', layers: [], where: '图标栏' }
+    const railed = (light: string) => ({ ...palette, tokens: { ...palette.tokens, rail: { light, dark: '#111111' } }, contrast: [rail] })
+    write(join(app, 'themes/app.json'), railed('#ffffff'))
+    run(0)
+    write(join(app, 'themes/app.json'), railed('#222222'))
+    assert.ok(run(1).includes(`对比度 app/olo light foreground /  叠在 rail（图标栏） = ${contrast('#111111', '#222222')}，低于 4.5`))
+    write(join(app, 'themes/app.json'), { ...palette, contrast: [rail] })
+    assert.ok(run(1).includes('对比度 app/violet dark foreground /  叠在 rail（图标栏）：缺颜色 rail，值是「没有」'))
     write(join(app, 'themes/app.json'), palette)
     run(0)
     console.log('✓ 应用扩展、派生色、皮肤优先级、预览隔离与 Tailwind 同步')
@@ -365,9 +471,11 @@ function testAppTheme(): void {
   }
 }
 
+const [, broken] = await Promise.all([each(cases, testCaseOf), testEveryPair()])
 if (failed > 0) {
-  console.error(`${failed} / ${cases.length} 个用例失败`)
+  console.error(`${failed} 处失败（${cases.length} 个用例，逐对改坏 ${broken} 次）`)
   process.exit(1)
 }
+console.log(`✓ 登记的 ${PAIRS.length} 对，浅色、深色各改坏 1 次，${broken} 次都报了；不改就全过`)
 testAppTheme()
 console.log(`${cases.length + 1} 个用例全部通过`)

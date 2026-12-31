@@ -14,7 +14,7 @@ import { Popover, ConfirmPopover, HoverPreview, FloatingLayer } from 'nacre-ui'
 
 ## 用法
 
-受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。触发器是可按的 Card 时，还要把 press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。
+受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，读屏才念得出「已展开」；也可以直接写成元素。两种写法关闭后焦点都回到触发器，不用另外接。触发器是可按的 Card 时，把 ref 交给它的 viewRef、press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -238,7 +238,7 @@ export function ConfirmPopoverDelete() {
   const deleted = signal(0)
   return (
     <View class="flex-row items-center gap-3">
-      <Text class={`${TEXT_SIZE.body} text-foreground`}>您好，开户审核一般 1 个工作日内完成。</Text>
+      <Text class={`shrink min-w-0 ${TEXT_SIZE.body} text-foreground`}>您好，开户审核一般 1 个工作日内完成。</Text>
       <ConfirmPopover
         testID="demo-confirm-delete"
         title="确定要删除这条快捷语吗？"
@@ -544,7 +544,8 @@ export function PopoverFocusInside() {
 
 - 触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。
 - card 面读作对话框，名字取 accessibilityLabel，不给时用触发器的名字；触发器的名字说不清里面是什么时（「更多」）自己写一句。
-- 关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。
+- 关闭后焦点回到触发器（returnFocus，默认开）。点外面关闭的，点的是输入框就归它，点的是空白处照样回触发器；触发器已经滚出画面就不回，页面停在原处。分得出这两种，窗口的根要包一层 <OverlayScope main>；没包的，点空白处关闭以后焦点不一定回得去。
+- macOS 上点页面里直接用的 nsh Input 来关闭浮层，要再点它一下才打得进字，等 NSH 升级后就好。页面上的输入框用 TextField、SearchField 没有这个问题。
 - FloatingLayer 打开时不动焦点。按 Tab 走进去以后收起，焦点回到锚点的那个视图；锚点是选区、或者停靠在窗口边缘时，用 returnFocus 说回到哪里。
 
 ## 该用 / 不该用
@@ -554,7 +555,7 @@ export function PopoverFocusInside() {
 - 一列可选的行用 surface="menu"，表单、日历、面板用 card
 - 带标题栏或自带内缩的内容加 flush
 - 手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）
-- 触发器写成函数，把 ref 交给 viewRef
+- 触发器写成函数，把 open() 交给 expanded
 - 内容比浮层高时放定高的 ScrollArea
 
 **不该用**
@@ -574,7 +575,7 @@ export function PopoverFocusInside() {
 |---|---|---|---|
 | `open` * | `boolean` | — | 开着吗（受控）：在 `onOpenChange` 里改它 |
 | `onOpenChange` * | `(open: boolean, reason: OpenChangeReason) => void` | — | 要开 / 要关，带原因（nsh/base 的 `OpenChangeReason`）：`triggerPress` 点触发器、`pressOutside` 点外面、`cancel` Esc 或用 Tab 走出浮层。 内容里自己关（选完、点「取消」）直接把 `open` 设成 false，不经这里 |
-| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次 |
+| `trigger` * | `JSX.Element \| ((state: PopoverTriggerState) => JSX.Element)` | — | 触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `press` 只给可按的 `Card` 的 `onPress`。只调用一次。关闭后焦点回到触发器自己，两种写法都一样；要回到它里面的某一块（可按的 `Card`、一行里的某颗按钮），或者最外层是条件渲染时， 把 `ref` 交给那一块的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有） |
 | `placement` | `PopoverPlacement` | `'bottom'` | 落在触发器哪一侧，默认下；放不下时换到对面 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 沿那一侧怎么对齐，默认 start |
 | `offset` | `number` | `4` | 与触发器的间距，默认 4 |
@@ -584,13 +585,13 @@ export function PopoverFocusInside() {
 | `solid` | `boolean` | — | 只管手机：手机上的浮层是玻璃，大块内容（日历）浮在密集文字上时给 true 换成不透明面，免得底下的字透成重影。桌面的浮层本来就不透明 |
 | `obscured` | `boolean` | — | 子菜单接管显示时暂时隐藏整张面，保留挂载与定位（避免半透明面叠影） |
 | `width` | `number` | — | 面的宽度（pt）；不给时随内容 |
-| `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef` |
-| `dismissible` | `boolean` | — | 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange |
+| `returnFocus` | `boolean` | `true` | 关闭后焦点回到触发器，默认 true。点外面关的，点的是输入框就归它，点的是空白处照样回（窗口的根要有 `OverlayScope` 才分得出）；触发器已经滚出画面就不回，免得页面跟着滚回去。 关闭时焦点早就在外面别处的，留在那里。关闭的同时把焦点送去了别处的，不会抢回来； 接了 `ref` 的分不出这一种，照样回到触发器，要送去别处时给 false |
+| `dismissible` | `boolean` | — | 默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange。里面的 `ConfirmPopover` 在等接口、`FormPane` 在保存时不用给，自动这样 |
 | `onPosition` | `(position: PopoverPosition) => void` | — | 每次定位后回调（打开、窗口缩放）：内容按 `available.height` 限高、超出内部滚动时用 |
-| `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时焦点进第一个输入框，没有输入框就停在浮层上，下一次 Tab 到第一项 |
+| `onOpen` | `() => void` | — | 打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时，菜单、日期范围、树形选项由它们自己挑；`card` 面里别的内容进第一个输入框（手机上不进，免得顶起键盘），没有输入框就停在浮层上，下一次 Tab 到第一项 |
 | `testID` | `string` | — | 面的 testID |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼（「转接给…」「自定义时间」）；不给时用触发器的名字 |
-| `children` | `JSX.Element` | — | 内容，每次打开时创建 |
+| `children` | `JSX.Element` | — | 内容，每次打开时创建，收起到一半又打开的也重新创建 |
 
 \* 必填
 
@@ -640,7 +641,7 @@ export function PopoverFocusInside() {
 | `leave` * | `Leave` | — | 外层 `Presence` 给的退场句柄：播完退场才卸载 |
 | `onCancel` | `() => void` | — | 按了 Esc。只在传入时监听；来电卡不接管 Esc 或点外事件 |
 | `onPressOutside` | `(event: { pagePosition: Point }) => void` | — | 点了浮层外面。只在传入时监听 |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()` |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的，点的是输入框，焦点归它；点的是空白处才交还（窗口的根要有 `OverlayScope` 才分得出）；要交还的视图已经滚出画面就不还，免得页面跟着滚回去。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()` |
 | `accessibilityLabel` | `string` | — | 读屏对浮层的称呼 |
 | `class` | `string` | — | 布局类（内边距、宽度） |
 | `testID` | `string` | — | 测试用的标识 |

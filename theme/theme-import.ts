@@ -3,6 +3,7 @@
 // 从包根运行 node theme/theme-import.ts；--check 只比对，--preview whale 临时预览。
 // --app <目录> 同时为使用方合并 themes/app.json 并同步其 nsh.json。
 // --tokens-doc <文件> 对照使用方的设计数值表；--root <目录> 可指定包根（自测）。
+// --pairs 只列出登记了哪些颜色配对，自测照着它逐对弄坏。
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -169,11 +170,6 @@ const STACKED_PAIRS: StackedPair[] = [
   { fg: 'brand-text-selected', ground: 'background', layers: [['row-selected', 1]], where: '贴边选中行里的搜索命中' },
   // 提示条和 IconBadge 的成功、说明图标：旁边是中性色的字，图标在自己语气的 10% 淡底上（StatusIcon.tsx）
   ...['success', 'info'].flatMap((tone) => ['background', 'card', 'popover', 'bubble-other'].map((ground): StackedPair => ({ fg: `${tone}-strong`, ground, layers: [[tone, 0.1]], where: '淡底上的状态图标', min: NON_TEXT }))),
-  // 图标栏的两种底只在应用主题里有，组件库自己的主题跳过
-  ...['ground-solid', 'rail-solid'].flatMap((ground): StackedPair[] => [
-    { fg: 'muted-foreground', ground, layers: [], where: '图标栏的图标' },
-    { fg: 'selection-indicator', ground, layers: [['chrome-press', 1]], where: '图标栏的当前项', min: NON_TEXT },
-  ]),
 ]
 
 /**
@@ -540,33 +536,37 @@ function applyExtensions(base: Theme['cssVars'], ext: Extensions, overrides?: Ov
 /**
  * label 是报错里的主题名。own 是这个主题自己登记的豁免，没用上就要删；
  * inherited 是皮肤从基础主题继承来的豁免，皮肤没碰到那组配色时用得上，用不上不报。
+ * more 是应用自己登记的配对。配对里的颜色少一个就是没过：没法算，不能当过（docs/component-standard.md 12.4）。
  */
-function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inherited: Waiver[] = []): void {
+function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inherited: Waiver[] = [], more: StackedPair[] = []): void {
   const waivers = [...own, ...inherited]
   const used = new Set<Waiver>()
+  const lacks = (mode: Mode, names: string[], pair: string) => {
+    const gone = [...new Set(names)].filter((name) => !Object.hasOwn(vars[mode], name))
+    for (const name of gone) fail(`对比度 ${label} ${mode} ${pair}：缺颜色 ${name}，值是「没有」`)
+    return gone.length > 0
+  }
   for (const mode of MODES) {
     const tokens = vars[mode]
     const pairs: Array<[string, string, number]> = [...CONTRAST_PAIRS.filter(([, , only]) => !only || only === mode).map(([fg, bg]) => [fg, bg, AA] as [string, string, number]), ...NON_TEXT_PAIRS.map(([fg, bg]) => [fg, bg, NON_TEXT] as [string, string, number])]
     const glass: Array<[string, string, number, string]> = GLASS_PAIRS.map(([fg, bg]) => [fg, bg, NON_TEXT, GLASS_WORST[mode]])
     for (const [fg, bg, min, ground] of [...pairs.map(([fg, bg, min]) => [fg, bg, min, undefined] as [string, string, number, string | undefined]), ...glass]) {
-      if (!(fg in tokens) || !(bg in tokens) || !('background' in tokens)) continue
+      if (lacks(mode, [fg, bg, 'background'], `${fg} / ${bg}`)) continue
       const ratio = contrast(tokens[fg], tokens[bg], ground ?? tokens.background)
       if (ratio >= min) continue
       const waiver = waivers.find((w) => w.fg === fg && w.bg === bg && w.mode === mode)
-      // 截断而不四舍五入，2.587 显示 2.58，和豁免下限的比较口径一致
-      const shown = (Math.floor(ratio * 100) / 100).toFixed(2)
       if (waiver) used.add(waiver)
       const where = ground === undefined ? '' : `（叠在 ${ground} 上）`
-      if (!waiver) fail(`对比度 ${label} ${mode} ${fg} / ${bg}${where} = ${shown}，低于 ${min}`)
-      else if (ratio < waiver.min) fail(`对比度 ${label} ${mode} ${fg} / ${bg} = ${shown}，低于豁免下限 ${waiver.min}（${waiver.reason}）`)
-      else notices.add(`对比度豁免 ${label} ${mode} ${fg} / ${bg} = ${shown}：${waiver.reason}`)
+      if (!waiver) fail(`对比度 ${label} ${mode} ${fg} / ${bg}${where} = ${ratio}，低于 ${min}`)
+      else if (ratio < waiver.min) fail(`对比度 ${label} ${mode} ${fg} / ${bg} = ${ratio}，低于豁免下限 ${waiver.min}（${waiver.reason}）`)
+      else notices.add(`对比度豁免 ${label} ${mode} ${fg} / ${bg} = ${ratio}：${waiver.reason}`)
     }
   }
   for (const mode of MODES) {
     const tokens = vars[mode]
-    for (const pair of STACKED_PAIRS) {
-      const names = [pair.fg, pair.ground, ...pair.layers.map(([name]) => name)]
-      if (!names.every((name) => Object.hasOwn(tokens, name))) continue
+    for (const pair of [...STACKED_PAIRS, ...more]) {
+      const stack = `${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（${pair.where}）`
+      if (lacks(mode, [pair.fg, pair.ground, ...pair.layers.map(([name]) => name)], stack)) continue
       let ground = parseColor(tokens[pair.ground])
       for (const [name, alpha] of pair.layers) {
         const layer = parseColor(tokens[name])
@@ -576,7 +576,7 @@ function checkContrast(label: string, vars: Theme['cssVars'], own: Waiver[], inh
       const [hi, lo] = [luminance(ink), luminance(ground)].sort((x, y) => y - x)
       const ratio = (hi + 0.05) / (lo + 0.05)
       const min = pair.min ?? AA
-      if (ratio < min) fail(`对比度 ${label} ${mode} ${pair.fg} / ${pair.layers.map(([name, alpha]) => `${name}@${alpha}`).join('+')} 叠在 ${pair.ground}（${pair.where}） = ${(Math.floor(ratio * 100) / 100).toFixed(2)}，低于 ${min}`)
+      if (ratio < min) fail(`对比度 ${label} ${mode} ${stack} = ${ratio}，低于 ${min}`)
     }
   }
   for (const waiver of own) {
@@ -730,7 +730,8 @@ function checkTokensDoc(vars: Theme['cssVars'], file: string): void {
 // 应用扩展给每个颜色一对浅深值。先叠皮肤，再叠应用默认与该皮肤的覆写，
 // 最后解析共用色源里的 from，让派生色跟随应用覆写后的品牌色。
 type Palette = Record<string, Record<Mode, string | { from: string }>>
-type AppTheme = { tokens?: Palette; skins?: Record<string, Palette>; tailwind?: Record<string, unknown> }
+/** contrast：只有应用才有的颜色和谁挨着，写法同 STACKED_PAIRS。组件库的主题里没有这些颜色，只在应用的主题里查 */
+type AppTheme = { tokens?: Palette; skins?: Record<string, Palette>; tailwind?: Record<string, unknown>; contrast?: StackedPair[] }
 
 function appColors(palette: Palette | undefined, label: string): Overrides {
   const values: Overrides = { light: {}, dark: {} }
@@ -776,6 +777,12 @@ function resolveAppRefs(overrides: Overrides, base: Theme['cssVars'], label: str
     }
   }
   return out
+}
+
+if (process.argv.includes('--pairs')) {
+  const flat = (rows: Array<[string, string, Mode?]>, min: number) => rows.map(([fg, ground, mode]) => ({ fg, ground, layers: [], min, mode }))
+  console.log(JSON.stringify([...flat(CONTRAST_PAIRS, AA), ...flat(NON_TEXT_PAIRS, NON_TEXT), ...flat(GLASS_PAIRS, NON_TEXT), ...STACKED_PAIRS]))
+  process.exit(0)
 }
 
 const appArg = option('--app')
@@ -839,7 +846,7 @@ function checkAchromatic(label: string, base: Theme['cssVars'], vars: Theme['css
       const baseValue = base[mode][key]
       if (baseValue === undefined || IDENTITY_TOKEN.test(key) || chroma(baseValue) >= GRAY_CHROMA) continue
       const c = chroma(value)
-      if (c > ACHROMATIC_MAX) fail(`彩度 ${label} ${mode} ${key} = ${value}（OKLCH 彩度 ${c.toFixed(3)}），无彩皮肤的灰色不能超过 ${ACHROMATIC_MAX}`)
+      if (c > ACHROMATIC_MAX) fail(`彩度 ${label} ${mode} ${key} = ${value}（OKLCH 彩度 ${c}），无彩皮肤的灰色不能超过 ${ACHROMATIC_MAX}`)
     }
   }
 }
@@ -850,7 +857,7 @@ function addThemeFile(file: string, data: Theme & Record<string, unknown>): void
 
 function addThemes(dir: string, skinDir: string, defaults?: Overrides): void {
   const base = defaults ? applyExtensions(source, extensions, resolveAppRefs(defaults, vars, 'themes/app.json tokens')) : vars
-  if (defaults) checkContrast('app/olo', base, baseWaivers)
+  if (defaults) checkContrast('app/olo', base, baseWaivers, [], app?.contrast)
   if (doc && dir === (appDir ?? root)) checkTokensDoc(base, resolve(doc))
   let selected = base
   for (const skin of skins) {
@@ -860,7 +867,7 @@ function addThemes(dir: string, skinDir: string, defaults?: Overrides): void {
       light: { ...skin.overrides.light, ...defaults?.light, ...appSkin?.light },
       dark: { ...skin.overrides.dark, ...defaults?.dark, ...appSkin?.dark },
     }, vars, `themes/app.json skins.${name}`))
-    checkContrast(defaults ? `app/${name}` : name, merged, skin.data.contrastWaivers ?? [], baseWaivers)
+    checkContrast(defaults ? `app/${name}` : name, merged, skin.data.contrastWaivers ?? [], baseWaivers, defaults ? app?.contrast : [])
     if (skin.data.achromatic === true) checkAchromatic(defaults ? `app/${name}` : name, base, merged)
     if (name === preview) selected = merged
     addThemeFile(join(dir, skinDir, `${name}.json`), {
@@ -901,6 +908,8 @@ if (preview && !skins.some((skin) => skin.data.name === preview)) fail(`--previe
 for (const notice of notices) console.log(`  ${notice}`)
 if (errors.size) {
   for (const message of errors) console.error(`✗ ${message}`)
+  // 等写完再退：报得多的时候，Linux 上写到一半就退，后面几条看不到
+  await Promise.all([process.stdout, process.stderr].map((stream) => new Promise<void>((done) => stream.write('', () => done()))))
   process.exit(1)
 }
 

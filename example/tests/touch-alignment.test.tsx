@@ -166,10 +166,12 @@ test('14 柱图横轴首末刻度不越出图的左右边', async () => {
   near(last.x + last.width, chart.x + chart.width)
 })
 
-test('15 返回态标题栏先截断返回标签；返回标签是次级色', async () => {
+test('15 返回态标题栏放不下时先把返回换成短写法，标题不截断；返回的字是次级色', async () => {
   const app = await openAlign()
   near(L(app, 'id:ph-title').width, L(app, 'id:ph-ref-title').width)
-  expect(app.spanStyle('id:ph-return >> text:返回上一层的会话详情页面').color).toBe(app.spanStyle('text:muted').color)
+  // text: 按包含找，写全名带省略号也算找到，先确认整段字就是短写法
+  expect(app.texts('id:ph-return')).toEqual(['返回'])
+  expect(app.spanStyle('id:ph-return >> text:返回').color).toBe(app.spanStyle('text:muted').color)
 })
 
 test('16 横排字段：定宽和 flex 标签同色；19 错误文字和控件左缘对齐', async () => {

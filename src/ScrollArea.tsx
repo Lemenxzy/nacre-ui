@@ -1,6 +1,7 @@
 import { Scroll, View, inputModality, signal, untracked } from 'nsh'
 import type { JSX, ScrollEvent, ScrollProps, ScrollRef, StyleProp, ViewStyle } from 'nsh'
 import { useScrollbar } from './scrollbar'
+import { ViewportContext, createViewport } from './viewport'
 
 export type ScrollAreaProps = {
   /** 还能往哪一侧滚，那一侧的边缘淡出 24pt（coss ScrollArea 的 scrollFade）：用在弹层、对话框、定高列表里，提示「下面还有」；整页滚动不用 */
@@ -37,6 +38,8 @@ export type ScrollAreaProps = {
   onLayout?: ScrollProps['onLayout']
   /** 滚动时回调，带当前偏移、内容和视口的尺寸 */
   onScroll?: (e: ScrollEvent) => void
+  /** 跟着滚动位置走的动画值，原生同一帧更新：排序列表接 `createRowReorder` 的 `scrollValue` */
+  scrollValue?: ScrollProps['scrollValue']
   /** 要滚动的内容 */
   children?: JSX.Element
 }
@@ -56,6 +59,7 @@ export function ScrollArea(props: ScrollAreaProps) {
   // focusable 同理：传了就一直用带外框的那种结构，值变了只换能不能停、画不画环
   const framed = 'focusable' in props
   const scrollbar = useScrollbar()
+  const clip = createViewport()
   const viewport = signal(0)
   const content = signal(0)
   const offset = signal(0)
@@ -81,7 +85,10 @@ export function ScrollArea(props: ScrollAreaProps) {
       testID={props.testID}
       horizontal={props.horizontal}
       smoothWheel
-      ref={(node) => props.scrollRef?.(node)}
+      ref={(node) => {
+        clip.view = node
+        props.scrollRef?.(node)
+      }}
       scrollbar={props.scrollbar === false ? false : scrollbar}
       scrollEventThrottle={props.scrollEventThrottle ?? (measureFade || props.onScroll ? 16 : undefined)}
       keyboardShouldPersistTaps={props.keyboardShouldPersistTaps}
@@ -97,6 +104,7 @@ export function ScrollArea(props: ScrollAreaProps) {
         viewport.set(along(e.bounds.size))
         props.onLayout?.(e)
       } : props.onLayout}
+      scrollValue={props.scrollValue}
       onScroll={measureFade ? (e) => {
         offset.set(props.horizontal ? e.offset.x : e.offset.y)
         content.set(along(e.contentSize))
@@ -104,11 +112,13 @@ export function ScrollArea(props: ScrollAreaProps) {
         props.onScroll?.(e)
       } : props.onScroll}
     >
-      <If when={measureFade} else={props.children}>
-        <View class={props.contentClass ?? (props.horizontal ? 'flex-row' : undefined)} onLayout={(e) => content.set(along(e.bounds.size))}>
-          {props.children}
-        </View>
-      </If>
+      <ViewportContext.Provider value={clip}>
+        <If when={measureFade} else={props.children}>
+          <View class={props.contentClass ?? (props.horizontal ? 'flex-row' : undefined)} onLayout={(e) => content.set(along(e.bounds.size))}>
+            {props.children}
+          </View>
+        </If>
+      </ViewportContext.Provider>
     </Scroll>
   )
   return (

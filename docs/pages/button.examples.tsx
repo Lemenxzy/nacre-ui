@@ -1,5 +1,5 @@
-import { Text, View, signal, token } from 'nsh'
-import { AiMark, Avatar, Button, Card, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
+import { Text, View, cleanup, signal, token } from 'nsh'
+import { AiMark, Avatar, Button, Card, CheckRow, Field, Icon, SectionHeader, Tag, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
 import { ChatBubble, chatTextClass } from 'nacre-ui/chat'
 import { StateGrid } from '../StateGrid'
 import { tx } from '../i18n'
@@ -39,6 +39,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">{tx('写小记 00:42', 'Write note 00:42', 'メモを書く 00:42', '寫小記 00:42')}</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">{tx('挂断', 'Hang up', '切断', '掛斷')}</Button>
       <Button tone="destructive" icon="trash">{tx('删除', 'Delete', '削除', '刪除')}</Button>
+      <Button ink="brand" variant="ghost">{tx('编辑', 'Edit', '編集', '編輯')}</Button>
       <Button tone="destructive" variant="ghost">{tx('移除', 'Remove', '取り除く', '移除')}</Button>
     </View>
   )
@@ -70,23 +71,49 @@ export function ButtonWithIcon() {
   )
 }
 
-export function ButtonLoading() {
-  const busy = signal(false)
-  const save = () => {
-    busy.set(true)
-    setTimeout(() => busy.set(false), 1500)
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
   }
+  return { state, save }
+}
+
+export function ButtonLoading() {
+  const { state, save } = mockSave()
   return (
     <View class="flex-row items-center gap-2">
-      <Button variant="primary" loading={busy()} onPress={save}>
+      <Button variant="primary" loading={state() === 'saving'} onPress={() => save()}>
         {tx('保存', 'Save', '保存', '儲存')}
       </Button>
-      <Button variant="outline" loading>
-        {tx('同步中', 'Syncing', '同期中', '同步中')}
+      <Button testID="demo-button-sync" variant="outline" loading>
+        {tx('同步', 'Sync', '同期', '同步')}
       </Button>
-      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
-        {tx('生成中', 'Generating', '生成中', '生成中')}
+      <Button testID="demo-button-generate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        {tx('生成', 'Generate', '生成', '產生')}
       </Button>
+    </View>
+  )
+}
+
+export function ButtonDone() {
+  const { state, save } = mockSave()
+  const fail = signal(false)
+  return (
+    <View class="gap-2 items-start">
+      <CheckRow testID="demo-button-fail" label={tx('模拟保存失败', 'Simulate a failed save')} checked={fail()} disabled={state() === 'saving'} onChange={(v) => fail.set(v)} />
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button testID="demo-button-done" variant="primary" loading={state() === 'saving'} done={state() === 'saved'} onPress={() => save(fail())}>
+          {tx('保存', 'Save')}
+        </Button>
+        <If when={state() === 'failed'}>
+          <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-destructive-text`}>{tx('保存失败，请重试', 'Couldn’t save. Try again.')}</Text>
+        </If>
+      </View>
     </View>
   )
 }
@@ -193,7 +220,7 @@ export function ReplyEditor() {
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title={tx('自动欢迎语', 'Welcome message', 'あいさつメッセージ', '自動歡迎語')}
-        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+        action={<Tag variant="status" tone={changed() ? 'warning' : 'success'}
           label={changed() ? tx('草稿', 'Draft', '下書き', '草稿') : tx('已保存', 'Saved', '保存済み', '已儲存')} />} />
       <Field size="sm" label={tx('客服昵称', 'Agent name', '担当者名', '客服暱稱')}>
         <TextField value={name()} maxLength={20} onChange={name.set} />

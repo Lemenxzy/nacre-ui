@@ -1,4 +1,4 @@
-[data-playing] .catalog, .catalog [hidden] { display: none; }
+.catalog [hidden] { display: none; }
 .nacre-hub.catalog {
   width: 100%;
   max-width: 106rem;
@@ -80,16 +80,6 @@
   margin: 0;
   position: relative;
 }
-.catalog .tile-link { display: block; border-radius: 1rem; }
-.catalog .tile-link:is(:hover, :focus-visible) .tile-stage::after { border-color: color-mix(in srgb, var(--n-brand) 50%, var(--line)); }
-.tile-caption { display: grid; gap: .2rem; padding: .75rem 2.25rem 0 .25rem; }
-.tile-caption strong {
-  font: 600 var(--type-label)/1.36 var(--sl-font);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.tile-caption strong span { display: inline-block; max-width: 100%; font-size: var(--type-control); font-weight: 500; color: var(--n-text-secondary); }
-.tile-caption small { text-wrap: pretty; font: 400 var(--type-control)/1.45 var(--sl-font); color: var(--muted); }
 .catalog .tile-star {
   cursor: pointer;
   position: absolute;
@@ -110,9 +100,6 @@
 .catalog .tile-star svg { display: block; width: .9375rem; height: .9375rem; }
 .catalog .tile-star:hover { color: var(--ink); background: var(--n-fill-subtle); }
 .tile-star[aria-pressed=true] svg { fill: var(--n-warning); color: var(--n-warning); }
-@media (prefers-reduced-motion: no-preference) {
-  .tile-stage::after { transition: border-color .15s ease; }
-}
 .nacre-hub :is(.catalog-empty, .catalog-unstarred) { padding-block: 5rem; text-align: center; color: var(--muted); }
 @media (max-width: 50rem) {
   .catalog-layout { grid-template-columns: 1fr; gap: 1rem; }

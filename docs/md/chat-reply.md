@@ -84,7 +84,7 @@ export function ChatReplyKinds() {
   const recalled = () => '原消息已撤回'
   // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
+    <View class="w-full flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
         quote={<ChatReplyReference side="incoming" author={customer()} preview="图片"
           leading={<View class="w-10 h-10 rounded border border-border bg-muted items-center justify-center"><Icon name="image" size={16} color="muted-foreground" /></View>} />}>
@@ -104,12 +104,14 @@ export function ChatReplyKinds() {
           disabledHint="撤回的消息不能再查看" onPress={() => {}} />}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>方便再发一次吗？</Text>
       </ChatBubble>
-      <ChatBubble side="incoming"
-        quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="香港二线支持组的林嘉怡（今晚值班）"
-          preview="出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。"
-          openHint="跳转到原消息" onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>好的，那我明天再看</Text>
-      </ChatBubble>
+      <View class="max-w-full">
+        <ChatBubble side="incoming"
+          quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="香港二线支持组的林嘉怡（今晚值班）"
+            preview="出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。"
+            openHint="跳转到原消息" onPress={() => {}} />}>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>好的，那我明天再看</Text>
+        </ChatBubble>
+      </View>
     </View>
   )
 }

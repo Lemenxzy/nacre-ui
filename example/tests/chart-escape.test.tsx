@@ -1,9 +1,9 @@
 // covers: ComboChart, DonutChart, Sparkline
 // 图放在对话框、抽屉、气泡里，正读着数时按 Esc：第一下收起读数，第二下才关外面那层。
-// 环形图和迷你线的按键在普通无头里不派发，它们的用例在那里直接返回；真正查到要带 `--target macos`（加不加 `--headless` 都行）或 `--target web`
+// 环形图和迷你线的按键在普通无头里不派发，它们的用例在那里标成跳过；真正查到要带 `--target macos`（加不加 `--headless` 都行）或 `--target web`
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const spoken = (app: App, id: string) => String(app.accessibility(`id:${id}`)?.value ?? '')
 type Place = 'big' | 'side' | 'pop'
@@ -26,9 +26,9 @@ const reported = (app: App) => app.texts().find((t) => t.startsWith('焦点 '))?
 
 for (const [where, place] of PLACES) {
   for (const [name, spot, tail, last] of [['组合图', 'combo', '-combo-plot', /三/], ['环形图', 'ring', '-ring-plot', /第 2 \/ 2 项/], ['迷你线', 'line', '-line', /^三 2$/]] as const)
-    test(`${where}里的${name}：焦点不动连按两次 Esc，第一下收起读数，第二下才关${where}`, async () => {
+    // 组合图无头也收得到按键，另外两种只有真窗口才收得到
+    (spot === 'combo' ? test : windowTest)(`${where}里的${name}：焦点不动连按两次 Esc，第一下收起读数，第二下才关${where}`, async () => {
       const app = await enter(place)
-      if (spot !== 'combo' && !(await realPlatform(app))) return
       const id = place + tail
       const idle = await land(app, spot, id)
       await app.keyboard.press('end')
@@ -84,9 +84,8 @@ for (const [where, place] of PLACES.slice(1))
   })
 
 for (const [keys, sent] of [[[], ''], [['end'], 'y'], [['end', 'home'], 'y、x']] as const)
-  test(`对话框里的环形图由外面指定亮着甲，${keys.length ? `按 ${keys.join('、')} 外面没跟着改` : '没按过方向键'}：按一下 Esc 就关对话框`, async () => {
+  windowTest(`对话框里的环形图由外面指定亮着甲，${keys.length ? `按 ${keys.join('、')} 外面没跟着改` : '没按过方向键'}：按一下 Esc 就关对话框`, async () => {
     const app = await enter('big')
-    if (!(await realPlatform(app))) return
     const fixed = await land(app, 'fixed', 'big-fixed-plot')
     expect(fixed).toContain('第 1 / 2 项')
     for (const key of keys) await app.keyboard.press(key)

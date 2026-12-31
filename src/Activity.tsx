@@ -41,19 +41,90 @@ export interface WindowKeymap {
   bind(bindings: Record<string, KeyHandler>, options?: KeyBindingOptions): () => void
 }
 
+/** 会收起的面（抽屉、悬浮面板、气泡）提供给自己的内容 */
+export type SurfaceScope = {
+  /** 里面绑在窗口上的键跟着这块面走：开始收起就解除，又打开再绑上。返回解除的函数 */
+  follow(bind: () => () => void): () => void
+  /** 它或外面套着它的面正在收起 */
+  leaving(): boolean
+  /** 外面套着它的那块面 */
+  outer: SurfaceScope | undefined
+}
+/** 最近的一块会收起的面；不在任何面里时是 undefined */
+export const SurfaceScopeContext = context<SurfaceScope | undefined>(undefined)
+
+/**
+ * 组件体里调用，会收起的面建一个，`scope` 放进 `SurfaceScopeContext`，开始收起叫 `turn(true)`，又打开叫 `turn(false)`。
+ * 面要等动画放完才卸下，光靠卸下来解除的话，那一小会儿里 ⌘⏎ 触发的还是它的提交，页面自己的收不到。外层的面收起，里面的也跟着解除
+ */
+export function createSurfaceScope(): { scope: SurfaceScope; turn: (leaving: boolean) => void } {
+  const bound = new Set<{ bind: () => () => void; off?: () => void }>()
+  const off = { own: false, outer: false }
+  const leaving = () => off.own || off.outer
+  const apply = () => {
+    for (const one of bound) {
+      if (!leaving()) one.off ??= one.bind()
+      else {
+        one.off?.()
+        one.off = undefined
+      }
+    }
+  }
+  const turn = (who: keyof typeof off, on: boolean) => {
+    off[who] = on
+    apply()
+  }
+  const outer = SurfaceScopeContext()
+  outer?.follow(() => {
+    turn('outer', false)
+    return () => turn('outer', true)
+  })
+  return {
+    scope: {
+      leaving,
+      outer,
+      follow(bind) {
+        const one: { bind: () => () => void; off?: () => void } = { bind }
+        bound.add(one)
+        apply()
+        const drop = () => {
+          one.off?.()
+          one.off = undefined
+          bound.delete(one)
+        }
+        // 组件体、effect 里绑的不自己解除也行：跟着它们走
+        cleanup(drop)
+        return drop
+      },
+    },
+    turn: (on) => turn('own', on),
+  }
+}
+
+/**
+ * 组件体里调用，得到一个绑键用的函数，传进去的是真正去绑的那一步：在会收起的面里，一开始收起就解除，又打开再绑上；不在里面就照常绑。
+ * 面自己绑的（菜单的 Tab、方向键）排在自己的 Provider 外面，查不到自己，把 `surface` 传进来
+ */
+export function useSurfaceBind(surface: SurfaceScope | undefined = SurfaceScopeContext()): (bind: () => () => void) => () => void {
+  return (bind) => (surface ? surface.follow(bind) : bind())
+}
+
 /**
  * 组件体里调用：同 `keymap.bind`，但处理函数只在所在窗口有焦点时执行。
- * 应用根（主窗口）里绑的键在每个窗口都会触发，另开窗口聚焦时按的键不该动主窗口的就用它绑
+ * 应用根（主窗口）里绑的键在每个窗口都会触发，另开窗口聚焦时按的键不该动主窗口的就用它绑。
+ * 在抽屉、悬浮面板、气泡里绑的，面一开始收起就解除，不等动画放完；直接用 `keymap.bind` 绑的要到卸下才解除
  */
 export function useWindowKeymap(): WindowKeymap {
   const focused = WindowFocusContext()
+  const follow = useSurfaceBind()
   const own = (fn: KeyHandler): KeyHandler => (e) => {
     if (untracked(focused)) fn(e)
   }
   return {
     bind(keys: string | Record<string, KeyHandler>, handler?: KeyHandler | KeyBindingOptions, options?: KeyBindingOptions) {
-      if (typeof keys === 'string') return keymap.bind(keys, own(handler as KeyHandler), options)
-      return keymap.bind(Object.fromEntries(Object.entries(keys).map(([k, fn]) => [k, own(fn)])), handler as KeyBindingOptions | undefined)
+      return follow(() => typeof keys === 'string'
+        ? keymap.bind(keys, own(handler as KeyHandler), options)
+        : keymap.bind(Object.fromEntries(Object.entries(keys).map(([k, fn]) => [k, own(fn)])), handler as KeyBindingOptions | undefined))
     },
   }
 }

@@ -4,6 +4,8 @@ import { AxisLabels } from './ChartAxis'
 import { CHART_DIM_CLASS, DRAW_IN, barTipRadius, chartGap, chartSummary } from './chartKit'
 import { densityStep, themedRadius } from './controlMetrics'
 import { DURATION, EASE, TRANSITION } from './motionTokens'
+import { TOUCH } from './textSize'
+import { createChartSelection } from './touch/chartTouch'
 
 export type ColumnDatum = {
   /** 稳定的键（时间戳、日期），换数据时同一格的柱子从原高度过渡到新高度 */
@@ -25,7 +27,7 @@ export type ColumnChartProps = {
   describe: (datum: ColumnDatum) => string
   /** 图的名称，只给读屏 */
   accessibilityLabel: string
-  /** 指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳 */
+  /** 指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe */
   onActiveChange?: (index: number | null) => void
   /**
    * 柱子的颜色，整张图只用主题色的深浅：elapsed（默认）到当前格为止是实色、当前格之后（还没到的）淡一档加同色细边，没有当前格时全部实色
@@ -136,9 +138,6 @@ function Column(props: {
  * 换数据时柱子原生过渡，减少动态效果时直接落位
  */
 export function ColumnChart(props: ColumnChartProps) {
-  /** 指针在图里的横坐标，移出为 null */
-  const pointer = signal<number | null>(null)
-  const active = signal<number | null>(null)
   const width = signal(0)
   const trackHeight = signal(0)
   // 窄卡和长序列至少留半个槽位给柱子，密度放大时不能让间隔挤掉数据。
@@ -153,18 +152,16 @@ export function ColumnChart(props: ColumnChartProps) {
   const currentIndex = () => props.data.findIndex((d) => d.current === true)
   /** 相邻两格中线的距离 */
   const pitch = () => (width() + gap()) / Math.max(1, props.data.length)
-  const setActive = (index: number | null) => {
-    if (untracked(active) === index) return
-    active.set(index)
-    props.onActiveChange?.(index)
-  }
-  // 指着哪一格由指针的位置现算，两格之间的空隙各归一半：换数据后格数变了，改指指针下面的那一格（同 LineChart）
-  effect(() => {
-    const x = pointer()
+  const near = (x: number) => {
     const count = props.data.length
-    const i = x === null || width() <= 0 || count === 0 ? null : Math.max(0, Math.min(count - 1, Math.floor((x + gap() / 2) / pitch())))
-    untracked(() => setActive(i))
-  })
+    return width() <= 0 || count === 0 ? null : Math.max(0, Math.min(count - 1, Math.floor((x + gap() / 2) / pitch())))
+  }
+  const { active, pointer, touch } = createChartSelection(near, () => props.data.length, (i) => props.onActiveChange?.(i))
+  const reading = () => {
+    const i = active()
+    const datum = i === null ? undefined : props.data[i]
+    return TOUCH && !props.onActiveChange && datum ? props.describe(datum) : undefined
+  }
   const label = () => chartSummary(props.accessibilityLabel, props.data.map((d) => props.describe(d)))
   return (
     <View
@@ -173,11 +170,14 @@ export function ColumnChart(props: ColumnChartProps) {
       role="text"
       accessibilityLabel={label()}
       class={props.class ?? 'flex-1'}
-      style={{ gap: Math.max(4, 8 + densityStep() * 2) }}
+      style={{ gap: Math.max(4, 8 + densityStep() * 2), pointerEvents: TOUCH ? 'box-only' : undefined }}
       onLayout={(e) => width.set(e.bounds.size.width)}
-      onMouseMove={(e) => pointer.set(e.position.x)}
-      onMouseLeave={() => pointer.set(null)}
+      {...touch.handlers}
+      focusable={false}
+      onMouseMove={TOUCH ? undefined : (e) => pointer.set(e.position.x)}
+      onMouseLeave={TOUCH ? undefined : () => pointer.set(null)}
     >
+      <touch.Outside />
       <View class="flex-1 min-h-0 flex-row" style={{ gap: gap() }}>
         <Each of={props.data} key={(d) => d.key}>
           {(datum, index) => (
@@ -195,7 +195,7 @@ export function ColumnChart(props: ColumnChartProps) {
           )}
         </Each>
       </View>
-      <AxisLabels testID={props.testID} labels={props.data.map((d) => d.label)} width={width()} center={(i) => (i + 0.5) * pitch() - gap() / 2} current={currentIndex()} />
+      <AxisLabels testID={props.testID} labels={props.data.map((d) => d.label)} width={width()} center={(i) => (i + 0.5) * pitch() - gap() / 2} current={currentIndex()} reading={reading()} />
     </View>
   )
 }

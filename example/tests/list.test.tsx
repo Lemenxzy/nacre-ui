@@ -247,11 +247,12 @@ test('ListPreview：标题、标记、时间、主题、状态、摘要、信息
   // 首行：标记紧跟标题，时间靠右贴着内容右缘
   const mark = app.layout('id:preview-body-t1 >> text:重大')!
   expect(mark.x).toBeGreaterThan(title.x + title.width)
-  expect(mark.x - (title.x + title.width)).toBeLessThanOrEqual(12)
+  // 量的是字：两个标签各有自己的左右内边距，等级 6、状态 8
+  expect(mark.x - 6 - (title.x + title.width)).toBeLessThanOrEqual(12)
   expect(Math.round(time.x + time.width)).toBe(Math.round(root.x + root.width))
   // 主题行：状态在行尾，与时间右缘对齐
   const status = app.layout('id:preview-body-t1 >> text:处理中')!
-  expect(Math.round(status.x + status.width)).toBe(Math.round(root.x + root.width))
+  expect(Math.round(status.x + status.width + 8)).toBe(Math.round(root.x + root.width))
   expect(subject.y).toBeGreaterThanOrEqual(title.y + 20)
   // 从上到下依次排开：摘要最多两行（宽松行高 18），信息行在最后
   expect(excerpt.y).toBeGreaterThan(subject.y)

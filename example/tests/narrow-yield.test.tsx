@@ -74,6 +74,29 @@ test('TextField：占位放不下时出省略号，悬停看全文；放得下�
   expect([app.value('id:fit'), await tipped()]).toEqual(['林', false])
 })
 
+// 上面那条是拿掉、填字，这条是直接换一句：量宽的那行字没有重新出现过，要跟着新的一句再量
+test('TextField：占位换成放得下的就不出提示，再换成另一句长的，悬停看到的是新的那句', async () => {
+  const app = await start()
+  /** 停上去，屏上多出几份这一句 */
+  const tips = async (text: string) => {
+    const shown = () => app.texts().filter((one) => one === text).length
+    await app.hover('id:natural')
+    await app.wait(300)
+    const before = shown()
+    await app.hover('id:fit')
+    await app.wait(800)
+    return shown() - before
+  }
+  await app.host.send('width', app.layout('id:natural')!.width - 6 + 26)
+  await app.wait(50)
+  expect(await tips(app.texts('id:natural')[0]!)).toBe(1)
+  for (const [text, count] of [['姓名', 0], ['请输入客户在证件上的正式全名，和护照一致', 1]] as const) {
+    await app.host.send('hint', text)
+    await app.wait(50)
+    expect([text, await tips(text)]).toEqual([text, count])
+  }
+})
+
 // 原来两行字左边对齐，短的那行偏在一边
 test('环形图：圆心里自己给的几行字，每行都在圆心正中', async () => {
   const app = await start()

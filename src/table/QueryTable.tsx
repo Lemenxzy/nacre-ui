@@ -1,10 +1,10 @@
-import { Text, View, announce, cleanup, colorScheme, computed, effect, inputModality, signal, token, untracked } from 'nsh'
-import { CellRoom } from './cellRoom'
+import { Text, View, announce, cleanup, colorScheme, computed, effect, inputModality, platform, signal, token, untracked } from 'nsh'
+import { CellRoom, fitsLines, safeTextWidth } from './cellRoom'
+import { createColumnResize } from './columnResize'
 import { Button } from '../Button'
 import { followRow } from '../followRow'
-import { FOCUS_OUTLINE_INSET, POINTER } from '../motion'
+import { FOCUS_OUTLINE_INSET, IconSwap, POINTER } from '../motion'
 import { LOOP_STYLE, TRANSITION } from '../motionTokens'
-import { Icon } from '../Icon'
 import { IconButton } from '../IconButton'
 import type { JSX, ViewRef } from 'nsh'
 import { DataTable } from 'nsh/base'
@@ -29,7 +29,8 @@ import type { LoadMoreProps } from './LoadMoreBar'
 import { FOOTER_HEIGHT, FOOTER_ROW } from './FooterStatus'
 import { openedMenu, shareKeyboard } from './keyboard'
 import type { TableKeyboard } from './keyboard'
-import { RowActionsCell, SelectionBar, actionsWidth } from './RowActions'
+import { RowActionsCell, SelectionBar, actionsWidth, splitActions } from './RowActions'
+import { hasDangerAction } from '../dangerAction'
 import { createRowLinks, keyOf, originOf } from './rowIdentity'
 import { rowInUse } from './rowRuns'
 import { sameRecord, stepRow } from './rowSteps'
@@ -37,9 +38,10 @@ import type { RowStep } from './rowSteps'
 import { createTableState } from './state'
 import type { QueryTableState } from './state'
 import type { ActionsOverflow, RowAction } from './RowActions'
-import { estimateTextWidth, textTooltip } from '../HelpTip'
+import { drawnWidth, realGlyphs } from '../dropdownFit'
+import { textTooltip } from '../HelpTip'
 import { ClippedText } from '../ClippedText'
-import { fullText } from '../fullText'
+import { drawnWhole, fullText } from '../fullText'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { tabArrival, watchTab } from '../focusGroup'
 import { focusedField } from '../focusMemory'
@@ -122,7 +124,7 @@ export type QueryTableProps<Row> = {
   onSortChange?: (sort: QuerySort | null) => void
   /** 拖动表头换了列的顺序，给出全部列键的新顺序；不给时顺序不保存 */
   onColumnMove?: (order: string[]) => void
-  /** 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） */
+  /** 给了就能拖列右缘调宽（拖动中每步回调，松手不重复，双击适应内容也回调）；列宽由调用方存、再经 columns[].width 传回（受控） */
   onColumnResize?: (key: string, width: number) => void
   /** 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情 */
   onOpen?: (row: Row, index: number) => void
@@ -253,7 +255,7 @@ const sameContent = (a: object, b: object): boolean => {
   }
   return true
 }
-/** content 档空表的表体高：sm 空态的上下边距 + 图标 + 标题；有说明、有「清空筛选」时各加一行；桌面非 dense 画小号插画，比图标高出 EMPTY_ART */
+/** content 档空表的表体高：sm 空态的上下边距 + 图标 + 标题；有说明、有「清空筛选」时各加一行；非 dense 画小号插画，比图标高出 EMPTY_ART */
 const EMPTY_BODY = 116
 const EMPTY_DESCRIPTION = 18
 const EMPTY_ACTION = 36
@@ -274,6 +276,13 @@ const EXPANDED_ROWS = 3
 const CELL_INSET = 12
 const CELL_PADDING = CELL_INSET * 2
 const FIT_FONT = { small: 12, body: 13 }
+/** 估不准放不放得下时，拿什么判要不要挂全文提示，见 `cellTip` */
+const TIP_BY = TOUCH || !realGlyphs() || platform.os === 'web' ? 'measure' : platform.os === 'macos' ? 'layout' : 'none'
+/**
+ * 量出来的字比格子宽不到这么多，仍算放得下：按内容定宽的列，最长那一句和格子正好一样宽。
+ * 网页反过来，要比格子窄出 0.1 才算放得下：浏览器排版时字宽另有零头，量出来刚好放得下的，画出来可能已经是省略号
+ */
+const FIT_SLACK = platform.os === 'web' ? -0.1 : 0.05
 /** 可排序表头的箭头、说明图标各自连同间距的占宽 */
 const HEADER_ADORNMENT = 18
 
@@ -642,11 +651,42 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const canSelectRow = (row: Row | undefined) => row !== undefined && (props.selection?.canSelect?.(row) ?? true)
   // 按下标判「这一行能不能勾」读的是数据行（rows()）：勾选状态记的是数据行下标；格子里勾选框的禁用态按它显示的行判（见 renderCell）
   const selectable = (index: number) => canSelectRow(rows()[index])
-  // 操作列宽按当页各行的动作算；只增不减，翻页不抖（同网页版）
+  // 历史最大宽度只用来稳定空页和有余地的宽表。窄表的下限只由当前页的真实按钮决定。
   let widestActions = 0
-  const actionsColumnWidth = () => {
-    widestActions = Math.max(widestActions, actionsWidth(actionLists(), props.inlineActions, props.actionsOverflow))
-    return widestActions
+  const actionSizes = computed(() => {
+    const plain: RowAction[][] = []
+    const menus: RowAction[][] = []
+    for (const actions of actionLists()) {
+      const group = splitActions(actions, props.inlineActions, props.actionsOverflow).more.length ? menus : plain
+      group.push(actions)
+    }
+    const measure = (group: RowAction[][]) => actionsWidth(group, props.inlineActions, props.actionsOverflow)
+    const required = Math.max(measure(plain), measure(menus))
+    widestActions = Math.max(widestActions, required)
+    const aligned = plain.length && menus.length ? measure(actionLists()) : required
+    return { required, aligned, preferred: Math.max(aligned, widestActions), hasMenu: menus.length > 0 }
+  })
+  // 多留空位会从最后一个滚动列拿走补宽。先按那一列的实际字号、行数和内边距看正文是否放得下。
+  const actionsColumnWidth = (list: DataTableColumn[], room: number) => {
+    const { required, aligned, preferred } = actionSizes()
+    if (preferred === required || !actionLists().length) return preferred
+    const available = room - list.reduce((sum, c) => sum + clampWidth(c), 0)
+    const last = list.map((c) => !c.fixed).lastIndexOf(true)
+    const tail = list[last]
+    const column = tail && columnOf().get(tail.key)
+    const fits = (actions: number) => {
+      if (available < actions) return false
+      if (!column || (column.render && !column.fitText)) return true
+      const start = last === leadIndexOf(list) ? panelInset() : CELL_INSET
+      const width = Math.min(tail.maxWidth ?? Infinity, clampWidth(tail) + available - actions) - start - CELL_INSET - (column.fitPadding ?? 0)
+      const size = FIT_FONT[column.fitSize ?? (dense() ? 'small' : 'body')]
+      return rows().every((row) => {
+        const value = column.fitText ? column.fitText(row) : (row as Record<string, unknown>)[column.key]
+        return fitsLines(String(value ?? ''), width, column.lines ?? 1, (part) => safeTextWidth(part, size))
+      })
+    }
+    if (fits(preferred)) return preferred
+    return aligned < preferred && aligned > required && fits(aligned) ? aligned : required
   }
   // 表格可视宽度（不含竖向滚动条之外的东西），用来把列补满；高度定骨架画几行
   const viewportWidth = signal(0)
@@ -674,14 +714,14 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     }))
     // 勾选列固定在最左；表头与行内同一结构（44 宽、勾选框居中），上下对齐
     if (props.selection) list.unshift({ key: SELECT_KEY, title: '', width: 44, minWidth: 44, fixed: 'left', movable: false, resizable: false, selectable: false, cellClass: 'px-0', headerClass: 'px-0' })
+    const room = viewportWidth()
     // 列头不写「操作」：每行里就是动作本身，泛泛的列名不带信息（NSH Design Guides「Let context carry context」）
     // 给了 rowActions 就常驻操作列：加载中、空结果时表头照样有它，数据回来其余列不左右挪（无行时宽 = 上次最宽或最小 72）
     if (props.rowActions) {
       // 不画列与列之间的竖线（tables-1：表格只有行线）；固定列的边界见 FixedEdge、EdgeShadow
-      list.push({ key: ACTIONS_KEY, title: '', width: actionsColumnWidth(), fixed: 'right', movable: false, resizable: false, selectable: false, cellClass: 'px-2', headerClass: 'px-3' })
+      list.push({ key: ACTIONS_KEY, title: '', width: actionsColumnWidth(list, room), fixed: 'right', movable: false, resizable: false, selectable: false, cellClass: 'px-2', headerClass: 'px-3' })
     }
     // 列加起来不满一屏：差额补给最后一个滚动列，右固定的「操作」列才会贴着右边、行线铺满（DataTable 的右固定列排在其余列之后，不会自己贴边）
-    const room = viewportWidth()
     // 按表格实际排出来的宽算（width 夹在 minWidth / maxWidth 之间）：只按 width 算会多算出剩余、把末列补到表格外面
     const total = list.reduce((sum, c) => sum + clampWidth(c), 0)
     const lastScrolling = list.map((c) => !c.fixed).lastIndexOf(true)
@@ -730,11 +770,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     }
     return list
   })
-  /** 第 i 列格子里留给内容的宽；列没有定宽时不知道 */
+  /** 第 i 列格子里留给内容的宽，按表格实际排出来的列宽算：没写 width 的是默认宽，按内容定宽的在量出来之前也是 */
   const contentWidth = (i: number): number | undefined => {
     const column = columns()[i]
-    if (column?.width == null) return undefined
-    return column.width - (column.key === leadKey() ? panelInset() : CELL_INSET) - endInset(column)
+    if (!column) return undefined
+    return clampWidth(column) - (column.key === leadKey() ? panelInset() : CELL_INSET) - endInset(column)
   }
   // 横向滚动时固定列浮起来：左边有列滚出去、右边还有列没露出来时，对应的固定区边缘加阴影（antd / Linear 的固定列做法）
   const visibleColumns = signal<{ start: number; end: number } | null>(null)
@@ -951,6 +991,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   const allChecked = () => selectableIndices().length > 0 && selectableIndices().every((i) => state.selected().includes(i))
   /** 格子里禁用的勾选框、按钮、行操作登记在这里：按在它们身上只选中这一行，不打开（pressArea.ts） */
   const pressArea = createPressArea()
+  const columnDrag = createColumnResize(columns, (key, width) => props.onColumnResize?.(key, width))
+  const moreSlot = computed(() => actionSizes().hasMenu && (columnDrag.columns().at(-1)?.width ?? 0) >= actionSizes().aligned)
   /** 固定列里的控件另记一份：横向滚动后，中间列的控件会滑到固定列底下，按在固定列上时不该算它们 */
   const fixedArea = createPressArea()
   const isFixed = (index: number | null | undefined) => index !== null && index !== undefined && !!columns()[index]?.fixed
@@ -1100,6 +1142,11 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
     const opened = props.opened ?? -1
     const current = state.active() ?? -1
     const classes: string[] = rows().map((_, i) => (i === opened ? 'bg-selected-tint' : i !== current ? '' : keyed() ? 'bg-menu-current' : 'bg-hover-tint'))
+    // 已打开的行优先。只检查键盘当前行实际可用的行尾操作，收进「…」的危险项不改行底。
+    if (classes[current] === 'bg-menu-current' && props.rowActions && hasDangerAction()) {
+      const { shown } = splitActions(actionLists()[current] ?? [], props.inlineActions, props.actionsOverflow)
+      if (shown.some((action) => action.destructive === true && !action.disabled)) classes[current] = 'bg-danger-action-current'
+    }
     // 垫行在展开内容底下，合计行不随悬停变色：行自己的底排在各状态之后，盖住它们
     if (expandedIndex() >= 0) classes.splice(expandedIndex() + 1, 0, ...Array.from({ length: fillerCount() }, () => 'bg-background'))
     if (hasFooter()) classes.push('bg-surface')
@@ -1117,13 +1164,27 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   /** 桌面和单元格同一档，手机小一档（ADR 0054）。DataTable 按 headerCell 的字号量列宽，自绘的列名要用同一个 */
   const headerTextClass = () => (TOUCH ? TEXT_SIZE.small : textClass())
   /**
-   * 全文提示只挂在放不下的文字上（会被截断 / 夹行的那些；component-standard §6）：按列宽减格子内边距 24 粗估。
-   * NSH 量不到 Text 是否真被截断，estimateTextWidth 偏窄，留 15% 余量宁可多挂；列没给宽度时照旧挂
+   * 默认画的一格字放不放得下，放不下的悬停看全文（组件标准 6.6）。拿不准的就弹：多弹一条不碍事，漏了就看不到全文。
+   * 先按字数往宽里估，估得下就不挂：一屏几百格。估不下的再看是不是真的截断了，按内容定宽的列也一样看，它常比字窄（FINDINGS 477）。
+   * - macOS 真窗口看排版结果，它报的就是画出来的字。确认整句都画出来了才不挂。
+   * - 网页和无头的排版结果报的都是整句（FINDINGS 474、153），按画它的字号、字重、数字宽度去量。网页把格宽往下取整，照取整后的比；几行的格子折行的地方量不出来，估不下就挂。
+   * - 别的系统没有核过，估不下就挂。
+   * 字里有制表符的一律挂：它画多宽要看前面的字，估和量都不准
    */
-  const cellTip = (text: string, column: number, lines: number) => {
-    const width = contentWidth(column)
-    if (width !== undefined && estimateTextWidth(text, dense() ? 12 : 13) * 1.15 <= width * lines) return undefined
-    return textTooltip(text)
+  const cellTip = (text: string, column: number, lines: number, strong: boolean, tabular: boolean) => {
+    /** 排版结果确认过整句都画出来了 */
+    const whole = signal(false)
+    const size = () => FIT_FONT[dense() ? 'small' : 'body']
+    const fits = (slack: number, widthOf: (part: string) => number) => {
+      const width = contentWidth(column)
+      return width === undefined || fitsLines(text, (platform.os === 'web' ? Math.floor(width) : width) + slack, lines, widthOf)
+    }
+    const surely = computed(() => fits(0, (part) => safeTextWidth(part, size())))
+    const drawn = () => (TIP_BY === 'layout' ? whole() : TIP_BY === 'measure' && (platform.os !== 'web' || lines === 1) && fits(FIT_SLACK, (part) => drawnWidth(part, { size: size(), strong, tabular })))
+    return {
+      tip: () => (!text.includes('\t') && (surely() || drawn()) ? undefined : textTooltip(text)),
+      onTextLayout: TIP_BY === 'layout' ? (e: { lines: { text: string }[] }) => whole.set(drawnWhole(e.lines, text)) : undefined,
+    }
   }
   const maxLines = () => props.columns.reduce((max, c) => Math.max(max, c.lines ?? 1), 1)
   /**
@@ -1134,7 +1195,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
   // 默认行高 44：一行一条记录，行间有呼吸；compact 32 给嵌在面板里的小表
   const rowHeight = () => (maxLines() >= 3 ? 64 : maxLines() === 2 ? 48 : dense() ? 32 : 44) + densityShift()
   const headerHeight = () => (dense() ? 32 : TOUCH ? 40 : 36) + densityShift()
-  const emptyArt = () => !dense() && !TOUCH
+  const emptyArt = () => !dense()
   const emptyView = () =>
     props.onClearFilters ? (
       <EmptyState
@@ -1145,7 +1206,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         title={uiText('ui.table.empty_filtered')}
         description={uiText('ui.table.empty_filtered_hint')}
         action={
-          <Button testID={`${id()}-empty-clear`} size="xs" variant="secondary" onPress={() => props.onClearFilters?.()}>
+          <Button testID={`${id()}-empty-clear`} size="xs" variant={TOUCH ? 'secondary' : 'outline'} onPress={() => props.onClearFilters?.()}>
             {uiText('ui.filter.clear')}
           </Button>
         }
@@ -1192,7 +1253,10 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
       <PressAreaContext.Provider value={pressArea}>
       <View class="relative flex-1 min-h-0"
         // 行按下（onRowPress）不带坐标，这里先记落点；鼠标和手指都会来，总在行按下之前
+        onTouchEndCapture={columnDrag.release}
+        onTouchCancelCapture={columnDrag.release}
         onTouchStartCapture={(e) => {
+          columnDrag.start()
           const point = { x: e.pageX, y: e.pageY }
           pressArea.downAt(point)
           fixedArea.downAt(point)
@@ -1213,7 +1277,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         }}
         class="flex-1"
         accessibilityLabel={tableName()}
-        columns={columns()}
+        columns={columnDrag.columns()}
         data={tableData()}
         rowHeight={rowHeight()}
         headerHeight={headerHeight()}
@@ -1245,7 +1309,8 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
         }}
         onColumnMove={(e) => props.onColumnMove?.(e.order.filter((key) => key !== SELECT_KEY && key !== ACTIONS_KEY))}
         onColumnResize={(e) => {
-          if (e.key !== SELECT_KEY && e.key !== ACTIONS_KEY) props.onColumnResize?.(e.key, e.width)
+          if (e.key === SELECT_KEY || e.key === ACTIONS_KEY) return
+          columnDrag.resize(e.key, e.width)
         }}
         onVisibleRowsChange={(e) => state.topRow.set(e.range.start)}
         onVisibleColumnsChange={(e) => visibleColumns.set({ start: e.range.start, end: e.range.end })}
@@ -1304,7 +1369,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
                   <Text class={`shrink truncate ${headerTextClass()} font-medium`} classList={{ 'text-foreground': !!direction(), 'text-muted-foreground group-hover:text-foreground group-active:text-foreground': !direction() }}>
                     {cell.title}
                   </Text>
-                  <Icon name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
+                  <IconSwap name={direction() === 'ascending' ? 'chevron-up' : direction() === 'descending' ? 'chevron-down' : 'chevrons-up-down'} size={14} color={direction() ? 'foreground' : 'muted-foreground'} />
                 </View>
               </If>
               <If when={help}>{(text) => <HelpTip text={text()} testID={`${id()}-help-${cell.key}`} />}</If>
@@ -1368,6 +1433,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
                 onAsk={() => state.active.set(untracked(at))}
                 inline={props.inlineActions}
                 overflow={props.actionsOverflow}
+                moreSlot={moreSlot()}
                 onFocusChange={(focused) => (focused ? focus.enter() : focus.leave())}
                 home={() => table}
                 testID={`${id()}-action-${at() ?? cell.row}`}
@@ -1378,17 +1444,20 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
           // 列的轻重（ADR 0027：首列 500、其余 foreground/70）：一行里先看到名字，其余列不抢
           const tone = column?.emphasis ?? column?.tone ?? (cell.key === leadKey() ? 'primary' : 'secondary')
           const toneClass = tone === 'primary' ? 'text-foreground font-medium' : tone === 'muted' ? 'text-muted-foreground' : 'text-text-secondary'
-          const text = () =>
-            (column?.lines ?? 1) >= 2 ? (
-              <Text class={`w-full min-w-0 ${toneClass} ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, column?.lines ?? 1)}>
+          const text = () => {
+            const lines = column?.lines ?? 1
+            const full = cellTip(cell.text, cell.column, lines, tone === 'primary', column?.numeric === true)
+            return lines >= 2 ? (
+              <Text class={`w-full min-w-0 ${toneClass} ${textClass()}`} classList={{ 'line-clamp-2': column?.lines === 2, 'line-clamp-3': column?.lines === 3, 'tabular-nums': column?.numeric === true }} tooltip={full.tip()} onTextLayout={full.onTextLayout}>
                 {cell.text}
               </Text>
             ) : (
               // 宽度要收在格子内边距以内，truncate 才出省略号；否则文字溢出后被格子硬裁，贴着下一列
-              <Text class={`shrink min-w-0 truncate ${toneClass} ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={cellTip(cell.text, cell.column, 1)}>
+              <Text class={`shrink min-w-0 truncate ${toneClass} ${textClass()}`} classList={{ 'tabular-nums': column?.numeric === true }} tooltip={full.tip()} onTextLayout={full.onTextLayout}>
                 {cell.text}
               </Text>
             )
+          }
           const footerCell = () => {
             const content = props.footer?.(cell.key)
             return typeof content === 'string' ? (
@@ -1532,6 +1601,7 @@ export function QueryTable<Row>(props: QueryTableProps<Row>) {
             loading={more().loading}
             failed={more().failed}
             total={more().total}
+            count={more().count}
             updatedAt={more().updatedAt}
             updateFailed={more().updateFailed}
             // 只有底栏的「重试」会调它：上一批失败后 DataTable 不会为同样多的行再报一次

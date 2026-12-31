@@ -14,7 +14,7 @@ export function DonutUsage() {
   // 不指着时圆心是总数，指着一段时换成那一段
   const shown = () => channels.find((c) => c.key === active()) ?? { value: total, label: tx('会话', 'chats', '会話', '會話') }
   return (
-    <View class="flex-row items-center gap-8">
+    <View class="flex-row flex-wrap items-center justify-center gap-x-8 gap-y-4">
       <DonutChart testID="donut-usage" segments={channels} accessibilityLabel={tx('渠道分布', 'By channel', 'チャネル別', '渠道分佈')} active={active()} onActiveChange={(key) => active.set(key)}>
         {/* 大数字的行高收到贴近字高，两行字才在圆心正中 */}
         <Text testID="donut-value" class="text-metric leading-6 font-semibold text-foreground tabular-nums">{shown().value}</Text>

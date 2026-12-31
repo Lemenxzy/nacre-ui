@@ -278,6 +278,45 @@ export function SegmentedErrors() {
 }
 ```
 
+### Something happened in another segment
+
+dot: something unseen arrived in that segment. A primary dot sits at its top right until the caller clears it, and screen readers hear “Has new items”. flash: something was just filed there. Raise the number and the segment glows with a light primary tint for 900ms. Neither changes the segment width.
+
+```tsx
+import { View, signal } from 'nsh'
+import { Button, Segmented } from 'nacre-ui'
+
+export function SegmentedSignals() {
+  const tab = signal<'open' | 'waiting' | 'closed'>('waiting')
+  const unseen = signal(false)
+  const closed = signal(0)
+  const pick = (value: 'open' | 'waiting' | 'closed') => {
+    tab.set(value)
+    if (value === 'open') unseen.set(false)
+  }
+  return (
+    <View class="w-72 max-w-full gap-3">
+      <Segmented
+        fill
+        testID="seg-signals"
+        accessibilityLabel="Conversation filter"
+        value={tab()}
+        onChange={pick}
+        options={[
+          { value: 'open', label: 'Open', dot: unseen() },
+          { value: 'waiting', label: 'To do' },
+          { value: 'closed', label: 'Closed', flash: closed() },
+        ]}
+      />
+      <View class="flex-row gap-2">
+        <Button size="sm" variant="outline" testID="seg-signals-arrive" onPress={() => unseen.set(tab() !== 'open')}>New one</Button>
+        <Button size="sm" variant="outline" testID="seg-signals-close" onPress={() => closed.update((n) => n + 1)}>Close one</Button>
+      </View>
+    </View>
+  )
+}
+```
+
 ### Conversation volume
 
 Filter by date range and channel to see total and peak volume. Point to a column to inspect that interval.

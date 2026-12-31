@@ -1,0 +1,93 @@
+---
+import { language } from '../language'
+import { componentLabel, groups, pages, pagePath, titleOf } from '../catalog.mjs'
+import knobs from '../knobs.json'
+import rooms from '../rooms.json'
+import { LEADS, TRIES } from '../tries'
+import TileCard from './TileCard.astro'
+import TokenSliders from './TokenSliders.astro'
+import arrow from '../../../assets/icons/arrow-right.svg?raw'
+import chevron from '../../../assets/icons/chevron-down.svg?raw'
+import back from '../../../assets/icons/chevron-left.svg?raw'
+import monitor from '../../../assets/icons/monitor.svg?raw'
+import sliders from '../../../assets/icons/sliders-horizontal.svg?raw'
+import undo from '../../../assets/icons/undo.svg?raw'
+import '../styles/bench.css'
+interface Props { component: string }
+const { lang, url, t, groupName } = language(Astro.locals.starlightRoute.lang)
+const page = pages.find(item => item.key === Astro.props.component)!
+const display = componentLabel(titleOf(page, t))
+// 同类的从自己后面那个往下数，到头接回开头：一路点下去能走遍这一类
+const family = pages.filter(item => item.kind === 'component' && item.group === page.group)
+const at = family.indexOf(page)
+const siblings = [...family.slice(at + 1), ...family.slice(0, at)].slice(0, 4)
+const group = groupName(page.group, groups[page.group as keyof typeof groups])
+const lead = page.examples.filter(example => example.fn === LEADS[page.key])
+const examples = [...lead, ...page.examples.filter(example => !lead.includes(example))].map(example => ({ fn: example.fn, name: titleOf(example, t), device: example.device ?? page.device }))
+/** 平铺最多这么多个，再多收成下拉；放不下一行时也收 */
+const FLAT = 4
+const adjust = t('调整', 'Adjust', '調整', '調整')
+const switchExample = t('切换示例', 'Switch example', '使用例を切り替え', '切換範例')
+---
+<div class="nacre-hub bench-page">
+  <header class="bench-head">
+    <a class="bench-back" href={url('playground')}><span aria-hidden="true" set:html={back} />{t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊')}</a>
+    <div class="bench-title">
+      <h1 id="_top" tabindex="-1">{display.label}{display.identifier && <>{' '}<span lang="en">{display.identifier}</span></>}</h1>
+      <p>{t(...TRIES[page.key]!)}</p>
+    </div>
+    <a class="bench-skip" href="#bench-adjust">{t('跳到调整', 'Skip to adjustments', '調整へ移動', '跳至調整')}</a>
+    <a class="bench-docs" href={url(pagePath(page))}>{t('看文档', 'Read the docs', 'ドキュメント', '看文件')}<span aria-hidden="true" set:html={arrow} /></a>
+  </header>
+  <nacre-bench class="bench" data-component={page.key} data-lang={lang} data-only-device={page.device} data-knobs={JSON.stringify(knobs[page.key as keyof typeof knobs] ?? {})} data-rooms={JSON.stringify((rooms as Record<string, object>)[page.key] ?? {})}>
+    <div class="bench-bar">
+      <div class="bench-examples">
+        {examples.length <= FLAT && <fieldset class="bench-flat nacre-segments">
+          <legend class="sr-only">{switchExample}</legend>
+          {examples.map(({ fn, name, device }, i) => <label data-device={device}>
+            <input type="radio" name="example" value={fn} checked={i === 0} />{name}
+          </label>)}
+        </fieldset>}
+        <label class="bench-picker" hidden={examples.length <= FLAT}>
+          <span class="bench-count" aria-hidden="true"><span>{switchExample} </span><b>1/{examples.length}</b></span>
+          <span class="bench-current" aria-hidden="true">{examples[0]!.name}</span>
+          <span aria-hidden="true" set:html={chevron} />
+          <select aria-label={switchExample} autocomplete="off">
+            {examples.map(({ fn, name, device }) => <option value={fn} data-device={device}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="mode-switch nacre-segments" role="group" aria-label={t('预览设备', 'Preview device', 'プレビュー端末', '預覽裝置')}>
+        {([['desktop', t('桌面', 'Desktop', 'デスクトップ', '桌面')], ['touch', t('触控', 'Touch', 'タッチ', '觸控')]] as const).map(([mode, label]) =>
+          <button type="button" data-mode={mode} aria-pressed={mode === (page.device ?? 'desktop')} disabled={!!page.device && page.device !== mode}>
+            <span class="bench-device" aria-hidden="true" set:html={mode === 'desktop' ? monitor : '<svg viewBox="0 0 20 20"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>'} />{label}
+          </button>)}
+      </div>
+      <button class="bench-button bench-toggle" type="button" aria-expanded="true" aria-controls="bench-adjust"><span aria-hidden="true" set:html={sliders} />{adjust}</button>
+    </div>
+    <div class="bench-stage">
+      <div class="frame-slot"></div>
+      <div class="bench-feedback">
+        <p role="status"></p>
+        <button class="bench-button bench-retry" type="button" hidden>{t('重试', 'Retry', '再試行', '重試')}</button>
+      </div>
+      <noscript>{t('启用 JavaScript 后即可运行交互示例。', 'Enable JavaScript to run this interactive example.', '使用例の実行には JavaScript が必要です。', '啟用 JavaScript 後即可執行互動範例。')}</noscript>
+    </div>
+    <section class="bench-adjust" aria-labelledby="bench-adjust-title">
+      <div class="bench-adjust-head">
+        <h2 id="bench-adjust-title">{adjust}</h2>
+        <button class="bench-button token-reset" type="button" disabled><span aria-hidden="true" set:html={undo} />{t('重置', 'Reset', 'リセット', '重設')}</button>
+        <button class="bench-button bench-toggle bench-fold" type="button" aria-expanded="true" aria-controls="bench-adjust" aria-labelledby="bench-adjust-title"><span aria-hidden="true" set:html={chevron} /></button>
+      </div>
+      <div id="bench-adjust"><TokenSliders /></div>
+    </section>
+  </nacre-bench>
+  <section class="bench-more" aria-labelledby="bench-more-title">
+    <div class="bench-more-head">
+      <h2 id="bench-more-title">{t('同类的其他组件', `More in ${group}`, `${group}のほかのコンポーネント`, '同類的其他元件')}</h2>
+      <a href={url('playground') + '#' + encodeURIComponent(page.group)} data-rest={family.length - 1}>{t(`看全部 ${family.length} 个`, `See all ${family.length}`, `${family.length} 件すべて見る`, `看全部 ${family.length} 個`)}<span aria-hidden="true" set:html={arrow} /></a>
+    </div>
+    <ul>{siblings.map(item => <li data-key={item.key}><TileCard page={item} href={url('playground/' + item.key)} /></li>)}</ul>
+  </section>
+</div>
+<script src="../bench.ts"></script>

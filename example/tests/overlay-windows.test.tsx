@@ -2,7 +2,8 @@
 // 多窗口：确认框、右键菜单和提示显示在触发的窗口（测试选择器合并所有窗口，落在哪个窗口看遮罩铺满的尺寸：main 900、a 500、b 700）
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { chooseContextMenuItem, closeContextMenu, onRealTarget, rightClickMenu } from 'nacre-ui/testing'
+import { chooseContextMenuItem, closeContextMenu, rightClickMenu } from 'nacre-ui/testing'
+import { headlessTest } from './window'
 
 const WIDTH = { main: 900, a: 500, b: 700 }
 
@@ -65,10 +66,9 @@ test('主窗口开着确认框时，在没有确认框的窗口按 Esc 不关它
   await has(app, 'main=yes')
 })
 
-test('Esc 只关聚焦窗口的气泡确认', async () => {
+headlessTest('Esc 只关聚焦窗口的气泡确认', async () => {
   const app = await start()
   // 真窗口里点另一个窗口就算点了气泡外面，两个气泡不会同时开着
-  if (await onRealTarget(app)) return
   await app.press('id:near-a')
   await app.waitFor('id:at-a')
   await app.press('id:near-b')

@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { Icon } from './Icon'
+import { IconSwap } from './motion'
 import type { IconName } from './Icon'
 import { STATUS_ICONS, statusIconColor } from './StatusIcon'
 import type { StatusTone } from './StatusIcon'
@@ -43,7 +43,7 @@ export function StatusText(props: StatusTextProps) {
     <View class={`min-w-0 flex-row items-start gap-1 ${props.class ?? ''}`}>
       {/* 图标框和首行同高（桌面 16；手机 caption 16、small 20），折行时图标仍在首行中线上 */}
       <View testID={props.testID ? `${props.testID}-icon` : undefined} class={`shrink-0 justify-center ${TOUCH && small() ? 'h-5' : 'h-4'}`}>
-        <Icon name={props.icon ?? STATUS_ICONS[props.tone]} size={14} color={statusIconColor(props.tone, 'toned')} />
+        <IconSwap name={props.icon ?? STATUS_ICONS[props.tone]} size={14} color={statusIconColor(props.tone, 'toned')} />
       </View>
       <Text testID={props.testID} accessibilityLiveRegion={props.announce === undefined || props.announce === 'off' ? 'none' : props.announce}
         class={`shrink min-w-0 tabular-nums ${small() ? TEXT_SIZE.small : TEXT_SIZE.caption} ${TEXT[props.tone]}`}>

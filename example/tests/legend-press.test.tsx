@@ -2,7 +2,7 @@
 // 点图例的一行、环上的一段：选中、环心读数、打开的是同一项，各报一次
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const start = async (where: string, then = '') => {
   const app = await open('./fixtures/legend-press.tsx', { platform: 'macos', width: 420, height: 380, host: { params: { where, then, late: '1' } } })
@@ -49,9 +49,8 @@ for (const [where, called] of [['inside', '环自带的清单'], ['beside', '旁
   }
 
   for (const [how, moves] of [['指针移到乙再点', true], ['指针本来就停在乙上，原处点', false]] as const) {
-    test(`${called}：键盘停在环上选着丙，${how}：最后亮着乙，打开一次（真窗口；无头不派发按键）`, async () => {
+    windowTest(`${called}：键盘停在环上选着丙，${how}：最后亮着乙，打开一次（真窗口；无头不派发按键）`, async () => {
       const app = await start(where)
-      if (!(await realPlatform(app))) return
       if (!moves) await point(app, 'ring-item-y')
       await keys(app, 'tab', 'end')
       if (moves) await point(app, 'ring-item-y')
@@ -68,9 +67,8 @@ for (const [where, called] of [['inside', '环自带的清单'], ['beside', '旁
     ['鼠标又指了乙', (app: App) => point(app, 'ring-item-y'), '报 甲、乙、甲；'],
     ['没有改选', async () => {}, '报 甲；'],
   ] as const) {
-    test(`${called}：焦点停在甲那一行，${how}，按回车：选中和打开的都是甲（真窗口；无头不派发按键）`, async () => {
+    windowTest(`${called}：焦点停在甲那一行，${how}，按回车：选中和打开的都是甲（真窗口；无头不派发按键）`, async () => {
       const app = await start(where)
-      if (!(await realPlatform(app))) return
       await keys(app, 'tab', 'tab')
       expect(state(app)).toBe('报 甲；外面 甲；打开 无')
       await swap(app)
@@ -83,9 +81,8 @@ for (const [where, called] of [['inside', '环自带的清单'], ['beside', '旁
     })
   }
 
-  test(`${called}：键盘停在环上，在乙上按下又拖走：不打开，也不留着乙（真窗口；无头不派发按键）`, async () => {
+  windowTest(`${called}：键盘停在环上，在乙上按下又拖走：不打开，也不留着乙（真窗口；无头不派发按键）`, async () => {
     const app = await start(where)
-    if (!(await realPlatform(app))) return
     await point(app, 'ring-item-y')
     await keys(app, 'tab', 'end')
     await app.drag('id:ring-item-y', 'id:away')
@@ -109,11 +106,10 @@ test('点环上的一段，外面收到选中马上撤掉 onOpen：照样打开�
 })
 
 // 环失焦后不能等一会儿再撤，也不能把「这一项是我选的」转给别的图例：下面两条就是那样做坏的
-test('两张各管各的图分类用同一套键：走进昨日的图例再离开，外面给昨日选的还在，今日的撤掉（真窗口；无头不派发按键）', async () => {
+windowTest('两张各管各的图分类用同一套键：走进昨日的图例再离开，外面给昨日选的还在，今日的撤掉（真窗口；无头不派发按键）', async () => {
   const app = await open('./fixtures/legend-cards.tsx', { platform: 'macos', width: 420, height: 420 })
   await app.waitFor('id:row-a')
   await app.wait(700)
-  if (!(await realPlatform(app))) return
   await keys(app, 'tab', 'home', 'v')
   expect(app.texts()).toContain('今日 电话；昨日 电话；打开 无')
   await keys(app, 'tab', 'enter')
@@ -122,11 +118,10 @@ test('两张各管各的图分类用同一套键：走进昨日的图例再离�
   expect(app.texts()).toContain('今日 空；昨日 电话；打开 电话')
 })
 
-test('焦点还在环上就点旁边的按钮，按钮撤走图、换了筛选：撤走的图不再改它（真窗口；无头不派发按键）', async () => {
+windowTest('焦点还在环上就点旁边的按钮，按钮撤走图、换了筛选：撤走的图不再改它（真窗口；无头不派发按键）', async () => {
   const app = await open('./fixtures/ring-leave.tsx', { platform: 'macos', width: 420, height: 380 })
   await app.waitFor('id:ring-plot')
   await app.wait(700)
-  if (!(await realPlatform(app))) return
   await keys(app, 'tab', 'home')
   await app.press('id:go')
   await app.wait(300)

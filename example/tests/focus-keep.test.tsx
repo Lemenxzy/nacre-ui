@@ -1,6 +1,7 @@
 // 换层、展开、变灰、加载完以后，键盘焦点还在原处或交给接替它的那个（组件标准 3.17）。
 // 每条都是按完接着再按一下，看按到了谁；焦点丢了的话，回车没反应、Tab 回到最前面
 import { expect, open, test } from './app'
+import { windowTest } from './window'
 
 const start = async (kind: string) => {
   const app = await open('./fixtures/focus-keep.tsx', { platform: 'macos', width: 900, height: 640, reducedMotion: true, storage: { case: kind } })
@@ -92,11 +93,9 @@ test('PaneHeader：没有 PaneStack 时，返回钮和打开它的那颗互相�
   expect(said(app)).toBe('打开 返回 打开')
 })
 
-test('SelectMenu 带搜索：开着时按 Tab，收起后焦点回到触发器，再按一下走到后面那颗', async () => {
+// 无头测试的 Tab 不经过 keymap
+windowTest('SelectMenu 带搜索：开着时按 Tab，收起后焦点回到触发器，再按一下走到后面那颗', async () => {
   const app = await start('select')
-  // 无头测试的 Tab 不经过 keymap，只在真窗口里查：nsh test --target macos --headless
-  const headless = await app.window('main').screenshot('.nsh/shots/select-tab.png').then(() => false, () => true)
-  if (headless) return
   await press(app, 'tab', 'tab', 'enter')
   await app.waitFor('id:s-list-search')
   await app.wait(300)

@@ -70,11 +70,17 @@ export function SwitchInverse() {
   const hk = signal(true)
   const sg = signal(false)
   return (
-    <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>香港热线</Text>
-      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="香港热线上线" />
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>新加坡热线</Text>
-      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="新加坡热线上线" />
+    <View class="items-start">
+      <View class={`${TOUCH ? 'min-h-12' : 'min-h-9'} max-w-full px-3 py-1 rounded-lg bg-primary flex-row flex-wrap items-center gap-x-4 gap-y-1`}>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>香港热线</Text>
+          <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel="香港热线上线" />
+        </View>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>新加坡热线</Text>
+          <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel="新加坡热线上线" />
+        </View>
+      </View>
     </View>
   )
 }

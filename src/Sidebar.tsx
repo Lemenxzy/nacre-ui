@@ -235,7 +235,7 @@ export function SidebarGroup(props: SidebarGroupProps) {
               <Text class={`flex-1 truncate ${TEXT_SIZE.small} font-medium text-muted-foreground`}>{props.title}</Text>
               {/* 18 宽的槽 = 一位数角标的宽：chevron 与上下各行的计数角标落在同一条竖直中线上 */}
               <View class="w-4.5 items-center">
-                <Icon name={isOpen() ? 'chevron-down' : 'chevron-right'} size={12} color="muted-foreground" />
+                <Chevron expanded={isOpen()} />
               </View>
             </View>
   )
@@ -246,7 +246,8 @@ export function SidebarGroup(props: SidebarGroupProps) {
       class={`${TOUCH || collapsed() ? 'gap-1' : 'gap-px'} ${props.end ? 'mt-auto' : ''} ${props.class ?? ''}`}
       open={collapsed() || !props.collapsible || isOpen()}
       reveal
-      revealSpring={SPRING.glide}
+      // 和别处的折叠同一根弹簧，和标题上的箭头一起停（motion.tsx `Collapse`）
+      revealSpring={SPRING.crispFast}
       // 两态同一个间距：收起 / 展开时图标纵向不动
       content={
         <If when={props.icon && !collapsed()} else={<View class={TOUCH || collapsed() ? 'gap-1' : 'gap-px'} classList={{ 'items-center': rail }}>{props.children}</View>}>

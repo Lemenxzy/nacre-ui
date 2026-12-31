@@ -82,7 +82,7 @@ export function ToastStacked() {
 /** 自己开的窗口：内容包一层 OverlayScope，里面挂一次 ToastHost。这一块代替第二个窗口 */
 export function ToastHostUsage() {
   return (
-    <OverlayScope class="self-stretch">
+    <OverlayScope class="w-90 max-w-full">
       <TicketWindow />
       <ToastHost />
     </OverlayScope>
@@ -92,7 +92,7 @@ export function ToastHostUsage() {
 function TicketWindow() {
   const window = useOverlayWindow()
   return (
-    <View class="self-start px-4 py-3 flex-row items-center gap-3 rounded-xl bg-card border border-border">
+    <View class="px-4 py-3 flex-row items-center justify-between gap-3 rounded-xl bg-card border border-border">
       <Text class={`${TEXT_SIZE.body} text-foreground tabular-nums`}>{tx('工单 C20261125', 'Ticket C20261125', 'チケット C20261125', '工單 C20261125')}</Text>
       <Button testID="demo-toast-host" onPress={() => toast.show({ message: tx('已复制工单号', 'Ticket number copied', 'チケット番号をコピーしました', '已複製工單號'), window })}>
         {tx('复制工单号', 'Copy ticket number', 'チケット番号をコピー', '複製工單號')}

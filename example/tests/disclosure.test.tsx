@@ -2,7 +2,8 @@
 import { expect, test } from 'nsh/test'
 import { openPage } from './gallery'
 import { CONTROL_SIZES, structureTokens } from 'nacre-ui'
-import { realPlatform, separatedTextContent, shot } from 'nacre-ui/testing'
+import { separatedTextContent, shot } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 test('Disclosure：点标题切换展开态与内容；禁用不可点', async () => {
   const app = await openPage('disclosure')
@@ -81,10 +82,9 @@ test('Disclosure 截图：次要说明行、面板分区头、分组头与操作
   }
 })
 
-test('Disclosure 标题截断了才悬停出全文，没截断的不弹和标题一样的提示', async () => {
+windowTest('Disclosure 标题截断了才悬停出全文，没截断的不弹和标题一样的提示', async () => {
   const app = await openPage('disclosure')
   // headless 不排版文字、拿不到 onTextLayout，只在真窗口（--target macos）判截断
-  if (!(await realPlatform(app))) return
   await app.waitFor('id:example-DisclosureLongTitle')
   const count = (text: string) => app.texts().filter((t) => t === text).length
   await app.hover('id:subtle-reasoning')

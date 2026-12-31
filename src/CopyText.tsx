@@ -1,8 +1,7 @@
 import { View, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { createCopy } from './createCopy'
-import { Icon } from './Icon'
-import { FOCUS_OUTLINE, POINTER } from './motion'
+import { FOCUS_OUTLINE, IconSwap, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { RowPitchContext } from './rowPitch'
 import { TOUCH } from './textSize'
@@ -63,17 +62,10 @@ export function CopyText(props: CopyTextProps) {
     const grow = Math.min(Math.ceil((HIT_HEIGHT - height()) / 2), ((pitch() ?? Infinity) - height()) / 2)
     return active() && height() > 0 && grow > 0 ? { top: grow, bottom: grow } : undefined
   }
-  // 复制 → 对勾两个图标叠放交叉淡入
+  // 复制换成对勾：和图标钮同一种换法（IconSwap）
   const copyIcon = () => (
     <If when={active()}>
-      <View class="relative shrink-0 w-3 h-3">
-        <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': copied() }}>
-          <Icon name="copy" size={12} color={hovered() ? 'foreground' : 'muted-foreground'} />
-        </View>
-        <View class={`absolute inset-0 items-center justify-center ${TRANSITION.fade}`} classList={{ 'opacity-0': !copied() }}>
-          <Icon name="check" size={12} color="success-text" />
-        </View>
-      </View>
+      <IconSwap name={copied() ? 'check' : 'copy'} size={12} color={copied() ? 'success-text' : hovered() ? 'foreground' : 'muted-foreground'} class="shrink-0" />
     </If>
   )
   return (

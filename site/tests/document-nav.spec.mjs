@@ -110,9 +110,9 @@ test('从视觉画廊筛选并运行组件，返回后保留搜索、排序和�
   const sort = grid.getByRole('combobox')
   await search.fill('select')
   await sort.selectOption('name')
-  const card = grid.locator('a[href="/en/playground/?component=select"]')
+  const card = grid.locator('a[href="/en/playground/select/"]')
   await card.press('Enter')
-  await expect(page.frameLocator('iframe').getByTestId('example-SelectUsage')).toBeVisible()
+  await expect(page.frameLocator('iframe').getByTestId('site-select-bench-SelectUsage')).toBeVisible()
   await page.goBack()
   await expect(search).toHaveValue('select')
   await expect(sort).toHaveValue('name')
@@ -120,7 +120,7 @@ test('从视觉画廊筛选并运行组件，返回后保留搜索、排序和�
   await search.clear()
   await grid.getByRole('link', { name: /Messaging/ }).first().click()
   await expect(grid.getByRole('heading', { name: 'Messaging' })).toBeVisible()
-  await expect(grid.locator('li:visible a').first()).toHaveAttribute('href', /component=chat-/)
+  await expect(grid.locator('li:visible a').first()).toHaveAttribute('href', /playground\/chat-/)
 })
 
 test('收藏在双语文档和交互画廊中共用，取消收藏会立即清空列表', async ({ page }) => {
@@ -155,7 +155,8 @@ test('触屏点星标保留画廊，点卡片打开对应的触控示例', async
   const link = card.getByRole('link')
   await expect(link).toContainText(NOTES['touch-sheet'][1])
   await link.tap()
-  await expect(page).toHaveURL(/playground\/\?component=touch-sheet&mode=touch/)
+  await expect(page).toHaveURL(/playground\/touch-sheet\/$/)
+  await expect(page.locator('[data-mode=touch]')).toHaveAttribute('aria-pressed', 'true')
   await ctx.close()
 })
 

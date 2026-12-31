@@ -85,9 +85,9 @@ test('FilterChip：紧凑尺寸截图（浅 / 深）', async () => {
 test('状态筛选：已完结保留勾，指针和方向键只移动一行淡底', async () => {
   const app = await openPage('filter', { colorScheme: 'light' })
   await app.press('id:gallery-preset-olo')
-  const chip = 'id:filter-chip-state'
-  const open = 'id:filter-editor-state >> label:处理中'
-  const closed = 'id:filter-editor-state >> label:已完结'
+  const chip = 'id:example-FilterBarUsage >> id:filter-chip-status'
+  const open = 'id:filter-editor-status >> label:处理中'
+  const closed = 'id:filter-editor-status >> label:已完结'
   const bg = (row: string) => app.viewStyle(row)?.backgroundColor
   await app.press(chip)
   await app.press(closed)

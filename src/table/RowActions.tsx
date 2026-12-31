@@ -79,10 +79,12 @@ const textWidth = (text: string) => [...text].reduce((sum, ch) => sum + (ch.char
 
 /** 「操作」列宽：本页各行内联按钮最宽的那一行，加「…」与左右留白 */
 export function actionsWidth(lists: readonly RowAction[][], inline?: number, overflow?: ActionsOverflow): number {
-  const widest = lists.reduce((max, actions) => {
-    const { shown, more } = splitActions(actions, inline, overflow)
+  const parts = lists.map((actions) => splitActions(actions, inline, overflow))
+  // 有一行带「…」，没带的行也留它的位置（moreSlot），都按带的算
+  const anyMore = parts.some(({ more }) => more.length > 0)
+  const widest = parts.reduce((max, { shown }) => {
     const buttons = shown.reduce((sum, a) => sum + textWidth(a.label) + 16, 0) + Math.max(0, shown.length - 1) * 4
-    return Math.max(max, buttons + (more.length ? 32 : 0))
+    return Math.max(max, buttons + (anyMore ? 32 : 0))
   }, 0)
   return Math.max(72, widest + 24)
 }
@@ -247,7 +249,7 @@ function useActionRunner(props: { owner: () => unknown; row: () => unknown; rows
 /** 几行都有的操作，读屏名前面带上是哪一行（「T001 详情」），不然只听到一串「详情」 */
 const ofRow = (row: string | undefined, label: string) => (row ? `${row} ${label}` : label)
 
-/** 行内操作：xs ghost 按钮（前景色文字、悬停出底色）。不用链接样式：「详情」「编辑」是应用内的命令，链接样式只给外部资源（NSH Design Guides「Button means application action; Link means external resource」，ADR 0040）；危险操作浅红底红字 */
+/** 行内操作：xs ghost 按钮，主色字，悬停出淡底和边（ADR 0131）；危险操作红字，反应同一套。不加下划线、不用手形：「详情」「编辑」是应用内的命令，链接样式只给外部资源（NSH Design Guides「Button means application action; Link means external resource」） */
 function ActionButton(props: { action: RowAction; owner: unknown; row: unknown; rowLabel?: string; paused?: () => boolean; onAsk?: () => void; heir: () => Focusable; testID: string }) {
   const runner = useActionRunner({ owner: () => props.owner, row: () => props.row, key: () => props.action.key, paused: () => props.paused?.() === true, onAsk: () => props.onAsk?.() })
   return (
@@ -260,6 +262,7 @@ function ActionButton(props: { action: RowAction; owner: unknown; row: unknown; 
       tooltip={reasonOf(props.action)}
       size="xs"
       variant="ghost"
+      ink="brand"
       tone={props.action.destructive === true ? 'destructive' : undefined}
       disabled={props.action.disabled === true}
       // 确认气泡开着时由它转圈，这里只保持按下
@@ -295,6 +298,8 @@ export function RowActionsCell(props: {
   paused?: () => boolean
   /** 要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行 */
   onAsk?: () => void
+  /** 这一行没有「…」时也留出它的位置：同一列里别的行有「…」时给 true，各行按钮的左缘才对得齐 */
+  moreSlot?: boolean
   /** 这一行的名字（「T001」）：每个操作的读屏名前面带上它，听得出是哪一行的「详情」 */
   rowLabel?: string
   /** 键盘焦点进到这一格（true）或离开（false）时调；QueryTable 用它让当前行跟着走 */
@@ -313,11 +318,12 @@ export function RowActionsCell(props: {
   const heir = rowHeir(owner, () => props.home?.())
   const more = useActionRunner({ owner, row, key: () => MORE, starts: () => parts().more, paused: () => props.paused?.() === true, onAsk: () => props.onAsk?.() })
   return (
-    <View class="flex-1 min-w-0 flex-row items-center gap-1" onFocusIn={() => { heir.enter(untracked(row)); if (props.onFocusChange) props.onFocusChange(true); else props.onFocusIn?.() }} onFocusOut={() => props.onFocusChange?.(false)}>
+    <View class="flex-1 min-w-0 flex-row items-center justify-end gap-1" onFocusIn={() => { heir.enter(untracked(row)); if (props.onFocusChange) props.onFocusChange(true); else props.onFocusIn?.() }} onFocusOut={() => props.onFocusChange?.(false)}>
       <Each of={parts().shown} key={(a) => a.key}>
         {(action) => <ActionButton action={action()} owner={owner()} row={row()} rowLabel={props.rowLabel} paused={props.paused} onAsk={props.onAsk} heir={() => heir.of(action().key)} testID={`${props.testID}-${action().key}`} />}
       </Each>
-      <If when={parts().more.length > 0}>
+      {/* 靠右排：「…」落在同一条右缘上。这一行没有「…」而别的行有时留出它的位置，各行按钮的左缘仍对齐 */}
+      <If when={parts().more.length > 0} else={<If when={props.moreSlot}><View class="w-6 shrink-0" /></If>}>
         <DropdownMenu
           items={() => menuEntries(parts().more, [row()], (action) => void more.run(action))}
           trigger={(open) => <IconButton icon="more" size="xs" viewRef={more.ref} returnFocus={() => heir.of(MORE)} label={ofRow(props.rowLabel, uiText('ui.common.more'))} tooltip={open() || more.asking() ? null : uiText('ui.common.more')} pressed={open() || more.asking()} expanded={open()} testID={`${props.testID}-more`} />}

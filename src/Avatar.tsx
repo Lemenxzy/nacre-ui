@@ -1,6 +1,6 @@
-import { Canvas, Text, View, signal, token } from 'nsh'
+import { Canvas, Image, Text, View, signal, token } from 'nsh'
 import { Avatar as BaseAvatar, Button as BaseButton } from 'nsh/base'
-import type { JSX } from 'nsh'
+import type { ImageAsset, JSX } from 'nsh'
 import type { ColorToken } from './Icon'
 import { FOCUS_OUTLINE, POINTER } from './motion'
 import { textTooltip } from './HelpTip'
@@ -16,6 +16,10 @@ export type AvatarProps = {
   name: string
   /** 图片地址。不给、没加载出来时露首字或人像剪影 */
   src?: string
+  /**
+   * 默认头像图：没给 `src`、没加载出来时露它，代替首字和人形。图自己带底色，按头像形状裁，不描边
+   */
+  placeholder?: ImageAsset
   /** 边长；桌面默认 28，手机 40 */
   size?: number
   /**
@@ -203,6 +207,7 @@ export function Avatar(props: AvatarProps) {
         fallbackClass={`items-center justify-center ${radius()} ${tone() ? '' : solid() ? `${TRANSITION.color} ${reaction(SELF_FACE)}` : 'bg-avatar'}`}
         fallbackStyle={tone() ? { backgroundColor: token(tone()![0]) as string } : undefined}
         fallback={
+          <If when={!props.placeholder} else={<View testID={props.fallbackTestID}><Image testID={props.fallbackTestID ? `${props.fallbackTestID}-placeholder` : undefined} src={props.placeholder!} accessible={false} class={radius()} style={{ width: size(), height: size() }} /></View>}>
           <If
             when={props.person || avatarInitials(props.name, size()) === '?'}
             else={
@@ -223,11 +228,12 @@ export function Avatar(props: AvatarProps) {
               </View>
             </View>
           </If>
+          </If>
         }
       />
       {/* 1pt 内描边给照片和中性灰底：浅色照片落在白底或选中行底上要有边缘，灰底落在亮着的行上几乎同色。
           按人取的色底自己就看得清，再描一圈读成脏灰边 */}
-      <If when={props.src || (!tone() && props.self !== true)}>
+      <If when={props.src || (!props.placeholder && !tone() && props.self !== true)}>
         <View class={`absolute inset-0 ${radius()} border`} classList={{ 'border-foreground/10': !!props.src, 'border-border': !props.src }} style={{ pointerEvents: 'none' }} />
       </If>
       {/* 可点头像的悬停、按下：脸上盖一层，角标画在它上面不被压暗 */}

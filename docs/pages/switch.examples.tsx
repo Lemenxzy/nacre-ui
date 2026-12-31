@@ -65,11 +65,17 @@ export function SwitchInverse() {
   const hk = signal(true)
   const sg = signal(false)
   return (
-    <View class={`${TOUCH ? 'min-h-12' : 'h-9'} px-3 rounded-lg bg-primary flex-row items-center gap-3 self-start`}>
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('香港热线', 'HK hotline', '香港ホットライン', '香港熱線')}</Text>
-      <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel={tx('香港热线上线', 'HK hotline online', '香港ホットラインにログイン', '香港熱線上線')} />
-      <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('新加坡热线', 'SG hotline', 'シンガポールホットライン', '新加坡熱線')}</Text>
-      <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel={tx('新加坡热线上线', 'SG hotline online', 'シンガポールホットラインにログイン', '新加坡熱線上線')} />
+    <View class="items-start">
+      <View class={`${TOUCH ? 'min-h-12' : 'min-h-9'} max-w-full px-3 py-1 rounded-lg bg-primary flex-row flex-wrap items-center gap-x-4 gap-y-1`}>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('香港热线', 'HK hotline', '香港ホットライン', '香港熱線')}</Text>
+          <Switch surface="inverse" checked={hk()} onChange={(checked) => hk.set(checked)} accessibilityLabel={tx('香港热线上线', 'HK hotline online', '香港ホットラインにログイン', '香港熱線上線')} />
+        </View>
+        <View class="flex-row items-center gap-2">
+          <Text class={`${TEXT_SIZE.small} font-medium text-primary-foreground`}>{tx('新加坡热线', 'SG hotline', 'シンガポールホットライン', '新加坡熱線')}</Text>
+          <Switch surface="inverse" checked={sg()} onChange={(checked) => sg.set(checked)} accessibilityLabel={tx('新加坡热线上线', 'SG hotline online', 'シンガポールホットラインにログイン', '新加坡熱線上線')} />
+        </View>
+      </View>
     </View>
   )
 }

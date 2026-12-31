@@ -6,7 +6,7 @@ import CopyButton from './CopyButton.astro'
 import Featured from './Featured.astro'
 import TokenPanel from './TokenPanel.astro'
 import Preview from './Preview.astro'
-import { componentCount, groups, pages, pageAliases, pagePath } from '../catalog.mjs'
+import { componentCount, groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
 import pkg from '../../../nsh.json'
 import '../styles/home.css'
 const { en, lang, t, url, groupName } = language(Astro.locals.starlightRoute.lang)
@@ -28,7 +28,7 @@ const sections = Object.entries(groups).map(([group, title]) => ({
   icon: svg[`../../../assets/icons/${icons[group]}.svg`],
   items: componentPages.filter((page) => page.group === group).map((page) => {
     const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
-    const search = [group, groupName(group, title), page.key, page.title, page.en, ...page.components, ...aliases, ...page.examples.map((item) => item.fn)]
+    const search = [group, groupName(group, title), page.key, page.title, page.en, titleOf(page, t), ...page.components, ...aliases, ...page.examples.flatMap((item) => [item.fn, titleOf(item, t)])]
     return { page, search: search.join(' ').toLowerCase() }
   }),
 })).filter((section) => section.items.length)
@@ -44,7 +44,7 @@ const filmBase = import.meta.env.PUBLIC_NACRE_FILM_BASE || (import.meta.env.DEV 
       <h1 id="_top">
         <span class="hero-word" lang="en">Nacre UI</span>
         <span class="hero-pitch">
-          <span>{t('用 TSX 写组件，', 'Write components in TSX.', 'TSX で書くコンポーネント。', '用 TSX 寫元件，')}</span><span>{t('Rust 驱动原生体验', ' Native UI powered by Rust.', 'Rust が支えるネイティブ体験。', 'Rust 驅動原生體驗')}</span>
+          <span>{t('用 TSX 写组件，', 'Write components in TSX.', 'TSX で書くコンポーネント。', '用 TSX 寫元件，')}</span>{t('', ' ', '', '')}<span>{t('Rust 驱动原生体验', 'Native UI powered by Rust.', 'Rust が支えるネイティブ体験。', 'Rust 驅動原生體驗')}</span>
         </span>
       </h1>
       <p class="hero-summary">

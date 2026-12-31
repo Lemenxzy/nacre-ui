@@ -17,7 +17,7 @@ export const doc: ComponentDoc = {
   ],
   a11y: [
     '读作 checkbox，读屏名是 label，勾选态读 checked / not checked；禁用读 disabled。',
-    '未选显示加号，选中显示勾。标记等宽，切换时相邻选项保持原位。',
+    '选中时加号缩小淡出，勾在原位放大淡入。取消时换回加号，相邻选项不动。',
   ],
   dos: ['一组可以多选的短选项（2–8 个字）', '选项多时折行排开', '和提交按钮一起用在表单里'],
   donts: ['当筛选条件用（用 FilterChip）', '一组只能选一个（用 Segmented 或 RadioRow）', '立即生效的开关（用 Switch）', '放长句子'],
@@ -32,7 +32,7 @@ export const doc: ComponentDoc = {
     keyboard: ['Each chip is one stop', 'Toggle'],
     a11y: [
       'Reads as a checkbox named by label, reporting checked / not checked, and disabled when disabled.',
-      'A plus marks an available option and a checkmark marks a selection. Both icons have the same width so neighboring options stay in place.',
+      'On selection the plus shrinks and fades as a check grows into place. Clearing the chip brings the plus back. Neighboring options stay put.',
     ],
     dos: ['A set of short options where several can be picked (one to three words)', 'Wrap onto more rows when there are many', 'Use it in a form with a submit button'],
     donts: ['Use it as a filter (use FilterChip)', 'Allow only one choice (use Segmented or RadioRow)', 'Settings that apply immediately (use Switch)', 'Put long sentences in it'],

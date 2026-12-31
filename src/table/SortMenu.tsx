@@ -5,7 +5,7 @@ import { IconButton } from '../IconButton'
 import { SelectMenu } from '../SelectMenu'
 import { SelectTrigger } from '../SelectTrigger'
 import { colonOf } from '../colon'
-import { springTo } from '../motion'
+import { IconSwap, springTo } from '../motion'
 import { uiText } from '../../text'
 import type { QuerySort } from './QueryTable'
 
@@ -53,7 +53,7 @@ export function SortMenu(props: SortMenuProps) {
   const icon = () => (props.variant ?? (props.compact ? 'icon' : 'default')) === 'icon'
   // 排过序只换图标：灰底是「正打开着」，不拿来表示排过序
   const sortIcon: IconRender = (state) => (
-    <Icon name={current() ? (ascending() ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down'} size={state.size} color={current() ? 'foreground' : state.color} />
+    <IconSwap name={current() ? (ascending() ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down'} size={state.size} color={current() ? 'foreground' : state.color} />
   )
   // 方向箭头：降序朝下、升序朝上，翻转时转 180°（只动 transform）
   const arrow = createMotion({ initial: { rotate: untracked(ascending) ? 180 : 0 } })

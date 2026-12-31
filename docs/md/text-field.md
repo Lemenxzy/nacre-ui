@@ -142,22 +142,22 @@ export function TextFieldDial() {
 
 ```tsx
 import { View, signal } from 'nsh'
-import { Field, TextField } from 'nacre-ui'
+import { Field, TextField, TOUCH } from 'nacre-ui'
 
 export function TextFieldStates() {
   const name = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field class="w-50 max-w-full" label="客户姓名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="客户姓名">
         <TextField size="md" value={name()} onChange={(value) => name.set(value)} placeholder="点进来看聚焦" />
       </Field>
-      <Field class="w-50 max-w-full" label="联系电话" error="少了 1 位，请填满 8 位">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="联系电话" error="少了 1 位，请填满 8 位">
         <TextField size="md" defaultValue="138 0000" invalid />
       </Field>
-      <Field class="w-50 max-w-full" label="客户编号" description="系统生成，不能改">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="客户编号" description="系统生成，不能改">
         <TextField size="md" value="H20481024" readOnly />
       </Field>
-      <Field class="w-50 max-w-full" label="推荐人" description="先填客户姓名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="推荐人" description="先填客户姓名">
         <TextField size="md" placeholder="输入推荐人姓名" disabled />
       </Field>
     </View>
@@ -253,20 +253,20 @@ leading / trailing 放图标、单位或小按钮，焦点环包住整个框。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { Field, Icon, TextField, TEXT_SIZE } from 'nacre-ui'
+import { Field, Icon, TextField, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function TextFieldAffixes() {
   const amount = signal('5000')
   const email = signal('')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field class="w-50 max-w-full" label="显示名">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="显示名">
         <TextField testID="example-counted-name" defaultValue="Sam" maxLength={12} counter />
       </Field>
-      <Field class="w-50 max-w-full" label="入金金额">
+      <Field class={TOUCH ? 'w-full' : 'w-50'} label="入金金额">
         <TextField value={amount()} onChange={(value) => amount.set(value)} trailing={<Text class={`${TEXT_SIZE.small} text-muted-foreground`}>HKD</Text>} />
       </Field>
-      <Field class="w-55 max-w-full" label="客户邮箱">
+      <Field class={TOUCH ? 'w-full' : 'w-55'} label="客户邮箱">
         <TextField value={email()} onChange={(value) => email.set(value)} placeholder="name@example.com" leading={<Icon name="mail" size={14} color="muted-foreground" />} />
       </Field>
     </View>

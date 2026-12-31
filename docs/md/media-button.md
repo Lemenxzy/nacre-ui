@@ -16,7 +16,7 @@ import { MediaButton } from 'nacre-ui'
 
 ```tsx
 import { Text, View, signal } from 'nsh'
-import { MediaButton, TEXT_SIZE } from 'nacre-ui'
+import { MediaButton, TEXT_SIZE, TOUCH } from 'nacre-ui'
 
 export function MediaButtonUsage() {
   const opened = signal('')
@@ -26,8 +26,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-image"
           accessibilityLabel="产品截图.png"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('图片')}
         >
           <View class="w-full h-full bg-chart-1" />
@@ -35,8 +35,8 @@ export function MediaButtonUsage() {
         <MediaButton
           testID="media-usage-video"
           accessibilityLabel="操作录屏.mp4"
-          width={240}
-          height={135}
+          width={TOUCH ? 152 : 240}
+          height={TOUCH ? 86 : 135}
           onPress={() => opened.set('视频')}
           play
         >

@@ -25,8 +25,8 @@ export function TouchTabs<T extends string>(props: UnderlineTabsProps<T>) {
   return (
     <View testID={id('bar')} class={`min-h-11 h-(--control-h-md) flex-row items-stretch ${props.class ?? ''}`}>
       <View class="absolute inset-x-0 bottom-0 bg-separator" style={{ height: hairline(), pointerEvents: 'none' }} />
-      {/* 放不下时横向滚动，两端按滚动位置渐隐（ScrollArea fade），提示后面还有项；不画滚动条 */}
-      <ScrollArea horizontal fade scrollbar={false} class="flex-1 min-w-0">
+      {/* 放不下时横向滚动，两端按滚动位置渐隐（ScrollArea fade），提示后面还有项；不画滚动条。内容撑满栏高，指示线才落在底线上 */}
+      <ScrollArea horizontal fade scrollbar={false} class="flex-1 min-w-0" contentClass="h-full flex-row">
         <TabList orientation="horizontal" testID={props.testID} accessibilityLabel={props.accessibilityLabel}
           // scale-allow: 3pt 页签指示线
           class="h-full min-w-full flex-row items-stretch" indicatorClass="bottom-0 h-[3px] mx-3 rounded-(--r-pill) bg-brand-strong">

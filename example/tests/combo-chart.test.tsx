@@ -1,7 +1,7 @@
 // covers: ComboChart, ChartFrame
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const gallery = async () => {
   const app = await open('./fixtures/combo-chart.tsx', { platform: 'macos', width: 1180, height: 1500, clock: { time: 1000 } })
@@ -215,9 +215,8 @@ test('关掉一条后，另一条从数据里撤走：剩下的那条显示出�
   expect(await shown()).toBe('a')
 })
 
-test('焦点停在图例上时只剩这一条：按空格不改「它是关着的」（真窗口；无头不移焦点）', async () => {
+windowTest('焦点停在图例上时只剩这一条：按空格不改「它是关着的」（真窗口；无头不移焦点）', async () => {
   const app = await states({ drop: '4500' })
-  if (!(await realPlatform(app))) return
   const checked = () => app.accessibility('id:r-legend-b')?.checked
   for (const key of ['tab', 'right', 'space']) await app.keyboard.press(key)
   expect(checked()).toBe('false')

@@ -1,9 +1,12 @@
-import { Easing, LayoutAnimation, View, batch, cleanup, createMotion, effect, platform, reduceMotion, signal, untracked } from 'nsh'
-import type { Accessor, AnimatedValue, JSX, KeyframeTiming, Motion, MotionChannel, MotionSpec, TimingConfig } from 'nsh'
+import { Easing, LayoutAnimation, View, batch, cleanup, createAnimatedValue, createMotion, effect, platform, reduceMotion, signal, untracked } from 'nsh'
+import type { Accessor, AnimatedValue, JSX, KeyframeTiming, Motion, MotionChannel, MotionSpec, TimingConfig, ViewRef } from 'nsh'
+import { Collapsible } from 'nsh/base'
+import { ActivityContext, useActive } from './Activity'
 import { Icon } from './Icon'
-import type { ColorToken } from './Icon'
-import { DISTANCE, DURATION, EASE, REDUCED, SCALE_FROM, STAGGER_STEP, easeCss, resolveMotion } from './motionTokens'
+import type { ColorToken, IconName, IconProps } from './Icon'
+import { DISTANCE, DURATION, EASE, FOLLOW, REDUCED, SCALE_FROM, STAGGER_MAX_ITEMS, STAGGER_STEP, TRANSITION, easeCss, resolveMotion, staggerDelay } from './motionTokens'
 import type { MotionPlatform, MotionRecipeName, MotionSurface, ResolvedMotion } from './motionTokens'
+import { iconSize } from './textSize'
 
 export { BLUR, CONTENT_BLUR, DISTANCE, DRAG_CONTRACT, DURATION, EASE, SCALE_FROM, STAGGER_MAX_ITEMS, TRANSITION, easeCss, staggerDelay } from './motionTokens'
 export type { MotionGrammar, MotionPlatform, MotionRecipeName, MotionSurface, ResolvedMotion } from './motionTokens'
@@ -81,24 +84,109 @@ export function playFrom(motion: Motion, spec: MotionSpec): Promise<{ finished: 
   return motion.play(spec)
 }
 
+/** 图「画出来」（折线描出、圆环长出）：0 → 1 进度 600ms 软落定，chartKit 的 createDrawIn 与 DonutChart 首次出现用 */
+export const DRAW_IN = { duration: 600, easing: [...EASE.soft] as [number, number, number, number] }
+
+/**
+ * 从头播一段入场：先把各通道放到起点。格子复用、内容先排好再露出来时用它，配方带延迟也不会先闪出终点的样子；
+ * 刚挂上的照常用 `createMotion({ enter })`
+ */
+export function playEnter(motion: Motion, spec: MotionSpec): Promise<{ finished: boolean }> {
+  if (!Array.isArray(spec.keyframes) && !(untracked(reduceMotion) && !spec.ignoreReduceMotion)) {
+    const channels = motion as unknown as Record<string, { set: (value: number) => void } | undefined>
+    for (const [name, frames] of Object.entries(spec.keyframes)) channels[name]?.set(Number(frames?.[0]))
+  }
+  return motion.play(spec)
+}
+
 /**
  * 从眼下的样子接着播到 `spec` 的终点，每个通道从此刻的值走过去（组件标准 7.2）。退场都用它：进场还没播完就关掉，也不会先闪成全显。
  * `play` 是从第一个关键帧起的。弹簧本来就从当前值出发；减少动态效果时没换成淡入淡出的那些直接落位，照常 play
  */
 export function playOn(motion: Motion, spec: MotionSpec): Promise<unknown> {
-  const { keyframes, duration, easing } = spec
+  const { keyframes, duration, easing, delay } = spec
   if (spec.spring || Array.isArray(keyframes) || (untracked(reduceMotion) && !spec.ignoreReduceMotion)) return motion.play(spec)
-  return Promise.all((Object.keys(keyframes) as MotionChannel[]).map((name) => motion[name].timing(Number(keyframes[name]?.at(-1)), { duration, easing })))
+  return Promise.all((Object.keys(keyframes) as MotionChannel[]).map((name) => motion[name].timing(Number(keyframes[name]?.at(-1)), { duration, easing, delay })))
 }
-
-/** 图「画出来」（折线描出、圆环长出）：0 → 1 进度 600ms 软落定，chartKit 的 createDrawIn 与 DonutChart 首次出现用 */
-export const DRAW_IN = { duration: 600, easing: [...EASE.soft] as [number, number, number, number] }
 
 /** 页面区块出现（Reveal）的位移：上移 8 */
 export const REVEAL_DISTANCE = 8
 
 /** 定位消息的描边：淡入 120、停 1200、淡出 600。`highlighted="flash"` 播完它自己就看不见了，过 `total` 再收回，早了会从中间断掉 */
 export const LOCATE_MS = { in: 120, hold: 1200, out: 600, total: 120 + 1200 + 600 } as const
+
+const ROW_DROP = { delay: 60, duration: 280 } as const
+const ROW_TRAVEL_MAX = 420
+
+/**
+ * 自动打开的节拍：新行落稳（`settle`）后停 `hold` 再打开，内容没准备好就等，从行出现算起最多等 `limit`；
+ * 空状态用 `out` 退掉，之后 `total` 全部播完
+ */
+export const OPEN_BEATS = { settle: ROW_DROP.delay + ROW_DROP.duration, hold: 450, limit: 1200, out: DURATION.quick, total: DURATION.quick + 360 + 7 * 40 } as const
+
+/** 行被挤开、往回补各用多久：进来一行 240，走掉一行 240，有行越过去时 260 */
+const SHIFT_MS = { make: DURATION.base, close: DURATION.base, pass: 260 } as const
+export type ShiftKind = keyof typeof SHIFT_MS
+
+/** 三次贝塞尔在时间 `t`（0..1）走到哪 */
+function bezierAt([x1, y1, x2, y2]: Curve, t: number): number {
+  const axis = (a: number, b: number, u: number) => 3 * a * u * (1 - u) ** 2 + 3 * b * u ** 2 * (1 - u) + u ** 3
+  let low = 0
+  let high = 1
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2
+    if (axis(x1, x2, mid) < t) low = mid
+    else high = mid
+  }
+  return axis(y1, y2, low)
+}
+
+export type RowShift = {
+  /** 写进行的 `transform` */
+  transform: readonly { translateY: AnimatedValue }[]
+  /** 行的位置刚变了：从原来的地方（离新位置 `from`）走过来。还在走的那一段照旧走完，两段相加，中途不跳 */
+  by: (from: number, kind: ShiftKind) => void
+  /** 此刻离新位置还有多远 */
+  offset: () => number
+  /** 立即到位 */
+  settle: () => void
+}
+
+/**
+ * 列表增删时让一行从旧位置走到新位置。只动位移，不重排；增删可以叠着来。减少动态效果时直接到位。
+ * 换位置和调 `by` 要在同一批更新里，不然会先闪到新位置
+ */
+export function createRowShift(): RowShift {
+  const lanes = Array.from({ length: 3 }, () => ({ value: createAnimatedValue(0), from: 0, at: 0, duration: 0 }))
+  let next = 0
+  const left = (lane: (typeof lanes)[number]) => {
+    const passed = lane.duration ? (performance.now() - lane.at) / lane.duration : 1
+    return passed < 1 ? lane.from * (1 - bezierAt(curve('soft'), passed)) : 0
+  }
+  const settle = () => {
+    for (const lane of lanes) {
+      if (lane.duration === 0) continue
+      lane.duration = 0
+      lane.value.set(0)
+    }
+  }
+  return {
+    transform: lanes.map((lane) => ({ translateY: lane.value })),
+    by(from, kind) {
+      if (!from || untracked(reduceMotion)) return
+      const lane = lanes[next]!
+      next = (next + 1) % lanes.length
+      Object.assign(lane, { from: from + left(lane), at: performance.now(), duration: SHIFT_MS[kind] })
+      lane.value.set(lane.from)
+      lane.value.timing(0, { duration: lane.duration, easing: curve('soft') }).catch(() => {})
+    },
+    offset: () => lanes.reduce((sum, lane) => sum + left(lane), 0),
+    settle,
+  }
+}
+
+/** 数字滚完要多久：一次变几位时，最晚起步的那位正好在布局预算里走完 */
+export const DIGITS_MS = DURATION.layoutBudget
 
 export const MOTION = {
   /** 定位到某条消息：气泡外的描边淡入、停住、淡出，一段走完；减少动态效果时也播（只有透明度在变） */
@@ -119,6 +207,43 @@ export const MOTION = {
   get bubble(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [DISTANCE.bubble, 0] }, duration: DURATION.base, easing: [...EASE.soft] as Curve }) },
   /** 新的一行到位：从上 2 落下 + 淡入，200ms 减速，只做进场 */
   get rowIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [-DISTANCE.row, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as Curve }) },
+  /** 实时到达的行：等别的行先让开（60），从上 8 落下 + 淡入，280ms 软落定。首屏、滚动复用、重拉的行不播 */
+  get rowDrop(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [-DISTANCE.bubble, 0] }, duration: ROW_DROP.duration, delay: ROW_DROP.delay, easing: curve('soft') }) },
+  /** 行原地出现、消失，不挪位置：平铺的搜索结果里只用这一对，分组标题出现也用 `rowFade` */
+  get rowFade(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1] }, duration: DURATION.fast, easing: curve('enter') }) },
+  get rowFadeOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0] }, duration: DURATION.micro, easing: curve('exit') }) },
+  /** 行离开这个列表、落点不在眼前：原地缩到 0.98 + 淡出，160ms */
+  get rowLeave(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, 0.98] }, duration: 160, easing: curve('exit') }) },
+  /** 行挪到另一组：副本摆在落点上，从离落点 `from` 的地方走回来，路越长越久（260 + 0.35/pt，300 到 420ms），软落定 */
+  rowTravel(from: number): MotionSpec { return { keyframes: { translateY: [from, 0] }, duration: Math.min(ROW_TRAVEL_MAX, Math.max(300, 260 + Math.abs(from) * 0.35)), easing: curve('soft') } },
+  /** 要去的组收着：副本摆在组标题上，从离它 `from` 的地方走过去，缩到 0.96 + 淡出，300ms */
+  rowSink(from: number): MotionSpec { return reducedFade({ keyframes: { translateY: [from, 0], opacity: [1, 0], scale: [1, 0.96] }, duration: 300, easing: curve('soft') }) },
+  /** 落点在看不见的地方：走到列表边上淡掉，420ms */
+  rowPass(distance: number): MotionSpec { return reducedFade({ keyframes: { translateY: [0, distance], opacity: [1, 0] }, duration: ROW_TRAVEL_MAX, easing: curve('soft') }) },
+  /** 行的副本到位后淡出，露出底下真正的行，内容的差别交叉淡化 */
+  get rowHandOver(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0] }, duration: DURATION.fast, easing: curve('state') }) },
+  /** 有人来了：主色圆环从头像往外荡开，1 → 1.7 + 淡出，900ms；第二圈晚 320。只播一次，减少动态效果时不出 */
+  halo(index = 0): MotionSpec { return { keyframes: { opacity: [0.7, 0], scale: [1, 1.7] }, duration: 900, delay: 220 + index * 320, easing: curve('enter') } },
+  /** 刚落进来的行铺的一层中性淡底：停 600，再用 1400 褪掉。只有透明度，减少动态效果时照播 */
+  get rowTint(): MotionSpec { return { keyframes: [{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 1 }], duration: 2000, easing: 'easeOut', ignoreReduceMotion: true } },
+  /** 最后一行离开后空状态出现：等行走完（220）再淡入，200ms */
+  get emptyIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1] }, duration: DURATION.normal, delay: 220, easing: curve('enter') }) },
+  /** 分段亮一下：淡入 180、停到 450、淡出，共 900ms。只有透明度，减少动态效果时照播 */
+  get segmentFlash(): MotionSpec { return { keyframes: [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.5 }, { opacity: 0, offset: 1 }], duration: 900, easing: 'linear', ignoreReduceMotion: true } },
+  /** 分段右上角的圆点：从 0 放大，200ms；减少动态效果时直接出现 */
+  get segmentDot(): MotionSpec { return { keyframes: { scale: [0, 1] }, duration: DURATION.normal, easing: curve('soft') } },
+  /** 面板自动打开（用户没有点，内容自己换上来）：空状态先退，120ms 淡出 + 0.985；下面几段在它退完以后播 */
+  get openEmptyOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, 0.985] }, duration: DURATION.quick, easing: curve('exit') }) },
+  /** 不再能按的操作从标题栏淡掉，120ms */
+  get actionsOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0] }, duration: DURATION.quick, easing: curve('exit') }) },
+  /** 自动打开：标题栏淡入 150 */
+  get openHeader(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1] }, duration: DURATION.fast, easing: curve('enter') }) },
+  /** 自动打开：消息从下 8 浮上来 + 淡入，360ms，一条比一条晚 40 */
+  openMessage(index = 0): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [DISTANCE.bubble, 0] }, duration: 360, delay: index * 40, easing: curve('soft') }) },
+  /** 自动打开：输入区、侧栏里的内容晚 120 淡入 200 */
+  get openLate(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1] }, duration: DURATION.normal, delay: DURATION.quick, easing: curve('enter') }) },
+  /** 自动打开：侧栏整块从右 16 滑入 + 淡入，300ms */
+  get openPanel(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateX: [DISTANCE.pane, 0] }, duration: DURATION.layoutBudget, easing: curve('soft') }) },
   /** 同一面板里前进（进详情、下一级）：新内容从右 16 滑入 + 淡入；临界阻尼不过冲，横移带回摆读成抖 */
   get paneForward(): MotionSpec { return reducedFade(springMotion({ opacity: [0, 1], translateX: [DISTANCE.pane, 0] }, 'glide')) },
   /** 返回上一层：从左 16 滑入，方向与前进相反，空间上「退回来」 */
@@ -127,10 +252,14 @@ export const MOTION = {
   get toggle(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], scale: [SCALE_FROM.toggle, 1] }, duration: DURATION.normal, easing: [...EASE.swap] as Curve }) },
   /** 开关类图标离开：缩回 0.5 并淡出，和换上来的那一下对称 */
   get toggleOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, SCALE_FROM.toggle] }, duration: DURATION.fast, easing: curve('exit') }) },
+  /** 换图标，旧的先走：缩到 0.6 淡出，100，起步就快——两个图形叠着的时候最短，不糊成一团 */
+  get iconOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, 0.6] }, duration: DURATION.brief, easing: curve('enter') }) },
+  /** 换图标，新的随后：晚 FOLLOW 起步，从 0.5 放大淡入，200，不回弹 */
+  get iconIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], scale: [SCALE_FROM.toggle, 1] }, duration: DURATION.normal, easing: curve('swap'), delay: FOLLOW }) },
   /** 状态刚接通（上线成功）：状态点后面一圈同色光晕从 1 扩到 2.6 并淡出，600ms 减速，只播一次；减少动态效果时直接落在透明 */
   get ripple(): MotionSpec { return { keyframes: { opacity: [0.45, 0], scale: [1, 2.6] }, duration: 600, easing: [...EASE.enter] as Curve } },
-  /** 切 tab 后的内容、依次出现的少量条目：上移 4 + 淡入，200ms 减速；第 i 项延迟 i × STAGGER，只在进场加延迟 */
-  fadeUp(index = 0): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [DISTANCE.content, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as Curve, ...(index ? { delay: index * STAGGER } : {}) }) },
+  /** 切 tab 后的内容、依次出现的少量条目：上移 4 + 淡入，200ms 减速；第 i 项晚 i × 22，最多错开四项，再往后的和第四项一起，300 以内都停下来；只在进场加延迟 */
+  fadeUp(index = 0): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [DISTANCE.content, 0] }, duration: DURATION.normal, easing: [...EASE.enter] as Curve, ...(index ? { delay: staggerDelay(index) } : {}) }) },
   /** 对话框卡片：进 200ms 软落定（0.96 → 1，无过冲），退 150ms（→ 0.98）；ADR 0027。原先是 crisp 弹簧（约 380ms、过冲 3.7%） */
   get popIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], scale: [0.96, 1] }, duration: 200, easing: [...EASE.soft] as Curve }) },
   get popOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, 0.98] }, duration: 150, easing: [...EASE.exit] as Curve }) },
@@ -146,9 +275,14 @@ export const MOTION = {
   get badgeIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], scale: [0.96, 1] }, duration: 120, easing: 'easeOut' }) },
   /** 徽标归零：80ms 淡出 + 0.96（原先借用对话框的 popOut 长弹簧，退场比进场还慢） */
   get badgeOut(): MotionSpec { return reducedFade({ keyframes: { opacity: [1, 0], scale: [1, 0.96] }, duration: 80, easing: 'easeIn' }) },
-  /** 计数变化：新数字滑入 4pt + 淡入，150ms 软落定；增加从下往上、减少从上往下（数字像计数器那样滚一格） */
-  get countUp(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as Curve }) },
-  get countDown(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [-4, 0] }, duration: DURATION.fast, easing: [...EASE.soft] as Curve }) },
+  /** @deprecated 改用 `Digits`：只滚变了的那几位，两头接着走 */
+  get countUp(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [4, 0] }, duration: DURATION.fast, easing: curve('soft') }) },
+  /** @deprecated 改用 `Digits` */
+  get countDown(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], translateY: [-4, 0] }, duration: DURATION.fast, easing: curve('soft') }) },
+  /** 数字滚一格，新的那位：从 `from`（增加在下方、减少在上方）滑进来加淡入，200 软落定；和换图标一样，比旧的晚 FOLLOW 起步，不然头两帧叠成一团。一次变几位时一位比一位晚 22，最多错开四位 */
+  digitIn(from: number, index = 0): MotionSpec { return { keyframes: { opacity: [0, 1], translateY: [from, 0] }, duration: DURATION.normal, easing: curve('soft'), delay: staggerDelay(index) + FOLLOW } },
+  /** 数字滚一格，旧的那位：往另一头滑走加淡出，100，和换图标的旧图标一样快 */
+  digitOut(to: number, index = 0): MotionSpec { return { keyframes: { opacity: [1, 0], translateY: [0, to] }, duration: DURATION.brief, easing: curve('enter'), delay: staggerDelay(index) } },
   /** 筛选胶囊出现：0.95 + 淡入，200ms 软落定（ADR 0027） */
   get chipIn(): MotionSpec { return reducedFade({ keyframes: { opacity: [0, 1], scale: [0.95, 1] }, duration: DURATION.normal, easing: [...EASE.soft] as Curve }) },
   /** 同一浮层里进下一步（字段 → 值）：从右 8 滑入 + 淡入，150ms ease-out；返回从左 */
@@ -261,7 +395,7 @@ export function PopLayer(props: PopLayerProps) {
 }
 
 export type ChevronProps = {
-  /** 展开着：箭头朝下；收起时朝右 */
+  /** 展开着。收起、展开各朝哪边由 `rest` 定 */
   expanded?: boolean
   /** @deprecated 改用 `expanded` */
   open?: boolean
@@ -275,24 +409,29 @@ export type ChevronProps = {
    * @default 'muted-foreground'
    */
   color?: ColorToken
+  /**
+   * 收起时朝哪边：`right` 朝右，展开转 90° 朝下（内容接在这一行下面）；`down` 朝下，展开转 180° 朝上（按钮上的「更多」「收起」）
+   * @default 'right'
+   */
+  rest?: 'right' | 'down'
 }
 
-/** 折叠区的箭头：收起朝右，展开顺时针转 90° 朝下；临界阻尼（glide）不回摆——crisp 的 3.7% 过冲在 90° 上是约 3° 的回摆 */
+/** 折叠区的箭头：收起朝右，展开顺时针转 90° 朝下。和撑开的内容用同一根弹簧（`COLLAPSE_SPRING`），一起动、一起停，不回摆。开合一律转，不换成另一个图标 */
 export function Chevron(props: ChevronProps) {
   const expanded = () => props.expanded ?? props.open ?? false
-  const motion = createMotion({ initial: { rotate: untracked(expanded) ? 90 : 0 } })
-  let first = true
+  const down = () => props.rest === 'down'
+  const angle = () => (expanded() ? (down() ? 180 : 90) : 0)
+  const motion = createMotion({ initial: { rotate: untracked(angle) } })
+  let last = untracked(angle)
   effect(() => {
-    const to = expanded() ? 90 : 0
-    if (first) {
-      first = false
-      return
-    }
-    untracked(() => springTo(motion.rotate, to, 'glide'))
+    const to = angle()
+    if (reduceMotion()) motion.rotate.set(to)
+    else if (to !== last) springTo(motion.rotate, to, COLLAPSE_SPRING)
+    last = to
   })
   return (
     <View style={motion.style}>
-      <Icon name="chevron-right" size={props.size ?? 12} color={props.color ?? 'muted-foreground'} />
+      <Icon name={down() ? 'chevron-down' : 'chevron-right'} size={props.size ?? 12} color={props.color ?? 'muted-foreground'} />
     </View>
   )
 }
@@ -352,6 +491,337 @@ export function Swap(props: SwapProps) {
   )
 }
 
+/**
+ * 画勾：勾从左往右画出来，240；取消时整个淡出 100，淡完再把裁切收回去，不倒着擦。画到一半又取消、又勾上，都从眼下的样子接着走。
+ * 裁切给包着图标的那一层 View（`drawStyle`），淡出给图标自己（`drawFade`），两样一起用。减少动态效果时不画，直接换
+ */
+export function drawStyle(on: boolean): Record<string, string | number> {
+  if (reduceMotion()) return {}
+  return on
+    ? { clipPath: 'inset(0px 0px 0px 0px)', transitionProperty: 'clip-path', transitionDuration: DURATION.base, transitionDelay: 0, transitionTimingFunction: easeCss('state') }
+    : { clipPath: 'inset(0px 100% 0px 0px)', transitionProperty: 'clip-path', transitionDuration: 1, transitionDelay: DURATION.brief, transitionTimingFunction: 'linear' }
+}
+/** 勾上时也用 80 变实：平时这一小截还裁着，看不出来；取消到一半又勾上，从眼下的深浅接着变，不一下跳满 */
+export const drawFade = (on: boolean): string => (on ? `opacity-100 transition-opacity duration-[${DURATION.micro}ms] ease-out` : `opacity-0 transition-opacity duration-[${DURATION.brief}ms] ease-exit`)
+
+/** 翻到后一页是 1，前一页是 -1，停着是 0 */
+export type CalendarTurn = 1 | -1 | 0
+
+/**
+ * 翻页（日历换月）：内容一换，那几行先放到翻过来的那一侧 8、淡到四成，下一帧滑回原位变实，200 软落定。不从全透明起，免得中间空一帧。第一行是表头，不动。
+ * 给每一行写同一串类；只有六七行在动，不逐格动。开始滑之后再翻直接到位，不排队。
+ * 减少动态效果时别给 1、-1：平台把样式过渡整个跳过，会先画一帧四成淡、再跳回来
+ */
+export const turnRows = (from: CalendarTurn): string =>
+  from === 0
+    ? `opacity-100 translate-x-0 transition duration-[${DURATION.normal}ms] ease-[cubic-bezier(${EASE.soft.join(',')})]`
+    : `opacity-40 first:opacity-100 ${from > 0 ? 'translate-x-2' : '-translate-x-2'} first:translate-x-0`
+
+/** 折叠撑开、合上，和标题上的箭头：不回弹，300 以内停稳（剩不到半个像素）。和列表增删（`animateLayout('content')`）是同一根 */
+const COLLAPSE_SPRING: SpringName = 'crispFast'
+
+/** 质量 1、初速度 0 的阻尼弹簧。沿用同一份刚度和阻尼，避免跨一帧异步回读动画值。 */
+function revealProgress(seconds: number) {
+  const { damping, stiffness } = SPRING[COLLAPSE_SPRING]
+  const a = damping / 2
+  const d = Math.sqrt(Math.max(0, a * a - stiffness))
+  if (!d) return 1 - (1 + a * seconds) * Math.exp(-a * seconds)
+  const slow = a - d, fast = a + d
+  return 1 - (fast * Math.exp(-slow * seconds) - slow * Math.exp(-fast * seconds)) / (2 * d)
+}
+
+/** FINDINGS 513：Web 的原生 reveal 开始后无法取消。只更新裁切高度，保留正文节点和焦点。 */
+function WebReveal(props: { open: boolean; revealed: boolean; children?: JSX.Element }) {
+  const height = signal<number | undefined>(untracked(() => props.open) ? undefined : 0)
+  const natural = signal(0)
+  effect(() => {
+    const open = props.open
+    const current = untracked(height)
+    if (reduceMotion() || (open && (props.revealed || current === undefined))) {
+      height.set(open ? undefined : 0)
+      return
+    }
+    const target = open ? natural() : 0
+    const from = current ?? untracked(natural)
+    if (from === target) {
+      height.set(open && target ? undefined : target)
+      return
+    }
+    const start = performance.now()
+    const tick = () => {
+      const elapsed = performance.now() - start
+      const now = from + (target - from) * revealProgress(elapsed / 1000)
+      if (elapsed >= DURATION.layoutBudget || Math.abs(now - target) < 0.25) {
+        height.set(open ? undefined : 0)
+        return
+      }
+      height.set(now)
+      frame = requestAnimationFrame(tick)
+    }
+    let frame = requestAnimationFrame(tick)
+    cleanup(() => cancelAnimationFrame(frame))
+  })
+  return (
+    <View class="overflow-hidden shrink-0" style={{ height: height(), pointerEvents: props.open ? undefined : 'none' }} accessibilityElementsHidden={!props.open}>
+      <If when={props.open || height() !== 0}>
+        <View class="shrink-0" onLayout={(e) => natural.set(e.bounds.size.height)}>{props.children}</View>
+      </If>
+    </View>
+  )
+}
+
+export type CollapseProps = {
+  /** 开着没有，由调用方存 */
+  open: boolean
+  /** 一直显示的那一行（标题、记录行），排在内容上面；不给就只有内容 */
+  header?: JSX.Element
+  /** 开合的内容：第一次展开才挂载，收起后留着，再展开时是最新的。收起后里面的快捷键、计时跟着停，和切走的页面一样 */
+  children?: JSX.Element
+  /** 收起时焦点还在内容里，就交给它：通常是标题那颗按钮。不给，下一次 Tab 从窗口开头走起 */
+  returnFocus?: () => ViewRef | undefined
+  /** 最外层的布局类 */
+  class?: string
+  /** 测试用的标识，挂在最外层 */
+  testID?: string
+}
+
+/**
+ * 撑开、合上：内容从标题行下面长出来，字同时淡入；合上时原路收回、同时淡出。
+ * 内容放在裁切区里，下面的东西跟着让位，不会叠字。折叠标题、记录行、点开才有的说明都用它，不再各写一份 `Collapsible`。
+ * 首次挂载就开着的不播；开到一半又合上，从眼下的高度往回走；减少动态效果时高度直接到位
+ */
+export function Collapse(props: CollapseProps) {
+  const early = untracked(() => props.open)
+  const mounted = signal(early)
+  // 内容先透明地挂上，下一帧才变实，淡入才有起点
+  const lit = signal(early)
+  const outer = useActive()
+  let focused = false
+  // FINDINGS 514：移除淡入类仍可能继续过渡。把过渡限于颜色，先让正文完全可见，键盘才能在同一帧操作文末的控件。焦点离开后也不重播。
+  const revealed = signal(false)
+  const focusIn = () => {
+    focused = true
+    if (platform.os === 'web' && props.open) {
+      revealed.set(true)
+      lit.set(true)
+    }
+  }
+  effect(() => {
+    if (!props.open) {
+      revealed.set(false)
+      lit.set(false)
+      if (focused) untracked(() => props.returnFocus?.()?.focus())
+      return
+    }
+    mounted.set(true)
+    if (!outer() || reduceMotion()) {
+      lit.set(true)
+      return
+    }
+    const frame = requestAnimationFrame(() => lit.set(true))
+    cleanup(() => cancelAnimationFrame(frame))
+  })
+  const body = (
+    <If when={mounted()}>
+      <ActivityContext.Provider value={() => outer() && props.open}>
+        {/* 正在收的几百毫秒里内容还挂着：整块设成不可用，Tab 直接跳过，不会按到看不见的按钮 */}
+        <View class={`${reduceMotion() ? '' : revealed() ? TRANSITION.color : TRANSITION.fade} ${lit() ? 'opacity-100' : 'opacity-0'}`} accessibilityState={{ disabled: !props.open }} onFocusIn={focusIn} onFocusOut={() => { focused = false }}>{props.children}</View>
+      </ActivityContext.Provider>
+    </If>
+  )
+  if (platform.os === 'web') {
+    return <View testID={props.testID} class={props.class}>{props.header}<WebReveal open={props.open} revealed={revealed()}>{body}</WebReveal></View>
+  }
+  return (
+    <Collapsible
+      testID={props.testID}
+      class={props.class}
+      open={props.open}
+      reveal
+      revealSpring={SPRING[COLLAPSE_SPRING]}
+      content={body}
+    >
+      {props.header}
+    </Collapsible>
+  )
+}
+
+/** 同一个位置换东西时叠着的几层：现在的一层，和还没走完的旧的 */
+export type SwapStack<T> = {
+  /** 从下到上；`still` 是直接换上来的，不播进场 */
+  layers: Accessor<readonly { id: number; value: T; still?: boolean }[]>
+  /** 现在是哪一层 */
+  now: Accessor<number>
+  /** 换成 `value`。它还在往外走就让它掉头，不再叠一份新的；`still` 时直接换，旧的当场撤 */
+  swap: (value: T, still?: boolean) => void
+  /** 走完了，撤掉这一层 */
+  drop: (id: number) => void
+}
+
+/** `undefined` 是空着的一格：没有东西可退，换的时候直接撤 */
+export function swapStack<T>(first: T): SwapStack<T> {
+  const layers = signal<readonly { id: number; value: T; still?: boolean }[]>([{ id: 0, value: first }])
+  const now = signal(0)
+  let last = 0
+  return {
+    layers,
+    now,
+    swap(value, still = false) {
+      const list = untracked(layers)
+      const top = list.find((layer) => layer.id === untracked(now))
+      if (top?.value === value && !still) return
+      const back = still || value === undefined ? undefined : list.find((layer) => layer.value === value)
+      batch(() => {
+        if (back) {
+          layers.set(list.filter((layer) => layer.value !== undefined))
+          now.set(back.id)
+          return
+        }
+        last += 1
+        layers.set([...(still ? [] : list.filter((layer) => layer.value !== undefined)), { id: last, value, still }])
+        now.set(last)
+      })
+    },
+    drop(id) {
+      if (untracked(now) !== id) layers.update((list) => list.filter((layer) => layer.id !== id))
+    },
+  }
+}
+
+/** 停稳时各通道的值 */
+const atRest = (name: MotionChannel) => (name === 'opacity' || name.startsWith('scale') ? 1 : 0)
+const channelsOf = (spec: MotionSpec) => (Array.isArray(spec.keyframes) ? [] : Object.keys(spec.keyframes)) as MotionChannel[]
+
+/** 其中一层怎么来、怎么走、走到一半怎么掉头：都从眼下的样子接着播。走完把自己撤掉 */
+export function layerMotion<T>(stack: SwapStack<T>, id: number, recipe: { enter?: MotionSpec; leave: () => MotionSpec; back: () => MotionSpec }): Motion {
+  const motion = createMotion({ enter: recipe.enter })
+  let here = true
+  let turns = 0
+  /** 往外走时动过的通道。回来的配方可能不写它（空心换实心只淡），一起放回原处，不然停稳了还是小的 */
+  let moved: MotionChannel[] = []
+  effect(() => {
+    const on = stack.now() === id
+    if (on === here) return
+    here = on
+    untracked(() => {
+      const turn = ++turns
+      const done = () => { if (!here && turn === turns) stack.drop(id) }
+      const spec = on ? recipe.back() : recipe.leave()
+      if (!on) {
+        moved = [...new Set([...moved, ...channelsOf(spec)])]
+        playOn(motion, spec).then(done, done)
+        return
+      }
+      const rest = Object.fromEntries(moved.map((name) => [name, [atRest(name)]]))
+      moved = []
+      playOn(motion, { ...spec, delay: 0, keyframes: { ...rest, ...spec.keyframes } }).then(done, done)
+    })
+  })
+  cleanup(() => { turns += 1 })
+  return motion
+}
+
+export type IconSwapProps = Omit<IconProps, 'name'> & {
+  /** 图标名；不给就空着，旧的照样退场，位置留着 */
+  name?: IconName
+  /**
+   * 挂上来的第一枚也播进场：这一枚是用户刚按出来的（按钮上的转圈）
+   * @default false
+   */
+  appear?: boolean
+  /** 测试用的标识：换过以后挂在外面这一层，里面每一枚是 `${testID}-${图标名}`。没换过时只有一个图标，没有这一层 */
+  testID?: string
+}
+
+/** 空心、实心是一对的，外形叠得上：空心那枚原地不动，只让实心的长出来、缩回去 */
+const isPair = (a?: IconName, b?: IconName) => a !== undefined && b !== undefined && (a === `${b}-filled` || b === `${a}-filled`)
+
+/**
+ * 同一个位置换图标（复制变对勾、播放变暂停、图标变转圈）：旧的先缩小淡出，新的随后放大淡入（`MOTION.iconOut`、`iconIn`），不回弹。
+ * 空心换实心（收藏、置顶）时空心的原地不动，实心的从中间长出来盖上；换回去，实心的缩回去、露出空心的。
+ * 换成空的（`name` 不给）只有旧的退场，再换回来只有新的进场；转圈停了、紧跟着打勾，也是转圈走、勾来，不是硬切。
+ * 首次挂载不播（要播给 `appear`）；只变大小、颜色时原地更新；换得快时从眼下的样子接着走。没换过的只画一个图标，不多占视图。减少动态效果时只淡 80ms
+ */
+export function IconSwap(props: IconSwapProps) {
+  const active = useActive()
+  const appear = untracked(() => props.appear === true)
+  const stack = swapStack<IconName | undefined>(untracked(() => props.name))
+  const swapped = signal(appear)
+  let reduced = untracked(reduceMotion)
+  let seen = untracked(() => ({ name: props.name, color: props.color }))
+  let latest = seen
+  let queued = false
+  let gone = false
+  /** 这一次换的是同一个图形的空心、实心 */
+  let pair = false
+  /** 换下去那一刻的颜色：往外走时不跟着变 */
+  let parting: ColorToken | undefined
+  const swap = () => {
+    queued = false
+    if (gone) return
+    if (latest.name !== seen.name) {
+      pair = isPair(latest.name, seen.name)
+      parting = seen.color
+      const still = !untracked(active)
+      batch(() => {
+        if (!still) swapped.set(true)
+        stack.swap(latest.name, still)
+      })
+    }
+    seen = latest
+  }
+  // 同一下里换了几回只算最后一回：按钮的转圈停了、紧跟着打勾，中间不闪过原来的图标
+  effect(() => {
+    latest = { name: props.name, color: props.color }
+    // 切走时连正在进场的那层一起换成静止图标。切回来时，待执行的微任务也不会重播。
+    const previous = reduced
+    reduced = reduceMotion()
+    if (!active() || (reduced && !previous)) {
+      seen = latest
+      stack.swap(latest.name, true)
+      return
+    }
+    if (queued) return
+    queued = true
+    queueMicrotask(swap)
+  })
+  cleanup(() => { gone = true })
+  const size = () => iconSize(props.size ?? 16)
+  const box = () => ({ width: size(), height: size() })
+  const named = () => props.accessibilityLabel !== undefined && props.name !== undefined
+  return (
+    <If when={swapped()} else={<If when={stack.layers()[0]!.value} else={<View class={props.class} style={box()} />}>{(name) => <Icon {...props} name={name()} />}</If>}>
+      <View testID={props.testID} class={props.class} style={box()} accessible={named()} accessibilityLabel={named() ? props.accessibilityLabel : undefined}>
+        <Each of={stack.layers()} key={(layer) => layer.id}>
+          {(layer) => {
+            const { id, value: name, still } = untracked(layer)
+            if (!name) return null
+            const solid = name.endsWith('-filled')
+            const own = signal<ColorToken | undefined>(undefined)
+            const come = () => (!pair ? MOTION.iconIn : solid ? MOTION.toggle : MOTION.fadeIn)
+            const motion = layerMotion(stack, id, {
+              enter: still || (id === 0 && !appear) ? undefined : come(),
+              leave: () => {
+                own.set(parting ?? 'foreground')
+                return !pair ? MOTION.iconOut : solid ? MOTION.toggleOut : MOTION.fadeOut
+              },
+              back: () => {
+                own.set(undefined)
+                return come()
+              },
+            })
+            return (
+              <View testID={props.testID && `${props.testID}-${name}`} class="absolute inset-0" style={motion.style}>
+                <Icon name={name} size={props.size} color={own() ?? props.color} />
+              </View>
+            )
+          }}
+        </Each>
+      </View>
+    </If>
+  )
+}
+
 export type ContentSwapProps<T> = {
   /** 当前内容 */
   value: T
@@ -364,6 +834,10 @@ export type ContentSwapProps<T> = {
   effect?: 'fade' | 'blur'
   /** 放在玻璃面上时给 `glass`：不做模糊 */
   surface?: MotionSurface
+  /** 这一次要不要直接换、不播：换的是另一个对象（切到别的会话）时返回 true */
+  instant?: (from: T, to: T) => boolean
+  /** 换上新内容的那一刻调用；直接换的也调 */
+  onSwap?: (value: T) => void
   /** 布局类 */
   class?: string
   /** 测试用的标识 */
@@ -376,7 +850,7 @@ export type ContentSwapProps<T> = {
  * 换内容（语法 swap，ADR 0019）：`value` 的 key 变了，旧内容先离场（80ms），再换上新内容入场（150ms）。
  * - 默认纯淡化；`effect="blur"` 申请 4pt 内容模糊（平台不支持、玻璃面上、减少动态效果时自动退成纯淡化；macOS 目前不支持，FINDINGS 74）。
  * - 连续切换 A→B→C 只演到最新的 C，不排队；同 key 的数据更新原地刷新，不播。首次挂载不播。
- * - 离场期间旧内容不接指针；减少动态效果时旧的直接撤掉，新的 80ms 淡入。
+ * - 离场期间旧内容不接指针；减少动态效果时直接换。
  * - 不缩放、不位移：位置不变的东西不假装从哪里来（视频 dock-menu 逐帧：模糊代替位移）。
  */
 export function ContentSwap<T>(props: ContentSwapProps<T>) {
@@ -395,7 +869,19 @@ export function ContentSwap<T>(props: ContentSwapProps<T>) {
         if (next !== shown()) shown.set(next)
         return
       }
+      if (props.instant?.(shown(), next)) {
+        clearTimeout(timer)
+        txn++
+        batch(() => {
+          shown.set(next)
+          hidden.set(false)
+        })
+        props.onSwap?.(next)
+        return
+      }
       if (hidden()) return // 离场中：计时到了换成最新的 pending
+      // 平台把样式过渡整个跳过，先藏再显只会多闪一帧空的
+      if (reduceMotion()) return shown.set(next)
       hidden.set(true)
       const id = ++txn
       timer = setTimeout(() => {
@@ -404,6 +890,7 @@ export function ContentSwap<T>(props: ContentSwapProps<T>) {
           shown.set(pending)
           hidden.set(false)
         })
+        props.onSwap?.(pending)
       }, recipe().exit.duration)
     })
   })
@@ -686,12 +1173,8 @@ export function presenceList<T>(source: Accessor<readonly T[]>, keyOf: (item: T)
  * - 收起：80ms 减速淡出、不延迟。宽度弹簧（glide）前 100ms 就收掉大半，原先 200ms 加速淡出时文字在最窄的那段几乎还是实的，
  *   被栏的右缘裁成半个字（2026-11-27 用户审查，component-standard §15 D8「先藏会被裁的内容」）
  * - 展开：150ms 减速淡入、不延迟——侧栏宽度现在一次切换到位（ADR 0028，FINDINGS 125），没有要等的宽度动画
- * 模糊 4pt 是增强项：NSH 在 macOS 上不画内容模糊（FINDINGS 74），现在实际只有淡出；减少动态效果时不模糊（component-standard.md §7）。
+ * 只淡，不加模糊：macOS 上模糊不走过渡，一步变糊（FINDINGS 74）。
  */
 export function underlayFade(hidden: boolean): Record<string, string | number> {
-  const blur = !reduceMotion()
-  const fade = hidden
-    ? { opacity: 0, transitionDuration: DURATION.micro, transitionDelay: 0, transitionTimingFunction: easeCss('enter') }
-    : { opacity: 1, transitionDuration: DURATION.fast, transitionDelay: 0, transitionTimingFunction: easeCss('enter') }
-  return { ...fade, filter: `blur(${hidden && blur ? 4 : 0}px)`, transitionProperty: blur ? 'opacity, filter' : 'opacity' }
+  return { opacity: hidden ? 0 : 1, transitionProperty: 'opacity', transitionDuration: hidden ? DURATION.micro : DURATION.fast, transitionDelay: 0, transitionTimingFunction: easeCss('enter') }
 }

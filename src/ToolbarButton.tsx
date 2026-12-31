@@ -2,9 +2,8 @@ import { Text, View } from 'nsh'
 import type { JSX, PressEvent, ViewRef } from 'nsh'
 import { controlGap, controlHeight, controlIcon, controlPadding } from './controlMetrics'
 import { touchSlopForHeight } from './style'
-import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVERSE, PRESS, POINTER } from './motion'
+import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVERSE, IconSwap, PRESS, POINTER } from './motion'
 import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { fullText } from './fullText'
@@ -177,8 +176,8 @@ export function ToolbarButton(props: ToolbarButtonProps) {
       class={`group flex-row items-center justify-center ${TRANSITION.press} ${props.expanded === undefined && !props.disabled ? PRESS : ''} disabled:opacity-40 ${inverse() ? FOCUS_OUTLINE_INVERSE : FOCUS_OUTLINE} ${HEIGHT[size()]} ${RADIUS[size()]} ${iconOnly() ? WIDTH[size()] : ''} ${props.disabled ? atRest(look()) : look()} ${props.class ?? ''} ${POINTER}`}
       classList={{ 'opacity-40': focus.held() }}
     >
-      <If when={typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={fg()} />}</If>
-      <If when={typeof props.icon === 'function'}>{(props.icon as ToolbarIconRender)(iconState)}</If>
+      <If when={typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <IconSwap name={name()} size={glyph()} color={fg()} />}</If>
+      <If when={typeof icon() === 'function'}>{(props.icon as ToolbarIconRender)(iconState)}</If>
       <If when={children() !== undefined && children() !== null && children() !== ''}>
         {/* 「*」在字体里画在上半行，拨号键里往下放 2 才和数字居中在一条线上 */}
         <Text class={TEXT_SIZE.title} style={keypad() && children() === '*' ? { top: 2 } : undefined} classList={{ 'tabular-nums': keypad(), 'text-foreground': keypad() && !inverse(), 'text-primary-foreground': keypad() && inverse() }}>

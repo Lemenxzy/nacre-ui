@@ -1,4 +1,5 @@
 import { effect, inputModality, keymap, signal, untracked } from 'nsh'
+import { useSurfaceBind } from './Activity'
 import { MENU_CURRENT_ROW, MENU_PLAIN_ROW } from './menuRow'
 
 const ENTRY_KEYS = ['up', 'down', 'home', 'end', 'enter'] as const
@@ -15,12 +16,13 @@ export const menuRowClass = (): string => (inputModality() === 'keyboard' ? MENU
  */
 export function revealOnFirstKey(waiting: () => boolean, toLast: () => void): void {
   const revealed = signal(untracked(inputModality) === 'keyboard')
+  const follow = useSurfaceBind()
   effect(() => {
     if (revealed() || !waiting()) return
     const reveal = (key: (typeof ENTRY_KEYS)[number]) => () => {
       revealed.set(true)
       if (key === 'up' || key === 'end') toLast()
     }
-    return keymap.bind(Object.fromEntries(ENTRY_KEYS.map((key) => [key, reveal(key)])), { when: 'always', overFocused: true })
+    return follow(() => keymap.bind(Object.fromEntries(ENTRY_KEYS.map((key) => [key, reveal(key)])), { when: 'always', overFocused: true }))
   })
 }

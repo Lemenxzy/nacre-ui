@@ -1,5 +1,5 @@
 import { Text, View, signal } from 'nsh'
-import { AiMark, Button, Chevron, ContentSwap, Enter, FOCUS_OUTLINE, FLOAT_RING_CLASS, glassBarStyle, Icon, IconButton, ListRow, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, ShimmerText, Swap, TEXT_SIZE, TOUCH, TRANSITION, presenceMotion } from 'nacre-ui'
+import { AiMark, Button, Chevron, Collapse, ContentSwap, Digits, Enter, FOCUS_OUTLINE, FLOAT_RING_CLASS, glassBarStyle, Icon, IconButton, IconSwap, ListRow, MOTION, PopLayer, Presence, Reveal, Segmented, Shimmer, ShimmerText, Swap, TEXT_SIZE, TOUCH, TRANSITION, presenceMotion } from 'nacre-ui'
 import type { Leave } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -111,8 +111,51 @@ export function MotionSwap() {
   )
 }
 
+export function MotionIconSwap() {
+  const saved = signal(false)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-icon-swap-toggle" pressed={saved()} onPress={() => saved.update((v) => !v)}>
+        {tx('收藏', 'Favorite')}
+      </Button>
+      <IconSwap testID="demo-icon-swap" name={saved() ? 'star-filled' : 'star'} size={16} color="foreground" />
+    </View>
+  )
+}
+
+export function MotionCollapse() {
+  const open = signal(false)
+  return (
+    <View class="gap-2">
+      <Collapse open={open()} header={
+        <Button testID="demo-collapse-toggle" class="self-start" expanded={open()} onPress={() => open.update((v) => !v)}>
+          {tx('发送规则', 'Delivery rules')}
+        </Button>
+      }>
+        <Text class={`pt-2 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('仅在工作日发送，每天一封。', 'One email per weekday.')}</Text>
+      </Collapse>
+      <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('发送时间 09:00', 'Send at 09:00')}</Text>
+    </View>
+  )
+}
+
+export function MotionDigits() {
+  const page = signal(9)
+  return (
+    <View class="flex-row items-center gap-3">
+      <Button testID="demo-digits-prev" disabled={page() === 1} onPress={() => page.update((n) => n - 1)}>{tx('上一页', 'Previous')}</Button>
+      <View class="min-w-12 items-center">
+        <Digits testID="demo-digits" value={`${page()} / 12`} textClass={`${TEXT_SIZE.body} text-foreground`} accessibilityLiveRegion="polite" />
+      </View>
+      <Button testID="demo-digits-next" disabled={page() === 12} onPress={() => page.update((n) => n + 1)}>{tx('下一页', 'Next')}</Button>
+    </View>
+  )
+}
+
 export function MotionChevron() {
   const expanded = signal(false)
+  const more = signal(false)
+  const row = `${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`
   return (
     <View class="w-65 max-w-full">
       {/* 只要一行标题加内容时直接用 Disclosure；这里是自己拼的行 */}
@@ -122,13 +165,20 @@ export function MotionChevron() {
         focusable
         accessibilityState={{ expanded: expanded() }}
         onPress={() => expanded.update((v) => !v)}
-        class={`${TOUCH ? 'min-h-11' : 'min-h-7'} flex-row items-center gap-1.5 px-2 rounded-md hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE}`}
+        class={row}
       >
         <Chevron expanded={expanded()} />
         <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('质检结果', 'Quality check', '品質チェック', '質檢結果')}</Text>
       </View>
       <If when={expanded()}>
         <Text testID="demo-chevron-content" class={`pl-6.5 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('没有发现问题', 'No issues found', '問題はありません', '沒有發現問題')}</Text>
+      </If>
+      <View testID="demo-chevron-more" role="button" focusable accessibilityState={{ expanded: more() }} onPress={() => more.update((v) => !v)} class={row}>
+        <Text class={`${TEXT_SIZE.body} text-foreground`}>{more() ? tx('收起', 'Show less') : tx('更多', 'Show more')}</Text>
+        <Chevron rest="down" expanded={more()} />
+      </View>
+      <If when={more()}>
+        <Text class={`px-2 pt-1 ${TEXT_SIZE.small} text-muted-foreground`}>{tx('已检查全部 12 条消息', 'All 12 messages checked')}</Text>
       </If>
     </View>
   )
@@ -276,10 +326,10 @@ export function MotionReveal() {
       {/* 换 key 重新挂载才重播：Reveal 只在挂载时播一次 */}
       <Each of={[round()]} key={(r) => String(r)}>
         {() => (
-          <View class="flex-row gap-3">
+          <View class="w-114 max-w-full flex-row flex-wrap gap-3">
             <Each of={cards()} key={(c) => c}>
               {(title, index) => (
-                <Reveal testID={`reveal-card-${index()}`} index={index()} class="w-36">
+                <Reveal testID={`reveal-card-${index()}`} index={index()} class="grow basis-32">
                   <View class="h-20 p-3 rounded-xl border border-border bg-card">
                     <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{title()}</Text>
                   </View>

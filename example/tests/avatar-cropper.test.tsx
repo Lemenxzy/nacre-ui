@@ -2,6 +2,7 @@
 import { expect, open, test } from './app'
 import { openPage } from './gallery'
 import { shotOf } from './shotOf'
+import { realWindow, windowTest } from './window'
 
 test('AvatarCropper：打开、拖动后确认给出原图里的正方形，出图成功换上头像；取消不出图', async () => {
   const app = await openPage('avatar')
@@ -31,8 +32,8 @@ test('AvatarCropper：打开、拖动后确认给出原图里的正方形，出�
   await app.waitFor('id:avatar-crop-area')
   await app.press('id:avatar-crop-confirm')
   await app.waitUntil(() => !app.shows('id:avatar-crop-area'), { timeout: 5000 })
-  const headless = await app.window('main').screenshot('.nsh/shots/avatar-crop-done.png').then(() => false, () => true)
-  expect(app.texts()).toContain(headless ? '画不了离屏画布，用原图' : '已出图 600×600 PNG')
+  await shotOf(app, '.nsh/shots/avatar-crop-done.png')
+  expect(app.texts()).toContain(realWindow ? '已出图 600×600 PNG' : '画不了离屏画布，用原图')
 })
 
 test('AvatarCropper：上传中确认不会重复提交，取消和 Esc 照常能用', async () => {
@@ -48,7 +49,8 @@ test('AvatarCropper：上传中确认不会重复提交，取消和 Esc 照常�
   await app.waitFor('text:取消 2 次')
 })
 
-test('AvatarCropper：焦点在图上时方向键挪图，按住 Shift 一次挪 10', async () => {
+/** 放大以后裁的那块离左边多远：`x` 每次按「使用」再读 */
+const zoomed = async () => {
   const app = await open('./fixtures/avatar-crop.tsx', { platform: 'macos', width: 700, height: 600 })
   await app.waitFor('id:crop-area')
   await app.drag('label:缩放', { x: 60, y: 0 })
@@ -57,10 +59,16 @@ test('AvatarCropper：焦点在图上时方向键挪图，按住 Shift 一次挪
     return Number(app.texts().find((text) => text.startsWith('左 '))!.slice(2))
   }
   const start = await x()
-  expect(start).toBeGreaterThan(0)
-  // 无头测试不把按键送给视图（nsh 0.11.0），方向键只在真窗口里查：nsh test --target macos --headless
-  const headless = await app.window('main').screenshot('.nsh/shots/avatar-crop-keys.png').then(() => false, () => true)
-  if (headless) return
+  return { app, x, start }
+}
+
+test('AvatarCropper：拖滑条放大，裁的那块离开左边', async () => {
+  expect((await zoomed()).start).toBeGreaterThan(0)
+})
+
+// 无头测试不把按键送给视图（nsh 0.11.0）
+windowTest('AvatarCropper：焦点在图上时方向键挪图，按住 Shift 一次挪 10', async () => {
+  const { app, x, start } = await zoomed()
   const press = async (key: string) => { await app.keyboard.press(key); await app.wait(150) }
   // 从「使用」往后走一圈，下一站就是图
   await press('tab')
@@ -70,8 +78,10 @@ test('AvatarCropper：焦点在图上时方向键挪图，按住 Shift 一次挪
   expect(moved).toBeLessThan(start - 10)
   await press('tab')
   await press('tab')
-  await press('left')
-  expect(await x()).toBeGreaterThan(moved)
+  // 报出来的是原图里的整数像素，放大以后屏幕上挪 1 不到原图的 1 像素，只按一下看不出来：按够二十下，正好抵掉刚才的两个 10
+  for (let i = 0; i < 20; i++) await app.keyboard.press('left')
+  await app.wait(150)
+  expect(await x()).toBe(start)
 })
 
 test('AvatarCropper：图片读不出来时说一声，不留一块空白', async () => {

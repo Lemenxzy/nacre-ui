@@ -65,3 +65,24 @@ describe('行尾「点进下一级」的箭头', () => {
     }
   }
 })
+
+// 主色和状态色太近，主按钮挨着警告标签会看成同一种颜色（ADR 0111 第 3 条）。中性的主色是黑白，靠明暗分开
+describe('主色和状态色分得开', () => {
+  for (const [skin, modes] of Object.entries(SKINS)) {
+    for (const mode of MODES) {
+      test(`${skin} ${mode}：主色对警告、危险、成功，警告对危险、成功，色差都不小于 0.12`, () => {
+        const v = modes[mode]
+        const pairs = [['primary', 'warning'], ['primary', 'destructive'], ['primary', 'success'], ['warning', 'destructive'], ['warning', 'success']]
+        const near = pairs.map(([a, b]) => `${a} ${b} ${apart(parse(v[a]), parse(v[b])).toFixed(3)}`).filter((row) => Number(row.split(' ')[2]) < 0.12)
+        expect(near).toEqual([])
+      })
+    }
+  }
+  test('警告色只有琥珀单独取值，评分星各套相同', () => {
+    for (const mode of MODES) {
+      const others = Object.keys(SKINS).filter((skin) => skin !== 'amber')
+      expect(others.filter((skin) => SKINS[skin][mode].warning !== { light: '#ac7600', dark: '#efb746' }[mode])).toEqual([])
+      expect(new Set(Object.values(SKINS).map((modes) => modes[mode]['rating-star'])).size).toBe(1)
+    }
+  })
+})

@@ -407,8 +407,8 @@ test('看板停在 16:00，指针和方向键换小时，图下的读数跟着�
 })
 
 // 四格一排时：半屏窗口、横放平板，和刚放得下右栏的宽度
-test('看板的四个指标在 912、1024、1240 宽时，都在自己的格子里，不挤进留白', async ({ page }) => {
-  for (const locale of ['zh-cn', 'zh-hk', 'en', 'ja']) {
+for (const locale of ['zh-cn', 'zh-hk', 'en', 'ja']) {
+  test(`${locale} 看板的四个指标在 912、1024、1240 宽时，都在自己的格子里，不挤进留白`, async ({ page }) => {
     await page.goto(`/${locale}/`)
     const board = page.locator('.home-featured')
     for (const day of [0, 1]) {
@@ -427,8 +427,8 @@ test('看板的四个指标在 912、1024、1240 宽时，都在自己的格子�
         expect(outside, `${locale} ${width} 第 ${day} 天`).toEqual([])
       }
     }
-  }
-})
+  })
+}
 
 test('主题参数即时改变组件，切换视图、外观和重置都保留输入', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])

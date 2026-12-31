@@ -7,7 +7,7 @@ applyInitialLocale('zh-CN')
 
 // 三张图加前后各一颗按钮：看 Tab 会不会漏到查看器后面，关掉后焦点回到哪。图用现画的：真窗里网址取不到，会多出一颗「重试」占一站
 const picture = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="100%" height="100%" fill="${color}"/></svg>`)}`
-const items: MediaViewerItem[] = [['a', 'teal'], ['b', 'tomato'], ['c', 'gold']].map(([key, color]) => ({ key: key!, kind: 'image', src: picture(color!), title: `${key}.png` }))
+const items: MediaViewerItem[] = [['a', 'teal'], ['b', 'tomato'], ['c', 'gold']].map(([key, color]) => ({ key: key!, kind: 'image', size: { width: 320, height: 240 }, src: picture(color!), title: `${key}.png` }))
 const index = signal<number | null>(null)
 const pressed = signal('')
 

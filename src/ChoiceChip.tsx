@@ -2,9 +2,8 @@ import { Text } from 'nsh'
 import { Checkbox } from 'nsh/base'
 import { choiceHeight, controlGap, controlPadding } from './controlMetrics'
 import { touchSlopForHeight } from './style'
-import { Icon } from './Icon'
 import { fullText } from './fullText'
-import { FOCUS_OUTLINE, POINTER } from './motion'
+import { FOCUS_OUTLINE, IconSwap, POINTER } from './motion'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { usePressBlock } from './pressArea'
@@ -58,7 +57,7 @@ export function ChoiceChip(props: ChoiceChipProps) {
         'border-border hover:border-selection-indicator': props.checked && !TOUCH,
         'border-border hover:bg-hover-tint active:bg-selected-tint': !props.checked,
       }}
-      indicator={<Icon name={props.checked ? 'check' : 'plus'} size={12} color={props.checked ? 'selection-indicator' : 'muted-foreground'} />}
+      indicator={<IconSwap name={props.checked ? 'check' : 'plus'} size={12} color={props.checked ? 'selection-indicator' : 'muted-foreground'} />}
     >
       <Text
         class={`${size() === 'xs' || TOUCH ? TEXT_SIZE.small : TEXT_SIZE.body} shrink min-w-0 truncate`}

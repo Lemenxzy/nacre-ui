@@ -9,7 +9,10 @@ import { doc as quickStart } from './guide-quick-start'
 import { doc as changelog } from './guide-changelog'
 import { doc as aiGuide } from './guide-ai'
 import { doc as i18nGuide } from './guide-i18n'
+import { doc as tokensGuide } from './guide-tokens'
 import { doc as typographyGuide } from './guide-typography'
+import { doc as surfaceGuide } from './guide-surface'
+import { doc as sizesGuide } from './guide-sizes'
 import { doc as mobileGuide } from './guide-mobile'
 import { doc as button } from './button'
 import { doc as checkbox } from './checkbox'
@@ -87,4 +90,4 @@ import { doc as skeletonDoc } from './skeleton'
 import { doc as progressDoc } from './progress'
 import { doc as emptyStateDoc } from './empty-state'
 
-export const DOCS: Record<string, Doc> = Object.fromEntries([intro, quickStart, changelog, aiGuide, i18nGuide, callPanelHeader, button, checkbox, choiceChipDoc, select, paneHeaderDoc, iconDoc, aiMarkDoc, motionDoc, iconButtonDoc, toolbarButtonDoc, commandPaletteDoc, textFieldDoc, fixedTextFieldDoc, searchFieldDoc, fieldDoc, segmentedDoc, comboboxDoc, cascaderDoc, radioDoc, switchDoc, sliderDoc, timeFieldDoc, tagDoc, badgeDoc, presenceDoc, avatarDoc, mediaButtonDoc, mediaViewerDoc, statCardDoc, chartsDoc, columnChartDoc, lineChartDoc, comboChartDoc, donutChartDoc, barListDoc, sparklineDoc, progressRingDoc, chartFrameDoc, highlightDoc, kbdDoc, cardDoc, formGroupDoc, formPaneDoc, dividerDoc, dockDoc, separatorDotDoc, scrollAreaDoc, disclosureDoc, recordDisclosureDoc, listDoc, filterDoc, table, sidebarDoc, tabsDoc, touchNavigationDoc, touchSwipeRowDoc, dropdownMenuDoc, growMenuDoc, popoverDoc, dialog, drawerDoc, touchSheet, toastDoc, alertDoc, tooltipDoc, skeletonDoc, progressDoc, emptyStateDoc, chatMessageDoc, chatReplyDoc, chatTimelineDoc, chatSystemLineDoc, composerDoc, InlineActionDoc, SidebarStatusEntryDoc, descriptionListDoc, timelineDoc, typographyGuide, mobileGuide(style)].map((d) => [d.key, d]))
+export const DOCS: Record<string, Doc> = Object.fromEntries([intro, quickStart, changelog, aiGuide, i18nGuide, callPanelHeader, button, checkbox, choiceChipDoc, select, paneHeaderDoc, iconDoc, aiMarkDoc, motionDoc, iconButtonDoc, toolbarButtonDoc, commandPaletteDoc, textFieldDoc, fixedTextFieldDoc, searchFieldDoc, fieldDoc, segmentedDoc, comboboxDoc, cascaderDoc, radioDoc, switchDoc, sliderDoc, timeFieldDoc, tagDoc, badgeDoc, presenceDoc, avatarDoc, mediaButtonDoc, mediaViewerDoc, statCardDoc, chartsDoc, columnChartDoc, lineChartDoc, comboChartDoc, donutChartDoc, barListDoc, sparklineDoc, progressRingDoc, chartFrameDoc, highlightDoc, kbdDoc, cardDoc, formGroupDoc, formPaneDoc, dividerDoc, dockDoc, separatorDotDoc, scrollAreaDoc, disclosureDoc, recordDisclosureDoc, listDoc, filterDoc, table, sidebarDoc, tabsDoc, touchNavigationDoc, touchSwipeRowDoc, dropdownMenuDoc, growMenuDoc, popoverDoc, dialog, drawerDoc, touchSheet, toastDoc, alertDoc, tooltipDoc, skeletonDoc, progressDoc, emptyStateDoc, chatMessageDoc, chatReplyDoc, chatTimelineDoc, chatSystemLineDoc, composerDoc, InlineActionDoc, SidebarStatusEntryDoc, descriptionListDoc, timelineDoc, tokensGuide, typographyGuide, surfaceGuide, sizesGuide, mobileGuide(style)].map((d) => [d.key, d]))

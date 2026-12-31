@@ -27,7 +27,7 @@ export function AvatarSizes() {
 
 export function AvatarFallback() {
   return (
-    <View class="flex-row items-center gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <Avatar name={tx('林嘉怡', 'Lin Jiayi', 'Lin Jiayi', '林嘉怡')} size={36} />
       <Avatar name="Tencent" size={36} fallbackTestID="avatar-latin" />
       <Avatar name="Berkshire Hathaway" size={28} fallbackTestID="avatar-latin-words" />
@@ -182,7 +182,7 @@ export function AvatarCropperExample() {
       <Button size="md" testID="avatar-crop-open" onPress={() => src.set(PHOTO)}>
         {tx('更换头像', 'Change avatar', 'アバターを変更', '更換頭像')}
       </Button>
-      <Text testID="avatar-crop-state" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+      <Text testID="avatar-crop-state" class={`shrink min-w-0 ${TEXT_SIZE.small} text-muted-foreground`}>
         {fellBack() ? tx('画不了离屏画布，用原图', 'No offscreen canvas, using the original', 'オフスクリーン描画不可、元画像を使用', '畫不了離屏畫布，用原圖') : result() ? tx('已出图 600×600 PNG', 'Rendered a 600×600 PNG', '600×600 の PNG を出力しました', '已出圖 600×600 PNG') : tx('选好图先裁再上传', 'Crop before uploading', 'アップロード前に切り抜く', '選好圖先裁再上傳')}
       </Text>
       <AvatarCropper

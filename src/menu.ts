@@ -70,6 +70,11 @@ let opened = 0
 export const popupOpen = (): boolean => openPopups().length > 0
 /** 到现在一共开过几个浮层；两次读到的不同，就是中间又开过 */
 export const popupsOpened = (): number => opened
+/** 这个窗口里第 `order` 个以后打开的浮层还有没有开着的，所在的页面切走了的不算 */
+export const popupAbove = (window: OverlayWindow, order: number): boolean => {
+  const root = rootWindow(window)
+  return openPopups().some((popup) => popup.window === root && popup.order > order && popup.shown())
+}
 
 function hold(popup: OpenPopup): () => void {
   popup.order = ++opened
@@ -90,7 +95,7 @@ export function trackPopup(open: () => boolean): () => boolean {
     if (!open()) return
     return untracked(() => hold(popup))
   })
-  return () => !openPopups().some((other) => other.window === popup.window && other.order > popup.order && other.shown())
+  return () => !popupAbove(popup.window, popup.order)
 }
 
 /** 内容所在的对话框、气泡是不是本窗口最上面的一层（trackPopup 的返回值），由它们提供；不在里面时是 undefined */

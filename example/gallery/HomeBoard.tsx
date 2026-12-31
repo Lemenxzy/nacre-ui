@@ -1,7 +1,7 @@
 import { Text, View, cleanup, colorScheme, computed, effect, reduceMotion, signal } from 'nsh'
 import type { JSX } from 'nsh'
 import { BarList, Button, ComboChart, DonutChart, FOCUS_OUTLINE, Icon, IconButton, Segmented, Sparkline, TouchAction, TouchGroup, hairline, hairlineTop, touchContentInset, touchPageValue, touchTextStyle, withAlpha } from 'nacre-ui'
-import { boardColors, boardKpis, boardReading, boardWords, channelColors, days, hours, story, target } from '../../docs/dashboard'
+import { boardColors, boardColorsFor, boardKpis, boardReading, boardWords, channelColors, days, hours, story, target } from '../../docs/dashboard'
 import { tx } from '../../docs/i18n'
 import { preset } from './themes'
 
@@ -34,8 +34,9 @@ function Mix(props: { day: number }) {
 }
 
 function Ranking(props: { day: number }) {
+  const bar = computed(() => boardColorsFor(preset(), scheme()).bar)
   return <BarList testID="home-ranking" labelWidth={44} legend={false} target={{ label: w().target, ratio: target / 100, value: `${target}%`, missed: 'value' }}
-    items={days[props.day]!.ranking.map(({ name, value }) => ({ key: name, label: name, ratio: value / 100, value: `${value}%`, color: boardColors[scheme()].bar }))} />
+    items={days[props.day]!.ranking.map(({ name, value }) => ({ key: name, label: name, ratio: value / 100, value: `${value}%`, color: bar() }))} />
 }
 
 const Dot = (props: { color: string }) => <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: props.color }} />
@@ -71,16 +72,10 @@ function BlockTitle(props: { block: keyof typeof PAGES; note?: string; onNavigat
   )
 }
 
-/** 电脑版首页的看板，和文档站首页同一份数据、配色和文字 */
-export function HomeBoard(props: { width: number; onNavigate: (key: string) => void; onBrowse: (group: string) => void }) {
-  const day = signal(0)
+/** 播放三个小时，停在最后一格。手指、指针和日期切换都能随时接手。 */
+function createPlayback() {
   const hour = signal(story.rest)
   const playing = signal(false)
-  const wide = () => props.width >= 960
-  const pair = () => !wide() && props.width >= 620
-  const now = computed(() => boardReading(day(), hour(), w()))
-
-  // 播放走三个小时，停在最后一格；指针、切日期接手就停
   effect(() => {
     if (!playing()) return
     let step = 0
@@ -92,9 +87,27 @@ export function HomeBoard(props: { width: number; onNavigate: (key: string) => v
     }, story.beat)
     cleanup(() => clearInterval(timer))
   })
+  return { hour, playing, stop: () => playing.set(false), toggle: () => playing.set(!playing()) }
+}
+
+function Playback(props: { playing: boolean; toggle: () => void }) {
+  return (
+    <If when={!reduceMotion()}>
+      <IconButton testID="home-playback" icon={props.playing ? 'pause' : 'play'} onPress={props.toggle} label={props.playing ? w().pause : w().play} />
+    </If>
+  )
+}
+
+/** 电脑版首页的看板，和文档站首页同一份数据、配色和文字 */
+export function HomeBoard(props: { width: number; onNavigate: (key: string) => void; onBrowse: (group: string) => void }) {
+  const day = signal(0)
+  const { hour, playing, stop, toggle } = createPlayback()
+  const wide = () => props.width >= 960
+  const pair = () => !wide() && props.width >= 620
+  const now = computed(() => boardReading(day(), hour(), w()))
   const point = (index: number | null) => {
     if (index === null) return
-    playing.set(false)
+    stop()
     hour.set(index)
   }
 
@@ -102,11 +115,9 @@ export function HomeBoard(props: { width: number; onNavigate: (key: string) => v
     <View testID="home-dashboard" class="gap-3">
       <View class="flex-row items-center gap-3">
         <Text class="text-heading font-semibold text-foreground">{w().board}</Text>
-        <DaySwitch day={day()} onChange={(next) => { playing.set(false); day.set(next) }} />
+        <DaySwitch day={day()} onChange={(next) => { stop(); day.set(next) }} />
         <View class="flex-1" />
-        <If when={!reduceMotion()}>
-          <IconButton testID="home-playback" icon={playing() ? 'pause' : 'play'} onPress={() => playing.set(!playing())} label={playing() ? w().pause : w().play} />
-        </If>
+        <Playback playing={playing()} toggle={toggle} />
         <Button testID="home-charts" variant="subtle" trailingIcon="arrow-right" onPress={() => props.onBrowse('图表')}>{w().all}</Button>
       </View>
       <View class="rounded-2xl p-6" style={{ backgroundImage: `linear-gradient(165deg, ${withAlpha(colors()[0]!, 0.12)} 0%, ${withAlpha(colors()[0]!, 0.04)} 85%)` }}>
@@ -123,7 +134,7 @@ export function HomeBoard(props: { width: number; onNavigate: (key: string) => v
                     </View>
                   </View>
                   <If when={kpi().key === 'volume' && wide()}>
-                    <Sparkline values={days[day()]!.total} tone="brand" area={false} class="w-14 h-8" accessibilityLabel={w().volume} />
+                    <Sparkline values={days[day()]!.total} color={colors()[0]} area={false} class="w-14 h-8" accessibilityLabel={w().volume} />
                   </If>
                 </View>
               )}
@@ -226,12 +237,14 @@ function TouchReading(props: { day: number; hour: number }) {
 /** 手机首页的看板：和文档站手机宽度一样，一列排下来 */
 export function TouchHomeBoard(props: { onOpen: (key: string) => void }) {
   const day = signal(0)
-  const hour = signal(story.rest)
+  const { hour, playing, stop, toggle } = createPlayback()
+  const active = signal<number | null>(null)
   return (
     <View style={{ gap: touchPageValue('m-content-gap') }}>
-      <View class="flex-row items-center justify-between" style={{ paddingHorizontal: touchContentInset() }}>
-        <Text role="header" class="text-muted-foreground" style={touchTextStyle('group')}>{w().board}</Text>
-        <DaySwitch day={day()} onChange={day.set} />
+      <View class="flex-row items-center gap-2" style={{ paddingHorizontal: touchContentInset() }}>
+        <Text role="header" class="flex-1 text-muted-foreground" style={touchTextStyle('group')}>{w().board}</Text>
+        <Playback playing={playing()} toggle={toggle} />
+        <DaySwitch day={day()} onChange={(next) => { stop(); day.set(next) }} />
       </View>
       <TouchGroup testID="touch-dashboard">
         <View class="flex-row flex-wrap">
@@ -254,8 +267,10 @@ export function TouchHomeBoard(props: { onOpen: (key: string) => void }) {
               <Text class="text-small text-foreground">{w().goal}</Text>
             </View>
           </View>
-          <Trend day={day()} hour={hour()} class="h-64" narrow onActiveChange={(index) => { if (index !== null) hour.set(index) }} />
-          <TouchReading day={day()} hour={hour()} />
+          <View onTouchStartCapture={stop}>
+            <Trend day={day()} hour={hour()} class="h-64" narrow onActiveChange={(index) => { if (index !== null) stop(); active.set(index) }} />
+          </View>
+          <TouchReading day={day()} hour={active() ?? hour()} />
         </TouchBlock>
         <TouchBlock block="mix" note={w().allDay} onOpen={props.onOpen}><Mix day={day()} /></TouchBlock>
         <TouchBlock block="ranking" note={w().allDay} onOpen={props.onOpen}><Ranking day={day()} /></TouchBlock>

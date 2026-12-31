@@ -8,7 +8,7 @@ export const doc: ComponentDoc = {
   touchSummary: '有触发按钮的表单或日历用 Popover；手机上悬停预览改为点按打开。',
   status: 'experimental',
   components: ['Popover', 'ConfirmPopover', 'HoverPreview', 'FloatingLayer'],
-  usage: { fn: 'PopoverUsage', title: '用法', description: '受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，ref 交给 viewRef，关闭后焦点才回得到触发器。触发器是可按的 Card 时，还要把 press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。' },
+  usage: { fn: 'PopoverUsage', title: '用法', description: '受控：open + onOpenChange(open, reason)。触发器写成函数，open() 交给 expanded / pressed，读屏才念得出「已展开」；也可以直接写成元素。两种写法关闭后焦点都回到触发器，不用另外接。触发器是可按的 Card 时，把 ref 交给它的 viewRef、press 交给它的 onPress（卡片页「选中、双击、弹气泡」）。默认 card 面：从触发器那一侧浮出来、内缩 12；打开后焦点进第一个输入框，没有输入框就停在浮层上。' },
   examples: [
     { fn: 'FloatingAnchor', title: '独立锚点与停靠', description: '参照 Floating UI 虚拟元素（https://floating-ui.com/docs/virtual-elements）：原生 Overlay 直接接选区矩形、点或视图，也可传窗口 left/bottom。与 Presence 配合退场；不移动焦点，只有显式提供回调才响应 Esc 和点外。' },
     { fn: 'FloatingPanel', title: '操作面板 variant="panel"', description: '要在里面做一小步操作时用 panel：不透明、圆角和投影同对话框，内容自己排内边距。关掉后把焦点还给打开它的按钮。' },
@@ -32,10 +32,11 @@ export const doc: ComponentDoc = {
   a11y: [
     '触发器传 expanded，读屏会说「已展开 / 已收起」；只有图标的触发器用 IconButton，label 写这个浮层是什么。',
     'card 面读作对话框，名字取 accessibilityLabel，不给时用触发器的名字；触发器的名字说不清里面是什么时（「更多」）自己写一句。',
-    '关闭后焦点回到触发器（returnFocus，默认开）；点外面关闭的不回，焦点跟着指针走。',
+    '关闭后焦点回到触发器（returnFocus，默认开）。点外面关闭的，点的是输入框就归它，点的是空白处照样回触发器；触发器已经滚出画面就不回，页面停在原处。分得出这两种，窗口的根要包一层 <OverlayScope main>；没包的，点空白处关闭以后焦点不一定回得去。',
+    'macOS 上点页面里直接用的 nsh Input 来关闭浮层，要再点它一下才打得进字，等 NSH 升级后就好。页面上的输入框用 TextField、SearchField 没有这个问题。',
     'FloatingLayer 打开时不动焦点。按 Tab 走进去以后收起，焦点回到锚点的那个视图；锚点是选区、或者停靠在窗口边缘时，用 returnFocus 说回到哪里。',
   ],
-  dos: ['一列可选的行用 surface="menu"，表单、日历、面板用 card', '带标题栏或自带内缩的内容加 flush', '手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）', '触发器写成函数，把 ref 交给 viewRef', '内容比浮层高时放定高的 ScrollArea'],
+  dos: ['一列可选的行用 surface="menu"，表单、日历、面板用 card', '带标题栏或自带内缩的内容加 flush', '手机上大块日历浮在密集文字上时加 solid（桌面的浮层本来就不透明）', '触发器写成函数，把 open() 交给 expanded', '内容比浮层高时放定高的 ScrollArea'],
   donts: ['一列动作（用 DropdownMenu）', '选一个值（用 SelectMenu / Combobox）', '直接用 nsh/base 的 Popover 拼 FLOAT_CLASS、popupMotion', '浮层里再开浮层', '要打断当前操作的确认（用 Dialog）', '行尾删除钮弹系统对话框（用 ConfirmPopover）'],
   related: ['dropdown-menu', 'select', 'combobox', 'dialog', 'tooltip'],
   en: {
@@ -51,7 +52,7 @@ export const doc: ComponentDoc = {
       ConfirmPopoverDelete: { title: 'Inline confirmation', description: 'To confirm deleting a row, pass an icon and localized label to trigger. The popover focuses Cancel when opened. Escape closes it and returns focus to the icon button. Pass a function to render a custom trigger. When onConfirm returns a Promise the delete button spins, nothing dismisses the popover, and it closes when the Promise settles. When the trigger sits in hover-revealed row actions, use onOpenChange to keep the row revealed while it is open (ListRow revealActions). When confirmation is only sometimes needed (overwriting a filled form, discarding another edit in progress), pass skip: when it returns true, pressing the trigger runs onConfirm directly without the popover.', touch: 'ConfirmPopover: one question plus Cancel / Delete attached to the delete button; deletes from a long-press menu on phones still use the system confirmation.' },
       ConfirmPopoverRequest: { title: 'Staying open on failure', description: 'With errorText, a failed request keeps the popover open with the reason, and focus returns to the confirm button for a retry; Cancel, Escape and outside presses do nothing while it waits. Without errorText it closes on failure and the caller reports the error. confirmAt (at a right-click) and confirmNear (under a button) take the same onConfirm and always stay open on failure. alternative adds a third button and checkbox a checkbox.' },
       PopoverObscured: { title: 'Covered by a child menu', description: 'obscured hides the surface while preserving content and position, avoiding stacked translucent surfaces.' },
-      PopoverUsage: { title: 'Usage', description: 'Controlled: open + onOpenChange(open, reason). Write the trigger as a function: pass open() to expanded / pressed and ref to viewRef so focus can return to the trigger on close. When the trigger is a pressable Card, also pass press to its onPress (see the Card page). The default card surface floats in from the trigger’s side with a 12pt inset; focus goes to its first text field, or to the popover itself when it has none.' },
+      PopoverUsage: { title: 'Usage', description: 'Controlled: open + onOpenChange(open, reason). Write the trigger as a function and pass open() to expanded / pressed, so screen readers say “expanded”; a plain element works too. Either way focus returns to the trigger on close, with nothing to wire up. When the trigger is a pressable Card, pass ref to its viewRef and press to its onPress (see the Card page). The default card surface floats in from the trigger’s side with a 12pt inset; focus goes to its first text field, or to the popover itself when it has none.' },
       PopoverMenu: { title: 'Menu', description: 'surface="menu": a list of choosable rows, with the menu motion (ADR 0020: appears at once, fades out). The Combobox inside has its own inset, hence flush.' },
       PopoverCard: { title: 'Content card', description: 'A panel with a header and full-width dividers: flush lets the content lay out its own padding; width fixes the width; the close button in the header sets open to false.' },
       PopoverScroll: { title: 'Long content', description: 'A popover does not scroll by itself: when the content can be taller, put a fixed-height ScrollArea in a flush popover, with fade to hint at more below. When it holds only text, pass focusable and accessibilityLabel so the keyboard can reach and scroll it.' },
@@ -66,10 +67,11 @@ export const doc: ComponentDoc = {
     a11y: [
       'The trigger passes expanded, read as expanded / collapsed; an icon-only trigger is an IconButton whose label names the popover.',
       'A card reads as a dialog named by accessibilityLabel, or by the trigger’s name when it is omitted; write one when the trigger’s name does not say what is inside (“More”).',
-      'Focus returns to the trigger on close (returnFocus, on by default); not after a press outside, where focus follows the pointer.',
+      'Focus returns to the trigger on close (returnFocus, on by default). After a press outside it goes to the field that was pressed, or back to the trigger when the press landed on an empty spot. A trigger that has been scrolled out of sight does not get it back, so the page stays where it is. Telling the two apart needs <OverlayScope main> around the window root; without it, focus does not always get back to the trigger after a press on an empty spot.',
+      'On macOS, a page that uses the nsh Input directly needs a second click on it before it takes typing, if the first click closed a popover. This ends with a later NSH release. TextField and SearchField do not have this problem.',
       'FloatingLayer leaves the focus alone when it opens. If Tab has moved into it by the time it closes, focus goes back to the anchor view; for a selection or a docked position, say where with returnFocus.',
     ],
-    dos: ['Use surface="menu" for a list of choosable rows, card for forms, calendars and panels', 'Add flush when the content has a header or its own inset', 'On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)', 'Write the trigger as a function and pass ref to viewRef', 'Put a fixed-height ScrollArea inside when the content can be taller than the popover'],
+    dos: ['Use surface="menu" for a list of choosable rows, card for forms, calendars and panels', 'Add flush when the content has a header or its own inset', 'On phones, add solid for a large calendar over dense text (desktop popovers are always opaque)', 'Write the trigger as a function and pass open() to expanded', 'Put a fixed-height ScrollArea inside when the content can be taller than the popover'],
     donts: ['A list of actions (use DropdownMenu)', 'Picking one value (use SelectMenu / Combobox)', 'Styling nsh/base’s Popover with FLOAT_CLASS and popupMotion by hand', 'A popover inside a popover', 'A confirmation that interrupts the task (use Dialog)', 'A system dialog for a row’s delete button (use ConfirmPopover)'],
   },
 }

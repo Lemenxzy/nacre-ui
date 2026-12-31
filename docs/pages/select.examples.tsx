@@ -1,5 +1,5 @@
 import { Text, View, signal, token } from 'nsh'
-import { Card, Field, FormActions, Icon, Popover, SectionHeader, Segmented, SelectMenu, SelectTrigger, SkinnedCalendar, Switch, TEXT_SIZE, TextField, joinText } from 'nacre-ui'
+import { Card, Field, FormActions, Icon, Popover, SectionHeader, Segmented, SelectMenu, SelectTrigger, SkinnedCalendar, Switch, TEXT_SIZE, TextField, joinText, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 import { StateGrid } from '../StateGrid'
 
@@ -89,13 +89,13 @@ export function SelectStates() {
   const result = tx('结果', 'Result', '結果', '結果')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={category}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={category}>
         <SelectTrigger class="w-full" placeholder={choose} accessibilityLabel={category} />
       </Field>
-      <Field size="sm" class="w-44" required label={status} error={tx('选好状态才能保存', 'Choose a status to save', 'ステータスを選ぶと保存できます', '選好狀態才能儲存')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} required label={status} error={tx('选好状态才能保存', 'Choose a status to save', 'ステータスを選ぶと保存できます', '選好狀態才能儲存')}>
         <SelectTrigger class="w-full" placeholder={choose} invalid accessibilityLabel={status} />
       </Field>
-      <Field size="sm" class="w-44" label={result} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={result} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
         <SelectTrigger class="w-full" value={tx('已解决', 'Resolved', '解決済み', '已解決')} disabled accessibilityLabel={result} />
       </Field>
     </View>
@@ -135,11 +135,11 @@ export function SelectOptions() {
   ]
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-44" label={assignee}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={assignee}>
         <SelectMenu block testID="demo-select-agent" accessibilityLabel={assignee} options={agents} value={agent()} onChange={(value) => agent.set(value)}
           trigger={<SelectTrigger block accessibilityLabel={assignee} value={agents.find((o) => o.value === agent())?.label} />} />
       </Field>
-      <Field size="sm" class="w-44" label={group} description={tx('还没有建技能组', 'No skill groups yet', 'スキルグループはまだありません', '還沒有建技能組')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-44'} label={group} description={tx('还没有建技能组', 'No skill groups yet', 'スキルグループはまだありません', '還沒有建技能組')}>
         <SelectMenu block testID="demo-select-empty" accessibilityLabel={group} options={[]} value="" onChange={() => {}}
           trigger={<SelectTrigger block accessibilityLabel={group} placeholder={tx('请选择', 'Choose…', '選択してください', '請選擇')} />} />
       </Field>

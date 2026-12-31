@@ -95,7 +95,7 @@ export function ChoiceChipStates() {
 ## 无障碍
 
 - 读作 checkbox，读屏名是 label，勾选态读 checked / not checked；禁用读 disabled。
-- 未选显示加号，选中显示勾。标记等宽，切换时相邻选项保持原位。
+- 选中时加号缩小淡出，勾在原位放大淡入。取消时换回加号，相邻选项不动。
 
 ## 该用 / 不该用
 

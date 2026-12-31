@@ -344,7 +344,7 @@ export function ConfirmPopoverDelete() {
   const deleted = signal(0)
   return (
     <View class="flex-row items-center gap-3">
-      <Text class={`${TEXT_SIZE.body} text-foreground`}>{tx('您好，开户审核一般 1 个工作日内完成。', 'Account review usually takes one business day.', '口座審査は通常 1 営業日です。', '您好，開戶審核一般 1 個工作日內完成。')}</Text>
+      <Text class={`shrink min-w-0 ${TEXT_SIZE.body} text-foreground`}>{tx('您好，开户审核一般 1 个工作日内完成。', 'Account review usually takes one business day.', '口座審査は通常 1 営業日です。', '您好，開戶審核一般 1 個工作日內完成。')}</Text>
       <ConfirmPopover
         testID="demo-confirm-delete"
         title={tx('确定要删除这条快捷语吗？', 'Delete this quick reply?', 'このクイック返信を削除しますか？', '確定要刪除這條快捷語嗎？')}

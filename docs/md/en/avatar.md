@@ -62,7 +62,7 @@ import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
-    <View class="flex-row items-center gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <Avatar name="Lin Jiayi" size={36} />
       <Avatar name="Tencent" size={36} fallbackTestID="avatar-latin" />
       <Avatar name="Berkshire Hathaway" size={28} fallbackTestID="avatar-latin-words" />
@@ -216,7 +216,7 @@ export function AvatarCropperExample() {
       <Button size="md" testID="avatar-crop-open" onPress={() => src.set(PHOTO)}>
         Change avatar
       </Button>
-      <Text testID="avatar-crop-state" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+      <Text testID="avatar-crop-state" class={`shrink min-w-0 ${TEXT_SIZE.small} text-muted-foreground`}>
         {fellBack() ? 'No offscreen canvas, using the original' : result() ? 'Rendered a 600×600 PNG' : 'Crop before uploading'}
       </Text>
       <AvatarCropper
@@ -375,6 +375,7 @@ export function AvatarSharedHover() {
 |---|---|---|---|
 | `name` * | `string` | — | Without an image the initials come from it: the first character for Chinese, Japanese and Korean names, the first two letters for Latin names (for several words, the first letters of the first two, uppercase), and only one when size ≤ 20. |
 | `src` | `string` | — | Image URL. When omitted or not loaded, the initials or a person silhouette shows. |
+| `placeholder` | `ImageAsset` | — | Default picture shown when there is no `src` or it fails to load, instead of initials or the person glyph. It brings its own background, is clipped to the avatar shape and gets no border. |
 | `size` | `number` | — | Side length. Defaults to 28 on desktop and 40 on phones. |
 | `shape` | `'circle' \| 'rounded'` | — | circle (the default) for every avatar in the app; rounded draws a rounded square whose radius steps with the size (about a fifth of the side). |
 | `self` | `boolean` | — | The current agent’s own avatar: primary fill (a brand spot reserved for “mine”), to set it apart from the neutral gray of other agents. |

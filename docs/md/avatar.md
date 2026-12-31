@@ -62,7 +62,7 @@ import { Avatar } from 'nacre-ui'
 
 export function AvatarFallback() {
   return (
-    <View class="flex-row items-center gap-3">
+    <View class="flex-row flex-wrap items-center gap-3">
       <Avatar name="林嘉怡" size={36} />
       <Avatar name="Tencent" size={36} fallbackTestID="avatar-latin" />
       <Avatar name="Berkshire Hathaway" size={28} fallbackTestID="avatar-latin-words" />
@@ -216,7 +216,7 @@ export function AvatarCropperExample() {
       <Button size="md" testID="avatar-crop-open" onPress={() => src.set(PHOTO)}>
         更换头像
       </Button>
-      <Text testID="avatar-crop-state" class={`${TEXT_SIZE.small} text-muted-foreground`}>
+      <Text testID="avatar-crop-state" class={`shrink min-w-0 ${TEXT_SIZE.small} text-muted-foreground`}>
         {fellBack() ? '画不了离屏画布，用原图' : result() ? '已出图 600×600 PNG' : '选好图先裁再上传'}
       </Text>
       <AvatarCropper
@@ -375,6 +375,7 @@ export function AvatarSharedHover() {
 |---|---|---|---|
 | `name` * | `string` | — | 没有图片时的首字取自它：中日韩名取第一个字，拉丁字母名取前两个字母（多词取前两个词的首字母，大写），size ≤ 20 只取一个 |
 | `src` | `string` | — | 图片地址。不给、没加载出来时露首字或人像剪影 |
+| `placeholder` | `ImageAsset` | — | 默认头像图：没给 `src`、没加载出来时露它，代替首字和人形。图自己带底色，按头像形状裁，不描边 |
 | `size` | `number` | — | 边长；桌面默认 28，手机 40 |
 | `shape` | `'circle' \| 'rounded'` | — | 默认 circle 正圆，用于列表和身份栏。展开查看大图可用 rounded 圆角方形，圆角随边长分档，最大 14 点。 两种形状的角标都对位：圆上落在圆周 45° 处，圆角方形贴外框角 |
 | `self` | `boolean` | — | 当前坐席自己的头像：主色底（「我的」，ADR 0016 允许的品牌位置），和其他坐席的中性灰区分开 |

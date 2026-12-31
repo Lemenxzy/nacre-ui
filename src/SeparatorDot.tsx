@@ -1,5 +1,5 @@
-import { Image, Text, View, signal, token, untracked } from 'nsh'
-import type { JSX } from 'nsh'
+import { Image, OffscreenCanvas, Text, View, fontScale, platform, signal, token, untracked } from 'nsh'
+import type { CanvasRenderingContext2D, JSX } from 'nsh'
 import tailwind from '../tailwind.json'
 import { joinText, type TextPart } from '../text'
 import { SHAPES } from './icons.generated'
@@ -10,6 +10,9 @@ import { fullText } from './fullText'
 const FONT_SIZE: Record<string, number[]> = tailwind.fontSize
 const SPACING_UNIT = 4
 const CAP_LIFT = (0.705 - 0.53) / 2
+
+/** 圆心从小写字母中线抬到数字、汉字中线，抬多高 */
+const dotLift = (fontSize: number) => Math.round(fontSize * CAP_LIFT * 2) / 2
 
 /** 字阶名（`TEXT_SIZE` 的键），按端取桌面或手机字号 */
 export type TextSizeName = keyof typeof TEXT_SIZE
@@ -75,9 +78,6 @@ export type SeparatorDotProps = {
 export function SeparatorDot(props: SeparatorDotProps) {
   const step = () => props.textSize ?? props.size ?? 'body'
   const fontSize = () => props.fontSize ?? fontSizeOfClass(TEXT_SIZE[step()])!
-  const diameter = () => separatorDotDiameter(fontSize())
-  // middle 对的是小写字母中线；数字、汉字、大写的视觉中线高出 (大写高 − 小写高) / 2，底部垫两倍把圆心抬上去
-  const lift = () => Math.round(fontSize() * CAP_LIFT * 2) / 2
   if (props.rowGap !== undefined) {
     return (
       <Text accessible={false} class={`shrink-0 ${TEXT_SIZE[step()]} ${props.class ?? ''}`} style={{ marginHorizontal: -(props.rowGap ?? 0) * SPACING_UNIT }}>
@@ -85,8 +85,15 @@ export function SeparatorDot(props: SeparatorDotProps) {
       </Text>
     )
   }
+  return <InlineDot {...props} fontSize={fontSize()} />
+}
+
+/** 圆点自己：两侧留白，底部垫高 */
+function InlineDot(props: SeparatorDotProps & { fontSize: number }) {
+  const diameter = () => separatorDotDiameter(props.fontSize)
+  // middle 对的是小写字母中线；数字、汉字、大写的视觉中线高出 (大写高 − 小写高) / 2，底部垫两倍把圆心抬上去
   return (
-    <View testID={props.testID} accessible={false} class={`${props.inset === 'end' ? 'pr-1' : 'px-1'} ${props.class ?? ''}`} style={{ verticalAlign: 'middle', paddingBottom: lift() * 2 }}>
+    <View testID={props.testID} accessible={false} class={`${props.inset === 'end' ? 'pr-1' : 'px-1'} ${props.class ?? ''}`} style={{ verticalAlign: 'middle', paddingBottom: dotLift(props.fontSize) * 2 }}>
       <Image
         src={SHAPES.dot}
         accessible={false}
@@ -100,6 +107,28 @@ export function SeparatorDot(props: SeparatorDotProps) {
   )
 }
 
+/** 撑出间隔的那格空格：字号 1 的空格自己宽 0.28，其余用字距补 */
+const SPACE = 0.28
+
+/**
+ * 折了行以后，两段之间的圆点。它不占宽，画在后面那格空格上；空格正好撑出圆点连留白的宽，到了行末悬着、不占地方。
+ * 所以圆点画不画都不影响怎么换行、这行字有多宽，只看画出来会不会超出 `box`（这行字的框宽）
+ */
+function HangingDot(props: { fontSize: number; color?: ColorToken | 'inherit'; box: number; testID?: string }) {
+  const size = () => separatorDotDiameter(props.fontSize) + SPACING_UNIT * 2
+  const x = signal(0)
+  return (
+    <>
+      <View accessible={false} onLayout={(e) => x.set(e.bounds.origin.x)} style={{ width: 0, height: separatorDotDiameter(props.fontSize) + dotLift(props.fontSize) * 2, verticalAlign: 'middle' }}>
+        <If when={x() + size() <= props.box + 0.5}>
+          <InlineDot fontSize={props.fontSize} color={props.color} class="absolute left-0 top-0" testID={props.testID} />
+        </If>
+      </View>
+      <Text style={{ fontSize: 1, letterSpacing: size() - SPACE }}> </Text>
+    </>
+  )
+}
+
 /** 一段：文字，或行内元素（嵌套的 `<Text>` 片段、徽记）；空段跳过 */
 export type SeparatedPart = TextPart | JSX.Element
 
@@ -108,7 +137,25 @@ export function isTextParts(value: unknown): value is readonly TextPart[] {
   return Array.isArray(value) && value.every((part) => part === null || part === undefined || part === false || typeof part === 'string' || typeof part === 'number')
 }
 
-/** 一段里面不换行：空格换成不断行的，汉字、标点两边垫上连接符。整段放不下一行时，排版照样从中间断 */
+let webRuler: CanvasRenderingContext2D | undefined
+
+/** 放得下的段整体移到下一行。网页若给超宽段加连接符，字会画到框外（FINDINGS 496）。 */
+function wrapPart(part: string, width: number, fontSize: number): string {
+  if (platform.os !== 'web' || !Number.isFinite(width)) return unbroken(part)
+  const ruler = (webRuler ??= new OffscreenCanvas(1, 1).getContext('2d'))
+  ruler.font = `${fontSize * fontScale()}px system-ui`
+  const fits = (text: string) => ruler.measureText(text).width <= width
+  if (fits(part)) return unbroken(part)
+  // 优先在空格断开，能单独放下的日期、金额保留完整。单个词还超宽才用自然断点，长数字优先按千分位断。
+  return part.replace(/\S+/g, (word) => {
+    if (word !== part && fits(word)) return unbroken(word)
+    return word.replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?/g, (value) => {
+      const group = (digits: string) => fits(digits) ? [...digits].join(NO_BREAK) : digits
+      return fits(value) ? group(value) : value.split(',').map(group).join(',' + BREAK)
+    })
+  })
+}
+
 function unbroken(part: string): string {
   let out = ''
   let last = ''
@@ -168,7 +215,7 @@ export type SeparatedTextProps = {
 /**
  * 用分隔圆点连接的一行字（代替拿中点字符拼的 join 与模板字符串）：整段是一个 Text，圆点是行内元素，
  * 能直接放在原来那个 Text 的位置，基线、截断、折行都按一段文字走。截断时从末尾截；折行时只在圆点后面换，
- * 圆点留在上一行末尾，一段比一行还宽时才从中间断
+ * 圆点留在上一行末尾，行末放不下圆点的那一处不画（换行已经分开了），按内容宽排的，最宽那一行后面不画；一段比一行还宽时才从中间断
  */
 export function SeparatedText(props: SeparatedTextProps) {
   const visible = () => (typeof props.parts === 'string' ? [props.parts] : props.parts).filter((part) => !isEmpty(part))
@@ -182,29 +229,30 @@ export function SeparatedText(props: SeparatedTextProps) {
   // 排版结果里没有「，」：判断按各段首尾相接，提示里按读屏名那样连
   const full = fullText(() => (visible().every(isText) ? visible().join('') : undefined))
   const clips = () => CLIP_CLASS.test(props.class ?? '') && words() !== undefined
-  // 真的折了行才换成整段不断的写法：绝大多数只有一行，文字内容保持原样
+  /** 真的折了行才换成折行的写法：绝大多数只有一行，保持原样 */
   const wrapped = signal(false)
-  const dot = (inset: 'both' | 'end', at: string) => (
-    <SeparatorDot fontSize={fontSize()} color={props.dotColor} inset={inset} testID={props.testID ? `${props.testID}-dot-${at}` : undefined} />
-  )
+  const box = signal(Infinity)
+  const testID = (at: string) => (props.testID ? `${props.testID}-dot-${at}` : undefined)
   // 提示不能挂在这个 Text 上：带提示的 Text 里有动态插入的行内 View 时，引擎会崩（FINDINGS 431）。会出省略号的自己带全文提示，同样要外层
   const hinted = 'tooltip' in props || (!TOUCH && CLIP_CLASS.test(untracked(() => props.class) ?? ''))
   const line = (classes: () => string | undefined) => (
     <Text
       testID={props.testID}
-      class={classes()}
+      // 父级按内容宽排（items-start）时，长段的固有宽度会撑破框，圆点也会单独掉到下一行（FINDINGS 496）。
+      class={wrapped() ? `max-w-full ${classes() ?? ''}` : classes()}
       classList={props.classList}
       onTextLayout={clips() ? full.onTextLayout && ((e) => {
         full.onTextLayout?.(e)
         props.onTruncate?.(untracked(full.truncated))
-      }) : (e) => { if (e.lines.length > 1 && !untracked(wrapped)) wrapped.set(true) }}
+      }) : (e) => { if (e.lines.length > 1) wrapped.set(true) }}
+      onLayout={clips() ? undefined : (e) => box.set(e.bounds.size.width)}
       accessibilityLabel={label()}
       role={props.role}
       accessibilityLevel={props.accessibilityLevel}
     >
       <If when={props.leading && visible().length > 0}>
         <>
-          {dot('end', 'lead')}
+          <InlineDot fontSize={fontSize()} color={props.dotColor} inset="end" testID={testID('lead')} />
           {NO_BREAK}
         </>
       </If>
@@ -214,12 +262,13 @@ export function SeparatedText(props: SeparatedTextProps) {
             <If when={i() > 0}>
               <>
                 {NO_BREAK}
-                {dot('both', String(i()))}
-                {BREAK}
+                <If when={wrapped()} else={<><InlineDot fontSize={fontSize()} color={props.dotColor} testID={testID(String(i()))} />{BREAK}</>}>
+                  <HangingDot fontSize={fontSize()} color={props.dotColor} box={box()} testID={testID(String(i()))} />
+                </If>
               </>
             </If>
-            {/* 文字单独放一个 Text：外层 Text 里直接放的字一变，NSH 把整行连圆点拆了重建 */}
-            <If when={isText(part())} else={part() as JSX.Element}><Text>{wrapped() ? unbroken(String(part())) : String(part())}</Text></If>
+            {/* 文字单独放一个 Text：外层 Text 里直接放的字一变，NSH 把整行连圆点拆了重建。 */}
+            <If when={isText(part())} else={part() as JSX.Element}><Text>{wrapped() ? wrapPart(String(part()), box(), fontSize()) : String(part())}</Text></If>
           </>
         )}
       </Each>

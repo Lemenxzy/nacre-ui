@@ -37,7 +37,7 @@ export function BadgeUsage() {
 
 ### Counts
 
-A soft-filled capsule 18 high; 0 renders nothing at all, and over 99 shows 99+. A count present at mount plays no entrance; after that it fades in when going from 0 to a count, and shrinks and fades out when it returns to zero.
+A soft-filled capsule 18 high; 0 renders nothing at all, and over 99 shows 99+. A count present at mount plays no entrance; it fades in from zero, then only the changed digits roll. At zero it shrinks and fades out.
 
 ```tsx
 import { View } from 'nsh'

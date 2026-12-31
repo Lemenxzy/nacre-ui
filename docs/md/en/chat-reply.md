@@ -84,7 +84,7 @@ export function ChatReplyKinds() {
   const recalled = () => 'The original was recalled'
   // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
+    <View class="w-full flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
         quote={<ChatReplyReference side="incoming" author={customer()} preview="Photo"
           leading={<View class="w-10 h-10 rounded border border-border bg-muted items-center justify-center"><Icon name="image" size={16} color="muted-foreground" /></View>} />}>
@@ -104,12 +104,14 @@ export function ChatReplyKinds() {
           disabledHint="A recalled message can’t be viewed" onPress={() => {}} />}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>Could you send it again?</Text>
       </ChatBubble>
-      <ChatBubble side="incoming"
-        quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="Hong Kong tier 2 support, Lin Jiayi (on duty)"
-          preview="The withdrawal has gone to the bank. Requests before 14:00 on a business day arrive the same day; later ones arrive on the next business day."
-          openHint="Go to original message" onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>OK, I’ll check tomorrow</Text>
-      </ChatBubble>
+      <View class="max-w-full">
+        <ChatBubble side="incoming"
+          quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author="Hong Kong tier 2 support, Lin Jiayi (on duty)"
+            preview="The withdrawal has gone to the bank. Requests before 14:00 on a business day arrive the same day; later ones arrive on the next business day."
+            openHint="Go to original message" onPress={() => {}} />}>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>OK, I’ll check tomorrow</Text>
+        </ChatBubble>
+      </View>
     </View>
   )
 }

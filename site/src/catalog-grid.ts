@@ -1,5 +1,6 @@
 import { language } from './language'
 import { playTiles } from './tile-film'
+import { rememberWall, wallToRestore } from './wall-return'
 
 // Without scripts every category is an ordinary list of links. Move the existing
 // items into the selected section so a card has only one link and one tab stop.
@@ -65,8 +66,7 @@ function mount(root: HTMLElement) {
     const key = card.dataset.key!
     card.querySelector('a')!.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      const gallery = { key, query: search.value, sort: sort.value }
-      history.replaceState({ ...history.state, gallery }, '')
+      rememberWall({ key, query: search.value, sort: sort.value, hash: location.hash, y: scrollY })
     })
     star.hidden = false
     star.setAttribute('aria-pressed', String(saved.has(key)))
@@ -99,7 +99,7 @@ function mount(root: HTMLElement) {
     revealCategory()
     window.scrollTo({ top: 0, behavior: 'instant' })
   })
-  const previous = history.state?.gallery
+  const previous = wallToRestore()
   if (previous) {
     search.value = previous.query
     sort.value = previous.sort
@@ -107,13 +107,17 @@ function mount(root: HTMLElement) {
   apply()
   revealCategory()
   playTiles(cards)
+  // 回来时焦点落回原来那张卡。浏览器自己没滚到原处（图还没排好、从返回链接来的）就补一次
   window.addEventListener('pageshow', event => {
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    if (!event.persisted && navigation?.type !== 'back_forward') return
-    const card = cards.find(item => item.dataset.key === history.state?.gallery?.key)
-    if (card && document.activeElement === document.body) card.querySelector('a')!.focus({ preventScroll: true })
+    const wall = event.persisted ? history.state?.gallery : previous
+    // 刷新只留搜索和排序
+    if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload' && !event.persisted) return
+    const card = cards.find(item => item.dataset.key === wall?.key)
+    if (!card) return
+    if (Math.abs(scrollY - wall!.y) > 1) window.scrollTo({ top: wall!.y, behavior: 'instant' })
+    if (document.activeElement === document.body) card.querySelector('a')!.focus({ preventScroll: true })
   })
 }
 
 const catalog = document.querySelector<HTMLElement>('.catalog')
-if (catalog && !('playing' in document.documentElement.dataset)) mount(catalog)
+if (catalog) mount(catalog)

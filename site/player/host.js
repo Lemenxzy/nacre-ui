@@ -5,7 +5,7 @@ function inSiteFrame() {
 }
 
 export function createHost(player) {
-  const unsupported = (name) => { throw new Error(`Unsupported gallery host call: ${name}`) }
+  const unsupported = (name) => { throw new Error(`Unsupported host call: ${name}`) }
   if (typeof document === 'undefined') return { call: unsupported }
   const query = new URLSearchParams(location.search)
   const embedded = query.get('nacre') === '1' && inSiteFrame()
@@ -25,8 +25,8 @@ export function createHost(player) {
     params.textContent = JSON.stringify({
       component: query.get('component'), example: query.get('example'), sample: query.get('scene') === 'sample' || query.get('scene') === 'doc', doc: query.get('scene') === 'doc', inline: query.get('inline') === '1',
       tile: query.get('scene') === 'tile',
+      bench: query.get('scene') === 'bench', framed: query.get('device') === 'iphone', floor: Number(query.get('floor')) || 0, room: Number(query.get('room')) || 0, reach: Number(query.get('reach')) || 0, above: Number(query.get('above')) || 0, hug: query.get('hug') === '1',
       lang: query.get('lang'), scheme: query.get('scheme'), palette: query.get('palette'),
-      autofocus: query.get('autofocus') === '1',
     })
     document.head.append(params)
     window.addEventListener('message', (event) => {
@@ -36,7 +36,8 @@ export function createHost(player) {
       if (data?.type === 'nacre.tile') player.hostEvent('nacre.tile', data.tile)
       if (data?.type === 'nacre.step') player.hostEvent('nacre.step', data.step)
       if (data?.type === 'nacre.palette') player.hostEvent('nacre.palette', data.palette)
-      if (data?.type === 'nacre.tokens' && query.get('scene') === 'sample') {
+      if (data?.type === 'nacre.example' && typeof data.example?.fn === 'string') player.hostEvent('nacre.example', data.example)
+      if (data?.type === 'nacre.tokens' && ['sample', 'bench'].includes(query.get('scene'))) {
         const keys = ['r-control-sm', 'r-control-inner-sm', 'r-pill', 'r-detail-sm', 'r-detail-md', 'r-detail-lg', 'control-h-sm', 'control-gap-sm', 'field-px-sm', 'field-inset-sm']
         const tokens = {}
         for (const key of keys) {
@@ -53,7 +54,7 @@ export function createHost(player) {
     post(name, key) {
       // 目录格子的步骤表，录制脚本从页面上取
       if (name === 'nacre.tiles') { window.__tiles = key; return }
-      if (embedded && (name === 'nacre.page' || name === 'nacre.ready' || name === 'nacre.palette' || name === 'nacre.doc' || name === 'nacre.size')) parent.postMessage({ type: name, key }, location.origin)
+      if (embedded && (name === 'nacre.ready' || name === 'nacre.size')) parent.postMessage({ type: name, key }, location.origin)
     },
   }
 }

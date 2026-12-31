@@ -1,4 +1,4 @@
-import { Text, View, announce, platform, screenReaderEnabled, signal, token, untracked } from 'nsh'
+import { effect, Text, View, announce, platform, screenReaderEnabled, signal, token, untracked } from 'nsh'
 import type { AutoCapitalize, InputRef, JSX, KeyboardType } from 'nsh'
 import { Input } from 'nsh/base'
 import { fieldMemory } from './focusMemory'
@@ -134,8 +134,14 @@ export function TextField(props: TextFieldProps) {
   // trailing、footer 先判断有没有再放：各读一次缓存，判断与渲染用同一份（slot.ts）；footer 只有多行有，单行不读
   const trailing = slot(() => props.trailing)
   const footer = slot(() => (multiline() ? props.footer : undefined))
-  const typedLength = signal(charLength(props.defaultValue ?? ''))
-  const count = () => props.value === undefined ? typedLength() : charLength(props.value)
+  /** 没给 value 时自己记着的字，从 defaultValue 起。底层的 Input 收到 value 属性就不看 defaultValue，哪怕值是 undefined */
+  const own = signal(props.defaultValue ?? '')
+  const value = () => props.value ?? own()
+  // 给过 value 以后又不给了（表单重置）：清空，不留第一次打的字
+  effect(() => {
+    if (props.value !== undefined) own.set('')
+  })
+  const count = () => charLength(value())
   const warn = () => props.counterWarnAt !== undefined && count() >= props.counterWarnAt
   const counted = () => props.counter === true && props.maxLength !== undefined
   const hasFooter = () => multiline() && (footer() !== undefined || counted())
@@ -203,20 +209,20 @@ export function TextField(props: TextFieldProps) {
       accessibilityLabel={label()}
       accessibilityHint={joinText([hint(), drawnPlaceholder() && count() === 0 && placeholder() !== label() ? placeholder() : '']) || undefined}
       accessibilityState={{ invalid: invalid(), disabled: !!props.disabled }}
-      value={props.value}
-      defaultValue={props.defaultValue}
+      value={value()}
       placeholder={drawnPlaceholder() ? undefined : fitted ? fit.shown() || undefined : placeholder()}
       readonly={props.readOnly === true}
       multiline={props.multiline}
       maxLength={props.maxLength}
       autoFocus={props.autoFocus}
+      selectTextOnFocus={memory.selectTextOnFocus}
       autoCorrect={props.autoCorrect}
       autoCapitalize={props.autoCapitalize}
       keyboardType={props.keyboardType}
       scrollbar={props.scrollbar}
       submitBehavior={props.submitBehavior ?? (multiline() ? undefined : 'submit')}
       onChange={(e) => {
-        if (props.value === undefined) typedLength.set(charLength(e.value))
+        if (props.value === undefined) own.set(e.value)
         props.onChange?.(e.value)
       }}
       onSubmit={(e) => props.onSubmit?.(e.text)}

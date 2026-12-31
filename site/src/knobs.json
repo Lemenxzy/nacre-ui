@@ -1,0 +1,3351 @@
+{
+ "call-panel-header": {
+  "desktop": {
+   "CallPanelHeaderExample": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CallPanelHeaderText": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "CallPanelHeaderExample": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CallPanelHeaderText": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "sidebar-status-entry": {
+  "desktop": {
+   "SidebarStatusEntryUsage": [],
+   "SidebarStatusEntryCollapsed": [],
+   "SidebarStatusEntryUrgent": [
+    "r-control-sm"
+   ]
+  }
+ },
+ "inline-action": {
+  "desktop": {
+   "InlineActionUsage": [],
+   "InlineLinkUsage": [],
+   "InlineLinkTones": []
+  },
+  "touch": {
+   "InlineActionUsage": [],
+   "InlineLinkUsage": [],
+   "InlineLinkTones": []
+  }
+ },
+ "button": {
+  "desktop": {
+   "ButtonUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonVariants": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonTones": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonSizes": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonWithIcon": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonCustomIcon": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonLoading": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonDone": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonDisabled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ReplyEditor": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "ButtonUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonVariants": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonTones": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonSizes": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonWithIcon": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonCustomIcon": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonLoading": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ButtonDone": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ButtonDisabled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ReplyEditor": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "checkbox": {
+  "desktop": {
+   "CheckboxUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "CheckboxIndeterminate": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "CheckboxRows": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "CheckMarkUsage": [
+    "r-control-sm"
+   ]
+  },
+  "touch": {
+   "CheckboxUsage": [
+    "control-gap-sm"
+   ],
+   "CheckboxIndeterminate": [
+    "control-gap-sm"
+   ],
+   "CheckboxRows": [
+    "control-gap-sm"
+   ],
+   "CheckMarkUsage": []
+  }
+ },
+ "choice-chip": {
+  "desktop": {
+   "ChoiceChipUsage": [
+    "r-control-sm"
+   ],
+   "ChoiceChipStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "ChoiceChipUsage": [
+    "r-control-sm"
+   ],
+   "ChoiceChipStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "select": {
+  "desktop": {
+   "SelectUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SelectOptions": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SelectTones": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectPrefix": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SelectSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SelectPanel": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "InviteCard": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "SelectUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectOptions": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectTones": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SelectPrefix": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SelectSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "InviteCard": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "icon": {
+  "desktop": {
+   "IconUsage": [],
+   "IconBadges": [],
+   "IconSizes": [],
+   "IconColors": [],
+   "IconStatus": [],
+   "IconStatusText": [],
+   "IconCatalog": []
+  },
+  "touch": {
+   "IconUsage": [],
+   "IconBadges": [],
+   "IconSizes": [],
+   "IconColors": [],
+   "IconStatus": [],
+   "IconStatusText": [],
+   "IconCatalog": []
+  }
+ },
+ "ai-mark": {
+  "desktop": {
+   "AiMarkUsage": [],
+   "AiMarkSequence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AiMarkInButtons": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "AiMarkChat": []
+  },
+  "touch": {
+   "AiMarkUsage": [],
+   "AiMarkSequence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AiMarkInButtons": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "AiMarkChat": []
+  }
+ },
+ "motion": {
+  "desktop": {
+   "MotionEnter": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionPresence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionPopLayer": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwap": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwapBlur": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwapGlass": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionSwap": [],
+   "MotionReveal": [],
+   "MotionShimmer": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionShimmerEdge": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionShimmerText": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionIconSwap": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionCollapse": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionDigits": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionChevron": []
+  },
+  "touch": {
+   "MotionEnter": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionPresence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionPopLayer": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwap": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwapBlur": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionContentSwapGlass": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionSwap": [],
+   "MotionReveal": [
+    "r-control-sm"
+   ],
+   "MotionShimmer": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionShimmerEdge": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionShimmerText": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionIconSwap": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionCollapse": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionDigits": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "MotionChevron": []
+  }
+ },
+ "icon-button": {
+  "desktop": {
+   "IconButtonUsage": [
+    "control-h-sm"
+   ],
+   "IconButtonVariants": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "IconButtonStates": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "IconButtonSizes": [
+    "control-h-sm"
+   ],
+   "IconButtonSurfaces": [],
+   "IconButtonCustomIcon": [
+    "control-h-sm"
+   ],
+   "IconButtonShortcut": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "IconButtonUsage": [
+    "control-h-sm"
+   ],
+   "IconButtonVariants": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "IconButtonStates": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "IconButtonSizes": [
+    "control-h-sm"
+   ],
+   "IconButtonSurfaces": [],
+   "IconButtonCustomIcon": [
+    "control-h-sm"
+   ],
+   "IconButtonShortcut": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "toolbar-button": {
+  "desktop": {
+   "ToolbarButtonUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonCompact": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToolbarButtonStates": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonCustomIcon": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonEmoji": [
+    "control-h-sm"
+   ],
+   "ToolbarButtonInverse": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonControl": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonKeypad": []
+  },
+  "touch": {
+   "ToolbarButtonUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonCompact": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToolbarButtonStates": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonCustomIcon": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonEmoji": [
+    "control-h-sm"
+   ],
+   "ToolbarButtonInverse": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonControl": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ToolbarButtonKeypad": []
+  }
+ },
+ "command-palette": {
+  "desktop": {
+   "CommandPaletteUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "CommandPaletteLong": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "CommandPaletteQuery": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "CommandPaletteLoading": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "text-field": {
+  "desktop": {
+   "TextFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TextFieldDial": [
+    "r-control-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldStates": [
+    "control-gap-sm"
+   ],
+   "TextFieldFilled": [],
+   "TextFieldMultiline": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TextFieldAffixes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldSelection": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "TextFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TextFieldTouchNote": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldTouchComposer": [],
+   "TextFieldTouchComposerOpen": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TextFieldDial": [
+    "r-control-sm",
+    "field-px-sm"
+   ],
+   "TextFieldStates": [],
+   "TextFieldFilled": [],
+   "TextFieldMultiline": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TextFieldAffixes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TextFieldSelection": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "fixed-text-field": {
+  "desktop": {
+   "FixedTextFieldUsage": [
+    "control-gap-sm"
+   ],
+   "FixedTextFieldStates": [
+    "control-gap-sm"
+   ],
+   "FixedTextFieldLong": [
+    "control-gap-sm"
+   ],
+   "FixedTextFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "FixedTextFieldUsage": [],
+   "FixedTextFieldStates": [],
+   "FixedTextFieldLong": [],
+   "FixedTextFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "search-field": {
+  "desktop": {
+   "SearchFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldCommit": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldFilled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldKeyword": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldArrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "SearchFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldCommit": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldFilled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldKeyword": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SearchFieldArrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "field": {
+  "desktop": {
+   "FieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FieldVertical": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FieldAction": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FormActionsExample": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormActionsPlain": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FieldHorizontal": [
+    "control-gap-sm"
+   ],
+   "FieldSettingRow": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FieldNarrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "FieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FieldVertical": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FieldAction": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FormActionsExample": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FormActionsPlain": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FieldHorizontal": [
+    "control-gap-sm"
+   ],
+   "FieldSettingRow": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FieldNarrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "segmented": {
+  "desktop": {
+   "SegmentedUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedCounts": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedFill": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedCrowded": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SegmentedDropCounts": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedIcons": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedDisabled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedOptionDisabled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedErrors": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SegmentedSignals": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TrafficReport": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "SegmentedUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedCounts": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedFill": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedCrowded": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SegmentedDropCounts": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedIcons": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentedDisabled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedOptionDisabled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentedErrors": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "SegmentedSignals": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TrafficReport": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "tabs": {
+  "desktop": {
+   "TabsUsage": [
+    "control-h-sm"
+   ],
+   "TabsOverflow": [],
+   "TabsPill": [],
+   "TabsWithPanels": [
+    "control-h-sm"
+   ],
+   "TabsRail": [],
+   "TabsRailLayouts": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TabsDocuments": [],
+   "TabsBadge": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "TabsUsage": [],
+   "TabsOverflow": [],
+   "TabsWithPanels": [],
+   "TabsBadge": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "touch-navigation": {
+  "touch": {
+   "TouchNavigationUsage": [],
+   "TouchNavigationDetail": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TouchNavigationLongTitle": [],
+   "TouchNavigationFourTabs": [],
+   "TouchTabBarActionAlone": []
+  }
+ },
+ "touch-swipe-row": {
+  "touch": {
+   "SwipeRowUsage": [],
+   "SwipeRowOpen": []
+  }
+ },
+ "media-button": {
+  "desktop": {
+   "MediaButtonUsage": [],
+   "MediaButtonRetry": [],
+   "MediaButtonStrip": [],
+   "MediaButtonStates": []
+  },
+  "touch": {
+   "MediaButtonUsage": [
+    "r-control-sm"
+   ],
+   "MediaButtonRetry": [
+    "r-control-sm"
+   ],
+   "MediaButtonStrip": [],
+   "MediaButtonStates": [
+    "r-control-sm"
+   ]
+  }
+ },
+ "media-viewer": {
+  "desktop": {
+   "MediaViewerUsage": [],
+   "MediaViewerVideo": [],
+   "MediaViewerLoading": [],
+   "MediaViewerFailed": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "MediaViewerUsage": [],
+   "MediaViewerVideo": [],
+   "MediaViewerLoading": [],
+   "MediaViewerFailed": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "combobox": {
+  "desktop": {
+   "ComboboxUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxTouchTrigger": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxKeywords": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxNoSearch": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxDisabled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "ComboboxLoading": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxAsync": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "ComboboxUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxTouchLabels": [],
+   "ComboboxTouchForm": [],
+   "ComboboxTouchLoading": [],
+   "ComboboxTouchTrigger": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxKeywords": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxNoSearch": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxDisabled": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxLoading": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "ComboboxAsync": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "cascader": {
+  "desktop": {
+   "CascaderUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "CascaderStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CascaderVariants": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CascaderDeep": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "CascaderSearchText": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "CascaderUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "CascaderTouchPicker": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "CascaderTouchStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CascaderTouchSheet": [],
+   "CascaderStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "CascaderVariants": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CascaderDeep": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "CascaderSearchText": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "radio": {
+  "desktop": {
+   "RadioUsage": [
+    "control-gap-sm"
+   ],
+   "RadioRows": [
+    "control-gap-sm"
+   ],
+   "RadioWithDescription": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "RadioMarkOnly": [],
+   "ThemePickerExample": [
+    "r-control-sm"
+   ],
+   "SkinPickerExample": [
+    "r-control-sm"
+   ],
+   "LanguagePickerExample": [
+    "r-control-sm"
+   ],
+   "SwatchPickerExample": [],
+   "PickersDisabled": [
+    "r-control-sm"
+   ]
+  },
+  "touch": {
+   "RadioUsage": [
+    "control-gap-sm"
+   ],
+   "RadioRows": [
+    "control-gap-sm"
+   ],
+   "RadioWithDescription": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "RadioMarkOnly": [],
+   "ThemePickerExample": [
+    "r-control-sm"
+   ],
+   "SkinPickerExample": [
+    "r-control-sm"
+   ],
+   "LanguagePickerExample": [
+    "r-control-sm"
+   ],
+   "SwatchPickerExample": [],
+   "PickersDisabled": [
+    "r-control-sm"
+   ]
+  }
+ },
+ "switch": {
+  "desktop": {
+   "SwitchUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SwitchSettings": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SwitchInverse": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "SwitchUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SwitchSettings": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SwitchInverse": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "slider": {
+  "desktop": {
+   "SliderUsage": [
+    "control-h-sm"
+   ],
+   "SliderSeek": [
+    "control-h-sm"
+   ],
+   "SliderMarks": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SliderStep": [
+    "control-h-sm"
+   ],
+   "SliderDisabled": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "SliderUsage": [
+    "control-h-sm"
+   ],
+   "SliderSeek": [
+    "control-h-sm"
+   ],
+   "SliderMarks": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SliderStep": [
+    "control-h-sm"
+   ],
+   "SliderDisabled": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "time-field": {
+  "desktop": {
+   "TimeFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TimeFieldStates": [
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "TimeFieldUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "TimeFieldStates": []
+  }
+ },
+ "tag": {
+  "desktop": {
+   "TagUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagVariants": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagTones": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagPressable": [
+    "r-control-sm"
+   ],
+   "TagSelectable": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagToneDots": []
+  },
+  "touch": {
+   "TagUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagVariants": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagTones": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "TagPressable": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TagSelectable": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "TagToneDots": []
+  }
+ },
+ "badge": {
+  "desktop": {
+   "BadgeUsage": [],
+   "BadgeCounts": [],
+   "BadgeTones": [],
+   "BadgeRing": [],
+   "BadgeLabel": [],
+   "BadgeDot": []
+  },
+  "touch": {
+   "BadgeUsage": [
+    "r-control-sm"
+   ],
+   "BadgeCounts": [],
+   "BadgeTones": [],
+   "BadgeRing": [],
+   "BadgeLabel": [],
+   "BadgeDot": []
+  }
+ },
+ "presence": {
+  "desktop": {
+   "PresenceUsage": [],
+   "PresenceDots": [],
+   "PresencePills": [],
+   "PresenceInverse": [],
+   "PresenceOnAvatar": []
+  },
+  "touch": {
+   "PresenceUsage": [],
+   "PresenceDots": [],
+   "PresencePills": [],
+   "PresenceInverse": [],
+   "PresenceOnAvatar": []
+  }
+ },
+ "avatar": {
+  "desktop": {
+   "AvatarUsage": [],
+   "AvatarSizes": [],
+   "AvatarFallback": [],
+   "AvatarShapes": [],
+   "AvatarColors": [],
+   "AvatarSelf": [],
+   "AvatarWithPresence": [],
+   "AvatarCropperExample": [],
+   "AvatarCropperStates": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AvatarPressable": [],
+   "AvatarSharedHover": []
+  },
+  "touch": {
+   "AvatarUsage": [],
+   "AvatarSizes": [],
+   "AvatarFallback": [],
+   "AvatarShapes": [],
+   "AvatarColors": [],
+   "AvatarSelf": [],
+   "AvatarWithPresence": [],
+   "AvatarCropperExample": [
+    "r-control-sm"
+   ],
+   "AvatarCropperStates": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AvatarPressable": [],
+   "AvatarSharedHover": []
+  }
+ },
+ "stat-card": {
+  "desktop": {
+   "StatCardUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatCardDetail": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatCardSelectable": [
+    "r-control-sm"
+   ],
+   "StatCardTrayGroup": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardJoinedGroup": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatCardStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardGroupStates": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatStripUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatStripPressable": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatStripInline": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardAttention": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatCardLongValue": [
+    "r-control-sm"
+   ]
+  },
+  "touch": {
+   "StatCardUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardDetail": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardSelectable": [
+    "r-control-sm"
+   ],
+   "StatCardStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatStripUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatStripPressable": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatStripInline": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "StatCardAttention": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "StatCardLongValue": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "charts": {
+  "desktop": {
+   "ChartsKinds": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ChartsSharedColors": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ChartsPalette": [],
+   "ChartClassUsage": []
+  },
+  "touch": {
+   "ChartsKinds": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ChartsSharedColors": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ChartsPalette": [],
+   "ChartClassUsage": []
+  }
+ },
+ "column-chart": {
+  "desktop": {
+   "ColumnChartUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ColumnChartEmphasis": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ColumnChartDaily": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "ColumnChartUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ColumnChartEmphasis": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ColumnChartDaily": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "line-chart": {
+  "desktop": {
+   "LineChartUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "LineChartCompare": [
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "LineChartUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "LineChartCompare": [
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "combo-chart": {
+  "desktop": {
+   "ComboDualUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboStackedUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboReferenceUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboCurrentUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "ComboDualUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboStackedUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboReferenceUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComboCurrentUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "donut-chart": {
+  "desktop": {
+   "DonutUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DonutPickUsage": []
+  },
+  "touch": {
+   "DonutUsage": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DonutPickUsage": []
+  }
+ },
+ "bar-list": {
+  "desktop": {
+   "BarListUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "BarTargetUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "BarTargetValueUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "BarListUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "BarTargetUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "BarTargetValueUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "sparkline": {
+  "desktop": {
+   "SparklineUsage": [
+    "control-h-sm"
+   ],
+   "SparklineSeries": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "SparklineUsage": [
+    "control-h-sm"
+   ],
+   "SparklineSeries": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "progress-ring": {
+  "desktop": {
+   "ProgressRingUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ProgressRingTones": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "ProgressRingUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ProgressRingTones": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "chart-frame": {
+  "desktop": {
+   "ChartFrameUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "ChartFrameUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "description-list": {
+  "desktop": {
+   "DescriptionListUsage": [
+    "control-gap-sm"
+   ],
+   "RevealableContact": [],
+   "DescriptionListRich": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "DescriptionListDensity": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "DescriptionListTiles": [
+    "r-control-sm"
+   ],
+   "DescriptionListSpread": [
+    "control-gap-sm"
+   ],
+   "CopyTextUsage": [],
+   "CopyButtonUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "DescriptionListUsage": [
+    "control-gap-sm"
+   ],
+   "RevealableContact": [],
+   "DescriptionListRich": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "DescriptionListDensity": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "DescriptionListTiles": [
+    "r-control-sm"
+   ],
+   "DescriptionListSpread": [
+    "control-gap-sm"
+   ],
+   "CopyTextUsage": [],
+   "CopyButtonUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "timeline": {
+  "desktop": {
+   "TimelineUsage": [],
+   "TimelineCurrent": [],
+   "TimelineTimeStart": [],
+   "TimelineCollapse": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TimelineContinues": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TimelineSteps": [
+    "r-control-sm"
+   ],
+   "TimelineHorizontal": [
+    "r-control-sm"
+   ],
+   "TimelineRich": [],
+   "TimelineFewItems": []
+  },
+  "touch": {
+   "TimelineUsage": [],
+   "TimelineCurrent": [],
+   "TimelineTimeStart": [],
+   "TimelineCollapse": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TimelineContinues": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TimelineSteps": [
+    "r-control-sm"
+   ],
+   "TimelineHorizontal": [
+    "r-control-sm"
+   ],
+   "TimelineRich": [],
+   "TimelineFewItems": []
+  }
+ },
+ "highlight": {
+  "desktop": {
+   "HighlightUsage": [],
+   "HighlightSearch": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "HighlightMatches": [],
+   "HighlightTruncate": [],
+   "HighlightLines": [],
+   "HighlightTitle": []
+  },
+  "touch": {
+   "HighlightUsage": [],
+   "HighlightSearch": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "HighlightMatches": [],
+   "HighlightTruncate": [],
+   "HighlightLines": [],
+   "HighlightTitle": []
+  }
+ },
+ "kbd": {
+  "desktop": {
+   "KbdUsage": [],
+   "KbdKeys": [],
+   "KbdInline": [],
+   "KbdLong": [],
+   "KbdBare": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "KbdSurfaces": []
+  }
+ },
+ "card": {
+  "desktop": {
+   "CardUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardSurfaces": [
+    "r-control-sm"
+   ],
+   "CardTile": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardFlush": [
+    "r-control-sm"
+   ],
+   "CardSectionHeader": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardPressable": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "CardPressStates": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "CardUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardSurfaces": [
+    "r-control-sm"
+   ],
+   "CardTile": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardSizes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardFlush": [
+    "r-control-sm"
+   ],
+   "CardSectionHeader": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "CardPressable": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "CardPressStates": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "form-group": {
+  "desktop": {
+   "FormGroupUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormGroupLayout": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormGroupNarrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormGroupContent": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "FormGroupUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FormGroupLayout": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormGroupNarrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormGroupContent": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "form-pane": {
+  "desktop": {
+   "FormPageUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FormDrawerUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FormPaneNarrow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "divider": {
+  "desktop": {
+   "DividerUsage": [],
+   "DividerVertical": [
+    "control-h-sm"
+   ],
+   "DividerFixed": [
+    "control-h-sm"
+   ],
+   "DividerMeta": [],
+   "DividerInCard": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "DividerUsage": [],
+   "DividerVertical": [
+    "control-h-sm"
+   ],
+   "DividerFixed": [
+    "control-h-sm"
+   ],
+   "DividerMeta": [],
+   "DividerInCard": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "dock": {
+  "desktop": {
+   "DockUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DockParts": [
+    "r-control-sm"
+   ],
+   "DockSingle": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DockTabsDemo": [
+    "r-control-sm"
+   ],
+   "DockTabsMoreDemo": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "separator-dot": {
+  "desktop": {
+   "SeparatedTextUsage": [],
+   "SeparatedTextSizes": [],
+   "SeparatedTextTruncate": [],
+   "SeparatedTextLeading": [],
+   "SeparatedTextParts": [],
+   "SeparatedTextProps": []
+  },
+  "touch": {
+   "SeparatedTextUsage": [],
+   "SeparatedTextSizes": [],
+   "SeparatedTextTruncate": [],
+   "SeparatedTextLeading": [],
+   "SeparatedTextParts": [],
+   "SeparatedTextProps": []
+  }
+ },
+ "scroll-area": {
+  "desktop": {
+   "ScrollAreaUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ScrollAreaPlain": [],
+   "ScrollAreaHorizontal": [
+    "r-control-sm"
+   ],
+   "ScrollAreaEdges": [],
+   "ScrollAreaOnScroll": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "ScrollAreaUsage": [
+    "control-gap-sm"
+   ],
+   "ScrollAreaPlain": [],
+   "ScrollAreaHorizontal": [
+    "r-control-sm"
+   ],
+   "ScrollAreaEdges": [],
+   "ScrollAreaOnScroll": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "disclosure": {
+  "desktop": {
+   "DisclosureUsage": [],
+   "DisclosureGroups": [],
+   "DisclosureSubtle": [],
+   "DisclosureSection": [],
+   "DisclosureActions": [
+    "control-h-sm"
+   ],
+   "DisclosureSizes": [
+    "control-h-sm"
+   ],
+   "DisclosureRows": [],
+   "DisclosureLongTitle": []
+  },
+  "touch": {
+   "DisclosureUsage": [],
+   "DisclosureGroups": [],
+   "DisclosureSubtle": [],
+   "DisclosureSection": [],
+   "DisclosureActions": [
+    "control-h-sm"
+   ],
+   "DisclosureSizes": [],
+   "DisclosureRows": [],
+   "DisclosureLongTitle": []
+  }
+ },
+ "record-disclosure": {
+  "desktop": {
+   "RecordDisclosureUsage": [
+    "control-gap-sm"
+   ],
+   "RecordDisclosurePending": [
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "RecordDisclosureUsage": [
+    "control-gap-sm"
+   ],
+   "RecordDisclosurePending": [
+    "control-gap-sm"
+   ]
+  }
+ },
+ "pane-header": {
+  "desktop": {
+   "PaneHeaderUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderTitleSelect": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderPanel": [
+    "control-h-sm"
+   ],
+   "PaneHeaderBack": [],
+   "PaneStackUsage": [],
+   "PageIntroUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderCustom": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "PaneHeaderUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderTitleSelect": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderPanel": [
+    "control-h-sm"
+   ],
+   "PaneHeaderBack": [],
+   "PaneStackUsage": [],
+   "PageIntroUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PaneHeaderCustom": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "list": {
+  "desktop": {
+   "ListUsage": [
+    "r-control-sm"
+   ],
+   "InlineChoices": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "ListSelectable": [
+    "r-control-sm"
+   ],
+   "ListActionRows": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ListTwoLine": [
+    "r-control-sm"
+   ],
+   "ListCompound": [
+    "r-control-sm"
+   ],
+   "ListPreviewInbox": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ListSections": [],
+   "ListSectionsChecked": [
+    "r-control-sm"
+   ],
+   "ListSelectedCurrent": [
+    "r-control-sm"
+   ],
+   "ListManage": [
+    "r-control-sm"
+   ],
+   "ListReorder": [],
+   "ListDisabledCompound": [
+    "r-control-sm"
+   ],
+   "ListFlush": [],
+   "ListFixedHeight": [
+    "r-control-sm"
+   ]
+  },
+  "touch": {
+   "ListUsage": [],
+   "ListTouchActions": [],
+   "ListTouchContent": [],
+   "InlineChoices": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "ListSelectable": [
+    "r-control-sm"
+   ],
+   "ListActionRows": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ListTwoLine": [],
+   "ListCompound": [
+    "r-control-sm"
+   ],
+   "ListPreviewInbox": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ListSections": [],
+   "ListSectionsChecked": [],
+   "ListSelectedCurrent": [
+    "r-control-sm"
+   ],
+   "ListManage": [],
+   "ListReorder": [],
+   "ListDisabledCompound": [],
+   "ListFlush": [],
+   "ListFixedHeight": []
+  }
+ },
+ "filter": {
+  "desktop": {
+   "FilterBarCollapsed": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterChipEditors": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FilterChipStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FilterChipCompact": [
+    "field-px-sm"
+   ],
+   "FilterEditors": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SkinnedCalendarUsage": [
+    "r-control-sm"
+   ],
+   "KeywordSearchUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarOverflow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  },
+  "touch": {
+   "FilterBarCollapsed": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterChipEditors": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FilterChipStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "FilterChipCompact": [
+    "r-control-sm"
+   ],
+   "FilterEditors": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "SkinnedCalendarUsage": [
+    "r-control-sm"
+   ],
+   "KeywordSearchUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarOverflow": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "FilterBarStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "table": {
+  "desktop": {
+   "TableUsage": [],
+   "TableComplete": [
+    "r-control-sm"
+   ],
+   "TableRowActions": [
+    "r-control-sm"
+   ],
+   "TableRowReason": [],
+   "TableRowConfirm": [],
+   "TablePaged": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "TableLoadMore": [
+    "r-control-sm"
+   ],
+   "TableColumnSettings": [],
+   "TableFooter": [],
+   "TableExpanded": [],
+   "PagerVariants": [],
+   "SortMenuVariants": [
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TableAutoFit": []
+  }
+ },
+ "sidebar": {
+  "desktop": {
+   "SidebarUsage": [
+    "r-control-sm"
+   ],
+   "SidebarRail": [
+    "r-control-sm"
+   ],
+   "SidebarGroups": [
+    "r-control-sm"
+   ],
+   "SidebarNested": [
+    "r-control-sm"
+   ],
+   "SidebarCollapsible": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SidebarTextRows": [
+    "r-control-sm"
+   ],
+   "SidebarHidden": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SidebarAccountMenu": [],
+   "SidebarResultLabel": [],
+   "SidebarFocusRegions": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "dropdown-menu": {
+  "desktop": {
+   "DropdownMenuUsage": [
+    "control-h-sm"
+   ],
+   "DropdownMenuEntries": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuReason": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuSubmenu": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuConditional": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuLongPress": [],
+   "ContextMenuUsage": [],
+   "ContextMenuHostUsage": [],
+   "DropdownMenuValue": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuLong": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuHover": [
+    "control-h-sm"
+   ],
+   "MenuContentUsage": [
+    "control-h-sm"
+   ],
+   "MenuContentCheckable": [
+    "control-h-sm"
+   ],
+   "MenuContentValue": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "DropdownMenuUsage": [
+    "control-h-sm"
+   ],
+   "DropdownMenuEntries": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuReason": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuSubmenu": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuConditional": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuLongPress": [],
+   "ContextMenuUsage": [],
+   "DropdownMenuValue": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuLong": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DropdownMenuHover": [
+    "control-h-sm"
+   ],
+   "MenuContentUsage": [
+    "control-h-sm"
+   ],
+   "MenuContentCheckable": [
+    "control-h-sm"
+   ],
+   "MenuContentValue": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "grow-menu": {
+  "desktop": {
+   "GrowMenuUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "GrowMenuTriggerUsage": [
+    "control-h-sm"
+   ],
+   "GrowMenuCollapsed": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "popover": {
+  "desktop": {
+   "PopoverUsage": [
+    "control-h-sm"
+   ],
+   "FloatingAnchor": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FloatingPanel": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FloatingCompact": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FloatingDocked": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "HoverPreviewUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmPopoverDelete": [
+    "control-h-sm"
+   ],
+   "ConfirmPopoverRequest": [
+    "control-h-sm"
+   ],
+   "PopoverObscured": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "PopoverMenu": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "PopoverCard": [
+    "control-h-sm"
+   ],
+   "PopoverScroll": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PopoverControlled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PopoverFocusInside": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "PopoverUsage": [
+    "control-h-sm"
+   ],
+   "FloatingAnchor": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FloatingPanel": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "FloatingCompact": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "FloatingDocked": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "HoverPreviewUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmPopoverDelete": [
+    "control-h-sm"
+   ],
+   "ConfirmPopoverRequest": [
+    "control-h-sm"
+   ],
+   "PopoverObscured": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "PopoverMenu": [
+    "r-control-sm",
+    "control-h-sm",
+    "field-px-sm"
+   ],
+   "PopoverCard": [
+    "control-h-sm"
+   ],
+   "PopoverScroll": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PopoverControlled": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PopoverFocusInside": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "dialog": {
+  "desktop": {
+   "DialogConfirm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogForm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogLong": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogWithPresence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmDialogRequest": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmDialogAlternative": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "DialogConfirm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogForm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogLong": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DialogWithPresence": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmDialogRequest": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ConfirmDialogAlternative": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "drawer": {
+  "desktop": {
+   "DrawerUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DrawerDismiss": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DrawerStack": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DrawerLong": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "DrawerNarrow": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "DrawerWidth": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "touch-sheet": {
+  "touch": {
+   "TouchSheetSearch": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TouchSheetConfirm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TouchSheetDetents": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TouchPageSheetForm": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TouchPageSheetPages": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "TouchTriggerStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TouchSearchFieldSurfaces": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ],
+   "TouchSearchFieldStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm",
+    "field-px-sm"
+   ]
+  }
+ },
+ "toast": {
+  "desktop": {
+   "ToastUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastTones": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastRetry": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastKeyed": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastStacked": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastHostUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "ToastUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastTones": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastRetry": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastKeyed": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ToastStacked": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "alert": {
+  "desktop": {
+   "AlertUsage": [],
+   "AlertInverse": [
+    "r-control-sm"
+   ],
+   "AlertTones": [],
+   "AlertRetry": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertTitled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertInline": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertCompact": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "AlertLong": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "AlertUsage": [
+    "r-control-sm"
+   ],
+   "AlertInverse": [
+    "r-control-sm"
+   ],
+   "AlertTones": [
+    "r-control-sm"
+   ],
+   "AlertRetry": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertTitled": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertInline": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "AlertCompact": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "AlertLong": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ]
+  }
+ },
+ "tooltip": {
+  "desktop": {
+   "TooltipUsage": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "TooltipShortcuts": [
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "TooltipTruncated": [],
+   "TooltipHelpTip": [],
+   "TooltipPlacement": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "chat-message": {
+  "desktop": {
+   "ChatMessageUsage": [],
+   "ChatMessageArrival": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ChatMessageTimes": [],
+   "ChatCurrentBubble": [],
+   "ChatMessageBubbles": [
+    "r-control-sm"
+   ],
+   "ChatMessageParts": [
+    "r-control-sm"
+   ],
+   "ChatMessageCollapsible": []
+  },
+  "touch": {
+   "ChatMessageUsage": [],
+   "ChatMessageArrival": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ChatMessageTimes": [],
+   "ChatCurrentBubble": [],
+   "ChatMessageBubbles": [
+    "r-control-sm"
+   ],
+   "ChatMessageParts": [
+    "r-control-sm"
+   ],
+   "ChatMessageCollapsible": []
+  }
+ },
+ "chat-reply": {
+  "desktop": {
+   "ChatReplyUsage": [],
+   "ChatReplyKinds": [],
+   "ChatReplyComposer": []
+  },
+  "touch": {
+   "ChatReplyUsage": [],
+   "ChatReplyKinds": [],
+   "ChatReplyComposer": [
+    "control-h-sm"
+   ]
+  }
+ },
+ "chat-timeline": {
+  "desktop": {
+   "ChatTimelineUsage": [],
+   "ChatTimelineLoading": [
+    "r-control-sm"
+   ],
+   "ChatTimelineNotice": [],
+   "ChatTimelineJump": []
+  },
+  "touch": {
+   "ChatTimelineUsage": [],
+   "ChatTimelineLoading": [
+    "r-control-sm"
+   ],
+   "ChatTimelineNotice": [],
+   "ChatTimelineJump": [
+    "r-control-sm"
+   ]
+  }
+ },
+ "chat-system-line": {
+  "desktop": {
+   "ChatSystemLineUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ChatSystemLineRecords": []
+  },
+  "touch": {
+   "ChatSystemLineUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ChatSystemLineRecords": []
+  }
+ },
+ "composer": {
+  "desktop": {
+   "ComposerEditorUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComposerUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComposerStreaming": [
+    "r-control-sm"
+   ],
+   "ComposerDisabled": [
+    "r-control-sm"
+   ],
+   "ComposerInvalid": [
+    "r-control-sm",
+    "control-gap-sm"
+   ]
+  },
+  "touch": {
+   "ComposerEditorUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ComposerUsage": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "ComposerStreaming": [
+    "r-control-sm"
+   ],
+   "ComposerDisabled": [
+    "r-control-sm"
+   ],
+   "ComposerInvalid": [
+    "r-control-sm"
+   ]
+  }
+ },
+ "skeleton": {
+  "desktop": {
+   "SkeletonUsage": [
+    "r-control-sm"
+   ],
+   "SkeletonListRow": [
+    "r-control-sm"
+   ],
+   "SkeletonCard": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsBlock": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsMedia": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsLines": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonLoading": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "SkeletonUsage": [
+    "r-control-sm"
+   ],
+   "SkeletonListRow": [
+    "r-control-sm"
+   ],
+   "SkeletonCard": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsBlock": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsMedia": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonRowsLines": [
+    "r-control-sm",
+    "control-gap-sm"
+   ],
+   "SkeletonLoading": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "progress": {
+  "desktop": {
+   "ProgressUsage": [
+    "control-h-sm"
+   ],
+   "RatioReading": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentComposition": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ProgressSizes": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ProgressIndeterminate": [
+    "control-h-sm"
+   ]
+  },
+  "touch": {
+   "ProgressUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "RatioReading": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "SegmentComposition": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "SegmentStates": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "ProgressSizes": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "ProgressIndeterminate": [
+    "r-control-sm",
+    "control-h-sm"
+   ]
+  }
+ },
+ "empty-state": {
+  "desktop": {
+   "EmptyStateUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "EmptyStateSmall": [],
+   "EmptyStateFiltered": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "EmptyStateError": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PanelLoadingExample": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "PanelLoadingShapes": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "RetryRowExample": [],
+   "LoadMoreExample": [],
+   "EmptyStateArt": [],
+   "EmptyStateIllustration": []
+  },
+  "touch": {
+   "EmptyStateUsage": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "EmptyStateSmall": [],
+   "EmptyStateFiltered": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "EmptyStateError": [
+    "r-control-sm",
+    "control-h-sm",
+    "control-gap-sm"
+   ],
+   "PanelLoadingExample": [
+    "r-control-sm",
+    "control-h-sm"
+   ],
+   "PanelLoadingShapes": [],
+   "RetryRowExample": [],
+   "LoadMoreExample": [
+    "r-control-sm"
+   ],
+   "EmptyStateArt": [],
+   "EmptyStateIllustration": []
+  }
+ }
+}

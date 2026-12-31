@@ -80,8 +80,8 @@ export function TableRowReason() {
     ]
   }
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable sizing="content" columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }

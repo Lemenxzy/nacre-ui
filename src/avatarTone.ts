@@ -18,12 +18,13 @@ export const AUTHOR_COLORS = ['author-0', 'author-1', 'author-2', 'author-3', 'a
 
 /**
  * 种子取号（和网页版同一算法）：同一个种子在各处同一号。
- * 种子用人的稳定 id：客户用 member_id（会话联系人的 identity.id），坐席用 `agent:<agent_id>`（不和客户 id 撞号）
+ * 种子用人的稳定 id：客户用 member_id（会话联系人的 identity.id），坐席用 `agent:<agent_id>`（不和客户 id 撞号）。
+ * `count` 默认是色板号数；同一算法要分到别的份数时（如默认头像图）传它
  */
-export function toneIndex(seed: string): number {
+export function toneIndex(seed: string, count: number = AVATAR_TONES.length): number {
   let h = 0
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0
-  return Math.abs(h) % AVATAR_TONES.length
+  return Math.abs(h) % count
 }
 
 /** 第几号的头像底色与首字色；号数越界按色板长度取模（会话内撞色顺延可以直接加一） */

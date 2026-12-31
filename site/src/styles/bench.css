@@ -1,0 +1,196 @@
+/* 画廊的组件页：一块试用台，左边示例、右边调整 */
+.nacre-hub.bench-page {
+  width: 100%;
+  max-width: 106rem;
+  padding: 1.45rem clamp(1rem, 3vw, 3.5rem) 4rem;
+}
+.bench-page [hidden] { display: none !important; }
+.bench-page :is(.bench-back, .bench-docs, .bench-button, .bench-picker, .bench-more-head) svg { display: block; width: 1rem; height: 1rem; }
+.bench-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75rem 1.25rem;
+  padding-bottom: 1.25rem;
+}
+.bench-page :is(.bench-back, .bench-docs, .bench-skip, .bench-more-head a) {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 2.25rem;
+  font: 500 var(--type-label)/1.3 var(--sl-font);
+  color: var(--n-text-secondary);
+}
+.bench-page .bench-back {
+  padding: 0 .85rem 0 .55rem;
+  border-radius: var(--n-r-control-md);
+  background: var(--n-fill-subtle);
+  justify-self: start;
+}
+.bench-page :is(.bench-back, .bench-docs, .bench-more-head a):hover { color: var(--accent); }
+.bench-title { min-width: 0; padding-top: .1rem; }
+.nacre-hub.bench-page h1 { font: 600 var(--type-section)/1.35 var(--sl-font); letter-spacing: -.025em; overflow-wrap: anywhere; outline: none; }
+.bench-title h1 span { color: var(--n-text-secondary); font-weight: 500; }
+.bench-title p { font: 400 var(--type-body)/1.5 var(--sl-font); color: var(--muted); text-wrap: pretty; }
+/* 键盘走到才出现 */
+.bench-page .bench-skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bench-page .bench-skip:focus {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: .4rem;
+  padding: 0 .85rem;
+  border-radius: var(--n-r-control-md);
+  background: var(--n-popover);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 .25rem 1rem var(--n-input);
+}
+
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.bench-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.bench-examples { flex: 1; min-width: 0; display: flex; }
+.bench-bar .mode-switch { flex: none; }
+.bench-device svg { display: block; width: 1em; height: 1em; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.bench .mode-switch button:disabled { opacity: .45; cursor: default; }
+
+/* 平铺的示例：各按名字宽，选中块跟着走 */
+.bench-flat.nacre-segments { grid-template-columns: repeat(var(--segments), max-content); width: auto; }
+.bench-flat.nacre-segments::before { inset-inline-start: 0; width: var(--size); transform: translateX(var(--at)) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .bench-flat.nacre-segments::before { transition-property: transform, width; }
+}
+
+/* 收成下拉：看得见的字自己排，原生的选择框盖在上面 */
+.bench-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  min-height: var(--n-control-h-md);
+  padding: 0 .75rem;
+  border-radius: var(--n-r-control-md);
+  background: var(--n-fill-subtle);
+  font: 500 var(--type-control)/1.3 var(--sl-font);
+  color: var(--ink);
+}
+.bench-picker:hover { background: var(--n-hover-tint); }
+.bench-picker:focus-within { outline: 2px solid var(--n-ring); outline-offset: 2px; }
+.bench-picker > span { flex: none; }
+.bench-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bench-count b { font-weight: 500; }
+.bench-picker > .bench-current { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bench-picker select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font: inherit; }
+
+.bench-button {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  width: auto;
+  min-height: var(--n-control-h-sm);
+  padding: 0 .6rem;
+  border: 0;
+  border-radius: var(--n-r-control-sm);
+  background: none;
+  font: 500 var(--type-control)/1.2 var(--sl-font);
+  color: var(--n-text-secondary);
+  cursor: pointer;
+}
+.bench-button:enabled:hover { background: var(--n-hover-tint); color: var(--ink); }
+.bench-bar .bench-toggle { min-height: var(--n-control-h-md); border-radius: var(--n-r-control-md); }
+.bench-bar .bench-toggle[aria-expanded=true] { background: var(--n-fill-subtle); color: var(--ink); }
+
+/* 舞台高度由脚本按示例的高度给；底色和运行时里的一样 */
+.bench-stage { position: relative; min-width: 0; height: 21.25rem; background: var(--paper); }
+.bench .frame-slot[aria-busy=true] { opacity: 0; }
+.bench-feedback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; color: var(--muted); pointer-events: none; }
+.bench-retry { pointer-events: auto; }
+.bench-stage noscript { position: absolute; inset: auto 1rem 1rem; color: var(--ink); }
+.bench[data-device=touch] .bench-stage:has(.has-iphone) { height: clamp(30rem, calc(100dvh - var(--sl-nav-height) - 11.5rem), 58rem); }
+
+.bench-adjust { min-width: 0; padding: .85rem 1.1rem 1.25rem; }
+.bench-adjust-head { display: flex; align-items: center; justify-content: space-between; min-height: 2rem; margin-bottom: .6rem !important; }
+.nacre-hub .bench-adjust h2 { padding: 0; font: 600 var(--type-label)/1.4 var(--sl-font); }
+.bench-adjust .token-reset { margin-inline-end: -.6rem; height: auto; }
+.bench-fold { display: none; }
+
+/* 页尾：同类的组件排一行，放不下的先不露 */
+.bench-more { margin-top: 2.5rem !important; }
+.bench-more-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; margin-bottom: .25rem !important; }
+.nacre-hub .bench-more h2 { padding: 0; font: 600 var(--type-body)/1.4 var(--sl-font); overflow-wrap: anywhere; }
+.bench-more-head a { flex: none; }
+/* 同类的已经全列出来了，不再放「看全部」。4、3、2 是一排几格，和下面的断点一起改 */
+.bench-more-head a:is([data-rest='1'], [data-rest='2'], [data-rest='3'], [data-rest='4']) { display: none; }
+.nacre-hub .bench-more ul { --row: 4; display: grid; grid-template-columns: repeat(var(--row), minmax(0, 1fr)); gap: 1.25rem; padding: 0; list-style: none; }
+.nacre-hub .bench-more li { min-width: 0; margin: 0; }
+.bench-more .tile-caption { padding-right: .25rem; }
+/* 一格画面不窄于 320：录制时按这个宽查过有没有伸出去 */
+@media (max-width: 89.99rem) {
+  .nacre-hub .bench-more ul { --row: 3; }
+  .bench-more li:nth-child(n + 4) { display: none; }
+  .bench-more-head a[data-rest='4'] { display: inline-flex; }
+}
+@media (max-width: 67rem) {
+  .nacre-hub .bench-more ul { --row: 2; }
+  .bench-more li:nth-child(n + 3) { display: none; }
+  .bench-more-head a[data-rest='3'] { display: inline-flex; }
+}
+@media (max-width: 44.5rem) { .nacre-hub .bench-more ul { --row: 1; } }
+
+@media (min-width: 56rem) {
+  .bench.has-adjust:not(.is-folded) { grid-template-columns: minmax(0, 1fr) 17.5rem; }
+  .bench.is-folded .bench-adjust { display: none; }
+  .bench-adjust { border-left: 1px solid var(--line); }
+}
+/* 窄屏：调整放到预览下面，标题那一行收起、展开 */
+@media (max-width: 55.99rem) {
+  .bench-bar .bench-toggle { display: none; }
+  .bench-adjust { border-top: 1px solid var(--line); }
+  .bench-adjust-head { position: relative; justify-content: flex-start; gap: .25rem; margin-bottom: 0 !important; }
+  .bench-adjust-head h2 { margin-inline-end: auto !important; }
+  .bench-adjust-head .token-reset { position: relative; z-index: 1; margin: 0; }
+  .bench-adjust .bench-fold { display: flex; justify-content: flex-end; padding: 0; min-width: 2rem; }
+  .bench-fold::after { content: ''; position: absolute; inset: -.5rem 0; }
+  .bench-fold:enabled:hover { background: none; }
+  .bench-fold svg { transition: transform .2s ease; }
+  .bench-fold[aria-expanded=true] svg { transform: rotate(180deg); }
+  #bench-adjust { padding-top: .6rem; }
+}
+@media (max-width: 40rem) {
+  .bench-head { grid-template-columns: 1fr auto; padding-bottom: 1rem; }
+  .bench-title { grid-row: 2; grid-column: 1 / -1; }
+  .bench-bar { flex-wrap: wrap; }
+  .bench-examples { flex-basis: 100%; }
+  .bench-picker { flex: 1; }
+  .bench-count span { display: none; }
+  .bench-flat.nacre-segments { flex: 1; grid-template-columns: repeat(var(--segments), minmax(max-content, 1fr)); }
+  /* 字留正常的内边距；放不下就收成下拉（bench.ts 的 arrange） */
+  .bench-flat.nacre-segments label { padding-inline: .65rem; font-size: var(--type-control); }
+  .bench-picker > .bench-current { flex: 1; }
+  .bench-bar .mode-switch { flex: 1; }
+}
+@media (max-width: 22rem) {
+  .bench-picker { gap: .25rem; padding-inline: .5rem; }
+}
+@media (pointer: coarse) {
+  .bench-page :is(.bench-back, .bench-docs, .bench-button, .bench-picker, .bench-more-head a) { min-height: 44px; }
+  .bench-adjust .token-sliders input { height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bench-fold svg { transition: none; } }

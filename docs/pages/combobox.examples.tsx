@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Button, Combobox, Field, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE } from 'nacre-ui'
+import { Button, Combobox, Field, Highlight, MENU_CURRENT_TEXT, Popover, SelectMenu, SelectTrigger, ComboboxPopover, TouchValueRow, TouchComboboxSheet, TouchGroup, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { tx } from '../i18n'
 
 const agents = () => {
@@ -94,7 +94,7 @@ export function ComboboxDisabled() {
   const channel = tx('渠道', 'Channel', 'チャネル', '渠道')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" label={agent} description={tx('会话已结束，不能改坐席', 'This chat has ended, so the agent can’t be changed', '会話が終了したため変更できません', '會話已結束，不能改坐席')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={agent} description={tx('会话已结束，不能改坐席', 'This chat has ended, so the agent can’t be changed', '会話が終了したため変更できません', '會話已結束，不能改坐席')}>
         <SelectMenu
           block
           testID="example-combobox-disabled"
@@ -106,7 +106,7 @@ export function ComboboxDisabled() {
           trigger={<SelectTrigger block value={tx('陈智源', 'Chen Zhiyuan', 'Chen Zhiyuan', '陈智源')} disabled accessibilityLabel={agent} />}
         />
       </Field>
-      <Field size="sm" class="w-48" label={channel} description={tx('进线时已经确定，不能改', 'Set when the chat arrived and can’t be changed', '受付時に決まるため変更できません', '進線時已經確定，不能改')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={channel} description={tx('进线时已经确定，不能改', 'Set when the chat arrived and can’t be changed', '受付時に決まるため変更できません', '進線時已經確定，不能改')}>
         <ComboboxPopover
           block
           testID="example-combobox-popover-disabled"

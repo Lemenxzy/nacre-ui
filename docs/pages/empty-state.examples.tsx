@@ -186,10 +186,13 @@ export function EmptyStateArt() {
   )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
+      {page('pick-chat', tx('选一个会话开始', 'Pick a chat to start', 'チャットを選んでください', '選擇一個會話開始'))}
+      {page('no-chats', tx('暂无会话', 'No chats', 'チャットはありません', '暫無會話'))}
       {page('no-data', tx('暂无记录', 'No records', '記録はありません', '暫無記錄'))}
       {page('no-results', tx('找不到匹配的客户', 'No matching customers', '一致する顧客はいません', '找不到相符的客戶'))}
       {page('error', tx('加载失败', 'Failed to load', '読み込みに失敗しました', '載入失敗'))}
       {page('no-access', tx('没有查看权限', 'No access', '閲覧権限がありません', '沒有查看權限'))}
+      {page('not-found', tx('页面不存在', 'This page doesn’t exist', 'ページがありません', '頁面不存在'))}
       <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
         <EmptyState testID="demo-art-off" size="sm" icon="chat" title={tx('暂无会话', 'No chats', 'チャットはありません', '暫無會話')} />
       </View>

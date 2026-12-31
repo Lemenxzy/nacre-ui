@@ -9,8 +9,10 @@ import { EmptyState } from './EmptyState'
 import { FieldDetails, fieldInvalid } from './Field'
 import { LIST_BOX_FRAMED_INSET, LIST_BOX_FRAMED_PADDING } from './listBoxInset'
 import { ListBox, ListRow } from './ListRow'
+import { useLoadedFade } from './loadedFade'
 import { ScrollArea } from './ScrollArea'
 import { SearchField } from './SearchField'
+import { delayed } from './Skeleton'
 import { SkeletonRows } from './SkeletonRows'
 import { Tag } from './Tag'
 import { uiText } from '../text'
@@ -105,7 +107,9 @@ export function ChoiceList(props: ChoiceListProps) {
   const pad = () => Math.max(3, tileRadius() - controlRadius('sm') - 1)
   /** 放大镜离外框内侧多远。勾选框、标签和它同一条左缘；框比放大镜大、和字隔得也开，选项字比搜索字靠右，不往回收 */
   const lead = () => pad() + (TOUCH ? 13 : Number(token('field-inset-sm')) + 1)
-  const waiting = () => visible().length === 0 && (props.loading ?? !!props.loadingText)
+  const waiting = computed(() => visible().length === 0 && (props.loading ?? !!props.loadingText))
+  const shown = delayed(waiting)
+  const fade = useLoadedFade(shown, () => visible().length > 0)
   /** 一行多高，灰条照着画，名单到了不跳 */
   const rowHeight = () => (TOUCH ? 44 : 36)
   const height = () => props.height ?? 220
@@ -141,11 +145,14 @@ export function ChoiceList(props: ChoiceListProps) {
         'border-destructive': !tags() && invalid(),
         'border-border': !tags() && !invalid(),
       }} style={{ height: height(), borderRadius: tags() ? undefined : tileRadius() }}>
-        <ScrollArea fade class="grow shrink min-h-0">
+        <ScrollArea fade class="grow shrink min-h-0" style={fade}>
           <If when={visible().length > 0} else={
             <If when={waiting()} else={<EmptyState size="sm" testID={id('empty')} title={props.emptyText} />}>
-              <View testID={id('loading')} class={LIST_BOX_FRAMED_PADDING} accessible accessibilityLabel={props.loadingText || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }}>
-                <SkeletonRows delayed variant="block" count={bars()} height={rowHeight()} gap={ROW_GAP} />
+              <View testID={id('loading')} class={LIST_BOX_FRAMED_PADDING} classList={{ 'opacity-0': !shown() }} accessible accessibilityLabel={props.loadingText || uiText('ui.panel_loading.label')} accessibilityState={{ busy: true }}>
+                {/* 先占好行高和行间距。和内容淡入共用一次等待，短请求不用跑脉动 */}
+                <If when={shown()} else={<View style={{ height: bars() * (rowHeight() + ROW_GAP) - ROW_GAP }} />}>
+                  <SkeletonRows variant="block" count={bars()} height={rowHeight()} gap={ROW_GAP} />
+                </If>
               </View>
             </If>
           }>

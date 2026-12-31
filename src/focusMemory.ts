@@ -1,5 +1,7 @@
-import { cleanup, context, inputModality, signal, untracked } from 'nsh'
+import { cleanup, context, inputModality, platform, signal, untracked } from 'nsh'
 import { uiText } from '../text'
+import { SurfaceScopeContext } from './Activity'
+import type { SurfaceScope } from './Activity'
 import { windowFocused } from './keyboardHolder'
 import { activeOverlayWindow, rootWindow, useOverlayWindow } from './overlayWindow'
 import type { OverlayWindow } from './overlayWindow'
@@ -13,28 +15,73 @@ export type Focusable = { focus(): void; blur?(): void }
  * 每个窗口一份：macOS 上切到别的窗口，原来那个窗口里的不报失焦，切回来也不再报得焦（FINDINGS 339）。
  * 只记一份的话，别的窗口的输入框一得焦就把这边的顶掉，命令面板关掉后焦点会还到那个窗口去
  */
-type Held = { field: Focusable | null; control: Focusable | null }
+type Held = {
+  field: Focusable | null
+  control: Focusable | null
+  /** `field` 在哪块会收起的面里，页面上的没有 */
+  surface?: SurfaceScope
+  /** 替 `field` 再放一次焦点，光标不动 */
+  again?: () => void
+  /** 等着看哪个输入框得焦的 */
+  watching: Set<() => void>
+}
 const windows = new WeakMap<OverlayWindow, Held>()
 const heldIn = (window: OverlayWindow): Held => {
   const root = rootWindow(window)
   let held = windows.get(root)
-  if (!held) windows.set(root, (held = { field: null, control: null }))
+  if (!held) windows.set(root, (held = { field: null, control: null, watching: new Set() }))
   return held
 }
-const memoryOf = (kind: keyof Held) => {
+const memoryOf = (kind: 'field' | 'control', again?: (node: Focusable) => void) => {
   const held = heldIn(useOverlayWindow())
+  const surface = SurfaceScopeContext()
   let mine: Focusable | null = null
-  const forget = () => { if (mine && held[kind] === mine) held[kind] = null }
+  const forget = () => {
+    if (!mine || held[kind] !== mine) return
+    held[kind] = null
+    // 卸掉的输入框和它所在的面不留着
+    if (kind === 'field') held.surface = held.again = undefined
+  }
   // 带着焦点被卸掉时平台不报失焦，在这里清
   cleanup(forget)
-  return { ref: (node: Focusable) => { mine = node }, onFocus: () => { if (mine) held[kind] = mine }, onBlur: forget }
+  return {
+    ref: (node: Focusable) => { mine = node },
+    onFocus: () => {
+      if (!mine) return
+      held[kind] = mine
+      if (kind !== 'field') return
+      held.surface = surface
+      held.again = () => { if (mine) again?.(mine) }
+      for (const fn of [...held.watching]) fn()
+    },
+    onBlur: forget,
+  }
+}
+
+/** 这个窗口里有登记过的输入框得焦就叫一声，返回撤销函数 */
+export function watchFields(window: OverlayWindow, fn: () => void): () => void {
+  const { watching } = heldIn(window)
+  watching.add(fn)
+  return () => { watching.delete(fn) }
 }
 
 /**
- * 输入框接上登记，展开到 Input 上；自己还要用 ref、onFocus、onBlur 的，在里面各调一次。
- * 不登记的话，浮层打开后要替它再放一次焦点（Popover 的 settleFocus）时找不到是谁，光标在、字打不进去（FINDINGS 451）
+ * 输入框接上登记，展开到 Input 上；自己还要用 ref、onFocus、onBlur 的，在里面各调一次，单行的 `selectTextOnFocus` 也要接。
+ * 不登记的话，要替它再放一次焦点（`refocusField`）时找不到是谁，光标在、字打不进去（FINDINGS 336、451）
  */
-export const fieldMemory = () => memoryOf('field')
+export const fieldMemory = () => {
+  const staying = signal(false)
+  const memory = memoryOf('field', (node) => {
+    staying.set(true)
+    node.focus()
+    requestAnimationFrame(() => staying.set(false))
+  })
+  return {
+    ...memory,
+    /** 平常是 false。再放一次焦点的那一拍是 true：正在编辑的单行框再得一次焦，光标默认会跑到末尾，写了它就留在原处 */
+    get selectTextOnFocus() { return staying() },
+  }
+}
 
 /** 列表行、可按的卡片接上登记，用法同 `fieldMemory`。换层的容器（PaneStack）推进去时要知道是从哪颗按进去的 */
 export const controlMemory = () => memoryOf('control')
@@ -42,6 +89,24 @@ export const controlMemory = () => memoryOf('control')
 /** 这个窗口里此刻有键盘焦点的输入框，没有就是 null。`window` 从 `useOverlayWindow()` 拿，不给时是最近聚焦的那个窗口 */
 export function focusedField(window: OverlayWindow = activeOverlayWindow()): Focusable | null {
   return heldIn(window).field
+}
+
+/**
+ * 替此刻拿着焦点的输入框再放一次焦点，光标、选区不动。macOS 真窗口里输入框报了得焦，键盘却还留在浮层的小窗口里：
+ * 浮层刚打开时（FINDINGS 451），点外面的输入框把浮层收起时（FINDINGS 336）。NSH 升级后这两处都不用再放，连同 `selectTextOnFocus` 一起删。
+ * 别的平台没有这个缺口，不放：网页上点一下输入框，报得焦的当口写了 `selectTextOnFocus` 就成了全选，接着打的字把原文盖掉
+ */
+export function refocusField(window: OverlayWindow): void {
+  if (platform.os !== 'macos') return
+  const held = heldIn(window)
+  if (held.field) held.again?.()
+}
+
+/** 同 `focusedField`，在 `surface` 这块面里、在它里面打开的浮层里的都不算 */
+export function fieldOutside(window: OverlayWindow, surface: SurfaceScope): Focusable | null {
+  const held = heldIn(window)
+  for (let at = held.surface; at; at = at.outer) if (at === surface) return null
+  return held.field
 }
 
 /** 这个窗口里此刻有键盘焦点的输入框或控件；没有登记过的控件拿着焦点时是 null */

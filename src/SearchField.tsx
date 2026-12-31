@@ -1,4 +1,4 @@
-import { Text, View, cleanup, effect, keymap, signal, untracked } from 'nsh'
+import { View, cleanup, effect, keymap, signal, untracked } from 'nsh'
 import type { InputRef, JSX } from 'nsh'
 import { Input } from 'nsh/base'
 import { joinText, uiText } from '../text'
@@ -161,6 +161,7 @@ export function SearchField(props: SearchFieldProps) {
           value={props.value}
           placeholder={fit.shown()}
           autoFocus={props.autoFocus}
+          selectTextOnFocus={memory.selectTextOnFocus}
           autoCorrect={false}
           submitBehavior="submit"
           onChange={(e) => {

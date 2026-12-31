@@ -10,16 +10,14 @@ import type { Leave } from './motion'
 import { drawerShadowStyle, splitGripClass, splitThumbClass } from './surface'
 import { joinText, uiText } from '../text'
 import type { PartedText } from '../text'
-import { EscapeClose, useWindowKeymap } from './Activity'
+import { EscapeClose, SurfaceScopeContext, useWindowKeymap } from './Activity'
 import { EscapeFirstContext, createEscapeFirst } from './escapeFirst'
 import { SurfaceToneContext } from './cardSurface'
 import { createEntryFocus, createLanding } from './entryFocus'
 import { FirstField } from './firstField'
 import { FieldDetails } from './Field'
-import { focusLoose } from './focusMemory'
-import { windowFocused } from './keyboardHolder'
-import { createPressHold, leavingPointer } from './leaveGuard'
-import { useOverlayWindow } from './overlayWindow'
+import { createLeaveFocus } from './leaveFocus'
+import { leavingPointer } from './leaveGuard'
 
 export const DRAWER_MIN = 480
 const PAGE_MIN = 360
@@ -68,7 +66,8 @@ export type DrawerProps = {
    */
   autoFocus?: boolean
   /**
-   * 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。
+   * 收起时焦点还在抽屉里，或者点在空白处、谁也没拿着（窗口的根要有 `OverlayScope` 才分得出），就交给谁：打开它的那个按钮或那一行。
+   * 点空白处收起时，它已经滚出画面就不还，免得页面跟着滚回去。NSH 查不到打开前焦点在哪，不给就留在窗口上。
    * 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉
    */
   returnFocus?: () => ViewRef | undefined
@@ -100,7 +99,7 @@ async function hits(ref: ViewRef | undefined, p: Point): Promise<boolean> {
 
 /**
  * 抽屉的内容里调用：`busy` 为真时抽屉关不掉——Esc、点外面不报 onDismiss，DrawerHeader 的返回、上一条、下一条、关闭都禁用。
- * 放在 Dialog 里时，对话框的 Esc、点遮罩同样不生效；两者都不在时什么都不做。FormPane 的 busy 已经接好
+ * 放在 Dialog、Popover 里时，它们的 Esc、点外面同样不生效；都不在时什么都不做。FormPane 的 busy 已经接好
  */
 export function useDrawerLock(busy: () => boolean): void {
   useSurfaceLock(busy)
@@ -173,26 +172,25 @@ export function Drawer(props: DrawerProps) {
   const dismiss: NonNullable<DrawerProps['onDismiss']> = (reason, at) => {
     if (!untracked(lock.locked) && !untracked(() => props.leave?.leaving())) props.onDismiss?.(reason, at)
   }
-  const outside = async (at: Point) => {
+  const outside = async (at: Point, press = focus.atPress()) => {
     // 按下的时候看，不等量完：这一下按在保存中，量完时刚好存完也不算
     const ignored = untracked(() => props.onDismiss) === undefined || untracked(popupOpen) || untracked(lock.locked)
     if (await hits(surface, at)) return
-    pressedInside = false
-    pressedOutside = true
+    focus.pressedOutside(press)
     if (!ignored) dismiss('pressOutside', at)
   }
   const cancel = () => {
-    pressedOutside = false
-    presses.single()
+    focus.escaped()
     dismiss('cancel')
   }
   const outer = EscapeFirstContext()
   const inner = createEscapeFirst()
   const area = DrawerAreaContext()
   if (area) cleanup(area((at) => {
+    const press = focus.atPress()
     // 这一下按在抽屉里的话，抽屉自己随后会记回来
-    pressedInside = false
-    void outside(at)
+    focus.pressedOutside(press)
+    void outside(at, press)
   }))
 
   // 焦点（component-standard 3.21）。带着焦点的视图被卸掉时 NSH 不报焦点离开，inside 仍是 true：换层、整块卸掉时正好据此交接
@@ -202,52 +200,20 @@ export function Drawer(props: DrawerProps) {
   effect(() => {
     if (props.onWidthChange === undefined) onGrip = false
   })
-  /** 最近一次按下是不是落在抽屉里。只有听得到外面的按下（在 DrawerArea 里，或能关掉）才记 */
-  let pressedInside = false
-  /** 最近一次按下是不是落在抽屉外面。焦点要跟着指针走，平台常常先报按下、晚一两帧才报焦点，这时 inside 还是旧的 */
-  let pressedOutside = false
-  const window = useOverlayWindow()
-  /** 窗口的根有 `OverlayScope`，焦点落在外面哪里都查得到 */
-  const scoped = windowFocused(window) !== undefined
-  /** 人还在抽屉里操作。真窗里用鼠标按里面的按钮，焦点会离开抽屉、又不落到别处，只看 inside 会当成已经移走 */
-  const engaged = () => inside || onGrip || (pressedInside && focusLoose(window))
-  /** 谁也没拿着焦点：点在空白处、一段字上。点的那一下打开了别的浮层，焦点归它。查不全的窗口里不算：点的可能是直接用的 nsh 输入框，宁可不还，也不抢 */
-  const adrift = () => scoped && focusLoose(window) && !untracked(popupOpen)
-  /** 收起时焦点归打开抽屉的控件：还在抽屉里，或者谁也没拿着。落在外面别处的不抢 */
-  const holding = () => engaged() || adrift()
-  let returned = false
+  const focus = createLeaveFocus({ loose: true, inside: () => inside || onGrip, hears: () => area !== undefined || props.onDismiss !== undefined, home: () => props.returnFocus?.() })
   const landing = createLanding()
   const entry = createEntryFocus(() => landing, () => props.level)
   if (untracked(() => props.autoFocus) !== false) entry.enter()
-  const giveBack = () => {
+  // 不再往里放焦点：打开的动画没放完就关，晚到的那一下会把刚还回去的又抢走
+  const stay = () => {
     entry.cancel()
     landing.cancel()
-    if (returned || !holding()) return
-    returned = true
-    props.returnFocus?.()?.focus()
   }
-  cleanup(giveBack)
-  const presses = createPressHold(() => inside || onGrip)
+  cleanup(stay)
   effect(() => {
     if (!props.leave?.leaving()) return
-    // 人已经在外面操作的不接管按键：在外面的输入框里打的空格、回车照常
-    presses.hold(!pressedOutside && untracked(holding))
-    let frame = 0
-    const settle = () => {
-      // 右键点外面不挪焦点，人还在里面：接下来和按 Esc 收起的一样
-      if (inside || onGrip) {
-        presses.single()
-        presses.hold(true)
-      }
-      giveBack()
-    }
-    // 点外面收起的，等两帧看清楚焦点去了哪：点的是外面的输入框，焦点就留在那里，不抢回来；谁也没接住，照样还回去
-    if (pressedOutside) frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle) })
-    else untracked(giveBack)
-    return () => {
-      cancelAnimationFrame(frame)
-      presses.release()
-    }
+    untracked(stay)
+    focus.leave()
   })
   let level = untracked(() => props.level)
   effect(() => {
@@ -255,7 +221,7 @@ export function Drawer(props: DrawerProps) {
     if (next === level) return
     level = next
     // 鼠标在里面按过、之后改用键盘走到了外面：焦点在哪查不到，不抢
-    if (inside || (engaged() && untracked(inputModality) === 'pointer')) entry.enter()
+    if (inside || (focus.engaged() && untracked(inputModality) === 'pointer')) entry.enter()
   })
   const titles = signal<readonly Accessor<string>[]>([])
   const reportTitle = (title: Accessor<string>) => {
@@ -276,7 +242,7 @@ export function Drawer(props: DrawerProps) {
   cleanup(releaseKeys)
 
   return (
-    <View testID={props.testID} class="absolute top-0 bottom-0 right-0" style={{ width: size(), ...motion.style, ...leavingPointer(props.leave) }}>
+    <View testID={props.testID} accessibilityState={focus.sealed()} class="absolute top-0 bottom-0 right-0" style={{ width: size(), ...motion.style, ...leavingPointer(props.leave) }}>
       <If when={props.onDismiss !== undefined}>
         <Overlay class="w-0 h-0" onCancel={() => { if (!inner.take()) cancel() }} onPressOutside={area ? undefined : (e) => void outside(e.pagePosition)} />
       </If>
@@ -291,10 +257,7 @@ export function Drawer(props: DrawerProps) {
         role="region"
         accessibilityLabel={props.accessibilityLabel ?? titles().at(-1)?.()}
         focusable={landing.focusable()}
-        onTouchStartCapture={() => {
-          pressedInside = area !== undefined || props.onDismiss !== undefined
-          pressedOutside = false
-        }}
+        onTouchStartCapture={focus.pressedInside}
         onFocus={() => entry.surfaceFocused(true)}
         onBlur={() => {
           entry.surfaceFocused(false)
@@ -302,13 +265,12 @@ export function Drawer(props: DrawerProps) {
         }}
         onFocusIn={() => {
           inside = true
-          pressedOutside = false
           entry.arrived()
-          presses.check()
+          focus.changed()
         }}
         onFocusOut={() => {
           inside = false
-          presses.check()
+          focus.changed()
         }}
         class={`flex-1 overflow-hidden bg-popover border-l border-foreground/10 ${FOCUS_HOST}`}
       >
@@ -317,7 +279,7 @@ export function Drawer(props: DrawerProps) {
           <EscapeFirstContext.Provider value={() => (props.onDismiss === undefined ? outer() : inner)}>
             <DrawerTitleContext.Provider value={reportTitle}>
               <FirstField.Provider value={entry.register}>
-                <SurfaceLockContext.Provider value={lock}><FieldDetails.Provider value={undefined}><SurfaceToneContext.Provider value="popover">{props.children}</SurfaceToneContext.Provider></FieldDetails.Provider></SurfaceLockContext.Provider>
+                <SurfaceLockContext.Provider value={lock}><FieldDetails.Provider value={undefined}><SurfaceToneContext.Provider value="popover"><SurfaceScopeContext.Provider value={focus.scope}>{props.children}</SurfaceScopeContext.Provider></SurfaceToneContext.Provider></FieldDetails.Provider></SurfaceLockContext.Provider>
               </FirstField.Provider>
             </DrawerTitleContext.Provider>
           </EscapeFirstContext.Provider>
@@ -338,13 +300,13 @@ export function Drawer(props: DrawerProps) {
           class={`absolute top-0 bottom-0 -left-1 w-2.25 group ${FOCUS_HOST}`}
           onFocus={() => {
             onGrip = true
-            presses.check()
+            focus.changed()
             releaseKeys()
             unbind = keys.bind({ left: () => resizeTo(size() + KEY_STEP), right: () => resizeTo(size() - KEY_STEP) })
           }}
           onBlur={() => {
             onGrip = false
-            presses.check()
+            focus.changed()
             releaseKeys()
           }}
           onTouchStart={() => pressed.set(true)}

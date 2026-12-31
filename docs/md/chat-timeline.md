@@ -56,14 +56,14 @@ export function ChatTimelineUsage() {
 
 ```tsx
 import { Text, View } from 'nsh'
-import { TEXT_SIZE } from 'nacre-ui'
+import { TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { ChatTimelineSkeleton } from 'nacre-ui/chat'
 
 export function ChatTimelineLoading() {
   return (
-    <View class="w-full max-w-120 gap-3">
+    <View class="w-120 max-w-full gap-3">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>初次加载</Text>
-      <View class="h-64 rounded-xl border border-border">
+      <View class={`${TOUCH ? 'h-80' : 'h-64'} rounded-xl border border-border`}>
         <ChatTimelineSkeleton testID="demo-timeline-loading" />
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>加载更早消息</Text>
@@ -98,7 +98,7 @@ export function ChatTimelineNotice() {
 ```tsx
 import { Text, View, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, TEXT_SIZE } from 'nacre-ui'
+import { Button, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import { ChatJumpToLatestButton } from 'nacre-ui/chat'
 
 export function ChatTimelineJump() {
@@ -107,7 +107,7 @@ export function ChatTimelineJump() {
   let scrollUp: ViewRef | undefined
   return (
     <View class="gap-2">
-      <View class="relative w-full max-w-120 h-30 rounded-xl border border-border bg-background items-center justify-center">
+      <View class={`relative w-120 max-w-full ${TOUCH ? 'h-40' : 'h-30'} rounded-xl border border-border bg-background items-center justify-center`}>
         <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{away()
           ? '正在看历史消息'
           : '已到最新消息'}</Text>
@@ -133,7 +133,7 @@ export function ChatTimelineJump() {
         </Button>
       </View>
       <Text class={`${TEXT_SIZE.small} text-muted-foreground mt-2`}>没有新消息时只有箭头</Text>
-      <View class="relative w-full max-w-120 h-14 rounded-xl border border-border bg-background">
+      <View class="relative w-120 max-w-full h-14 rounded-xl border border-border bg-background">
         <ChatJumpToLatestButton testID="demo-jump-arrow" visible accessibilityLabel="回到底部" onPress={() => {}} />
       </View>
     </View>

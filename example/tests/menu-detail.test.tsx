@@ -1,6 +1,6 @@
 // covers: DropdownMenu, GrowMenu
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const fixture = (platform: 'macos' | 'ios') => open('./fixtures/menu-detail.tsx', { platform, colorScheme: 'light', width: 402, height: 600 })
 
@@ -57,24 +57,32 @@ test('macos：长说明带换行时只画一行，悬停能看到全文；一行
   await app.waitUntil(() => count() === before)
 })
 
-test('macos：长说明和外链图标同时有时，图标占的宽也算进去，截断的悬停看得到全文', async () => {
+const [CUT, WHOLE] = ['在浏览器里打开需要先登录公司的账号再查看，没有账号先找管理员开通，开通以后再来看', '在这个窗口里打开不用再登录']
+const openExternal = async () => {
   const app = await fixture('macos')
   await app.press('id:external-trigger')
   await app.waitFor('id:external-row')
-  const [cut, whole] = ['在浏览器里打开需要先登录公司的账号再查看，没有账号先找管理员开通，开通以后再来看', '在这个窗口里打开不用再登录']
+  return app
+}
+
+test('macos：长说明和外链图标同时有时，图标占的宽也算进去', async () => {
+  const app = await openExternal()
   const row = app.layout('id:external-row')!
-  const detail = app.layout(`id:external-row >> text:${cut}`)!
+  const detail = app.layout(`id:external-row >> text:${CUT}`)!
   const icon = app.layout('id:external-row >> id:menu-external')!
   expect(detail.x + detail.width).toBeLessThanOrEqual(icon.x)
   expect(icon.x + icon.width).toBeLessThanOrEqual(row.x + row.width)
-  // 截没截断看排出来的字，不按估的宽：无头排版不截断（FINDINGS 153），悬停的全文在真窗口里验
-  if (!(await realPlatform(app))) return
+})
+
+// 截没截断看排出来的字，不按估的宽：无头排版不截断（FINDINGS 153）
+windowTest('macos：长说明被外链图标挤得截断，悬停看得到全文；放得下的那行不出', async () => {
+  const app = await openExternal()
   // 提示里长的一段会折行，比的时候不看空白
   const copies = (want: string) => app.texts().filter((text) => text.replace(/\s/g, '') === want).length
-  await app.hover(`id:external-row >> text:${cut}`)
-  await app.waitUntil(() => copies(cut) === 2)
+  await app.hover(`id:external-row >> text:${CUT}`)
+  await app.waitUntil(() => copies(CUT) === 2)
   // 不带图标的那行放得下，不出提示；差一点就放不下的在 menu-detail-tip 里逐字试
-  await app.hover(`id:plain-row >> text:${whole}`)
-  await app.waitUntil(() => copies(cut) === 1)
-  expect(copies(whole)).toBe(1)
+  await app.hover(`id:plain-row >> text:${WHOLE}`)
+  await app.waitUntil(() => copies(CUT) === 1)
+  expect(copies(WHOLE)).toBe(1)
 })

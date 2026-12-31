@@ -11,7 +11,7 @@ import moon from '../../../assets/icons/moon.svg?raw'
 import SiteSearch from './SiteSearch.astro'
 import { palettes, swatches } from '../../scripts/site-tokens.mjs'
 const colors = swatches()
-const { lang, prefix, en, url, t } = language(Astro.locals.starlightRoute.lang)
+const { lang, prefix, url, t } = language(Astro.locals.starlightRoute.lang)
 const path = Astro.locals.starlightRoute.entry.id === '404' ? '' : Astro.url.pathname.slice(1 + prefix.length).replace(/\/$/, '')
 const themes = [
   { value: 'auto', icon: monitor, label: t('跟随系统', 'System', 'システム', '跟隨系統') },
@@ -21,17 +21,27 @@ const themes = [
 const paletteLabel = t('配色', 'Theme', '配色', '配色')
 const paletteNames: Record<string, string> = { whale: 'バイオレット', neutral: 'ニュートラル', olo: 'ティール', amber: 'アンバー' }
 const routes = [
-  { to: 'playground', label: t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊'), active: path === 'playground' },
+  { to: 'playground', label: t('组件画廊', 'Playground', 'ギャラリー', '元件畫廊'), active: path.startsWith('playground') },
   { to: 'guides/quick-start', label: t('文档', 'Docs', 'ドキュメント', '文件'), active: path.startsWith('components') || (path.startsWith('guides/') && path !== 'guides/ai') },
   { to: 'guides/ai', label: t('AI 与 MCP', 'AI & MCP', 'AI と MCP', 'AI 與 MCP'), active: path === 'guides/ai' },
 ]
-const translation = /^(components|guides)\//.test(path) && await getEntry('docs', language(en ? 'zh-CN' : 'en').prefix + path)
+// 日文和英文共用正文。繁体组件页的示例名有独立译文，切换语言时也要跟着换锚点。
+const source = (locale: string) => locale === 'ja-JP' ? 'en' : locale === 'zh-HK' && !path.startsWith('components/') ? 'zh-CN' : locale
 const here = Astro.locals.starlightRoute.headings
-const there = translation ? (await render(translation)).headings : []
-const anchors = Object.fromEntries(here.flatMap((heading, index) => {
-  const target = there.find((item) => item.slug === heading.slug) ?? (here.length === there.length && there[index]?.depth === heading.depth ? there[index] : null)
-  return target ? [[encodeURIComponent(heading.slug), target.slug]] : []
-}))
+const anchors: Record<string, Record<string, string>> = {}
+if (/^(components|guides)\//.test(path)) {
+  for (const locale of new Set(languages.map(item => source(item.lang)))) {
+    if (locale === source(lang)) continue
+    const entry = await getEntry('docs', language(locale).prefix + path)
+    if (!entry) continue
+    const there = (await render(entry)).headings
+    anchors[locale] = Object.fromEntries(here.flatMap((heading, index) => {
+      if (there.some(item => item.slug === heading.slug)) return []
+      const target = there.length === here.length && there[index]?.depth === heading.depth ? there[index] : null
+      return target ? [[encodeURIComponent(heading.slug), target.slug]] : []
+    }))
+  }
+}
 ---
 <div class="nacre-nav">
   <a href={url()} class="nacre-brand"><svg class="nacre-mark" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
@@ -86,7 +96,7 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
       </summary>
       <div class="nav-popup">
         {languages.map(item => <a href={language(item.lang).url(path)} lang={item.lang} hreflang={item.lang}
-          data-translate={item.en !== en || undefined} aria-current={item.lang === lang ? 'true' : undefined}>
+          data-translate={source(item.lang)} aria-current={item.lang === lang ? 'true' : undefined}>
           {item.label}<span class="nav-check" set:html={check} aria-hidden="true" />
         </a>)}
       </div>
@@ -108,6 +118,7 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
   const menus = document.querySelectorAll<HTMLDetailsElement>('.nav-menu')
   for (const popup of menus) {
     const trigger = popup.querySelector('summary')!
+    let radioArrow = false
     const close = () => {
       popup.open = false
       trigger.focus({ preventScroll: true })
@@ -116,8 +127,25 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
       if (event.key === 'Escape' && popup.open) {
         event.preventDefault()
         close()
+        return
+      }
+      if (event.target instanceof HTMLInputElement && event.target.type === 'radio') {
+        // 原生单选组用方向键换选项时也会触发一次 click，留在菜单里继续选。
+        radioArrow = event.key.startsWith('Arrow')
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          close()
+        }
+        return
       }
       if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return
+      const selected = popup.querySelector<HTMLInputElement>('input[type=radio]:checked')
+      if (selected) {
+        event.preventDefault()
+        popup.open = true
+        selected.focus()
+        return
+      }
       const links = Array.from(popup.querySelectorAll('a'))
       if (!links.length) return
       event.preventDefault()
@@ -131,16 +159,29 @@ const anchors = Object.fromEntries(here.flatMap((heading, index) => {
         if (popup.open && !popup.contains(e.target as Node)) popup.open = false
       })
     }
+    popup.addEventListener('keyup', () => { radioArrow = false })
     popup.addEventListener('click', event => {
-      if (popup.open && event.target instanceof HTMLInputElement && event.target.type === 'radio') close()
+      if (!popup.open || !(event.target instanceof HTMLInputElement) || event.target.type !== 'radio') return
+      if (!radioArrow || event.detail > 0) close()
+      radioArrow = false
     })
   }
   const switcher = document.querySelector<HTMLElement>('.nav-languages')!
-  const anchors = JSON.parse(switcher.dataset.anchors!) as Record<string, string>
+  const anchors = JSON.parse(switcher.dataset.anchors!) as Record<string, Record<string, string>>
+  // 繁体页以前沿用简体锚点。旧链接、旧图表页转来的链接也能到同一段。
+  if (document.documentElement.lang === 'zh-HK' && anchors['zh-CN']) {
+    const old = new Map(Object.entries(anchors['zh-CN']).map(([current, previous]) => [encodeURIComponent(previous), current]))
+    const follow = () => {
+      const target = old.get(location.hash.slice(1))
+      if (target) location.replace('#' + target)
+    }
+    follow()
+    window.addEventListener('hashchange', follow)
+  }
   const syncLinks = () => {
     for (const link of switcher.querySelectorAll('a')) {
       link.search = location.search
-      link.hash = link.hasAttribute('data-translate') ? anchors[location.hash.slice(1)] ?? location.hash : location.hash
+      link.hash = anchors[link.dataset.translate!]?.[location.hash.slice(1)] ?? location.hash
     }
   }
   syncLinks()

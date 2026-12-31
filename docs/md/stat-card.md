@@ -18,7 +18,7 @@ import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+    <View testID="stat-card-usage" class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard title="接待量" value="1,284" delta={{ label: '较昨日 +5.0%', trend: 'up', tone: 'success' }} />
       <StatCard title="平均响应时长" value="38s" delta={{ label: '较昨日 +12.0%', trend: 'up', tone: 'destructive' }} />
     </View>
@@ -171,6 +171,35 @@ export function StatCardStates() {
       <StatCard title="一次解决率" value={EMPTY_VALUE} muted note="当前条件下不可用" />
       <StatCard title="满意度" />
       <StatCard icon="headset" title="在线坐席" value="42" delta={{ label: '较昨日 +3', trend: 'up' }} />
+    </View>
+  )
+}
+```
+
+### 放不下的数
+
+数字放不下时从 30 号降到 20 号，卡不变高；一个 StatCardGroup 里有一张要降，整排一起降。还放不下才出省略号，悬停看全数。上面一排是这样。常常这么长的，值写成缩写，全数交给 fullValue：悬停看它，读屏念它。下面一排是这样。
+
+手机：数字放不下时从 28 号降到 20 号，卡不变高。同组有一张要降，整排一起降。这里给组加了 flex-wrap。标题或小号数字仍放不下时，卡片分行显示。常常这么长的，值写成缩写，全数交给 fullValue，读屏念它。
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, StatCardGroup, TOUCH } from 'nacre-ui'
+
+export function StatCardLongValue() {
+  const messages = '累计消息数'
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <View class="gap-3" classList={{ 'w-96': !TOUCH }}>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-total" title={messages} value="123,456,789" />
+          <StatCard testID="stat-long-chats" title="接待量" value="1,284" />
+        </StatCardGroup>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-abbreviated" title={messages} value="1.23 亿" fullValue="123,456,789" />
+          <StatCard testID="stat-long-count" title="接待量" value="1,284" />
+        </StatCardGroup>
+      </View>
     </View>
   )
 }
@@ -340,7 +369,7 @@ export function StatCardAttention() {
 
 ## 无障碍
 
-- 读屏名是「标题 数值」，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。
+- 读屏名是「标题 数值」，值写成缩写时念 fullValue 的全数，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。
 - 环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。
 
 ## 该用 / 不该用
@@ -351,6 +380,7 @@ export function StatCardAttention() {
 - 环比的好坏由指标方向决定（tone），行情类的涨跌用 market
 - 一行的卡用同样的结构（都有或都没有副指标）
 - 空值写 EMPTY_VALUE 并给 muted，0 照常写
+- 常常放不下的数写成缩写，全数给 fullValue
 
 **不该用**
 
@@ -365,7 +395,8 @@ export function StatCardAttention() {
 |---|---|---|---|
 | `variant` | `'tile' \| 'tray'` | `'tile'` | `tile`：标题、大数和环比，副指标在分隔线下竖排。 `tray`：上下两截，中间一条通栏分隔线。上面是标题、大数、环比胶囊和迷你图，下面是副指标；一排放进 StatCardGroup，横线和副指标各在一条线上。只在桌面，手机按 `tile` |
 | `title` * | `string` | — | 指标名，单行，放不下截断，悬停看全文 |
-| `value` | `string` | — | 已格式化的值；加载中不给，画同样高的骨架 |
+| `value` | `string` | — | 已格式化的值；加载中不给，画同样高的骨架。放不下时从 30 号（手机 28）降到 20 号，还放不下才出省略号、悬停看全数，卡不变高。 常常这么长的给缩写（「1,234.6 万」「12.3M」），全数交给 `fullValue` |
+| `fullValue` | `string` | — | `value` 写成缩写时的全数（「12,345,678」）：悬停看它，读屏念它 |
 | `help` | `string` | — | 口径说明，标题后面放问号 |
 | `delta` | `StatDelta` | — | 和上一段时间比的变化 |
 | `extra` | `StatExtra[]` | — | 副指标，在分隔线下 |

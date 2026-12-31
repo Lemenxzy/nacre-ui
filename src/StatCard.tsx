@@ -1,16 +1,17 @@
-import { Text, View, cleanup, context, effect, signal, token, untracked } from 'nsh'
+import { Text, View, cleanup, context, createMotion, effect, reduceMotion, signal, token, untracked } from 'nsh'
+import { useActive } from './Activity'
 import { marketColors } from './marketColors'
 import { Divider } from './Divider'
 import { HelpTip, estimateTextWidth, textTooltip } from './HelpTip'
 import { IconTip } from './iconTip'
 import { Icon } from './Icon'
-import type { IconName } from './Icon'
+import type { ColorToken, IconName } from './Icon'
 import type { JSX } from 'nsh'
 import { fullText } from './fullText'
 import { Skeleton } from './Skeleton'
 import { joinText, uiText } from '../text'
 import { EMPTY_VALUE } from './format'
-import { FOCUS_OUTLINE, POINTER } from './motion'
+import { FOCUS_OUTLINE, MOTION, POINTER, playFrom } from './motion'
 import { densityStep, themedGap, themedRadius, tileRadius } from './controlMetrics'
 import { TILE_CLASS, tileStyle } from './surface'
 import { SurfaceToneContext } from './cardSurface'
@@ -54,6 +55,31 @@ function deltaInk(delta: StatDelta | undefined): DeltaInk {
   return 'muted'
 }
 const TREND_ICON = { up: 'trending-up', down: 'trending-down' } as const
+/** 涨跌方向要和本帧的数字一致。只画一枚，快速反向时换图，沿用这一次入场的进度。 */
+function TrendIcon(props: { name: (typeof TREND_ICON)[keyof typeof TREND_ICON]; size: number; color: ColorToken; testID?: string }) {
+  const active = useActive()
+  const motion = createMotion()
+  let previous = untracked(() => props.name)
+  let playing: Promise<unknown> | undefined
+  effect(() => {
+    const changed = props.name !== previous
+    previous = props.name
+    if (!active() || reduceMotion()) {
+      if (playing) motion.reset()
+      playing = undefined
+    } else if (changed && !playing) {
+      const run = playFrom(motion, MOTION.toggle)
+      playing = run
+      const finish = () => { if (playing === run) playing = undefined }
+      run.then(finish, finish)
+    }
+  })
+  return (
+    <View testID={props.testID ? `${props.testID}-${props.name}` : undefined} style={motion.style}>
+      <Icon name={props.name} size={props.size} color={props.color} />
+    </View>
+  )
+}
 const INK_TEXT: Record<DeltaInk, 'success-text' | 'destructive-text' | 'muted-foreground'> = {
   success: 'success-text',
   destructive: 'destructive-text',
@@ -85,8 +111,13 @@ export type StatCardProps = {
   variant?: 'tile' | 'tray'
   /** 指标名，单行，放不下截断，悬停看全文 */
   title: string
-  /** 已格式化的值；加载中不给，画同样高的骨架 */
+  /**
+   * 已格式化的值；加载中不给，画同样高的骨架。放不下时从 30 号（手机 28）降到 20 号，还放不下才出省略号、悬停看全数，卡不变高。
+   * 常常这么长的给缩写（「1,234.6 万」「12.3M」），全数交给 `fullValue`
+   */
   value?: string
+  /** `value` 写成缩写时的全数（「12,345,678」）：悬停看它，读屏念它 */
+  fullValue?: string
   /** 口径说明，标题后面放问号 */
   help?: string
   /** 和上一段时间比的变化 */
@@ -141,7 +172,7 @@ const trendBox = () => {
  * 需要注意的原因，能点的卡跟在标题后面一起念；不能点的卡由图标自己念，这里不写
  */
 function spokenName(card: StatCardProps): string {
-  const value = card.muted ? uiText('ui.common.no_data') : card.value ?? ''
+  const value = card.muted ? uiText('ui.common.no_data') : card.fullValue ?? card.value ?? ''
   const name = `${card.title} ${value}`.trim()
   if (!card.onPress) return name
   const extra = (card.extra ?? []).map((item) => `${item.label} ${item.value === EMPTY_VALUE ? uiText('ui.common.no_data') : item.value}`)
@@ -183,30 +214,72 @@ function ExtraValue(props: { item: StatExtra; class: string; pressable?: boolean
   )
 }
 
+/** 大数的两档：平常 30（手机 28），放不下降到 20。小的那档行高不跟着变，换档时卡不变高、数字的中线不动 */
+const METRIC = TOUCH ? { large: 'text-m-large', line: 34 } : { large: 'text-metric tracking-tight', line: 36 }
+const METRIC_WEIGHT = TOUCH ? 'font-medium' : 'font-semibold'
+const metricStyle = (small: boolean) => {
+  const large = touchTextStyle('metric')
+  return small ? { ...touchTextStyle('section'), lineHeight: large?.lineHeight ?? METRIC.line } : large
+}
+
+type MetricFit = {
+  /** 用小的那一档 */
+  small: () => boolean
+  /** 这一格的内容宽，还没量到是 0 */
+  room: () => number
+  /** 这个数用大的那一档要多宽 */
+  natural: () => number
+  /** 量宽的那一行，和大数同宽地放，自己不占高 */
+  ruler: () => JSX.Element
+}
+
+/**
+ * 大数用哪一档（组件标准 6.12）：大的放不下就降一档，同一组里有一张要降整组一起降，还放不下才出省略号。
+ * 看的是大的那一档要多宽，和正画着哪一档无关，不会来回跳。
+ * 报上来的宽是对齐到像素的，可能比真正能画的多出不到 1，照着它比，差一点点的那几格画出来就带省略号：量的那一行后面垫 1，差这 1 就算放不下
+ */
+function useMetricFit(card: StatCardProps): MetricFit {
+  const group = StatGroup()
+  const self = {}
+  const room = signal(0)
+  const natural = signal(0)
+  const tight = () => card.value !== undefined && room() > 0 && natural() > room()
+  if (group) {
+    effect(() => group.reportTight(self, tight()))
+    cleanup(() => group.reportTight(self, false))
+  }
+  return {
+    small: () => (group ? group.tight() : tight()),
+    room,
+    natural,
+    ruler: () => (
+      <View class="flex-row h-0 overflow-hidden" style={{ visibility: 'hidden' }} accessibilityElementsHidden onLayout={(e) => room.set(e.bounds.size.width)}>
+        <Text class={`shrink-0 whitespace-nowrap pr-px ${METRIC.large} ${METRIC_WEIGHT} tabular-nums`} style={metricStyle(false)} onLayout={(e) => natural.set(e.bounds.size.width)}>{card.value ?? ''}</Text>
+      </View>
+    ),
+  }
+}
+
 /** 大数。加载时是同样高的骨架，数据到了卡不变高；空占位用常规字重：半粗的「--」在大字号下是一根粗横杠，比数字还抢眼 */
-function Metric(props: { card: StatCardProps; onWidth?: (width: number) => void }) {
+function Metric(props: { card: StatCardProps; fit: MetricFit }) {
   const p = props.card
   const full = fullText(() => p.value)
-  const width = signal(0)
-  // 截断了就报成放不下：右边的迷你图让开，先把数字摆全
-  if (props.onWidth) effect(() => props.onWidth?.(full.truncated() ? Number.POSITIVE_INFINITY : width()))
   return (
     <If when={p.value !== undefined} else={<Skeleton testID={p.testID ? `${p.testID}-skeleton` : undefined} class={TOUCH ? 'h-8.5 w-16' : 'h-9 w-16'} />}>
       <Text
         testID={p.testID ? `${p.testID}-value` : undefined}
-        style={p.muted ? undefined : touchTextStyle('metric')}
-        class={`shrink min-w-0 max-w-full truncate ${TOUCH ? 'text-m-large' : 'text-metric tracking-tight'} tabular-nums`}
+        style={props.fit.small() ? metricStyle(true) : p.muted ? undefined : metricStyle(false)}
+        class={`shrink min-w-0 max-w-full truncate ${props.fit.small() ? TEXT_SIZE.heading : METRIC.large} tabular-nums`}
         classList={{
           'text-foreground': p.muted !== true,
-          [TOUCH ? 'font-medium' : 'font-semibold']: p.muted !== true,
+          [METRIC_WEIGHT]: p.muted !== true,
           'font-normal': p.muted === true,
           'text-text-tertiary': p.muted === true && p.onPress === undefined,
           'text-muted-foreground': p.muted === true && p.onPress !== undefined,
         }}
-        accessibilityLabel={p.muted === true ? uiText('ui.common.no_data') : undefined}
-        tooltip={full.tip()}
+        accessibilityLabel={p.muted === true ? uiText('ui.common.no_data') : p.fullValue}
+        tooltip={p.fullValue !== undefined ? textTooltip(p.fullValue) : full.tip()}
         onTextLayout={full.onTextLayout}
-        onLayout={(e) => width.set(e.bounds.size.width)}
       >
         {p.value ?? ''}
       </Text>
@@ -228,7 +301,7 @@ function DeltaPill(props: { delta: StatDelta; testID?: string }) {
         style={{ gap: labelGap(), borderRadius: themedRadius(8) }}
         classList={{ 'bg-success/10': ink() === 'success', 'bg-destructive/10': ink() === 'destructive', 'bg-muted': ink() === 'muted' }}
       >
-        <If when={props.delta.trend}>{(trend) => <Icon name={TREND_ICON[trend()]} size={12} color={INK_TEXT[ink()]} />}</If>
+        <If when={props.delta.trend}>{(trend) => <TrendIcon testID={props.testID} name={TREND_ICON[trend()]} size={12} color={INK_TEXT[ink()]} />}</If>
         <Text
           testID={props.testID ? `${props.testID}-delta` : undefined}
           class={`shrink min-w-0 truncate ${TEXT_SIZE.small} font-medium tabular-nums`}
@@ -249,11 +322,17 @@ function DeltaPill(props: { delta: StatDelta; testID?: string }) {
 type StatGroupState = {
   report: (card: object, fits: boolean | undefined) => void
   columns: () => boolean
+  /** 有一张的大数放不下 30：整组一起降到 20 */
+  reportTight: (card: object, tight: boolean) => void
+  tight: () => boolean
   /** 拼成一个面板分格，格与格之间一根发丝竖线 */
   joined: boolean
   /** 各卡上半（`tray` 是标题到环比，`tile` 是标题行）的高：都取最高的那张，横线、大数各自一条线 */
   reportTop: (card: object, height: number | undefined) => void
   topHeight: () => number
+  /** 手机上允许折行时，按整组最宽的标题和小一档数字决定一张卡的起始宽度 */
+  reportBasis: (card: object, width: number | undefined) => void
+  basis: () => number
 }
 const StatGroup = context<StatGroupState | undefined>(undefined)
 
@@ -277,6 +356,21 @@ export type StatCardGroupProps = {
   testID?: string
 }
 
+function groupMaximum() {
+  const sizes = signal(new Map<object, number>())
+  return {
+    report: (card: object, size: number | undefined) =>
+      sizes.update((map) => {
+        if (map.get(card) === size) return map
+        const next = new Map(map)
+        if (size === undefined) next.delete(card)
+        else next.set(card, size)
+        return next
+      }),
+    maximum: () => Math.max(0, ...sizes().values()),
+  }
+}
+
 /**
  * 一排指标卡：等高、等宽，标题、大数、分隔线各自一条线。同一排的副指标用同一种排法，哪种排法下都没有哪张卡底下空一行：
  * - 每张卡的副指标都能一行放下、标签不折不截：全部横排（每项标签在上、值在下，等宽分栏），两项和三项的卡一样高；
@@ -285,19 +379,16 @@ export type StatCardGroupProps = {
 export function StatCardGroup(props: StatCardGroupProps) {
   const joined = () => !TOUCH && (props.variant !== undefined ? props.variant === 'joined' : props.joined === true)
   const fits = signal(new Map<object, boolean>())
-  const tops = signal(new Map<object, number>())
+  const tops = groupMaximum()
+  const widths = groupMaximum()
+  const narrow = signal<ReadonlySet<object>>(new Set())
   const state: StatGroupState = {
     // 手机上指标卡是各自带圆角和投影的小卡，拼成一块会圆角互顶：只在桌面拼
     joined: untracked(joined),
-    reportTop: (card, height) =>
-      tops.update((map) => {
-        if (map.get(card) === height) return map
-        const next = new Map(map)
-        if (height === undefined) next.delete(card)
-        else next.set(card, height)
-        return next
-      }),
-    topHeight: () => Math.max(0, ...tops().values()),
+    reportTop: tops.report,
+    topHeight: tops.maximum,
+    reportBasis: widths.report,
+    basis: widths.maximum,
     report: (card, ok) =>
       fits.update((map) => {
         if (map.get(card) === ok) return map
@@ -307,6 +398,15 @@ export function StatCardGroup(props: StatCardGroupProps) {
         return next
       }),
     columns: () => fits().size > 0 && [...fits().values()].every(Boolean),
+    reportTight: (card, tight) =>
+      narrow.update((set) => {
+        if (set.has(card) === tight) return set
+        const next = new Set(set)
+        if (tight) next.add(card)
+        else next.delete(card)
+        return next
+      }),
+    tight: () => narrow().size > 0,
   }
   return (
     <StatGroup.Provider value={state}>
@@ -371,13 +471,13 @@ function StatExtras(props: { items: StatExtra[]; columns: boolean; padX: number 
 }
 
 /** `tray` 的上半：标题、大数，环比固定在数字下面一行（各卡同一种排法，不随宽度一张并排一张折行）；右边留给迷你图，和环比底边对齐 */
-function TrayHead(props: { card: StatCardProps; onValueWidth?: (width: number) => void }) {
+function TrayHead(props: { card: StatCardProps; fit: MetricFit }) {
   const p = props.card
   return (
     <View class="flex-1 min-w-0">
       <StatLabel label={p.title} help={p.help} attention={p.attention} testID={p.testID} />
       <View class="items-start mt-1.5" style={{ gap: labelGap() }}>
-        <Metric card={p} onWidth={props.onValueWidth} />
+        <Metric card={p} fit={props.fit} />
         <If when={p.delta}>{(delta) => <DeltaPill delta={delta()} testID={p.testID} />}</If>
       </View>
     </View>
@@ -394,14 +494,13 @@ function deltaWidth(delta: StatDelta | undefined): number {
 
 /**
  * 迷你图放不放得下：数字和环比两行里较宽的那行 + 间距 + 图宽 ≤ 这一格的内容宽才画；放不下就不画（图只看走向，
- * 细读在别处），不让它压在「较昨日」上（2026-12-10 用户截图）。量的是自然宽，画不画都不变，不会来回跳
+ * 细读在别处），不让它压在「较昨日」上（2026-12-10 用户截图）。数字按大的那一档算：小图先让，还放不下数字才变小，
+ * 变小以后腾出来的地方也不还给它。量的是自然宽，画不画都不变，不会来回跳
  */
-function useVizFit(props: StatCardProps) {
-  const inner = signal(0)
-  const valueWidth = signal(0)
-  const vizWidth = signal(64)
-  const fits = () => inner() === 0 || Math.max(valueWidth(), deltaWidth(props.delta)) + vizGap() + vizWidth() <= inner()
-  return { inner, valueWidth, vizWidth, fits }
+function useVizFit(props: StatCardProps, metric: MetricFit) {
+  const width = signal(64)
+  const fits = () => metric.room() === 0 || Math.max(metric.natural(), deltaWidth(props.delta)) + vizGap() + width() <= metric.room()
+  return { width, fits }
 }
 
 /** 需要注意的卡，描边换成提醒色。写进内联样式：卡面自己的内联描边会盖掉类名 */
@@ -414,7 +513,8 @@ const HEAD_PADDING = { top: 14, bottom: 16 }
 function TrayStatCard(input: { card: StatCardProps }) {
   const props = input.card
   const viz = slot(() => props.viz)
-  const fit = useVizFit(props)
+  const metric = useMetricFit(props)
+  const fit = useVizFit(props, metric)
   // 文字离卡外缘 = --space-section，和同页 Card、平面指标卡的文字同一条竖线；副指标和备注也守这条线
   const inset = () => Number.parseFloat(String(token('space-section')))
   // 副指标横排要的宽：每栏等宽，按最长的那个标签（加说明图标）算；每张卡把「放不放得下」报给所在的 StatCardGroup，整排一起定
@@ -447,10 +547,11 @@ function TrayStatCard(input: { card: StatCardProps }) {
     >
       {/* 上半取一排里最高的那张：横线在各卡同一高度（某张环比折行时也不错位） */}
       <View style={{ paddingTop: HEAD_PADDING.top, paddingBottom: HEAD_PADDING.bottom, paddingHorizontal: inset(), minHeight: group?.topHeight() || undefined }}>
-        <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => { head.set(e.bounds.size.height); fit.inner.set(e.bounds.size.width) }}>
-          <TrayHead card={props} onValueWidth={(w) => fit.valueWidth.set(w)} />
+        {metric.ruler()}
+        <View class="flex-row items-end" style={{ gap: vizGap() }} onLayout={(e) => head.set(e.bounds.size.height)}>
+          <TrayHead card={props} fit={metric} />
           <If when={present(viz()) && fit.fits()}>
-            <View class="shrink-0" onLayout={(e) => fit.vizWidth.set(e.bounds.size.width)}>{viz() as JSX.Element}</View>
+            <View class="shrink-0" onLayout={(e) => fit.width.set(e.bounds.size.width)}>{viz() as JSX.Element}</View>
           </If>
         </View>
       </View>
@@ -482,12 +583,20 @@ function StatCardBody(input: { card: StatCardProps }) {
   const props = input.card
   if (!TOUCH && props.variant === 'tray') return <TrayStatCard card={props} />
   const viz = slot(() => props.viz)
+  const metric = useMetricFit(props)
   // 同一排几张卡：标题行取组里最高的那张（迷你图、趋势块的高度不同），大数落在同一条线上
   const group = StatGroup()
   const self = {}
-  if (group) cleanup(() => group.reportTop(self, undefined))
+  if (group) cleanup(() => {
+    group.reportTop(self, undefined)
+    group.reportBasis(self, undefined)
+  })
   const pressable = () => props.onPress !== undefined
   const selected = () => props.selected === true
+  const cornerWidth = signal(0)
+  const hasCorner = () => present(viz()) || (pressable() && props.selected !== undefined) || (TOUCH && props.delta?.trend && !props.icon)
+  // 标题两边的图标也占宽。右边的箭头、勾或小图不收缩，直接用显示出来的宽度。
+  const titleExtra = () => (props.icon ? iconBox().width + themedGap(8) : 0) + (hasCorner() ? cornerWidth() + themedGap(8) : 0)
   const block = usePressBlock(() => props.disabled === true)
   /** 可点的卡用键盘拿到焦点：需要注意的原因跟着弹出。鼠标按下也会拿到焦点，那一次不算 */
   const keyboardFocus = signal(false)
@@ -513,10 +622,10 @@ function StatCardBody(input: { card: StatCardProps }) {
       onPressUp={pressable() ? () => { pointer = false } : undefined}
       onFocus={pressable() ? () => keyboardFocus.set(!pointer) : undefined}
       onBlur={pressable() ? () => keyboardFocus.set(false) : undefined}
-      // 手机上指标卡多半竖排：flex-1 在竖排里把高度基准压到 0，副指标被截（2026-11-27 手机组件评审）；改成按内容撑高、横排时仍平分多出的宽
-      class={`${TOUCH ? 'grow shrink-0 basis-auto p-4' : 'flex-1 p-(--space-section)'} min-w-0 ${TILE_CLASS} ${pressable() ? `group ${POINTER}` : ''} ${props.class ?? ''}`}
+      // 独立的手机卡在竖排里按内容撑高。成组时等宽，可收缩，避免最长的数字把后一张卡推到屏外。
+      class={`${TOUCH ? (group ? 'grow shrink p-4' : 'grow shrink-0 basis-auto p-4') : 'flex-1 p-(--space-section)'} min-w-0 ${TILE_CLASS} ${pressable() ? `group ${POINTER}` : ''} ${props.class ?? ''}`}
       classList={{ [FOCUS_OUTLINE]: pressable(), 'opacity-40': props.disabled === true }}
-      style={{ ...tileStyle(), ...touchCardPadding(), borderRadius: tileRadius(), ...attentionEdge(props) }}
+      style={{ ...tileStyle(), ...touchCardPadding(), ...(TOUCH && group ? { flexBasis: group.basis() } : {}), borderRadius: tileRadius(), ...attentionEdge(props) }}
     >
       {/* 悬停、按下、选中的淡底单独一层，铺满整张：直接写在卡上会把卡自己的底换掉，透出后面的颜色 */}
       <If when={pressable()}>
@@ -532,7 +641,7 @@ function StatCardBody(input: { card: StatCardProps }) {
         <View
           testID={props.testID && group ? `${props.testID}-head` : undefined}
           class="flex-row items-start justify-between"
-          style={{ gap: themedGap(8) }}
+          style={{ gap: TOUCH && group && !hasCorner() ? 0 : themedGap(8) }}
           onLayout={group ? (e) => group.reportTop(self, Math.ceil(e.bounds.size.height)) : undefined}
         >
           <View class="flex-row items-center shrink min-w-0" style={{ gap: themedGap(8) }}>
@@ -546,7 +655,8 @@ function StatCardBody(input: { card: StatCardProps }) {
             </If>
             <StatLabel label={props.title} help={props.help} attention={props.attention} testID={props.testID} host={pressable() ? keyboardFocus : undefined} />
           </View>
-          <View class="shrink-0 flex-row items-start" style={{ gap: themedGap(8) }}>
+          <View class="shrink-0 flex-row items-start" style={{ gap: themedGap(8) }}
+            onLayout={TOUCH && group ? (e) => cornerWidth.set(e.bounds.size.width) : undefined}>
             <If when={pressable() && props.selected !== undefined}>
               {/* 没选中时也占着位置，选中前后标题不挪 */}
               <View testID={props.testID ? `${props.testID}-check` : undefined} class={TRANSITION.fade} classList={{ 'opacity-0': !selected(), 'opacity-100': selected() }}>
@@ -558,7 +668,8 @@ function StatCardBody(input: { card: StatCardProps }) {
             <If when={TOUCH && !present(viz()) && !props.icon ? props.delta?.trend : undefined}>
               {(trend) => (
                 <View testID={props.testID ? `${props.testID}-trend` : undefined} class="bg-muted items-center justify-center" style={trendBox()}>
-                  <Icon
+                  <TrendIcon
+                    testID={props.testID}
                     name={TREND_ICON[trend()]}
                     size={16}
                     color={props.delta?.tone === undefined && !props.delta?.market ? 'foreground' : INK_TEXT[deltaInk(props.delta)]}
@@ -569,8 +680,18 @@ function StatCardBody(input: { card: StatCardProps }) {
           </View>
         </View>
       </View>
+      {/* 对齐起始宽度只看未截断的标题和小号数字，和当前列宽无关。允许 flex-wrap 时，两张都够宽才并排。 */}
+      {TOUCH && group ? (
+        <View class="flex-row h-0 overflow-hidden" style={{ visibility: 'hidden' }} accessibilityElementsHidden>
+          <View class="shrink-0 items-start px-4 border border-transparent" style={touchCardPadding()} onLayout={(e) => group.reportBasis(self, Math.ceil(e.bounds.size.width))}>
+            <Text class={`whitespace-nowrap pr-px ${TEXT_SIZE.small}`} style={{ ...touchTextStyle('supporting'), marginRight: titleExtra() }}>{props.title}</Text>
+            <Text class={`whitespace-nowrap pr-px ${TEXT_SIZE.heading} ${METRIC_WEIGHT} tabular-nums`} style={metricStyle(true)}>{props.value ?? ''}</Text>
+          </View>
+        </View>
+      ) : null}
+      {metric.ruler()}
       <View class="flex-row flex-wrap items-center gap-y-0.5 mt-1" style={{ columnGap: themedGap(8) }}>
-        <Metric card={props} />
+        <Metric card={props} fit={metric} />
         <If when={props.delta}>
           {(delta) => (
             <View class="shrink min-w-0 flex-row items-start" style={{ gap: labelGap() }}>
@@ -578,7 +699,7 @@ function StatCardBody(input: { card: StatCardProps }) {
               <If when={!TOUCH || props.icon ? delta().trend : undefined}>
                 {(trend) => (
                   <View testID={props.testID ? `${props.testID}-trend` : undefined} class={TOUCH ? 'h-5 justify-center' : 'h-4 justify-center'}>
-                    <Icon name={TREND_ICON[trend()]} size={12} color={INK_TEXT[deltaInk(delta())]} />
+                    <TrendIcon testID={props.testID} name={TREND_ICON[trend()]} size={12} color={INK_TEXT[deltaInk(delta())]} />
                   </View>
                 )}
               </If>

@@ -26,12 +26,12 @@ export function KitSection() {
     <Section title="标签与表单控件 Tag / Choice" testID="gallery-kit">
       <View class="gap-3">
         <Row label="状态 dot">
-          {TONES.map((tone) => <Tag variant="dot" size="md" tone={tone} label={NAMES[tone]} />)}
+          {TONES.map((tone) => <Tag variant="status" size="md" tone={tone} label={NAMES[tone]} />)}
         </Row>
         <Row label="标记 text">
-          {TONES.map((tone) => <Tag tone={tone} label={NAMES[tone]} />)}
-          <Tag tone="quiet" label="常规" />
-          <Tag tone="warning" label="可点" onPress={() => {}} />
+          {TONES.map((tone) => <Tag variant="level" tone={tone} label={NAMES[tone]} />)}
+          <Tag variant="level" tone="quiet" label="常规" />
+          <Tag variant="level" tone="warning" label="可点" onPress={() => {}} />
         </Row>
         <Row label="着色 soft">
           {TONES.map((tone) => <Tag variant="soft" tone={tone} label={NAMES[tone]} />)}

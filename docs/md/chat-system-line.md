@@ -36,7 +36,7 @@ export function ChatSystemLineUsage() {
     </ChatSystemLine>
   )
   return (
-    <View class="w-full gap-3">
+    <View class="w-full gap-3 pb-(--space-section)">
       <View testID="demo-system-thread" class="w-full pb-4">
         <ChatDatePill label="今天" />
         {TOUCH ? <LongPressMenu variant="inverse" items={() => [{ label: copyLabel(), icon: 'copy', onSelect: () => copied.set(true) }]}>{line}</LongPressMenu> : line()}
@@ -52,12 +52,12 @@ export function ChatSystemLineUsage() {
           </View>
         </ChatSystemLine>
       </View>
-      <View class="flex-row items-center gap-3">
+      <View class="px-(--space-section) flex-row flex-wrap items-center gap-3">
         <Button testID="demo-system-locate" variant="outline" size="sm" onPress={() => located.set(!located())}>定位系统消息</Button>
         <Text testID="demo-system-copied" class={`${TEXT_SIZE.small} text-muted-foreground`}>{copied() ? '已复制' : ''}</Text>
       </View>
       <If when={draft()}>
-        {(text) => <TextField testID="demo-system-draft" accessibilityLabel="输入消息" value={text()} onChange={(next) => draft.set(next)} />}
+        {(text) => <View class="px-(--space-section)"><TextField testID="demo-system-draft" accessibilityLabel="输入消息" value={text()} onChange={(next) => draft.set(next)} /></View>}
       </If>
     </View>
   )

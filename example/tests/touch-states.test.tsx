@@ -1,13 +1,12 @@
 // covers: TouchTrigger, SelectTrigger, TouchSearchField
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { headlessTest, windowTest } from './window'
 
 const start = () => open('./fixtures/touch-states.tsx', { platform: 'macos', colorScheme: 'light', width: 390, height: 844 })
 
 // 点按落在外层的 TouchTrigger，里面的 SelectTrigger 只是样子。按下的颜色测试读不到（viewStyle 不报按下，真窗口按不住），看截图
-test('手机选择框：按住再松开触发一次', async () => {
+headlessTest('手机选择框：按住再松开触发一次', async () => {
   const app = await start()
-  if (await realPlatform(app)) return
   let count = 0
   for (const variant of ['field', 'filled', 'ghost']) {
     await app.dragAndHold(`id:shell-${variant}`, { x: 0, y: 0 })
@@ -18,12 +17,14 @@ test('手机选择框：按住再松开触发一次', async () => {
   }
 })
 
-// 看得见的高是 36，里面那层自己补的点击区被外层的 pointerEvents: none 挡掉，要外层来补到 44。
-// 无头里 press 不管落点都算点中，只在真窗口按坐标点
-test('手机选择框：上下各多出 4 能点，再远就点不到', async () => {
+test('手机选择框：看得见的高是 36', async () => {
   const app = await start()
   expect(app.layout('id:shell-field')!.height).toBe(36)
-  if (!(await realPlatform(app))) return
+})
+
+// 里面那层自己补的点击区被外层的 pointerEvents: none 挡掉，要外层来补到 44。无头里 press 不管落点都算点中
+windowTest('手机选择框：上下各多出 4 能点，再远就点不到', async () => {
+  const app = await start()
   await app.press('id:shell-field', { position: { x: 20, y: -3 } })
   await app.waitFor('text:按了 1 次')
   await app.press('id:shell-field', { position: { x: 20, y: 39 } })

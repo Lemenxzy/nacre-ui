@@ -9,8 +9,8 @@ applyInitialLocale('zh-CN')
 const photo = (width: number, height: number, color: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${color}"/></svg>`)}`
 const all: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff'), title: 'a.png' },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65'), title: 'b.png' },
+  { key: 'a', kind: 'image', size: { width: 1200, height: 800 }, src: photo(1200, 800, '#4f8cff'), title: 'a.png' },
+  { key: 'b', kind: 'image', size: { width: 1200, height: 800 }, src: photo(1200, 800, '#ff8a65'), title: 'b.png' },
   { key: 'c', kind: 'image', src: '', failed: '链接已过期', title: 'c.png' },
 ]
 const preview = signal<{ items: MediaViewerItem[]; index: number } | null>(null)

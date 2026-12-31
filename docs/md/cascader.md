@@ -137,7 +137,7 @@ export function CascaderTouchSheet() {
 
 ```tsx
 import { View } from 'nsh'
-import { Cascader, Field } from 'nacre-ui'
+import { Cascader, Field, TOUCH } from 'nacre-ui'
 import type { CascaderNode } from 'nacre-ui'
 
 const categories = (): CascaderNode[] => [
@@ -150,13 +150,13 @@ export function CascaderStates() {
   const choose = '请选择分类'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" required label={category} error="选好分类才能保存">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} required label={category} error="选好分类才能保存">
         <Cascader testID="demo-cascader-invalid" label={category} tree={categories()} value={[]} onChange={() => {}} placeholder={choose} invalid />
       </Field>
-      <Field size="sm" class="w-48" label={category} description="会话已归档，不能再改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description="会话已归档，不能再改">
         <Cascader testID="demo-cascader-disabled" label={category} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
       </Field>
-      <Field size="sm" class="w-48" label={category} description="还没有分类，先到设置里添加">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description="还没有分类，先到设置里添加">
         <Cascader testID="demo-cascader-empty" label={category} tree={[]} value={[]} onChange={() => {}} placeholder={choose} emptyText="还没有分类" />
       </Field>
     </View>

@@ -201,7 +201,7 @@ export function TableRowActions() {
 disabled 的操作给 disabledReason：直接显示的按钮和批量栏按钮悬停看到，收进「更多」的写在名称下面，右键菜单用 actionMenu 时也一样，读屏都读得到。能点的时候不显示。Tab 停不到禁用的按钮上，键盘用户要看原因时把这个操作收进「更多」。
 
 ```tsx
-import { View, token } from 'nsh'
+import { View } from 'nsh'
 import { QueryTable } from 'nacre-ui'
 import type { QueryColumn, RowAction } from 'nacre-ui'
 
@@ -237,8 +237,8 @@ export function TableRowReason() {
     ]
   }
   return (
-    <View class="rounded-xl border border-border overflow-hidden" style={{ height: 4 * Number(token('control-h-lg')) + 6 }}>
-      <QueryTable columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
+    <View class="rounded-xl border border-border overflow-hidden">
+      <QueryTable sizing="content" columns={columns()} rows={rows().slice(0, 3)} rowActions={actions} inlineActions={1} testID="doc-table-reason" />
     </View>
   )
 }
@@ -589,7 +589,7 @@ export function TableExpanded() {
 
 ### 分页条
 
-单独用 Pager：完整的一条有每页条数、范围、总数和翻页；不知道总数时只写第几页，有没有下一页看 hasNext；窄处用 variant="minimal"，比 600 窄时完整的也会自动折成这样。左侧平时空着，三条各放一种要写字的情况：数据超过 5 分钟没更新、正在更新、更新失败。
+完整的 Pager 有每页条数、范围、总数和翻页。翻页时只滚页码里变了的位。不知道总数时只写第几页，有没有下一页看 hasNext；窄处用 variant="minimal"，比 600 窄时完整的也会自动折成这样。左侧平时空着，三条各放一种要写字的情况：数据超过 5 分钟没更新、正在更新、更新失败。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -616,7 +616,7 @@ export function PagerVariants() {
 
 ### 排序菜单
 
-工具行里用默认的「排序：字段」，侧栏这类窄处用 variant="icon"。选了字段后右边出方向钮，按一下翻转；图标和表头的一样，没排是上下双箭头，排了是当前方向的单箭头。
+工具行里用默认的「排序：字段」，侧栏这类窄处用 variant="icon"。选了字段后右边出方向钮，按一下翻转；排序图标和表头一样，上下双箭头在原位换成当前方向的单箭头。
 
 ```tsx
 import { View, signal } from 'nsh'
@@ -771,7 +771,7 @@ export function TableAutoFit() {
 | `sort` | `QuerySort \| null` | — | 现在按哪一列排；null 是没排序 |
 | `onSortChange` | `(sort: QuerySort \| null) => void` | — | 按下可排序的表头时调：没排 → 升序 → 降序 → 没排（null）。取数和换 sort 由调用方做 |
 | `onColumnMove` | `(order: string[]) => void` | — | 拖动表头换了列的顺序，给出全部列键的新顺序；不给时顺序不保存 |
-| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
+| `onColumnResize` | `(key: string, width: number) => void` | — | 给了就能拖列右缘调宽（拖动中每步回调，松手不重复，双击适应内容也回调）；列宽由调用方存、再经 columns[].width 传回（受控） |
 | `onOpen` | `(row: Row, index: number) => void` | — | 单击或回车打开一行（⌘ / ⇧ 点多选时只改选择；openOnPress=false 时单击只选中，双击或回车打开）；详情并排开着时换行即换详情 |
 | `openOnPress` | `boolean` | — | 为 false 时单击只选中、不打开，双击或回车才打开；默认 true |
 | `opened` | `number \| null` | — | 打开详情的那一行：整行淡底常亮，和键盘当前行、勾选分开；非空时 ↑↓ 换行也换详情 |
@@ -852,6 +852,7 @@ export function TableAutoFit() {
 | `owner` | `object` | — | 同一张表的格子传同一个对象：格子重建后，开着的确认接到新按钮上。不给时确认只认这一个格子，格子没了就收起 |
 | `paused` | `() => boolean` | — | 返回 true 时点了不执行、也不弹确认（列表正在加载，行马上要换）；已经弹出的确认不受影响 |
 | `onAsk` | `() => void` | — | 要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行 |
+| `moreSlot` | `boolean` | — | 这一行没有「…」时也留出它的位置：同一列里别的行有「…」时给 true，各行按钮的左缘才对得齐 |
 | `rowLabel` | `string` | — | 这一行的名字（「T001」）：每个操作的读屏名前面带上它，听得出是哪一行的「详情」 |
 | `onFocusChange` | `(focused: boolean) => void` | — | 键盘焦点进到这一格（true）或离开（false）时调；QueryTable 用它让当前行跟着走 |
 | `onFocusIn` | `() => void` | — | 已弃用，用 `onFocusChange` |

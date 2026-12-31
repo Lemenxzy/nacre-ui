@@ -330,7 +330,9 @@ function obstacles(input: ComboInput, p: ComboPlan, at?: number) {
     for (const run of segments(s.values))
       for (let k = 1; k < run.length; k++) strokes.push({ x1: p.cx(run[k - 1].index), y1: p.y(s.axis)(run[k - 1].value), x2: p.cx(run[k].index), y2: p.y(s.axis)(run[k].value) })
   if (at !== undefined && !p.banded) strokes.push({ x1: p.cx(at), y1: 0, x2: p.cx(at), y2: p.h })
-  for (const t of input.references) if (p.tags.find((k) => k.key === t.key)?.on) rects.push({ x: 0, y: p.y(t.axis)(t.value) - 1, w: p.w, h: 2 })
+  // 跟画布一样按左轴全部刻度画 1 点的线，轴字让给牌子的刻度也算。参考线画在轴的范围内。
+  const grid = p.left.ticks.map((t) => Math.min(p.h - 1, Math.round(p.y('left')(t))))
+  const references = input.references.flatMap((r, k) => p.tags[k].on ? [Math.max(0, Math.min(p.h, p.y(r.axis)(r.value)))] : [])
   const dotOwn = new Map<string, Rect>()
   for (const d of p.dots) {
     const s = p.lines[d.si]
@@ -339,7 +341,7 @@ function obstacles(input: ComboInput, p: ComboPlan, at?: number) {
     rects.push(r)
     dotOwn.set(`${s.key} ${d.i}`, r)
   }
-  return { rects, strokes, lines, bars, barOwn, dotOwn, text }
+  return { blocks: { rects, segments: strokes, grid, references }, lines, bars, barOwn, dotOwn, text }
 }
 
 /** 写在柱的外端：正数在柱顶上面，负数在柱底下面 */
@@ -354,7 +356,7 @@ const outerEnd = (own: Rect, v: number) => ({
 /** 只写一格的数值：每条线一个，每根柱一个，堆叠的写合计。没达标的点写在离开参考线的那一侧；放不下就不写，读数里都有 */
 export function planSlotLabels(input: ComboInput, p: ComboPlan, i: number): PlacedLabel[] {
   if (!p.ready || input.valueLabels === 'none' || i < 0 || i >= input.count) return []
-  const { rects, strokes, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, i)
+  const { blocks, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, i)
   const wants: LabelWant[] = []
   // 只有折线时，居中会被竖线穿过，先试同一侧的右边和左边
   const beside = (side: 'top' | 'bottom'): LabelSide[] => (p.banded ? [] : [`${side}-right`, `${side}-left`, 'right', 'left'])
@@ -367,7 +369,7 @@ export function planSlotLabels(input: ComboInput, p: ComboPlan, i: number): Plac
   if (input.stacked) {
     if (bars.some((s) => s.values[i] !== null)) wants.push({ key: 'now:total', text: text(p.totals[i], bars[0].axis), ...outerEnd(barOwn.get(`total:${i}`)!, p.totals[i]) })
   } else for (const s of bars) if (s.values[i] !== null) wants.push({ key: `now ${s.key}`, text: text(s.values[i], s.axis), ...outerEnd(barOwn.get(`${s.key} ${i}`)!, s.values[i]) })
-  return placeLabels(wants, { rects, segments: strokes }, { x: 0, y: -PAD.top, w: p.w, h: PAD.top + p.h + p.foot })
+  return placeLabels(wants, blocks, { x: 0, y: -PAD.top, w: p.w, h: PAD.top + p.h + p.foot })
 }
 
 /**
@@ -378,7 +380,7 @@ export function planValueLabels(input: ComboInput, p: ComboPlan, at?: number): P
   const { count } = input
   if (!p.ready || input.valueLabels === 'none' || !count) return []
   const all = input.valueLabels === 'all'
-  const { rects, strokes, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, at)
+  const { blocks, lines, bars, barOwn, dotOwn, text } = obstacles(input, p, at)
 
   const wants: LabelWant[] = []
   const seen = new Set<string>()
@@ -435,5 +437,5 @@ export function planValueLabels(input: ComboInput, p: ComboPlan, at?: number): P
       picked.push({ key: `${s.key} gap ${z.index}`, text: input.gapText, x: (p.cx(a.index) + p.cx(z.index)) / 2, y: (p.y(s.axis)(a.value) + p.y(s.axis)(z.value)) / 2, prefer: ['bottom', 'top'], muted: true })
     }
   }
-  return placeLabels(picked, { rects, segments: strokes }, { x: 0, y: -PAD.top, w: p.w, h: PAD.top + p.h + p.foot })
+  return placeLabels(picked, blocks, { x: 0, y: -PAD.top, w: p.w, h: PAD.top + p.h + p.foot })
 }

@@ -21,6 +21,8 @@ import { EmptyState } from './EmptyState'
 import { useEscapeFirst } from './escapeFirst'
 import { FOCUS_HOST, FOCUS_OUTLINE_PART } from './motion'
 import { DURATION, TRANSITION } from './motionTokens'
+import { TOUCH } from './textSize'
+import { createChartTouch } from './touch/chartTouch'
 
 export type ComboSeries = {
   /** 稳定的键：显隐、颜色、换数据时的变形都按它认 */
@@ -110,7 +112,7 @@ export type ComboChartProps = {
    */
   current?: number
   /**
-   * 读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到
+   * 读数放哪：auto 放得下就跟着指针，手机或放不下时固定在图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到
    * @default 'auto'
    */
   readout?: 'auto' | 'dock' | 'none'
@@ -124,7 +126,7 @@ export type ComboChartProps = {
   legend?: boolean
   /** 图的名称，只给读屏 */
   accessibilityLabel: string
-  /** 正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null */
+  /** 正在看的格变了。指针移出后回到方向键选的那一格，没有就是 null。手机点同一格或图外收起时回传 null */
   onActiveChange?: (index: number | null) => void
   /** 布局类（高度、flex），默认 flex-1。图例、图和窄图的读数都在这个高度里，建议不低于 220 */
   class?: string
@@ -220,7 +222,7 @@ export function ComboChart(props: ComboChartProps) {
   /** 指针在图区里的位置；移出、改用方向键后横坐标为 null */
   const pointerX = signal<number | null>(null)
   const pointerY = signal<number | null>(null)
-  /** 方向键、读屏选的那一格 */
+  /** 方向键、读屏或手指选的那一格 */
   const picked = signal<number | null>(null)
   /** 指针优先，按它此刻的位置算，停着不动时换了数据也对得上；它移开后回到方向键选的那一格，焦点还在就留着 */
   const current = computed(() => {
@@ -435,7 +437,8 @@ export function ComboChart(props: ComboChartProps) {
     const slots = names().map((_, i) => i)
     const g = whole()
     const room = tipRoom(slots.map((i) => anchorOf(g, i, g.fullW)), root().w ? boundsOf(g) : { w: 0, left: 0, right: 0 })
-    return planTip(slots.map((i) => cellOf(i, rowsAt(i, series()))), room, { w: root().w, h: heights().full }, heights().tall, props.readout)
+    const mode = TOUCH && props.readout !== 'none' ? 'dock' : props.readout
+    return planTip(slots.map((i) => cellOf(i, rowsAt(i, series()))), room, { w: root().w, h: heights().full }, heights().tall, mode)
   })
 
   const docked = () => tip().mode === 'dock' || tip().mode === 'table'
@@ -622,7 +625,7 @@ export function ComboChart(props: ComboChartProps) {
   return (
     <View testID={props.testID} class={props.class ?? 'flex-1'} style={{ gap: GAP }} onLayout={(e) => root.set({ w: e.bounds.size.width, h: e.bounds.size.height })}>
       <If when={hasData() && legend().length > 0}>{() => <SeriesLegend testID={id('legend')} items={legend()} onToggle={toggle} />}</If>
-      <View class="flex-1" onLayout={(e) => body.set({ w: e.bounds.size.width, h: e.bounds.size.height })} onMouseLeave={leave} onFocusOut={() => picked.set(null)}>
+      <View class="flex-1" onLayout={(e) => body.set({ w: e.bounds.size.width, h: e.bounds.size.height })} onMouseLeave={TOUCH ? undefined : leave} onFocusOut={() => picked.set(null)}>
         <If
           when={hasShown()}
           else={
@@ -684,6 +687,9 @@ export function ComboChart(props: ComboChartProps) {
                 value={spoken()}
                 keys={stepKeys}
                 onStep={step}
+                current={current}
+                near={(x) => p().near(x)}
+                select={picked.set}
                 onPoint={(x, y) => {
                   pointerX.set(p().gutterL + x)
                   pointerY.set(PAD.top + y)
@@ -719,10 +725,14 @@ function PlotArea(props: {
   value: string
   keys: () => FocusHandlers
   onStep: (to: 'left' | 'right') => void
+  current: () => number | null
+  near: (x: number) => number
+  select: (i: number | null) => void
   onPoint: (x: number, y: number) => void
   onLeave: () => void
 }) {
   const keys = props.keys()
+  const touch = createChartTouch({ current: props.current, near: props.near, select: props.select })
   return (
     <View
       testID={props.testID}
@@ -735,12 +745,14 @@ function PlotArea(props: {
       accessibilityValue={{ text: props.value }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => props.onStep(e.actionName === 'increment' ? 'right' : 'left')}
-      onMouseMove={(e) => props.onPoint(e.position.x, e.position.y)}
-      onMouseLeave={props.onLeave}
+      {...touch.handlers}
+      onMouseMove={TOUCH ? undefined : (e) => props.onPoint(e.position.x, e.position.y)}
+      onMouseLeave={TOUCH ? undefined : props.onLeave}
       onFocus={keys.onFocus}
       onBlur={keys.onBlur}
     >
       <View class={`absolute inset-x-0 rounded-(--r-detail-sm) ${FOCUS_OUTLINE_PART}`} style={{ ...props.ring, pointerEvents: 'none' }} />
+      <touch.Outside />
     </View>
   )
 }

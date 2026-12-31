@@ -4,7 +4,7 @@ import type { CascaderNode } from 'nacre-ui'
 import { tx } from '../../../docs/i18n'
 import { customers, seed } from './cast'
 import { TileMenu, TileSearch } from './overlay'
-import { beats, typed } from './scene'
+import { beats, TILE_CONTENT, typed } from './scene'
 import type { TileScene } from './scene'
 
 const heading = (text: string) => <Text class={`${TEXT_SIZE.body} font-semibold text-foreground`}>{text}</Text>
@@ -288,7 +288,7 @@ export const timeField: TileScene = {
     const to = tx('结束', 'To', '終了', '結束')
     const hours = () => ['10', '9.5', '9'][step()]!
     return (
-      <View class="w-76">
+      <View class={TILE_CONTENT}>
         <FormGroup title={tx('夜间接待', 'Night shift', '夜間対応', '夜間接待')} hint={tx(`每晚共 ${hours()} 小时，由 AI 先回复`, `${hours()} hours a night, AI answers first`, `毎晩 ${hours()} 時間、まず AI が返信`, `每晚共 ${hours()} 小時，由 AI 先回覆`)}>
           <FormRow label={from} trailing={<TimeField accessibilityLabel={from} value={['22:00', '22:30', '23:00'][step()]!} onChange={none} />} />
           <FormRow label={to} trailing={<TimeField accessibilityLabel={to} value="08:00" onChange={none} />} />

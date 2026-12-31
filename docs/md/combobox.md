@@ -287,7 +287,7 @@ SelectMenu、ComboboxPopover 传 disabled 不再弹出，触发器自己也传 d
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, ComboboxPopover, TOUCH } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = '一线'
@@ -327,7 +327,7 @@ export function ComboboxDisabled() {
   const channel = '渠道'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" label={agent} description="会话已结束，不能改坐席">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={agent} description="会话已结束，不能改坐席">
         <SelectMenu
           block
           testID="example-combobox-disabled"
@@ -339,7 +339,7 @@ export function ComboboxDisabled() {
           trigger={<SelectTrigger block value="陈智源" disabled accessibilityLabel={agent} />}
         />
       </Field>
-      <Field size="sm" class="w-48" label={channel} description="进线时已经确定，不能改">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={channel} description="进线时已经确定，不能改">
         <ComboboxPopover
           block
           testID="example-combobox-popover-disabled"

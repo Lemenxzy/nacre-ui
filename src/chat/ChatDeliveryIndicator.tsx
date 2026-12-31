@@ -3,7 +3,7 @@ import { TOUCH } from '../textSize'
 import { Icon } from '../Icon'
 import { STATUS_ICONS } from '../StatusIcon'
 import { textTooltip } from '../HelpTip'
-import { FOCUS_OUTLINE, PRESS, POINTER } from '../motion'
+import { FOCUS_OUTLINE, IconSwap, PRESS, POINTER } from '../motion'
 import { TRANSITION } from '../motionTokens'
 import { usePressBlock } from '../pressArea'
 
@@ -50,7 +50,7 @@ export function ChatDeliveryIndicator(props: ChatDeliveryIndicatorProps) {
   const focused = signal(false)
   const mark = () => (
     <If when={props.status === 'read'} else={
-      <Icon
+      <IconSwap
         name={props.status === 'sending' ? 'loader' : props.status === 'sent' ? 'check' : props.status === 'failed' ? STATUS_ICONS.destructive : 'check-check'}
         size={glyph()}
         color={props.status === 'failed' ? 'destructive' : 'muted-foreground'}

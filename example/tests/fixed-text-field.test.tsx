@@ -1,7 +1,7 @@
 // covers: FixedTextField
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
 import { openPage } from './gallery'
+import { composeTest, windowTest } from './window'
 
 const openFields = () => open('./fixtures/fixed-text-field.tsx', { platform: 'macos', width: 640, height: 640, colorScheme: 'light', clipboard: '' })
 type App = Awaited<ReturnType<typeof openFields>>
@@ -103,18 +103,18 @@ test('读屏：名称、说明取自 Field，只读不能改、禁用报禁用',
   expect(app.accessibility('id:readonly-box')?.children?.[0]?.value).toBe('点击 转人工 联系')
 })
 
-test('打出、组出和固定文字一样的字：是普通字，不会消失', async () => {
+test('打出和固定文字一样的字：是普通字，不会消失', async () => {
   const app = await openFields()
   await app.type('id:empty', '甲转人工乙')
   await app.waitFor('text:|甲转人工乙')
+})
+
+composeTest('组出和固定文字一样的字：是普通字，不会消失', async () => {
+  const app = await openFields()
+  await app.type('id:empty', '甲')
   await press(app, 'mod+a', 'backspace')
   await app.waitFor('text:|')
-  // 测试在 web 上还不能模拟组字，只跳过这一种；别的错误照样报
-  const composed = await app.compose('id:empty', '转人工').then(() => true, (error: Error) => {
-    if (error.message.startsWith('`compose` runs headless')) return false
-    throw error
-  })
-  if (!composed) return
+  await app.compose('id:empty', '转人工')
   await press(app, 'enter')
   await app.waitFor('text:|转人工')
 })
@@ -130,9 +130,8 @@ test('到了字数上限再打字：光标不动，接着退格也不会误删�
   expect(read(app, 'tiny-value')).toBe('|')
 })
 
-test('Tab 依次经过，跳过禁用的（真窗口；无头不移焦点）', async () => {
+windowTest('Tab 依次经过，跳过禁用的（真窗口；无头不移焦点）', async () => {
   const app = await openFields()
-  if (!(await realPlatform(app))) return
   await app.type('id:before', '1')
   await press(app, 'tab', 'a', 'tab', 'b', 'tab', 'tab', 'c')
   expect(read(app)).toBe('您可以点击 | 联系客服a')

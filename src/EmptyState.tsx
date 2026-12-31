@@ -3,12 +3,12 @@ import type { ImageAsset, JSX } from 'nsh'
 import { passFocus } from './focusMemory'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
-import { ILLUSTRATIONS } from './icons.generated'
+import { illustration as drawArt } from './illustration'
+import type { EmptyArt } from './illustration'
 import { TEXT_SIZE, TOUCH, iconSize } from './textSize'
 import { present, slot } from './slot'
 
-/** 灰阶插画：无数据、搜索或筛选无结果、加载失败、无权限 */
-export type EmptyArt = keyof typeof ILLUSTRATIONS
+export type { EmptyArt } from './illustration'
 
 export type EmptyStateProps = {
   /**
@@ -26,8 +26,13 @@ export type EmptyStateProps = {
    */
   illustration?: JSX.Element
   /**
-   * 桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号；
-   * 触控端不画（仍是图标）。给了 illustration 时不画
+   * `illustration` 是和库内 md 插画一样大（192 × 112）的整页大图时打开：标题字号和间距跟传 `art` 时一样
+   * @default false
+   */
+  illustrationAsArt?: boolean
+  /**
+   * 库内插画，代替图标放在标题上方；不传或 false 不画。md 画 192 × 112、跟主题色的彩色图，给整块只有它的地方；
+   * sm 画 128 × 75 的灰色图，给旁边还有别的内容的地方（表格、右栏、浮层、列表）。给了 illustration 时不画
    */
   art?: EmptyArt
   /** 什么空了（「暂无会话」）；`inline` 只显示它 */
@@ -72,10 +77,10 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
   const illustration = slot(() => props.illustration)
   const action = slot(() => props.action)
   const art = (): EmptyArt | undefined => {
-    if (TOUCH || present(illustration())) return undefined
+    if (present(illustration())) return undefined
     return props.art
   }
-  const page = () => !compact() && art() !== undefined
+  const page = () => !compact() && (art() !== undefined || (!!props.illustrationAsArt && present(illustration())))
   const roomy = () => !compact() && !TOUCH
   return (
     <View
@@ -84,14 +89,14 @@ function EmptyBlock(outer: { state: EmptyStateProps }) {
       classList={{ 'flex-1 px-6 py-10': !compact(), 'px-4 py-6': compact() }}
     >
       <If when={present(illustration())}>
-        <View testID={props.testID ? `${props.testID}-illustration` : undefined} classList={{ 'mb-6': !compact(), 'mb-4': compact() }}>
+        <View testID={props.testID ? `${props.testID}-illustration` : undefined} classList={{ 'mb-5': page(), 'mb-6': !compact() && !page(), 'mb-4': compact() }}>
           {illustration() as JSX.Element}
         </View>
       </If>
       <If when={art()}>
         {(name) => (
           <View testID={props.testID ? `${props.testID}-art` : undefined} classList={{ 'mb-5': !compact(), 'mb-3': compact() }}>
-            <Image src={ILLUSTRATIONS[name()]} accessible={false} style={{ ...ART_SIZE[compact() ? 'sm' : 'md'], tintColor: token('text-tertiary') }} />
+            <Image src={drawArt(name(), compact())} accessible={false} style={ART_SIZE[compact() ? 'sm' : 'md']} />
           </View>
         )}
       </If>

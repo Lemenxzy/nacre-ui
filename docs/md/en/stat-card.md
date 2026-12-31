@@ -18,7 +18,7 @@ import { StatCard, TOUCH } from 'nacre-ui'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+    <View testID="stat-card-usage" class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard title="Chats handled" value="1,284" delta={{ label: '+5.0% vs. yesterday', trend: 'up', tone: 'success' }} />
       <StatCard title="Avg. response time" value="38s" delta={{ label: '+12.0% vs. yesterday', trend: 'up', tone: 'destructive' }} />
     </View>
@@ -171,6 +171,35 @@ export function StatCardStates() {
       <StatCard title="First contact resolution" value={EMPTY_VALUE} muted note="Unavailable under current filters" />
       <StatCard title="Satisfaction" />
       <StatCard icon="headset" title="Online agents" value="42" delta={{ label: '+3 vs. yesterday', trend: 'up' }} />
+    </View>
+  )
+}
+```
+
+### Numbers that do not fit
+
+A number that does not fit goes from 30pt to 20pt and the card keeps its height. When one card in a StatCardGroup has to do this, the whole row does. Only a number that still does not fit is truncated; hover to read it in full. The upper row shows this. If a metric is often this long, abbreviate the value and pass the full number as fullValue: hover shows it and screen readers read it. The lower row shows this.
+
+Phone: A number that does not fit goes from 28pt to 20pt and the card keeps its height. When one card in a StatCardGroup has to do this, the whole row does. This example adds flex-wrap to the group so cards move to separate rows if a title or the smaller number still needs more room. If a metric is often this long, abbreviate the value and pass the full number as fullValue, which screen readers read.
+
+```tsx
+import { View } from 'nsh'
+import { StatCard, StatCardGroup, TOUCH } from 'nacre-ui'
+
+export function StatCardLongValue() {
+  const messages = 'Messages to date'
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <View class="gap-3" classList={{ 'w-96': !TOUCH }}>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-total" title={messages} value="123,456,789" />
+          <StatCard testID="stat-long-chats" title="Chats handled" value="1,284" />
+        </StatCardGroup>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-abbreviated" title={messages} value="123.5M" fullValue="123,456,789" />
+          <StatCard testID="stat-long-count" title="Chats handled" value="1,284" />
+        </StatCardGroup>
+      </View>
     </View>
   )
 }
@@ -340,7 +369,7 @@ export function StatCardAttention() {
 
 ## Accessibility
 
-- The accessible name is “title value”, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.
+- The accessible name is “title value”, with the full number from fullValue when the value is abbreviated, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.
 - Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”).
 
 ## Do / Don’t
@@ -351,6 +380,7 @@ export function StatCardAttention() {
 - Let the metric’s direction decide whether a change is good (tone); use market for price moves
 - Give cards in a row the same structure (all with or all without secondary metrics)
 - Write empty values as EMPTY_VALUE with muted; write zero as usual
+- Abbreviate numbers that often do not fit, and pass the full number as fullValue
 
 **Don’t**
 
@@ -365,7 +395,8 @@ export function StatCardAttention() {
 |---|---|---|---|
 | `variant` | `'tile' \| 'tray'` | `'tile'` | `tile`: title, big number and period-over-period change, with secondary metrics stacked below a divider. `tray`: two sections split by a full-width divider; title, big number, change pill and sparkline on top, secondary metrics below. Put a row of them in StatCardGroup so the dividers and secondary metrics each line up. Desktop only; phones use `tile`. |
 | `title` * | `string` | — | Metric name, on one line. Truncates when it doesn’t fit, and shows in full on hover. |
-| `value` | `string` | — | The formatted value. Omit it while loading; a skeleton of the same height is drawn. |
+| `value` | `string` | — | The formatted value. Omit it while loading; a skeleton of the same height is drawn. When it does not fit it goes from 30pt (28 on phones) to 20pt, and only then is it truncated, with the full number on hover; the card keeps its height. Abbreviate values that are often this long (“12.3M”) and pass the full number as `fullValue`. |
+| `fullValue` | `string` | — | The full number (“12,345,678”) when `value` is abbreviated: shown on hover and read by screen readers. |
 | `help` | `string` | — | Explains how the metric is calculated; puts a question mark after the title. |
 | `delta` | `StatDelta` | — | Change compared with the previous period. |
 | `extra` | `StatExtra[]` | — | Secondary metrics, below the divider. |

@@ -3,6 +3,7 @@
 // 「别处」包括直接用的 nsh/base 输入框、代码里 ref.focus() 的控件、后开的对话框；无关的区域隐藏不算。Esc 归最上面的一层
 import type { App } from 'nsh/test'
 import { expect, open, test } from './app'
+import { windowTest } from './window'
 
 type Params = { scope?: boolean; inDialog?: boolean; inPopover?: boolean; banner?: boolean; takeover?: boolean }
 /** 弹出确认的同一拍里，哪一块隐藏或卸载了 */
@@ -32,7 +33,7 @@ const kinds = {
 } as const
 /** 从保活的页面里问的几种写法：组件，和在事件里直接调用的两个函数 */
 const inPage = { ConfirmPopover: 'popover', confirmNear: 'pageNear', confirmAt: 'pageAt' } as const
-async function waiting(kind: keyof typeof kinds, params: Params = {}, alongside?: Alongside) {
+async function waiting(kind: keyof typeof kinds, params: Params = {}, alongside?: Alongside, how: '鼠标' | '键盘' = '鼠标') {
   const app = await fixture(params)
   const [trigger, id, call] = kinds[kind]
   await app.waitFor(`id:${trigger}`)
@@ -46,7 +47,12 @@ async function waiting(kind: keyof typeof kinds, params: Params = {}, alongside?
   await app.press(`id:${trigger}`)
   await app.waitFor(`id:${id}-confirm`)
   await app.wait(200)
-  await app.press(`id:${id}-confirm`)
+  if (how === '鼠标') await app.press(`id:${id}-confirm`)
+  else {
+    // 打开后焦点在取消上，Tab 一下到确认
+    await app.keyboard.press('tab')
+    await app.keyboard.press('enter')
+  }
   await calls(app, call)
   return { app, id, call }
 }
@@ -66,8 +72,9 @@ for (const [succeeds, name] of outcomes) {
   for (const scope of [true, false]) {
     const place = scope ? '' : '（窗口的根没有 OverlayScope）'
     test(`等接口时去原生输入框里打字，接口${name}：不打断输入，按回车也不会再提交${place}`, async () => {
-      for (const kind of ['popover', 'near'] as const) {
-        const { app, id, call } = await waiting(kind, { scope })
+      // 用键盘确认的，焦点在确认钮上：留在那里的话，在输入框里按的回车会再提交一次
+      for (const [kind, how] of [['popover', '鼠标'], ['popover', '键盘'], ['near', '鼠标'], ['near', '键盘']] as const) {
+        const { app, id, call } = await waiting(kind, { scope }, undefined, how)
         await app.type('id:raw', 'a')
         await answer(app, succeeds, id)
         await app.keyboard.press('b')
@@ -126,12 +133,29 @@ for (const [name, kind] of Object.entries(inPage)) {
       expect(app.shows(`id:${id}-confirm`)).toBe(!succeeds)
       await app.host.send('back', {})
       if (!succeeds) {
+        // 原因那行字切走时也在，等它等于没等。气泡在页面回来的那一刻才重新贴着按钮摆，之前点会落在空处
+        await app.waitFor(`id:${kinds[kind][0]}`)
         await app.waitFor('text:没有权限')
         await app.press(`id:${id}-confirm`)
         await calls(app, `${call}, ${call}`)
       }
       app.dispose()
     }
+  })
+
+  test(`${name}：失败后按 Tab 走到取消上，这时切走页面，在新页面按回车不会收掉气泡，失败的原因还在`, async () => {
+    const { app, id, call } = await waiting(kind)
+    await answer(app, false, id)
+    await app.keyboard.press('shift+tab')
+    await app.host.send('hide', { which: 'page' })
+    await app.waitFor('text:另一页')
+    await app.wait(100)
+    await app.keyboard.press('enter')
+    await app.wait(300)
+    await app.host.send('back', {})
+    await app.waitFor('text:没有权限')
+    expect(line(app, 'calls')).toBe(call)
+    app.dispose()
   })
 
   test(`${name}：失败后焦点在确认钮上，这时切走页面，在新页面按回车不会再提交`, async () => {
@@ -262,6 +286,38 @@ for (const kind of ['popover', 'near'] as const) {
       await gone(app, id)
       app.dispose()
     }
+  })
+}
+
+// 无头里 `focus()` 不会滚页面，只有真窗口会
+for (const scope of [true, false]) {
+  windowTest(`按钮直接放在滚动的一长列里：点了确认、失败、重试、成功，页面都不滚走${scope ? '' : '（窗口的根没有 OverlayScope）'}`, async () => {
+    const app = await open('./fixtures/confirm-long-page.tsx', { platform: 'macos', width: 480, height: 480, host: { params: { scope } } })
+    await app.waitFor('id:delete')
+    await app.host.send('scroll', 460)
+    await app.wait(200)
+    await app.press('id:delete')
+    await app.waitFor('id:pop-confirm')
+    await app.wait(200)
+    const at = app.layout('id:delete')!.y
+    // 上面那一大块的开头已经滚出画面
+    expect(at).toBeLessThan(400)
+    const now = async () => {
+      await app.wait(200)
+      return Math.round(app.layout('id:delete')!.y - at)
+    }
+    await app.press('id:pop-confirm')
+    const moved = { 等接口: await now(), 失败: 0, 重试: 0, 成功: 0 }
+    await app.host.send('reply', { reason: '没有权限' })
+    await app.waitFor('text:没有权限')
+    moved.失败 = await now()
+    await app.press('id:pop-confirm')
+    moved.重试 = await now()
+    await app.host.send('reply', {})
+    await gone(app, 'pop')
+    moved.成功 = await now()
+    expect(moved).toEqual({ 等接口: 0, 失败: 0, 重试: 0, 成功: 0 })
+    expect(line(app, 'calls')).toBe('2')
   })
 }
 

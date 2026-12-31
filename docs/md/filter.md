@@ -15,8 +15,8 @@ import { FilterBar, FilterChip, KeywordSearch, MultiEditor, TreeEditor, RangeEdi
 用 variant="collapsed" 和 inset 放在结果上方。工具行放关键词框、「筛选」和视图控件（controls：排序等）；生效的条件在第二行成胶囊，以「且」相连，点胶囊就地改值，点 × 移除。「筛选」和「+ 添加」打开同一个选择器，可以查看当前条件、选择字段并编辑值（ADR 0036）。传入 onClear 时，「清空筛选」紧跟「+ 添加」，空间不足时两者一起换行。文本字段由 keywordField 和 onKeywordField 接到左侧关键词框，回车提交。卡片或抽屉里可省略 inset。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { FilterBar, TOUCH } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
@@ -27,28 +27,74 @@ const issueTypes = () => [
   { value: 'security', label: '账户安全' },
 ]
 
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
+  return (
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
+
+const ticketFields = (): FilterField[] => [
+  { key: 'ticket', label: '工单号', type: 'text' },
+  { key: 'account', label: '账户号', type: 'int' },
+  {
+    key: 'status',
+    label: '状态',
+    type: 'select',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+    ],
+  },
+  { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+  { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+]
+
+const TICKETS = [
+  { ticket: 'T1042', account: '80012231', status: 'open', issue: 'deposit', createdOn: '2026-12-28' },
+  { ticket: 'T1041', account: '80010457', status: 'open', issue: 'withdraw', createdOn: '2026-12-27' },
+  { ticket: 'T1039', account: '80012231', status: 'closed', issue: 'open', createdOn: '2026-12-24' },
+  { ticket: 'T1036', account: '80023908', status: 'open', issue: 'trade', createdOn: '2026-12-22' },
+  { ticket: 'T1035', account: '80010457', status: 'closed', issue: 'deposit', createdOn: '2026-12-19' },
+  { ticket: 'T1031', account: '80031176', status: 'closed', issue: 'security', createdOn: '2026-12-15' },
+]
+
+const TICKET_WIDTHS = { ticket: 88, account: 104, status: 96, issue: 120, createdOn: 112 }
+
 export function FilterBarCollapsed() {
-  const fields: FilterField[] = [
-    { key: 'ticket', label: '工单号', type: 'text' },
-    { key: 'account', label: '账户号', type: 'int' },
-    {
-      key: 'status',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
+  const fields = ticketFields()
   const values = signal<FilterValues>({ status: 'open' })
   const keyword = signal('ticket')
   return (
-    <View testID="filter-collapsed" class={TOUCH ? 'w-full' : 'rounded-xl border border-border'}>
+    <View testID="filter-collapsed" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
       <FilterBar variant="collapsed" inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
         keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+      <FilteredRows testID="filter-collapsed-rows" fields={fields} values={values()} rows={TICKETS} widths={TICKET_WIDTHS} onClear={() => values.set({})} />
     </View>
   )
 }
@@ -58,11 +104,11 @@ export function FilterBarCollapsed() {
 
 ### 平铺字段
 
-默认的 inline 外观把文本和整数字段并入关键词框，其他字段各显示一枚芯片。fields 定义字段，values 保存字段 key 到字符串的映射。
+默认的 inline 外观把文本和整数字段并入关键词框，其他字段各显示一枚芯片。手机上刷新、清空和导出留在首行右侧。选项芯片放不下时显示名称和选中数，例如「问题类型 2」，点开能看全部选项。日期保留起止两天。「更多」旁边也会给工具留出点按空间。fields 定义字段，values 保存字段 key 到字符串的映射。
 
 ```tsx
-import { Text, View, signal } from 'nsh'
-import { FilterBar, TEXT_SIZE, TOUCH } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
 
 const issueTypes = () => [
@@ -73,37 +119,74 @@ const issueTypes = () => [
   { value: 'security', label: '账户安全' },
 ]
 
-export function FilterBarUsage() {
-  const fields: FilterField[] = [
-    { key: 'customer', label: '客户', type: 'text' },
-    { key: 'ticketNo', label: '工单号', type: 'text' },
-    {
-      key: 'state',
-      label: '状态',
-      type: 'select',
-      options: [
-        { value: 'open', label: '处理中' },
-        { value: 'closed', label: '已完结' },
-      ],
-    },
-    { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
-    { key: 'createdOn', label: '创建日期', type: 'dateRange' },
-  ]
-  const values = signal<FilterValues>({})
-  const keywordField = signal('customer')
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
   return (
-    <View class="gap-2">
-      <View class="rounded-xl border border-border">
-        <FilterBar
-          fields={fields}
-          values={values()}
-          onChange={(next) => values.set(next)}
-          keywordField={keywordField()}
-          onKeywordField={(key) => keywordField.set(key)}
-          onClear={() => values.set({})}
-        />
-      </View>
-      <Text class={`${TOUCH ? 'px-4' : ''} ${TEXT_SIZE.small} text-muted-foreground tabular-nums`}>{`已生效 ${Object.keys(values()).length} 个条件`}</Text>
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
+
+const ticketFields = (): FilterField[] => [
+  { key: 'ticket', label: '工单号', type: 'text' },
+  { key: 'account', label: '账户号', type: 'int' },
+  {
+    key: 'status',
+    label: '状态',
+    type: 'select',
+    options: [
+      { value: 'open', label: '处理中' },
+      { value: 'closed', label: '已完结' },
+    ],
+  },
+  { key: 'issue', label: '问题类型', type: 'multi', options: issueTypes() },
+  { key: 'createdOn', label: '创建日期', type: 'dateRange' },
+]
+
+const TICKETS = [
+  { ticket: 'T1042', account: '80012231', status: 'open', issue: 'deposit', createdOn: '2026-12-28' },
+  { ticket: 'T1041', account: '80010457', status: 'open', issue: 'withdraw', createdOn: '2026-12-27' },
+  { ticket: 'T1039', account: '80012231', status: 'closed', issue: 'open', createdOn: '2026-12-24' },
+  { ticket: 'T1036', account: '80023908', status: 'open', issue: 'trade', createdOn: '2026-12-22' },
+  { ticket: 'T1035', account: '80010457', status: 'closed', issue: 'deposit', createdOn: '2026-12-19' },
+  { ticket: 'T1031', account: '80031176', status: 'closed', issue: 'security', createdOn: '2026-12-15' },
+]
+
+const TICKET_WIDTHS = { ticket: 88, account: 104, status: 96, issue: 120, createdOn: 112 }
+
+export function FilterBarUsage() {
+  const fields = ticketFields()
+  const values = signal<FilterValues>({})
+  const keyword = signal('ticket')
+  return (
+    <View testID="filter-inline" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
+      <FilterBar inset fields={fields} values={values()} onChange={(next) => values.set(next)} onClear={() => values.set({})}
+        keywordField={keyword()} onKeywordField={(key) => keyword.set(key)} />
+      <FilteredRows testID="filter-inline-rows" fields={fields} values={values()} rows={TICKETS} widths={TICKET_WIDTHS} onClear={() => values.set({})} />
     </View>
   )
 }
@@ -297,9 +380,9 @@ const teams = () => [
 
 function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
   return (
-    <View class="gap-2">
+    <View class="max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
-      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+      <View class="self-start max-w-full rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
     </View>
   )
 }
@@ -379,7 +462,7 @@ export function FilterEditors() {
 
 ### 日历
 
-只要日历、不要快捷区间和「应用」时用 SkinnedCalendar：选一天，或给 range 选一段。今天描边，选中的是实色，中间的日子铺淡底，邻月的字浅一档；maxDate 之后的不能选。点标题里的月份、年份，换成一张月份表、年份表，整块大小不变。
+只要日历、不要快捷区间和「应用」时用 SkinnedCalendar：选一天，或给 range 选一段。今天描边，选中的是实色，中间的日子铺淡底，邻月的字浅一档；maxDate 之后的不能选。点标题里的月份、年份，换成一张月份表、年份表，整块大小不变。翻到下月，日期行从右边滑入，上月从左边滑入。标题、箭头和星期行不动。
 
 ```tsx
 import { Text, View, signal } from 'nsh'
@@ -388,9 +471,9 @@ import { SkinnedCalendar, TEXT_SIZE } from 'nacre-ui'
 
 function Panel(props: { title: string; inset?: boolean; children: JSX.Element }) {
   return (
-    <View class="gap-2">
+    <View class="max-w-full gap-2">
       <Text class={`${TEXT_SIZE.small} text-muted-foreground`}>{props.title}</Text>
-      <View class="self-start rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
+      <View class="self-start max-w-full rounded-lg border border-border bg-popover" classList={{ 'p-3': props.inset === true }}>{props.children}</View>
     </View>
   )
 }
@@ -443,9 +526,41 @@ export function KeywordSearchUsage() {
 芯片默认一行，放不下的收进「更多 N」，点开展开、再点收起；有值的芯片一定留在可见行，pinned 的优先留下。memoryKey 让展开态在本次运行内按页记住。
 
 ```tsx
-import { View, signal } from 'nsh'
-import { FilterBar } from 'nacre-ui'
+import { View, computed, signal } from 'nsh'
+import { Button, EmptyState, FilterBar, QueryTable, TouchGroup, TouchRow, TOUCH, joinText } from 'nacre-ui'
 import type { FilterField, FilterValues } from 'nacre-ui'
+
+const fits = (type: FilterField['type'], want: string, have: string) => {
+  if (type === 'text' || type === 'int') return have.toLowerCase().includes(want.trim().toLowerCase())
+  if (type === 'multi') return want.split(',').some((value) => have.split(',').includes(value))
+  if (type === 'select') return have === want
+  const [from = '', to = ''] = want.split(',')
+  if (type === 'intRange') return (!from || Number(have) >= Number(from)) && (!to || Number(have) <= Number(to))
+  return (!from || have >= from) && (!to || have <= to)
+}
+
+function FilteredRows(props: { testID: string; fields: FilterField[]; values: FilterValues; rows: Record<string, string>[]; widths: Record<string, number>; onClear: () => void }) {
+  const shown = Object.keys(props.widths).map((key) => props.fields.find((field) => field.key === key)!)
+  const found = computed(() => props.rows
+    .filter((row) => props.fields.every(({ key, type }) => !props.values[key] || fits(type, props.values[key]!, row[key] ?? '')))
+    .map((row): Record<string, string> & { id: string } => ({ id: row[shown[0]!.key]!, ...Object.fromEntries(shown.map(({ key, options }) => [key, options?.find((option) => option.value === row[key])?.label ?? row[key]!])) })))
+  const text = (row: Record<string, string>, at: number) => row[shown[at]!.key]!
+  return (
+    <If when={TOUCH} else={
+      <QueryTable testID={props.testID} sizing="content" keyboard={false} rows={found()} onClearFilters={Object.values(props.values).some(Boolean) ? props.onClear : undefined}
+        columns={shown.map(({ key, label }) => ({ key, title: label, width: props.widths[key]! }))} />
+    }>
+      <If when={found().length > 0} else={
+        <EmptyState size="sm" title="没有符合条件的记录"
+          action={<Button size="sm" onPress={props.onClear}>清空筛选</Button>} />
+      }>
+        <TouchGroup testID={props.testID} variant="plain">
+          <Each of={found()} key={(row) => row.id}>{(row) => <TouchRow label={row().id} description={joinText([text(row(), 2), text(row(), 3)])} detail={text(row(), shown.length - 1)} />}</Each>
+        </TouchGroup>
+      </If>
+    </If>
+  )
+}
 
 export function FilterBarOverflow() {
   const option = (value: string, label = value) => ({ value, label })
@@ -489,9 +604,16 @@ export function FilterBarOverflow() {
   ]
   const values = signal<FilterValues>({})
   const keywordField = signal('sessionId')
+  const chats = [
+    { sessionId: 'C2042', agentName: '林嘉怡', source: 'App', priority: '高', region: '香港', language: '中文', satisfaction: '满意', tagName: '入金', duration: '12', closedAt: '2026-12-28 10:32' },
+    { sessionId: 'C2040', agentName: '陈智源', source: '网页', priority: '中', region: '新加坡', language: 'English', satisfaction: '一般', tagName: '开户', duration: '8', closedAt: '2026-12-28 09:15' },
+    { sessionId: 'C2037', agentName: '林嘉怡', source: 'WhatsApp', priority: '低', region: '香港', language: '中文', satisfaction: '满意', tagName: '开户', duration: '21', closedAt: '2026-12-27 18:04' },
+    { sessionId: 'C2035', agentName: '陈智源', source: 'App', priority: '高', region: '美国', language: 'English', satisfaction: '不满意', tagName: '投诉', duration: '34', closedAt: '2026-12-27 14:50' },
+  ]
   return (
-    <View class="rounded-xl border border-border">
+    <View testID="filter-overflow" class={TOUCH ? 'w-full gap-3' : 'rounded-xl border border-border overflow-hidden'}>
       <FilterBar
+        inset
         fields={fields}
         values={values()}
         onChange={(next) => values.set(next)}
@@ -500,6 +622,8 @@ export function FilterBarOverflow() {
         memoryKey="docs-filter-overflow"
         onClear={() => values.set({})}
       />
+      <FilteredRows testID="filter-overflow-rows" fields={fields} values={values()} rows={chats} onClear={() => values.set({})}
+        widths={{ sessionId: 100, agentName: 116, source: 96, priority: 88, satisfaction: 108, closedAt: 140 }} />
     </View>
   )
 }
@@ -537,7 +661,7 @@ export function FilterBarStates() {
     const keyword = signal('ticket')
     const loading = signal(false)
     return (
-      <View testID={`filter-states-${variant}${full ? '' : '-narrow'}`} class="rounded-xl border border-border" style={full ? undefined : { width: 360 }}>
+      <View testID={`filter-states-${variant}${full ? '' : '-narrow'}`} class={full ? 'rounded-xl border border-border' : 'w-90 max-w-full rounded-xl border border-border'}>
         <FilterBar variant={variant} inset fields={fields()} values={values()} onChange={values.set} keywordField={keyword()} onKeywordField={keyword.set}
           loading={loading()} onRefresh={() => { loading.set(true); setTimeout(() => loading.set(false), 1500) }} onClear={() => values.set({ createdOn: initial.createdOn, market: initial.market })}
           trailing={full ? <IconButton icon="download" label="导出" /> : undefined} />

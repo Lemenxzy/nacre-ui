@@ -1,12 +1,12 @@
-import { Text, View, batch, cleanup, computed, createAnimatedValue, effect, reduceMotion, signal, untracked } from 'nsh'
-import type { GestureResponderEvent, JSX, ScrollEvent, ViewRef } from 'nsh'
+import { View, batch, cleanup, computed, createAnimatedValue, effect, reduceMotion, signal, untracked } from 'nsh'
+import type { AnimatedValue, GestureResponderEvent, JSX, ScrollEvent, ViewRef } from 'nsh'
 import { WindowFocusContext, useActive, useWindowKeymap } from './Activity'
 import { textTooltip } from './HelpTip'
 import { Icon } from './Icon'
-import { SPRING } from './motion'
+import { SPRING, springTo } from './motion'
 import { TRANSITION } from './motionTokens'
-import { FLOAT_CLASS, floatStyle } from './surface'
-import { TEXT_SIZE, TOUCH } from './textSize'
+import { RowReorderContext } from './rowState'
+import { TOUCH } from './textSize'
 import { joinText } from '../text'
 
 export type RowReorderOptions = {
@@ -18,14 +18,14 @@ export type RowReorderOptions = {
   reason?: () => string | undefined
   /** 抓手的提示：「拖动调整顺序」。读屏名在后面接上 `preview` 给的行名 */
   label: () => string
-  /** 行名：写在跟手小卡上，也接在抓手的读屏名后面，每行的抓手听得出是哪一行 */
+  /** 行名：接在抓手的读屏名后面，每行的抓手听得出是哪一行 */
   preview: (index: number) => string
   /**
-   * 抓手的图标（占宽 8）离行左缘或右缘多远。默认贴左缘；左缘有别的抓取区，或行首有序号时，挪到内容的空当里。
-   * 能按住的范围是 24 × 24，图标两边各多出 8，不越过行边；这一块盖在行上，按它不会打开这一行，和旁边的按钮至少隔 8
+   * 抓手离行左缘多远，默认 8，和没有抓手时的内容左缘对齐。能按住的范围是 24 × 24，从这里往右；图标贴着它的左缘，行的内容从图标右边 8 开始。
+   * 行的左边有别的抓取区（分栏把手）时，用它让开
    */
-  handle?: { left: number } | { right: number }
-  /** 松手落在新位置才调用；`to` 是移走这一行之后的下标 */
+  handle?: { left: number }
+  /** 松手落在新位置，行滑到那里以后调用一次；`to` 是移走这一行之后的下标。换位要在这次调用里当场生效，晚一拍行会先跳回原位 */
   onMove: (from: number, to: number) => void
   /** 开始拖动：一般用来选中这一行，落下后看得出它在哪 */
   onStart?: (index: number) => void
@@ -38,18 +38,24 @@ type Rect = { index: number; top: number; bottom: number; left: number; right: n
 type Box = { x: number; y: number; width: number; height: number }
 /** 量到的一份位置：外框、画出来的各行，量完时列表报的是滚到哪 */
 type Shot = { box: Box; rects: Rect[]; offset: number }
+/** 让位：第 `from` 行拖到第 `slot` 行前面，中间的行各挪 `pitch`。`still` 是列表已经换好位，直接归零 */
+type Gap = { from: number; slot: number | null; pitch: number; still?: boolean }
 type Scroller = { scrollTo: (options: { y?: number; animated?: boolean }) => void }
 
 export type RowReorder = {
-  /** 正在拖的行 */
+  /** 正按着拖的行 */
   dragging: () => number | null
-  /** 这一行正被拖着：原位置的内容变淡 */
+  /** 这一行正浮着：拖着，或松手后还没滑到位 */
   lifted: (index: number) => boolean
+  /** 自己画行间分隔线的列表用：这一行上面现在要不要线。浮着的行、让位后排到最前面的行不要 */
+  divided: (index: number) => boolean
   /** 挂到滚动容器的 scrollRef 上，拖到上下边缘时由它滚动；SectionList 自己挂 */
   scrollRef: (node: Scroller) => void
   /** 挂到同一个滚动容器的 onScroll 上：滚到哪、滚到底没有、滚动后每一行在哪，都靠它报。不挂就不会自动滚动；SectionList 自己挂 */
   onScroll: (e: ScrollEvent) => void
-  /** 给 ReorderArea、ReorderHandle 用 */
+  /** 挂到同一个滚动容器的 scrollValue 上：列表滚动时，浮着的行停在指针下面不抖；SectionList 自己挂 */
+  scrollValue: AnimatedValue
+  /** 给 ReorderArea、ReorderRow、ReorderHandle 用 */
   parts: ReturnType<typeof createParts>
 }
 
@@ -59,12 +65,15 @@ const EDGE = 48
 const MAX_STEP = 14
 /** 拖着的时候，指针出了列表上下边这么远还接着自动滚动。只管滚动：出了列表就没有落点，松手不换位 */
 const SCROLL_REACH = 32
-const CARD_HEIGHT = 32
-/** 抓手图标占的宽，不超过行里最小的左内缩 */
+/** 抓手图标占的宽 */
 const GRIP = 8
+/** 图标到行内容 */
+const GRIP_GAP = 8
 /** 能按住的范围，边长（组件标准 2.2） */
 const HIT = 24
+const DEFAULT_LEFT = 8
 
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 const near = (a: number, b: number) => Math.abs(a - b) < 1
 /** 两次之间滚了多少。外框动了、行之间的距离变了是 null；没有一行两次都画着是 NaN */
 function scrolledBy(before: Shot, after: Shot) {
@@ -103,37 +112,79 @@ function createParts(options: RowReorderOptions) {
   const slot = signal<number | null>(null)
   /** 正按着第几行的抓手，拖没拖动都算 */
   const held = signal<number | null>(null)
-  const line = signal<{ y: number; left: number; width: number } | null>(null)
-  const card = signal<{ text: string; left: number; settling: boolean } | null>(null)
-  const cardY = createAnimatedValue(0)
-  const identity = computed(() => options.ids().join('\n'))
+  const ids = computed(() => options.ids())
+  const identity = computed(() => ids().join('\n'))
+  /** 浮着的行，从拖起来到滑到位。记 id：滑回去的途中列表可能变了 */
+  const floating = signal<string | null>(null)
+  const gap = signal<Gap | null>(null)
+  const floatingIndex = computed(() => {
+    const at = floating() === null ? -1 : ids().indexOf(floating()!)
+    return at < 0 ? null : at
+  })
+  /** 浮着的行在列表没滚动时的位置 */
+  let rest: number | null = null
+  /** 按下那一点离行顶多远 */
+  let grab: number | null = null
+  /** 浮着的行多高，让位和落点都按它算 */
+  let tall = 0
+  /** 松手以后行正滑向哪：`to` 是滑到就换过去的位置，null 是滑回原位 */
+  let landing: { from: number; to: number | null; ids: string } | null = null
+  const scrollValue = createAnimatedValue(0)
+  const carried = createAnimatedValue(0)
+  /** 滚动量在原生那边同一帧抵消，自动滚动时行不抖 */
+  const offset = carried.add(scrollValue)
 
-  const cardTop = () => Math.max(0, Math.min(shot.box.height - CARD_HEIGHT, point.y - shot.box.y - CARD_HEIGHT / 2))
   const inside = (reach = 0) => {
     const { box } = shot
     return point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y - reach && point.y <= box.y + box.height + reach
   }
 
-  /** 指针现在落在第几行前面，null 是不换位置 */
+  /** 浮着的行现在的顶边：跟着指针，不出列表的头尾 */
+  const floatTop = () => {
+    const { box, rects } = shot
+    const top = clamp(point.y, box.y, box.y + box.height) - (grab ?? 0)
+    return clamp(top, rects[0]!.top, rects[rects.length - 1]!.bottom - tall)
+  }
+  /**
+   * 浮着的行现在落在第几行前面，null 是不换位置。它的前沿越过一行的中线就算过了那一行：往上看顶边，往下看底边。
+   * 不按指针算：抓手在行顶，往下拖高的行时指针还没到，下一行已经整个盖住了
+   */
   const target = () => {
     const from = untracked(drag)
     const { rects } = shot
     if (from === null || rects.length === 0 || !inside()) return null
-    const at = rects.find((rect) => point.y < (rect.top + rect.bottom) / 2)?.index ?? rects[rects.length - 1]!.index + 1
-    return at === from || at === from + 1 ? null : at
+    const top = floatTop()
+    const middle = (rect: Rect) => (rect.top + rect.bottom) / 2
+    const above = rects.find((rect) => rect.index < from && top < middle(rect))
+    const below = rects.findLast((rect) => rect.index > from && top + tall > middle(rect))
+    return above ? above.index : below ? below.index + 1 : null
+  }
+  const rectOf = (index: number) => shot.rects.find((rect) => rect.index === index)
+  /** 拖走这一行，后面的行要补多少：行高加行距 */
+  const pitchOf = (from: number) => {
+    const [own, next, previous] = [rectOf(from), rectOf(from + 1), rectOf(from - 1)]
+    if (!own) return untracked(gap)?.pitch ?? 0
+    return next ? next.top - own.top : own.bottom - (previous?.bottom ?? own.top)
+  }
+  const carry = () => {
+    if (rest !== null && rectOf(untracked(drag)!)) carried.set(floatTop() - rest)
   }
   const locate = () => {
-    if (untracked(drag) === null) return
-    const at = target()
-    const { box, rects } = shot
-    const last = rects[rects.length - 1]
-    const y = Math.round((rects.find((rect) => rect.index === at)?.top ?? last?.bottom ?? 0) - box.y)
-    const next = at === null || !last ? null : { y, left: last.left - box.x + GRIP, width: last.right - last.left - GRIP - 8 }
-    const previous = untracked(line)
+    const from = untracked(drag)
+    if (from === null) return
+    carry()
+    const next = { from, slot: target(), pitch: pitchOf(from) }
+    const previous = untracked(gap)
     batch(() => {
-      slot.set(at)
-      if (!next || previous?.y !== next.y || previous.left !== next.left || previous.width !== next.width) line.set(next)
+      slot.set(next.slot)
+      if (previous?.from !== from || previous.slot !== next.slot || !near(previous.pitch, next.pitch)) gap.set(next)
     })
+  }
+  /** 第几行因为让位要挪多少 */
+  const shiftOf = (index: number, now: Gap | null) => {
+    if (!now || now.slot === null) return 0
+    if (index > now.from && index < now.slot) return -now.pitch
+    return index < now.from && index >= now.slot ? now.pitch : 0
   }
 
   /** 量外框和画出来的行。量的途中又有变化就量完再补一次 */
@@ -146,7 +197,9 @@ function createParts(options: RowReorderOptions) {
     const seen = changes
     const dropped = drop !== null
     const mounted = [...rows]
-    const [outer, ...found] = await Promise.all([area, ...mounted.map((row) => row.node)].map((node) => node?.measure().catch(() => null) ?? null))
+    // 前后各读一次滚动量：一样，这一份位置才对得上它
+    const scroll = () => (dropped ? null : scrollValue.getValue().catch(() => null))
+    const [before, [outer, ...found], after] = await Promise.all([scroll(), Promise.all([area, ...mounted.map((row) => row.node)].map((node) => node?.measure().catch(() => null) ?? null)), scroll()])
     measuring = false
     const again = stale
     stale = false
@@ -159,6 +212,12 @@ function createParts(options: RowReorderOptions) {
       offset: scrolled.y,
     }
     counted = seen
+    const own = rectOf(press.from)
+    if (own) {
+      grab ??= press.startY - own.top
+      tall = own.bottom - own.top
+      if (rest === null || (before !== null && before === after)) rest = own.top + (before ?? scrolled.y)
+    }
     if (drop) return settle(drop, dropped, !!outer && found.every((at, i) => at || !rows.has(mounted[i]!)))
     locate()
     if (again) void measure()
@@ -212,51 +271,60 @@ function createParts(options: RowReorderOptions) {
   /** 还是按下时的那一份，也还能排 */
   const same = (now: Press) => untracked(identity) === now.ids && untracked(options.enabled)
 
+  const active = useActive()
+
+  /** 行滑到位了：这时才换位。让位的位移和列表的新顺序同一批生效，行看着没动 */
+  const complete = () => {
+    const now = landing
+    if (!now) return
+    landing = null
+    const moved = now.to !== null && untracked(identity) === now.ids && untracked(options.enabled)
+    batch(() => {
+      floating.set(null)
+      gap.set(moved ? { from: now.from, slot: null, pitch: 0, still: true } : null)
+      if (moved) options.onMove(now.from, now.to!)
+    })
+  }
   const finish = (commit: boolean) => {
     const from = untracked(drag)
-    const target = untracked(slot)
-    const landing = untracked(line)
-    const valid = commit && press !== null && same(press)
+    const at = untracked(slot)
+    const moved = commit && press !== null && at !== null && same(press)
+    const pressed = press?.ids ?? ''
     press = null
     drop = null
     held.set(null)
     if (frame) cancelAnimationFrame(frame)
     frame = 0
     if (from === null) return
-    const move = valid && target !== null
-    const origin = shot.rects.find((rect) => rect.index === from)
-    const rest = move ? landing?.y : origin && origin.top - shot.box.y
+    const own = rectOf(from)
+    const end = !moved ? own?.top : at > from ? own && rectOf(at - 1) && rectOf(at - 1)!.bottom - (own.bottom - own.top) : rectOf(at)?.top
+    const now = { from, to: !moved ? null : at > from ? at - 1 : at, ids: pressed }
+    landing = now
     batch(() => {
       drag.set(null)
       slot.set(null)
-      line.set(null)
-      const shown = untracked(card)
-      if (!shown || rest === undefined || untracked(reduceMotion)) card.set(null)
-      else {
-        const settling = { ...shown, settling: true }
-        card.set(settling)
-        const done = () => {
-          if (untracked(card) === settling) card.set(null)
-        }
-        cardY.spring(rest, SPRING.crispFast).then(done, done)
-      }
-      if (move) options.onMove(from, target > from ? target - 1 : target)
+      if (!moved) gap.set(null)
     })
+    if (end === undefined || rest === null || untracked(reduceMotion) || !untracked(active)) return complete()
+    const done = () => {
+      if (landing === now) complete()
+    }
+    carried.spring(end - rest, SPRING.crispFast).then(done, done)
   }
 
   const begin = () => {
     if (!press) return
     if (!same(press)) return finish(false)
     const { from } = press
-    const at = shot.rects.find((rect) => rect.index === from)
     batch(() => {
       drag.set(from)
-      card.set({ text: untracked(() => options.preview(from)), left: (at?.left ?? shot.box.x) - shot.box.x + GRIP, settling: false })
+      // 先把位置放好再浮起来，第一帧不跳
+      carry()
+      floating.set(untracked(ids)[from] ?? null)
       options.onStart?.(from)
     })
   }
 
-  const active = useActive()
   const focused = WindowFocusContext()
   // 从按下起就看着，不等拖起来：按住不动时换了记录，再拖走的就是另一条
   effect(() => {
@@ -267,6 +335,10 @@ function createParts(options: RowReorderOptions) {
     const left = !shown && (press.front || drag() !== null)
     if (identity() !== press.ids || !options.enabled() || left) untracked(() => finish(false))
   })
+  // 松手后页面切走，滑动停了等不到结束：当场换位
+  effect(() => {
+    if (floating() !== null && !active()) untracked(complete)
+  })
   const keys = useWindowKeymap()
   effect(() => {
     if (drag() === null) return
@@ -274,16 +346,20 @@ function createParts(options: RowReorderOptions) {
   })
   cleanup(() => {
     press = null
+    landing = null
     if (frame) cancelAnimationFrame(frame)
   })
 
   return {
     options,
+    ids,
     drag,
     held,
-    line,
-    card,
-    cardY,
+    floatingIndex,
+    gap,
+    shiftOf,
+    offset,
+    scrollValue,
     setArea: (node: ViewRef) => (area = node),
     setScroller: (node: Scroller) => (scroller = node),
     scrolled: (e: ScrollEvent) => {
@@ -302,12 +378,16 @@ function createParts(options: RowReorderOptions) {
     claim: () => {
       const row = armed
       armed = null
-      if (!row || !untracked(options.enabled)) return false
-      // 上一次松手还没量完就又按下：上一次作废
+      if (!row) return false
+      // 上一次松手还没量完就又按下：上一次作废。已经在滑的当场到位
       if (press) finish(false)
+      complete()
+      if (!untracked(options.enabled)) return false
       const from = untracked(row.index)
       press = { from, ids: untracked(identity), startY: 0, front: false }
       scrollingTo = NaN
+      rest = null
+      grab = null
       held.set(from)
       return true
     },
@@ -326,7 +406,6 @@ function createParts(options: RowReorderOptions) {
         begin()
         if (!press) return
       }
-      cardY.set(cardTop())
       locate()
       if (!frame && speed() !== 0) frame = requestAnimationFrame(autoScroll)
       // 整个列表被推走时大小没变，没有事件报，跟着指针量
@@ -348,19 +427,20 @@ function createParts(options: RowReorderOptions) {
 }
 
 /**
- * 组件体里调用：行的先后有意义的列表，用抓手拖动换位置。只管拖动和落点，换位、保存、失败还原由调用方在 onMove 里做。
- * 列表外面包 ReorderArea，每行给 ListRow 的 handle 放 ReorderHandle；SectionList 直接收 reorder
+ * 组件体里调用：行的先后有意义的列表，用抓手拖动换位置。整行跟着指针走，别的行让出落点。只管拖动和落点，换位、保存、失败还原由调用方在 onMove 里做。
+ * 列表外面包 ReorderArea，每行包 ReorderRow，再给 ListRow 的 handle 放 ReorderHandle；SectionList 直接收 reorder
  */
 export function createRowReorder(options: RowReorderOptions): RowReorder {
   const parts = createParts(options)
-  const dragging = () => parts.drag()
-  return { dragging, lifted: (index) => dragging() === index, scrollRef: parts.setScroller, onScroll: parts.scrolled, parts }
+  const lifted = (index: number) => parts.floatingIndex() === index
+  const divided = (index: number) => !lifted(index) && index + Math.sign(parts.shiftOf(index, parts.gap())) > 0
+  return { dragging: () => parts.drag(), lifted, divided, scrollRef: parts.setScroller, onScroll: parts.scrolled, scrollValue: parts.scrollValue, parts }
 }
 
 export type ReorderAreaProps = {
   /** createRowReorder 返回的那一份，和里面的抓手用同一个 */
   reorder: RowReorder
-  /** 跟手小卡是 `${testID}-card`，落点线是 `${testID}-line` */
+  /** 测试用的标识，挂在外层 */
   testID?: string
   /** 外层的布局类，如 `flex-1 min-h-0` */
   class?: string
@@ -368,10 +448,9 @@ export type ReorderAreaProps = {
   children?: JSX.Element
 }
 
-/** 包在滚动容器外面：接住拖动的指针，画跟手小卡和落点线 */
+/** 包在滚动容器外面：接住拖动的指针 */
 export function ReorderArea(props: ReorderAreaProps) {
   const { parts } = props.reorder
-  const id = (part: string) => `${props.testID ?? 'reorder'}-${part}`
   return (
     <View
       testID={props.testID}
@@ -392,26 +471,45 @@ export function ReorderArea(props: ReorderAreaProps) {
       <If when={parts.drag() !== null}>
         <View accessibilityElementsHidden class="absolute inset-0" style={{ cursor: 'grabbing' }} />
       </If>
-      <If when={parts.line() !== null}>
-        <View
-          testID={id('line')}
-          accessibilityElementsHidden
-          class="absolute h-0.5 rounded-full bg-brand-strong"
-          style={{ top: (parts.line()?.y ?? 0) - 1, left: parts.line()?.left ?? 0, width: parts.line()?.width ?? 0, pointerEvents: 'none' }}
-        />
-      </If>
-      <If when={parts.card() !== null}>
-        <View
-          testID={id('card')}
-          accessibilityElementsHidden
-          class={`absolute top-0 flex-row items-center px-3 ${FLOAT_CLASS} ${TRANSITION.fade}`}
-          classList={{ 'opacity-0': parts.card()?.settling === true }}
-          style={{ ...floatStyle(), height: CARD_HEIGHT, left: parts.card()?.left ?? 0, maxWidth: 360, pointerEvents: 'none', transform: [{ translateY: parts.cardY }] }}
-        >
-          <Text class={`shrink min-w-0 truncate ${TEXT_SIZE.body} font-medium text-foreground`}>{parts.card()?.text ?? ''}</Text>
-        </View>
-      </If>
     </View>
+  )
+}
+
+export type ReorderRowProps = {
+  /** createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个 */
+  reorder: RowReorder
+  /** 这一行现在排第几，从 0 起；换位以后要跟着变 */
+  index: number
+  /** 外层的布局类 */
+  class?: string
+  /** 一行：ListRow，和画在行间的分隔线 */
+  children?: JSX.Element
+}
+
+/**
+ * 一行的外层：拖着它时整行跟着指针走，拖别的行时让位。只改位移，不增删节点、不重新排版。
+ * 要直接放在列表容器里，和别的行是兄弟：浮着的行靠它盖在别的行上面
+ */
+export function ReorderRow(props: ReorderRowProps) {
+  const { parts } = props.reorder
+  const lifted = () => props.reorder.lifted(props.index)
+  let last = untracked(() => parts.shiftOf(props.index, parts.gap()))
+  const shift = createAnimatedValue(last)
+  effect(() => {
+    const now = parts.gap()
+    const next = parts.shiftOf(props.index, now)
+    if (next === last && !now?.still) return
+    last = next
+    if (now?.still) shift.set(next)
+    else springTo(shift, next)
+  })
+  const lane = () => (!TOUCH && parts.ids().length > 1 ? (parts.options.handle?.left ?? DEFAULT_LEFT) + GRIP + GRIP_GAP : 0)
+  return (
+    <RowReorderContext.Provider value={{ lifted, lane }}>
+      <View class={props.class} style={{ zIndex: lifted() ? 1 : 0, transform: [{ translateY: lifted() ? parts.offset : shift }] }}>
+        {props.children}
+      </View>
+    </RowReorderContext.Provider>
   )
 }
 
@@ -427,7 +525,7 @@ export type ReorderHandleProps = {
 }
 
 /**
- * 排序抓手，放进 ListRow 的 handle。浮在行上、不占宽度，内容不挪位；只有一行时不出。
+ * 排序抓手，放进 ListRow 的 handle，在行的最左边，行的内容排在它右边；只有一行时不出，内容也不让位。
  * 不进 Tab 序列：键盘和读屏用行上的移动命令，每行多一个停靠点只会拖慢 Tab
  */
 export function ReorderHandle(props: ReorderHandleProps) {
@@ -439,13 +537,8 @@ export function ReorderHandle(props: ReorderHandleProps) {
   cleanup(() => release?.())
   const enabled = () => options.enabled()
   const label = () => (enabled() ? options.label() : options.reason?.() || options.label())
-  const at = options.handle ?? { left: 0 }
-  const side = 'left' in at ? 'left' : 'right'
-  const offset = 'left' in at ? at.left : at.right
-  // 图标两边各多出一截能按住的地方；图标贴着行边时全往行里长，不伸到行外被裁掉
-  const spare = Math.max(0, Math.min(offset, (HIT - GRIP) / 2))
   return (
-    <If when={!TOUCH && options.ids().length > 1}>
+    <If when={!TOUCH && parts.ids().length > 1}>
       <View
         ref={(node) => {
           release?.()
@@ -464,15 +557,15 @@ export function ReorderHandle(props: ReorderHandleProps) {
           accessible
           role="button"
           focusable={false}
-          accessibilityLabel={joinText([label(), options.ids()[props.index] === undefined ? '' : options.preview(props.index)])}
+          accessibilityLabel={joinText([label(), parts.ids()[props.index] === undefined ? '' : options.preview(props.index)])}
           accessibilityState={{ disabled: !enabled() }}
           tooltip={parts.drag() === null ? textTooltip(label()) : undefined}
           onStartShouldSetResponder={() => {
             parts.arm(row)
             return false
           }}
-          class={`absolute justify-center ${side === 'left' ? 'items-start' : 'items-end'} ${TRANSITION.fade} ${enabled() ? 'opacity-80 group-hover:opacity-100' : 'opacity-40'} ${props.class ?? ''}`}
-          style={{ [side]: offset - spare, [side === 'left' ? 'paddingLeft' : 'paddingRight']: spare, width: HIT, height: HIT, cursor: enabled() ? 'grab' : 'default' }}
+          class={`absolute justify-center items-start ${TRANSITION.fade} ${enabled() ? 'opacity-80 group-hover:opacity-100' : 'opacity-40'} ${props.class ?? ''}`}
+          style={{ left: options.handle?.left ?? DEFAULT_LEFT, width: HIT, height: HIT, cursor: enabled() ? 'grab' : 'default' }}
         >
           <View class="items-center" style={{ width: GRIP }}>
             <Icon name="grip" size={14} color={parts.held() === props.index ? 'foreground' : 'muted-foreground'} />

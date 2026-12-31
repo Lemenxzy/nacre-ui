@@ -156,6 +156,17 @@
       "components": []
     },
     {
+      "key": "tokens",
+      "kind": "guide",
+      "group": "基础",
+      "groupEn": "Foundations",
+      "title": "Token 与主题",
+      "en": "Tokens and themes",
+      "summary": "颜色、尺寸、圆角、字阶和动效分三层：品牌层可以换，语义层可以覆盖，结构层锁定。换了品牌色，组件的长相仍是同一套。",
+      "summaryEn": "Colors, sizes, radii, type and motion come in three layers: the brand layer is yours to change, the semantic layer can be overridden, and the structure layer is locked. Change the brand color and every component keeps its shape.",
+      "components": []
+    },
+    {
       "key": "typography",
       "kind": "guide",
       "group": "开始",
@@ -164,6 +175,28 @@
       "en": "Type scale and prose",
       "summary": "字号经 TEXT_SIZE 取字阶（按端给桌面或手机的值），多行小字用 TEXT_SIZE.smallLoose；Markdown 正文与富文本编辑器用库里的排版配方 proseClasses / PROSE_EDITOR，不手写 text-[13px]、不叠 leading-*。",
       "summaryEn": "Font sizes come from TEXT_SIZE, which picks the desktop or phone step; multi-line small text uses TEXT_SIZE.smallLoose. Markdown bodies and rich-text editors use the library’s prose recipes proseClasses / PROSE_EDITOR instead of hand-written text-[13px] or stacked leading-*.",
+      "components": []
+    },
+    {
+      "key": "surface",
+      "kind": "guide",
+      "group": "基础",
+      "groupEn": "Foundations",
+      "title": "表面与层级",
+      "en": "Surfaces and elevation",
+      "summary": "一块东西离底有多远，靠底色、描边和投影看出来，从低到高是 plane、tile、float、overlay。每一层的圆角、描边和投影都写在组件库里，直接取用。",
+      "summaryEn": "Background, border and shadow show how far a surface sits above the window, from plane to tile, float and overlay. The library defines the radius, border and shadow of each layer, so use them as they are.",
+      "components": []
+    },
+    {
+      "key": "sizes",
+      "kind": "guide",
+      "group": "基础",
+      "groupEn": "Foundations",
+      "title": "尺寸与对齐",
+      "en": "Sizes and alignment",
+      "summary": "同一行里的按钮、图标钮、输入框、下拉、搜索框和分段用同一档尺寸，高度和圆角就都一样。默认是 sm。",
+      "summaryEn": "Buttons, icon buttons, inputs, selects, search fields and segmented controls in one row share one size, which gives them the same height and radius. The default is sm.",
       "components": []
     },
     {
@@ -230,6 +263,11 @@
           "fn": "ButtonLoading",
           "title": "提交中",
           "en": "Submitting"
+        },
+        {
+          "fn": "ButtonDone",
+          "title": "保存成功打勾，没做成不打勾",
+          "en": "Show a check only on success"
         },
         {
           "fn": "ButtonDisabled",
@@ -486,10 +524,13 @@
       "groupEn": "Foundations",
       "title": "动效",
       "en": "Motion",
-      "summary": "动效按五类语法组织（ADR 0019）：出现 / 消失（Presence、Enter、PopLayer）、变形（暂无组件使用）、换内容（ContentSwap）、移动（SPRING、springTo）、反馈（TRANSITION、PRESS）。组件从语义配方取参数（motionRecipe、MOTION），不自己写时长与曲线；「减少动态效果」时去掉位移和缩放，只留 80ms 的淡入淡出。",
-      "summaryEn": "Motion is organized in five kinds (ADR 0019): presence (Presence, Enter, PopLayer), morph (no component uses it now), swap (ContentSwap), move (SPRING, springTo) and feedback (TRANSITION, PRESS). Components take parameters from semantic recipes (motionRecipe, MOTION), never their own durations or curves; with Reduce Motion they drop movement and scaling and keep an 80ms fade.",
+      "summary": "动效分五类（ADR 0019）。出现和消失用 Enter、Presence，变形用 Collapse 撑开和合上，换内容按对象选 ContentSwap、IconSwap 或 Digits，移动用 springTo，按下反馈用 PRESS。时长、曲线和弹簧都从库里取。",
+      "summaryEn": "Motion has five kinds (ADR 0019). Use Enter and Presence for entrances and exits, Collapse for changes in height, ContentSwap, IconSwap or Digits for replacements, springTo for movement and PRESS for feedback. Take durations, curves and springs from the library.",
       "components": [
         "ContentSwap",
+        "IconSwap",
+        "Collapse",
+        "Digits",
         "Enter",
         "Presence",
         "PopLayer",
@@ -502,6 +543,8 @@
       "status": "experimental",
       "related": [
         "disclosure",
+        "button",
+        "badge",
         "dialog",
         "toast"
       ],
@@ -560,6 +603,21 @@
           "fn": "MotionShimmerText",
           "title": "文字扫光 ShimmerText",
           "en": "ShimmerText"
+        },
+        {
+          "fn": "MotionIconSwap",
+          "title": "换图标 IconSwap",
+          "en": "Swap icons with IconSwap"
+        },
+        {
+          "fn": "MotionCollapse",
+          "title": "撑开、合上 Collapse",
+          "en": "Expand and collapse with Collapse"
+        },
+        {
+          "fn": "MotionDigits",
+          "title": "会变的数字 Digits",
+          "en": "Changing numbers with Digits"
         },
         {
           "fn": "MotionChevron",
@@ -1038,6 +1096,11 @@
           "en": "Mark segments with errors"
         },
         {
+          "fn": "SegmentedSignals",
+          "title": "别的段有动静",
+          "en": "Something happened in another segment"
+        },
+        {
           "fn": "TrafficReport",
           "title": "会话统计",
           "en": "Conversation volume"
@@ -1237,8 +1300,8 @@
       "groupEn": "Display",
       "title": "媒体查看器 MediaViewer",
       "en": "MediaViewer",
-      "summary": "一组图片与视频的全屏查看器：盖住整个窗口，左右切换、缩放、对当前项执行操作。桌面参照 macOS Quick Look：顶栏标题与缩放、两侧切换钮、底部缩略图条；手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。",
-      "summaryEn": "A full-window viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it follows macOS Quick Look: a top bar with the title and zoom, side buttons and a filmstrip. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.",
+      "summary": "一组图片与视频的查看器：左右切换、缩放、对当前项执行操作。桌面是贴着图片大小的面板，从缩略图展开；也能铺满一个专门开来看图的窗口。手机参照微信：黑底全屏、滑动翻页、双击缩放、单击或下拉关闭、长按弹操作表。",
+      "summaryEn": "A viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it is a panel sized to the image that grows out of its thumbnail; it can also fill a window opened just for viewing. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.",
       "components": [
         "MediaViewer"
       ],
@@ -1428,6 +1491,7 @@
         "RadioRow",
         "RadioMark",
         "ThemePicker",
+        "SkinPicker",
         "LanguagePicker",
         "SwatchPicker"
       ],
@@ -1464,6 +1528,11 @@
           "en": "Theme cards (ThemePicker)"
         },
         {
+          "fn": "SkinPickerExample",
+          "title": "主题卡 SkinPicker",
+          "en": "Skin cards (SkinPicker)"
+        },
+        {
           "fn": "LanguagePickerExample",
           "title": "语言预览卡 LanguagePicker",
           "en": "Language cards (LanguagePicker)"
@@ -1475,7 +1544,7 @@
         },
         {
           "fn": "PickersDisabled",
-          "title": "三种选择卡的禁用",
+          "title": "四种选择卡的禁用",
           "en": "Disabled pickers"
         }
       ]
@@ -1599,8 +1668,8 @@
       "groupEn": "Display",
       "title": "标签 Tag",
       "en": "Tag",
-      "summary": "状态与标记的方角小标签：一个标签只用一个通道（底色、字色、色点、图标选一种）。dot 表状态、text 表等级与警示、soft 整块着色（neutral 灰底给分类），outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。",
-      "summaryEn": "A small square-cornered label for status and markers. Each tag uses one channel only (fill, text color, dot or icon): dot for status, text for levels and warnings, soft for a fully tinted tag (neutral is a gray fill for categories), and outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.",
+      "summary": "状态与标记的小标签，按说的是什么选：status 是状态（浅底、圆点、同色字，整圆），level 是等级与警示（浅底、同色字，圆角 6），category 是分类（灰底，圆角 6）。outline / dashed 是标签行里的小操作；可点、可选、可删。人与分组用圆胶囊 Pill。",
+      "summaryEn": "A small label for status and markers, chosen by meaning: status for states (tinted pill, dot and matching text), level for levels and warnings (tinted, radius 6, no dot), category for categories (gray, radius 6). outline / dashed for small actions in a tag row. It can be pressable, selectable and removable. Use the rounded Pill for people and groups.",
       "components": [
         "Tag",
         "ToneDot"
@@ -1857,12 +1926,14 @@
         {
           "fn": "StatCardTrayGroup",
           "title": "上下两截的一排 StatCardGroup",
-          "en": "A row of two-part cards (StatCardGroup)"
+          "en": "A row of two-part cards (StatCardGroup)",
+          "device": "desktop"
         },
         {
           "fn": "StatCardJoinedGroup",
           "title": "拼接式指标条 StatCardGroup variant=\"joined\"",
-          "en": "Joined stat strip (StatCardGroup variant=\"joined\")"
+          "en": "Joined stat strip (StatCardGroup variant=\"joined\")",
+          "device": "desktop"
         },
         {
           "fn": "StatCardStates",
@@ -1870,9 +1941,15 @@
           "en": "Empty and loading"
         },
         {
+          "fn": "StatCardLongValue",
+          "title": "放不下的数",
+          "en": "Numbers that do not fit"
+        },
+        {
           "fn": "StatCardGroupStates",
           "title": "一排里的空值、加载和很长的标题",
-          "en": "Empty, loading and long titles in one row"
+          "en": "Empty, loading and long titles in one row",
+          "device": "desktop"
         },
         {
           "fn": "StatStripUsage",
@@ -2792,8 +2869,8 @@
       "groupEn": "Layout",
       "title": "展开收起 Disclosure",
       "en": "Disclosure",
-      "summary": "可收起的内容：Disclosure 是带三角的分组标题（可带前置图标、条数、行尾附加、按钮外的独立操作，箭头放行首或行尾），DisclosureRow 是整行可点、点开看详情的记录行。两者只管标题这一行，内容的开合由调用方按 expanded 用 If 或 Collapsible 接。",
-      "summaryEn": "Collapsible content: Disclosure is a group heading with a triangle (with an optional leading icon, count, trailing extras, separate actions outside the button, and the chevron at the start or end), and DisclosureRow is a fully clickable record row that opens to show details. Both handle only the heading row; the caller shows or hides the content from expanded with If or Collapsible.",
+      "summary": "分组标题用 Disclosure，内容直接写在里面（children）。组件管开合、缩进和标题下的间距。内容要另接在下面时用 DisclosureContent。整行可点的记录用 DisclosureRow。",
+      "summaryEn": "Put the content inside Disclosure as children. It handles expansion, indentation and spacing below the heading. Use DisclosureContent when the body sits separately below it. Use DisclosureRow for a whole record that opens on press.",
       "components": [
         "Disclosure",
         "DisclosureContent",
@@ -2802,7 +2879,8 @@
       "status": "stable",
       "related": [
         "list",
-        "card"
+        "card",
+        "motion"
       ],
       "examples": [
         {
@@ -2822,8 +2900,8 @@
         },
         {
           "fn": "DisclosureSection",
-          "title": "面板分区头",
-          "en": "Panel section heading"
+          "title": "内容接在标题下面",
+          "en": "Content below the heading"
         },
         {
           "fn": "DisclosureActions",
@@ -2957,6 +3035,7 @@
         "TouchGroup",
         "TouchRow",
         "ReorderArea",
+        "ReorderRow",
         "ReorderHandle"
       ],
       "status": "stable",
@@ -4264,8 +4343,8 @@
         },
         {
           "fn": "EmptyStateArt",
-          "title": "灰阶插画",
-          "en": "Grayscale illustrations"
+          "title": "插画种类",
+          "en": "Illustrations"
         },
         {
           "fn": "EmptyStateIllustration",
@@ -4283,5 +4362,5 @@
     "menu-content": "dropdown-menu",
     "call-status-card": "call-panel-header"
   },
-  "componentCount": 189
+  "componentCount": 194
 }

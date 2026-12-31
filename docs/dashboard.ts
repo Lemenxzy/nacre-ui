@@ -1,6 +1,6 @@
 /**
  * 首页的看板：数据、配色和文字，文档站首页（site/src/components/Featured.astro）和画廊首页（example/gallery/HomeBoard.tsx）共用这一份。
- * 渠道从下到上固定为网页、应用内、电话、邮件：前两档是同一个品牌色的深浅，后两档是一组低饱和蓝灰；警示色只标低于目标的地方。
+ * 渠道从下到上固定为网页、应用内、电话、邮件。中性配色用四档纯灰，其他配色用两档品牌色、两档蓝灰。警示色只标低于目标的地方。
  */
 export const hours = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
 /** 满意度的目标，百分比 */
@@ -56,7 +56,7 @@ export type Palette = 'whale' | 'neutral' | 'olo' | 'amber'
 export type Scheme = 'dark' | 'light'
 export const channelColors: Record<Palette, Record<Scheme, readonly string[]>> = {
   whale: { dark: ['#8876EE', '#BBB0FB', '#657997', '#A5B5CB'], light: ['#694CDB', '#A393F1', '#526884', '#A7BBCF'] },
-  neutral: { dark: ['#D1D4DD', '#9CA2AF', '#737D90', '#59647A'], light: ['#38414F', '#657083', '#8997AD', '#B9C4D4'] },
+  neutral: { dark: ['#D4D4D4', '#A2A2A2', '#7D7D7D', '#646464'], light: ['#404040', '#6F6F6F', '#969696', '#C3C3C3'] },
   olo: { dark: ['#26B5B1', '#85DAD4', '#657997', '#A5B5CB'], light: ['#007877', '#56BCB5', '#526884', '#A7BBCF'] },
   amber: { dark: ['#E5A63B', '#F3D18C', '#657997', '#A5B5CB'], light: ['#C4760B', '#EDB855', '#526884', '#A7BBCF'] },
 }
@@ -64,6 +64,11 @@ export const channelColors: Record<Palette, Record<Scheme, readonly string[]>> =
 export const boardColors: Record<Scheme, Record<'surface' | 'line' | 'bar' | 'bad', string>> = {
   dark: { surface: '#202127', line: '#F5F5F9', bar: '#6F7C95', bad: '#FF8A83' },
   light: { surface: '#FFFFFF', line: '#17191F', bar: '#8794A9', bad: '#B5352E' },
+}
+/** 中性配色的渠道和横条按原来的 OKLab 明度取最接近的纯灰。其他配色沿用蓝灰横条。 */
+export function boardColorsFor(palette: Palette, scheme: Scheme) {
+  const colors = boardColors[scheme]
+  return palette === 'neutral' ? { ...colors, bar: scheme === 'dark' ? '#7C7C7C' : '#939393' } : colors
 }
 
 type Translate = (zh: string, en: string, ja: string, hk: string) => string

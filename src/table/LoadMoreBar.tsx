@@ -24,6 +24,11 @@ export type LoadMoreProps = UpdateState & {
   threshold?: number
   /** 服务端的总条数；不知道总数时（模板 ignore_count）不给，底栏写「200+」，加载完了写「共 N 条」 */
   total?: number
+  /**
+   * 写不写计数。按顺序匹配的规则列表给 false：看的是先后，不是有多少条。没有计数时底栏平时整条不出，正在追加、加载失败、更新失败或有选择栏时才出
+   * @default true
+   */
+  count?: boolean
 }
 
 /**
@@ -47,9 +52,12 @@ export function LoadMoreBar(props: LoadMoreProps & { loaded: number; leading?: J
       ? uiText('ui.table.loaded_count', { loaded: formatCount(props.loaded) })
       : uiText('ui.table.loaded_of_total', { loaded: formatCount(props.loaded), total: formatCount(props.total) })
   }
+  const counted = () => props.count !== false
+  const empty = () => !counted() && !props.loading && !props.failed && !props.updateFailed && !present(leading())
   const details = () => [fullText(), updatedText(props.updatedAt)]
   const status = () => <FooterStatus testID={props.testID} updatedAt={props.updatedAt} updating={props.updating && !compact()} updateFailed={props.updateFailed} />
   return (
+    <If when={!empty()}>
     <View
       testID={`${props.testID}-load-more`}
       class={FOOTER_ROW}
@@ -89,7 +97,7 @@ export function LoadMoreBar(props: LoadMoreProps & { loaded: number; leading?: J
         </View>
       </If>
       {/* 一行都没有时不写「共 0 条」：表格里已经是骨架、空态或失败 */}
-      <If when={props.loaded > 0}>
+      <If when={counted() && props.loaded > 0}>
         <Text
           testID={`${props.testID}-loaded`}
           class={`shrink-0 text-right ${compact() ? TEXT_SIZE.caption : TEXT_SIZE.small} text-muted-foreground tabular-nums`}
@@ -100,5 +108,6 @@ export function LoadMoreBar(props: LoadMoreProps & { loaded: number; leading?: J
         </Text>
       </If>
     </View>
+    </If>
   )
 }

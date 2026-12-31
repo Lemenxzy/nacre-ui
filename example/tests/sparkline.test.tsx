@@ -1,6 +1,6 @@
 // covers: Sparkline
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { headlessTest, windowTest } from './window'
 
 const page = () => open('./fixtures/sparkline.tsx', { platform: 'macos', width: 900, height: 420, clock: { time: 1000 } })
 const spoken = (app: Awaited<ReturnType<typeof page>>, id: string) => app.accessibility(`id:${id}`)!.value
@@ -35,9 +35,8 @@ test('读屏能听到每一点，缺数据的点说暂无数据', async () => {
   expect(spoken(app, 'gap')).toContain('09:00 32 秒；10:00 暂无数据；11:00 暂无数据；12:00 38 秒')
 })
 
-test('方向键逐点读，Esc 收起', async () => {
+windowTest('方向键逐点读，Esc 收起', async () => {
   const app = await page()
-  if (!(await realPlatform(app))) return
   await app.wait(900)
   // 焦点先到「少几个点」，再过标题旁的说明，才到走势线
   for (let n = 0; n < 4 && spoken(app, 'spark') !== '20:00 21 个'; n++) {
@@ -57,8 +56,7 @@ test('方向键逐点读，Esc 收起', async () => {
   expect(spoken(app, 'spark')).toContain('；')
 })
 
-test('手机上读屏也能听到每一点的时间、数值和缺数据；没给时间的仍只读名称（只有无头能换平台）', async () => {
-  if (await realPlatform(await page())) return
+headlessTest('手机上读屏也能听到每一点的时间、数值和缺数据；没给时间的仍只读名称（只有无头能换平台）', async () => {
   const app = await open('./fixtures/sparkline.tsx', { platform: 'ios', width: 900, height: 420 })
   await app.wait(300)
   expect(spoken(app, 'spark')).toContain('08:00 12 个；09:00 18 个')

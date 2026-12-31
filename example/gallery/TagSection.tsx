@@ -18,7 +18,7 @@ export function TagSection() {
         <View class="flex-row flex-wrap items-center gap-2">
           <Text class="w-24 text-caption text-muted-foreground">静态变体</Text>
           <Tag label="未登录" />
-          <Tag variant="dot" tone="success" label="已解决" />
+          <Tag variant="status" tone="success" label="已解决" />
           <Tag variant="text" tone="warning" label="重大" />
           <Tag variant="soft" tone="info" label="系统通知" />
           <Tag variant="soft" tone="neutral" label="免排队" size="md" />
@@ -27,7 +27,7 @@ export function TagSection() {
         </View>
         <View class="flex-row flex-wrap items-center gap-2">
           <Text class="w-24 text-caption text-muted-foreground">可点</Text>
-          <Tag testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => presses.update((n) => n + 1)} />
+          <Tag variant="level" testID="tag-press" tone="destructive" label="AI 差错，未致歉" onPress={() => presses.update((n) => n + 1)} />
           <Tag variant="soft" tone="warning" label="实时命中 2" onPress={() => presses.update((n) => n + 1)} />
           <Tag testID="tag-more" variant="outline" expanded={more()} onPress={() => more.update((v) => !v)} label={more() ? '收起' : '+3'} />
           <StateEcho testID="tag-presses" value={`presses=${presses()}`} />

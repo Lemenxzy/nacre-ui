@@ -222,10 +222,12 @@ confirmDialog 给 onConfirm：点确认后转圈，这期间取消、Esc、点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogRequest() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   let attempts = 0
   // 演示用的接口：第一次失败，重试成功
   const remove = () => new Promise<void>((resolve, reject) => {
@@ -236,6 +238,7 @@ export function ConfirmDialogRequest() {
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-request',
+      returnFocus: () => trigger,
       title: '删除「售后」标签？',
       description: '用过这个标签的会话会去掉它。',
       confirmLabel: '删除',
@@ -249,7 +252,7 @@ export function ConfirmDialogRequest() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>删除标签</Button>
+      <Button testID="demo-confirm-request-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>删除标签</Button>
       <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )
@@ -264,13 +267,16 @@ alternative 是第三个按钮，放在最左，和取消、确认隔开，点�
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogAlternative() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-save',
+      returnFocus: () => trigger,
       title: '保存对「售后」的修改吗？',
       description: '不保存的话，刚才的修改会丢失。',
       confirmLabel: '保存',
@@ -282,7 +288,7 @@ export function ConfirmDialogAlternative() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>离开这一页</Button>
+      <Button testID="demo-confirm-save-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>离开这一页</Button>
       <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )

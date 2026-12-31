@@ -1,28 +1,13 @@
 ---
 import CopyButton from './CopyButton.astro'
-import defaults from '../content/docs/_tokens.json'
+import TokenSliders from './TokenSliders.astro'
 import { language } from '../language'
 import undo from '../../../assets/icons/undo.svg?raw'
 const { t } = language(Astro.locals.starlightRoute.lang)
-const { desktop, touch } = defaults
-const sliders = [
-  { key: 'r-control-sm', label: t('控件圆角', 'Corner radius', '角の丸み', '控制項圓角'), min: 0, max: 22 },
-  { key: 'control-h-sm', label: t('控件高度', 'Control height', 'コントロールの高さ', '控制項高度'), min: 24, max: 44 },
-  { key: 'control-gap-sm', label: t('元素间距', 'Item spacing', '要素の間隔', '元素間距'), min: 2, max: 12 },
-  { key: 'field-px-sm', label: t('输入框内边距', 'Field padding', '入力欄の余白', '輸入框內距'), min: 6, max: 24 },
-]
 const reset = t('还原默认值', 'Reset tokens', '初期値に戻す', '還原預設值')
 ---
 <div class="token-panel">
-  <fieldset class="token-sliders" disabled>
-    <legend class="sr-only">{t('调整主题参数', 'Edit theme tokens', 'テーマを調整', '調整主題參數')}</legend>
-    {sliders.map(({ key, label, min, max }) => <label>
-      <span>{label}</span>
-      <output for={key}>{desktop[key]}</output>
-      <input id={key} type="range" name={key} min={min} max={max} value={parseInt(desktop[key]!)}
-        data-desktop={parseInt(desktop[key]!)} data-touch={parseInt(touch[key]!)} aria-label={label} />
-    </label>)}
-  </fieldset>
+  <TokenSliders />
   <div class="token-output">
     <div class="token-tools">
       <span>theme.json</span>

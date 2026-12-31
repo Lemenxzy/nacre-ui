@@ -1,5 +1,6 @@
 // 没有选项的下拉：「暂无选项」在浮层里上下居中（2026-12-03 用户：上下没居中）
 import { expect, open, test } from './app'
+import { shotOf } from './shotOf'
 
 test('SelectMenu 无选项：「暂无选项」上下居中', async () => {
   const app = await open('./fixtures/menu-empty.tsx', { platform: 'macos', width: 500, height: 400 })
@@ -16,5 +17,5 @@ test('SelectMenu 无选项：「暂无选项」上下居中', async () => {
   // 左右也居中
   expect(Math.abs((text.x + text.width / 2) - (empty.x + empty.width / 2))).toBeLessThanOrEqual(1)
   await app.wait(300)
-  await app.screenshot('.nsh/shots/menu-empty.png').catch(() => new Uint8Array())
+  await shotOf(app, '.nsh/shots/menu-empty.png')
 })

@@ -9,7 +9,7 @@ export const doc: ComponentDoc = {
   components: ['Badge'],
   usage: { fn: 'BadgeUsage', title: '用法' },
   examples: [
-    { fn: 'BadgeCounts', title: '计数', description: '18 高的淡底胶囊；0 整个不渲染，超过 99 显示 99+。挂载时已有数不播入场，之后从 0 变成有数才淡入，归零时缩小淡出。' },
+    { fn: 'BadgeCounts', title: '计数', description: '18 高的淡底胶囊；0 整个不渲染，超过 99 显示 99+。挂载时已有数不播入场，从 0 变成有数才淡入，计数变化时只滚变了的位，归零时缩小淡出。' },
     { fn: 'BadgeTones', title: '外观与色调', description: '从左到右是 soft（默认）、solid、plain。brand 给未读，neutral 给不催人的条数，destructive 只给出错和失败。plain 只有灰色数字。' },
     { fn: 'BadgeRing', title: '叠在图标角上', description: 'variant="overlay" 在图标右上角显示 8pt 圆点，外面隔一圈和图标所在的面同色的底。桌面收起的侧栏里，导航项和通知铃铛自动用 6pt 圆点，避开图标轮廓。读屏优先读 accessibilityLabel，没给就读条数。' },
     { fn: 'BadgeLabel', title: '读屏说法', description: 'accessibilityLabel 给读屏念完整的一句（「3 条待处理留言」）；不给就只念数字。' },
@@ -28,7 +28,7 @@ export const doc: ComponentDoc = {
     summary: 'A count of unread and pending items: 0 shows nothing, and anything over 99 shows 99+. It can also be a single dot that says whether there is something, not how many. When you only need the formatted text (window title, Dock badge), use formatBadge(count).',
     examples: {
       BadgeUsage: { title: 'Usage' },
-      BadgeCounts: { title: 'Counts', description: 'A soft-filled capsule 18 high; 0 renders nothing at all, and over 99 shows 99+. A count present at mount plays no entrance; after that it fades in when going from 0 to a count, and shrinks and fades out when it returns to zero.' },
+      BadgeCounts: { title: 'Counts', description: 'A soft-filled capsule 18 high; 0 renders nothing at all, and over 99 shows 99+. A count present at mount plays no entrance; it fades in from zero, then only the changed digits roll. At zero it shrinks and fades out.' },
       BadgeTones: { title: 'Looks and tones', description: 'From left to right: soft (the default), solid and plain. brand is for unread items, neutral for counts that aren’t urgent, and destructive only for errors and failures. plain is just a gray number.' },
       BadgeRing: { title: 'On an icon corner', description: 'variant="overlay" shows an 8pt dot at the icon’s top right with a gap around it in the color of the surface under the icon. In the collapsed desktop sidebar, items and the notification bell switch to a 6pt dot clear of the icon. Screen readers read accessibilityLabel or, if it’s missing, the count.' },
       BadgeLabel: { title: 'Screen reader wording', description: 'accessibilityLabel gives screen readers a full phrase (“3 pending messages”); without it, only the number is read.' },

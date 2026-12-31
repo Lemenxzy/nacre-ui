@@ -280,6 +280,7 @@ export function FieldNarrow() {
 | `onSubmit` * | `() => void` | — | Submit: save, create, transfer, apply and so on go here. Set the button text with submitLabel. |
 | `submitLabel` | `string` | — | Submit button text. Defaults to “Save”. |
 | `submitTestID` | `string` | — | Test identifier for the submit button. |
+| `submitTooltip` | `string` | — | Hover hint for the submit button: its shortcut (“⌘↵”), or why it is disabled. Do not repeat the button text. Phones have no hover, so nothing is shown. |
 | `loading` | `boolean` | — | Submitting: the submit button spins and ignores presses, and focus stays where it is. Cancel can still be pressed and calls onCancel, where the caller stops the submission. If it cannot be stopped, pass cancelDisabled. |
 | `submitDisabled` | `boolean` | — | Disable only submit (required fields empty, no changes). Cancel can still be pressed. |
 | `busy` | `boolean` | — | Deprecated. Use `loading`. |

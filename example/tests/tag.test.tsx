@@ -37,14 +37,17 @@ test('Tag：可点计数；expanded 的标签切换文字与展开态；可选�
   await app.waitUntil(() => words() === before - 1)
 })
 
-test('无底色状态只有配色时才为色点留出位置', async () => {
+test('状态带圆点；等级和分类不带点，三种一样高', async () => {
   const app = await openPage('tag')
-  await app.waitFor('id:demo-dot-uncolored')
-  const plain = app.layout('id:demo-dot-uncolored')!
-  const dotted = app.layout('id:demo-dot-plain')!
-  expect(app.viewStyle('id:demo-dot-plain')?.backgroundColor).toBeFalsy()
-  expect(app.layout('id:demo-dot-uncolored >> text:未设置')!.x).toBe(plain.x)
-  expect(app.layout('id:demo-dot-plain >> text:待授权')!.x).toBeGreaterThan(dotted.x)
+  await app.waitFor('id:demo-status')
+  const at = (id: string, text: string) => app.layout(`id:${id} >> text:${text}`)!.x - app.layout(`id:${id}`)!.x
+  // 左内边距 8、点 6、间距；另两种只有左内边距 6
+  expect(at('demo-status', '待授权')).toBeGreaterThan(14)
+  expect(at('demo-status-neutral', '未设置')).toBe(at('demo-status', '待授权'))
+  expect(at('demo-level', '重大')).toBe(6)
+  expect(at('demo-category', '入金')).toBe(6)
+  const heights = ['demo-status', 'demo-level', 'demo-category'].map((id) => app.layout(`id:${id}`)!.height)
+  expect(new Set(heights).size).toBe(1)
 })
 
 test('truncate：悬停出全文提示；开着时文字变了提示跟着变；给了 tooltip 就用它', async () => {

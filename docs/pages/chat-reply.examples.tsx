@@ -57,7 +57,7 @@ export function ChatReplyKinds() {
   const recalled = () => tx('原消息已撤回', 'The original was recalled', '元のメッセージは取り消されました', '原訊息已撤回')
   // 未指定 color 时，竖线按气泡所在侧取色。跨侧引用可以显式传原作者色。
   return (
-    <View class="flex-row flex-wrap items-start gap-4 p-3">
+    <View class="w-full flex-row flex-wrap items-start gap-4 p-3">
       <ChatBubble side="incoming"
         quote={<ChatReplyReference side="incoming" author={customer()} preview={tx('图片', 'Photo', '画像', '圖片')}
           leading={<View class="w-10 h-10 rounded border border-border bg-muted items-center justify-center"><Icon name="image" size={16} color="muted-foreground" /></View>} />}>
@@ -77,12 +77,14 @@ export function ChatReplyKinds() {
           disabledHint={tx('撤回的消息不能再查看', 'A recalled message can’t be viewed', '取り消されたメッセージは表示できません', '撤回的訊息不能再查看')} onPress={() => {}} />}>
         <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>{tx('方便再发一次吗？', 'Could you send it again?', 'もう一度送っていただけますか？', '方便再傳一次嗎？')}</Text>
       </ChatBubble>
-      <ChatBubble side="incoming"
-        quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author={tx('香港二线支持组的林嘉怡（今晚值班）', 'Hong Kong tier 2 support, Lin Jiayi (on duty)', '香港二次サポート リン・ジアイー（当番）', '香港二線支援組的林嘉怡（今晚值班）')}
-          preview={tx('出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。', 'The withdrawal has gone to the bank. Requests before 14:00 on a business day arrive the same day; later ones arrive on the next business day.', '出金の申請は銀行に送りました。営業日の 14:00 までの申請は当日、それ以降は翌営業日に着金します。', '出金申請已經提交到銀行，工作日 14:00 前提交的當天到帳，之後提交的順延到下一個工作日。')}
-          openHint={tx('跳转到原消息', 'Go to original message', '元のメッセージに移動', '跳至原訊息')} onPress={() => {}} />}>
-        <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('好的，那我明天再看', 'OK, I’ll check tomorrow', 'わかりました。明日確認します', '好的，那我明天再看')}</Text>
-      </ChatBubble>
+      <View class="max-w-full">
+        <ChatBubble side="incoming"
+          quote={<ChatReplyReference side="incoming" testID="demo-reply-long" author={tx('香港二线支持组的林嘉怡（今晚值班）', 'Hong Kong tier 2 support, Lin Jiayi (on duty)', '香港二次サポート リン・ジアイー（当番）', '香港二線支援組的林嘉怡（今晚值班）')}
+            preview={tx('出金申请已经提交到银行，工作日 14:00 前提交的当天到账，之后提交的顺延到下一个工作日。', 'The withdrawal has gone to the bank. Requests before 14:00 on a business day arrive the same day; later ones arrive on the next business day.', '出金の申請は銀行に送りました。営業日の 14:00 までの申請は当日、それ以降は翌営業日に着金します。', '出金申請已經提交到銀行，工作日 14:00 前提交的當天到帳，之後提交的順延到下一個工作日。')}
+            openHint={tx('跳转到原消息', 'Go to original message', '元のメッセージに移動', '跳至原訊息')} onPress={() => {}} />}>
+          <Text class={`${TEXT_SIZE.body} ${chatTextClass('incoming')}`}>{tx('好的，那我明天再看', 'OK, I’ll check tomorrow', 'わかりました。明日確認します', '好的，那我明天再看')}</Text>
+        </ChatBubble>
+      </View>
     </View>
   )
 }

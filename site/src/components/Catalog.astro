@@ -1,14 +1,13 @@
 ---
 import galleryData from '../../../docs/gallery.json'
 import { language } from '../language'
-import { componentLabel, groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
-import { NOTES } from '../../../example/gallery/tiles/notes'
-import TileArt from './TileArt.astro'
+import { groups, pages, pageAliases, pagePath, titleOf } from '../catalog.mjs'
+import TileCard from './TileCard.astro'
 import '../styles/catalog.css'
 const { featured } = galleryData
 interface Props { interactive?: boolean }
 const { interactive = false } = Astro.props
-const { en, url, t, groupName } = language(Astro.locals.starlightRoute.lang)
+const { url, t, groupName } = language(Astro.locals.starlightRoute.lang)
 const components = pages.filter(page => page.kind === 'component')
 const icons: Record<string, string> = {
   基础: 'sun-moon', 操作: 'zap', 输入与选择: 'pencil', 展示: 'dashboard', 布局与容器: 'columns',
@@ -26,9 +25,7 @@ const title = interactive
 const starred = t('我的收藏', 'Favorites', 'お気に入り', '我的收藏')
 const gallery = url('playground')
 const index = url('components')
-const tileUrl = (page: (typeof components)[number]) => interactive
-  ? gallery + '?component=' + page.key + (page.device ? '&mode=' + page.device : '')
-  : url(pagePath(page))
+const tileUrl = (page: (typeof components)[number]) => url(interactive ? 'playground/' + page.key : pagePath(page))
 ---
 <div class="nacre-hub catalog">
   <div class="catalog-layout">
@@ -70,17 +67,10 @@ const tileUrl = (page: (typeof components)[number]) => interactive
           <ul>{items.map(page => {
             const order = featured.indexOf(page.key)
             const aliases = [...pageAliases].filter(([, key]) => key === page.key).map(([alias]) => alias)
-            const search = [label, page.key, page.title, page.en, ...page.components, ...page.examples.map(example => example.fn), ...aliases].join(' ').toLowerCase()
-            const name = titleOf(page, en)
-            const display = componentLabel(name)
+            const name = titleOf(page, t)
+            const search = [label, page.key, page.title, page.en, name, ...page.components, ...page.examples.flatMap(example => [example.fn, titleOf(example, t)]), ...aliases].join(' ').toLowerCase()
             return <li data-key={page.key} data-group={group} data-order={order === -1 ? featured.length : order} data-name={page.components[0]} data-search={search}>
-              <a class="tile-link" href={tileUrl(page)}>
-                <TileArt name={page.key} />
-                <span class="tile-caption">
-                  <strong>{display.label} {display.identifier && <span lang="en">{display.identifier}</span>}</strong>
-                  <small>{t(...NOTES[page.key]!)}</small>
-                </span>
-              </a>
+              <TileCard page={page} href={tileUrl(page)} />
               <button hidden class="tile-star" type="button" aria-pressed="false" aria-label={(t('收藏', 'Favorite ', 'お気に入りに追加 ', '收藏')) + name}>
                 <span aria-hidden="true" set:html={icon('star')} />
               </button>

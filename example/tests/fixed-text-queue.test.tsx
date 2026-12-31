@@ -1,6 +1,6 @@
 // covers: FixedTextField
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { headlessTest, windowTest } from './window'
 import { sequences, show, text } from './fixtures/fixedTextKeys'
 import type { Key } from './fixtures/fixedTextKeys'
 
@@ -44,25 +44,28 @@ for (const { name, first = [], keys, then = [], expected } of cases) {
   })
 }
 
-test('⌘Delete：一行时删到句末，能单独撤销；折成几行时只删光标所在那一行', async () => {
-  const params = { before: '甲', after: '一二三四五六七八九十'.repeat(7), pass: '99', hold: '99' }
-  const openWide = (width: number) => open('./fixtures/fixed-text-queue.tsx', { platform: 'macos', width, height: 260, colorScheme: 'light', clipboard: '', host: { params } })
+const LONG = { before: '甲', after: '一二三四五六七八九十'.repeat(7), pass: '99', hold: '99' }
+const openWide = (width: number) => open('./fixtures/fixed-text-queue.tsx', { platform: 'macos', width, height: 260, colorScheme: 'light', clipboard: '', host: { params: LONG } })
+
+test('⌘Delete：一行时删到句末，能单独撤销', async () => {
   const app = await openWide(1200)
   const read = () => app.accessibility('id:value')?.name ?? ''
   await app.type('id:field', 'e')
   // 隔得近的打字和删除并成一步撤销
   await app.wait(700)
   for (const key of ['left', 'left', 'cmd+delete']) await app.keyboard.press(key)
-  expect(read()).toBe(`甲|${params.after.slice(0, -1)}`)
+  expect(read()).toBe(`甲|${LONG.after.slice(0, -1)}`)
   await app.keyboard.press('cmd+z')
-  expect(read()).toBe(`甲|${params.after}e`)
+  expect(read()).toBe(`甲|${LONG.after}e`)
+})
 
+// 无头的排版不折行
+windowTest('⌘Delete：折成几行时只删光标所在那一行', async () => {
   const wrapped = await openWide(420)
-  if (!(await realPlatform(wrapped))) return
   await wrapped.type('id:field', 'e')
   for (const key of ['up', 'home', 'cmd+delete']) await wrapped.keyboard.press(key)
   const left = wrapped.accessibility('id:value')?.name ?? ''
-  expect(left.startsWith('甲|一二三') && left.endsWith('八九十e') && left.length < params.after.length).toBe(true)
+  expect(left.startsWith('甲|一二三') && left.endsWith('八九十e') && left.length < LONG.after.length).toBe(true)
 })
 
 test('⌘Delete：句子里有表情，也一直删到句末', async () => {
@@ -107,7 +110,6 @@ async function replayOnField(seed: number, count: number) {
     const app = await open('./fixtures/fixed-text-queue.tsx', {
       platform: 'macos', width: 420, height: 160, colorScheme: 'light', clipboard: '', host: { params: { before, after, pass: String(lefts + 1), lag: JSON.stringify(lag) } },
     })
-    if (await realPlatform(app)) return
     await app.type('id:field', 'e')
     await app.keyboard.press('backspace')
     for (let k = 0; k < lefts; k++) await app.keyboard.press('left')
@@ -118,4 +120,4 @@ async function replayOnField(seed: number, count: number) {
   }
 }
 
-for (const seed of [11, 77, 991]) test(`随机按键、随机积压，按到真的输入框里（无头；第 ${seed} 组）`, () => replayOnField(seed, 25))
+for (const seed of [11, 77, 991]) headlessTest(`随机按键、随机积压，按到真的输入框里（无头；第 ${seed} 组）`, () => replayOnField(seed, 25))

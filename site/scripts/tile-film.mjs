@@ -22,8 +22,9 @@ export function lookOf(snapshot) {
 const hashes = (cls) => cls.split(/\s+/).filter((c) => /^nsh-[0-9a-f]{8}$/.test(c))
 
 export class Films {
-  constructor(themes) {
+  constructor(themes, allowed = {}) {
     this.themes = themes
+    this.allowed = allowed
     this.vars = new Map()
     this.classes = new Map()
     this.statics = new Map()
@@ -46,8 +47,8 @@ export class Films {
     if (new Set(bones).size !== 1) {
       // 阴影这类在深浅色下层数不同的，把整条声明的值换成变量；声明的条数和名字仍要一致
       const parts = texts.map((text) => (text.match(/(?:[^;(]|\([^)]*\))+/g) ?? []).map((part) => part.trim()).filter(Boolean).sort())
-      // 只在浅色或深色下有的投影、描边，另一边整条不写，补上「没有」
-      for (const none of ['box-shadow: none', 'outline: none', 'outline-offset: 0px']) {
+      // 只在浅色或深色下有的底色、投影、描边，另一边整条不写，补上「没有」
+      for (const none of ['background-color: transparent', 'box-shadow: none', 'outline: none', 'outline-offset: 0px']) {
         const has = (list) => list.some((part) => part.startsWith(none.split(' ')[0]))
         if (parts.some(has)) for (const list of parts) if (!has(list)) { list.push(none); list.sort() }
       }
@@ -66,7 +67,8 @@ export class Films {
   add(lang, key, raw, scene) {
     const { statics } = raw.css
     for (const [step, shot] of [[scene.poster, raw.poster], ...raw.steps.map((s) => [s.step, s.settled])]) {
-      for (const text of shot.stray) this.problems.push(`${lang}/${key}：第 ${step} 步${text}`)
+      const fine = (one) => this.allowed[key]?.some((rule) => rule.at === one.at && rule.side === one.side && one.by <= rule.max)
+      for (const one of shot.stray) if (!fine(one)) this.problems.push(`${lang}/${key}：第 ${step} 步${one.text}（at: '${one.at}'）`)
     }
     // 浅色下长得一样的两个颜色，深色下可能不同（开关的滑块）。所以颜色对应按「当时整格的长相」分开记，
     // 各语言同一格的元素编号一致，后面的语言接着用第一种语言录到的
@@ -125,7 +127,11 @@ export class Films {
       if (!/^nsh-[0-9a-f]{8}$/.test(name)) { this.statics.set(name, statics); return [name.replace('nsh-', 'n-')] }
       if (!rules[name]) return []
       const tuple = tupleOf(id, name)
-      if (!this.classes.has(tuple)) {
+      const made = this.classes.get(tuple)
+      // 样式只换算一次，换算不出来的却要每次都报：不然重录时又录到同一处会当成录好了，别的语言有同样的问题也看不见
+      if (made) for (const text of made.wrong) this.problems.push(`${lang}/${key}${text}`)
+      else {
+        const known = this.problems.length
         const list = tuple.split('|')
         const out = {}
         for (const [selector, text] of Object.entries(rules[name])) {
@@ -138,7 +144,7 @@ export class Films {
           for (const [, anim] of text.matchAll(/animation(?:-name)?:[^;]*?\b(nsh-[\w-]+)/g)) this.frames.set(anim, statics['@' + anim])
           for (const [, name] of text.matchAll(/var\((--nsh-[\w-]+)/g)) this.frames.set(name, statics['@' + name])
         }
-        this.classes.set(tuple, { name: 't' + this.classes.size.toString(36), out })
+        this.classes.set(tuple, { name: 't' + this.classes.size.toString(36), out, wrong: this.problems.slice(known).map((text) => text.slice(text.indexOf('：'))) })
       }
       return [this.classes.get(tuple).name]
     }).sort()

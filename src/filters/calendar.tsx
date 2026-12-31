@@ -1,5 +1,6 @@
 import { estimateTextWidth } from '../HelpTip'
-import { Text, View, announce, cleanup, computed, effect, keymap, screenReaderEnabled, signal, untracked } from 'nsh'
+import { useActive } from '../Activity'
+import { Text, View, announce, cleanup, computed, effect, keymap, platform, reduceMotion, screenReaderEnabled, signal, untracked } from 'nsh'
 import type { JSX, Signal, ViewRef } from 'nsh'
 import { Calendar } from 'nsh/base'
 import { TimeField } from '../TimeField'
@@ -10,11 +11,12 @@ import { controlMemory, handFocus } from '../focusMemory'
 import { Icon } from '../Icon'
 import { useOverlayWindow } from '../overlayWindow'
 import { PopoverInitialFocus, PopoverTabWalks } from '../Popover'
-import { FOCUS_OUTLINE, POINTER } from '../motion'
+import { FOCUS_OUTLINE, POINTER, turnRows } from '../motion'
+import type { CalendarTurn } from '../motion'
 import { SelectMenu } from '../SelectMenu'
 import { SelectTrigger } from '../SelectTrigger'
 import { uiText } from '../../text'
-import { TRANSITION } from '../motionTokens'
+import { DURATION, TRANSITION } from '../motionTokens'
 import { TEXT_SIZE, TOUCH } from '../textSize'
 import { CELL, MONTH_GAP, MONTH_HEIGHT, MONTH_WIDTH, monthsThatFit } from './menuFit'
 import { reversedNotice } from './reversed'
@@ -33,6 +35,7 @@ const firstDayOfWeek = () => Number(uiText('ui.calendar.first_day')) || 0
 // - 星期那一行不能点，底色写在这里它也会跟着悬停变底；
 // - 悬停的类排在选中后面，写在同一层会把选中的实色盖成淡底，白字看不见
 const ITEM_CLASS = 'group justify-center disabled:opacity-40'
+const MONTH_ARROW = { previous: 'chevron-left', next: 'chevron-right' } as const
 /** 单选：选中的那一格是实色 */
 const PICKED = { ground: 'group-selected:bg-brand-strong', text: 'group-selected:text-brand-foreground' }
 /** 区间：两端实色，中间淡底；只选了一端时，预览到指针那一天 */
@@ -87,7 +90,7 @@ function MonthHeading(props: { year: number; month: number; shown: Signal<number
 /** 区间由调用方自己画时，每一天是端点、区间内还是悬停预览 */
 export type DayPaint = 'edge' | 'inside' | 'preview' | null
 
-function CalendarItem(props: { entry: CalendarEntry; testID?: string; multiMonth: boolean; shown: Signal<number[]>; range: boolean; picked: boolean; unavailable: boolean; drawn: boolean; entered: boolean; focusReached: boolean; paint?: (date: string) => DayPaint; onHover?: (date: string | null) => void }) {
+function CalendarItem(props: { entry: CalendarEntry; testID?: string; multiMonth: boolean; shown: Signal<number[]>; range: boolean; picked: boolean; unavailable: boolean; drawn: boolean; entered: boolean; focusReached: boolean; onMonth: (month: number) => void; paint?: (date: string) => DayPaint; onHover?: (date: string | null) => void }) {
   const e = props.entry
   const id = (part: string) => (props.testID ? `${props.testID}-${part}` : undefined)
   /** 标题里的月份、年份：点了换成月份表、年份表，开着时是打开的淡底 */
@@ -104,9 +107,12 @@ function CalendarItem(props: { entry: CalendarEntry; testID?: string; multiMonth
   )
   switch (e.kind) {
     case 'previous':
-    case 'next':
-      return <Cell ring={props.focusReached} class="self-center w-7"><Icon name={e.kind === 'previous' ? 'chevron-left' : 'chevron-right'} size={16} color="muted-foreground" /></Cell>
+    case 'next': {
+      const arrow = MONTH_ARROW[e.kind]
+      return <Cell ring={props.focusReached} class="self-center w-7"><Icon name={arrow} size={16} color="muted-foreground" /></Cell>
+    }
     case 'monthToggle':
+      props.onMonth(e.year * 12 + e.month)
       if (props.multiMonth) return <MonthHeading year={e.year} month={e.month} shown={props.shown} />
       return toggle('month', listOf('ui.calendar.months')[e.month - 1] ?? String(e.month))
     case 'yearToggle':
@@ -158,6 +164,102 @@ function CalendarItem(props: { entry: CalendarEntry; testID?: string; multiMonth
   }
 }
 
+/**
+ * 换月：日子那几行朝翻的方向滑 8 加淡入（motion.tsx `turnRows`），星期那一行、标题和箭头不动。首次打开不播，减少动态效果时直接换。
+ * 按住翻页键、连着点：上一次还没滑完，后面的都直接换，不然整页一直停在半淡不淡的样子。
+ * 原生日历不报换了月，只在画新标题时知道是哪个月：标题每画一次，把月份记进来，比大小就是方向。几个月并排时看最早的那个
+ */
+function useMonthTurn(shown: Signal<number[]>, multiMonth: () => boolean) {
+  const active = useActive()
+  const instant = signal(false)
+  const from = signal<CalendarTurn>(0)
+  let first: number | undefined
+  let latest: number | undefined
+  let frame: number | undefined
+  let painted = false
+  let sliding: ReturnType<typeof setTimeout> | undefined
+  const reserve = () => {
+    clearTimeout(sliding)
+    sliding = setTimeout(() => { sliding = undefined }, DURATION.normal)
+  }
+  let gone = false
+  const settle = () => {
+    if (gone || latest === undefined) return
+    // 连翻时中间的标题可能已经撤了。单月取最后一次，多月只比仍在画的标题
+    const months = shown()
+    const now = months.length ? Math.min(...months) : latest
+    latest = undefined
+    const last = first
+    first = now
+    if (last === undefined || now === last || !untracked(active) || untracked(reduceMotion)) return
+    const side = now > last ? 1 : -1
+    // 还没画出来的那一帧里又翻：只改朝哪边
+    const busy = frame !== undefined || sliding !== undefined
+    if (platform.os !== 'web') reserve()
+    if (frame !== undefined && !painted) return from.set(side)
+    instant.set(busy)
+    if (busy) {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = undefined
+      if (platform.os === 'web') reserve()
+      from.set(0)
+      return
+    }
+    painted = false
+    from.set(side)
+    const enter = () => {
+      frame = undefined
+      from.set(0)
+      // 浏览器在提交新样式的下一帧才把过渡时钟置零。只跟绘制时间走，
+      // 从点击或提交样式算墙钟都会早放掉一两帧。中断和卸载同样撤掉这个帧回调。
+      if (platform.os === 'web') {
+        frame = requestAnimationFrame((start) => {
+          const release = (time: number) => {
+            frame = time - start < DURATION.normal ? requestAnimationFrame(release) : undefined
+          }
+          frame = requestAnimationFrame(release)
+        })
+      }
+    }
+    // Web 上第一次 rAF 仍是同一次绘制。起点先留给浏览器画一帧，再切到终点。
+    frame = requestAnimationFrame(() => {
+      if (platform.os === 'web') {
+        painted = true
+        frame = requestAnimationFrame(enter)
+      } else enter()
+    })
+  }
+  const stop = () => {
+    clearTimeout(sliding)
+    sliding = undefined
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+  }
+  effect(() => {
+    if (active() && !reduceMotion()) return
+    stop()
+    instant.set(true)
+    from.set(0)
+  })
+  cleanup(() => {
+    gone = true
+    stop()
+  })
+  return {
+    show(month: number) {
+      if (platform.os === 'web' && !multiMonth()) {
+        latest = month
+        settle()
+        return
+      }
+      if (latest === undefined) queueMicrotask(settle)
+      latest = month
+    },
+    // FINDINGS 514：去掉过渡类时浏览器仍会把旧位移和淡入播完，显式排除这两个属性。
+    row: () => instant() ? `opacity-100 translate-x-0 ${platform.os === 'web' ? TRANSITION.color : ''}` : turnRows(from()),
+  }
+}
+
 export type CalendarSkinProps = {
   /** 日历根节点的测试标识；标题里的月份、年份是 `${testID}-month`、`${testID}-year`，点开后的每一格再加 `-11`、`-2026`。日期格按读屏名找：`label:2026-11-20` */
   testID?: string
@@ -192,6 +294,7 @@ export function SkinnedCalendar(props: CalendarSkinProps) {
     const frame = requestAnimationFrame(() => daysDrawn.set(true))
     cleanup(() => cancelAnimationFrame(frame))
   }
+  const turn = useMonthTurn(shown, multiMonth)
   return (
     <Calendar
       testID={props.testID}
@@ -212,7 +315,7 @@ export function SkinnedCalendar(props: CalendarSkinProps) {
       bodyClass={multiMonth() ? 'flex-row gap-4' : 'justify-between'}
       bodyStyle={{ minHeight: MONTH_HEIGHT }}
       monthClass="gap-1"
-      rowClass="flex-row gap-1 min-h-7"
+      rowClass={`flex-row gap-1 min-h-7 ${turn.row()}`}
       itemClass={ITEM_CLASS}
       renderItem={(entry) => (
         <CalendarItem
@@ -226,6 +329,7 @@ export function SkinnedCalendar(props: CalendarSkinProps) {
           drawn={daysDrawn()}
           entered={pointerReached() || focusReached()}
           focusReached={focusReached()}
+          onMonth={turn.show}
           paint={props.paint}
           onHover={props.onHoverDate}
         />

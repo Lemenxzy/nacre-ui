@@ -119,7 +119,7 @@ for (const [name, answer] of answers) {
       await answer(app)
       await app.wait(100)
       // 失败的气泡还开着，它开着时方向键不归表格：先收起
-      if (app.shows('id:row-confirm')) await app.keyboard.press('escape')
+      if (name === '失败') await app.keyboard.press('escape')
       await gone(app, 'row-confirm')
       await app.wait(100)
       await app.keyboard.press('down')

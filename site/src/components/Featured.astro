@@ -1,5 +1,5 @@
 ---
-import { boardColors, boardKpis, boardReading, boardWords, channelColors, days, hours, story, target, type Palette } from '../../../docs/dashboard'
+import { boardColorsFor, boardKpis, boardReading, boardWords, channelColors, days, hours, story, target, type Palette } from '../../../docs/dashboard'
 import { palettes, swatches } from '../../scripts/site-tokens.mjs'
 import { language } from '../language'
 import '../styles/featured.css'
@@ -16,7 +16,7 @@ const css = palettes.map(({ key }, index) => {
     const state = scheme === 'light' ? `[data-theme='light']` : `:not([data-theme='light'])`
     const vars = [
       ...channelColors[key as Palette][scheme].map((color, i) => `--c${i + 1}:${color}`),
-      ...Object.entries(boardColors[scheme]).map(([name, color]) => `--board-${name}:${color}`),
+      ...Object.entries(boardColorsFor(key as Palette, scheme)).map(([name, color]) => `--board-${name}:${color}`),
     ]
     return `${index ? '' : `:root${state}, `}${own}${state}{${vars.join(';')}}`
   }

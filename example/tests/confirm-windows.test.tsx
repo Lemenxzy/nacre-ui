@@ -1,6 +1,6 @@
 // 两个窗口画着同一条记录时的确认：不重复执行，失败提示出在原来的窗口；组件覆盖登记在 confirm-async、row-confirm
 import { expect, open, test } from './app'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const fixture = async () => {
   const app = await open('./fixtures/confirm-windows.tsx', { platform: 'macos', width: 900, height: 620 })
@@ -66,7 +66,7 @@ test('等接口时被同一窗口的另一个确认顶掉，焦点又去了别�
   expect(app.shows('id:next-child')).toBe(true)
 })
 
-test('一个窗口里弹了确认，另一个窗口的表格不丢键盘：切回去按回车，照样打开当前行', async () => {
+windowTest('一个窗口里弹了确认，另一个窗口的表格不丢键盘：切回去按回车，照样打开当前行', async () => {
   const app = await fixture()
   await app.press('id:table-child-table >> text:售后')
   await app.keyboard.press('down')
@@ -76,7 +76,6 @@ test('一个窗口里弹了确认，另一个窗口的表格不丢键盘：切�
   await app.keyboard.press('escape')
   await app.waitFor('id:purge-main', { state: 'gone' })
   // 普通无头里几个窗口共用一个焦点，按了主窗口，另一个窗口的表格就失焦（FINDINGS 339）；macOS 上各窗口记各自的
-  if (!(await realPlatform(app))) return
   await app.host.send('activate-child', {})
   await app.waitUntil(() => app.window('child').state()?.focused === true)
   await app.wait(100)

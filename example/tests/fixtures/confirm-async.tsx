@@ -1,6 +1,6 @@
 import { Text, View, host, mount, signal } from 'nsh'
 import type { ViewRef } from 'nsh'
-import { Button, ConfirmPopover, ContextMenuHost, Dialog, FocusRegion, OverlayScope, ScrollArea, ToastHost, confirmAt, confirmDialog, confirmNear, openContextMenu } from 'nacre-ui'
+import { Button, ConfirmPopover, ContextMenuHost, Dialog, FocusRegion, OverlayScope, Popover, ScrollArea, ToastHost, confirmAt, confirmDialog, confirmNear, openContextMenu } from 'nacre-ui'
 
 /** 要等接口的确认：接口由测试应答，result 是交回的结果，focus 是焦点所在 */
 const result = signal('-')
@@ -39,6 +39,12 @@ const remove = () => void confirmDialog({ testID: 'ask', title: '删除「售后
 // 对话框开着时，绑在应用上的快捷键仍能触发
 host.on('ask-again', remove)
 
+/** 开关：关掉要确认，打开不用 */
+const on = signal(true)
+
+/** 浮层里再放一个气泡确认（管理分类、下载记录这样的面板） */
+const panel = signal(false)
+
 /** F6 会走到的另一个区域 */
 let region: ViewRef | undefined
 
@@ -74,7 +80,11 @@ mount(() => (
           void confirmDialog({ testID: 'ask', title: '删除？', onConfirm: request, errorText: () => { throw new Error('文案出错') } }).then(note)}
       />
       <ConfirmPopover testID="skipped" title="删除？" skip={() => true} onConfirm={request} trigger={{ testID: 'skip', icon: 'trash', label: '不用问' }} />
+      <ConfirmPopover testID="turn-off" title="关掉？" confirmLabel="关掉" skip={() => !on()} onConfirm={(checked) => request(checked).then(() => on.set(!on()))} errorText={errorText} trigger={{ testID: 'switch', icon: 'check', label: '自动回复' }} />
       <Trigger id="in-dialog" onPress={() => outer.set(true)} />
+      <Popover testID="panel" open={panel()} onOpenChange={(open) => panel.set(open)} trigger={<Button testID="panel-trigger">分类</Button>}>
+        <ConfirmPopover testID="panel-pop" title="删除这个分类？" onConfirm={request} errorText={errorText} trigger={{ testID: 'panel-delete', icon: 'trash', label: '删除' }} />
+      </Popover>
     </View>
     <Dialog testID="outer" open={outer()} onClose={() => outer.set(false)} title="标签">
       <Trigger id="near-inner" onPress={(node) => void confirmNear(node, { testID: 'pop', title: '删除这个标签？', onConfirm: request, errorText }).then(note)} />
@@ -105,12 +115,14 @@ mount(() => (
         <View onFocusIn={() => focused.set('popover')} onFocusOut={() => focused.set('-')}>
           <ConfirmPopover testID="pop" title="删除？" onConfirm={request} errorText={errorText} trigger={{ testID: 'popover', icon: 'trash', label: '删除' }} />
         </View>
-        <ConfirmPopover testID="pop" title="删除？" onConfirm={request} trigger={{ testID: 'popover-legacy', icon: 'trash', label: '旧用法' }} />
+        <View onFocusIn={() => focused.set('popover-legacy')} onFocusOut={() => focused.set('-')}>
+          <ConfirmPopover testID="pop" title="删除？" onConfirm={request} trigger={{ testID: 'popover-legacy', icon: 'trash', label: '旧用法' }} />
+        </View>
       </View>
       <View class="h-96" />
     </ScrollArea>
     {/* 点外面：桌面上点击会继续传给页面 */}
-    <View testID="page" class="flex-1" onPress={() => {}} />
+    <View testID="page" class="flex-1" onPress={() => {}} onFocusIn={() => focused.set('page')} onFocusOut={() => focused.set('-')} />
     <If when={hosted()}><ContextMenuHost /></If>
     <ToastHost />
   </OverlayScope>

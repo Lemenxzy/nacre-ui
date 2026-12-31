@@ -124,7 +124,7 @@ function Card(props: CardProps) {
   // 模态层开着时，底下记录表的页面级方向键与回车要让给对话框。
   const onTop = trackPopup(useActive())
   // 光看有没有再开别的浮层不够：模态层挡不住底下的页面拿键盘，切到新页时那里的输入框会接走（autoFocus、`ref.focus()`）
-  const keyboard = useConfirmSurface(useOverlayWindow(), onTop, () => cardRef?.focus())
+  const keyboard = useConfirmSurface(useOverlayWindow(), onTop, (scoped) => { if (!scoped) cardRef?.focus() })
   // 对话框里弹的右键菜单和气泡确认画在这一层里，不落到遮罩下面；开始退场后弹的归下面一层
   const popups = openPopupLayer(useOverlayWindow())
   whenActive(() => effect(() => {

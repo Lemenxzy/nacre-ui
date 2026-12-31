@@ -44,11 +44,8 @@ test('Alert：操作按钮可点；关闭钮有读屏名，点了交给调用方
 test('Alert：inline 在手机上也把按钮放在正文右侧，整条一行', async () => {
   const app = await openPage('alert')
   await app.waitFor('id:example-AlertInline')
-  const text = app.layout('id:example-AlertInline >> id:alert-inline-text')
-  const button = app.layout('id:example-AlertInline >> id:alert-inline-button')
-  expect(text).not.toBe(null)
-  expect(button).not.toBe(null)
-  if (!text || !button) return
+  const text = app.layout('id:example-AlertInline >> id:alert-inline-text')!
+  const button = app.layout('id:example-AlertInline >> id:alert-inline-button')!
   // 按钮在正文右边、和正文同一行（垂直方向有重叠），不是排在正文下面
   expect(button.x).toBeGreaterThan(text.x + text.width - 1)
   expect(button.y).toBeLessThan(text.y + text.height)

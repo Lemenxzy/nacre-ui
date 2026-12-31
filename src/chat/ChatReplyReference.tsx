@@ -95,26 +95,28 @@ export function ChatReplyReference(props: ChatReplyReferenceProps) {
           tooltip={textTooltip(hint())}
           onPress={interactive() ? () => props.onPress?.() : undefined}
           hitSlop={interactive() && !TOUCH ? QUOTE_SLOP : undefined}
-          // 能点的左右各往外伸 4 铺底，用负外边距抵消，竖线和字仍对着气泡里的内容
-          class={`self-stretch min-w-0 max-w-full flex-row items-center gap-2 ${TOUCH ? 'min-h-11' : ''} ${interactive() ? `group -mx-1 px-1 rounded-sm hover:bg-hover-tint active:bg-selected-tint ${FOCUS_OUTLINE_INSET} ${POINTER} ${TRANSITION.color}` : ''} ${props.class ?? ''}`}
+          // 负外边距抵消左右各 4 的点击区。self-stretch 已按气泡内容定宽，再加 max-w-full 会让文字少 8。
+          class={`self-stretch min-w-0 flex-row items-center gap-2 ${TOUCH ? 'min-h-11' : ''} ${interactive() ? `group -mx-1 px-1 rounded-sm hover:bg-hover-tint active:bg-selected-tint ${FOCUS_OUTLINE_INSET} ${POINTER} ${TRANSITION.color}` : ''} ${props.class ?? ''}`}
         >
           <View testID={sub('mark')} class="w-0.5 my-0.5 rounded-full shrink-0 self-stretch" style={{ backgroundColor: token(color()) as string }} />
           {props.leading}
           <View class={`flex-1 min-w-0 ${TOUCH ? 'gap-0.5' : 'flex-row items-center gap-1.5'}`}>
             <If when={props.author}>
               {(name) => (
-                <Text testID={sub('author')} class={`${TEXT_SIZE.small} shrink min-w-0 font-medium text-text-secondary truncate`}
-                  tooltip={author.tip()} onTextLayout={author.onTextLayout}
-                  style={{ maxWidth: !TOUCH && props.preview ? AUTHOR_MAX : '100%' }}>
-                  {name()}
-                </Text>
+                // 先把作者栏限制在整行内，字本身再按 160 封顶。作者不和摘要分摊收缩，少零点几也会让三字中文名出省略号。
+                <View class="shrink-0 max-w-full">
+                  <Text testID={sub('author')} class={`${TEXT_SIZE.small} font-medium text-text-secondary truncate`}
+                    tooltip={author.tip()} onTextLayout={author.onTextLayout}
+                    style={{ maxWidth: !TOUCH && props.preview ? AUTHOR_MAX : '100%' }}>
+                    {name()}
+                  </Text>
+                </View>
               )}
             </If>
             <If when={props.preview}>
               {(text) => (
-                // 放不下时先收摘要，名字留到最后
-                <Text testID={sub('text')} class={`${TEXT_SIZE.small} min-w-0 text-muted-foreground truncate ${interactive() ? 'group-hover:text-foreground group-active:text-foreground' : ''}`}
-                  tooltip={preview.tip()} onTextLayout={preview.onTextLayout} style={{ flexShrink: 1000 }}>
+                <Text testID={sub('text')} class={`${TEXT_SIZE.small} shrink min-w-0 text-muted-foreground truncate ${interactive() ? 'group-hover:text-foreground group-active:text-foreground' : ''}`}
+                  tooltip={preview.tip()} onTextLayout={preview.onTextLayout}>
                   {text()}
                 </Text>
               )}

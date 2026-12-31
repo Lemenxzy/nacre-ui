@@ -7,11 +7,11 @@ function squareSlop(size: 'xs' | 'sm' | 'md' | 'lg') {
   const slop = controlHitSlop(size)
   return slop ? { ...slop, left: slop.top, right: slop.top } : undefined
 }
-import { View, createMotion, effect, signal, untracked } from 'nsh'
+import { View, createMotion, effect, reduceMotion, signal, untracked } from 'nsh'
 import type { PressEvent, ViewRef } from 'nsh'
-import { Icon } from './Icon'
 import type { ColorToken, IconName, IconRender } from './Icon'
-import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVERSE, MOTION, PRESS_ICON, POINTER } from './motion'
+import { FOCUS_OUTLINE, FOCUS_OUTLINE_INVERSE, IconSwap, MOTION, PRESS_ICON, POINTER } from './motion'
+import { RenderedIcon } from './RenderedIcon'
 import { actionTooltip } from './HelpTip'
 import type { TooltipContent } from './HelpTip'
 import { FLOAT_CONTROL_CLASS, floatShadow, pressedShadow, primaryShadow } from './surface'
@@ -32,7 +32,7 @@ export type IconButtonProps = {
   tooltip?: TooltipContent | null
   /** 快捷键（`⌃⌘S`），在悬停提示里排在文案右侧、淡一档；不要拼进 label / tooltip */
   shortcut?: string | null
-  /** 按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效） */
+  /** 开着时底色常亮。图标换了由 IconSwap 交接，没换才播 MOTION.toggle，控制面板开合时不弹 */
   pressed?: boolean
   /** 开态换的图标（收藏 `star` → `star-filled`、置顶）：开关类图标钮开态用实心，不只靠换色（component-standard §15 D9） */
   pressedIcon?: IconName
@@ -121,7 +121,10 @@ export function IconButton(props: IconButtonProps) {
     if (ghost() && media() && MEDIA_GLYPH[s]) return MEDIA_GLYPH[s]!
     return s === '2xs' ? (TOUCH ? 16 : 12) : controlIcon(s) + ICON_EXTRA[s]
   }
-  const icon = () => (pressed() && props.pressedIcon ? props.pressedIcon : props.icon)
+  const icon = () => props.loading ? props.loadingIcon || 'loader' : pressed() && props.pressedIcon ? props.pressedIcon : props.icon
+  const named = () => { const now = icon(); return typeof now === 'string' ? now : undefined }
+  const own = () => { const now = icon(); return !props.loading && typeof now === 'function' ? now : undefined }
+  const drawn = ('loading' in props || 'pressedIcon' in props) && ('loadingIcon' in props || untracked(() => typeof props.icon === 'function'))
   // 在行尾槽位里且贴着右缘（edgeSlot.ts）：无底图标钮静止时看到的边是图标，盒子比图标多出的右半边挂出去
   const edgeHang = useEdgeHang()
   const hang = () => {
@@ -131,20 +134,35 @@ export function IconButton(props: IconButtonProps) {
   }
   // 无底图标钮悬停时图标从 muted-foreground 提到 foreground；图标是着色的图片，跟不了 hover: 类，用信号
   const hovered = signal(false)
-  // 开关换态的弹一下：只在 pressed 真的变了时播，首次挂载不播；减少动态效果时 createMotion 不播。
   // 弹层触发器（给了 expanded）不播：打开弹层不是开关换态，和图标栏的通知、设置同一种反馈（2026-12-02 用户：工具箱与通知的点击不一样）
+  // 调用方也会直接换 icon。图标变了只让 IconSwap 播，免得空心轮廓跟着缩
   const toggleMotion = createMotion()
   let lastPressed: boolean | undefined
+  let lastIcon: IconButtonProps['icon'] | undefined
+  let popping = false
   effect(() => {
     const now = props.pressed
-    if (lastPressed !== undefined && now !== undefined && now !== lastPressed && untracked(() => props.expanded === undefined)) untracked(() => toggleMotion.play(MOTION.toggle).catch(() => {}))
+    const next = icon()
+    // 自己画的图标多半写在属性里，每取一次就是一个新函数：都是自己画的就当没换
+    const same = next === lastIcon || (typeof next === 'function' && typeof lastIcon === 'function')
+    const toggle = lastPressed !== undefined && now !== undefined && now !== lastPressed && same
     lastPressed = now
+    lastIcon = next
+    untracked(() => {
+      if (!same && popping) toggleMotion.reset()
+      // 上一下还没弹完又按：接着弹完，不从头再来一遍
+      if (!toggle || popping || props.expanded !== undefined) return
+      popping = true
+      const end = () => { popping = false }
+      toggleMotion.play(MOTION.toggle).then(end, end)
+    })
   })
   /** 加载中、禁用时不响应悬停和按下（atRest.ts） */
   const still = () => props.loading === true || disabled()
   const settled = (own: string) => (still() ? atRest(own) : own)
   /** 窗口材质上的无底图标钮（顶栏）：按下只缩图标到 0.9、不缩整颗钮——与图标栏的项同一种按下反馈 */
   const chromeGlyphPress = () => ghost() && chrome() && !props.loading
+  const scaleGlyph = () => chromeGlyphPress() && !reduceMotion()
   // getter：渲染函数只跑一次，在自己的 JSX 里读 size / color 才跟着按下态变
   const iconState = {
     get size() {
@@ -237,10 +255,15 @@ export function IconButton(props: IconButtonProps) {
       classList={{ 'disabled:opacity-40': !(touchPrimary() && disabled()), 'opacity-40': focus.held() }}
     >
       <View testID={props.testID ? `${props.testID}-glyph` : undefined} style={toggleMotion.style}>
-        <View class={chromeGlyphPress() ? `${TRANSITION.state} group-active:scale-90` : ''} style={chromeGlyphPress() ? { transitionProperty: 'transform' } : undefined}>
-          <If when={props.loading ? (props.loadingIcon ? undefined : 'loader') : typeof icon() === 'string' ? icon() as IconName : undefined}>{(name) => <Icon name={name()} size={glyph()} color={color()} />}</If>
-          <If when={!props.loading && typeof props.icon === 'function'}>{(props.icon as IconRender)(iconState)}</If>
-          <If when={props.loading && props.loadingIcon}>{props.loadingIcon!(iconState)}</If>
+        <View class={scaleGlyph() ? `${TRANSITION.state} group-active:scale-90` : ''} style={scaleGlyph() ? { transitionProperty: 'transform' } : undefined}>
+          <If when={drawn} else={<If when={named()} else={(props.icon as IconRender)(iconState)}>{(name) => <IconSwap name={name()} size={glyph()} color={color()} />}</If>}>
+            {/* 有应用自己画的图标：三样叠在同一格里交接 */}
+            <View accessible={false}>
+              <IconSwap name={named()} size={glyph()} color={color()} />
+              <RenderedIcon draw={own()} state={iconState} />
+              <RenderedIcon draw={props.loading ? props.loadingIcon : undefined} state={iconState} silent />
+            </View>
+          </If>
         </View>
       </View>
       <If when={props.dot}>

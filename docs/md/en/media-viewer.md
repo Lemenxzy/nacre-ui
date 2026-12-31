@@ -1,6 +1,6 @@
 # MediaViewer
 
-> A full-window viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it follows macOS Quick Look: a top bar with the title and zoom, side buttons and a filmstrip. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.
+> A viewer for a set of images and videos: switch between them, zoom, and act on the current one. On desktop it is a panel sized to the image that grows out of its thumbnail; it can also fill a window opened just for viewing. On phones it follows WeChat: black full screen, swipe to page, double-tap to zoom, tap or drag down to close, long-press for an action sheet.
 
 Status: experimental, Components: MediaViewer
 
@@ -12,11 +12,12 @@ import { MediaViewer } from 'nacre-ui'
 
 ## Usage
 
-Pass the whole set as items; a null index keeps it closed. Pressing a thumbnail sets index to open it; onIndexChange / onClose write back. actions act on the current item: on desktop they sit before the close button, on phones a long press on the image lists them in an action sheet.
+Pass the whole set as items; a null index keeps it closed. Pressing a thumbnail sets index to open it; onIndexChange / onClose write back. actions act on the current item: on desktop they sit before the close button, on phones a long press on the image lists them in an action sheet. With originOf the desktop panel grows out of the thumbnail and returns to it; without a position it fades in place. Pass size when you know the original pixels, so the panel gets its size before the image loads. In a window opened just for viewing, set presentation="window" and close the window in onExited.
 
 ```tsx
 import { Image, Text, View, signal } from 'nsh'
 import { MediaButton, MediaViewer, TEXT_SIZE } from 'nacre-ui'
+import type { ViewRef } from 'nsh'
 import type { MediaViewerItem } from 'nacre-ui'
 
 function photo(width: number, height: number, from: string, to: string): string {
@@ -25,20 +26,25 @@ function photo(width: number, height: number, from: string, to: string): string 
 }
 
 const ITEMS: MediaViewerItem[] = [
-  { key: 'a', kind: 'image', src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
-  { key: 'b', kind: 'image', src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
-  { key: 'c', kind: 'image', src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
+  { key: 'a', kind: 'image', size: { width: 1200, height: 800 }, src: photo(1200, 800, '#4f8cff', '#8be3d2'), title: 'harbour.png', subtitle: ['陈智源', '10:24'] },
+  { key: 'b', kind: 'image', size: { width: 800, height: 1200 }, src: photo(800, 1200, '#ff8a65', '#ffd54f'), title: 'receipt.png', subtitle: ['陈智源', '10:25'] },
+  { key: 'c', kind: 'image', size: { width: 1600, height: 900 }, src: photo(1600, 900, '#7e57c2', '#f06292'), title: 'statement.png', subtitle: ['林嘉怡', '10:31'] },
 ]
 
 export function MediaViewerUsage() {
   const index = signal<number | null>(null)
   const action = signal('')
+  const thumbs = new Map<string, ViewRef>()
+  const originOf = async (item: MediaViewerItem) => {
+    const box = await thumbs.get(item.key)?.measure()
+    return box ? { ...box.pagePosition, ...box.bounds.size } : null
+  }
   return (
     <View class="gap-3">
       <View class="flex-row items-center gap-2">
         <Each of={ITEMS} key={(item) => item.key}>
           {(item, i) => (
-            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" onPress={() => index.set(i())}>
+            <MediaButton testID={`viewer-demo-${i()}`} accessibilityLabel={item().title ?? ''} width={96} height={72} radius="md" viewRef={(node) => { thumbs.set(item().key, node) }} onPress={() => index.set(i())}>
               <Image src={item().src} class="w-full h-full" style={{ objectFit: 'cover' }} />
             </MediaButton>
           )}
@@ -52,6 +58,7 @@ export function MediaViewerUsage() {
         index={index()}
         onIndexChange={(i) => index.set(i)}
         onClose={() => index.set(null)}
+        originOf={originOf}
         actions={[{ key: 'save', label: 'Save', icon: 'download', onSelect: (item) => action.set(`Save: ${item.title}`) }]}
       />
     </View>
@@ -168,18 +175,21 @@ export function MediaViewerFailed() {
 | ← / → | Previous / next item; a zoomed image pans first and switches at its edge |
 | Home / End | First / last item |
 | ↑ / ↓ | Pan a zoomed image up or down |
-| ⌘= / ⌘- / ⌘0 | Zoom in / out / fit to window (images) |
+| ⌘= / ⌘- / ⌘0 | Zoom in one step / out one step / actual size (images). 100% is one image pixel per point |
+| ⌘9 | Fit to window (images) |
 | Tab | Stays inside the viewer: top bar, side buttons, filmstrip. The whole filmstrip is one stop, on the current item; when the item changes, focus follows it |
 | Esc / Space | Close and return focus to the image that opened it; when a button has focus, Space presses that button |
-| 鼠标拖动 | Pan a zoomed image (desktop); click the empty area around the image to close |
+| 双击 | Switch between fit to window and actual size (images), around the pointer |
+| 捏合 / ⌘ 加滚动 | Zoom around the pointer (images); a mouse wheel needs no ⌘ |
+| 拖动 / 双指滑动 | Pan a zoomed image (desktop); click the overlay outside the panel to close |
 
 ## Accessibility
 
 - The viewer is read as “Photos and videos”; the title reads the current item’s title, and each filmstrip item is a button with the current one selected.
-- Focus starts on the close button; when a focused button goes away (the last item, a retry that worked), focus moves to one that is still there.
-- The percentage button reads “100%, Fit to window”; the reason an item can’t be opened and its Retry button are both readable.
+- Focus starts on the close button; at either end the side button is disabled and stays in place; when a focused button goes away (a retry that worked), focus moves to one that is still there.
+- The percentage button reads the zoom and what pressing it does, such as “100%, Fit to window”; the reason an item can’t be opened and its Retry button are both readable.
 - On desktop zoom, paging and close are icon buttons with names and shortcut hints; on phones the image page is not a button — screen readers close it with the escape action, and video pages have a close button.
-- The backdrop is fixed and never shows the page behind it: on desktop it is all background, following light and dark; phones use media-backdrop (black in both) with media-foreground text on it.
+- The backdrop is fixed and never shows the page behind it: on desktop the panel follows light and dark with an overlay behind it; phones use media-backdrop (black in both) with media-foreground text on it.
 
 ## Do / Don’t
 
@@ -194,6 +204,7 @@ export function MediaViewerFailed() {
 - Build your own Overlay for a single image (use it with one item)
 - Put destructive actions such as delete in actions (the viewer does not confirm)
 - Add another close button beside the top bar on desktop
+- Resize the window to each image while paging (the buttons move away from the pointer)
 
 ## API
 
@@ -204,10 +215,14 @@ export function MediaViewerFailed() {
 | `items` * | `readonly MediaViewerItem[]` | — | All images and videos to browse, stepped through left and right in order. |
 | `index` * | `number \| null` | — | Index of the current item. Closed when null. |
 | `onIndexChange` * | `(index: number) => void` | — | Switches to another item (buttons, arrow keys, thumbnail strip, swipe on phones). |
-| `onClose` * | `() => void` | — | The user wants to close (close button, Esc, Space, click on blank space; on phones, tap or pull down). Set index to null. |
+| `onClose` * | `() => void` | — | The user wants to close (close button, Esc, Space, click on the overlay; on phones, tap or pull down). Set index to null. |
 | `actions` | `readonly MediaViewerAction[]` | — | Actions on the current item (open in browser, save): on desktop they sit before the close button in the top bar; on phones, long-press the image and pick from the bottom action sheet. |
 | `onRetry` | `(item: MediaViewerItem) => void` | — | Called when “Retry” is pressed, to fetch a new URL. Without it the original URL is still loaded again. |
-| `chromeInset` | `{ height: number; left: number }` | — | Desktop: the top bar makes room for the system title bar of the window (macOS traffic lights on the left). height is the top bar height and left is the space on the left. Defaults to 44 / 0. |
+| `presentation` | `'panel' \| 'window'` | `'panel'` | The two desktop forms. `panel` sits over the page: a centered panel sized to the image, with an overlay behind it. `window` fills the window it is in, for a window opened just for viewing: no overlay and no close button, and the top bar drags the window. The caller decides how big the window is. |
+| `originOf` | `(item: MediaViewerItem) => MediaArea \| null \| Promise<MediaArea \| null>` | — | Desktop: where the thumbnail of this item is now, in the coordinates of the window the viewer is in. With it the viewer grows out of the thumbnail and returns to it. Return null (scrolled away, not loaded yet) to fade in place. |
+| `onEntered` | `() => void` | — | Desktop: the opening motion has finished and the viewer takes input. |
+| `onExited` | `() => void` | — | Desktop: the closing motion has finished. With `window`, close the window here. |
+| `chromeInset` | `{ height: number; left: number; right?: number }` | — | Desktop: the top bar makes room for the system title bar of the window (macOS traffic lights on the left). height is the top bar height; left and right are the space at each end (macOS traffic lights on the left, Windows buttons on the right). Defaults to 44 / 0 / 0. |
 
 \* required
 

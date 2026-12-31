@@ -12,10 +12,10 @@ import { ColumnChart } from 'nacre-ui'
 
 ## Column chart
 
-Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. Put a line of readout above it, at a fixed height: when nothing is pointed at it names the column worth reading (the busiest hour); onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
+Set r-control-sm for the bar and track corners and control-gap-sm for the gap between columns. Each column has a faint track that stands for “full”, and the bar rises to its amount; columns up to the current one are solid brand and the ones after it (not reached yet) a lighter tint; the current column is in the brand color with a ring and a bold label. On desktop put a fixed-height readout above the plot. When nothing is pointed at it names the column worth reading (the busiest hour). onActiveChange tells you which column is pointed at so the readout can switch to it. New data moves the bars from where they were (a native transform, no layout).
 
 ```tsx
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { Button, ColumnChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import type { ColumnDatum } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
@@ -37,15 +37,17 @@ export function ColumnChartUsage() {
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
-      <ColumnChart
-        testID="column-usage"
-        class="h-40"
-        data={data()}
-        accessibilityLabel="Chat trend"
-        describe={(d) => `${d.label} ${d.value}${unit()}`}
-        onActiveChange={(i) => active.set(i)}
-      />
+      <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+        <SeparatedText testID="column-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+        <ColumnChart
+          testID="column-usage"
+          class="h-40"
+          data={data()}
+          accessibilityLabel="Chat trend"
+          describe={(d) => `${d.label} ${d.value}${unit()}`}
+          onActiveChange={(i) => active.set(i)}
+        />
+      </View>
       <View class="flex-row gap-2">
         <Button testID="column-shuffle" size="xs" onPress={() => data.set(hourly(HOURS.map((v) => (v === 0 ? 0 : Math.round(v * (0.4 + Math.random() * 1.2)))), 7))}>
           New data
@@ -63,7 +65,7 @@ export function ColumnChartUsage() {
 emphasis decides which bars are solid. elapsed (the default): solid up to current, one step lighter for the slots booked but not reached yet; current: only the current slot is solid. Light bars carry a thin outline in the same color, so even a short one shows how tall it is.
 
 ```tsx
-import { ColumnChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { ColumnChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import type { ColumnDatum } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 
@@ -85,8 +87,8 @@ export function ColumnChartEmphasis() {
         {(emphasis) => {
           const active = signal<number | null>(null)
           return (
-            <View class="gap-3">
-              <View class="h-4 flex-row items-center justify-between gap-4">
+            <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+              <View class="shrink-0 flex-row items-center justify-between gap-4">
                 <Text class={`${TEXT_SIZE.small} font-semibold text-foreground`}>{emphasis()}</Text>
                 <SeparatedText testID={`column-${emphasis()}-readout`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={read(active() ?? 5)} />
               </View>
@@ -113,7 +115,7 @@ export function ColumnChartEmphasis() {
 With more columns the gaps narrow and labels thin out to every 1, 2, 3, 4, 6, 8 or 12, with room kept at both ends; emphasis="all" puts every bar in the brand color (one series with no “current”).
 
 ```tsx
-import { ColumnChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { ColumnChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 export function ColumnChartDaily() {
@@ -130,8 +132,8 @@ export function ColumnChartDaily() {
     return i === null ? ['Last 30 days', `${total}${unit()}`] : [days[i].label, `${days[i].value}${unit()}`]
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-daily-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="column-daily-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-daily"
         class="h-32"
@@ -157,7 +159,7 @@ export function ColumnChartDaily() {
 
 **Do**
 
-- Put a fixed-height readout above the chart naming the slot worth reading
+- Keep a fixed-height readout above the chart on desktop and below it on touch screens
 - Use current for the one column to emphasize (this hour, today)
 - One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot
 - Compute and format ratios and values in the caller
@@ -177,7 +179,7 @@ export function ColumnChartDaily() {
 | `max` | `number` | — | Value of a full column. Defaults to the largest value in the data. |
 | `describe` * | `(datum: ColumnDatum) => string` | — | What the screen reader says for each column (“14:00, 27 conversations”). The whole chart is read as “Name: first column; second column…”. |
 | `accessibilityLabel` * | `string` | — | Name of the chart, for screen readers only. |
-| `onActiveChange` | `(index: number \| null) => void` | — | The pointed column changed (null on leaving the chart): the caller uses it to change the readout row above the chart. Give the readout row a fixed height so nothing jumps when the text changes. |
+| `onActiveChange` | `(index: number \| null) => void` | — | The pointed or selected column changed. Clearing it reports null. Use a fixed-height readout. Without a callback, a touch selection shows describe in place of the x-axis labels. |
 | `emphasis` | `'elapsed' \| 'current' \| 'all'` | `'elapsed'` | Color of the columns. The whole chart uses only shades of the accent color. elapsed (the default): solid up to the current column, and columns after it (not yet reached) are a shade fainter with a thin border of the same color; all solid when there is no current column. current: only the current column is solid and the rest are faint. all: all solid. |
 | `class` | `string` | `'flex-1'` | Layout classes (height, flex). Fills the parent by default. |
 | `testID` | `string` | — | Test identifier for the root. The first column is `${testID}-column-0` (its bar adds `-bar`), and the x-axis label is `${testID}-label-0`. |

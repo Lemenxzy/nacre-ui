@@ -18,8 +18,20 @@ mount(() => (
     <SeparatedText testID="size-13" class="text-body text-foreground" parts={['Alpha', 'beta', '中文']} />
     <SeparatedText testID="size-16" class="text-title text-foreground" parts={['Alpha', 'beta', '中文']} />
     <SeparatedText testID="size-20" textSize="heading" class="text-heading text-foreground" parts={['Alpha', 'beta', '中文']} />
-    <View style={{ width: 150 }}>
-      <SeparatedText testID="truncate" class={`truncate ${TEXT_SIZE.body} text-foreground`} parts={['Creator Name', '2026-12-16 10:23:45', 'tail']} />
+    <View class="flex-row gap-4">
+      <View style={{ width: 150 }}>
+        <SeparatedText testID="truncate" class={`truncate ${TEXT_SIZE.body} text-foreground`} parts={['Creator Name', '2026-12-16 10:23:45', 'tail']} />
+      </View>
+      <View class="flex-row" style={{ width: 150 }}>
+        <SeparatedText testID="hinted" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-foreground`} tooltip={textTooltip('全部分组')} parts={Array.from({ length: 30 }, (_, i) => `分组${i}`)} />
+      </View>
+      {([0, 1, 1.5, 2] as const).map((gap) => (
+        <View class={`flex-row items-center ${GAP_CLASS[gap]}`}>
+          <Text testID={`row-${gap}-a`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>已处理</Text>
+          <SeparatorDot testID={`row-${gap}-dot`} textSize="caption" rowGap={gap} />
+          <Text testID={`row-${gap}-b`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>10:23</Text>
+        </View>
+      ))}
     </View>
     <View class="flex-row flex-wrap gap-2">
       {WRAP_WIDTHS.map((width) => (
@@ -28,18 +40,8 @@ mount(() => (
         </View>
       ))}
     </View>
-    {([0, 1, 1.5, 2] as const).map((gap) => (
-      <View class={`flex-row items-center ${GAP_CLASS[gap]}`}>
-        <Text testID={`row-${gap}-a`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>已处理</Text>
-        <SeparatorDot testID={`row-${gap}-dot`} textSize="caption" rowGap={gap} />
-        <Text testID={`row-${gap}-b`} class={`${TEXT_SIZE.caption} text-muted-foreground`}>10:23</Text>
-      </View>
-    ))}
     <Text testID="inline" class={`${TEXT_SIZE.body} text-foreground`}>
       前<SeparatorDot testID="inline-dot" />后
     </Text>
-    <View class="flex-row" style={{ width: 150 }}>
-      <SeparatedText testID="hinted" class={`flex-1 min-w-0 truncate ${TEXT_SIZE.body} text-foreground`} tooltip={textTooltip('全部分组')} parts={Array.from({ length: 30 }, (_, i) => `分组${i}`)} />
-    </View>
   </View>
 ))

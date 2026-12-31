@@ -231,7 +231,7 @@ export function GrowMenuCollapsed() {
 | `right` | `number` | — | 面板右缘离窗口右边的距离 |
 | `width` * | `number` | — | 面板的宽 |
 | `testID` | `string` | — | 面板的 testID；内容区是 `${testID}-content`，滚动区是 `${testID}-scroll`，侧边子菜单是 `${testID}-submenu` |
-| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3） |
+| `returnFocus` | `() => ViewRef \| undefined` | — | 收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3）。点外面收起的，点的是输入框就归它，点的是空白处才还（窗口的根要有 `OverlayScope` 才分得出）；它已经滚出画面就不还，免得页面跟着滚回去。 收起时焦点早就在外面别处的，留在那里 |
 | `focusFirst` | `boolean` | `false` | 打开后把焦点放到第一个能选的行上。键盘打开时（`PressEvent.clickCount === 0`）给 true；指针打开时不给，菜单先不亮哪一行 |
 
 \* 必填

@@ -59,7 +59,7 @@ export function ButtonVariants() {
 
 ### 色调
 
-tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。行尾和批量操作用 variant="ghost"：平常一样是浅红底，停上去、按下时底不加深，加一圈红边，行变深了红字也看得清。只有这两种，不开放任意颜色类。
+tone 只改颜色语义、不改形状：warning 浅黄底深黄字（话后小记这类要尽快处理的动作）；destructive 默认是浅红底红字（表单里的删除），配 variant="primary" 是红色实底（挂断、确认框里的删除）。行尾和批量操作用 variant="ghost"：平常只有红字。桌面悬停时铺 10% 红底、加一圈 25% 的红边，按下和展开时红边加深到 45%；手机上按下只出红边。旁边的普通操作（查看、编辑）写 variant="ghost" 和 ink="brand"：主色字，反应同一套。只有这几种，不开放任意颜色类。
 
 ```tsx
 import { View } from 'nsh'
@@ -71,6 +71,7 @@ export function ButtonTones() {
       <Button tone="warning" icon="pencil">写小记 00:42</Button>
       <Button tone="destructive" variant="primary" icon="phone-off">挂断</Button>
       <Button tone="destructive" icon="trash">删除</Button>
+      <Button ink="brand" variant="ghost">编辑</Button>
       <Button tone="destructive" variant="ghost">移除</Button>
     </View>
   )
@@ -160,26 +161,73 @@ export function ButtonCustomIcon() {
 loading 时转圈盖在字上，有图标的换掉图标；期间再按没有反应、焦点留在按钮上，按钮宽度不变，平时也不给圈留空位。旁边的取消照常能按。loadingIcon 用自己的图标替换 loader（和 icon 的渲染函数一样拿到 size 与 color），其余行为相同。
 
 ```tsx
-import { View, signal } from 'nsh'
+import { View, cleanup, signal } from 'nsh'
 import { AiMark, Button } from 'nacre-ui'
 
-export function ButtonLoading() {
-  const busy = signal(false)
-  const save = () => {
-    busy.set(true)
-    setTimeout(() => busy.set(false), 1500)
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
   }
+  return { state, save }
+}
+
+export function ButtonLoading() {
+  const { state, save } = mockSave()
   return (
     <View class="flex-row items-center gap-2">
-      <Button variant="primary" loading={busy()} onPress={save}>
+      <Button variant="primary" loading={state() === 'saving'} onPress={() => save()}>
         保存
       </Button>
-      <Button variant="outline" loading>
-        同步中
+      <Button testID="demo-button-sync" variant="outline" loading>
+        同步
       </Button>
-      <Button loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
-        生成中
+      <Button testID="demo-button-generate" loading loadingIcon={(state) => <AiMark state="write" size={state.size} color={state.color} />}>
+        生成
       </Button>
+    </View>
+  )
+}
+```
+
+### 保存成功打勾，没做成不打勾
+
+保存后还留在原处、也没有别的成功提示时才用 done。每次开始前先把 done 设回 false，这次确实成功了才设为 true。只要 loading 还开着就继续转圈。停转时 done 仍为 true，才打勾、读出「完成」，1.5 秒后换回字。按一下当场就做完、没有 loading 的，done 给成功了几次，每加一次打一回勾。勾选「模拟保存失败」再试，done 保持 false，不打勾，错误照常写在旁边。
+
+```tsx
+import { Text, View, cleanup, signal } from 'nsh'
+import { Button, CheckRow, TEXT_SIZE } from 'nacre-ui'
+
+function mockSave() {
+  const state = signal<'idle' | 'saving' | 'saved' | 'failed'>('idle')
+  let timer: ReturnType<typeof setTimeout> | undefined
+  cleanup(() => clearTimeout(timer))
+  const save = (fail = false) => {
+    // 每次保存先清掉上次的成功和错误，只有这次成功才让 done 变成 true
+    state.set('saving')
+    timer = setTimeout(() => state.set(fail ? 'failed' : 'saved'), 1500)
+  }
+  return { state, save }
+}
+
+export function ButtonDone() {
+  const { state, save } = mockSave()
+  const fail = signal(false)
+  return (
+    <View class="gap-2 items-start">
+      <CheckRow testID="demo-button-fail" label="模拟保存失败" checked={fail()} disabled={state() === 'saving'} onChange={(v) => fail.set(v)} />
+      <View class="flex-row flex-wrap items-center gap-2">
+        <Button testID="demo-button-done" variant="primary" loading={state() === 'saving'} done={state() === 'saved'} onPress={() => save(fail())}>
+          保存
+        </Button>
+        <If when={state() === 'failed'}>
+          <Text accessibilityLiveRegion="polite" class={`${TEXT_SIZE.small} text-destructive-text`}>保存失败，请重试</Text>
+        </If>
+      </View>
     </View>
   )
 }
@@ -247,7 +295,7 @@ export function ReplyEditor() {
   return (
     <Card variant="tile" class="w-96 max-w-full">
       <SectionHeader title="自动欢迎语"
-        action={<Tag variant="dot" tone={changed() ? 'warning' : 'success'}
+        action={<Tag variant="status" tone={changed() ? 'warning' : 'success'}
           label={changed() ? '草稿' : '已保存'} />} />
       <Field size="sm" label="客服昵称">
         <TextField value={name()} maxLength={20} onChange={name.set} />
@@ -289,6 +337,7 @@ export function ReplyEditor() {
 
 - 读屏名是按钮文字；只有图标时用 IconButton（label 必填）。
 - loading 读作 busy，不读作禁用，键盘焦点留在按钮上；展开类按钮传 expanded，读屏会说「已展开 / 已收起」。
+- 转圈、打勾时，按钮文字和读屏名始终是「保存」。勾亮着时还能再按。
 - 禁用的按钮不进 Tab 序列。
 - 用键盘按完自己变灰的（「上移」到了顶上、「保存」存完了），焦点先留着：样子变灰、再按没有反应、读屏念「不可用」，Tab 从它接着往后走，走开以后才停不回来。按完自己收走的给 returnFocus，写焦点交给谁。
 
@@ -299,12 +348,14 @@ export function ReplyEditor() {
 - 每个视图 1–2 个主按钮
 - 危险操作写 tone="destructive"，并二次确认
 - 按钮文字写动作（「保存」「转派」）
+- 重试时清掉旧错误，重置 done
 
 **不该用**
 
 - 用 primary 做普通操作
 - 用 link 做页面内动作
 - 同一行混用不同尺寸档
+- 同一件事已经弹了成功提示条，又用 done 打勾
 
 ## API
 
@@ -315,8 +366,10 @@ export function ReplyEditor() {
 | `variant` | `ButtonVariant` | `'secondary'` | 按钮外观，默认 secondary，主要操作用 primary。 |
 | `size` | `ButtonSize` | `'sm'` | 尺寸档，默认 sm；inline 用来嵌在一行文字内。 |
 | `tone` | `ButtonTone` | — | 语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类 |
+| `ink` | `'brand'` | — | 主色字，只配 ghost：表格、列表行尾的文字操作（查看、编辑）。平常只有字，停上去出一层淡底和一圈主色边，按下边再深一档，和危险色的 ghost 同一套。和 `tone` 一起给时按 `tone` |
 | `disabled` | `boolean` | — | 禁用后停止响应按压，并向读屏报告禁用状态。 |
 | `loading` | `boolean` | — | 提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变 |
+| `done` | `boolean \| number` | `0` | 操作后留在原处、没有别的成功提示时用。每次开始前设回 false，这次成功才设为 true，失败照常显示错误。 按一下当场就做完、中间没有 loading 的，给成功了几次：每加一次打一回勾（同一下里先设 false 再设 true，等于没变）。 等 loading 结束才打勾、读出「完成」，1.5 秒后恢复。按钮文字和读屏名不变 |
 | `loadingIcon` | `IconRender` | — | loading 时替换转圈的图标，拿到尺寸与颜色。不传就是转圈 |
 | `onPress` | `(event: PressEvent) => void` | — | 带按下事件（读修饰键：⌥ 点击） |
 | `round` | `boolean` | — | 胶囊（全圆角） |

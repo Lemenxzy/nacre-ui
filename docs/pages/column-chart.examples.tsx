@@ -1,4 +1,4 @@
-import { Button, ColumnChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { Button, ColumnChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import type { ColumnDatum } from 'nacre-ui'
 import { Text, View, signal } from 'nsh'
 import { tx } from '../i18n'
@@ -21,15 +21,17 @@ export function ColumnChartUsage() {
   }
   return (
     <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
-      <ColumnChart
-        testID="column-usage"
-        class="h-40"
-        data={data()}
-        accessibilityLabel={tx('会话趋势', 'Chat trend', '会話の推移', '會話趨勢')}
-        describe={(d) => `${d.label} ${d.value}${unit()}`}
-        onActiveChange={(i) => active.set(i)}
-      />
+      <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+        <SeparatedText testID="column-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+        <ColumnChart
+          testID="column-usage"
+          class="h-40"
+          data={data()}
+          accessibilityLabel={tx('会话趋势', 'Chat trend', '会話の推移', '會話趨勢')}
+          describe={(d) => `${d.label} ${d.value}${unit()}`}
+          onActiveChange={(i) => active.set(i)}
+        />
+      </View>
       <View class="flex-row gap-2">
         <Button testID="column-shuffle" size="xs" onPress={() => data.set(hourly(HOURS.map((v) => (v === 0 ? 0 : Math.round(v * (0.4 + Math.random() * 1.2)))), 7))}>
           {tx('换一组数据', 'New data', 'データを変更', '換一組數據')}
@@ -55,8 +57,8 @@ export function ColumnChartEmphasis() {
         {(emphasis) => {
           const active = signal<number | null>(null)
           return (
-            <View class="gap-3">
-              <View class="h-4 flex-row items-center justify-between gap-4">
+            <View class="gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+              <View class="shrink-0 flex-row items-center justify-between gap-4">
                 <Text class={`${TEXT_SIZE.small} font-semibold text-foreground`}>{emphasis()}</Text>
                 <SeparatedText testID={`column-${emphasis()}-readout`} class={`${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={read(active() ?? 5)} />
               </View>
@@ -91,8 +93,8 @@ export function ColumnChartDaily() {
     return i === null ? [tx('近 30 天', 'Last 30 days', '過去 30 日', '近 30 天'), `${total}${unit()}`] : [days[i].label, `${days[i].value}${unit()}`]
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="column-daily-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="column-daily-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <ColumnChart
         testID="column-daily"
         class="h-32"

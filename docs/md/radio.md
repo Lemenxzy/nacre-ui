@@ -2,12 +2,12 @@
 
 > 在几个互斥项里选一个，全部选项一眼可见。RadioRow 放在库的 RadioGroup 里；「是 / 否」用 variant="inline" 横排，项需要说明时用整行。
 
-状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、LanguagePicker、SwatchPicker
+状态：stable，组件：RadioGroup、RadioRow、RadioMark、ThemePicker、SkinPicker、LanguagePicker、SwatchPicker
 
 ## 引入
 
 ```tsx
-import { RadioGroup, RadioRow, RadioMark, ThemePicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
+import { RadioGroup, RadioRow, RadioMark, ThemePicker, SkinPicker, LanguagePicker, SwatchPicker } from 'nacre-ui'
 ```
 
 ## 用法
@@ -82,7 +82,7 @@ export function RadioWithDescription() {
 
 ### 只要圆点
 
-RadioMark 只画圆点，给自绘的选择卡片、表格行里用；交互和读屏由外层负责。
+选中时圆点从中间长出来，换走时缩回去。自排选择卡片、表格行时用 RadioMark 画圆点，交互和读屏由外层负责。
 
 ```tsx
 import { View } from 'nsh'
@@ -115,6 +115,39 @@ export function ThemePickerExample() {
         testID="demo-theme"
         accessibilityLabel="外观"
         labels={{ light: '浅色', dark: '深色', system: '跟随系统' }}
+        value={value()}
+        onChange={(next) => value.set(next)}
+      />
+    </View>
+  )
+}
+```
+
+### 主题卡 SkinPicker
+
+一行三张的皮肤单选卡，和 ThemePicker 同宽同列：上半是用那套皮肤的颜色画的缩小会话页，跟着当前的深浅走，下面一个色点加名字，选中的在预览右上角打勾。每套的颜色由 colors 传进来，直接给主题 JSON 的 cssVars（示例里的 skins 就是各套主题的 JSON）；有 ground-solid、ground-wash 时按它们画窗口底和顶上的淡渐变。方向键按顺序在卡间走，跨行也接着走。只有几个颜色、不需要看整页效果时用 SwatchPicker。
+
+```tsx
+import { View, colorScheme, signal } from 'nsh'
+import { SkinPicker } from 'nacre-ui'
+import { amber, neutral, ocean, olo, rose, whale } from '../skins'
+
+export function SkinPickerExample() {
+  const value = signal<'whale' | 'ocean' | 'olo' | 'amber' | 'rose' | 'neutral'>('whale')
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
+  return (
+    <View class="w-140 max-w-full">
+      <SkinPicker
+        testID="demo-skin"
+        accessibilityLabel="主题色"
+        options={[
+          { value: 'whale', label: '鲸紫', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'ocean', label: '海蓝', swatch: ocean.cssVars[mode()].brand, colors: ocean.cssVars },
+          { value: 'olo', label: '长青', swatch: olo.cssVars[mode()].brand, colors: olo.cssVars },
+          { value: 'amber', label: '琥珀', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: '玫瑰', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+          { value: 'neutral', label: '石墨', swatch: neutral.cssVars[mode()].primary, colors: neutral.cssVars },
+        ]}
         value={value()}
         onChange={(next) => value.set(next)}
       />
@@ -177,15 +210,17 @@ export function SwatchPickerExample() {
 }
 ```
 
-### 三种选择卡的禁用
+### 四种选择卡的禁用
 
 整组降到 40%，不进 Tab 顺序，悬停、按下没有反应；为什么不能改写在旁边。
 
 ```tsx
-import { Text, View } from 'nsh'
-import { LanguagePicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { Text, View, colorScheme } from 'nsh'
+import { LanguagePicker, SkinPicker, SwatchPicker, TEXT_SIZE, ThemePicker, TOUCH } from 'nacre-ui'
+import { amber, rose, whale } from '../skins'
 
 export function PickersDisabled() {
+  const mode = () => (colorScheme() === 'dark' ? 'dark' : 'light')
   return (
     <View class="w-140 max-w-full gap-4">
       <Text class={`${TOUCH ? TEXT_SIZE.small : TEXT_SIZE.caption} text-muted-foreground`}>外观由管理员统一设置，这里不能改</Text>
@@ -194,6 +229,17 @@ export function PickersDisabled() {
         accessibilityLabel="外观，已锁定"
         labels={{ light: '浅色', dark: '深色', system: '跟随系统' }}
         value="dark"
+        onChange={() => {}}
+      />
+      <SkinPicker
+        disabled
+        accessibilityLabel="主题色，已锁定"
+        options={[
+          { value: 'whale', label: '鲸紫', swatch: whale.cssVars[mode()].brand, colors: whale.cssVars },
+          { value: 'amber', label: '琥珀', swatch: amber.cssVars[mode()].brand, colors: amber.cssVars },
+          { value: 'rose', label: '玫瑰', swatch: rose.cssVars[mode()].brand, colors: rose.cssVars },
+        ]}
+        value="amber"
         onChange={() => {}}
       />
       <LanguagePicker
@@ -208,7 +254,7 @@ export function PickersDisabled() {
       />
       <SwatchPicker
         disabled
-        accessibilityLabel="主题色，已锁定"
+        accessibilityLabel="标签颜色，已锁定"
         options={[
           { value: 'teal', label: '青', color: '#00a3a3' },
           { value: 'violet', label: '紫', color: '#6e56cf' },
@@ -246,7 +292,7 @@ export function PickersDisabled() {
 
 - 只有一个选项（用勾选）
 - 直接引 nsh/base 的 RadioGroup
-- 超过 5 项（用选择框）
+- 超过 5 项（用选择框；看颜色选的卡和色点除外）
 
 ## API
 
@@ -301,6 +347,20 @@ export function PickersDisabled() {
 | `accent` | `{ light: string; dark: string }` | — | 旧写法，只能换预览里主色的那两块；改用 `colors`，自带的皮肤直接不传。 |
 | `class` | `string` | — | 布局类（宽、外边距） |
 | `testID` | `string` | — | 测试用的标识，挂在组上；三张卡依次是 `${testID}-light`、`-dark`、`-system` |
+
+\* 必填
+
+### SkinPicker
+
+| 属性 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `options` * | `readonly SkinOption<T>[]` | — | 可选的皮肤，按显示顺序，一行三张 |
+| `value` * | `T` | — | 选中的皮肤，由调用方保管 |
+| `onChange` * | `(value: T) => void` | — | 选中另一张卡时调用；换皮肤、存下来都由调用方做 |
+| `accessibilityLabel` * | `string` | — | 整组的读屏名（「主题色」） |
+| `disabled` | `boolean` | — | 整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边 |
+| `class` | `string` | — | 布局类（宽、外边距） |
+| `testID` | `string` | — | 测试用的标识，挂在组上；每张卡是 `${testID}-${value}`，卡里的色点再加 `-swatch` |
 
 \* 必填
 

@@ -1,5 +1,6 @@
 import { Text, View, createAnimatedValue, effect, untracked } from 'nsh'
 import type { JSX } from 'nsh'
+import { useSurfaceFill } from './cardSurface'
 import { CHART_LINE, DRAW_IN, LEGEND_LINE, chartGap, chartSlop, chartTextWidth, legendSpacing } from './chartKit'
 import type { PlacedLabel, XTick } from './chartLayout'
 import { createSwap, fade, glide } from './chartMotion'
@@ -129,7 +130,27 @@ export function ChartNote(props: { children: JSX.Element }) {
 }
 
 const sameLabels = (a: PlacedLabel[], b: PlacedLabel[]) =>
-  a.length === b.length && a.every((l, i) => l.key === b[i].key && l.text === b[i].text && Math.abs(l.x - b[i].x) < 0.5 && Math.abs(l.y - b[i].y) < 0.5)
+  a.length === b.length && a.every((l, i) => l.key === b[i].key && l.text === b[i].text && l.backdrop === b[i].backdrop && Math.abs(l.x - b[i].x) < 0.5 && Math.abs(l.y - b[i].y) < 0.5)
+
+/** 网格太密时只遮住穿过文字的这一小段，左右各多留 2。 */
+function LabelText(props: { label: PlacedLabel; testID?: string }) {
+  const ground = useSurfaceFill()
+  return (
+    <>
+      <If when={props.label.backdrop}>
+        <View class="absolute inset-y-0 -inset-x-0.5" style={ground()} />
+      </If>
+      <Text
+        testID={props.testID}
+        class={`${TEXT_SIZE.caption} tabular-nums whitespace-nowrap`}
+        classList={{ 'text-muted-foreground': !!props.label.muted, 'font-medium text-foreground': !props.label.muted }}
+        style={{ lineHeight: CHART_LINE }}
+      >
+        {props.label.text}
+      </Text>
+    </>
+  )
+}
 
 /** 常驻数值：指着图时淡掉，给读数框让位 */
 export function ValueLabels(props: { labels: () => PlacedLabel[]; hidden: () => boolean; frame: () => string; testID?: string }) {
@@ -143,14 +164,9 @@ export function ValueLabels(props: { labels: () => PlacedLabel[]; hidden: () => 
     <View class="absolute inset-0" style={{ pointerEvents: 'none', opacity: swap.opacity.mul(hide) }}>
       <Each of={swap.shown()} key={(l) => l.key}>
         {(l) => (
-          <Text
-            testID={props.testID ? `${props.testID}-label-${l().key}` : undefined}
-            class={`absolute ${TEXT_SIZE.caption} tabular-nums whitespace-nowrap`}
-            classList={{ 'text-muted-foreground': !!l().muted, 'font-medium text-foreground': !l().muted }}
-            style={{ left: l().x, top: l().y, lineHeight: CHART_LINE }}
-          >
-            {l().text}
-          </Text>
+          <View class="absolute" style={{ left: l().x, top: l().y }}>
+            <LabelText label={l()} testID={props.testID && `${props.testID}-label-${l().key}`} />
+          </View>
         )}
       </Each>
     </View>
@@ -193,7 +209,7 @@ function SlotLabel(props: { label: PlacedLabel; frame: string; testID?: string }
   })
   return (
     <View class="absolute left-0 top-0" style={{ transform: [{ translateX: x }, { translateY: y }] }}>
-      <Text testID={props.testID} class={`${TEXT_SIZE.caption} font-medium text-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.label.text}</Text>
+      <LabelText label={props.label} testID={props.testID} />
     </View>
   )
 }

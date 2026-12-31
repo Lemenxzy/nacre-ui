@@ -43,13 +43,10 @@ test('旧图表页的锚点跳到新页的同一处，后退不会卡在旧页�
   await expect(page.locator('h1')).toHaveText('Charts overview')
 })
 
-test('old rail playground link opens the Tabs gallery and can switch panels', async ({ page }) => {
+test('old rail playground link opens the Tabs page', async ({ page }) => {
   await page.goto('/zh-cn/playground/?mode=desktop&component=rail-tabs')
-  const gallery = page.frameLocator('nacre-preview iframe')
-  await expect(gallery.getByTestId('example-TabsRail')).toBeVisible()
-  await expect(gallery.getByTestId('gallery-go-rail-tabs')).toHaveCount(0)
-  await gallery.getByTestId('rail-tabs-usage-copilot').click()
-  await expect(gallery.getByTestId('rail-tabs-usage-current')).toHaveText('智能回答')
+  await expect(page).toHaveURL(/\/zh-cn\/playground\/tabs\/$/)
+  await expect(page.frameLocator('nacre-bench iframe').getByTestId('site-tabs-bench')).toBeVisible()
 })
 
 test('the query and chat indexes lead to the current workbench examples', async ({ page }) => {

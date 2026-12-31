@@ -1,5 +1,5 @@
 import { Text, View } from 'nsh'
-import { ICONS, Icon, IconBadge, StatusIcon, StatusText, TEXT_SIZE } from 'nacre-ui'
+import { ICONS, Icon, IconBadge, StatusIcon, StatusText, TEXT_SIZE, TOUCH } from 'nacre-ui'
 import type { IconName, StatusTone } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -85,7 +85,7 @@ export function IconCatalog() {
       <View class="flex-row flex-wrap gap-2">
         <Each of={names}>
           {(name) => (
-            <View class="w-40 h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle">
+            <View class={`${TOUCH ? 'w-36' : 'w-40'} h-16 items-center justify-center gap-1.5 rounded-lg bg-fill-subtle`}>
               <Icon name={name()} size={18} color="foreground" />
               <Text class={`${TEXT_SIZE.caption} text-muted-foreground`}>{name()}</Text>
             </View>

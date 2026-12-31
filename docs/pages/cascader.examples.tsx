@@ -1,5 +1,5 @@
 import { View, signal } from 'nsh'
-import { Cascader, Field, TouchCascader, TouchCascaderSheet, TouchGroup, TouchValueRow } from 'nacre-ui'
+import { Cascader, Field, TouchCascader, TouchCascaderSheet, TouchGroup, TouchValueRow, TOUCH } from 'nacre-ui'
 import type { CascaderNode } from 'nacre-ui'
 import { tx } from '../i18n'
 
@@ -22,13 +22,13 @@ export function CascaderStates() {
   const choose = tx('请选择分类', 'Choose a category', 'カテゴリを選択', '請選擇分類')
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" required label={category} error={tx('选好分类才能保存', 'Choose a category to save', 'カテゴリを選ぶと保存できます', '選好分類才能儲存')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} required label={category} error={tx('选好分类才能保存', 'Choose a category to save', 'カテゴリを選ぶと保存できます', '選好分類才能儲存')}>
         <Cascader testID="demo-cascader-invalid" label={category} tree={categories()} value={[]} onChange={() => {}} placeholder={choose} invalid />
       </Field>
-      <Field size="sm" class="w-48" label={category} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description={tx('会话已归档，不能再改', 'This chat is archived and can’t be changed', '会話はアーカイブ済みのため変更できません', '會話已歸檔，不能再改')}>
         <Cascader testID="demo-cascader-disabled" label={category} tree={categories()} value={['fund', 'in']} onChange={() => {}} disabled />
       </Field>
-      <Field size="sm" class="w-48" label={category} description={tx('还没有分类，先到设置里添加', 'No categories yet. Add one in Settings', 'カテゴリがありません。設定で追加してください', '還沒有分類，先到設定裏新增')}>
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={category} description={tx('还没有分类，先到设置里添加', 'No categories yet. Add one in Settings', 'カテゴリがありません。設定で追加してください', '還沒有分類，先到設定裏新增')}>
         <Cascader testID="demo-cascader-empty" label={category} tree={[]} value={[]} onChange={() => {}} placeholder={choose} emptyText={tx('还没有分类', 'No categories', 'カテゴリなし', '還沒有分類')} />
       </Field>
     </View>

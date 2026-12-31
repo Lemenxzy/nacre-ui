@@ -84,6 +84,7 @@ export function DrawerDismiss() {
   const reason = signal('')
   const confirming = signal(false)
   let trigger: ViewRef | undefined
+  let endButton: ViewRef | undefined
   return (
     <Frame>
       {(room) => (
@@ -111,13 +112,14 @@ export function DrawerDismiss() {
                 <DrawerHeader testID="demo-dismiss" title={tx('会话详情', 'Chat details', 'チャット詳細', '會話詳情')} closeLabel={close()} onClose={() => open.set(false)} />
                 <View class="px-(--space-panel) py-3 gap-3 items-start">
                   <Text class={`${TEXT_SIZE.body} text-muted-foreground`}>{tx('按 Esc 或点抽屉外面收起', 'Press Escape or click outside to dismiss', 'Esc キーまたは外側のクリックで閉じる', '按 Esc 或點抽屜外面收起')}</Text>
-                  <Button testID="demo-dismiss-confirm" onPress={() => confirming.set(true)}>
+                  <Button testID="demo-dismiss-confirm" viewRef={(node) => (endButton = node)} onPress={() => confirming.set(true)}>
                     {tx('结束会话', 'End chat', 'チャットを終了', '結束會話')}
                   </Button>
                 </View>
                 <Dialog
                   testID="demo-dismiss-dialog"
                   open={confirming()}
+                  returnFocus={() => endButton}
                   onClose={() => confirming.set(false)}
                   width="sm"
                   title={tx('结束会话？', 'End this chat?', 'チャットを終了しますか？', '結束會話？')}

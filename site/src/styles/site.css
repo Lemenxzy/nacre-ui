@@ -106,11 +106,6 @@ html:not([data-has-sidebar]) .content-panel:has(.nacre-hub) { padding: 0; border
 .doc-preview .run[hidden] { display: inline-flex; visibility: hidden; }
 .section-intro { padding: 2.8rem 0 1.9rem; }
 .nacre-hub .section-intro h1 { font-size: clamp(2.6rem, 5vw, 4.5rem); font-weight: 640; letter-spacing: -.055em; line-height: 1.2; margin: .65rem 0; }
-.full-gallery .preview-stage { height: max(28rem, 72dvh); }
-@media (max-width: 35rem) {
-  .full-gallery .preview-stage { height: 72dvh; }
-}
-.full-gallery[data-device=touch] .frame-slot { width: min(100%, 26rem); left: 50%; transform: translateX(-50%); background: var(--surface); border-inline: 1px solid var(--line); }
 
 .nacre-hub :is(a,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .nacre-home .hero-actions a:focus-visible { outline-color: var(--n-ring); }
@@ -129,9 +124,6 @@ html:not([data-has-sidebar]) .content-panel:has(.nacre-hub) { padding: 0; border
 .doc-entry > span { color: var(--muted); font: 500 var(--type-control)/1.6 ui-monospace, 'SF Mono', Menlo, monospace; overflow-wrap: anywhere; }
 .doc-entry .try-component { margin: 0 !important; }
 site-search .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 35rem) {
-  .full-gallery .preview-stage { height: clamp(18rem, calc(100dvh - var(--sl-nav-height) - 12rem), 50rem); }
-}
 
 @media (max-width: 35rem) {
   .sl-markdown-content .nacre-api-table, .nacre-api-table tbody { display: block; width: 100%; }
@@ -147,11 +139,6 @@ site-search .sr-only { position: absolute; width: 1px; height: 1px; overflow: hi
 @media (prefers-reduced-motion: reduce) {
   .expressive-code .copy .feedback, .expressive-code .copy button, .expressive-code .copy button::before { transition: none; }
   .expressive-code .copy .feedback { transform: none; }
-}
-@media (max-width: 35rem) {
-  .nacre-hub.playground { padding-inline: 0; }
-  .playground .full-gallery { border-inline: 0; border-radius: 0; }
-  .full-gallery[data-device=touch] .frame-slot { width: 100%; left: 0; transform: none; border-inline: 0; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -214,29 +201,6 @@ starlight-toc a[aria-current=true] { color: var(--accent); font-weight: 500; }
   .sl-markdown-content .nacre-api-table tr + tr td { border-top: 0; }
 }
 
-/* 交互画廊：画廊本身就是整页，外层只留一条工具栏 */
-.nacre-hub.playground { max-width: none; padding: 0; }
-.playground .full-gallery { border: 0; border-radius: 0; box-shadow: none; }
-.playground .full-gallery .preview-bar { padding-inline: clamp(.75rem, 2vw, 1.5rem); min-height: 3rem; padding-block: .35rem; background: var(--paper); }
-.playground .full-gallery .preview-stage { height: calc(100dvh - var(--sl-nav-height) - 3rem - 2.6rem); min-height: 28rem; }
-.playground .full-gallery .preview-foot { min-height: 2.6rem; padding-block: .2rem; padding-inline: clamp(.75rem, 2vw, 1.5rem); }
-.playground .full-gallery[data-device=touch] .preview-stage { background: radial-gradient(60% 70% at 50% 40%, var(--n-brand-subtle), transparent 70%), var(--water); }
-.playground .full-gallery[data-device=touch] .frame-slot { width: min(100%, 26rem); top: 1rem; bottom: 1rem; height: auto; border: 1px solid var(--line); border-radius: 1.6rem; overflow: hidden; box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--n-foreground) 35%, transparent); }
-@media (max-width: 35rem) {
-  .playground .full-gallery .preview-stage { height: calc(100dvh - var(--sl-nav-height) - 3rem - 2.6rem); min-height: 0; }
-  .playground .full-gallery[data-device=touch] .frame-slot { top: 0; bottom: 0; border: 0; border-radius: 0; box-shadow: none; }
-}
-
-/* 交互画廊只留一层顶栏：标题交给顶栏的「交互画廊」，状态行平时只给读屏，失败时才显示重试 */
-.playground .full-gallery .preview-bar > strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.playground .full-gallery .preview-bar { justify-content: flex-end; min-height: 0; padding-block: .3rem; border-bottom: 0; }
-.playground .full-gallery:not([data-failed=true]) .preview-foot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); min-height: 0; padding: 0; border: 0; }
-.playground .full-gallery:not([data-failed=true]) .preview-stage { height: calc(100dvh - var(--sl-nav-height) - 3.1rem); }
-.content-panel:has(.playground) .sl-markdown-content, .nacre-hub.playground > .preview { margin-block: 0; }
-@media (min-width: 78rem) {
-  .playground .full-gallery:not([data-failed=true]) .preview-stage { height: calc(100dvh - var(--sl-nav-height)); }
-  .playground .full-gallery[data-failed=true] .preview-stage { height: calc(100dvh - var(--sl-nav-height) - 2.6rem); }
-}
 [data-scroll-focus]:focus-visible { outline: 2px solid var(--n-ring); outline-offset: 2px; }
 
 /* 组件页预览栏：组件名把设备切换推到右边；只有一种设备的组件，另一个按钮置灰 */

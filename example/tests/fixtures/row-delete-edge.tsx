@@ -1,5 +1,5 @@
 import { Text, View, effect, mount, setTheme, signal } from 'nsh'
-import { Button } from 'nacre-ui'
+import { Button, ConfirmPopover } from 'nacre-ui'
 import base from '../../../theme.json'
 import { SKINS } from '../color'
 
@@ -15,12 +15,23 @@ mount(() => {
   return (
     <View class="flex-1 p-4 gap-4 items-start bg-background">
       <Text testID="skin">{names[at()]}</Text>
-      <Button testID="next" onPress={() => at.set((at() + 1) % names.length)}>next</Button>
+      <View class="flex-row gap-2">
+        <ConfirmPopover
+          testID="confirm"
+          trigger={(state) => <Button testID="trigger" labelTestID="trigger-label" size="xs" variant="destructive" viewRef={state.ref} pressed={state.open()}>删除</Button>}
+          title="确认删除？"
+          confirmLabel="删除"
+          cancelLabel="取消"
+          onConfirm={() => {}}
+        />
+        <Button testID="next" onPress={() => at.set((at() + 1) % names.length)}>next</Button>
+      </View>
       {(['xs', 'sm'] as const).map((size) => (
         <View class="flex-row gap-2">
           <Button testID={size} labelTestID={`${size}-label`} size={size} variant="ghost" tone="destructive" onPress={() => {}}>删除</Button>
           <Button testID={`${size}-open`} size={size} variant="ghost" tone="destructive" pressed onPress={() => {}}>删除</Button>
           <Button testID={`${size}-flat`} size={size} tone="destructive" onPress={() => {}}>删除</Button>
+          <Button testID={`${size}-flat-open`} size={size} tone="destructive" pressed onPress={() => {}}>删除</Button>
         </View>
       ))}
       <Button testID="off" size="xs" variant="ghost" tone="destructive" disabled onPress={() => {}}>删除</Button>

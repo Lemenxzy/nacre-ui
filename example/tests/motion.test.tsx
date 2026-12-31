@@ -138,14 +138,16 @@ test('Presence：减少动态效果时留 80ms 淡出再卸载', async () => {
   expect(app.shows('id:notice')).toBe(false)
 })
 
-test('ContentSwap：减少动态效果时旧的直接撤掉，新的淡入', async () => {
-  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 900, reducedMotion: true })
+test('ContentSwap：减少动态效果时直接换', async () => {
+  const app = await open('../App.tsx', { host: { params: { lang: 'zh-CN' } }, colorScheme: 'light', platform: 'macos', width: 1280, height: 900, clock: {}, reducedMotion: true })
   await app.waitFor('id:gallery-topbar')
   await app.press('id:gallery-go-motion')
   await app.waitFor('id:demo-swap')
+  app.clock!.pause()
   await app.press('id:demo-swap-level >> text:已结束')
-  await app.waitUntil(() => app.texts('id:demo-swap-title').includes('已结束'))
-  await app.waitUntil(() => app.viewStyle('id:demo-swap')?.opacity === 1)
+  // 按下去就换好了，中间没有空的一帧
+  expect(app.texts('id:demo-swap-title')).toContain('已结束')
+  expect(app.viewStyle('id:demo-swap')?.opacity).toBe(1)
 })
 
 test('Shimmer：active 时光带扫过内容，停掉后收起，内容不受影响', async () => {

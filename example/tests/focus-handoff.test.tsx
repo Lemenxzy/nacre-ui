@@ -1,6 +1,7 @@
 // 按了自己就消失的钮：键盘焦点交给接替它的那个，下一次按键还落在原处（组件标准 3.17）。
 // 每条都是按完接着再按一下，看按到了谁；焦点丢了的话，回车没反应、Tab 回到最前面
 import { expect, open, test } from './app'
+import { windowTest } from './window'
 
 const start = async (kind: string) => {
   const app = await open('./fixtures/focus-handoff.tsx', { platform: 'macos', width: 900, height: 640, reducedMotion: true, storage: { case: kind } })
@@ -124,6 +125,18 @@ for (const [name, back, want] of [['多选', 4, 'a,b/p1'], ['树形', 2, 'a/p1,p
   expect(text(app, 'listed')).toBe(want)
 })
 
+// 第二步没有输入框，也没有一列选项：原来焦点丢了，Tab 从页面最前面重来
+test('筛选面板从搜索框下面的清单走进日期：焦点跟到「开始」，往后一站是「结束」', async () => {
+  const app = await start('dated')
+  await tabUntil(app, 'enter', () => app.shows('id:filter-overview'))
+  await app.wait(300)
+  await press(app, 'down', 'enter')
+  await app.waitFor('id:filter-step-day')
+  await app.wait(300)
+  await press(app, 'tab', 'enter')
+  expect(app.accessibility('id:filter-date-day-end')?.selected).toBe(true)
+})
+
 test('筛选面板按「清空筛选」，条件一条都不剩：焦点在搜索框，接着打字', async () => {
   const app = await start('collapsed')
   await tabUntil(app, 'enter', () => app.shows('id:filter-overview'))
@@ -155,6 +168,21 @@ test('标签按了 × 过一会儿才删掉：没了那一刻焦点给顶上来�
   expect(text(app, 'did')).toBe('添加')
 })
 
+test('标签移除失败后，键盘移除前一枚，空格能按到重新出现的 ×', async () => {
+  const app = await start('retry-tags')
+  await press(app, 'tab', 'tab', 'tab', 'space')
+  await app.waitFor('id:retry-乙-remove', { state: 'gone' })
+  expect(app.shows('id:retry-乙')).toBe(true)
+  expect(text(app, 'did')).toBe('乙')
+  await app.host.send('reject', {})
+  await app.waitFor('id:retry-乙-remove')
+  await press(app, 'space')
+  await app.waitFor('id:retry-甲', { state: 'gone' })
+  await press(app, 'space')
+  await app.waitFor('id:retry-乙', { state: 'gone' })
+  expect(text(app, 'did')).toBe('乙 甲 乙')
+})
+
 test('键盘按「发送」「停止」：两次都回到输入框接着打字', async () => {
   const app = await start('composer')
   await app.type('id:c-input', '新问题')
@@ -168,16 +196,18 @@ test('键盘按「发送」「停止」：两次都回到输入框接着打字',
   expect(app.value('id:c-input')).toBe('ab')
 })
 
-test('双击「发送」只发送，第二下落在「停止」上不算；过一会儿再按才停', async () => {
+// 无头测试不数连击（nsh 0.11.0）
+for (const gap of [0, 120, 250]) windowTest(`双击「发送」（隔 ${gap} 毫秒）只发送，第二下落在「停止」上不算；过一会儿再按才停`, async () => {
   const app = await start('composer')
   await app.type('id:c-input', '新问题')
   await app.wait(150)
+  // 停住时钟：平时每一步做完会多走 100 毫秒，两下就不止隔这么久
+  app.clock!.pause()
   await app.press('id:c-send')
+  if (gap) await app.clock!.runFor(gap)
   await app.press('id:c-stop')
+  app.clock!.resume()
   await app.wait(150)
-  // 无头测试不数连击（nsh 0.11.0），双击只在真窗口里查：nsh test --target macos --headless
-  const headless = await app.window('main').screenshot('.nsh/shots/composer-double.png').then(() => false, () => true)
-  if (headless) return
   expect(text(app, 'did')).toBe('发送')
   await app.wait(800)
   await app.press('id:c-stop')

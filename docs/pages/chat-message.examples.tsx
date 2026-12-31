@@ -72,7 +72,7 @@ export function ChatMessageArrival() {
   const sent = signal(false)
   const me = () => tx('我', 'Me', '自分', '我')
   return (
-    <View class="w-full">
+    <View class="w-120 max-w-full">
       <ChatMessage side="outgoing" first last={!sent()} avatar={<Avatar size={32} name={tx('林嘉怡', 'Lin Jiayi', 'リン・ジアイー', '林嘉怡')} />}>
         <ChatBubble side="outgoing" first last={!sent()} author={me()} time="10:43" testID="arrival-first">
           <Text class={`${TEXT_SIZE.body} ${chatTextClass('outgoing')}`}>
@@ -141,7 +141,7 @@ export function ChatMessageBubbles() {
         <ChatBubble testID="demo-bubble-border" side="outgoing" tone="warning" author={me()} time="10:44">
           {text('outgoing', tx('这只基金保本', 'This fund is guaranteed', 'このファンドは元本保証です', '這隻基金保本'))}
         </ChatBubble>
-        <Tag label={tx('承诺收益', 'Promised returns', '利益の保証', '承諾收益')} tone="warning" size="sm" />
+        <Tag variant="level" label={tx('承诺收益', 'Promised returns', '利益の保証', '承諾收益')} tone="warning" size="sm" />
       </View>
       <ChatBubble testID="demo-bubble-attachment" variant="attachment" side="incoming" author={customer()} time="10:45">
         <View class="flex-row items-center gap-2">
@@ -182,7 +182,7 @@ export function ChatMessageParts() {
   return (
     <View testID="demo-parts" class="w-full pb-4">
       <ChatMessage side="outgoing" first last avatar={<Avatar size={32} name={assistant()} />}
-        footer={<View class="mt-1"><Tag testID="demo-parts-tag" label={tx('待复核', 'Needs review', '要確認', '待覆核')} tone="warning" size="sm" /></View>}>
+        footer={<View class="mt-1"><Tag variant="level" testID="demo-parts-tag" label={tx('待复核', 'Needs review', '要確認', '待覆核')} tone="warning" size="sm" /></View>}>
         <ChatBubble testID="demo-parts-ai" side="outgoing" first last tone="warning" author={assistant()} authorTag="AI" time="10:40">
           {body('outgoing', tx('入金一般当天到账', 'Deposits usually arrive the same day', '入金は通常当日に反映されます', '入金一般即日到賬'))}
         </ChatBubble>
@@ -242,7 +242,7 @@ export function ChatMessageDelivery() {
 export function ChatMessageCollapsible() {
   const open = signal(false)
   return (
-    <View class="w-full max-w-105">
+    <View class="w-105 max-w-full">
       <ChatBubble side="incoming" first last>
         <ChatCollapsibleMessage
           testID="demo-collapsible"
@@ -274,7 +274,7 @@ export function ChatCurrentBubble() {
     { side: 'incoming', text: tx('好的，麻烦了', 'Thank you', 'お願いします', '好的，麻煩了') },
   ]
   return (
-    <View class="w-full max-w-105 gap-2">
+    <View class="w-105 max-w-full gap-2">
       <Each of={lines()} key={(_, index) => index}>
         {(line, index) => (
           <ChatBubble testID={`demo-current-bubble-${index()}`} class={line().side === 'outgoing' ? 'self-end' : 'self-start'} side={line().side} variant="compact" selected={playing() === index()}

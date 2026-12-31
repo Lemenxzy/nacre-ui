@@ -1,4 +1,5 @@
 import { computed } from 'nsh'
+import type { ViewRef } from 'nsh'
 
 /** 插槽里的取值函数（条件渲染）取到底，拿到实际内容；数组逐项取 */
 export function resolveSlot(v: unknown): unknown {
@@ -35,3 +36,6 @@ export const slot = (read: () => unknown) => {
   const content = computed(() => keep(read()))
   return computed(() => resolveSlot(content()))
 }
+
+/** 取到底的内容正好是一个视图（不是一段字、几个并排的）：它自己就能量位置、接焦点，不用另要 `viewRef` */
+export const isView = (element: unknown): element is ViewRef => typeof element === 'object' && element !== null && !Array.isArray(element) && 'measure' in element

@@ -288,9 +288,11 @@ test('confirmNear：第三个按钮和勾选项；默认焦点在取消上，Tab
   await app.waitFor('text:result {"action":"confirm","checked":false}')
 })
 
+/** 按 Tab 走到哪：写在页面里的气泡，焦点等在触发钮旁边，走到它的下一个控件；直接调用的画在窗口最后，从头走起 */
+const next = { at: 'dialog', near: 'dialog', popover: 'popover-legacy', 'popover-legacy': 'page' } as const
 /** 等接口时去别处的几种走法，和焦点最后该在哪 */
-const away: [(app: App) => Promise<void>, string][] = [
-  [(app) => app.keyboard.press('tab'), 'dialog'],
+const away = (kind: keyof typeof next): [(app: App) => Promise<void>, string][] => [
+  [(app) => app.keyboard.press('tab'), next[kind]],
   [(app) => app.keyboard.press('f6'), 'region'],
   [async (app) => {
     await app.press('id:dialog-plain')
@@ -301,7 +303,7 @@ const away: [(app: App) => Promise<void>, string][] = [
 for (const kind of ['at', 'near', 'popover', 'popover-legacy'] as const) {
   for (const succeeds of [true, false]) {
     test(`气泡确认（${kind}）：等接口时按 Tab、按 F6、开对话框去了别处，接口${succeeds ? '成功' : '失败'}后不把焦点拉回来，按回车也不会再发一次`, async () => {
-      for (const [leave, at] of away) {
+      for (const [leave, at] of away(kind)) {
         const app = await fixture()
         await app.press(`id:${kind}`)
         await app.press('id:pop-confirm')
@@ -448,6 +450,41 @@ test('等接口时宿主卸掉再挂上：气泡仍在等待，不能提前取�
   await gone(app, 'pop')
 })
 
+test('等接口时宿主卸掉，这时有了结果：结果照样交回，宿主再挂上也不重新弹出来', async () => {
+  const app = await fixture()
+  await app.press('id:near')
+  await app.press('id:pop-confirm')
+  await asked(app, 1)
+  await app.host.send('host', { on: false })
+  await gone(app, 'pop')
+  await ok(app)
+  await app.waitFor('text:result true')
+  await app.host.send('host', { on: true })
+  await app.wait(300)
+  expect(app.shows('id:pop')).toBe(false)
+  await app.press('id:near')
+  await app.waitFor('id:pop-confirm')
+})
+
+test('confirmNear 收起的途中马上又点这个按钮：照常再问，不当成想收起它；减少动态效果时也能接着问', async () => {
+  for (const reducedMotion of [false, true]) {
+    const app = await open('./fixtures/confirm-async.tsx', { platform: 'macos', width: 720, height: 560, reducedMotion })
+    await app.press('id:near')
+    await app.waitFor('id:pop-confirm')
+    await app.wait(150)
+    app.clock!.pause()
+    await app.keyboard.press('escape')
+    await app.clock!.runFor(30)
+    await app.press('id:near')
+    app.clock!.resume()
+    await app.wait(400)
+    expect([reducedMotion, app.shows('id:pop'), app.count('id:pop-confirm')]).toEqual([reducedMotion, true, 1])
+    await app.press('id:pop-cancel')
+    await gone(app, 'pop')
+    app.dispose()
+  }
+})
+
 test('errorText 自己抛错：用默认的失败说明，不卡在等待里', async () => {
   const app = await fixture()
   await app.press('id:dialog-throws')
@@ -471,6 +508,73 @@ test('ConfirmPopover skip：不弹气泡直接执行，没回来之前再点不�
   await app.press('id:skip')
   await asked(app, 2)
 })
+
+test('浮层里的气泡确认在等接口：按 Esc、点外面、再点按钮、Tab 走出去，外层浮层都收不掉，请求只发一次；有结果后照常能收', async () => {
+  const app = await fixture()
+  await app.press('id:panel-trigger')
+  await app.press('id:panel-delete')
+  await app.press('id:panel-pop-confirm')
+  await asked(app, 1)
+  // 每一步之后都看：点外面收掉了，再点按钮又会打开
+  const tryClose = async () => {
+    for (const [how, act] of [
+      ['Esc', () => app.keyboard.press('escape')],
+      ['点外面', () => app.press('id:page', { position: { x: 5, y: 5 } })],
+      ['再点按钮', () => app.press('id:panel-trigger')],
+      ['Tab', () => app.keyboard.press('tab')],
+    ] as const) {
+      await act()
+      await app.wait(250)
+      expect([how, app.shows('id:panel'), app.shows('id:panel-pop')]).toEqual([how, true, true])
+    }
+  }
+  await tryClose()
+  // 失败、重试也一样
+  await fail(app, '没有权限')
+  await app.waitFor('text:没有权限')
+  await app.press('id:panel-pop-confirm')
+  await asked(app, 2)
+  await tryClose()
+  await ok(app)
+  await gone(app, 'panel-pop')
+  expect(app.shows('id:panel')).toBe(true)
+  await app.keyboard.press('escape')
+  await gone(app, 'panel')
+  expect(requests(app)).toHaveLength(2)
+})
+
+// 接口慢一点才成功的：这时焦点停在页面里的占位上，不在气泡里，照样要算人还在这个确认里
+for (const [trigger, id, name] of [['popover', 'pop', '气泡'], ['near', 'pop', 'confirmNear'], ['at', 'pop', 'confirmAt'], ['switch', 'turn-off', '关要确认、打开不用的开关']] as const) {
+  for (const [key, label] of [['enter', '回车'], ['space', '空格']] as const) {
+    test(`接口慢一点才成功，气泡收起的途中又按一下${label}（${name}）：不又打开，也不再提交一次`, async () => {
+      for (const gap of [0, 50, 100]) {
+        const app = await fixture()
+        await app.press(`id:${trigger}`)
+        await app.waitFor(`id:${id}-confirm`)
+        await app.wait(150)
+        // 打开后焦点在取消上，Tab 一下到确认
+        await app.keyboard.press('tab')
+        await app.keyboard.press('enter')
+        await asked(app, 1)
+        await app.wait(120)
+        app.clock!.pause()
+        await ok(app)
+        if (gap) await app.clock!.runFor(gap)
+        await app.keyboard.press(key)
+        app.clock!.resume()
+        await app.wait(600)
+        expect([gap, requests(app).length, app.shows(`id:${id}`)]).toEqual([gap, 1, false])
+        // 收完了，焦点在按钮上，再按照常打开
+        if (trigger !== 'switch') {
+          await focus(app, trigger)
+          await app.keyboard.press(key)
+          await app.waitFor(`id:${id}-confirm`, { timeout: 1500 })
+        }
+        app.dispose()
+      }
+    })
+  }
+}
 
 test('手机走系统确认框：失败后再弹一次写明原因，可以重试；第三个按钮照常，勾选项放不下', async () => {
   const app = await open('./fixtures/confirm-async.tsx', { platform: 'ios', width: 390, height: 844 })

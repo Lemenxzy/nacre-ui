@@ -85,7 +85,7 @@ test('PanelLoading shape：detail 缺省 4 行字段，list 缺省 3 行，cards
 test('EmptyState art：给了类型画插画、不画图标，插画在标题上方；不传 art 仍是图标', async () => {
   const app = await openPage('empty-state')
   await app.waitFor('id:example-EmptyStateArt')
-  for (const name of ['no-data', 'no-results', 'error', 'no-access']) {
+  for (const name of ['pick-chat', 'no-chats', 'no-data', 'no-results', 'error', 'no-access', 'not-found']) {
     expect(app.shows(`id:demo-art-${name}-art`)).toBe(true)
     expect(app.shows(`id:demo-art-${name}-icon`)).toBe(false)
   }

@@ -9,6 +9,7 @@ import { useEscapeFirst } from './escapeFirst'
 import { FOCUS_OUTLINE } from './motion'
 import { FLOAT_CLASS, floatStyle } from './surface'
 import { TEXT_SIZE, TOUCH } from './textSize'
+import { createChartTouch } from './touch/chartTouch'
 
 export type SparklineProps = {
   /** 按时间排的一列值；null 是没有数据，线在这里断开 */
@@ -20,6 +21,8 @@ export type SparklineProps = {
   tone?: ChartTone
   /** 几个指标并排时用第几个系列色；给了就不看 tone */
   series?: ChartSeries
+  /** 线和圆点的任意颜色，优先于 tone、series */
+  color?: string
   /**
    * 线下的淡底
    * @default true
@@ -31,19 +34,19 @@ export type SparklineProps = {
   max?: number
   /**
    * 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值；
-   * 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局
+   * 桌面支持指向和方向键，手机支持点按和横拖，读数固定在线下方
    */
   labels?: readonly string[]
   /** 读数里的数值写法，带上单位；默认按本地数字格式 */
   formatValue?: (value: number) => string
   /**
-   * 读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片
+   * 桌面读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片
    * @default 'above'
    */
   readout?: 'above' | 'below'
   /** 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 */
   accessibilityLabel: string
-  /** 尺寸类，默认宽 80、高 32，随密度调整高度 */
+  /** 尺寸类，默认宽 80、高 32，随密度调整高度。手机设置 labels 后至少高 44 */
   class?: string
   /** 根节点的测试标识 */
   testID?: string
@@ -57,6 +60,7 @@ export type SparklineProps = {
  */
 export function Sparkline(props: SparklineProps) {
   const surface = SurfaceToneContext()
+  const lineColor = () => props.color ?? chartLine(props)
   const size = signal({ w: 0, h: 0 })
   const drawIn = createDrawIn()
   effect(() => {
@@ -75,20 +79,21 @@ export function Sparkline(props: SparklineProps) {
   // ——— 逐点读 ———
   /** 读屏读得到每一点，手机也一样 */
   const labelled = () => !!props.labels?.length && props.values.length > 0
-  /** 能指向、能用方向键。手机没有悬停，要看清每一点用大图 */
-  const readable = () => !TOUCH && labelled()
   /** 指针的横坐标；点数变了，按指针下面现在是哪一点重新算 */
   const pointer = signal<number | null>(null)
-  /** 方向键选中的点 */
+  /** 方向键或手指选中的点 */
   const picked = signal<number | null>(null)
   const last = () => props.values.length - 1
-  const index = computed(() => {
-    if (!readable()) return null
+  const near = (at: number) => {
+    if (!labelled()) return null
     const { w, h } = size()
-    const at = pointer()
-    if (at === null) return picked() === null ? null : Math.min(picked()!, last())
     const span = w - pad(w, h) * 2
     return last() <= 0 || span <= 0 ? 0 : Math.max(0, Math.min(last(), Math.round(((at - pad(w, h)) / span) * last())))
+  }
+  const index = computed(() => {
+    if (!labelled()) return null
+    const at = pointer()
+    return at !== null ? near(at) : picked() === null ? null : Math.min(picked()!, last())
   })
   const step = (key: string) => {
     const i = index()
@@ -98,12 +103,24 @@ export function Sparkline(props: SparklineProps) {
     picked.set(to)
   }
   const focused = signal(false)
-  useEscapeFirst(() => focused() && index() !== null, () => {
+  const clear = () => {
     pointer.set(null)
     picked.set(null)
+  }
+  // 临时撤下标签或清空数据时，触屏不会触发失焦。重新给数据后从未选择开始。
+  effect(() => {
+    if (!labelled()) clear()
   })
+  useEscapeFirst(() => focused() && index() !== null, clear)
+  const touch = createChartTouch({ current: index, near, select: picked.set })
+  const interactive = () => TOUCH && labelled()
   const known = (i: number) => typeof props.values[i] === 'number' && Number.isFinite(props.values[i])
   const reading = (i: number) => (known(i) ? (props.formatValue?.(props.values[i]!) ?? props.values[i]!.toLocaleString()) : uiText('ui.common.no_data'))
+  const value = (i: number) => known(i) ? reading(i) : uiText('ui.chart.gap')
+  const caption = () => {
+    const i = index()
+    return i === null ? '' : `${props.labels?.[i] ?? ''} ${value(i)}`
+  }
   const spoken = () => {
     if (!labelled()) return undefined
     const i = index()
@@ -117,13 +134,13 @@ export function Sparkline(props: SparklineProps) {
       role="image"
       accessibilityLabel={props.accessibilityLabel}
       accessibilityValue={spoken()}
-      focusable={readable()}
+      focusable={!TOUCH && labelled()}
       class={`${props.class ?? 'w-20'} rounded-(--r-detail-sm) ${FOCUS_OUTLINE}`}
-      style={props.class ? undefined : { height: 32 + 4 * densityStep() }}
-      onLayout={(e) => size.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
-      onMouseMove={(e) => pointer.set(e.position.x)}
+      style={{ ...(!props.class ? { height: 32 + 4 * densityStep() } : {}), ...(interactive() ? { minHeight: 44, pointerEvents: 'box-only' as const } : {}) }}
+      {...(interactive() ? touch.handlers : {})}
+      onMouseMove={TOUCH ? undefined : (e) => pointer.set(e.position.x)}
       // 指针移出后回到方向键选的那一点
-      onMouseLeave={() => pointer.set(null)}
+      onMouseLeave={TOUCH ? undefined : () => pointer.set(null)}
       onFocus={() => focused.set(true)}
       onBlur={() => {
         focused.set(false)
@@ -134,6 +151,7 @@ export function Sparkline(props: SparklineProps) {
       <Canvas
         accessible={false}
         class="flex-1"
+        onLayout={(e) => size.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
         draw={(cx, canvas) => {
           const width = canvas.width
           const height = canvas.height
@@ -142,7 +160,7 @@ export function Sparkline(props: SparklineProps) {
           const marker = chartStroke()
           const inset = pad(width, height)
           const x = (i: number) => xOf(i, width, height)
-          const color = chartLine(props)
+          const color = lineColor()
           const values = heights()
           const coords = lineCoords(values, true)
           const at = (i: number, part: 0 | 1 | 2) => inset + (1 - coords[i * LINE_STRIDE + part]) * (height - inset * 2)
@@ -165,16 +183,28 @@ export function Sparkline(props: SparklineProps) {
           cx.restore()
         }}
       />
-      <If when={readable()}>
+      <touch.Outside />
+      <If when={interactive()}>
+        <View class="h-4 justify-center">
+          <If when={index() !== null}>
+            {() => (
+              <Text testID={props.testID && `${props.testID}-readout`} class={`${TEXT_SIZE.caption} text-center text-foreground tabular-nums truncate`}>
+                {caption()}
+              </Text>
+            )}
+          </If>
+        </View>
+      </If>
+      <If when={labelled()}>
         {() => (
           <SparkReadout
             testID={props.testID}
             index={index}
             size={size}
             at={(i) => ({ x: xOf(i, size().w, size().h), y: known(i) ? pad(size().w, size().h) + (1 - heights()[i]!) * (size().h - pad(size().w, size().h) * 2) : null })}
-            color={chartLine(props)}
+            color={lineColor()}
             label={(i) => props.labels?.[i] ?? ''}
-            reading={(i) => (known(i) ? reading(i) : uiText('ui.chart.gap'))}
+            reading={value}
             below={props.readout === 'below'}
             count={props.values.length}
           />
@@ -218,7 +248,7 @@ function SparkReadout(props: {
   const exists = cursor.toggle((i) => props.at(clamp(i)).y !== null)
   const r = () => chartStroke() + 1
   return (
-    <View class="absolute inset-0" style={{ opacity: cursor.opacity, pointerEvents: 'none' }}>
+    <View class="absolute inset-0" style={{ bottom: TOUCH ? CHART_LINE : 0, opacity: cursor.opacity, pointerEvents: 'none' }}>
       <View class="absolute left-0 inset-y-0 w-px bg-muted-foreground/40" style={{ transform: [{ translateX: x }] }} />
       <View
         class="absolute rounded-full items-center justify-center"
@@ -226,14 +256,16 @@ function SparkReadout(props: {
       >
         <View class="rounded-full" style={{ width: r() * 2 - 2, height: r() * 2 - 2, backgroundColor: props.color }} />
       </View>
-      <View
-        testID={props.testID && `${props.testID}-readout`}
-        class={`absolute left-0 flex-row items-center justify-between ${FLOAT_CLASS}`}
-        style={{ ...floatStyle(true), top: props.below ? props.size().h + TIP.away : -TIP_H - TIP.away, width: width(), height: TIP_H, paddingHorizontal: TIP.x, transform: [{ translateX: tipX }] }}
-      >
-        <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.label(shown())}</Text>
-        <Text class={`${TEXT_SIZE.caption} font-medium text-popover-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.reading(shown())}</Text>
-      </View>
+      <If when={!TOUCH}>
+        <View
+          testID={props.testID && `${props.testID}-readout`}
+          class={`absolute left-0 flex-row items-center justify-between ${FLOAT_CLASS}`}
+          style={{ ...floatStyle(true), top: props.below ? props.size().h + TIP.away : -TIP_H - TIP.away, width: width(), height: TIP_H, paddingHorizontal: TIP.x, transform: [{ translateX: tipX }] }}
+        >
+          <Text class={`${TEXT_SIZE.caption} text-muted-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.label(shown())}</Text>
+          <Text class={`${TEXT_SIZE.caption} font-medium text-popover-foreground tabular-nums whitespace-nowrap`} style={{ lineHeight: CHART_LINE }}>{props.reading(shown())}</Text>
+        </View>
+      </If>
     </View>
   )
 }

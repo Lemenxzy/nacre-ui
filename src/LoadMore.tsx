@@ -55,7 +55,7 @@ export function LoadMore(props: LoadMoreProps) {
             testID={props.testID}
             class={TOUCH ? 'self-stretch' : 'self-center'}
             size={TOUCH ? 'md' : 'xs'}
-            variant="secondary"
+            variant={TOUCH ? 'secondary' : 'outline'}
             loading={props.loading}
             onPress={() => props.onLoad()}
           >

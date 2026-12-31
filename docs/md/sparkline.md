@@ -46,7 +46,7 @@ export function SparklineUsage() {
 
 ### 系列色
 
-几类并排时用 series（1 到 5），和同一页环形图、折线图里的同一类对得上。折线、环形图的段、横条、图例、只读占比都收 series；给了它就不看 tone。
+几类并排时用 series（1 到 5），和同一页环形图、折线图里的同一类对得上。折线、环形图的段、横条、图例、只读占比都收 series；给了它就不看 tone。要和看板使用同一种自定义颜色，给 color，写法同 BarList，优先于 series 和 tone。
 
 ```tsx
 import { Sparkline, TEXT_SIZE } from 'nacre-ui'
@@ -113,14 +113,15 @@ export function SparklineSeries() {
 | `values` * | `readonly (number \| null)[]` | — | 按时间排的一列值；null 是没有数据，线在这里断开 |
 | `tone` | `ChartTone` | `'brand'` | 语义色：跌了要提醒时给 `warning`、`destructive`，只是陪衬时给 `neutral` |
 | `series` | `ChartSeries` | — | 几个指标并排时用第几个系列色；给了就不看 tone |
+| `color` | `string` | — | 线和圆点的任意颜色，优先于 tone、series |
 | `area` | `boolean` | `true` | 线下的淡底 |
 | `min` | `number` | — | 纵向范围的下限，默认取数据的最小值（迷你线看走势，不从 0 起） |
 | `max` | `number` | — | 纵向范围的上限，默认取数据的最大值 |
-| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局 |
+| `labels` | `readonly string[]` | — | 每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面支持指向和方向键，手机支持点按和横拖，读数固定在线下方 |
 | `formatValue` | `(value: number) => string` | — | 读数里的数值写法，带上单位；默认按本地数字格式 |
-| `readout` | `'above' \| 'below'` | `'above'` | 读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
+| `readout` | `'above' \| 'below'` | `'above'` | 桌面读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片 |
 | `accessibilityLabel` * | `string` | — | 读屏名：说走势本身（「近 7 天会话量，从 12 升到 30」）。没给 labels 时图没有别的读屏内容 |
-| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度 |
+| `class` | `string` | — | 尺寸类，默认宽 80、高 32，随密度调整高度。手机设置 labels 后至少高 44 |
 | `testID` | `string` | — | 根节点的测试标识 |
 
 \* 必填

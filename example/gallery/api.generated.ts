@@ -162,6 +162,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "图片地址。不给、没加载出来时露首字或人像剪影"
     },
     {
+      "name": "placeholder",
+      "type": "ImageAsset",
+      "required": false,
+      "doc": "默认头像图：没给 `src`、没加载出来时露它，代替首字和人形。图自己带底色，按头像形状裁，不描边"
+    },
+    {
       "name": "size",
       "type": "number",
       "required": false,
@@ -529,6 +535,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "语义色调，只改颜色、不改形状；只认语义，不开放任意颜色类"
     },
     {
+      "name": "ink",
+      "type": "'brand'",
+      "required": false,
+      "doc": "主色字，只配 ghost：表格、列表行尾的文字操作（查看、编辑）。平常只有字，停上去出一层淡底和一圈主色边，按下边再深一档，和危险色的 ghost 同一套。和 `tone` 一起给时按 `tone`"
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "required": false,
@@ -539,6 +551,13 @@ export const API: Record<string, ApiProp[]> = {
       "type": "boolean",
       "required": false,
       "doc": "提交中：转圈盖在字上，有图标的换掉图标；期间不可再点，宽度不变"
+    },
+    {
+      "name": "done",
+      "type": "boolean | number",
+      "required": false,
+      "doc": "操作后留在原处、没有别的成功提示时用。每次开始前设回 false，这次成功才设为 true，失败照常显示错误。 按一下当场就做完、中间没有 loading 的，给成功了几次：每加一次打一回勾（同一下里先设 false 再设 true，等于没变）。 等 loading 结束才打勾、读出「完成」，1.5 秒后恢复。按钮文字和读屏名不变",
+      "default": "0"
     },
     {
       "name": "loadingIcon",
@@ -1981,7 +2000,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "expanded",
       "type": "boolean",
       "required": false,
-      "doc": "展开着：箭头朝下；收起时朝右"
+      "doc": "展开着。收起、展开各朝哪边由 `rest` 定"
     },
     {
       "name": "open",
@@ -2005,6 +2024,13 @@ export const API: Record<string, ApiProp[]> = {
       "required": false,
       "default": "'muted-foreground'",
       "doc": "颜色 token 名"
+    },
+    {
+      "name": "rest",
+      "type": "'right' | 'down'",
+      "required": false,
+      "default": "'right'",
+      "doc": "收起时朝哪边：`right` 朝右，展开转 90° 朝下（内容接在这一行下面）；`down` 朝下，展开转 180° 朝上（按钮上的「更多」「收起」）"
     }
   ],
   "ChoiceChip": [
@@ -2160,6 +2186,44 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "测试用的标识，挂在最外层；带描边的那层是 `${testID}-frame`，搜索框是 `${testID}-search`，行是 `${testID}-item-值`，tags 模式是 `${testID}-option-值`、`${testID}-tag-值`，灰条是 `${testID}-loading`"
     }
   ],
+  "Collapse": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": true,
+      "doc": "开着没有，由调用方存"
+    },
+    {
+      "name": "header",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "一直显示的那一行（标题、记录行），排在内容上面；不给就只有内容"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "开合的内容：第一次展开才挂载，收起后留着，再展开时是最新的。收起后里面的快捷键、计时跟着停，和切走的页面一样"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => ViewRef | undefined",
+      "required": false,
+      "doc": "收起时焦点还在内容里，就交给它：通常是标题那颗按钮。不给，下一次 Tab 从窗口开头走起"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "最外层的布局类"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在最外层"
+    }
+  ],
   "ColumnChart": [
     {
       "name": "data",
@@ -2189,7 +2253,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onActiveChange",
       "type": "(index: number | null) => void",
       "required": false,
-      "doc": "指向的格变了（移出图为 null）：调用方据此换图上方的读数行，读数行要占固定高度，换字时不跳"
+      "doc": "指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe"
     },
     {
       "name": "emphasis",
@@ -2636,7 +2700,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'auto' | 'dock' | 'none'",
       "required": false,
       "default": "'auto'",
-      "doc": "读数放哪：auto 放得下就跟着指针，放不下移到图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到"
+      "doc": "读数放哪：auto 放得下就跟着指针，手机或放不下时固定在图下方；dock 总在图下方；none 不写，由页面按 onActiveChange 自己写。读屏都念得到"
     },
     {
       "name": "tickCount",
@@ -2672,7 +2736,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onActiveChange",
       "type": "(index: number | null) => void",
       "required": false,
-      "doc": "正在看的格变了。移出后回到方向键选的那一格，没有就是 null；失焦、没有数据时也是 null"
+      "doc": "正在看的格变了。指针移出后回到方向键选的那一格，没有就是 null。手机点同一格或图外收起时回传 null"
     },
     {
       "name": "class",
@@ -3199,6 +3263,18 @@ export const API: Record<string, ApiProp[]> = {
       "type": "MotionSurface",
       "required": false,
       "doc": "放在玻璃面上时给 `glass`：不做模糊"
+    },
+    {
+      "name": "instant",
+      "type": "(from: T, to: T) => boolean",
+      "required": false,
+      "doc": "这一次要不要直接换、不播：换的是另一个对象（切到别的会话）时返回 true"
+    },
+    {
+      "name": "onSwap",
+      "type": "(value: T) => void",
+      "required": false,
+      "doc": "换上新内容的那一刻调用；直接换的也调"
     },
     {
       "name": "class",
@@ -3742,6 +3818,68 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "外层 `Presence` 给的退场句柄，关闭时播完退场再卸载"
     }
   ],
+  "Digits": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "doc": "显示的字，已经排好格式（「1,286」「3 / 12」「第 9 页」「99+」）"
+    },
+    {
+      "name": "up",
+      "type": "boolean",
+      "required": false,
+      "doc": "朝哪边滚：增加从下往上，减少从上往下。不给时按那一段数字自己变大还是变小；倒计时这类看着变大、其实在减的才要给"
+    },
+    {
+      "name": "textClass",
+      "type": "string",
+      "required": false,
+      "doc": "文字的类：字号、字重、颜色。数字要等宽，组件自己加 `tabular-nums`"
+    },
+    {
+      "name": "textClassList",
+      "type": "Record<string, boolean | undefined>",
+      "required": false,
+      "doc": "按条件加的文字类"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "最外层的布局类"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名；不给时读显示的字"
+    },
+    {
+      "name": "accessibilityHint",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名后面的补充"
+    },
+    {
+      "name": "accessibilityLiveRegion",
+      "type": "'none' | 'polite' | 'assertive'",
+      "required": false,
+      "doc": "换了以后读屏要不要念"
+    },
+    {
+      "name": "tooltip",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "悬停提示"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在文字上，读到的始终是整段；正在滚的每一位是 `${testID}-roll`。滚的那三百毫秒里，按字找会多找到叠着的那几层"
+    }
+  ],
   "Disclosure": [
     {
       "name": "title",
@@ -3753,7 +3891,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "expanded",
       "type": "boolean",
       "required": true,
-      "doc": "现在是不是展开着；由调用方存，内容也由调用方按它显示"
+      "doc": "现在是不是展开着；由调用方存"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "展开后的内容。给了它，开合、缩进和标题下的间距都由组件管：从标题下面撑开，下面的内容跟着让位，收起时原路合上；第一次展开才挂载，收起后留着。 不给时组件只画标题这一行，内容由调用方接在下面，用 `DisclosureContent` 的 `open` 开合、对齐"
     },
     {
       "name": "onPress",
@@ -3796,7 +3940,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "count",
       "type": "number",
       "required": false,
-      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
+      "doc": "标题后的条数（等宽数字、说明色，读屏名带上它）：`group` 前面画一个分隔圆点，与标题同字同色， 其余变体只写数字（12pt）。数变了，新数字从变化的方向滑入，和 Badge 一样，手机上直接换。不给不显示；要藏掉 0 由调用方传 undefined。testID 是 `<testID>-count`"
     },
     {
       "name": "suffix",
@@ -3849,11 +3993,23 @@ export const API: Record<string, ApiProp[]> = {
   ],
   "DisclosureContent": [
     {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "doc": "开着没有，和标题的 `expanded` 写同一个值：撑开、合上都有动画，收起后内容留着。不给就一直显示，挂不挂由外面定。 收起时这一块高是 0、仍在布局里：和标题的间距写成这里的 `pt-*`，不要靠外层的 `gap-*`，不然收起后会多出一份"
+    },
+    {
       "name": "variant",
       "type": "DisclosureVariant",
       "required": false,
       "doc": "和上面 Disclosure 的 variant 一致，默认 `default`",
       "default": "'default'"
+    },
+    {
+      "name": "size",
+      "type": "DisclosureSize",
+      "required": false,
+      "doc": "上面 Disclosure 给了 size 时传同一个：定高的行自己有左右内边距，内容要跟着缩"
     },
     {
       "name": "chevron",
@@ -3867,6 +4023,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "number",
       "required": false,
       "doc": "上面 Disclosure 有 leading 时传它的宽（图标传图标尺寸，手机按 `iconSize(n)`）；量不到宽的任意节点不要用这里对齐"
+    },
+    {
+      "name": "returnFocus",
+      "type": "() => ViewRef | undefined",
+      "required": false,
+      "doc": "给了 `open` 时用：收起那一刻焦点还在内容里，就交给它，通常是标题那颗按钮（`viewRef` 拿到的）。不给，下一次 Tab 从窗口开头走起"
     },
     {
       "name": "class",
@@ -3923,6 +4085,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "测试用的标识"
+    },
+    {
+      "name": "viewRef",
+      "type": "(node: ViewRef) => void",
+      "required": false,
+      "doc": "拿到这一行的节点：展开内容收起时，焦点从里面交回给它（`Collapse` 的 `returnFocus`）"
     },
     {
       "name": "class",
@@ -4402,7 +4570,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起时焦点还在抽屉里，或者点在空白处、谁也没拿着，就交给谁：打开它的那个按钮或那一行。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉"
+      "doc": "收起时焦点还在抽屉里，或者点在空白处、谁也没拿着（窗口的根要有 `OverlayScope` 才分得出），就交给谁：打开它的那个按钮或那一行。 点空白处收起时，它已经滚出画面就不还，免得页面跟着滚回去。NSH 查不到打开前焦点在哪，不给就留在窗口上。 按里面的按钮要把焦点送去别处再收起（比如送进输入框），让它返回那个控件；只在按钮里调 `focus()`，会被这里交还的盖掉"
     },
     {
       "name": "level",
@@ -4581,10 +4749,17 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "插画：代替图标放在标题上方（会话区欢迎页那种整块示意图）。插画是装饰，留在应用里画，库只管位置与间距； 给了就不画 icon"
     },
     {
+      "name": "illustrationAsArt",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "`illustration` 是和库内 md 插画一样大（192 × 112）的整页大图时打开：标题字号和间距跟传 `art` 时一样"
+    },
+    {
       "name": "art",
       "type": "EmptyArt",
       "required": false,
-      "doc": "桌面的库内灰阶插画，代替图标放在标题上方；不传或 false 不画。md 画整页大号，sm 画小号； 触控端不画（仍是图标）。给了 illustration 时不画"
+      "doc": "库内插画，代替图标放在标题上方；不传或 false 不画。md 画 192 × 112、跟主题色的彩色图，给整块只有它的地方； sm 画 128 × 75 的灰色图，给旁边还有别的内容的地方（表格、右栏、浮层、列表）。给了 illustration 时不画"
     },
     {
       "name": "title",
@@ -5093,7 +5268,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的不交还。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()`"
+      "doc": "收起时键盘焦点还在浮层里，就交给它返回的视图。不给时交还给锚点；锚点是选区或点、停靠在窗口边缘时没有可交的，要自己给。 点外面收起的，点的是输入框，焦点归它；点的是空白处才交还（窗口的根要有 `OverlayScope` 才分得出）；要交还的视图已经滚出画面就不还，免得页面跟着滚回去。按里面的按钮要把焦点送去别处再收起，也让它返回那个控件，不要只在按钮里调 `focus()`"
     },
     {
       "name": "accessibilityLabel",
@@ -5176,6 +5351,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "提交按钮的测试标识"
+    },
+    {
+      "name": "submitTooltip",
+      "type": "string",
+      "required": false,
+      "doc": "提交按钮的悬停提示：按键（「⌘↵」），或禁用的原因。按钮上的字不用再写。手机没有悬停，不显示"
     },
     {
       "name": "loading",
@@ -5483,7 +5664,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "() => ViewRef | undefined",
       "required": false,
-      "doc": "收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3）"
+      "doc": "收起后把键盘焦点还给谁，一般是触发行（WCAG 2.4.3）。点外面收起的，点的是输入框就归它，点的是空白处才还（窗口的根要有 `OverlayScope` 才分得出）；它已经滚出画面就不还，免得页面跟着滚回去。 收起时焦点早就在外面别处的，留在那里"
     },
     {
       "name": "focusFirst",
@@ -5769,7 +5950,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "IconBadgeTone",
       "required": false,
       "default": "'neutral'",
-      "doc": "颜色只表达状态：中性灰底，或成功、警告、危险的淡底"
+      "doc": "颜色只表达状态：中性灰底，或成功、警告、危险的淡底。`brand` 是主色淡底，给系统自己发的消息"
     },
     {
       "name": "size",
@@ -5840,7 +6021,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "pressed",
       "type": "boolean",
       "required": false,
-      "doc": "按下 / 打开态：底色常亮、图标变 foreground；切换时图标从 0.5 放大到 1，200ms、不回弹（MOTION.toggle，确认生效）"
+      "doc": "开着时底色常亮。图标换了由 IconSwap 交接，没换才播 MOTION.toggle，控制面板开合时不弹"
     },
     {
       "name": "pressedIcon",
@@ -5957,6 +6138,52 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'card' | 'chrome' | 'inverse' | 'media'",
       "required": false,
       "doc": "放在哪一层（只对 ghost 生效）：card 白卡与浮层（hover-tint / selected-tint，默认）；chrome 窗口材质上（标题栏，chrome-*）； inverse 主色实底上（提醒气泡），图标与焦点环取 primary-foreground； media 叠在任意图片上（缩略图的移除钮），圆形半透明深底压住各种图，深色模式反过来"
+    }
+  ],
+  "IconSwap": [
+    {
+      "name": "size",
+      "type": "number",
+      "required": false,
+      "default": "16",
+      "doc": "边长。手机上小图标画大一档：10 画成 12，12 画成 14，13 到 16 画成 16，更大的不变"
+    },
+    {
+      "name": "color",
+      "type": "ColorToken",
+      "required": false,
+      "doc": "SVG 用 tintColor 着色，`text-*` 类管不到图片，所以颜色走 token 名"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（外边距）；颜色用 `color`"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": false,
+      "doc": "读屏名。图标旁边已经有同样意思的字就不给，读屏会跳过它"
+    },
+    {
+      "name": "name",
+      "type": "IconName",
+      "required": false,
+      "doc": "图标名；不给就空着，旧的照样退场，位置留着"
+    },
+    {
+      "name": "appear",
+      "type": "boolean",
+      "required": false,
+      "default": "false",
+      "doc": "挂上来的第一枚也播进场：这一枚是用户刚按出来的（按钮上的转圈）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识：换过以后挂在外面这一层，里面每一枚是 `${testID}-${图标名}`。没换过时只有一个图标，没有这一层"
     }
   ],
   "InlineAction": [
@@ -6283,7 +6510,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onActiveChange",
       "type": "(index: number | null) => void",
       "required": false,
-      "doc": "指向的格变了（移出图为 null）：调用方据此换图上方的读数行（占固定高度，换字不跳）"
+      "doc": "指向或触摸的格变了，移出或收起时为 null。可据此自绘固定高度的读数行，手机上不给时用横轴那一行显示 describe"
     },
     {
       "name": "class",
@@ -6537,7 +6764,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "handle",
       "type": "JSX.Element",
       "required": false,
-      "doc": "行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位"
+      "doc": "行首的排序抓手，放 `ReorderHandle`，外面包 `ReorderRow`：和 actions 一样在主点击区之外，按它不触发行；内容排在它右边"
     },
     {
       "name": "revealActions",
@@ -6964,7 +7191,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onClose",
       "type": "() => void",
       "required": true,
-      "doc": "用户想关（关闭钮、Esc、空格、点空白；手机单击、下拉），把 index 改成 null"
+      "doc": "用户想关（关闭钮、Esc、空格、点遮罩；手机单击、下拉），把 index 改成 null"
     },
     {
       "name": "actions",
@@ -6979,10 +7206,35 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "按下「重试」时调用，用来重新换地址；不给也会按原地址再加载一次"
     },
     {
-      "name": "chromeInset",
-      "type": "{ height: number; left: number }",
+      "name": "presentation",
+      "type": "'panel' | 'window'",
       "required": false,
-      "doc": "桌面：顶栏让出窗口的系统标题栏（macOS 红绿灯在左），height 是顶栏高、left 是左侧留白。默认 44 / 0"
+      "default": "'panel'",
+      "doc": "桌面的两种形态。`panel` 盖在页面上：居中的面板按图定大小，后面是遮罩。`window` 铺满所在的窗口，用在专门开来看图的窗口里： 没有遮罩和关闭钮，顶栏能拖动窗口；窗口多大由调用方定"
+    },
+    {
+      "name": "originOf",
+      "type": "(item: MediaViewerItem) => MediaArea | null | Promise<MediaArea | null>",
+      "required": false,
+      "doc": "桌面：这一项的缩略图现在在哪（查看器所在窗口的坐标）。给了就从缩略图展开、收回到缩略图；返回 null（滚出去了、还没加载）时原地淡入淡出"
+    },
+    {
+      "name": "onEntered",
+      "type": "() => void",
+      "required": false,
+      "doc": "桌面：展开完了，能操作了"
+    },
+    {
+      "name": "onExited",
+      "type": "() => void",
+      "required": false,
+      "doc": "桌面：收起的动画放完了。`window` 形态在这时关窗"
+    },
+    {
+      "name": "chromeInset",
+      "type": "{ height: number; left: number; right?: number }",
+      "required": false,
+      "doc": "桌面：顶栏让出窗口的系统标题栏，height 是顶栏高，left、right 是两侧留白（macOS 红绿灯在左，Windows 的按钮在右）。默认 44 / 0 / 0"
     }
   ],
   "MenuContent": [
@@ -7498,7 +7750,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "trigger",
       "type": "JSX.Element | ((state: PopoverTriggerState) => JSX.Element)",
       "required": true,
-      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `ref` 交给触发器的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有），关闭后焦点才回得去；`press` 只给可按的 `Card` 的 `onPress`。只调用一次"
+      "doc": "触发器，按下开合。写成函数时拿到 `{ open, ref, press }`：`open()` 交给 `expanded`（读屏「已展开」）与 `pressed`； `press` 只给可按的 `Card` 的 `onPress`。只调用一次。关闭后焦点回到触发器自己，两种写法都一样；要回到它里面的某一块（可按的 `Card`、一行里的某颗按钮），或者最外层是条件渲染时， 把 `ref` 交给那一块的 `viewRef`（Button / IconButton / SelectTrigger / Tag / Card 都有）"
     },
     {
       "name": "placement",
@@ -7562,14 +7814,14 @@ export const API: Record<string, ApiProp[]> = {
       "name": "returnFocus",
       "type": "boolean",
       "required": false,
-      "doc": "关闭后焦点回到触发器，默认 true；点外面关的不回（焦点跟着指针去了别处）。要函数式触发器把 `ref` 交给 `viewRef`",
+      "doc": "关闭后焦点回到触发器，默认 true。点外面关的，点的是输入框就归它，点的是空白处照样回（窗口的根要有 `OverlayScope` 才分得出）；触发器已经滚出画面就不回，免得页面跟着滚回去。 关闭时焦点早就在外面别处的，留在那里。关闭的同时把焦点送去了别处的，不会抢回来； 接了 `ref` 的分不出这一种，照样回到触发器，要送去别处时给 false",
       "default": "true"
     },
     {
       "name": "dismissible",
       "type": "boolean",
       "required": false,
-      "doc": "默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange"
+      "doc": "默认 true；等接口时给 false：Esc、点外面、再点触发器都不关，也不调 onOpenChange。里面的 `ConfirmPopover` 在等接口、`FormPane` 在保存时不用给，自动这样"
     },
     {
       "name": "onPosition",
@@ -7581,7 +7833,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onOpen",
       "type": "() => void",
       "required": false,
-      "doc": "打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时焦点进第一个输入框，没有输入框就停在浮层上，下一次 Tab 到第一项"
+      "doc": "打开且内容已渲染后回调：要把焦点交给某一项时在这里 `focus()` 它（拿内容里的 `viewRef`）。 不给时，菜单、日期范围、树形选项由它们自己挑；`card` 面里别的内容进第一个输入框（手机上不进，免得顶起键盘），没有输入框就停在浮层上，下一次 Tab 到第一项"
     },
     {
       "name": "testID",
@@ -7599,7 +7851,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "children",
       "type": "JSX.Element",
       "required": false,
-      "doc": "内容，每次打开时创建"
+      "doc": "内容，每次打开时创建，收起到一半又打开的也重新创建"
     }
   ],
   "Presence": [
@@ -7862,7 +8114,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "onColumnResize",
       "type": "(key: string, width: number) => void",
       "required": false,
-      "doc": "给了就能拖列右缘调宽（拖动中每步回调）；列宽由调用方存、再经 columns[].width 传回（受控）"
+      "doc": "给了就能拖列右缘调宽（拖动中每步回调，松手不重复，双击适应内容也回调）；列宽由调用方存、再经 columns[].width 传回（受控）"
     },
     {
       "name": "onOpen",
@@ -8369,8 +8621,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "testID",
       "type": "string",
       "required": false,
-      "doc": "跟手小卡是 `${testID}-card`，落点线是 `${testID}-line`",
-      "default": "'reorder'"
+      "doc": "测试用的标识，挂在外层"
     },
     {
       "name": "class",
@@ -8409,6 +8660,32 @@ export const API: Record<string, ApiProp[]> = {
       "type": "string",
       "required": false,
       "doc": "测试用的标识，挂在抓手上"
+    }
+  ],
+  "ReorderRow": [
+    {
+      "name": "reorder",
+      "type": "RowReorder",
+      "required": true,
+      "doc": "createRowReorder 返回的那一份，和外层的 ReorderArea 用同一个"
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "required": true,
+      "doc": "这一行现在排第几，从 0 起；换位以后要跟着变"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "外层的布局类"
+    },
+    {
+      "name": "children",
+      "type": "JSX.Element",
+      "required": false,
+      "doc": "一行：ListRow，和画在行间的分隔线"
     }
   ],
   "RetryRow": [
@@ -8668,6 +8945,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "要弹确认时先调：表格把这一行设成当前行，看得出问的是哪一行"
     },
     {
+      "name": "moreSlot",
+      "type": "boolean",
+      "required": false,
+      "doc": "这一行没有「…」时也留出它的位置：同一列里别的行有「…」时给 true，各行按钮的左缘才对得齐"
+    },
+    {
       "name": "rowLabel",
       "type": "string",
       "required": false,
@@ -8790,6 +9073,12 @@ export const API: Record<string, ApiProp[]> = {
       "type": "(e: ScrollEvent) => void",
       "required": false,
       "doc": "滚动时回调，带当前偏移、内容和视口的尺寸"
+    },
+    {
+      "name": "scrollValue",
+      "type": "ScrollProps['scrollValue']",
+      "required": false,
+      "doc": "跟着滚动位置走的动画值，原生同一帧更新：排序列表接 `createRowReorder` 的 `scrollValue`"
     },
     {
       "name": "children",
@@ -9124,7 +9413,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "reorder",
       "type": "RowReorder",
       "required": false,
-      "doc": "行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line`"
+      "doc": "行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`"
     },
     {
       "name": "testID",
@@ -10419,6 +10708,50 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "选好时调，给出新的 value；`range` 时两端都选好才调"
     }
   ],
+  "SkinPicker": [
+    {
+      "name": "options",
+      "type": "readonly SkinOption<T>[]",
+      "required": true,
+      "doc": "可选的皮肤，按显示顺序，一行三张"
+    },
+    {
+      "name": "value",
+      "type": "T",
+      "required": true,
+      "doc": "选中的皮肤，由调用方保管"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "required": true,
+      "doc": "选中另一张卡时调用；换皮肤、存下来都由调用方做"
+    },
+    {
+      "name": "accessibilityLabel",
+      "type": "string",
+      "required": true,
+      "doc": "整组的读屏名（「主题色」）"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": "整组不能选：降到 40%，不进 Tab 顺序，悬停、按下没有反应。原因写在旁边"
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "required": false,
+      "doc": "布局类（宽、外边距）"
+    },
+    {
+      "name": "testID",
+      "type": "string",
+      "required": false,
+      "doc": "测试用的标识，挂在组上；每张卡是 `${testID}-${value}`，卡里的色点再加 `-swatch`"
+    }
+  ],
   "Slider": [
     {
       "name": "value",
@@ -10567,6 +10900,12 @@ export const API: Record<string, ApiProp[]> = {
       "doc": "几个指标并排时用第几个系列色；给了就不看 tone"
     },
     {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "doc": "线和圆点的任意颜色，优先于 tone、series"
+    },
+    {
       "name": "area",
       "type": "boolean",
       "required": false,
@@ -10589,7 +10928,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "labels",
       "type": "readonly string[]",
       "required": false,
-      "doc": "每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面上还能指向、用方向键逐点读，读数浮在线的旁边，不占布局"
+      "doc": "每个点是什么时候（「10:00」），与 values 一一对应。给了读屏就能读到每一点的时间和数值； 桌面支持指向和方向键，手机支持点按和横拖，读数固定在线下方"
     },
     {
       "name": "formatValue",
@@ -10602,7 +10941,7 @@ export const API: Record<string, ApiProp[]> = {
       "type": "'above' | 'below'",
       "required": false,
       "default": "'above'",
-      "doc": "读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片"
+      "doc": "桌面读数浮在线的哪一边；线贴着卡片上沿时（平面指标卡的右上角）用 below，不伸出卡片"
     },
     {
       "name": "accessibilityLabel",
@@ -10614,7 +10953,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "class",
       "type": "string",
       "required": false,
-      "doc": "尺寸类，默认宽 80、高 32，随密度调整高度"
+      "doc": "尺寸类，默认宽 80、高 32，随密度调整高度。手机设置 labels 后至少高 44"
     },
     {
       "name": "testID",
@@ -10641,7 +10980,13 @@ export const API: Record<string, ApiProp[]> = {
       "name": "value",
       "type": "string",
       "required": false,
-      "doc": "已格式化的值；加载中不给，画同样高的骨架"
+      "doc": "已格式化的值；加载中不给，画同样高的骨架。放不下时从 30 号（手机 28）降到 20 号，还放不下才出省略号、悬停看全数，卡不变高。 常常这么长的给缩写（「1,234.6 万」「12.3M」），全数交给 `fullValue`"
+    },
+    {
+      "name": "fullValue",
+      "type": "string",
+      "required": false,
+      "doc": "`value` 写成缩写时的全数（「12,345,678」）：悬停看它，读屏念它"
     },
     {
       "name": "help",
@@ -11855,7 +12200,7 @@ export const API: Record<string, ApiProp[]> = {
       "name": "tone",
       "type": "TagTone",
       "required": true,
-      "doc": "状态色，颜色同 `Tag` 的 dot"
+      "doc": "状态色"
     },
     {
       "name": "testID",

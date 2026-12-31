@@ -9,7 +9,7 @@ import { TRANSITION } from './motionTokens'
 import { usePressBlock } from './pressArea'
 
 /**
- * 预览卡单选里的一张，ThemePicker 和 LanguagePicker 共用：上面一块缩小的预览，下面是名字。
+ * 预览卡单选里的一张，ThemePicker、SkinPicker、LanguagePicker 共用：上面一块缩小的预览，下面是名字。
  * 平常 1pt 边，悬停整张铺浅底，按下再深一档；选中时边换主色、预览右上角打勾。预览只有底色，边由卡来画。
  * 卡的圆角 14，边 1 加内边距 6，预览的圆角正好 7
  */

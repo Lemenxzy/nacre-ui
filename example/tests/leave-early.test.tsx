@@ -1,35 +1,35 @@
 // covers: Presence, Dialog, CommandPalette, MediaViewer, ToastHost, PopLayer, Switch
 // 动到一半的样子（组件标准 7.2、D17）：进场没播完就关，从当时的样子往下退，不先闪成全显；退到一半又打开，从退到的样子接着进；开关的圆钮是滑过去的。
 // 要看画出来的像素，只在真窗口里测：nsh test <文件> --target macos --headless
-import { expect, open, test } from './app'
+import { expect, open } from './app'
 import { readPng } from './png'
+import { windowTest } from './window'
 
 const start = async (name: string) => {
   const app = await open('./fixtures/leave-early.tsx', { platform: 'macos', colorScheme: 'light', width: 420, height: 300, clock: {}, host: {}, storage: { case: name } })
   await app.waitFor('id:go')
   await app.wait(200)
-  const shot = () => app.window('main').screenshot('.nsh/shots/leave-early.png')
-  const first = await shot().then((png) => readPng(png), () => null)
-  if (!first) return null
-  const scale = first.width / 420
+  const shot = async () => readPng(await app.window('main').screenshot())
+  const scale = (await shot()).width / 420
   app.clock!.pause()
-  return { app, picture: async () => { const png = readPng(await shot()); return (x: number, y: number) => png.at(x * scale, y * scale)[0] } }
+  return { app, picture: async () => { const png = await shot(); return (x: number, y: number) => png.at(x * scale, y * scale)[0] } }
 }
 
-for (const [name, id, dark] of [['dialog', 'id:dialog'], ['palette', 'id:palette'], ['viewer', 'id:media-viewer', true], ['toast', 'id:toast'], ['pop', 'id:pop']] as const) {
-  test(`${name}：刚打开就关，中间不闪成全显；退到一半又打开，接着进`, async () => {
-    const one = await start(name)
-    if (!one) return
-    const { app, picture } = one
+for (const [name, id] of [['dialog', 'id:dialog'], ['palette', 'id:palette'], ['viewer', 'id:viewer-panel'], ['toast', 'id:toast'], ['pop', 'id:pop']] as const) {
+  windowTest(`${name}：刚打开就关，中间不闪成全显；退到一半又打开，接着进`, async () => {
+    const { app, picture } = await start(name)
     // 从外面开关，不去点按钮：开着、收着的时候遮罩都挡着它（3.18）
     const flip = () => app.host.send('flip', true)
+    const closed = await picture()
     await flip()
     await app.clock!.runFor(400)
     const box = app.layout(id)!
     /** 这一刻有多实：0 看不见，1 完全显出来 */
     const at = async () => (await picture())(box.x + box.width / 2, box.y + 5)
     const full = await at()
-    const gone = dark ? 255 : 0
+    const gone = closed(box.x + box.width / 2, box.y + 5)
+    // 两端同色时透明度是 0/0。先确认这一点能区分开关，再用实测两端的亮度算比例。
+    expect(Math.abs(gone - full)).toBeGreaterThan(127)
     const share = async () => (gone - (await at())) / (gone - full)
     await flip()
     await app.clock!.runFor(600)
@@ -58,10 +58,8 @@ for (const [name, id, dark] of [['dialog', 'id:dialog'], ['palette', 'id:palette
   })
 }
 
-test('开关的圆钮滑过去，不是一按就到另一头', async () => {
-  const one = await start('switch')
-  if (!one) return
-  const { app, picture } = one
+windowTest('开关的圆钮滑过去，不是一按就到另一头', async () => {
+  const { app, picture } = await start('switch')
   const box = app.layout('id:switch')!
   /** 圆钮（最亮的一段）的中心离开关左边多远 */
   const thumb = async () => {

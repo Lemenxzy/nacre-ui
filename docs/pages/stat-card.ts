@@ -11,10 +11,11 @@ export const doc: ComponentDoc = {
   examples: [
     { fn: 'StatCardDetail', title: '说明与副指标', description: 'help 在标题旁放问号说明；delta 的 label 由调用方格式化，trend 是方向、tone 是好坏：success 变好、destructive 变差，越低越好的指标由调用方反过来给。没有可比的上一段时不给 trend，label 写「较昨日 --」，不画箭头。extra 是分隔线下的副指标，也可以带 help。', wide: true },
     { fn: 'StatCardSelectable', title: '可点与选中', description: '给 onPress 整张卡就是按钮：悬停铺一层淡底，按下和选中再深一档，边不动。选中的那张在标题行末尾打勾。能选的几张卡都给 selected（真或假），勾的位置一直留着，换选时标题不挪。', wide: true, touch: '给 onPress 整张卡就是按钮：按下铺一层淡底；选中的那张底留着，在标题行末尾打勾。' },
-    { fn: 'StatCardTrayGroup', title: '上下两截的一排 StatCardGroup', description: 'variant="tray"：一条通栏的分隔线把卡分成两截，上面是标题、数字与环比，迷你图放在数字右边，下面是副指标。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。', wide: true },
-    { fn: 'StatCardJoinedGroup', title: '拼接式指标条 StatCardGroup variant="joined"', description: '一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的横线下；各格上半取最高的那格，横线连成一条。比几张分开的卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时给 market：只看 trend 的方向，不看好坏，红绿跟 setMarketColors 的设置，默认红涨绿跌，可换成绿涨红跌。', wide: true },
+    { device: 'desktop', fn: 'StatCardTrayGroup', title: '上下两截的一排 StatCardGroup', description: 'variant="tray"：一条通栏的分隔线把卡分成两截，上面是标题、数字与环比，迷你图放在数字右边，下面是副指标。一排卡放进 StatCardGroup：等高等宽、间距 --space-panel；副指标都能一行放下时全部横排，有一张放不下（窄窗口、长标签）时全部改竖排，哪张卡底下都不空一行。', wide: true },
+    { device: 'desktop', fn: 'StatCardJoinedGroup', title: '拼接式指标条 StatCardGroup variant="joined"', description: '一排卡合成一个平面板，格与格之间一根发丝竖线，副指标在一根贯穿的横线下；各格上半取最高的那格，横线连成一条。比几张分开的卡轻一层，放页面主区的第一行。卡仍写 variant="tray"。环比按涨跌上色时给 market：只看 trend 的方向，不看好坏，红绿跟 setMarketColors 的设置，默认红涨绿跌，可换成绿涨红跌。', wide: true },
     { fn: 'StatCardStates', title: '空值与加载', description: 'muted 把值降成占位色，值写 EMPTY_VALUE，note 写原因；0 是真数，照常写。value 不给时数值处是同样高的骨架，数据到了卡不变高。icon 给一排卡各一个记号，带图标的卡和不带的，标题、数字仍在同一条线上。', wide: true },
-    { fn: 'StatCardGroupStates', title: '一排里的空值、加载和很长的标题', description: '一排卡里有的在加载、有的没有数据、有的标题很长时，仍然等高，标题、数字、横线各在一条线上。标题放不下截断，悬停看全文。', wide: true },
+    { fn: 'StatCardLongValue', title: '放不下的数', description: '数字放不下时从 30 号降到 20 号，卡不变高；一个 StatCardGroup 里有一张要降，整排一起降。还放不下才出省略号，悬停看全数。上面一排是这样。常常这么长的，值写成缩写，全数交给 fullValue：悬停看它，读屏念它。下面一排是这样。', touch: '数字放不下时从 28 号降到 20 号，卡不变高。同组有一张要降，整排一起降。这里给组加了 flex-wrap。标题或小号数字仍放不下时，卡片分行显示。常常这么长的，值写成缩写，全数交给 fullValue，读屏念它。' },
+    { device: 'desktop', fn: 'StatCardGroupStates', title: '一排里的空值、加载和很长的标题', description: '一排卡里有的在加载、有的没有数据、有的标题很长时，仍然等高，标题、数字、横线各在一条线上。标题放不下截断，悬停看全文。', wide: true },
     { fn: 'StatStripUsage', title: '统计横条 StatStrip', description: '同一口径的几个数排成一行（小标签、20 号数字、淡一档的注），放不下自动换行。口径不同的两组用 separated 隔一条竖线；行尾 trailing 放要处理的那个数或动作。标签悬停看 help。variant="inline" 不套卡、一行「标签 值」，跟在 PageIntro 标题下面当补充（见栏头页的页面开头）。', wide: true },
     { fn: 'StatStripPressable', title: '可点、平分整行 StatStrip', description: '每格给 onPress 就是按钮，去处理那个数。标签后面带一个箭头，不悬停也看得出能点；悬停淡底、按下深一档、键盘焦点环，淡底向外让出 8，数字不挪位。fill 让各格平分整行，一行横跨整页、格子少时不全挤在左边（看板「手上的事」）。', wide: true },
     { fn: 'StatStripInline', title: '行内一行 StatStrip inline', description: 'variant="inline"：不套卡，一行「标签 值」，两段同字号、按中线对齐，muted 的值淡一档。默认 size="sm" 是 13 号，行高按小号控件留足，跟在 PageIntro 标题下；size="xs" 是 12 号、行高随字，放进卡片标题行这类已有行高的位置（看板「今日」卡的「首次上线」）。', wide: true },
@@ -27,10 +28,10 @@ export const doc: ComponentDoc = {
     { keys: 'Space / Return', action: '按下卡片（切换选中）' },
   ],
   a11y: [
-    '读屏名是「标题 数值」，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。',
+    '读屏名是「标题 数值」，值写成缩写时念 fullValue 的全数，空占位念「暂无数据」；可点时 role 是 button，名字里接着念环比和说明，selected 报选中态。给了 attention 时原因只念一遍：可点的卡念「标题，原因，数值」，不可点的卡由图标念原因。',
     '环比只靠颜色时读不出好坏：delta 的 label 要写全方向与幅度（「较昨日 +5.0%」）。',
   ],
-  dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone），行情类的涨跌用 market', '一行的卡用同样的结构（都有或都没有副指标）', '空值写 EMPTY_VALUE 并给 muted，0 照常写'],
+  dos: ['放在 plane 上', '环比的好坏由指标方向决定（tone），行情类的涨跌用 market', '一行的卡用同样的结构（都有或都没有副指标）', '空值写 EMPTY_VALUE 并给 muted，0 照常写', '常常放不下的数写成缩写，全数给 fullValue'],
   donts: ['在白底上直接放', '在卡里放大段文字或图表（迷你图用 viz）'],
   related: ['card', 'skeleton', 'tooltip'],
   en: {
@@ -43,6 +44,7 @@ export const doc: ComponentDoc = {
       StatCardTrayGroup: { title: 'A row of two-part cards (StatCardGroup)', description: 'variant="tray": a full-width divider splits the card in two, with the title, value and change above (a sparkline sits to the right of the value) and the secondary metrics below. Put a row of cards in StatCardGroup for equal heights and widths with --space-panel between them; when every card’s secondary metrics fit on one line they all lay out across, and when one does not (a narrow window, long labels) they all stack, so no card leaves an empty line at the bottom.' },
       StatCardJoinedGroup: { title: 'Joined stat strip (StatCardGroup variant="joined")', description: 'A row of cards merges into one flat panel with a hairline between cells and the secondary metrics under one line running across; every cell’s top takes the tallest one’s height so that line stays straight. One layer lighter than separate cards, for the first row of a page’s main area. Cards are still written as variant="tray". To color the change by market direction instead of by good or bad, give market: only trend counts, and the red and green follow setMarketColors, red up and green down by default, or green up and red down.' },
       StatCardStates: { title: 'Empty and loading', description: 'muted dims the value to the placeholder color; write the value as EMPTY_VALUE and give the reason in note. Zero is a real number, so write it as usual. Without value, the number area is a skeleton of the same height, so the card does not change size when data arrives. icon gives each card in a row its own mark, and titles and numbers stay on one line with cards that have none.' },
+      StatCardLongValue: { title: 'Numbers that do not fit', description: 'A number that does not fit goes from 30pt to 20pt and the card keeps its height. When one card in a StatCardGroup has to do this, the whole row does. Only a number that still does not fit is truncated; hover to read it in full. The upper row shows this. If a metric is often this long, abbreviate the value and pass the full number as fullValue: hover shows it and screen readers read it. The lower row shows this.', touch: 'A number that does not fit goes from 28pt to 20pt and the card keeps its height. When one card in a StatCardGroup has to do this, the whole row does. This example adds flex-wrap to the group so cards move to separate rows if a title or the smaller number still needs more room. If a metric is often this long, abbreviate the value and pass the full number as fullValue, which screen readers read.' },
       StatCardGroupStates: { title: 'Empty, loading and long titles in one row', description: 'When some cards in a row are loading, some have no data and some have very long titles, they stay equal in height, and titles, numbers and dividers each stay on one line. A title that does not fit is truncated; hover to read it in full.' },
       StatStripUsage: { title: 'StatStrip', description: 'A few numbers of the same scope in one row (small label, 20pt number, a quieter note), wrapping when narrow. Separate two groups of different scope with separated, which draws a vertical rule; trailing holds the one number to act on or an action. Hovering a label shows its help. variant="inline" drops the card for one line of “label value” under a PageIntro title (see Page intro on the PaneHeader page).' },
       StatStripPressable: { title: 'Pressable, full-width StatStrip', description: 'Give a figure onPress and it becomes a button that opens the work behind the number. An arrow after the label shows that it can be pressed; it gets a faint fill on hover, one step darker on press, and a focus ring, with the fill reaching 8 outward so the number does not move. fill spreads the figures evenly across the row, so a strip spanning the page does not bunch up at the left (“On my plate” on the dashboard).' },
@@ -53,10 +55,10 @@ export const doc: ComponentDoc = {
     },
     keyboard: ['Focus a pressable card (with onPress) and the help question mark', 'Press the card (toggle selection)'],
     a11y: [
-      'The accessible name is “title value”, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.',
+      'The accessible name is “title value”, with the full number from fullValue when the value is abbreviated, and an empty placeholder reads as “No data”; a pressable card has role button, its name goes on with the change and the note, and selected announces the selected state. With attention the reason is read once: a pressable card says “title, reason, value”, and on other cards the icon says it.',
       'Color alone doesn’t say whether a change is good: write the full direction and amount in delta’s label (“+5.0% vs. yesterday”).',
     ],
-    dos: ['Place it on plane', 'Let the metric’s direction decide whether a change is good (tone); use market for price moves', 'Give cards in a row the same structure (all with or all without secondary metrics)', 'Write empty values as EMPTY_VALUE with muted; write zero as usual'],
+    dos: ['Place it on plane', 'Let the metric’s direction decide whether a change is good (tone); use market for price moves', 'Give cards in a row the same structure (all with or all without secondary metrics)', 'Write empty values as EMPTY_VALUE with muted; write zero as usual', 'Abbreviate numbers that often do not fit, and pass the full number as fullValue'],
     donts: ['Place it directly on a white background', 'Put long text or charts in the card (use viz for sparklines)'],
   },
 }

@@ -32,7 +32,7 @@ export function ControlsSection() {
         <Pill kind="online" label={tx('在线', 'Online', 'オンライン', '在線')} />
         <Pill kind="break" label={tx('小休', 'On break', '休憩中', '小休')} />
         <Pill kind="offline" label={tx('离线', 'Offline', 'オフライン', '離線')} />
-        <Tag variant="dot" tone="info" label={tx('排队中', 'In queue', '待機中', '排隊中')} />
+        <Tag variant="status" tone="info" label={tx('排队中', 'In queue', '待機中', '排隊中')} />
         <PresenceDot kind="online" accessibilityLabel={tx('在线', 'Online', 'オンライン', '在線')} />
         <Avatar name="陈智源" />
         <Avatar name="林嘉怡" self size={36} badge={<PresenceDot variant="overlay" kind="online" accessibilityLabel={tx('在线', 'Online', 'オンライン', '在線')} />} />

@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { pages } from '../src/catalog.mjs'
+import { Films } from '../scripts/tile-film.mjs'
+import { badAllowances } from '../scripts/tiles.mjs'
 
 const components = pages.filter((page) => page.kind === 'component').map((page) => page.key)
 /** 从现在起记下哪几格在播：每次变化记一笔 [时刻, 在播的格子] */
@@ -229,25 +231,92 @@ test('no window width squeezes a tile below what the recorder checks against', a
   }
 })
 
-test('the recorder reports what sticks out of a card, and nothing else', async ({ page }) => {
+/** 只有录制脚本、没有播放器的一层窗口 */
+async function recorder(page) {
   await page.setViewportSize({ width: 480, height: 240 })
   await page.addInitScript({ path: fileURLToPath(new URL('../scripts/tile-probe.js', import.meta.url)) })
   // 录制脚本只在播放器那一层 iframe 里起作用
   await page.route('**/probe*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="margin:0">' + (route.request().url().endsWith('scene=tile')
     ? '<div class="nsh-root" style="position:relative;width:480px;height:240px"></div>' : '<iframe src="/probe?scene=tile" style="display:block;border:0;width:480px;height:240px"></iframe>') }))
   await page.goto('/probe')
-  const frame = page.frame({ url: /scene=tile$/ })
+  return page.frame({ url: /scene=tile$/ })
+}
+
+test('a busy machine does not run the recorded timers out early', async ({ page }) => {
+  const frame = await recorder(page)
+  // 应用的代码跑在播放器里另开的空窗口。每一帧卡住 100 毫秒，几帧就完的事不该等到 300 毫秒的计时
+  const counted = await frame.evaluate(async () => {
+    const app = document.body.appendChild(document.createElement('iframe')).contentWindow
+    const real = () => top.performance.now()
+    let frames = 0
+    let fired
+    let dropped = false
+    app.setTimeout((name) => { fired = name + frames }, 300, 'after ')
+    const id = app.setTimeout(() => { dropped = true }, 300)
+    const began = app.performance.now()
+    while (fired === undefined && frames < 60) {
+      await new Promise((done) => requestAnimationFrame(done))
+      if (++frames === 6) app.clearTimeout(id)
+      for (const from = real(); real() - from < 100;);
+    }
+    return { frames: Number(fired?.slice(6)), clock: app.performance.now() - began, dropped }
+  })
+  expect(counted.frames).toBeGreaterThanOrEqual(9)
+  expect(counted.frames).toBeLessThan(20)
+  expect(counted.clock).toBeGreaterThanOrEqual(299)
+  expect(counted.dropped).toBe(false)
+})
+
+test('a color without a theme value is reported every time it is recorded', () => {
+  // 第二种语言、重录的那一次又录到同一个样式，也要报
+  const films = new Films([{ selector: ':root' }])
+  const line = { id: 2, cls: 'nsh-0000000a', css: '', kids: [] }
+  const shot = (kids) => ({ id: 1, cls: '', css: '', kids, draws: {}, stray: [] })
+  const css = { rules: { 'nsh-0000000a': { '.nsh-0000000a': 'background-color: rgb(65, 54, 200);' } }, statics: {} }
+  for (const lang of ['zh-CN', 'en', 'en']) {
+    const known = films.problems.length
+    films.add(lang, 'table', { poster: shot([]), posterThemes: [], steps: [{ step: 0, events: [{ kind: 'dom', t: 10, tree: shot([line]) }], settled: shot([]), themes: [] }], css }, { poster: 0, steps: [100] })
+    expect(films.problems.slice(known)).toEqual([`${lang}/table：过渡中的颜色 rgb(65, 54, 200) 没有对应的主题值`])
+  }
+})
+
+test('the recorder reports what sticks out of a card, and nothing else', async ({ page }) => {
+  const frame = await recorder(page)
   const card = (style, inside) => `<div style="position:absolute;left:100px;top:40px;width:280px;height:160px;background:#fff;${style}">${inside}</div>`
   const box = (left, top, width, height, more = '') => `<div style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;background:#eee;${more}"></div>`
   const stray = (html) => frame.evaluate(async (html) => {
     document.querySelector('.nsh-root').innerHTML = html
     return (await window.__tile.rest()).stray
   }, html)
+  const says = (text) => [expect.objectContaining({ text })]
   expect(await stray(card('', box(12, 12, 250, 24)))).toEqual([])
-  expect(await stray(card('', box(210, 12, 80, 24)))).toEqual([expect.stringContaining('右边多出 10 像素')])
-  expect(await stray(card('', '<div style="position:absolute;right:-10px;top:12px;white-space:nowrap">Priority Priority</div>'))).toEqual([expect.stringMatching(/Priority.*右边多出/)])
+  expect(await stray(card('', box(210, 12, 80, 24)))).toEqual(says(expect.stringContaining('右边多出 10 像素')))
+  expect(await stray(card('', '<div style="position:absolute;right:-10px;top:12px;white-space:nowrap">Priority Priority</div>'))).toEqual(says(expect.stringMatching(/Priority.*右边多出/)))
+  // 字比按钮宽、居中，两边都伸出去
+  expect(await stray(card('', '<div style="position:absolute;left:20px;top:20px;width:60px;height:28px;background:#eee;display:flex;justify-content:center;white-space:nowrap"><span style="flex:none">Priority Priority</span></div>'))).toEqual(says(expect.stringMatching(/Priority Priority.*左边多出 \d+、右边多出 \d+/)))
+  expect(await stray(card('', '<svg style="position:absolute;left:270px;top:10px" width="24" height="24"></svg>'))).toEqual(says(expect.stringContaining('右边多出 14 像素')))
   // 卡片自己裁掉的、套在外面一圈的，都不算伸出去
   expect(await stray(card('overflow:hidden', box(210, 12, 80, 24)))).toEqual([])
   expect(await stray(card('', box(-3, -3, 286, 166, 'background:none;border:2px solid blue')))).toEqual([])
-  expect(await stray('<div style="position:absolute;left:70px;top:40px;width:340px;height:160px;background:#fff"></div>')).toEqual([expect.stringContaining('太宽')])
+  expect(await stray('<div style="position:absolute;left:70px;top:40px;width:340px;height:160px;background:#fff"></div>')).toEqual(says(expect.stringContaining('太宽')))
+  // 角标故意探出头像：报的时候说得出是哪一处，放行时照着抄
+  const badge = await stray(card('', `<div data-testid="avatar" style="position:absolute;left:20px;top:20px;width:32px;height:32px;background:#eee">${box(4, -6, 16, 16)}</div>`))
+  expect(badge).toEqual([{ at: 'avatar', side: '上', by: 6, text: expect.stringContaining('上边多出 6 像素') }])
+  const problems = (allowed) => {
+    const films = new Films([], allowed)
+    const shot = { id: 1, cls: '', css: '', kids: [], draws: {}, stray: badge }
+    films.add('en', 'avatar', { poster: shot, posterThemes: [], steps: [], css: { rules: {}, statics: {} } }, { poster: 0, steps: [0] })
+    return films.problems
+  }
+  expect(problems({})).toEqual([expect.stringMatching(/avatar.*上边多出 6 像素.*at: 'avatar'/)])
+  expect(problems({ avatar: [{ at: 'avatar', side: '上', max: 6, why: '角标压在头像的角上' }] })).toEqual([])
+  expect(problems({ avatar: [{ at: 'avatar', side: '上', max: 4, why: '角标压在头像的角上' }] })).toHaveLength(1)
+})
+
+test('a tile is only let off with a reason', () => {
+  const rule = { at: 'avatar', side: '上', max: 6 }
+  expect(badAllowances({ avatar: [{ ...rule, why: '角标压在头像的角上' }] }, ['avatar'])).toEqual([])
+  expect(badAllowances({ avatar: [rule] }, ['avatar'])).toEqual([expect.stringContaining('原因 why')])
+  expect(badAllowances({ avatar: [{ ...rule, why: ' ' }] }, ['avatar'])).toHaveLength(1)
+  expect(badAllowances({ gone: [{ ...rule, why: '原因' }] }, ['avatar'])).toEqual(['gone：没有这一格'])
 })

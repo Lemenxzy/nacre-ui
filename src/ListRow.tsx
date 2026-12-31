@@ -4,7 +4,7 @@ import type { StateLayer } from './cardSurface'
 import { ChoiceOnTint } from './choiceStates'
 import { LIST_BOX_FRAMED_PADDING, LIST_BOX_PADDING } from './listBoxInset'
 import { tileRadius } from './controlMetrics'
-import { RowCoveredContext, RowSelectedContext } from './rowState'
+import { RowCoveredContext, RowReorderContext, RowSelectedContext } from './rowState'
 import type { ContextMenuEvent, JSX, ViewRef } from 'nsh'
 import { FOCUS_OUTLINE_INSET, LINK_POINTER, POINTER } from './motion'
 import { estimateTextWidth, textTooltip } from './HelpTip'
@@ -12,6 +12,7 @@ import { Icon } from './Icon'
 import { TRANSITION } from './motionTokens'
 import { TEXT_SIZE, TOUCH } from './textSize'
 import { touchSlopForHeight } from './style'
+import { floatStyle } from './surface'
 import { present, slot } from './slot'
 import { PressAreaContext, createPressArea, usePressBlock } from './pressArea'
 import type { PressArea } from './pressArea'
@@ -50,7 +51,7 @@ export type ListRowProps = {
    * 常显（always、手机）时主点击区给它让出宽度，文字不钻到按钮底下。行禁用时它们不跟着变淡，要一起停用就各自给 `disabled`
    */
   actions?: JSX.Element
-  /** 行首的排序抓手，放 `ReorderHandle`：和 actions 一样在主点击区之外，按它不触发行；浮在行上，内容不挪位 */
+  /** 行首的排序抓手，放 `ReorderHandle`，外面包 `ReorderRow`：和 actions 一样在主点击区之外，按它不触发行；内容排在它右边 */
   handle?: JSX.Element
   /**
    * 桌面端操作何时显现：hover 是悬停或行内有焦点时，always 一直在；手机一直在
@@ -278,11 +279,12 @@ function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef)
   /** 主点击区正按着：浮起操作下面的底跟着换成按下的颜色 */
   const pressed = signal(false)
   const surface = SurfaceToneContext()
+  const order = RowReorderContext()
   /** 浮起操作下面的底：行当前的状态色叠在行下面的面上（SurfaceToneContext），左侧 FADE 内从透明渐到实色 */
   const backdrop = () => {
     colorScheme()
     const picked = accent() ? 'row-selected' : 'selected-tint'
-    const state = strong() ? 'menu-current' : props.selected === true || pressed() ? picked : props.current === true ? 'highlight' : hovered() && washes() ? 'hover-tint' : null
+    const state = order?.lifted() ? null : strong() ? 'menu-current' : props.selected === true || pressed() ? picked : props.current === true ? 'highlight' : hovered() && washes() ? 'hover-tint' : null
     const fade = (name: string) => `linear-gradient(90deg, transparent 0px, ${token(name as 'card') as string} ${FADE}px, ${token(name as 'card') as string} 100%)`
     // 由上往下叠：行的状态色、行下面的面
     return [...(state ? [state] : []), ...[...surfaceLayers(surface)].reverse()].map(fade).join(', ')
@@ -295,6 +297,11 @@ function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef)
   const actionsRight = () => (hasTrailing() ? Math.max(4, bodyWidth() - trailingLeft() + gap()) : 4)
   const padRight = () => (shown() && !hasTrailing() ? actionsWidth() + 8 : undefined)
   const contentPad = () => (shown() && hasTrailing() ? actionsWidth() + 8 : undefined)
+  /** 抓手占的一格：内容从 lane 开始，减去行自己的左内边距和格子间距 */
+  const laneWidth = () => {
+    const pad = flush() ? 16 : compound() || compact() ? 8 : 10
+    return Math.max(0, (order?.lane() ?? 0) - pad - gap())
+  }
   /** 标题栏实际宽：标题放不下（会被截断）才挂全文提示，没截断的行悬停不弹和标题一样的提示（component-standard §6） */
   const titleWidth = signal(0)
   const titleTip = () => {
@@ -324,6 +331,16 @@ function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef)
       }}
       onMouseMove={props.onPointerMove ? () => props.onPointerMove?.() : undefined}
     >
+      <If when={order}>
+        {/* 拖着整行时垫在下面的浮层底。一直在，只换透明度，拖动不增删节点 */}
+        <View
+          testID={props.testID ? `${props.testID}-float` : undefined}
+          accessible={false}
+          class={`absolute inset-0 rounded-(--r-menu-item) border border-foreground/10 ${TRANSITION.fade}`}
+          classList={{ 'opacity-0': order?.lifted() !== true }}
+          style={{ ...floatStyle(), pointerEvents: 'none' }}
+        />
+      </If>
       <View
         ref={(node) => {
           props.block(node)
@@ -385,9 +402,11 @@ function RowBody(props: ListRowProps & { area: PressArea; block: (node: ViewRef)
           testID={props.testID ? `${props.testID}-fill` : undefined}
           accessible={false}
           class={`absolute inset-0 ${flush() ? '' : 'rounded-(--r-menu-item)'} ${layer.class}`}
-          classList={layer.classList()}
+          // 拖起来时露出浮层的底，几页一个样，不看它是悬停还是选中
+          classList={{ ...layer.classList(), 'opacity-0': order?.lifted() === true }}
           style={{ pointerEvents: 'none' }}
         />
+        <If when={laneWidth() > 0}><View class="shrink-0" style={{ width: laneWidth() }} /></If>
         <If when={present(leading())}>
           <View class="shrink-0 items-center justify-center">
             {leading() as JSX.Element}

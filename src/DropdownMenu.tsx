@@ -3,6 +3,8 @@ import { Text, View, cleanup, computed, effect, signal, untracked, windowSize } 
 import { Menu, MenuItem, MenuSeparator, Submenu } from 'nsh/base'
 import type { JSX, ViewRef } from 'nsh'
 import { menuRowClass } from './menuReveal'
+import { menuActionRow, menuActionText } from './menuRow'
+import { dangerIcon } from './dangerAction'
 import { MenuExternal, WithMenuReason, withReasonRow } from './menuRow'
 import { popupMotion } from './motion'
 import { FLOAT_CLASS, FLOAT_INSET, floatStyle } from './surface'
@@ -36,7 +38,7 @@ export const MENU_POPUP = `${FLOAT_CLASS} min-w-32 max-w-80`
 // 手机：行至少 44（iOS 菜单行、antd-mobile ActionSheet），菜单弹层在别的窗口里时结构 token 可能取不到，直接写死
 const ROW_BOX = `${TOUCH ? 'min-h-11 px-3' : 'h-(--menu-item-h) px-2'} rounded-(--r-menu-item) flex-row items-center gap-2`
 const rowClass = (item: MenuEntry) => {
-  const row = `${ROW_BOX} ${menuRowClass()}`
+  const row = `${ROW_BOX} ${menuActionRow(menuRowClass(), item.destructive)}`
   return menuItemReason(item) ? withReasonRow(row) : row
 }
 
@@ -128,13 +130,12 @@ function RowBody(props: RowProps) {
   const crowded = () => props.textRoom !== undefined && conservativeTextWidth(props.item.label ?? '', 13) > props.textRoom - (checkSlot() ? 24 : 0) - (props.item.external === true ? 24 : 0)
   const line = () => (
     <>
-      <MenuLeadSlot lead={props.lead} item={props.item} color={destructive() ? 'destructive-text' : 'muted-foreground'} />
+      <MenuLeadSlot lead={props.lead} item={props.item} color={destructive() ? dangerIcon() : 'muted-foreground'} />
       {/* 浮层被收窄或封了最宽时，放不下的项悬停看全文（同 SelectMenu） */}
       <Text
-        class={`${long() ? 'grow shrink basis-auto min-w-0' : 'flex-1'} truncate ${TEXT_SIZE.body}`}
         tooltip={crowded() ? textTooltip(props.item.label ?? '') : full.tip()}
         onTextLayout={full.onTextLayout}
-        classList={{ 'text-popover-foreground': !destructive(), 'text-destructive-text': destructive() }}>
+        class={`${long() ? 'grow shrink basis-auto min-w-0' : 'flex-1'} truncate ${TEXT_SIZE.body} ${destructive() ? menuActionText(menuRowClass()) : 'text-popover-foreground'}`}>
         {props.item.label}
       </Text>
       <If when={props.item.detail}>{(text) => (

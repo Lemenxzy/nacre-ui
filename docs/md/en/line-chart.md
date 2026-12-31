@@ -12,10 +12,10 @@ import { LineChart } from 'nacre-ui'
 
 ## Line / area chart
 
-For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot, and later slots take null so the line stops there. Put a fixed-height readout above it; onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); after that new data morphs it from its current shape (300ms), even when the number of slots changes.
+For a continuous trend (each hour of a day, each day of a month). The y axis starts at 0 and the grid has only three hairlines; current marks the current slot, and later slots take null so the line stops there. On desktop put a fixed-height readout above the plot. onActiveChange tells you which slot is pointed at. On first show the line draws from left to right (600ms); after that new data morphs it from its current shape (300ms), even when the number of slots changes.
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -38,8 +38,8 @@ export function LineChartUsage() {
     return i === null ? [`Today ${today.reduce<number>((a, b) => a + (b ?? 0), 0)}${unit()}`] : read(i)
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"
@@ -63,7 +63,7 @@ export function LineChartUsage() {
 Against the previous period: the line to read in the brand color, the reference one with tone="neutral"; with more than one line the legend shows above. A missing slot in the middle breaks the line, with a small dot at each end, instead of dropping to 0. The readout and describe come from the same data that is drawn: a slot without a number says so.
 
 ```tsx
-import { LineChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 
 const HOUR_LABELS = Array.from({ length: 13 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`)
@@ -87,8 +87,8 @@ export function LineChartCompare() {
   // 读数行和读屏说同一份数据，和画出来的一致
   const read = (i: number) => [say(today, i), say(lastWeek, i)]
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-compare-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-compare-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
       <LineChart
         testID="line-compare"
         class="h-48"
@@ -117,7 +117,7 @@ export function LineChartCompare() {
 
 **Do**
 
-- Put a fixed-height readout above the chart naming the slot worth reading
+- Keep a fixed-height readout above the chart on desktop and below it on touch screens
 - One chart has one y axis, for a single metric or several in the same unit. Use a combo chart to compare two units slot by slot
 - Compute and format ratios and values in the caller
 - Take describe and the readout from the same data that is drawn, and say “no data yet” for an empty slot
@@ -143,7 +143,7 @@ export function LineChartCompare() {
 | `legend` | `boolean` | — | Legend (color dot plus name), shown by default when there is more than one line. |
 | `describe` * | `(index: number) => string` | — | What the screen reader says for each x position. The whole chart is read as “Name: first position; second position…”. It draws on the same data as the chart, and says “no data” when empty. |
 | `accessibilityLabel` * | `string` | — | Name of the chart, for screen readers only. |
-| `onActiveChange` | `(index: number \| null) => void` | — | The pointed position changed (null on leaving the chart): the caller uses it to change the readout row above the chart (fixed height, so nothing jumps when the text changes). |
+| `onActiveChange` | `(index: number \| null) => void` | — | The pointed or selected slot changed. Clearing it reports null. Use a fixed-height readout. Without a callback, a touch selection shows describe in place of the x-axis labels. |
 | `class` | `string` | — | Layout classes (height, flex). Defaults to flex-1. |
 | `testID` | `string` | — | Test identifier for the root. The plot area is `${testID}-plot` and the x-axis label is `${testID}-label-0`. |
 

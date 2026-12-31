@@ -1,6 +1,6 @@
 // covers: ToneDot, SortMenu, DropdownMenu, ComboboxPopover, TitleSelect
 // 铁规（2026-12-02 定，2026-12-09 改）：凡是「触发器 + 展开的列表」，选项一律从菜单左边排——选项文字（或行首的状态点、图标）离浮层左缘 13
-// （边 1 + 行区内缩 4 + 行内边距 8），勾在行尾；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐；字段式触发器的行尾勾对着上下箭头。
+// （边 1 + 行区内缩 4 + 行内边距 8），勾在行尾；浮层左缘贴着触发器左缘，放不下先收窄、收不动改右沿对齐；行尾勾的中线离浮层右沿 21，字段式触发器的箭头中线离触发器右沿 16，两者不对齐。
 // 浮层里不为对齐触发器里的值加缩进（前缀、字段名、状态点、行首图标都一样）；没有前缀的选择框，值离外缘也是 13，自然与选项同一竖线。
 // 差 1 个渲染像素就是缺陷（NSH Design Guides「Inputs and lists share padding」）。新增任何下拉、选择、组合框、级联、字段切换，都要在这里加一条。
 import { expect, open, test } from './app'
@@ -10,9 +10,20 @@ import { openPage } from './gallery'
 import type { GalleryApp } from './gallery'
 import { labelWidth, readableWidth } from '../../src/dropdownFit'
 import { estimateTextWidth } from '../../src/HelpTip'
+import { headlessTest, windowTest } from './window'
 
 /** 行尾勾的中线离浮层右缘：边 1 + 行区内缩 4 + 行内边距 8 + 半个勾位 8 */
 const CHECK_CENTER_FROM_RIGHT = 21
+/** SelectTrigger 上下箭头（和可清除时的清除钮）的中线离触发器右缘：右内边距 10 + 半个箭头 6 */
+const ARROW_CENTER_FROM_RIGHT = 16
+
+/** 触发器里行尾那枚箭头图标的中线离触发器右缘多远 */
+function arrowFromRight(app: GalleryApp, testID: string) {
+  const all = (nodes: LayoutTreeNode[]): LayoutTreeNode[] => nodes.flatMap((node) => [node, ...all(node.children)])
+  const trigger = all(app.layoutTree()).find((node) => node.testID === testID)!
+  const arrow = all(trigger.children).filter((node) => node.type === 'image').at(-1)!
+  return trigger.frame.x + trigger.frame.width - (arrow.frame.x + arrow.frame.width / 2)
+}
 
 async function reveal(app: GalleryApp, selector: string) {
   await app.waitFor(selector)
@@ -62,7 +73,7 @@ function expectTextAligned(app: GalleryApp, triggerText: string, optionText: str
   expect(option!.x).toBe(value!.x)
 }
 
-test('SelectMenu（字段式）：选项文字对齐触发器的值，勾对着上下箭头', async () => {
+test('SelectMenu（字段式）：选项文字对齐触发器的值，勾离浮层右沿 21', async () => {
   const app = await openPage('select')
   const trigger = 'id:demo-select-lang-list'
   await reveal(app, trigger)
@@ -94,7 +105,7 @@ for (const [page, id, selected, label] of [
   })
 }
 
-test('替换字段内边距后，SelectMenu 的搜索、选项和已选值仍对齐，勾固定在箭头下方', async () => {
+test('替换字段内边距后，SelectMenu 的搜索、选项和已选值仍对齐，勾固定在离浮层右沿 21', async () => {
   const app = await open('./fixtures/control-tokens.tsx', { platform: 'macos', width: 420, height: 720 })
   for (const [action, inset] of [['grow', 24], ['shrink', 6]] as const) {
     await app.press('id:' + action)
@@ -111,7 +122,7 @@ test('替换字段内边距后，SelectMenu 的搜索、选项和已选值仍对
   }
 })
 
-test('组合框按主题重排文字和选项，切换密度后勾仍对准触发器箭头', async () => {
+test('组合框按主题重排文字和选项，切换密度后勾仍离浮层右沿 21', async () => {
   const app = await open('./fixtures/control-tokens.tsx', { platform: 'macos', width: 420, height: 720 })
   for (const [action, inset, height] of [['grow', 24, 44], ['shrink', 6, 36]] as const) {
     await app.press('id:' + action)
@@ -164,12 +175,14 @@ test('SelectMenu 各尺寸与外观（xs / sm / md / lg、filled、ghost）：�
     const popup = popupBox(app)
     expect(popup.x).toBe(closed.x)
     expect(popup.width).toBe(closed.width)
-    // 浮层外缘贴着触发器外缘（行 = 浮层左沿 + 13），勾对着上下箭头
+    // 浮层外缘贴着触发器外缘（行 = 浮层左沿 + 13）；勾的中线离浮层右沿 21，箭头中线离触发器右沿 16
+    // ghost 的箭头紧跟着值（9.6），不贴右沿
+    if (id !== 'ghost') expect(arrowFromRight(app, `demo-select-${id}-list`)).toBe(ARROW_CENTER_FROM_RIGHT)
     expect(app.layout(`id:demo-select-${id}-list-option-zh`)!.x).toBe(closed.x + 13)
     const mark = app.layout(`id:demo-select-${id}-list-check-zh`)!
     expect(mark.x + mark.width / 2).toBe(closed.x + closed.width - CHECK_CENTER_FROM_RIGHT)
     if (id === 'filled' || id === 'ghost') {
-      // 语言切到不同字宽的选项后，重新打开仍贴住触发器，勾与箭头同列。
+      // 语言切到不同字宽的选项后，重新打开仍贴住触发器，勾的位置不动。
       await app.press(`${trigger}-option-en`)
       await app.waitFor(`${trigger} >> text:English`)
       await app.press(trigger)
@@ -213,14 +226,14 @@ test('Cascader：选项文字对齐触发器里的文字（占位）', async () 
   expect(row.x).toBe(closed.x + 13)
 })
 
-test('Cascader（可清除）：清除钮的圆心对着其他选择框的上下箭头中线', async () => {
+test('Cascader（可清除）：清除钮的圆心离触发器右沿 16，和其他选择框的上下箭头中线同一条竖线', async () => {
   const app = await openPage('cascader')
   const trigger = 'id:example-cascader-trade'
   await reveal(app, trigger)
   await app.waitFor(`${trigger}-clear`)
   const box = app.layout(trigger)!
   const clear = app.layout(`${trigger}-clear`)!
-  expect(clear.x + clear.width / 2).toBe(box.x + box.width - CHECK_CENTER_FROM_RIGHT)
+  expect(clear.x + clear.width / 2).toBe(box.x + box.width - ARROW_CENTER_FROM_RIGHT)
   expect(clear.y + clear.height / 2).toBe(box.y + box.height / 2)
 })
 
@@ -249,7 +262,7 @@ test('分页的每页条数：选项文字对齐触发器的值', async () => {
   const label = app.layout(`${trigger} >> text:${value}`)!
   const option = app.layout(`text:10 条/页 >> nth=0`)!
   expect(option.x).toBe(label.x)
-  // 浮层外缘贴着触发器外缘，勾（当前项）对着上下箭头。「范围 / 总计」取整后触发器左沿在整点（FINDINGS 152：原生浮层只落在整点）
+  // 浮层外缘贴着触发器外缘，勾（当前项）离浮层右沿 21。「范围 / 总计」取整后触发器左沿在整点（FINDINGS 152：原生浮层只落在整点）
   expect(Number.isInteger(app.layout(trigger)!.x)).toBe(true)
   const box = app.layout(`${trigger}-select-list`)!
   const row = app.layout('id:demo-page-size-select-list-option-10')!
@@ -724,12 +737,11 @@ test('FilterChip（xs 多选）开着时把选中项全取消：芯片变空，�
   await app.keyboard.press('escape')
 })
 
-test('芯片与胶囊的值：点列（有色的点、无色的空点位）占去 14 后放不下时截断，悬停出全文', async () => {
+windowTest('芯片与胶囊的值：点列（有色的点、无色的空点位）占去 14 后放不下时截断，悬停出全文', async () => {
   const app = await openChipMenus()
   await app.waitFor('id:mid-value')
   // 估宽 216 不到限宽 220，但点列占去 14、实际放不下：截断，悬停出全文（提示里是第二份同样的文字）。
   // 截断按实际排出来的文字判断，无头排版不截断（FINDINGS 153），只在真窗口验
-  if (!(await realPlatform(app))) return
   await app.hover('id:mid-value')
   await app.waitFor('text:转交二线专家团队跟进等待客户补充材料 >> nth=1')
   await app.hover('id:filter-chip-capMid-value')
@@ -996,11 +1008,10 @@ test('FilterChip（按层级缩进的分类，字段给了 leadingWidth）：浮
   await app.keyboard.press('escape')
 })
 
-test('FilterChip / FilterCapsule 被挤得比限宽还窄：值截断时悬停看全文（按实际排出来的文字判断）', async () => {
+windowTest('FilterChip / FilterCapsule 被挤得比限宽还窄：值截断时悬停看全文（按实际排出来的文字判断）', async () => {
   const app = await openRound7()
   await app.waitFor('id:squeezed-value')
   // 无头排版不截断、onTextLayout 报全文（FINDINGS 153）：只在真窗口验提示
-  if (!(await realPlatform(app))) return
   await app.hover('id:squeezed-value')
   await app.waitFor('text:等待客户补充材料 >> nth=2')
   await app.hover('id:filter-chip-capSqueezed-value')
@@ -1375,7 +1386,7 @@ const openAlign = (options: { platform?: 'macos' | 'ios'; width?: number; height
     ...(options.clock ? { clock: {} } : {}),
   })
 
-test('ComboboxPopover（字段式触发器）：浮层与触发器同宽、外缘对齐，选项文字对齐触发器的值，勾对着上下箭头', async () => {
+test('ComboboxPopover（字段式触发器）：浮层与触发器同宽、外缘对齐，选项文字对齐触发器的值，勾离浮层右沿 21', async () => {
   const app = await openAlign()
   const trigger = 'id:align-trigger'
   await app.waitFor(trigger)
@@ -1389,7 +1400,7 @@ test('ComboboxPopover（字段式触发器）：浮层与触发器同宽、外�
   expect(app.accessibility(trigger)?.expanded).toBe(true)
   expectTextAligned(app, `${trigger} >> text:林嘉怡`, 'id:align-list >> text:林嘉怡')
   expect(app.layout('id:align-list >> text:林嘉怡')!.x).toBe(closed.x + 13)
-  // 选中行的勾：中线离浮层右沿 21 = SelectTrigger 上下箭头的中线（描边只扣一次，此前偏左 2）
+  // 选中行的勾：中线离浮层右沿 21（描边只扣一次，此前偏左 2）
   const mark = app.layout('id:align-list >> id:menu-check')!
   expect(mark.x + mark.width / 2).toBe(closed.x + closed.width - CHECK_CENTER_FROM_RIGHT)
   await app.keyboard.press('escape')
@@ -1483,7 +1494,7 @@ test('ComboboxPopover defaultOpen + disabled：桌面与触控端都不弹出、
   }
 })
 
-test('ComboboxPopover 开着时窗口来回缩放：每次重新量，浮层仍与 192 宽的字段同宽、外缘对齐，勾对着上下箭头', async () => {
+test('ComboboxPopover 开着时窗口来回缩放：每次重新量，浮层仍与 192 宽的字段同宽、外缘对齐，勾离浮层右沿 21', async () => {
   const app = await openAlign({ width: 900 })
   const trigger = 'id:narrow-trigger'
   await app.waitFor(trigger)
@@ -1502,7 +1513,7 @@ test('ComboboxPopover 开着时窗口来回缩放：每次重新量，浮层仍�
   await app.keyboard.press('escape')
 })
 
-test('ComboboxPopover 出滚动条的列表（10 项、288 宽字段）：勾仍对着上下箭头，浮层与字段同宽', async () => {
+test('ComboboxPopover 出滚动条的列表（10 项、288 宽字段）：勾仍离浮层右沿 21，浮层与字段同宽', async () => {
   const app = await openAlign()
   const trigger = 'id:scroll-trigger'
   await app.waitFor(trigger)
@@ -1557,7 +1568,7 @@ test('ComboboxPopover Esc 取消或键盘选中后焦点回触发器：空格能
   await app.keyboard.press('escape')
 })
 
-test('ComboboxPopover（192 宽的字段，选项放得下）：浮层与字段同宽、外缘对齐，勾对着上下箭头', async () => {
+test('ComboboxPopover（192 宽的字段，选项放得下）：浮层与字段同宽、外缘对齐，勾离浮层右沿 21', async () => {
   const app = await openAlign()
   const trigger = 'id:narrow-trigger'
   await app.waitFor(trigger)
@@ -1670,7 +1681,7 @@ test('ComboboxPopover（10 个 W）右边只剩 160 或 170：标签按保守估
   }
 })
 
-test('ComboboxPopover（字段带前缀「排序：」）：选项从菜单左边排（离浮层左沿 13，与前缀同一竖线），浮层外缘贴着字段外缘，勾对着上下箭头', async () => {
+test('ComboboxPopover（字段带前缀「排序：」）：选项从菜单左边排（离浮层左沿 13，与前缀同一竖线），浮层外缘贴着字段外缘，勾离浮层右沿 21', async () => {
   const app = await openAlign()
   const trigger = 'id:prefix-trigger'
   await app.waitFor(trigger)
@@ -1702,7 +1713,7 @@ test('ComboboxPopover（选项带状态色）：字段的值前面有同色的�
   await app.keyboard.press('escape')
 })
 
-test('ComboboxPopover 开着时只有触发器变窄（宿主定宽、窗口不变，192 → 160）：浮层跟着重新定宽，仍与字段同宽、勾对着上下箭头', async () => {
+test('ComboboxPopover 开着时只有触发器变窄（宿主定宽、窗口不变，192 → 160）：浮层跟着重新定宽，仍与字段同宽、勾离浮层右沿 21', async () => {
   const app = await openAlign()
   const trigger = 'id:resize-trigger'
   await app.waitFor(trigger)
@@ -1820,7 +1831,7 @@ test('ComboboxPopover 键盘选中被调用方拒收（onChange 返回 false）�
   await app.waitFor('id:reject-trigger >> text:Chan Ka Yi')
 })
 
-test('知识库栏头切换全部语言，窄栏的菜单与触发器同宽，选中的勾与箭头对齐', async () => {
+test('知识库栏头切换全部语言，窄栏的菜单与触发器同宽，选中的勾离浮层右沿 21', async () => {
   const app = await open('./fixtures/select-edge.tsx', { platform: 'macos', width: 352, height: 420 })
   const trigger = 'id:languages-list'
   const option = trigger + '-option-all'
@@ -1846,7 +1857,7 @@ test('SelectMenu（定宽 96、带图标的触发器贴着窗口右缘）：放�
   await app.press(trigger)
   await app.waitFor('id:edge-select-list-option-en')
   const popup = popupBox(app)
-  // 右沿贴着触发器右沿往左展开（左沿已经不齐，不再按图标让出一段），勾对着上下箭头
+  // 右沿贴着触发器右沿往左展开（左沿已经不齐，不再按图标让出一段），勾离浮层右沿 21
   expect(popup.x + popup.width).toBe(closed.x + closed.width)
   expect(popup.width).toBeGreaterThan(closed.width)
   expect(app.layout('id:edge-select-list-option-en >> text:English (United States)')!.x).toBe(popup.x + 13)
@@ -1857,7 +1868,7 @@ test('SelectMenu（定宽 96、带图标的触发器贴着窗口右缘）：放�
   await app.keyboard.press('escape')
 })
 
-test('SelectMenu（整行字段带前缀、选项很长，登录页租户选择）：浮层与字段同宽，勾对着上下箭头，选项从菜单左边排（与「企业：」同一竖线），长选项读得全', async () => {
+test('SelectMenu（整行字段带前缀、选项很长，登录页租户选择）：浮层与字段同宽，勾离浮层右沿 21，选项从菜单左边排（与「企业：」同一竖线），长选项读得全', async () => {
   const app = await open('./fixtures/select-edge.tsx', { platform: 'macos', colorScheme: 'light', width: 400, height: 400 })
   const trigger = 'id:tenant-select-list'
   await app.waitFor(trigger)
@@ -2082,9 +2093,8 @@ for (const scheme of ['light', 'dark'] as const) {
   })
 }
 
-test('触控端（iOS 底部面板）的选择：面板不贴触发器（铁规的「浮层左缘贴触发器」不适用），各行选项文字的左内边距一致、都从面板左边排', async () => {
-  // 真窗口只能跑本机平台，触控端只在无头运行里跑
-  if (await realPlatform(await open('./fixtures/touch-pickers.tsx', { platform: 'macos', width: 402, height: 874 }))) return
+// 真窗口只能跑本机平台
+headlessTest('触控端（iOS 底部面板）的选择：面板不贴触发器（铁规的「浮层左缘贴触发器」不适用），各行选项文字的左内边距一致、都从面板左边排', async () => {
   const app = await open('./fixtures/touch-pickers.tsx', { colorScheme: 'light', platform: 'ios', width: 402, height: 874 })
   await app.press('id:status-trigger')
   await app.waitFor('id:status-list')
@@ -2162,4 +2172,21 @@ test('TitleSelect（栏头标题即切换）：浮层左沿贴触发器左沿，
   expectTextAligned(app, 'id:demo-source-title >> text:在线留言', 'id:demo-source-title-menu-item-0 >> text:在线留言')
   await app.keyboard.press('escape')
   await app.waitFor('id:demo-source-title-menu-list', { state: 'gone' })
+})
+
+test('中西文紧挨的选项按实际绘制宽度留位，最长项不被估宽跳过，选择框和菜单文字仍对齐', async () => {
+  const app = await open('./fixtures/menu-mixed-width.tsx', { platform: 'macos', width: 480, height: 520 })
+  const sizes = Array.from({ length: 6 }, (_, i) => app.layout(`id:natural-${i}`)!.width)
+  for (const [i, width] of sizes.entries()) {
+    expect(app.layout(`id:fitted-${i}`)!.width).toBeGreaterThanOrEqual(width)
+  }
+  expect(app.layout('id:menu-width')!.width).toBeGreaterThanOrEqual(Math.max(...sizes) + ROW_REST)
+  const field = app.layout('id:mixed-field')!
+  await app.press('id:mixed-list')
+  const item = 'id:mixed-list-option-5'
+  await app.waitFor(item)
+  const option = app.layout(`${item} >> text:第1组第2组第3组第4组`)!
+  expect(option.x).toBe(field.x + 13)
+  expect(option.width).toBeGreaterThanOrEqual(sizes[5])
+  expect(popupBox(app).x).toBe(field.x)
 })

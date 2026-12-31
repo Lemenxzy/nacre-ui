@@ -1,4 +1,5 @@
 import { Text, View, context, createMotion, effect, untracked } from 'nsh'
+import { Digits } from './Digits'
 import { GroundFill } from './GroundFill'
 import { formatBadge } from './format'
 import { MOTION, Presence, presenceMotion } from './motion'
@@ -106,7 +107,7 @@ const DOT_ON_SELECTED: typeof DOT = {
 /**
  * 计数徽标（ADR 0027）：默认是 18 高的淡底胶囊，同色 600 字重的数字——有事要看，但不像实心胶囊那样抢眼；
  * `plain` 只有灰色数字（待处理这类不催人的计数）；`solid` 是实底胶囊；叠角只亮一个点，数字进读屏名。0 不显示。
- * 动效：从无到有 0.96 淡入、归零缩小淡出；数字变了，新数字从变化的方向滑入 4pt（增加从下、减少从上，150ms 软落定），只动数字、框不动。
+ * 动效：从无到有 0.96 淡入、归零缩小淡出；数字变了只滚变了的那几位（`Digits`），框不动。
  */
 export function Badge(props: BadgeProps) {
   const rail = !TOUCH && SidebarRail()
@@ -161,16 +162,6 @@ function CountBadge(props: CountProps) {
 
 function BadgeBody(props: CountProps & { leave: Leave; animate: boolean }) {
   const motion = presenceMotion(props.leave, { enter: props.animate ? MOTION.badgeIn : undefined, exit: () => MOTION.badgeOut })
-  // 数字变化：新数字从变化的方向滑入（只动数字这一层的 opacity / translateY，框不重排）
-  const digits = createMotion()
-  let last = untracked(() => props.count)
-  effect(() => {
-    const now = props.count
-    if (now === last || now <= 0) return
-    const up = now > last
-    last = now
-    untracked(() => digits.play(up ? MOTION.countUp : MOTION.countDown).catch(() => {}))
-  })
   const solid = () => props.variant === 'solid'
   const plain = () => props.variant === 'plain'
   const selectedValue = BadgeOnSelected()
@@ -196,19 +187,17 @@ function BadgeBody(props: CountProps & { leave: Leave; animate: boolean }) {
       <If when={edged()}>
         <View testID={props.testID ? `${props.testID}-edge` : undefined} class={`absolute inset-0 rounded-full border ${SOFT_EDGE[props.tone]}`} style={{ pointerEvents: 'none' }} />
       </If>
-      <View style={digits.style}>
-        <Text
-          class={`${TEXT_SIZE.caption} tabular-nums`}
-          classList={{
-            'font-semibold': !plain(),
-            [SOLID_TEXT[props.tone]]: solid(),
-            [SOFT_TEXT[props.tone]]: !solid() && !plain(),
-            'text-muted-foreground': plain(),
-          }}
-        >
-          {formatBadge(props.count)}
-        </Text>
-      </View>
+      {/* 数字变了只滚变了的那几位，框不动 */}
+      <Digits
+        value={formatBadge(props.count)}
+        textClass={TEXT_SIZE.caption}
+        textClassList={{
+          'font-semibold': !plain(),
+          [SOLID_TEXT[props.tone]]: solid(),
+          [SOFT_TEXT[props.tone]]: !solid() && !plain(),
+          'text-muted-foreground': plain(),
+        }}
+      />
     </View>
   )
 }

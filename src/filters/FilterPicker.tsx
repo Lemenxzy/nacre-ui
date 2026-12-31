@@ -118,7 +118,7 @@ export function FilterCapsule(props: FilterCapsuleProps) {
   const full = fullText(() => summary())
 
   // 按下、打开时底深一档，muted 的字在深色皮肤里不到 4.5:1，换深一档
-  const labelClass = (open: boolean) => `shrink-0 ${TEXT_SIZE.small} ${open ? 'text-text-secondary' : 'text-muted-foreground group-active:text-text-secondary'}`
+  const labelClass = `shrink-0 ${TEXT_SIZE.small} text-brand-text-selected`
 
   let offKeys: (() => void) | null = null
   const unbindKeys = () => {
@@ -140,8 +140,8 @@ export function FilterCapsule(props: FilterCapsuleProps) {
   return (
     <View
       testID={`${testID()}-capsule`}
-      // 中性底 + 深一档描边：生效条件和工具行里的按钮分得开，又不占用品牌色
-      class={`shrink-0 max-w-full flex-row items-center h-(--control-h-xs) rounded-(--r-control-xs) border ${TOUCH ? 'border-brand-subtle-border bg-brand-subtle' : 'border-filter-chip-active-border bg-muted'} overflow-hidden`}
+      // 和有值的芯片同一个样子：主色淡底、淡边、主色字（ADR 0131）
+      class={`shrink min-w-0 max-w-full flex-row items-center h-(--control-h-xs) rounded-(--r-control-xs) border border-brand-subtle-border bg-brand-subtle overflow-hidden`}
       // 禁用时整枚一起变淡，底和边也算
       classList={{ 'opacity-40': disabled() }}
       style={motion?.style}
@@ -180,7 +180,7 @@ export function FilterCapsule(props: FilterCapsuleProps) {
             disabled={disabled()}
             onFocus={onFocus}
             onBlur={unbindKeys}
-            // 悬停叠一层 hover-tint，打开与按下 selected-tint（打开时不挂 hover：NSH 的 hover 是替换底色）
+            // 悬停、打开与按下在淡底上叠主色，两档同芯片（打开时不挂 hover：NSH 的 hover 是替换底色）
             hitSlop={SEGMENT_SLOP}
             class={`group h-full min-w-0 shrink flex-row items-center ${TRANSITION.color} ${FOCUS_OUTLINE_INSET} ${POINTER}`}
             // 左内边距 = 菜单文字离浮层左沿 − 胶囊描边（triggerTextPl：field-px − 描边），任何密度下字段名与选项文字同一竖线
@@ -194,24 +194,24 @@ export function FilterCapsule(props: FilterCapsuleProps) {
             classList={{
               'pr-2': !removable(),
               'pr-1': removable(),
-              'bg-selected-tint': state.open(),
-              'hover:bg-hover-tint active:bg-selected-tint': !state.open() && !disabled(),
+              'bg-brand/14': state.open(),
+              'hover:bg-brand/8 active:bg-brand/14': !state.open() && !disabled(),
             }}
           >
             {/* 按基线对齐、-mb-px 收回行高，同芯片：值截断时画得高 1（根目录 FINDINGS 220） */}
             <View class="min-w-0 shrink flex-row items-baseline gap-1">
-              <Text class={labelClass(state.open())}>
+              <Text class={labelClass}>
                 {props.field.label}
               </Text>
               <If when={operator()}>
-                <Text class={labelClass(state.open())}>{operator()}</Text>
+                <Text class={labelClass}>{operator()}</Text>
               </If>
               {/* 限宽放在外层：只给 Text 写 max-w 时仍按全文宽度排版。选项带状态色时值前面有同色的点（同芯片） */}
               <View class="shrink min-w-0 -mb-px flex-row items-center gap-2" style={{ maxWidth: VALUE_MAX }}>
                 <ValueDot field={props.field} value={props.value} testID={`${testID()}-value-dot`} />
                 <Text
                   testID={`${testID()}-value`}
-                  class={`shrink min-w-0 self-baseline truncate ${TEXT_SIZE.small} font-medium text-foreground tabular-nums`}
+                  class={`shrink min-w-0 self-baseline truncate ${TEXT_SIZE.small} font-semibold text-brand-text-selected tabular-nums`}
                   tooltip={state.open() ? undefined : hint() ? textTooltip(hint()) : full.tip()}
                   onTextLayout={full.onTextLayout}
                 >
@@ -242,10 +242,10 @@ export function FilterCapsule(props: FilterCapsuleProps) {
           focusable
           onPress={remove}
           hitSlop={SEGMENT_SLOP}
-          class={`h-full w-6 items-center justify-center hover:bg-hover-tint active:bg-selected-tint ${TRANSITION.color} ${FOCUS_OUTLINE_INSET} ${POINTER}`}
+          class={`h-full w-6 items-center justify-center hover:bg-brand/8 active:bg-brand/14 ${TRANSITION.color} ${FOCUS_OUTLINE_INSET} ${POINTER}`}
           style={{ borderTopRightRadius: innerRadius(), borderBottomRightRadius: innerRadius() }}
         >
-          <Icon name="close" size={12} color="muted-foreground" />
+          <Icon name="close" size={12} color="brand-text-selected" />
         </View>
       </If>
     </View>

@@ -6,7 +6,7 @@ const LANGS = [
   { value: 'zh', label: '简体中文（中国大陆）' },
   { value: 'en', label: 'English (United States)' },
 ]
-/** 整行字段（block）带前缀、选项很长（登录页租户选择的写法）：浮层与字段同宽，长选项截断，勾对着上下箭头 */
+/** 整行字段（block）带前缀、选项很长（登录页租户选择的写法）：浮层与字段同宽，长选项截断，勾离浮层右沿 21 */
 const TENANTS = [
   { value: 'lb', label: 'Acme 证券香港有限公司客户服务中心' },
   { value: 'sg', label: 'Acme 新加坡' },

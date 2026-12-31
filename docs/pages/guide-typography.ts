@@ -11,16 +11,23 @@ export const doc: GuideDoc = {
 
 | \`TEXT_SIZE\` | 桌面 字号 / 行高 | 手机 | 用在 |
 |---|---|---|---|
-| \`heading\` | 21 / 28 | 20 / 26 | 页面标题、页头问候 |
+| \`heading\` | 20 / 28 | 20 / 26 | 页面标题、页头问候 |
 | \`title\` | 16 / 24 | 17 / 24 | 区块、弹窗标题，Markdown 小标题 |
-| \`body\` | 13 / 20 | 16 / 24 | 正文、列表行、输入框 |
+| \`bodyLg\` | 14 / 20 | 16 / 24 | md、lg 输入框里的字，卡片和空状态的标题 |
+| \`body\` | 13 / 20 | 16 / 24 | 正文、列表行、控件 |
 | \`small\` | 12 / 16 | 14 / 20 | 次要说明、表格辅助列 |
 | \`smallLoose\` | 12 / 18 | 14 / 22 | 两行以上的小号正文：摘要、小记、说明、提示气泡 |
-| \`caption\` | 11 / 14 | 12 / 16 | 时间戳、计数、序号圆点 |
+| \`caption\` | 12 / 16 | 12 / 16 | 时间戳、计数、序号圆点 |
 
-没有 \`TEXT_SIZE\` 档的两个只在一端出现，直接写类名：桌面看板指标 \`text-metric\`（34 / 40）、手机页面大标题 \`text-m-large\`（28 / 34）。
+没有 \`TEXT_SIZE\` 档的两个只在一端出现，直接写类名：桌面看板指标 \`text-metric\`（30 / 36）、手机页面大标题 \`text-m-large\`（28 / 34）。
 
 字号来自 \`packages/ui/tailwind.json\` 的 \`fontSize\`。主题生成器将它同步到应用和画廊配置的 \`tailwind.fontSize\`。不写 \`text-[15px]\` 这类裸字号：介于两档之间时选一档，层级靠字重和颜色补。字符当图形用（★、●）时换成 \`Icon\`，尺寸按图标给，不靠字号。
+
+## 字重和数字
+
+- 字重只有三档：正文 400，按钮、表头、标签 500，标题 600。不用 700。
+- 悬停和选中不改字重：字一变粗就变宽，旁边的内容会跟着挪。选中用勾、描边、底色或强调色表示。
+- 计数、时间、页码和表格里的数字加 \`tabular-nums\`，每个数字一样宽，上下行才对得齐。数字列靠右排。
 
 ## Markdown 正文：proseClasses
 
@@ -64,16 +71,23 @@ Write \`TEXT_SIZE.<step>\` in code; it picks the desktop or phone class. Mobile 
 
 | \`TEXT_SIZE\` | Desktop size / line height | Phone | Used for |
 |---|---|---|---|
-| \`heading\` | 21 / 28 | 20 / 26 | Page titles, the page-header greeting |
+| \`heading\` | 20 / 28 | 20 / 26 | Page titles, the page-header greeting |
 | \`title\` | 16 / 24 | 17 / 24 | Section and dialog titles, Markdown headings |
-| \`body\` | 13 / 20 | 16 / 24 | Body text, list rows, inputs |
+| \`bodyLg\` | 14 / 20 | 16 / 24 | Text in md and lg inputs, card and empty-state titles |
+| \`body\` | 13 / 20 | 16 / 24 | Body text, list rows, controls |
 | \`small\` | 12 / 16 | 14 / 20 | Secondary notes, supporting table columns |
 | \`smallLoose\` | 12 / 18 | 14 / 22 | Small text over two lines or more: summaries, notes, descriptions, tooltips |
-| \`caption\` | 11 / 14 | 12 / 16 | Timestamps, counts, index dots |
+| \`caption\` | 12 / 16 | 12 / 16 | Timestamps, counts, index dots |
 
-Two steps appear on one platform only and have no \`TEXT_SIZE\` entry; write their classes directly: the dashboard metric \`text-metric\` (34 / 40) on desktop and the phone page title \`text-m-large\` (28 / 34).
+Two steps appear on one platform only and have no \`TEXT_SIZE\` entry; write their classes directly: the dashboard metric \`text-metric\` (30 / 36) on desktop and the phone page title \`text-m-large\` (28 / 34).
 
 The scale comes from \`fontSize\` in \`packages/ui/tailwind.json\`. The theme generator copies it into \`tailwind.fontSize\` in the workbench and gallery configurations. Don’t write raw sizes such as \`text-[15px]\`: between two steps, pick one and use weight and color for hierarchy. When a character is used as a graphic (★, ●), use an \`Icon\` sized as an icon instead of a font size.
+
+## Weight and numerals
+
+- Three weights only: 400 for body text, 500 for buttons, table headers and tags, 600 for titles. No 700.
+- Hover and selection never change the weight: bolder text is wider, so whatever sits next to it moves. Show selection with a check, a border, a fill or the accent color.
+- Counts, times, page numbers and figures in tables take \`tabular-nums\`, so every digit is equally wide and rows line up. Align number columns to the right.
 
 ## Markdown bodies: proseClasses
 

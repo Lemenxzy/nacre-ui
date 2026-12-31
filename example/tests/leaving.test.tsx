@@ -1,5 +1,6 @@
 import { expect, open, test } from './app'
 import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 /**
  * 浮层一开始收起，里面就不再响应（组件标准 3.18）：双击、连按两下回车只执行一次，按两下 Esc、点两下 × 只叫一次 `onClose`。
@@ -136,11 +137,10 @@ test('点两下遮罩、点两下 × 只叫一次 onClose', async () => {
 })
 
 for (const kind of ['dialog', 'palette', 'viewer']) {
-  test(`双击打开${NAMES[kind]}：第二下落在刚出来的遮罩上，不算点遮罩，开着不关`, async () => {
+  windowTest(`双击打开${NAMES[kind]}：第二下落在刚出来的遮罩上，不算点遮罩，开着不关`, async () => {
     const app = await open('./fixtures/leaving.tsx', { platform: 'macos', width: 900, height: 640, storage: { case: kind }, clock: { time } } as Options)
     await app.waitFor('id:go')
     // 不开窗口时，换了一个控件点击次数就从 1 重数，分不出双击
-    if (!(await realPlatform(app))) return
     await app.wait(300)
     const at = middle(app, 'id:go')
     // 点遮罩关过一次再双击打开，也一样
@@ -210,9 +210,10 @@ test('账号菜单：点外面的输入框收起，紧接着按的回车也归�
   expect([count(app, '执行'), count(app, '发出')]).toEqual([0, 1])
 })
 
-// 右键点外面不挪焦点；账号菜单的方向键绑到卸下为止，点了空白处还能走回来。焦点都停在正在收起的浮层里
+// 右键点外面不挪焦点，过一两帧由浮层还给打开它的按钮，接着按的回车归那颗按钮，又打开了。
+// 账号菜单的方向键绑到卸下为止，点了空白处再按也走不回正在收起的菜单里
 for (const [kind, right] of [['grow', true], ['popover', true], ['float', true], ['grow', false]] as const) {
-  test(`${NAMES[kind]}：${right ? '右键点外面' : '点空白处'}收起，还没收完就按${right ? '' : ' ↓、'}回车，里面没有反应`, async () => {
+  test(`${NAMES[kind]}：${right ? '右键点外面' : '点空白处'}收起，还没收完就按${right ? '' : ' ↓、'}回车，里面没有反应${right ? '，归打开它的按钮' : ''}`, async () => {
     const app = await start(kind)
     if (kind === 'popover') await app.keyboard.press('tab')
     await settle(app)
@@ -225,7 +226,7 @@ for (const [kind, right] of [['grow', true], ['popover', true], ['float', true],
     await settle(app)
     await app.keyboard.press('return')
     await wait(app, 600)
-    expect([count(app, '执行'), visible(app, kind)]).toEqual([0, false])
+    expect([count(app, '执行'), visible(app, kind)]).toEqual([0, right])
   })
 }
 

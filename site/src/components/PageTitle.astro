@@ -4,7 +4,7 @@ import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro'
 import CopyButton from './CopyButton.astro'
 import Preview from './Preview.astro'
 import SepDot from './SepDot.astro'
-import { groups, pages, pagePath, titleOf } from '../catalog.mjs'
+import { groups, liveGuides, pages, pagePath, titleOf } from '../catalog.mjs'
 import { movedAnchors } from '../moved-anchors'
 import '../styles/document-nav.css'
 const { entry, lang } = Astro.locals.starlightRoute
@@ -55,11 +55,12 @@ const crumbs = doc ? [
     {doc && <>
       <span class:list={['doc-status', doc.status]} lang="en">{doc.status}</span>
       <span data-pagefind-weight="10">{doc.components.map((name, i) => <>{i > 0 && <SepDot />}{name}</>)}</span>
-      <a data-pagefind-ignore class="try-component" href={url('playground') + '?component=' + doc.key + (doc.device ? '&mode=' + doc.device : '')}>{t('在画廊运行', 'Open in playground', 'ギャラリーで試す', '在畫廊執行')} <span aria-hidden="true">↗</span></a>
+      <a data-pagefind-ignore class="try-component" href={url('playground/' + doc.key)}>{t('在画廊运行', 'Open in playground', 'ギャラリーで試す', '在畫廊執行')} <span aria-hidden="true">↗</span></a>
     </>}
     <a data-pagefind-ignore class="document-source" href={source}>Markdown</a>
   </div>}
-  {doc && <Preview scene="doc" component={doc.key} title={titleOf(doc, en)} device={doc.device} />}
+  {doc && <Preview scene="doc" component={doc.key} title={titleOf(doc, t)} device={doc.device} />}
+  {page && liveGuides.has(page.key) && <script src="../preview.ts"></script>}
 </>}
 <style>
   .doc-title, .doc-copy-actions {

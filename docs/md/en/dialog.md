@@ -222,10 +222,12 @@ Phone: Phones use the system alert: no spinner, and a failure shows the alert ag
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogRequest() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   let attempts = 0
   // 演示用的接口：第一次失败，重试成功
   const remove = () => new Promise<void>((resolve, reject) => {
@@ -236,6 +238,7 @@ export function ConfirmDialogRequest() {
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-request',
+      returnFocus: () => trigger,
       title: 'Delete the “After-sales” tag?',
       description: 'It is removed from every chat that uses it.',
       confirmLabel: 'Delete',
@@ -249,7 +252,7 @@ export function ConfirmDialogRequest() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-request-open" onPress={() => void ask()}>Delete tag</Button>
+      <Button testID="demo-confirm-request-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>Delete tag</Button>
       <Text testID="demo-confirm-request-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )
@@ -264,13 +267,16 @@ Phone: The system alert lists the three buttons in order and resolves to the sam
 
 ```tsx
 import { Text, View, signal } from 'nsh'
+import type { ViewRef } from 'nsh'
 import { Button, TEXT_SIZE, confirmDialog } from 'nacre-ui'
 
 export function ConfirmDialogAlternative() {
   const result = signal('')
+  let trigger: ViewRef | undefined
   const ask = async () => {
     const answer = await confirmDialog({
       testID: 'demo-confirm-save',
+      returnFocus: () => trigger,
       title: 'Save changes to “After-sales”?',
       description: 'Your changes are lost if you don’t save them.',
       confirmLabel: 'Save',
@@ -282,7 +288,7 @@ export function ConfirmDialogAlternative() {
   }
   return (
     <View class="flex-row items-center gap-3">
-      <Button testID="demo-confirm-save-open" onPress={() => void ask()}>Leave this page</Button>
+      <Button testID="demo-confirm-save-open" viewRef={(node) => (trigger = node)} onPress={() => void ask()}>Leave this page</Button>
       <Text testID="demo-confirm-save-result" class={`${TEXT_SIZE.small} text-muted-foreground`}>{result()}</Text>
     </View>
   )

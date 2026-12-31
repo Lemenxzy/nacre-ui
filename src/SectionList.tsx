@@ -10,7 +10,7 @@ import { ListRow } from './ListRow'
 import { useOverlayWindow } from './overlayWindow'
 import { RowSelectedContext } from './rowState'
 import { useCovered } from './menu'
-import { ReorderArea, ReorderHandle } from './RowReorder'
+import { ReorderArea, ReorderHandle, ReorderRow } from './RowReorder'
 import type { RowReorder } from './RowReorder'
 import { useScrollbar } from './scrollbar'
 import { TRANSITION } from './motionTokens'
@@ -118,7 +118,7 @@ export type SectionListProps<T extends object> = {
   selectOnPress?: boolean
   /** 拿到几个动作：滚到某一行、把焦点给某一行、回到顶部 */
   handle?: (handle: SectionListHandle) => void
-  /** 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}`，落点线是 `${testID}-reorder-line` */
+  /** 行首出抓手，拖动换位置（createRowReorder）。换位时行不重建：renderRow 收到的 index 是建行时的，会变的内容（序号）自己按项查当前位置。只用于 preview 布局、不分组的列表；抓手是 `${testID}-handle-${index}` */
   reorder?: RowReorder
   /** 行 `${testID}-row-${index}`、组头 `${testID}-section-${label}`、正吸顶的组头 `${testID}-pinned-section`、行上方的分隔线 `${testID}-divider-${index}`、滚动区 `${testID}-scroll` */
   testID?: string
@@ -132,20 +132,22 @@ type Item<T> = SectionItem | RowItem<T>
 
 const DEFAULT_ROW_HEIGHT = 72
 const ROW_GAP = 4
-// 40 高的组头文字中心落在顶边下 20，与右栏首行、详情信息行对齐
-const SECTION_HEIGHT = 40
+// 上 12、下 6：文字中心仍在顶边下 20，与右栏首行、详情信息行对齐；连行外的 2，组头文字到本组首行 8
+const SECTION_HEIGHT = 34
 // 预览行补到组头文字那条线（24）：行外 12 + ListRow 复合行横向内边（桌面 8、触控 10）+ 这一段
 const PREVIEW_PAD = TOUCH ? 2 : 4
 // 有头像时正文左补：ListRow 头像与正文间距 10，补 2 到 12
 const LEAD_GAP_PAD = 2
 /** 离最后一行还剩几行就追加，同表格 */
 const LOAD_MORE_THRESHOLD = 20
+/** 吸顶位置放到永远滚不到的地方：格子留在原位，只借吸顶格子画在最上面这一点。列表的格子不认 zIndex */
+const NEVER_STICK = -1_000_000
 /** 触控板松手、回弹停下时偏移可能留零点几：这么多以内算组头还在原位 */
 const TOP_SLACK = 1
 
 /**
  * 带吸顶组头的竖排列表（虚拟滚动）：记录、邮件、审批这类按天分组、可键盘浏览、滚到底追加的列表。
- * 组头吸住时下沿投浅影，停在原位画分隔线，两者交叉淡化；预览行之间也画分隔线，行有底色（悬停、选中、键盘当前行）时两侧隐去；组尾多留 12，组头离自己这组近。
+ * 组头吸住时下沿投浅影，停在原位画分隔线，两者交叉淡化；预览行之间也画分隔线，行有底色（悬停、选中、键盘当前行）时两侧隐去；上一组末行到组头文字 16、组头文字到本组首行 8。
  * 键盘：整个列表只占一个 Tab 停靠点，停在光标、打开的那一行，都没有就停在看得见的第一行；里面用 ↑↓、Home、End 移动光标
  * （行有焦点时焦点跟着走），⏎ 打开；opened 非空时直接换打开的那条。
  */
@@ -385,7 +387,7 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     return (
       <View class="relative">
         <View testID={stuck() ? `${id()}-pinned-section` : undefined} class={`absolute inset-0 ${TRANSITION.fade}`} classList={{ 'opacity-0': !stuck() }} style={{ boxShadow: stuckShadow() }} />
-        <View testID={`${id()}-section-${item.label}`} role="header" accessibilityLevel={3} class={`${textInset()} justify-center`} style={{ height: SECTION_HEIGHT, ...surfaceFill(surface) }}>
+        <View testID={`${id()}-section-${item.label}`} role="header" accessibilityLevel={3} class={`${textInset()} pt-3`} style={{ height: SECTION_HEIGHT, ...surfaceFill(surface) }}>
           <Text class={`${TEXT_SIZE.small} font-medium text-muted-foreground tabular-nums`}>{item.label}</Text>
         </View>
         {/* 线跟着组头，不归首行：归首行时一滚就被组头盖住，投影还没出来，中间断一拍 */}
@@ -408,10 +410,10 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
     const hasLead = () => present(lead())
     const foot = slot(() => view.footer)
     const hasFoot = () => preview() && present(foot())
-    const contentLeft = () => (hasLead() ? LEAD_GAP_PAD : PREVIEW_PAD)
+    const contentLeft = () => (hasLead() ? LEAD_GAP_PAD : props.reorder ? 0 : PREVIEW_PAD)
     // 线放在行间隙里，不改变滚动位置
     const previous = () => items()[position() - 1]
-    // 组里最后一行下面多留 12：组头离上一组远、离自己这组近（亲密性）
+    // 组里最后一行下面留 4：连组头上面的 12，组与组之间 16
     const endsGroup = () => items()[position() + 1]?.kind === 'section'
     let node: ViewRef | undefined
     cleanup(() => {
@@ -425,17 +427,17 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       stops.leave(row)
       if (untracked(hovered) === row) hovered.set(null)
     })
-    return (
+    const body = () => (
       <View
         class="relative py-0.5"
-        classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-3.5': endsGroup(), 'opacity-40': props.reorder?.lifted(row.index) === true }}
+        classList={{ 'px-3': preview(), 'px-2': !preview(), 'pb-1': endsGroup() }}
         onFocusIn={() => {
           if (stops.enter(row)) land(row.index)
         }}
         onFocusOut={() => stops.leave(row)}
       >
         <If when={divided() && previous()?.kind === 'row'}>
-          <View testID={`${id()}-divider-${row.index}`} class={`absolute top-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': filled(row) || filled(previous()) }}><Divider /></View>
+          <View testID={`${id()}-divider-${row.index}`} class={`absolute top-0 ${dividerInset()} ${TRANSITION.fade}`} classList={{ 'opacity-0': filled(row) || filled(previous()) || props.reorder?.divided(row.index) === false }}><Divider /></View>
         </If>
         <ListRow
           testID={view.testID ?? `${id()}-row-${row.index}`}
@@ -490,7 +492,23 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
         />
       </View>
     )
+    const { reorder } = props
+    return reorder ? <ReorderRow reorder={reorder} index={row.index}>{body()}</ReorderRow> : body()
   }
+
+  const floating = () => {
+    const at = props.reorder?.parts.floatingIndex()
+    return at == null ? undefined : [at]
+  }
+  // 有焦点的行滚多远都不回收：拖着的行在自动滚动时一直在
+  effect(() => {
+    const at = props.reorder?.dragging()
+    if (at == null) return
+    untracked(() => {
+      cursor().set(at)
+      refAt(at)?.focus()
+    })
+  })
 
   const view = () => (
     <List
@@ -504,7 +522,9 @@ export function SectionList<T extends object>(props: SectionListProps<T>) {
       each={items()}
       keyExtractor={(item) => (item.kind === 'section' ? item.key : (item.key ?? `r:${item.index}`))}
       estimatedItemSize={rowHeight() + ROW_GAP}
-      stickyHeaderIndices={sticky()}
+      scrollValue={props.reorder?.scrollValue}
+      stickyHeaderIndices={floating() ?? sticky()}
+      stickyHeaderOffset={props.reorder ? NEVER_STICK : undefined}
       footer={props.footer}
       contentClass="pb-2"
       class={`flex-1 ${props.class ?? ''}`}

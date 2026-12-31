@@ -1,9 +1,9 @@
 // covers: ComboChart, DonutChart, Sparkline, Dialog, Drawer, Popover
 // Esc 归本窗口最上面的一层：上面开着别的时，焦点怎么换，底下的图都不占；上面收起后，图先收读数，再按才关图所在的那一层。
-// 普通无头里环形图和迷你线收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
+// 普通无头里环形图和迷你线收不到按键，标成跳过；要带 `--target macos`（可加 `--headless`）或 `--target web`
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 type Place = 'big' | 'side' | 'pop' | 'page' | 'wide'
 const TAIL = { combo: '-combo-plot', ring: '-ring-plot', line: '-line' }
@@ -37,9 +37,8 @@ const leave = async (app: App, place: Place) => {
 for (const [where, place] of [['对话框', 'big'], ['抽屉', 'side'], ['气泡', 'pop'], ['页面', 'page']] as const) {
   const ring = place + TAIL.ring
 
-  test(`${where}：上面开了面板再把焦点换到环上，Esc 先关面板；关不掉的面板开着时，图也不动`, async () => {
+  windowTest(`${where}：上面开了面板再把焦点换到环上，Esc 先关面板；关不掉的面板开着时，图也不动`, async () => {
     const app = await enter(place)
-    if (!(await realPlatform(app))) return
     await land(app, 'combo')
     await press(app, 'end', 'm')
     await app.waitFor('id:panel')
@@ -56,9 +55,8 @@ for (const [where, place] of [['对话框', 'big'], ['抽屉', 'side'], ['气泡
     await leave(app, place)
   })
 
-  test(`${where}：弹着确认时走回环上，确认算取消；等接口时关不掉，焦点在环上按 Esc 图也不动`, async () => {
+  windowTest(`${where}：弹着确认时走回环上，确认算取消；等接口时关不掉，焦点在环上按 Esc 图也不动`, async () => {
     const app = await enter(place)
-    if (!(await realPlatform(app))) return
     await app.press(`id:${place}-remove`)
     await app.waitFor('id:ask-confirm')
     await land(app, 'ring', 'shift+tab')
@@ -81,9 +79,8 @@ for (const [where, place] of [['对话框', 'big'], ['抽屉', 'side'], ['气泡
     await leave(app, place)
   })
 
-  test(`${where}：同一层里几张图来回切，Esc 只收焦点所在的那张，再按就关`, async () => {
+  windowTest(`${where}：同一层里几张图来回切，Esc 只收焦点所在的那张，再按就关`, async () => {
     const app = await enter(place)
-    if (!(await realPlatform(app))) return
     for (const name of ['combo', 'ring', 'line', 'combo', 'ring'] as const) {
       await land(app, name)
       await press(app, 'end')
@@ -140,9 +137,8 @@ const PLOTS = ['combo', 'ring', 'line'] as const
 const pageEsc = (app: App) => app.texts().find((t) => t.startsWith('页面收到 Esc'))!.replace(/\D/g, '')
 
 for (const name of PLOTS) {
-  test(`抽屉（${name}）：正读着时变得关不掉，Esc 先收读数、再按归页面；正读着时又变得能关，先收读数、再按关抽屉`, async () => {
+  windowTest(`抽屉（${name}）：正读着时变得关不掉，Esc 先收读数、再按归页面；正读着时又变得能关，先收读数、再按关抽屉`, async () => {
     const app = await enter('side')
-    if (!(await realPlatform(app))) return
     const now = () => [value(app, `side${TAIL[name]}`), pageEsc(app), app.shows('id:side-remove')]
     await land(app, name)
     await press(app, 'end', 'l')
@@ -160,9 +156,8 @@ for (const name of PLOTS) {
     expect(pageEsc(app)).toBe('1')
   })
 
-  test(`抽屉（${name}）：在切走的页面里就挂上了，切回来 Esc 先收读数、再按关抽屉`, async () => {
+  windowTest(`抽屉（${name}）：在切走的页面里就挂上了，切回来 Esc 先收读数、再按关抽屉`, async () => {
     const app = await open('./fixtures/chart-overlay.tsx', { platform: 'macos', width: 760, height: 720 })
-    if (!(await realPlatform(app))) return
     await press(app, 'h')
     await app.press('id:open-side')
     await app.wait(400)
@@ -183,9 +178,8 @@ for (const name of PLOTS) {
 }
 
 for (const [where, place] of [['对话框', 'big'], ['气泡', 'pop']] as const)
-  test(`${where}：打开时关不掉，正读着时变得能关，Esc 先收读数、再按就关`, async () => {
+  windowTest(`${where}：打开时关不掉，正读着时变得能关，Esc 先收读数、再按就关`, async () => {
     const app = await enter(place)
-    if (!(await realPlatform(app))) return
     await press(app, 'l')
     for (const name of PLOTS) {
       const now = () => [value(app, place + TAIL[name]), pageEsc(app), app.shows(`id:${place}-remove`)]

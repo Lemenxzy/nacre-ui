@@ -4,6 +4,7 @@
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const state = (app: App) => app.texts().find((t) => t.startsWith('报 '))!
 const press = async (app: App, ...keys: string[]) => {
@@ -64,9 +65,8 @@ for (const [key, chosen] of [['d', '甲'], ['e', '丙']] as const) {
   })
 }
 
-test('指针停在环的乙上，键盘走到甲，再原处点一下：打开乙、亮乙，移开就不亮乙了（真窗口；无头不派发按键）', async () => {
+windowTest('指针停在环的乙上，键盘走到甲，再原处点一下：打开乙、亮乙，移开就不亮乙了（真窗口；无头不派发按键）', async () => {
   const app = await start()
-  if (!(await realPlatform(app))) return
   await point(app, 'left')
   await press(app, 'tab', 'home')
   expect(state(app)).toBe('报 乙、甲；外面 甲；打开 无')
@@ -78,9 +78,8 @@ test('指针停在环的乙上，键盘走到甲，再原处点一下：打开�
   expect(state(app)).not.toContain('外面 乙')
 })
 
-test('图例换了行序，甲挪到不动的指针下面，外面选了丙：丙留着；移到乙的新位置就亮乙（真窗口；无头不会因为布局变了派发移入）', async () => {
+windowTest('图例换了行序，甲挪到不动的指针下面，外面选了丙：丙留着；移到乙的新位置就亮乙（真窗口；无头不会因为布局变了派发移入）', async () => {
   const app = await start()
-  if (!(await realPlatform(app))) return
   // 进了这一行又在行里挪过：和最后停的地方比
   for (const spot of ['row-y-dot', 'row-y']) await point(app, spot)
   await press(app, 's')
@@ -92,9 +91,8 @@ test('图例换了行序，甲挪到不动的指针下面，外面选了丙：�
   expect(state(app)).toBe('报 乙、乙、空；外面 空；打开 无')
 })
 
-test('图例撤掉乙，丙挪到不动的指针下面，外面选了甲：甲留着；移开再移到丙就亮丙（真窗口；无头不会因为布局变了派发移入）', async () => {
+windowTest('图例撤掉乙，丙挪到不动的指针下面，外面选了甲：甲留着；移开再移到丙就亮丙（真窗口；无头不会因为布局变了派发移入）', async () => {
   const app = await start()
-  if (!(await realPlatform(app))) return
   await point(app, 'row-y')
   await press(app, 'u')
   await app.wait(300)
@@ -104,9 +102,8 @@ test('图例撤掉乙，丙挪到不动的指针下面，外面选了甲：甲�
   expect(state(app)).toBe('报 乙、丙；外面 丙；打开 无')
 })
 
-test('图例换了行序，指针没动就点下面的甲：打开甲、亮甲，移开就灭，不当成键盘选的（真窗口；无头不会因为布局变了派发移入）', async () => {
+windowTest('图例换了行序，指针没动就点下面的甲：打开甲、亮甲，移开就灭，不当成键盘选的（真窗口；无头不会因为布局变了派发移入）', async () => {
   const app = await start()
-  if (!(await realPlatform(app))) return
   await point(app, 'row-y')
   await press(app, 's')
   await app.wait(300)
@@ -117,9 +114,8 @@ test('图例换了行序，指针没动就点下面的甲：打开甲、亮甲�
   expect(state(app)).toBe('报 乙、甲、空；外面 空；打开 甲')
 })
 
-test('图例清空又填回来，外面选了丙：指针没动，丙留着；动一下移到甲就亮甲（真窗口；无头不会因为布局变了派发移入）', async () => {
+windowTest('图例清空又填回来，外面选了丙：指针没动，丙留着；动一下移到甲就亮甲（真窗口；无头不会因为布局变了派发移入）', async () => {
   const app = await start()
-  if (!(await realPlatform(app))) return
   await point(app, 'row-y')
   for (const key of ['c', 'b']) {
     await press(app, key)
@@ -130,31 +126,32 @@ test('图例清空又填回来，外面选了丙：指针没动，丙留着；�
   expect(state(app)).toBe('报 乙、甲；外面 甲；打开 无')
 })
 
-test('指针停在图例上，键盘往下走、图例跟着滚动：亮的一直是键盘走到的那一行，回车打开的也是它（真窗口；无头不派发按键）', async () => {
+windowTest('指针停在图例上，键盘往下走、图例跟着滚动：亮的一直是键盘走到的那一行，回车打开的也是它（真窗口；无头不派发按键）', async () => {
   const app = await open('./fixtures/chart-legend-scroll.tsx', { platform: 'macos', width: 420, height: 240 })
-  if (!(await realPlatform(app))) return
   const says = () => app.texts().find((t) => t.startsWith('亮着 '))
   const top = () => app.layout('id:row-0')!.y
   await app.waitFor('id:row-1')
   await point(app, 'row-1')
   expect(says()).toBe('亮着 k1；打开 无')
   const before = top()
-  for (let i = 0; i < 8; i++) {
-    await app.keyboard.press('tab')
+  // 图例一组只占一次 Tab，进来先停在亮着的那一行，组里用方向键走
+  await press(app, 'tab')
+  expect(says()).toBe('亮着 k1；打开 无')
+  for (let i = 2; i < 10; i++) {
+    await app.keyboard.press('down')
     await app.wait(300)
     expect(says()).toBe(`亮着 k${i}；打开 无`)
   }
   expect(top()).toBeLessThan(before - 40)
   await app.keyboard.press('enter')
-  expect(says()).toBe('亮着 k7；打开 k7')
+  expect(says()).toBe('亮着 k9；打开 k9')
 })
 
-test('指针停在图例第 1 行，键盘走到第 0 行：指针在行里挪一点，亮回第 1 行（真窗口；无头不派发按键）', async () => {
+windowTest('指针停在图例第 1 行，键盘走到第 0 行：指针在行里挪一点，亮回第 1 行（真窗口；无头不派发按键）', async () => {
   const app = await open('./fixtures/chart-legend-scroll.tsx', { platform: 'macos', width: 420, height: 240 })
-  if (!(await realPlatform(app))) return
   await app.waitFor('id:row-1')
   await point(app, 'row-1')
-  await press(app, 'tab')
+  await press(app, 'tab', 'up')
   expect(app.texts()).toContain('亮着 k0；打开 无')
   await point(app, 'row-1-dot')
   expect(app.texts()).toContain('亮着 k1；打开 无')

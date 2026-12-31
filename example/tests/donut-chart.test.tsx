@@ -3,6 +3,7 @@ import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
 import { realPlatform } from 'nacre-ui/testing'
 import { readPng } from './png'
+import { windowTest } from './window'
 
 /** 手动时钟：可以停在换数据的途中 */
 const start = async (params?: Record<string, string>) => {
@@ -53,9 +54,8 @@ test('和旁边的清单联动：指着哪边两边都亮，圆心换成那一�
   }
 })
 
-test('键盘：方向键逐段走，读出数值、占比和第几项，回车打开（真窗口；无头不派发按键）', async () => {
+windowTest('键盘：方向键逐段走，读出数值、占比和第几项，回车打开（真窗口；无头不派发按键）', async () => {
   const app = await open('./fixtures/donut-chart.tsx', { platform: 'macos', width: 1180, height: 1000 })
-  if (!(await realPlatform(app))) return
   await app.waitFor('id:linked-plot')
   // 没选中时把每一段都读出来
   expect(value(app, 'linked')).toBe('网页 400 个；电话 246 个；邮件 178 个；应用内 139 个；微信 114 个；门店 97 个')
@@ -184,11 +184,10 @@ test('删掉的一段在原处收掉：途中点它什么也不打开，收完�
 })
 
 for (const [name, live] of [['只看的环', false], ['能指向的环', true]] as const) {
-  test(`${name}：段都收掉以后只剩底轨，和一开始就是空的一个颜色（真窗口；无头没有画面）`, async () => {
+  windowTest(`${name}：段都收掉以后只剩底轨，和一开始就是空的一个颜色（真窗口；无头没有画面）`, async () => {
     /** 环带中线上 8 处的颜色 */
     const drawn = async (from: number[], to: number[]) => {
       const app = await open('./fixtures/ring-empty.tsx', { platform: 'macos', width: 240, height: 200, colorScheme: 'light', host: { params: { from: JSON.stringify(from), to: JSON.stringify(to), ...(live ? { live: '1' } : {}) } } })
-      if (!(await realPlatform(app))) return null
       await app.wait(900)
       await app.press('id:go')
       await app.wait(900)
@@ -198,10 +197,9 @@ for (const [name, live] of [['只看的环', false], ['能指向的环', true]] 
       return Array.from({ length: 8 }, (_, i) => at((ring.x + 48 + 40 * Math.sin((i * Math.PI) / 4)) * scale, (ring.y + 48 - 40 * Math.cos((i * Math.PI) / 4)) * scale))
     }
     const track = await drawn([], [])
-    if (!track) return
     for (const [from, to] of [[[75, 25], [0, 0]], [[50, 50], []], [[100], []]]) {
       const left = await drawn(from, to)
-      const off = Math.max(...left!.flatMap((rgb, i) => rgb.map((v, k) => Math.abs(v - track[i][k]))))
+      const off = Math.max(...left.flatMap((rgb, i) => rgb.map((v, k) => Math.abs(v - track[i][k]))))
       expect({ from, to, 差得多: off > 3 }).toEqual({ from, to, 差得多: false })
     }
   })
@@ -258,9 +256,8 @@ test('受控的环：指着的那段连同数据一起没了，告诉外面一�
   expect(other.accessibility('id:ring-plot')?.value).toBe('乙 30，占 30%，第 2 / 2 项')
 })
 
-test('方向键选了一段，指针路过别的段再移开，回到选的那一段；焦点离开才取消（真窗口；无头不发按键）', async () => {
+windowTest('方向键选了一段，指针路过别的段再移开，回到选的那一段；焦点离开才取消（真窗口；无头不发按键）', async () => {
   const app = await open('./fixtures/ring-controlled.tsx', { platform: 'macos', width: 500, height: 420 })
-  if (!(await realPlatform(app))) return
   const state = () => String(app.accessibility('id:away')?.name).split('，')[0]
   await app.wait(700)
   for (const key of ['tab', 'right']) await app.keyboard.press(key)
@@ -273,9 +270,8 @@ test('方向键选了一段，指针路过别的段再移开，回到选的那�
   expect(app.accessibility('id:away')?.name).toBe('选中 空，报过 a、b、a、空，打开 无')
 })
 
-test('受控的图例：有焦点的那一行连同数据一起没了，也告诉外面；数据回来不自己亮（真窗口；无头不移焦点）', async () => {
+windowTest('受控的图例：有焦点的那一行连同数据一起没了，也告诉外面；数据回来不自己亮（真窗口；无头不移焦点）', async () => {
   const app = await open('./fixtures/ring-controlled.tsx', { platform: 'macos', width: 500, height: 420 })
-  if (!(await realPlatform(app))) return
   const state = () => String(app.accessibility('id:away')?.name).split('，')[0]
   await app.wait(700)
   await app.press('id:cycle')
@@ -306,9 +302,8 @@ const controlled = async (lag = 0) => {
 for (const [part, spot, tabs] of [['环', 'spot', ['tab', 'home']], ['图例', 'row-a', ['tab', 'tab']]] as const)
   for (const by of ['指针', '键盘'] as const)
     for (const order of ['走开', '清空、走开', '走开、清空'] as const)
-      test(`受控的${part}：${by}选了甲，再${order}、恢复：自己选的只清一次，外面改选过的不动${by === '键盘' ? '（真窗口；无头不发按键）' : ''}`, async () => {
+      (by === '键盘' ? windowTest : test)(`受控的${part}：${by}选了甲，再${order}、恢复：自己选的只清一次，外面改选过的不动${by === '键盘' ? '（真窗口；无头不发按键）' : ''}`, async () => {
         let chart = await controlled()
-        if (by === '键盘' && !(await realPlatform(chart.app))) return
         for (const chosen of [[], ['b'], ['b', 'a'], ['n']] as const) {
           // 用键盘的每次重新开：失焦后焦点停在哪，各平台不一样
           if (by === '键盘' && chosen.length) chart = await controlled()
@@ -355,9 +350,8 @@ for (const [part, row] of [['环', 'spot'], ['图例', 'row']] as const)
     expect(said()).toBe('选中 空，报过 a、b、a、b、空，打开 无')
   })
 
-test('受控的环：外面改选、图例借走之后，按 Home 照样选回第一段，回车打开的是它（真窗口；无头不发按键）', async () => {
+windowTest('受控的环：外面改选、图例借走之后，按 Home 照样选回第一段，回车打开的是它（真窗口；无头不发按键）', async () => {
   const { app, said, outer } = await controlled()
-  if (!(await realPlatform(app))) return
   for (const key of ['tab', 'home']) await app.keyboard.press(key)
   await app.hover('id:spot-b')
   await app.hover('id:away')

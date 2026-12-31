@@ -287,7 +287,7 @@ SelectMenu and ComboboxPopover with disabled no longer open; the trigger also ta
 
 ```tsx
 import { View } from 'nsh'
-import { Field, SelectMenu, SelectTrigger, ComboboxPopover } from 'nacre-ui'
+import { Field, SelectMenu, SelectTrigger, ComboboxPopover, TOUCH } from 'nacre-ui'
 
 const agents = () => {
   const tier1 = 'Tier 1'
@@ -327,7 +327,7 @@ export function ComboboxDisabled() {
   const channel = 'Channel'
   return (
     <View class="flex-row flex-wrap items-start gap-4">
-      <Field size="sm" class="w-48" label={agent} description="This chat has ended, so the agent can’t be changed">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={agent} description="This chat has ended, so the agent can’t be changed">
         <SelectMenu
           block
           testID="example-combobox-disabled"
@@ -339,7 +339,7 @@ export function ComboboxDisabled() {
           trigger={<SelectTrigger block value="Chen Zhiyuan" disabled accessibilityLabel={agent} />}
         />
       </Field>
-      <Field size="sm" class="w-48" label={channel} description="Set when the chat arrived and can’t be changed">
+      <Field size="sm" class={TOUCH ? 'w-full' : 'w-48'} label={channel} description="Set when the chat arrived and can’t be changed">
         <ComboboxPopover
           block
           testID="example-combobox-popover-disabled"

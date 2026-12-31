@@ -4,6 +4,138 @@
 
 Each version has a tag of the same name in the repository (for example `v0.3.0`); the version is in `nsh.json`. NSH caches modules by version, so upgrade by tag. During 0.x, breaking changes to stable APIs go into minor versions; experimental and internal exports may change at any time, see `exports.json`.
 
+## 0.5.33 (2026-12-31)
+
+Table columns now report changes throughout a drag. Buttons, numbers and disclosure panels respond to state changes. Destructive actions have dedicated colors.
+
+If you are upgrading from 0.5.27, also check drag handles, the desktop image viewer, status tag widths and the trigger layout in `ConfirmPopover` described in 0.5.28. The changes below supersede the resize callback and action column behavior described there. We did not verify the appearance on a 1× display.
+
+### Added
+
+- Three new exports are experimental. `Collapse` expands and collapses content according to `open`. `Digits` accepts a formatted string and rolls only the digits that change. `IconSwap` transitions between icons in the same space.
+- `Button.done` accepts a success flag or count. Reset the flag to `false` before each attempt and set it to `true` on success, or increment the count for each success. Once `loading` ends, the button shows a checkmark for 1.5 seconds and announces completion. Its accessible name stays the same.
+- `StatCard` gains `fullValue`: the full number behind an abbreviated value (“123.5M”). Hover shows it and screen readers read it.
+- `Sparkline` gains `color`: the line, the fill and the dots all use it, ahead of `series` and `tone`. Use it when the line stands for a channel that has its own color in a chart on the same page.
+- On phones, `ColumnChart`, `LineChart`, `ComboChart` and `Sparkline` can be read slot by slot: tap to stay on a slot, drag sideways to move along, and lift to stay on the last one; tap the same slot or outside the chart to close it. Swiping up or down still scrolls the page. With `onActiveChange`, `ColumnChart` and `LineChart` report the slot as they do on hover on desktop, and the page writes the readout below the chart; without it, `describe` shows in place of the axis labels. Before, a phone showed only the default slot of `ComboChart`.
+
+### Changed
+
+- `EmptyState` illustrations now appear on touch devices too. Full-page states use 192 × 112 illustrations in the theme color. Smaller areas such as tables use 128 × 75 grayscale illustrations. Use `illustrationAsArt` for a custom illustration with the full-page layout.
+- `Avatar.placeholder` supplies a fallback image when the avatar URL is missing or the image fails to load.
+- Buttons transition between the original icon, the loading indicator and the checkmark. Badge and pagination counts roll by digit. Stat card trend arrows change in place. Disclosure arrows move with the content, and calendar rows slide in when changing months. With reduced motion, numbers, disclosure height and month changes settle immediately, and icons use a short fade.
+- `QueryTable` calls `onColumnResize` at each step of the drag as before. Passing the width back at each step now keeps the drag going on NSH 0.11. Releasing the pointer adds no extra call.
+- `RowActionsCell` uses `moreSlot`: keeps the place of the “…” button when this row has none. `QueryTable` reserves this space when the text fits. In narrow tables it gives the space back to the text and keeps every menu accessible.
+- Destructive actions such as Delete use a separate `danger-action` palette. Error and market colors stay the same. Older themes can omit all seven color tokens to keep their `destructive` palette. If a theme supplies only some of them, `assertTheme` reports the missing tokens.
+- In the built-in dark desktop themes, secondary destructive buttons, including those in confirmation popovers, use a red fill at 10% opacity at rest, 18% on hover and 23% while held down. A selected button or one that keeps a popover open uses 28% with a 1pt inner border at 45%.
+- In dark Whale, the current destructive menu item gets a dedicated highlight. The keyboard row in `QueryTable` uses this highlight only when a visible, enabled destructive action appears at the end of the row. An open row keeps its selected background.
+- `RowActions` uses brand-colored text for ordinary row actions. Destructive actions in rows, menus and the selection bar use the new action red.
+- Status tags gain a light fill and 8 points of padding on each side. An existing `Tag` with `variant="dot"` and no `tone` previously showed only text. It now includes a neutral dot and a light fill. Omitting `variant` still defaults to `text`.
+- A `StatCard` number that does not fit goes from 30pt (28 on phones) to 20pt, and only a number that still does not fit is truncated, with the full number on hover. When one card in a `StatCardGroup` has to do this, the whole row does, and the cards keep their height. On phones, grouped cards share the row equally. The long-number example wraps the cards if a title or the smaller number still needs more room. It used to be cut right away, and `12,345,6…` does not say how many digits there are.
+- The named back button in `PaneHeader` and `DrawerHeader` no longer shows an ellipsis: it writes the full name when it fits, “Back” when it does not, and only the arrow when there is no room for that either. Hover a shortened label for the full name; screen readers always read it. Tests that find this button by the text on screen should find it by its accessible name.
+
+### Fixed
+
+- Text that fits its cell in `QueryTable` no longer shows a tooltip repeating it on hover. Columns without `width` used to show one on every cell, and columns with it went by a rough estimate, so numbers and codes full of narrow letters often got one too. Text that is cut off still shows in full, including in columns sized to their content. When it cannot be sure, the table still shows the tooltip: on Windows when the estimate is close, on the web when the text fits by only a point or two or the cell has two or three lines and the estimate is close, and whenever the text contains a tab.
+- On the web, `TextField` with only `defaultValue` shows that value. It used to be empty.
+- On the web, the phone style of `Tabs` fills the 44 height of the bar and the selected line sits on the bottom rule. Tabs used to be only as tall as their text.
+- In a narrow place, a long condition in the collapsed `FilterBar` ends with an ellipsis instead of sticking out of its container.
+- `SeparatedText` no longer draws the dot at the end of a line that has room for the words but not for the dot. Text sized to its content draws none after its widest line. Before, macOS put the dot alone at the start of the next line, and the web broke that part in the middle, which could split an amount, a number, a time or an English word, or pushed the dot past the edge. A part wider than its container wraps inside it even when the text is sized to its content.
+- The press area of `DragHandle` grows from 20 × 20 to 24 × 24. It looks the same.
+- Closing `FloatingLayer`, `Popover` or `GrowMenu` by pressing an empty spot returns focus to the control that opened it, as `Drawer` already did. Before, focus was lost: Enter did nothing and the next Tab started at the top of the window. A `FloatingLayer` without `returnFocus` that never had focus leaves it alone. A control that has been scrolled out of sight does not get it back either, so the page stays where it is; Escape still returns focus to it.
+- On macOS, pressing a `TextField` or `SearchField` outside to close a layer lets you keep typing in that field. Before, the caret went away once the layer had closed and nothing could be typed. This also holds when the app closes the layer a moment later, after measuring something first. A page that uses the nsh `Input` directly still does this until NSH is upgraded.
+- After a press outside starts to close `FloatingLayer` or `Popover`, Enter and Space no longer press the button inside that had focus. Enter and Space bound to the window inside a `Drawer` stay quiet too.
+- While `Drawer`, `FloatingLayer`, `Popover` or `GrowMenu` is closing, Tab no longer goes back into it.
+- As soon as `GrowMenu` or `MenuContent` starts to close, Tab, the arrow keys and the first letters belong to the page. They used to wait for the animation to end, and Tab did nothing until then.
+- A `Popover` reopened halfway through closing now behaves as if it had closed first: its content is created again and takes the focus. Focus used to stay on the trigger, and typing did nothing.
+- When the page closes a `Popover` or `GrowMenu` while the focus is in a text field or on a button or row outside, the focus stays there. It used to be pulled back to the trigger, and whatever was typed next was lost.
+- When a `Popover` is still open inside a layer and both close together, focus returns to the control that opened the outer one.
+- A `Popover` that was never opened no longer puts focus on its trigger when the page takes it away.
+- Shortcuts bound with `useWindowKeymap` inside a layer are released as soon as it starts to close. Before, they stayed until the animation ended, and ⌘⏎ in that time still submitted.
+- “No data” and the numbers in `ComboChart` no longer sit on a grid line or a reference line.
+- On phones, the inline `FilterBar` keeps refresh, clear and export at the right of the first row. More aligns with its neighboring chips and keeps a separate tap area. An option chip that would overflow shows the field name and selection count, such as “Issue type 2”. With larger text, a long name wraps to keep the count visible. Tap to see all options. Date ranges show both days and omit a repeated year. Screen readers still read both full dates. Expanding and collapsing restores the same chips and More count when the width and selection stay the same.
+- Menus and select boxes leave enough width for options that mix Chinese with Latin letters or digits, so the longest one reads in full on macOS. Options like “余额USD” used to come out slightly too narrow and could end in an ellipsis.
+- `ChatReplyReference` shortens the quoted text first and keeps the author's name whole; next to quoted text on desktop, the name is still at most 160 wide. A long quote used to squeeze a name of three characters into an ellipsis.
+
+## 0.5.32 (2026-12-30)
+
+A new way to pick a skin: six skin cards. Amber’s primary and warning colors move apart; if you use amber, primary buttons, links and warning tags change color after upgrading. Other skins stay the same.
+
+### Added
+
+- `SkinPicker`: radio cards for the skin, three to a row, each drawing a small chat page in that skin’s colors with a color dot and the name below. Same width and columns as `ThemePicker`.
+
+### Changed
+
+- Amber’s primary goes one step deeper (light `#9b4805`, dark `#db940e`), and its warning color turns yellower in this skin only (light `#95800f`, dark `#f2e252`), so a primary button next to a warning tag reads as two colors. Hover, press, link text and the chart primary follow. The dark `brand` accent becomes `#f59e0b`, same as light.
+
+## 0.5.31 (2026-12-30)
+
+Segments can say that something new arrived in another segment, and a group title's count rolls when it changes. No code changes needed to upgrade.
+
+### Added
+
+- `Segmented` options take `dot`: a primary dot in the top-right corner, for something new in that segment. They also take `flash`: each time the number changes, the segment lights up once in the light primary fill, for something that has just moved there.
+- `ContentSwap` takes `instant` (switch without the animation when the content belongs to another object) and `onSwap` (the moment the new content is in place).
+- Motion recipes for list rows that arrive, leave and move, and for content that opens by itself; see the motion inventory. `createRowShift` moves a row from its old place to its new one, and `playEnter` plays an entrance on something already mounted.
+
+### Changed
+
+- `Disclosure` on desktop: when `count` changes, the new number slides in from the direction of the change, like `Badge`. Mobile is unchanged.
+
+## 0.5.30 (2026-12-30)
+
+The submit button can show its shortcut on hover. No code changes needed to upgrade.
+
+### Added
+
+- `FormActions` adds `submitTooltip`: the submit button's hover hint, for its shortcut (“⌘↵”) or why it is disabled. Phones have no hover, so nothing is shown.
+
+## 0.5.29 (2026-12-30)
+
+The arrow and clear button in select triggers sit closer to the right edge, matching the left padding.
+
+### Changed
+
+- The desktop `SelectTrigger` (used by `SelectMenu`, `Cascader` and combobox fields) has a right padding of 10 instead of 15, and the clear button of a clearable `Cascader` moves with it. Content-sized triggers are 5 narrower. Menu check marks stay where they were, so they no longer line up with the arrow. Touch is unchanged.
+
+## 0.5.28 (2026-12-30)
+
+The image viewer is now a panel sized to the image that grows out of its thumbnail and zooms around the pointer. Dragging to reorder moves the whole row, and status tags and row actions have a new look. When upgrading, read the entries on reordering, `onColumnResize` and `ConfirmPopover` under Changed.
+
+### Added
+
+- `MediaViewer` gains `originOf`: tell it where the thumbnail is, and on desktop the viewer grows out of it and returns to it. `presentation="window"` fills a window opened just for viewing, with `onEntered` and `onExited`. `MediaViewerItem` gains `size` (original pixels): pass it when you know it, so the size is set before the image loads.
+- Icons `smile`, `meh` and `frown`: the three levels of a three-level satisfaction rating.
+- Icon `megaphone`: messages sent by the system, announcements.
+- `Tag` gains the variants `status`, `level` and `category`: a status has a dot, a level and a category do not; a category takes no tone and is always gray. `dot` is the old name of `status` and still works.
+- `Button` gains `ink="brand"`: text in the brand color, only with `ghost`, for text actions at the end of a table or list row.
+- `IconBadge` gains the tone `brand`: a light brand fill with a brand icon.
+- `LoadMoreBar` and the `more` of `QueryTable` gain `count`: `false` leaves out the number of rows, for rule lists matched in order.
+- `ReorderRow`: the wrapper of one row in a reorderable list; it makes the whole row follow the pointer and the others move aside. `ScrollArea` gains `scrollValue`; connect the value of the same name returned by `createRowReorder` so the dragged row stays steady while the list scrolls.
+- `RowActionsCell` gains `moreSlot`: keeps the place of the “…” button when this row has none. `QueryTable` passes it by itself, nothing to change.
+
+### Changed
+
+- `MediaViewer` on desktop no longer covers the whole window: a centered panel is sized to the image, with an overlay behind it that closes the viewer when clicked. 100% is one image pixel per point. `⌘0` is now actual size instead of fit to window, which is `⌘9`. The wheel, a pinch and ⌘ with scrolling zoom around the pointer. At either end the side button is disabled instead of going away. A single item has no side buttons and no filmstrip. Phones are unchanged.
+- Dragging to reorder now lifts the whole row, the other rows move aside to show where it will land (a row gives way once the leading edge of the lifted row passes its middle), and `onMove` is called after the row has slid into place. The drop line and the card that followed the pointer are gone. The handle is always at the far left of the row, with the content to its right. If you build the list yourself, wrap each row in `ReorderRow` and connect `scrollValue` on the scroll container; `SectionList` needs no change. `handle` in `createRowReorder` now only takes `left`, the distance from the row’s left edge to the area you can grab, 8 by default; `right` is removed.
+- `QueryTable` calls `onColumnResize` once on release instead of on each step of the drag (NSH 0.11 aborts the drag when it receives new columns). Code that reacted during the drag should read the width after release.
+- Row actions in a table are aligned to the right, so “…” shares its right edge with the column settings button at the end of the header.
+- A ghost button with `tone="destructive"` has no fill at rest, only red text; the light red fill and the red edge show on hover.
+- `SectionList` group headers are 34 high instead of 40 and the group footer is 4 instead of 12: 16 from the last row of a group to the next header text, 8 from the header text to the first row.
+- In the light mode of all skins, `background`, `card` and `chat-surface` are now pure white, `#ffffff`. Dark mode is unchanged.
+- `RowActions` draws row actions in the brand color; actions such as delete stay red. The “…” menu and the selection bar are unchanged.
+- Filters in effect (`FilterChip`, `FilterPicker`) use a light brand fill, brand text and a light edge, with the value in semibold.
+- A status tag now has a light fill, a dot and text in the same color, instead of a dot and text with no fill. It has 8 of padding on each side; use `variant="text"` where that does not fit.
+- The trigger of `ConfirmPopover` now sits inside one more `View`. `flex-1`, `w-full` and `ml-auto` on a trigger written as a function, and `self-end` in a row, no longer take effect: wrap `ConfirmPopover` in a `View` and put them there.
+
+### Fixed
+
+- `Popover` with a plain element as its trigger now returns focus to the trigger when it was opened with the mouse and closed with Escape or a button inside, and when Tab leaves it. Before, this needed a function trigger that passed `ref` to `viewRef`; without it focus was lost, or stayed on the next control. Focus you move elsewhere as it closes still stays there.
+- `ConfirmPopover`, `confirmNear` and `confirmAt` move focus onto the page while the request runs, instead of leaving it on Cancel inside the bubble. Before, after confirming with the mouse on macOS or the web, switching pages while it ran and then pressing Return closed the bubble, so the reason it failed was never seen. On macOS, Tab could not reach the page either, and typing in a field you clicked did nothing; after confirming with the keyboard, pressing Return in that field sent the request again. With a `ConfirmPopover` placed in the page, Tab now goes to the control after its trigger; it used to start again from the top of the window.
+- While a `ConfirmPopover` inside a `Popover` waits for its request, or a `FormPane` inside it is saving, pressing outside or pressing the trigger again no longer closes that `Popover`, as with `Dialog` and `Drawer`. It closes as usual once there is a result. Before, it could be closed and opened again, and the same item confirmed a second time, sending the request twice.
+- Pressing Return or Space just after `confirmNear` or `confirmAt` succeeds, while the bubble is still closing, no longer opens it again, as with `ConfirmPopover`. They now fade out as they close; before, they vanished at once.
+- `Popover` no longer closes when code moves focus out after Tab was pressed inside it. It used to take that for tabbing out.
+
 ## 0.5.27 (2026-12-29)
 
 The selection bar marks destructive actions, table headers match the size of the cells, and TextField gains a gray fill. List rows can be dragged to reorder. Grouped rows on phones are a little tighter, and the arrow at the end of a row is easier to see. No code changes are needed.

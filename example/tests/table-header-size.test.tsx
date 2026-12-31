@@ -1,5 +1,6 @@
 // covers: QueryTable, SelectionBar
 import { expect, open, test } from './app'
+import theme from 'nacre-ui/theme.json'
 
 const fixture = (platform: 'macos' | 'ios' = 'macos') => open('./fixtures/table-header-size.tsx', { platform, colorScheme: 'light', width: 720, height: 360 })
 
@@ -25,12 +26,13 @@ test('手机列名保持小一档', async () => {
   expect(app.spanStyle('text:客户昵称').fontSize < app.spanStyle('text:林').fontSize).toBe(true)
 })
 
-test('批量栏里的危险操作和行尾的同一种红，其余操作不变', async () => {
+test('批量栏里的危险操作和行尾的同一种红；其余操作行尾用主色字，批量栏仍是正文色', async () => {
   const app = await fixture()
   await app.press('id:sized-select-0')
   await app.waitFor('id:record-batch-delete')
   const look = (id: string) => [app.viewStyle(`id:${id}`)?.backgroundColor ?? null, app.spanStyle(`id:${id} >> text:${id.endsWith('delete') ? '删除' : '分配'}`).color]
   expect(look('record-batch-delete')).toEqual(look('sized-action-0-delete'))
-  expect(look('record-batch-assign')).toEqual(look('sized-action-0-assign'))
+  expect(look('record-batch-assign')).toEqual([null, app.spanStyle('text:林').color])
+  expect(look('sized-action-0-assign')).toEqual([null, theme.cssVars.light['brand-text-selected'] + 'ff'])
   expect(look('record-batch-delete')).not.toEqual(look('record-batch-assign'))
 })

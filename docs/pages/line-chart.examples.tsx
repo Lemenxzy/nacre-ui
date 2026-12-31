@@ -1,4 +1,4 @@
-import { LineChart, TEXT_SIZE, SeparatedText, joinText } from 'nacre-ui'
+import { LineChart, TEXT_SIZE, TOUCH, SeparatedText, joinText } from 'nacre-ui'
 import { View, signal } from 'nsh'
 import { tx } from '../i18n'
 
@@ -22,8 +22,8 @@ export function LineChartUsage() {
     return i === null ? [`${tx('今日', 'Today', '今日', '今日')} ${today.reduce<number>((a, b) => a + (b ?? 0), 0)}${unit()}`] : read(i)
   }
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={readout()} />
       <LineChart
         testID="line-usage"
         class="h-44"
@@ -49,8 +49,8 @@ export function LineChartCompare() {
   // 读数行和读屏说同一份数据，和画出来的一致
   const read = (i: number) => [say(today, i), say(lastWeek, i)]
   return (
-    <View class="w-110 max-w-full gap-3">
-      <SeparatedText testID="line-compare-readout" class={`h-4 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
+    <View class="w-110 max-w-full gap-3" classList={{ 'flex-col-reverse': TOUCH }}>
+      <SeparatedText testID="line-compare-readout" class={`shrink-0 ${TEXT_SIZE.small} text-muted-foreground tabular-nums`} parts={[HOUR_LABELS[active() ?? now], ...read(active() ?? now)]} />
       <LineChart
         testID="line-compare"
         class="h-48"

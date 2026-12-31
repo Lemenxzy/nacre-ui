@@ -299,11 +299,9 @@ export function LoadMoreExample() {
 }
 ```
 
-### Grayscale illustrations
+### Illustrations
 
-art picks a built-in illustration: no-data, no-results (search or filters), error (failed to load) and no-access. Give it to whole-page and main-area empty states, where md draws it 192 wide. Side-panel sections, popovers and narrow panels use sm without art and keep the icon (the last one). An empty table also uses sm, and with art draws a 128-wide version. The illustration is tinted text-tertiary, so it works in light and dark.
-
-Phone: Touch draws no illustration and ignores art; it is still one secondary-colored icon.
+art picks a built-in illustration: pick-chat, no-chats, no-data, no-results, error, no-access or not-found. When several apply, choose in this order: no access, not found, failed, no results, no data. Use the default md when it is the only thing in the area: a 192-wide drawing in the theme colour. Use size="sm" next to other content: a 128-wide gray one. Single-line areas get none.
 
 ```tsx
 import { View } from 'nsh'
@@ -318,10 +316,13 @@ export function EmptyStateArt() {
   )
   return (
     <View class="w-full flex-row flex-wrap gap-3">
+      {page('pick-chat', 'Pick a chat to start')}
+      {page('no-chats', 'No chats')}
       {page('no-data', 'No records')}
       {page('no-results', 'No matching customers')}
       {page('error', 'Failed to load')}
       {page('no-access', 'No access')}
+      {page('not-found', 'This page doesn’t exist')}
       <View class={TOUCH ? 'w-full' : 'w-72 max-w-full rounded-lg border border-border self-start'}>
         <EmptyState testID="demo-art-off" size="sm" icon="chat" title="No chats" />
       </View>
@@ -402,6 +403,7 @@ export function EmptyStateIllustration() {
 | `icon` | `IconName \| ImageAsset` | — | A library icon name, or the app’s own icon asset (a single-color SVG, tinted with the secondary color). |
 | `iconSize` | `number` | — | Icon size, 20 by default. On touch it follows size: sm 28, md 40. |
 | `illustration` | `JSX.Element` | — | Illustration: placed above the title in place of the icon (such as the large diagram on a conversation welcome page). Illustrations are decorative and drawn in the app; the library only handles position and spacing. When given, icon is not drawn. |
+| `illustrationAsArt` | `boolean` | `false` | Turn on when `illustration` is a full-page drawing the size of the library md art (192 × 112): the title size and spacing then match `art`. |
 | `art` | `EmptyArt` | — | The library’s grayscale illustration for desktop, placed above the title in place of the icon. Not drawn when omitted or false. md draws the large full-page size, sm the small size. Not drawn on touch (the icon remains). Not drawn when illustration is given. |
 | `title` * | `string` | — | What is empty (“No conversations”). `inline` shows only this. |
 | `description` | `string` | — | One sentence under the title: what to do next, or when content will appear. |

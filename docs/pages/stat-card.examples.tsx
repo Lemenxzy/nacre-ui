@@ -6,7 +6,7 @@ import { tx } from '../i18n'
 
 export function StatCardUsage() {
   return (
-    <View class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+    <View testID="stat-card-usage" class="gap-3" classList={{ 'px-4': TOUCH, 'flex-row p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
       <StatCard title={tx('接待量', 'Chats handled', '対応件数', '接待量')} value="1,284" delta={{ label: tx('较昨日 +5.0%', '+5.0% vs. yesterday', '前日比 +5.0%', '較昨日 +5.0%'), trend: 'up', tone: 'success' }} />
       <StatCard title={tx('平均响应时长', 'Avg. response time', '平均応答時間', '平均響應時長')} value="38s" delta={{ label: tx('较昨日 +12.0%', '+12.0% vs. yesterday', '前日比 +12.0%', '較昨日 +12.0%'), trend: 'up', tone: 'destructive' }} />
     </View>
@@ -99,6 +99,24 @@ export function StatCardStates() {
       <StatCard title={tx('一次解决率', 'First contact resolution', '一次解決率', '一次解決率')} value={EMPTY_VALUE} muted note={tx('当前条件下不可用', 'Unavailable under current filters', '現在の条件では利用できません', '當前條件下不可用')} />
       <StatCard title={tx('满意度', 'Satisfaction', '満足度', '滿意度')} />
       <StatCard icon="headset" title={tx('在线坐席', 'Online agents', 'オンラインのエージェント', '在線坐席')} value="42" delta={{ label: tx('较昨日 +3', '+3 vs. yesterday', '前日比 +3', '較昨日 +3'), trend: 'up' }} />
+    </View>
+  )
+}
+
+export function StatCardLongValue() {
+  const messages = tx('累计消息数', 'Messages to date', '累計メッセージ数', '累計訊息數')
+  return (
+    <View class="gap-3" classList={{ 'px-4': TOUCH, 'p-(--space-section) rounded-xl border border-border bg-plane': !TOUCH }}>
+      <View class="gap-3" classList={{ 'w-96': !TOUCH }}>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-total" title={messages} value="123,456,789" />
+          <StatCard testID="stat-long-chats" title={tx('接待量', 'Chats handled', '対応件数', '接待量')} value="1,284" />
+        </StatCardGroup>
+        <StatCardGroup class={TOUCH ? 'flex-wrap' : undefined}>
+          <StatCard testID="stat-long-abbreviated" title={messages} value={tx('1.23 亿', '123.5M', '1.23億', '1.23 億')} fullValue="123,456,789" />
+          <StatCard testID="stat-long-count" title={tx('接待量', 'Chats handled', '対応件数', '接待量')} value="1,284" />
+        </StatCardGroup>
+      </View>
     </View>
   )
 }

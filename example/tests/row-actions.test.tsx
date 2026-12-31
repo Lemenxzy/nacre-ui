@@ -81,5 +81,5 @@ test('Tabs rail：选中底是一层，切换时滑到新项', async () => {
   await app.wait(400)
   // 选中底的位移走 transform，layout 量的是未变换的位置；位移看真窗口截图（--target macos 出 .nsh/shots/rail-slide.png）
   expect(app.accessibility('id:rail-c')?.selected).toBe(true)
-  await app.screenshot('.nsh/shots/rail-slide.png').catch(() => new Uint8Array())
+  await shotOf(app, '.nsh/shots/rail-slide.png')
 })

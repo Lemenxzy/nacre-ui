@@ -8,9 +8,9 @@ export const doc: ComponentDoc = {
   summary: '一屏放不下的表单：正文滚动，操作行固定在底部。抽屉表单和整页表单共用它，操作行里放 FormActions。',
   status: 'experimental',
   components: ['FormPane'],
-  usage: { fn: 'FormPageUsage', title: '整页表单', description: 'variant 默认 page：字段和按钮行收成同一列居中。下面还有内容没露出来时，操作行上缘出一条分隔线，滚到底就没有。未保存提示写在 FormActions 的 hint，在按钮左边，出现时按钮不动。' },
+  usage: { wide: true, fn: 'FormPageUsage', title: '整页表单', description: 'variant 默认 page：字段和按钮行收成同一列居中。下面还有内容没露出来时，操作行上缘出一条分隔线，滚到底就没有。未保存提示写在 FormActions 的 hint，在按钮左边，出现时按钮不动。' },
   examples: [
-    { fn: 'FormDrawerUsage', title: '抽屉表单', description: 'variant="drawer"：字段靠左、间距收紧；header 放 DrawerHeader，note 是保存前要知道的后果。busy 为真时抽屉关不掉：Esc、点外面不报 onDismiss，返回和关闭都禁用，存完恢复。' },
+    { wide: true, fn: 'FormDrawerUsage', title: '抽屉表单', description: 'variant="drawer"：字段靠左、间距收紧；header 放 DrawerHeader，note 是保存前要知道的后果。busy 为真时抽屉关不掉：Esc、点外面不报 onDismiss，返回和关闭都禁用，存完恢复。' },
     { fn: 'FormPaneNarrow', title: '很窄、很长', description: '窄到 280：note 写不下就换行；hint 只占按钮左边剩下的地方，放不下时截断，悬停看全文，按钮不动。' },
   ],
   a11y: [

@@ -280,6 +280,7 @@ export function FieldNarrow() {
 | `onSubmit` * | `() => void` | — | 提交：保存、创建、转接、应用……写在这里，按钮文案用 submitLabel |
 | `submitLabel` | `string` | — | 提交按钮文案，默认「保存」 |
 | `submitTestID` | `string` | — | 提交按钮的测试标识 |
+| `submitTooltip` | `string` | — | 提交按钮的悬停提示：按键（「⌘↵」），或禁用的原因。按钮上的字不用再写。手机没有悬停，不显示 |
 | `loading` | `boolean` | — | 提交中：提交按钮转圈、忽略按下，焦点留在原处。取消照常能点，按下走 onCancel，由调用方停下这次提交；停不下来的给 cancelDisabled |
 | `submitDisabled` | `boolean` | — | 只禁提交（必填没填、没有改动）；取消仍可点 |
 | `busy` | `boolean` | — | 已弃用，用 loading |

@@ -2,10 +2,10 @@
 // 环形图的两条规则，乘外面怎么对待它报出去的：
 // - 占 Esc：所在的一层在最上面、焦点在环上、亮着的是自己报的而且外面照做了；缺一条就让开。
 // - 撤销：只撤自己报的，只撤一次；外面自己亮着别的，报回那一项，不报 null。
-// 先后的穷举在 chart-pick.test.ts，这里是真的按键、失焦、关框。普通无头里环收不到按键，直接返回；要带 `--target macos`（可加 `--headless`）或 `--target web`
+// 先后的穷举在 chart-pick.test.ts，这里是真的按键、失焦、关框。普通无头里环收不到按键，标成跳过；要带 `--target macos`（可加 `--headless`）或 `--target web`
 import { expect, open, test } from './app'
 import type { App } from 'nsh/test'
-import { realPlatform } from 'nacre-ui/testing'
+import { windowTest } from './window'
 
 const PARENTS = ['不受控', '采纳', '晚采纳', '拒绝', '改成丙', '先拒绝再采纳', '先采纳再拒绝'] as const
 type Parent = (typeof PARENTS)[number]
@@ -43,9 +43,8 @@ type Cells = Record<Parent, string>
  */
 const table = (name: string, act: (app: App, parent: Parent) => Promise<void>, cells: Cells, web?: Partial<Cells>) => {
   // 分几条跑，一条里的格子太多会超过单条 30 秒的上限
-  for (const parents of [PARENTS.slice(0, 3), PARENTS.slice(3, 5), PARENTS.slice(5)]) test(`${name}（${parents.join('、')}）`, async () => {
+  for (const parents of [PARENTS.slice(0, 3), PARENTS.slice(3, 5), PARENTS.slice(5)]) windowTest(`${name}（${parents.join('、')}）`, async () => {
     const app = await open('./fixtures/chart-rules.tsx', { platform: 'macos', width: 560, height: 420 })
-    if (!(await realPlatform(app))) return
     const got: Record<string, string> = {}
     for (const parent of parents) {
       await ready(app, parent)
@@ -136,9 +135,8 @@ table('窗口失焦时按 Esc 什么也不动，回来再按和没离开过一�
 }, { ...cancelled, ...refused }, refusedWeb)
 
 for (const parent of ['拒绝', '先拒绝再采纳'] as const)
-  test(`键盘停在甲、指着乙被拒绝，外面自己改成丙：移开后丙还在，按 Esc 直接关框（${parent}）`, async () => {
+  windowTest(`键盘停在甲、指着乙被拒绝，外面自己改成丙：移开后丙还在，按 Esc 直接关框（${parent}）`, async () => {
     const app = await open('./fixtures/chart-rules.tsx', { platform: 'macos', width: 560, height: 420 })
-    if (!(await realPlatform(app))) return
     await press(app, String(PARENTS.indexOf(parent) + 1))
     await app.waitFor('id:ring-plot')
     await app.wait(700)

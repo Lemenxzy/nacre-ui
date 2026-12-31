@@ -163,7 +163,7 @@ export function ConfirmDialogHost() {
               <>
                 <Button
                   testID={id('alternative')}
-                  variant="secondary"
+                  variant={TOUCH ? 'secondary' : 'outline'}
                   tone={alternative().destructive ? 'destructive' : undefined}
                   disabled={busy()}
                   onPress={() => dismiss((asked) => ({ action: 'alternative', checked: untracked(asked.flow.checked) }))}
@@ -175,7 +175,7 @@ export function ConfirmDialogHost() {
             )}
           </If>
           <If when={current()?.cancelLabel !== null}>
-            <Button testID={id('cancel')} variant="secondary" autoFocus={current()?.destructive === true} disabled={busy()} onPress={cancel}>
+            <Button testID={id('cancel')} variant={TOUCH ? 'secondary' : 'outline'} autoFocus={current()?.destructive === true} disabled={busy()} onPress={cancel}>
               {current()?.cancelLabel ?? uiText('ui.common.cancel')}
             </Button>
           </If>

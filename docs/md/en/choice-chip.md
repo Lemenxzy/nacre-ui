@@ -95,7 +95,7 @@ export function ChoiceChipStates() {
 ## Accessibility
 
 - Reads as a checkbox named by label, reporting checked / not checked, and disabled when disabled.
-- A plus marks an available option and a checkmark marks a selection. Both icons have the same width so neighboring options stay in place.
+- On selection the plus shrinks and fades as a check grows into place. Clearing the chip brings the plus back. Neighboring options stay put.
 
 ## Do / Don’t
 
